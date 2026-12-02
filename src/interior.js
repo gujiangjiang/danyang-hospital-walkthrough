@@ -364,8 +364,6 @@ function showcase(rig, floor) {
     signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
     signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
-    precautions(signs, 22.16, 5.65, 0, 'CT 检查', '检查中请勿进入');
-    precautions(signs, 31.67, 5.65, 0, 'DR 检查', '影像检查室');
     fixed(prop.ultrasound(), 13.94, 9.57, TURN, [.62, .58]);
     fixed(prop.examBed(), 15.30, 11.55, Math.PI, [.71, 1.97]);
     onObject(group, prop.curtainTrack(2.05, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),

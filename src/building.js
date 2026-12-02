@@ -259,7 +259,8 @@ function doors(group, moving, floor, collision, signs) {
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
       if (signs.department(edge, outward, nearest.name)) departments.add(nearest);
     }
-    if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)) signs.roomSide(edge, outward, nearest.name);
+    if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
+      && !['ct', 'dr'].includes(nearest.kind)) signs.roomSide(edge, outward, nearest.name);
     if (width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)) {
       signs.warning(edge, high, outward, design.kind === 'or' ? '手术中' : '放射中');
     }
