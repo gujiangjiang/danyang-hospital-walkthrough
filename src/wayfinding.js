@@ -130,6 +130,15 @@ export function wayfinding(group, floor, decks) {
       }
       return null;
     },
+    warning(edge, doorHeight, outward, title) {
+      const light = this.header(edge, Math.min(doorHeight + .51, floor.ceiling - .16), outward,
+        .86, .20, title, '', { theme: 'emergency', kind: 'room' });
+      if (!light) return null;
+      light.name = `${title} · 门上警示灯`;
+      block(light, MAT.plasticDark, 0, 0, -.023, .90, .24, .075);
+      for (const side of [-1, 1]) block(light, MAT.ledRed, side * .405, 0, .023, .018, .15, .012);
+      return light;
+    },
     hanging(x, z, yaw, width, title, sub, options) {
       const y = floor.ceiling - .53;
       const height = options.kind === 'room' ? .225 : .405;

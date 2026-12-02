@@ -300,6 +300,7 @@ export function initMaterials() {
   MAT.lightWarm = std({ color: 0xfff8ee, emissive: 0xfff3e0, emissiveIntensity: 0.95, roughness: 0.4 });
   MAT.ledBlue = std({ color: 0x9fe4ff, emissive: 0x3fb8ea, emissiveIntensity: 2.4 });
   MAT.ledGreen = std({ color: 0xa8f0c8, emissive: 0x2fbd7a, emissiveIntensity: 2.2 });
+  MAT.ledRed = std({ color: 0xffb1a1, emissive: 0xf33520, emissiveIntensity: 2.0 });
 
   MAT.signWhite = std({ color: 0xffffff, roughness: 0.5 });
   MAT.signDark = std({ color: 0x17323f, roughness: 0.6 });

@@ -233,6 +233,9 @@ function doors(group, moving, floor, collision, signs) {
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
       if (signs.department(edge, outward, nearest.name)) departments.add(nearest);
     }
+    if (width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)) {
+      signs.warning(edge, high, outward, design.kind === 'or' ? '手术中' : '放射中');
+    }
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
