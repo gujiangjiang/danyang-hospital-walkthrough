@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFloor } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
@@ -14,6 +16,38 @@ import './styles.css';
 const surface = document.getElementById('scene');
 const fade = document.getElementById('entryFade');
 const clock = new THREE.Clock();
+
+function contactLighting(renderer, scene, camera) {
+  if (!renderer.extensions.has('EXT_color_buffer_float')) {
+    return { resize() {}, draw: () => renderer.render(scene, camera) };
+  }
+  const frame = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(1, 1), samples: 2,
+  });
+  const composed = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+  const ao = new GTAOPass(scene, camera, 1, 1);
+  ao.setGBuffer(frame.depthTexture);
+  ao.updateGtaoMaterial({ radius: .48, thickness: .29, distanceFallOff: .75, samples: 12, scale: 1.25 });
+  ao.updatePdMaterial({ samples: 10, radius: 3.5, depthPhi: 2.3 });
+  ao.blendIntensity = .93;
+  const output = new OutputPass();
+  output.renderToScreen = true;
+  const dimensions = new THREE.Vector2();
+  return {
+    resize() {
+      renderer.getDrawingBufferSize(dimensions);
+      frame.setSize(dimensions.x, dimensions.y);
+      composed.setSize(dimensions.x, dimensions.y);
+      ao.setSize(Math.max(1, Math.ceil(dimensions.x * .58)), Math.max(1, Math.ceil(dimensions.y * .58)));
+    },
+    draw() {
+      renderer.setRenderTarget(frame);
+      renderer.render(scene, camera);
+      ao.render(renderer, composed, frame);
+      output.render(renderer, null, composed);
+    },
+  };
+}
 
 function audioSetup() {
   let ac, volume, air, buffer, enabled = false;
@@ -99,6 +133,7 @@ function run() {
   const fill = new THREE.DirectionalLight(0xd9ecff, .42);
   fill.position.set(6, 11, -18);
   scene.add(fill);
+  const lightingRenderer = contactLighting(renderer, scene, camera);
   const localLights = Array.from({ length: 5 }, () => {
     const light = new THREE.PointLight(0xfff0de, 0, 5.3, 2);
     scene.add(light);
@@ -219,6 +254,7 @@ function run() {
 
   function resize() {
     renderer.setSize(window.innerWidth, window.innerHeight, false);
+    lightingRenderer.resize();
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.fov = camera.aspect < .92 ? 73 : 63;
     camera.updateProjectionMatrix();
@@ -267,7 +303,7 @@ function run() {
       // stacked during the walkthrough so daylight and the light well read correctly.
       built.forEach((entry, i) => { entry.group.visible = !traveling || i === floor - 1 || i === traveling.stop - 1; });
     }
-    renderer.render(scene, camera);
+    lightingRenderer.draw();
   }
 
   surface.addEventListener('webglcontextlost', event => {
