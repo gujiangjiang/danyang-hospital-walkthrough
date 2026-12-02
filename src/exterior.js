@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+import { MAT } from './materials.js';
+import { finish, lamp } from './finishes.js';
+import { batch, block, rectangle, surface } from './geometry.js';
+
+function landscaping(group, x, z, y = 0, scale = 1) {
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
+  const leaves = [0x577746, 0x557e4c, 0x718f57].map(color => new THREE.MeshStandardMaterial({ color, roughness: .95 }));
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.scale.setScalar(scale);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.074, .149, 2.77, 9), trunkMat);
+  trunk.position.y = 1.37;
+  g.add(trunk);
+  for (let i = 0; i < 9; i++) {
+    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(.72 + .15 * Math.sin(i * 5), 2), leaves[i % 3]);
+    mesh.position.set(Math.cos(i * 2.4) * .8, 2.61 + i * .123, Math.sin(i * 2.4) * .72);
+    mesh.scale.set(1.22, 1.24, 1.14);
+    g.add(mesh);
+  }
+  group.add(g);
+}
+
+export function buildExterior(scene, floors) {
+  const shell = new THREE.Group();
+  const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
+  const sidewalk = MAT.paving;
+  surface(shell, [rectangle(31, 24, 214, 163)], -.35, sidewalk, 2.6);
+  surface(shell, [rectangle(33, 58.99, 155, 12.8)], -.337, road);
+  for (let x = -21; x < 93; x += 7.31) surface(shell, [rectangle(x, 59.0, 3.32, .11)], -.332, MAT.laminate);
+  for (const x of [9.3, 16.7, 24.6, 31.7, 52.1, 57.5, 63, 71]) landscaping(shell, x, 51.8 + Math.sin(x * .9) * 1.2, -.34, 1.06);
+  for (const z of [1.4, 7.8, 16.1, 26.8, 33.5]) landscaping(shell, -5.24, z, -.33, 1.22);
+  for (const x of [14.7, 26.8, 43.2, 52.4, 63.1]) landscaping(shell, x, -5.15, -.33, 1.22);
+  for (const [x, z] of [[10, 45.4], [24.8, 44.6], [35.0, 32.0], [49.6, 31.45]]) {
+    block(shell, finish.cladding, x, .16, z, 1.50, .32, .65);
+    block(shell, MAT.grass, x, .336, z, 1.35, .065, .54);
+  }
+  block(shell, MAT.aluminium, 17.35, 3.61, 44.85, 10.66, .16, 3.24);
+  block(shell, finish.fixture, 17.35, 3.507, 44.85, 10.53, .071, 3.20);
+  for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
+  for (const x of [14.8, 17.32, 19.84]) lamp(shell, x, 45.28, 3.46, 1.62, .18);
+  block(shell, finish.cladding, 42.28, 4.045, 31.60, 15.60, .18, 3.85);
+  for (const x of [36.18, 48.15]) block(shell, finish.cladding, x, 1.95, 33.25, .48, 4.23, .45);
+
+  const court = floors[0].court;
+  surface(shell, [court], -.023, sidewalk, 1.92);
+  for (const [x, z, w, d] of [[10.03, 23.75, 1.53, 4.68], [13.25, 26.62, 3.40, 1.55], [10.10, 19.50, 1.39, 3.08]]) {
+    block(shell, finish.cladding, x, .183, z, w, .39, d);
+    block(shell, MAT.grass, x, .386, z, w - .126, .075, d - .12);
+    landscaping(shell, x, z, .38, .75);
+  }
+  for (const z of [22.01, 25.1]) {
+    block(shell, MAT.wood, 11.10, .48, z, .45, .065, 1.31);
+    block(shell, MAT.steel, 11.10, .22, z, .23, .46, .49);
+  }
+  const shade = new THREE.MeshStandardMaterial({ color: 0xcad4d0, roughness: .89 });
+  const fascia = new THREE.MeshStandardMaterial({ color: 0xa8b8b8, roughness: .46, metalness: .13 });
+  for (const [x, z, w, d, h] of [[22, 83, 23, 12, 13.5], [-18, 26, 14, 25, 11.3], [83, 25, 16, 18, 15.8], [50, -21, 23, 13, 12.4]]) {
+    block(shell, shade, x, h / 2 - .3, z, w, h, d);
+    for (let y = 2.2; y < h; y += 3.05) block(shell, fascia, x, y, z, w + .045, .84, d + .049);
+  }
+  batch(shell);
+  scene.add(shell);
+}
