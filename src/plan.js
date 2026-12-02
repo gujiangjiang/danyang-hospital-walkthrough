@@ -7,7 +7,7 @@ export const STOREY = 4.5;
 export const EYE = 1.67;
 export const MAP_VIEW = [-3.1, -2.45, 70.4, 49.6];
 
-const viewpoint = (name, detail, x, z, lookX, lookZ, kind) => ({ name, detail, x, z, lookX, lookZ, kind });
+const viewpoint = (name, detail, x, z, lookX, lookZ, kind, pitch = .018) => ({ name, detail, x, z, lookX, lookZ, kind, pitch });
 
 export const DIRECTORY = {
   1: {
@@ -26,6 +26,11 @@ export const DIRECTORY = {
       viewpoint('探视门厅', '内科住院部入口 · 导医及病员电梯', 43.7, 27.6, 46.7, 18.8, 'inpatient'),
       viewpoint('急诊电梯厅', '急诊交通核 · JZ1 / JZ2', 8.88, 9.469, 11.65, 9.469, 'lift'),
       viewpoint('病员电梯厅', '内科住院部 · 病员梯组', 39.50, 10.742, 37.2, 10.742, 'lift'),
+      viewpoint('急诊四联玻璃入口', '两侧固定玻璃 · 中间双扇可开启', 14.70, 46.30, 17.15, 43.799, 'hall'),
+      viewpoint('诊室走廊导视', '双面竖向科室牌 · 竖屏叫号 · 实墙分隔', 7.40, 36.85, 6.0, 34.36, 'clinic'),
+      viewpoint('抢救大厅入口', 'M1823 双扇门 · 竖排抢救大厅 · 地面引导', 22.47, 37.32, 22.47, 35.399, 'resus'),
+      viewpoint('影像科入口导视', 'CT 防护门 · 放射中灯箱 · 科室牌及叫号屏', 23.60, 6.90, 22.05, 5.689, 'ct'),
+      viewpoint('综合科洗手池', '图纸原位圆盆 · 感应龙头与手卫生配件', 2.0, 37.40, .906, 39.137, 'clinic', -.32),
     ],
   },
   2: {
@@ -39,6 +44,8 @@ export const DIRECTORY = {
       viewpoint('预留急诊手术', '图纸预留用房 · 手术台与无影灯布置示意', 3.65, 28.75, 2.7, 27.52, 'or'),
       viewpoint('DSA', '急诊手术及 DSA · 介入设备与控制室', 19.8, 39.95, 17.8, 39.45, 'or'),
       viewpoint('男更衣室', '急诊部 · 医护换装与值班区', 54.0, 15.85, 54.9, 16.8, 'staff'),
+      viewpoint('手术室入口', '透明观察窗 · 门上手术中警示灯', 4.70, 23.70, 2.443, 24.691, 'or'),
+      viewpoint('DSA 入口', 'ZDM15-Q4 防护推拉门 · 放射中警示灯', 17.50, 34.0, 15.95, 35.399, 'dsa'),
     ],
   },
   3: {

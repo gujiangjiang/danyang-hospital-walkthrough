@@ -64,10 +64,10 @@ export class Player {
     this.pitch = THREE.MathUtils.clamp(this.pitch - dy * LOOK_SCALE, -1.38, 1.38);
   }
 
-  moveTo(x, z, y, lookX, lookZ) {
+  moveTo(x, z, y, lookX, lookZ, pitch = .018) {
     this.position.set(x, y, z);
     this.yaw = Math.atan2(x - lookX, z - lookZ);
-    this.pitch = .018;
+    this.pitch = pitch;
     this.speed = this.bob = 0;
     this.keys.clear();
     this.syncCamera();
