@@ -18,7 +18,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from cad_openings import detect_doors, overlap, swings
-from cad_review import GLASS_BANDS, OPEN_PASSAGES, WALL_NOTES, WALL_RETURNS, reviewed_doors
+from cad_review import GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -365,6 +365,37 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
     return result
 
 
+def review_glazing(candidates, number, doors, columns):
+    """Require a plan note/window symbol; all other spans become masonry."""
+    windows, masonry = [], []
+    for window in candidates:
+        axis = LineString([window['a'], window['b']])
+        # WINDOW also carries the open leaf parallel to the threshold, 128 mm
+        # behind the CT/DR/DSA jambs. It is neither a pane nor another wall.
+        if any(axis.buffer(.16, cap_style=2).covers(LineString([d['a'], d['b']]))
+               and abs(axis.length - math.dist(d['a'], d['b'])) < .05 for d in doors):
+            continue
+        if window['type'] == 'window' and window['outside']:
+            window['evidence'] = [f'建筑{number + 13}', '外窗符号']
+            windows.append(window)
+            continue
+        specifications = GLASS_SPANS.get(number, []) if window['type'] == 'glass' else VISION_SPANS.get(number, [])
+        match = next((note for a, b, note in specifications
+                      if (box(*a, *b).buffer(.09) if a[0] != b[0] and a[1] != b[1]
+                          else LineString([a, b]).buffer(.12)).covers(axis)), None)
+        if match:
+            window['evidence'] = [f'建筑{number + 13}', match]
+            if number == 2 and window['type'] == 'glass':
+                window['low'] = .90
+            windows.append(window)
+        else:
+            # Unannotated curtain-layer runs are solid walls, including the
+            # emergency-hall facade and the comprehensive clinic south wall.
+            masonry.append(span_box(window['a'], window['b'], .24 if window['outside'] else .18))
+    cutouts = union_all([span_box(d['a'], d['b'], d['depth'] + .035) for d in doors])
+    return windows, union_all(masonry).difference(cutouts.union(columns))
+
+
 def load_lifts(lines, page):
     labels = room_text(page)
     axes = {'JZ1': 'west', 'JZ2': 'west', 'DT1': 'east', 'DT2': 'east',
@@ -435,7 +466,10 @@ def build_floor(page, number):
     glazing['WINDOW'] = [s for s in lines['WINDOW'] if s not in used_leaves]
     for layer in GLAZING_LAYERS:
         glazing.setdefault(layer, [])
-    windows = make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell) + openings_override
+    windows, opaque = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
+                                     number, doors, columns)
+    windows += openings_override
+    wall = wall.union(opaque).simplify(.005, preserve_topology=True)
     window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
     dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages]
     # Small closure is used to classify room cells only. Rendered walls retain

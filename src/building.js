@@ -113,7 +113,6 @@ function glazing(group, floor, collision) {
       low = edge.z < 6 && floor.id === 1 ? 1.05 : .92;
       high = 2.31;
     }
-    if (floor.id === 1 && w.outside && edge.z > 38 && edge.x > 8.7) low = .14;
     low = w.low ?? low;
     high = w.high ?? high;
     const depth = Math.max(.055, w.depth);

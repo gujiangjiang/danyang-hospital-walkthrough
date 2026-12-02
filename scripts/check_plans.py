@@ -33,6 +33,11 @@ def check(floor):
         assert not overlap(a, b), (number, 'overlapping doors', a.wkt, b.wkt)
 
     if number == 1:
+        walls = union_all(polygons(floor, 'walls'))
+        for at in [(2.5, 32.7), (3.0, 39.519), (11.0, 43.719)]:
+            assert walls.covers(Point(at)), ('Unannotated partition must be masonry', at)
+        assert not floor['glassPartitions'], 'The wound/trauma divider is a solid wall'
+        assert any(w['type'] == 'glass' and abs(w['a'][0] - 1.44) < .05 for w in floor['windows'])
         corridor = LineString([(7.37, 32.43), (7.37, 39.19)]).buffer(.235)
         assert not corridor.intersects(solids), 'A wall or column obstructs the clinic corridor'
         for name in ('急诊创伤科', '急诊综合科'):
@@ -48,6 +53,8 @@ def check(floor):
         for x in (24.999, 46.999):
             approach = LineString([(x, 6.22), (x, 4.57)]).buffer(.235)
             assert not approach.intersects(solids), 'Lab door must be clear on both sides of its threshold'
+    assert all(w.get('evidence') or w.get('code') or 'low' in w or number == 2 and w['outside']
+               for w in floor['windows']), 'Glazing requires a reviewed symbol or construction note'
     print(f'{number}F: {len(doors)} 个门洞与 {len(floor["rooms"])} 个平面单元通过检查')
 
 

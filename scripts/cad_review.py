@@ -105,12 +105,30 @@ OPEN_PASSAGES = {1: [{'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .18
 # The masonry jambs for these two entrances are on WALL.
 WALL_NOTES = {2: [(24.044, 4.881, 25.758, 5.448), (46.044, 4.881, 47.753, 5.448)]}
 
-# Glazing specified by construction notes on the wall layer itself.
-# Other glazing is read from the dedicated window / curtain-wall strokes.
+# Only the circled construction notes authorize a glass partition. CURTWALL
+# also contains ordinary walls in these PDFs; its layer name is not evidence.
 GLASS_BANDS = {
-    1: [(-.120, 32.606, 5.910, 32.795)],  # 清创室：玻璃隔断，耐火极限不低于0.75h
     3: [(-1.810, 18.490, 1.840, 18.910),  # EICU 隔离：窗台高900
         (3.470, 27.750, 3.660, 34.430)],  # 治疗室/库房：玻璃隔断至吊顶底
+}
+
+# 建筑14：西侧诊室后床/诊室之间的圈注玻璃，止于创伤科南墙；
+# 清创室的圈注引线指向后床竖向隔断，并非清创室/创伤科横向实墙。
+# 建筑15：儿童输液区南侧圈注「玻璃隔断，窗台900」。
+GLASS_SPANS = {
+    1: [((1.44, 8.60), (1.44, 35.42), '西侧诊室后床玻璃隔断；综合科除外')],
+    2: [((11.31, 16.68), (15.74, 16.68), '儿童输液区圈注：窗台900玻璃隔断')],
+}
+
+# Real internal windows, including lead-protected observation windows and
+# the sampling opening. Door-leaf strokes in WINDOW are excluded separately.
+VISION_SPANS = {
+    1: [((28.167, 2.739), (28.167, 4.242), 'CT 防护观察窗'),
+        ((31.365, 2.121), (31.365, 3.619), 'DR 防护观察窗')],
+    2: [((19.95, -1.12), (20.82, 4.10), '采样窗及传递窗'),
+        ((14.46, 36.301), (14.46, 38.10), 'DSA 防护观察窗'),
+        ((5.949, 35.911), (5.949, 37.71), '恢复区 C1818 观察窗')],
+    3: [((57.552, 15.54), (59.127, 15.54), 'MLC1 阳台侧窗')],
 }
 
 # The M5 partitions continue from the small leaf to the façade window.
