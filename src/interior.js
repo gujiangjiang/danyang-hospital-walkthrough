@@ -322,6 +322,11 @@ function showcase(rig, floor) {
     });
     posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
 
+    // A bed is visible behind each CAD-marked rear glazed clinic bay, matching
+    // the trauma duty-room treatment backdrop rather than leaving the glass empty.
+    for (const z of [10.25, 13.55, 16.95, 20.35, 24.20, 27.90])
+      fixed(prop.hospitalBed({ blanket: true }), .35, z, 0, [.94, 2.0]);
+
     signs.plaqueRow(22.97, 43.63, Math.PI, 2.94, [
       { title: '三级甲等医院', sub: '中华人民共和国卫生部' },
       { title: '南通大学\n附属丹阳医院', sub: '丹阳市人民医院' },
@@ -344,7 +349,7 @@ function showcase(rig, floor) {
     fixed(prop.ultrasound(), 13.94, 9.57, TURN, [.62, .58]);
     fixed(prop.examBed(), 15.30, 11.55, Math.PI, [.71, 1.97]);
     onObject(group, prop.curtainTrack(2.05, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),
-      15.30, 0, 11.55, 0);
+      16.10, 0, 11.55, TURN);
     fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
     const resuscitationBeds = [[25.68, 11.62, E], [25.68, 14.27, E], [25.68, 17.42, E],
       [17.99, 15.54, 0], [20.81, 15.62, 0], [13.43, 16.24, -.76], [15.32, 18.31, -.76],
@@ -466,10 +471,10 @@ function fitRooms(rig, floor) {
     switch (kind) {
       case 'ecg':
         fitted = put(workPod(name, 1.08), [[-.68, -.78], [-.68, .82], [0, -.8]], [1.10, .70]);
-        put(prop.examBed(), [[.78, -.18], [.68, .45], [1.0, .15]], [1.90, .72], TURN);
+        put(prop.examBed(), [[-.72, -.80], [-.78, .12], [.78, -.18]], [.72, 1.90], 0);
         put(prop.ecgMachine(), [[1.48, .62], [1.32, -.68], [.92, -.75]], [.52, .50], TURN);
         onObject(group, prop.curtainTrack(2.0, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),
-          x + .80, 0, z + .05, TURN);
+          x - .17, 0, z - .80, TURN);
         break;
       case 'dental':
         fitted = put(workPod(name, 1.08), [[-.65, -.62], [-.60, -.85], [0, -.82]], [1.10, .70]);
@@ -483,20 +488,23 @@ function fitRooms(rig, floor) {
       case 'clinic':
         if (name === '急诊妇科') {
           fitted = put(workPod(name, 1.08), [[-.64, -.72], [-.58, -.82], [0, -.82]], [1.10, .70]);
-          put(prop.gynecologyBed(), [[.82, .10], [.78, .22], [1.02, .25]], [.76, 1.90]);
+          put(prop.gynecologyBed(), [[-.78, .05], [-.68, .18], [.82, .10]], [.76, 1.90]);
           put(prop.medCart(), [[1.38, -.70], [1.40, -.85], [1.35, .66]], [.58, .54], TURN);
+          onObject(group, prop.curtainTrack(1.90, { y: floor.ceiling - .12, retracted: .72, bottom: .12 }),
+            x - .76, 0, z + .05, TURN);
         } else if (name === '急诊眼科') {
           fitted = put(workPod(name, 1.08), [[-.62, -.64], [-.58, -.86], [0, -.82]], [1.10, .70]);
+          put(prop.examBed(), [[-.82, -.02], [-.76, .15], [.82, .10]], [.72, 1.91], 0);
           put(prop.eyeExamUnit(), [[.84, .12], [.80, .34], [1.02, .06]], [.62, .68], TURN);
           put(prop.sideChair(), [[.72, 1.03], [.96, .82]], [.48, .48], Math.PI);
         } else if (name === '急诊耳鼻喉科') {
           fitted = put(workPod(name, 1.08), [[-.62, -.68], [-.60, -.84], [0, -.82]], [1.10, .70]);
-          put(prop.examBed(), [[.70, .05], [.84, -.04], [.88, .24]], [.70, 1.82]);
+          put(prop.examBed(), [[-.82, -.02], [-.76, .15], [.70, .05]], [.70, 1.82], 0);
           put(prop.entScope(), [[-1.13, .90], [-1.28, .82], [-1.08, .72]], [.56, .52], TURN);
         } else {
           fitted = put(workPod(name, 1.34), work, [1.35, .75]);
           if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
-          put(prop.examBed(), [[-1.69, .70], [-.52, 1.18], [1.11, -.73], [1.20, .39]], [.72, 1.91], TURN);
+          put(prop.examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
           if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         }
         break;
