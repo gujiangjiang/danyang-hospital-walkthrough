@@ -119,6 +119,70 @@ function counter(width, name, theme, pods = 2) {
   return g;
 }
 
+function tracedWorktop(rig, runs, seats, plaque) {
+  const top = plaque ? 1.055 : .76;
+  for (const [left, north, right, south] of runs) {
+    const x = (left + right) / 2, z = (north + south) / 2;
+    const w = right - left, d = south - north;
+    block(rig.group, plaque ? MAT.corian : MAT.laminate, x, top - .025, z, w, .05, d);
+    if (plaque) {
+      block(rig.group, finish.greige, x, .53, z, w - .016, .95, d - .016);
+      block(rig.group, finish.skirting, x, .063, z, w - .060, .125, d - .060);
+    } else {
+      for (const [a, b] of rectangle(x, z, w - .15, d - .15)) {
+        block(rig.group, finish.frame, a, (top - .05) / 2, b, .048, top - .05, .048);
+      }
+    }
+    rig.collision.add([rectangle(x, z, w, d)]);
+  }
+  for (const [x, z, yaw] of seats) {
+    onObject(rig.group, prop.computer({ scale: plaque ? .81 : .88 }), x, top, z, yaw);
+    rig.place(prop.officeChair(), x + Math.sin(yaw) * .62, z + Math.cos(yaw) * .62,
+      yaw + Math.PI, [.52, .53]);
+  }
+  if (plaque) {
+    const [x, z, yaw, title, theme] = plaque;
+    sign(rig.group, x, .62, z, yaw, title.length > 4 ? 1.48 : 1.06, .23, title, '', { theme, kind: 'room' });
+  }
+}
+
+function cadWorkplaces(rig, floor) {
+  if (floor.id === 1) {
+    // 建筑14：创伤科的转角桌、综合科的双工位与西侧职工休息床。
+    tracedWorktop(rig, [[2.16, 35.00, 3.60, 35.42], [2.94, 33.98, 3.60, 35.00]],
+      [[3.13, 34.65, E]]);
+    tracedWorktop(rig, [[.84, 35.61, 3.49, 35.99], [1.55, 35.99, 2.95, 37.09]],
+      [[1.70, 36.55, E], [2.80, 36.55, W]]);
+    const rest = new THREE.Group();
+    block(rest, finish.greige, 0, .22, 0, .87, .39, 1.99);
+    block(rest, MAT.bedSheet, 0, .443, 0, .86, .13, 1.94);
+    block(rest, MAT.laminate, 0, .42, -.98, .882, .72, .065);
+    block(rest, MAT.bedSheet, 0, .526, -.72, .71, .09, .33);
+    block(rest, MAT.blanket, 0, .521, .21, .842, .046, 1.29);
+    rig.place(rest, .331, 33.790, 0, [.884, 2.02], false);
+    rig.place(prop.examBed(), 2.81, 38.76, W, [.72, 1.91]);
+
+    // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
+    tracedWorktop(rig, [[24.56, 19.62, 26.24, 20.37], [24.56, 20.37, 25.36, 24.63],
+      [24.56, 24.63, 25.73, 24.93]], [[25.07, 21.07, W], [25.07, 23.22, W]],
+    [24.547, 22.16, E, '医护工作站', 'emergency']);
+    tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
+      [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
+  } else if (floor.id === 2) {
+    // 建筑15：护士站、穿刺共用 L 台，外侧 3600 / 6550 mm。
+    tracedWorktop(rig, [[17.20, 16.637, 20.798, 17.437], [19.998, 17.437, 20.798, 22.288]],
+      [[18.11, 17.06, 0], [19.16, 17.06, 0], [20.27, 19.24, E], [20.27, 21.34, E]],
+    [20.811, 19.69, W, '穿刺 · 护士站', 'inpatient']);
+  } else {
+    // 建筑16：急诊病房与 EICU 两处护士站各自按原图转角和工位朝向。
+    tracedWorktop(rig, [[27.69, 8.009, 30.391, 8.759], [29.591, 8.759, 30.391, 14.491]],
+      [[28.76, 8.44, 0], [29.85, 9.50, E], [29.85, 11.65, E], [29.85, 13.74, E]],
+    [30.404, 11.42, W, '护士站', 'inpatient']);
+    tracedWorktop(rig, [[3.49, 22.48, 5.95, 23.24], [3.49, 23.24, 4.24, 27.46]],
+      [[3.98, 24.06, W], [3.98, 26.20, W]], [3.478, 24.86, E, 'EICU 护士站', 'clinical']);
+  }
+}
+
 function posterBank(signs, x, z, yaw, names) {
   names.forEach((title, i) => {
     const shift = (i - (names.length - 1) / 2) * .77;
@@ -224,7 +288,6 @@ function showcase(rig, floor) {
     fixed(prop.benchRow(3), 34.02, 17.83, TURN, [1.60, .52]);
     for (const z of [24.05, 27.08]) fixed(prop.benchRow(4, { color: MAT.fabricGrey }), 35.13, z, TURN, [2.10, .55]);
     for (const x of [35.67, 47.73]) fixed(prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
-    fixed(counter(2.65, '导医', 'inpatient', 2), 47.38, 18.97, -TURN, [2.78, .82]);
     fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
@@ -251,7 +314,6 @@ function showcase(rig, floor) {
       [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.34, 24.12, 0],
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
       [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]]) bed(x, z, yaw, true);
-    fixed(counter(3.89, '医护工作站', 'emergency', 2), 25.22, 22.28, -TURN, [4.03, .80]);
     fixed(prop.medCart(), 22.1, 24.67, Math.PI, [.63, .55]);
     fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
@@ -279,8 +341,6 @@ function showcase(rig, floor) {
         place(prop.ivPole(), x + .04, z + .50, 0, [.17, .17]);
       }
     }
-    fixed(counter(3.2, '穿刺 · 护士站', 'inpatient', 2), 18.8, 19.2, TURN, [3.38, .89]);
-    fixed(counter(1.8, '穿刺', 'clinical', 1), 19.83, 17.15, 0, [1.9, .80]);
     signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
     posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
     place(prop.waterDispenser(), 28.12, 23.03, -TURN, [.42, .46]);
@@ -308,7 +368,7 @@ function showcase(rig, floor) {
     fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
     precautions(signs, 17.38, 36.75, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
-    exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '检验大厅沿原墙线设置带窗台的玻璃隔断，保留采样、人员、耗材及污物出入口。室内陈设包括工作台、分析仪与样本架。', 39.65, 3.83);
+    exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
     exhibit('预留急诊手术', '二层 / 急诊手术区', '图纸标注为预留用房。本预览以手术台、双头无影灯、麻醉机、洁净饰面及旁侧刷手准备空间演示使用情境。', 2.8, 28.72);
   } else {
@@ -316,8 +376,6 @@ function showcase(rig, floor) {
     banner(39.39, 6.73, 0, 3.92, '急诊留观 · 护理单元', 'OBSERVATION WARD', '←', 'inpatient');
     banner(8.12, 15.64, .02, 3.22, 'EICU · 急诊重症监护', 'EMERGENCY INTENSIVE CARE', '↑', 'emergency');
     banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', '←', 'emergency');
-    fixed(counter(3.48, '护士站', 'inpatient', 2), 29.04, 10.44, TURN, [3.57, .82]);
-    fixed(counter(3.16, 'EICU 护士站', 'clinical', 2), 4.66, 24.65, -TURN, [3.25, .88]);
     signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', { theme: 'clinical', kind: 'tall' });
 
     // Traced bed centres and head-wall orientation, grouped by room/row.
@@ -348,6 +406,7 @@ function fitRooms(rig, floor) {
   const doorCenters = floor.doors.map(d => [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2]);
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
+    if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
     const put = (item, offsets, size, yaw = 0) => {
@@ -381,7 +440,7 @@ function fitRooms(rig, floor) {
         put(prop.cabinet({ w: .72, h: 1.58 }), tall, [.72, .48], TURN);
         break;
       case 'nurse':
-        if (!/工作站/.test(name) && Math.abs(x - 29.0) > 1.2 && Math.abs(x - 18.8) > 1.6 && Math.abs(x - 5) > 1.0)
+        if (floor.id === 2 && z > 30)
           fitted = put(counter(1.44, '护士站', 'inpatient', 1), service, [1.58, .74]);
         break;
       case 'treatment': case 'scrub': case 'wash': case 'wc':
@@ -466,6 +525,7 @@ export function furnish(group, floor, collision, signs) {
     return true;
   };
   const rig = { group, place, exhibit, bed, collision, signs };
+  cadWorkplaces(rig, floor);
   showcase(rig, floor);
   fitRooms(rig, floor);
   return exhibits;
