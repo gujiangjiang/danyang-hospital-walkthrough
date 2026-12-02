@@ -486,7 +486,8 @@ function fitRooms(rig, floor) {
     if (poly && fitted) set.add(poly);
   }
 
-  for (const [i, [x, z, yaw]] of (floor.id === 1 ? [[8.55, 33.8, TURN], [34.45, 16.1, TURN], [48.35, 27, -TURN]]
+  // 建筑14「扩大前室」与谈话间外走廊交界没有设备符号，保持过道净空。
+  for (const [i, [x, z, yaw]] of (floor.id === 1 ? [[34.45, 16.1, TURN], [48.35, 27, -TURN]]
     : floor.id === 2 ? [[32.04, 7.7, 0], [8.55, 28.2, TURN], [40.86, 16.18, Math.PI]]
     : [[34.39, 14.63, 0], [7.65, 6.4, 0], [6.54, 20.85, -TURN]]).entries()) {
     if (!collision.slab.some(p => inPolygon(p, x, z))) continue;
