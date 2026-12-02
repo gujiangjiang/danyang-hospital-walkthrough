@@ -112,6 +112,24 @@ function ct() {
   return g;
 }
 
+function dsaGantry() {
+  const g = new THREE.Group();
+  const arm = new THREE.Mesh(new THREE.TorusGeometry(.865, .077, 14, 56, Math.PI * 1.43), MAT.plasticWhite);
+  arm.rotation.set(0, TURN, -.29);
+  onObject(g, arm, -.23, 1.04, .02, TURN);
+  const yoke = new THREE.Mesh(new THREE.TorusGeometry(.93, .052, 10, 56, Math.PI * 1.43), MAT.aluminium);
+  yoke.rotation.set(0, TURN, -.29);
+  yoke.position.set(-.23, 1.04, .02);
+  g.add(yoke);
+  block(g, MAT.plasticGrey, -.32, 2.66, .05, .34, .71, .44);
+  block(g, MAT.steel, -.32, 2.99, .04, 2.62, .04, .34);
+  block(g, MAT.plasticWhite, -.29, 1.77, -.60, .51, .27, .44, .15);
+  block(g, MAT.darkMetal, -.29, 1.618, -.60, .40, .03, .38, .15);
+  block(g, MAT.plasticWhite, -.29, .34, .61, .40, .32, .47);
+  onObject(g, prop.patientMonitor({ mount: 'arm' }), 1.0, 1.98, -.53, -.5);
+  return g;
+}
+
 function showcase(rig, floor) {
   const { group, place, exhibit, bed } = rig;
   const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
@@ -181,6 +199,57 @@ function showcase(rig, floor) {
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '依照平面布置复原床位方向，配置围帘、床旁监护仪、吊臂、治疗车与护士工作台。', 22.68, 26.21);
+  } else if (floor.id === 2) {
+    banner(40.76, 6.52, 0, 4.62, '急诊检验 · 采样', 'EMERGENCY LABORATORY', '↑');
+    banner(29.32, 15.08, 0, 3.52, '成人输液区 · 护士站', 'INFUSION  /  NURSE STATION', '↑', 'inpatient');
+    banner(20.73, 8.44, 0, 3.92, '儿童输液区 · 雾化', 'PEDIATRIC INFUSION', '↑', 'inpatient');
+    banner(7.11, 29.34, 0, 3.31, '急诊手术 · DSA', 'OPERATING SUITE', '↑', 'clinical');
+    banner(40.63, 14.82, Math.PI, 3.42, '病员电梯厅', 'INPATIENT ELEVATORS', '↑', 'inpatient');
+    for (const z of [17.36, 18.67, 20.0, 21.29, 23.01, 24.21, 25.41, 26.65, 27.88]) {
+      for (const [i, x] of [22.54, 24.22, 26.19, 27.82].entries()) {
+        if (z > 24.7 && i === 3 && z !== 26.65) continue;
+        for (const s of [-.28, .28]) place(prop.infusionChair(), x + s, z, 0, [.51, .73]);
+        place(prop.ivPole(), x + .45, z - .25, 0, [.15, .15]);
+      }
+    }
+    for (const z of [8.92, 12.11]) {
+      for (const x of z < 10 ? [20.45, 22.5, 24.56, 26.48] : [15.5, 17.5, 19.58, 21.64, 23.65, 25.64]) {
+        place(prop.infusionChair(), x, z, TURN, [.61, .85]);
+        place(prop.ivPole(), x + .04, z + .50, 0, [.17, .17]);
+      }
+    }
+    fixed(counter(3.2, '穿刺 · 护士站', 'inpatient', 2), 18.8, 19.2, TURN, [3.38, .89]);
+    fixed(counter(1.8, '穿刺', 'clinical', 1), 19.83, 17.15, 0, [1.9, .80]);
+    sign(group, 25.70, 2.32, 27.13, Math.PI, 3.54, .61, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
+    posterBank(group, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
+    place(prop.waterDispenser(), 28.12, 23.03, -TURN, [.42, .46]);
+    place(prop.supplyTrolley(), 21.15, 20.76, 0, [.69, .50]);
+    place(prop.binPair(), 21.0, 25.66, 0, [.70, .42]);
+    place(prop.plant(), 30.35, 24.95, 0, [.53, .55]);
+    for (const [x, z, yaw] of [[29.92, 9.07, E], [29.89, 11.09, E], [29.92, 13.02, E], [15.33, 10.19, Math.PI]]) bed(x, z, yaw, false, false);
+    for (const z of [.85, 2.66, 5.02]) {
+      const stations = z > 4 ? [27.65, 30.92, 34.2, 37.5, 40.74, 43.92, 49.72, 51.9] : [26.0, 30.3, 34.7, 39.0, 43.5, 47.75, 51.2];
+      for (const x of stations)
+        place(prop.labBench({ w: 2.65, d: .77 }), x, z, z > 4 ? Math.PI : 0, [2.65, .80]);
+    }
+    for (const [x, z] of [[31.5, 2.66], [38.4, .81], [41.18, 4.95], [47.1, 2.67], [23.76, .04]])
+      place(prop.analyzer(), x, z, 0, [.93, .63]);
+    fixed(counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
+    for (const z of [1.57, 3.07]) place(prop.sideChair(), 18.55, z, TURN, [.59, .55]);
+    fixed(prop.operatingTable(), 2.66, 28.05, .11, [.82, 2.15]);
+    onObject(group, prop.surgicalLight(), 2.69, 1.97, 26.98);
+    fixed(prop.anesthesiaMachine(), 3.98, 27.15, -.25, [.65, .61]);
+    fixed(prop.medCart(), 4.36, 29.39, TURN, [.62, .56]);
+    fixed(prop.biosafetyCabinet(), .66, 28.97, TURN, [1.17, .80]);
+    fixed(prop.operatingTable(), 17.44, 39.03, -TURN, [.83, 2.16]);
+    onObject(group, dsaGantry(), 17.2, 0, 39.25);
+    fixed(prop.anesthesiaMachine(), 15.50, 40.23, .1, [.68, .63]);
+    fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
+    precautions(group, 17.38, 36.75, 0, 'DSA 介入室', '检查中请勿进入');
+    for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
+    exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '检验大厅沿原墙线设置带窗台的玻璃隔断，保留采样、人员、耗材及污物出入口。室内陈设包括工作台、分析仪与样本架。', 39.65, 3.83);
+    exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
+    exhibit('预留急诊手术', '二层 / 急诊手术区', '图纸标注为预留用房。本预览以手术台、双头无影灯、麻醉机、洁净饰面及旁侧刷手准备空间演示使用情境。', 2.8, 28.72);
   }
 }
 
