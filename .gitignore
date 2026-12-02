@@ -1,3 +1,10 @@
 node_modules/
 __pycache__/
 .DS_Store
+
+# 本地任务步骤和开发日志不属于交付内容。
+task-*.md
+tasks-*.md
+todo-*.md
+plan-????-??-??.md
+.dev-server.log
