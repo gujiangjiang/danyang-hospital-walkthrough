@@ -57,11 +57,11 @@ export function finishMaterials() {
 const signMaterials = new Map();
 const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8' };
 
-export function signFace(title, sub, { theme = 'clinical', arrow = '', code = '', kind = 'standard' } = {}) {
-  const key = JSON.stringify([title, sub, theme, arrow, code, kind]);
-  if (signMaterials.has(key)) return signMaterials.get(key);
-  const w = kind === 'room' ? 512 : 1024;
+export function signFace(title, sub, { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect } = {}) {
   const h = kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
+  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w]);
+  if (signMaterials.has(key)) return signMaterials.get(key);
   const textured = canvasTex(w, h, ctx => {
     const background = colors[theme];
     const darkInk = theme === 'light';
@@ -107,13 +107,14 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   frame.name = title;
   frame.position.set(x, y, z);
   frame.rotation.y = yaw;
+  const print = { ...options, aspect: (width - .016) / (height - .016) };
   block(frame, options.theme === 'light' ? MAT.corian : MAT.wallDark, 0, 0, 0, width, height, .039);
   const geo = new THREE.PlaneGeometry(width - .016, height - .016);
-  const face = new THREE.Mesh(geo, signFace(title, sub, options));
+  const face = new THREE.Mesh(geo, signFace(title, sub, print));
   face.position.z = .021;
   frame.add(face);
   if (options.back) {
-    const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...options, arrow: options.back.arrow }));
+    const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...print, arrow: options.back.arrow }));
     rear.position.z = -.021;
     rear.rotation.y = Math.PI;
     frame.add(rear);
