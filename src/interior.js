@@ -309,11 +309,12 @@ function showcase(rig, floor) {
     fixed(prop.ultrasound(), 13.94, 9.57, TURN, [.62, .58]);
     fixed(prop.examBed(), 15.30, 11.55, Math.PI, [.71, 1.97]);
     fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
-    for (const [x, z, yaw] of [[25.68, 11.62, E], [25.68, 14.27, E], [25.68, 17.42, E],
+    const resuscitationBeds = [[25.68, 11.62, E], [25.68, 14.27, E], [25.68, 17.42, E],
       [17.99, 15.54, 0], [20.81, 15.62, 0], [13.43, 16.24, -.76], [15.32, 18.31, -.76],
-      [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.34, 24.12, 0],
+      [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.55, 24.45, 0],
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
-      [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]]) bed(x, z, yaw, true);
+      [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
+    resuscitationBeds.forEach(([x, z, yaw], i) => bed(x, z, yaw, true, true, i + 1));
     fixed(prop.medCart(), 22.1, 24.67, Math.PI, [.63, .55]);
     fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
@@ -321,7 +322,7 @@ function showcase(rig, floor) {
       signs.hanging(x, z, Math.PI, .98, title, '抢救床位', { theme: 'emergency', kind: 'room' });
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
-    exhibit('抢救与床旁监护', '一层 / 急诊急救', '依照平面布置复原床位方向，配置围帘、床旁监护仪、吊臂、治疗车与护士工作台。', 22.68, 26.21);
+    exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {
     banner(40.76, 6.52, 0, 4.62, '急诊检验 · 采样', 'EMERGENCY LABORATORY', '↑');
     banner(29.32, 15.08, 0, 3.52, '成人输液区 · 护士站', 'INFUSION  /  NURSE STATION', '↑', 'inpatient');
@@ -368,6 +369,7 @@ function showcase(rig, floor) {
     fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
     precautions(signs, 17.38, 36.75, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
+    bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
     exhibit('预留急诊手术', '二层 / 急诊手术区', '图纸标注为预留用房。本预览以手术台、双头无影灯、麻醉机、洁净饰面及旁侧刷手准备空间演示使用情境。', 2.8, 28.72);
@@ -389,8 +391,8 @@ function showcase(rig, floor) {
       [48.02, E, [19.45, 21.68]], [50.28, W, [18.27, 19.96, 21.64]],
     ];
     for (const [x, yaw, row] of wardBeds) for (const z of row) bed(x, z, yaw);
-    bed(33.64, 2.35, E, true);
-    bed(14.51, 17.02, .81, true);
+    bed(33.64, 2.35, E, true, true, 1);
+    bed(14.51, 17.02, .81, true, true, 2);
     for (const z of [16.62, 20.22, 24.74, 27.55, 31.10, 33.91, 37.20]) bed(-.53, z, W, true);
     fixed(prop.linenTrolley(), 8.87, 6.45, 0, [.56, .71]);
     fixed(prop.medCart(), 4.52, 27.95, TURN, [.59, .55]);
@@ -508,14 +510,19 @@ export function furnish(group, floor, collision, signs) {
     return true;
   };
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
-  const bed = (x, z, yaw, icu = false, fitted = true) => {
+  const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null) => {
     const item = prop.hospitalBed({ icu });
     if (!place(item, x, z, yaw, [1.03, 2.14], fitted)) return false;
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
     onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
-    onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
-    if (icu) {
+    if (resusNumber !== null) {
+      const number = String(resusNumber).padStart(2, '0');
+      setup.add(prop.resuscitationPendant(floor.ceiling, number));
+    } else {
+      onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
+    }
+    if (icu && resusNumber === null) {
       onObject(setup, prop.ceilingArm({ length: .98, monitor: false }), -.29, floor.ceiling - .067, -.69, TURN);
       onObject(setup, prop.patientMonitor(), .66, 1.15, -.71, -.18);
       onObject(setup, prop.ivPole(), -.75, 0, -.43);
