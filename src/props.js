@@ -676,3 +676,515 @@ export function ultrasound() {
   }
   return g;
 }
+
+/* ------------------------------------------------------------------ */
+/* laboratory                                                          */
+/* ------------------------------------------------------------------ */
+
+export function labBench({ w = 2.4, h = 0.9, d = 0.75 } = {}) {
+  const g = new THREE.Group();
+  put(g, box(w, 0.05, d, MAT.corian), 0, h, 0);
+  put(g, box(w - 0.06, 0.7, d - 0.1, MAT.laminate), 0, h - 0.38, 0);
+  for (let i = 0; i < Math.floor(w / 1.2); i++) {
+    put(g, box(0.9, 0.03, 0.02, MAT.darkMetal), -w / 2 + 0.6 + i * 1.2, h - 0.3, d / 2 - 0.05);
+  }
+  // analyser + glassware
+  put(g, cushion(.58, .42, .46, .035, MAT.plasticWhite), w / 2 - .50, h + .21, -.05);
+  put(g, box(.55, .085, .425, MAT.plasticGrey), w / 2 - .50, h + .076, -.05);
+  put(g, box(.50, .025, .399, MAT.darkMetal), w / 2 - .50, h + .321, -.05);
+  const led = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), MAT.screen);
+  led.position.set(w / 2 - 0.5, h + 0.28, d / 2 - 0.27);
+  g.add(led);
+  put(g, box(.18, .028, .11, MAT.plasticDark), -w / 2 + .49, h + .035, .145);
+  for (let i = 0; i < 5; i++) {
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.11, 8),
+      new THREE.MeshPhysicalMaterial({ color: 0xd8eef2, transparent: true, opacity: 0.55, roughness: 0.1 }));
+    tube.position.set(-w / 2 + .412 + i * .040, h + .087, .145);
+    g.add(tube);
+    put(g, cyl(.017, .022, i % 2 ? MAT.blueAccent : MAT.red, 8), tube.position.x, h + .145, .145);
+  }
+  return g;
+}
+
+export function analyzer({ h = 1.5 } = {}) {
+  const g = new THREE.Group();
+  put(g, box(0.9, h, 0.62, MAT.plasticWhite), 0, h / 2, 0);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), scrMat(emrTexture(), 0.8));
+  scr.position.set(0, h - 0.28, 0.32);
+  g.add(scr);
+  put(g, box(0.7, 0.06, 0.02, MAT.plasticGrey), 0, 0.7, 0.32);
+  put(g, box(0.8, 0.16, 0.04, MAT.plasticDark), 0, h * 0.45, 0.32);
+  return g;
+}
+
+export function biosafetyCabinet() {
+  const g = new THREE.Group();
+  put(g, box(1.1, 0.85, 0.75, MAT.plasticWhite), 0, 0.43, 0);
+  put(g, box(1.1, 0.62, 0.75, MAT.plasticWhite), 0, 1.2, 0);
+  const sash = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.4), MAT.glass);
+  sash.position.set(0, 1.02, 0.375);
+  g.add(sash);
+  put(g, box(1.12, 0.05, 0.78, MAT.plasticWhite), 0, 1.52, 0);
+  return g;
+}
+
+/* ------------------------------------------------------------------ */
+/* fixtures                                                            */
+/* ------------------------------------------------------------------ */
+
+export function sinkUnit({ mirror = true, width = 1.2 } = {}) {
+  const g = new THREE.Group();
+  put(g, box(width, 0.75, 0.5, MAT.laminate), 0, 0.38, 0);
+  put(g, box(width - 0.05, 0.08, 0.52, MAT.corian), 0, 0.78, 0);
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.12, 20), MAT.plasticWhite);
+  basin.position.set(0, 0.83, 0.02);
+  g.add(basin);
+  const tap = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 8, 16, Math.PI / 2), MAT.chrome);
+  tap.position.set(0, 0.95, -0.12);
+  tap.rotation.x = Math.PI / 2;
+  g.add(tap);
+  if (mirror) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.2, 1.0), MAT.mirror);
+    m.position.set(0, 1.62, -0.24);
+    g.add(m);
+    put(g, box(width - 0.12, 1.06, 0.03, MAT.aluminium), 0, 1.62, -0.27);
+  }
+  put(g, box(0.07, 0.16, 0.07, MAT.plasticWhite), 0.36, 0.88, -0.1);
+  return g;
+}
+
+export function toiletStall() {
+  const g = new THREE.Group();
+  put(g, box(0.06, 2.0, 1.5, MAT.laminate), -0.6, 1.0, 0);
+  const door = box(0.05, 1.9, 0.68, MAT.laminate);
+  put(g, door, 0.6, 0.95, -0.75);
+  put(g, box(0.03, 1.9, 0.03, MAT.aluminium), 0.6, 0.95, -1.1);
+  put(g, box(0.38, 0.4, 0.55, MAT.plasticWhite), 0, 0.2, 0.1);
+  put(g, box(0.4, 0.05, 0.55, MAT.plasticWhite), 0, 0.42, 0.1);
+  put(g, box(0.06, 0.04, 0.55, MAT.chrome), 0.35, 0.75, 0.1);
+  put(g, box(0.16, 0.42, 0.16, MAT.plasticWhite), 0, 0.6, -0.25);
+  return g;
+}
+
+export function showerRoom() {
+  const g = new THREE.Group();
+  put(g, box(0.9, 0.06, 1.2, MAT.tileFloor), 0, 0.03, 0);
+  put(g, new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.9), MAT.glass), 0, 1.0, 0.6).rotation.y = 0;
+  put(g, cyl(0.02, 1.0, MAT.chrome, 8), 0.4, 1.8, -0.5);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.02, 0.08, 14), MAT.chrome);
+  head.position.set(0.4, 2.28, -0.45);
+  g.add(head);
+  return g;
+}
+
+export function waterDispenser() {
+  const g = new THREE.Group();
+  put(g, box(0.32, 1.0, 0.34, MAT.plasticWhite), 0, 0.5, 0);
+  put(g, box(0.14, 0.16, 0.06, MAT.plasticGrey), 0, 0.72, 0.19);
+  const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.38, 16),
+    new THREE.MeshPhysicalMaterial({ color: 0xcde9f5, transparent: true, opacity: 0.6, roughness: 0.15 }));
+  bottle.position.set(0, 1.2, 0);
+  g.add(bottle);
+  return g;
+}
+
+export function sanitizerStand() {
+  const g = new THREE.Group();
+  put(g, cyl(0.02, 1.1, MAT.steel, 8), 0, 0.55, 0);
+  put(g, cyl(0.22, 0.03, MAT.steel, 16), 0, 0.02, 0);
+  put(g, box(0.11, 0.2, 0.11, MAT.plasticWhite), 0, 1.16, 0);
+  put(g, box(0.03, 0.05, 0.04, MAT.chrome), 0, 1.04, 0.06);
+  return g;
+}
+
+export function fireCabinet() {
+  const g = new THREE.Group();
+  put(g, box(0.8, 1.1, 0.22, MAT.red), 0, 1.35, 0);
+  put(g, box(0.7, 0.9, 0.02, MAT.glassFrost), 0, 1.35, 0.12);
+  put(g, box(0.62, 0.16, 0.02, MAT.signWhite), 0, 1.72, 0.13);
+  const reel = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 20), MAT.red);
+  reel.position.set(0, 0.85, 0.2);
+  g.add(reel);
+  return g;
+}
+
+export function binPair() {
+  const g = new THREE.Group();
+  put(g, box(0.3, 0.5, 0.3, MAT.yellow), -0.2, 0.25, 0);
+  put(g, box(0.3, 0.5, 0.3, MAT.darkMetal), 0.2, 0.25, 0);
+  put(g, box(0.32, 0.04, 0.32, MAT.yellow), -0.2, 0.52, 0);
+  put(g, box(0.32, 0.04, 0.32, MAT.darkMetal), 0.2, 0.52, 0);
+  return g;
+}
+
+export function linenTrolley() {
+  const g = new THREE.Group();
+  put(g, box(0.7, 0.08, 0.5, MAT.aluminium), 0, 0.7, 0);
+  put(g, box(0.66, 0.22, 0.46, MAT.bedSheet), 0, 0.85, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    put(g, cyl(0.02, 0.7, MAT.chrome, 8), sx * 0.32, 0.35, sz * 0.22);
+    const w = cyl(0.05, 0.03, MAT.rubber, 8);
+    w.rotation.z = Math.PI / 2;
+    put(g, w, sx * 0.32, 0.05, sz * 0.22);
+  }
+  put(g, cyl(0.02, 0.9, MAT.chrome, 8), -0.36, 1.0, 0);
+  put(g, box(0.5, 0.02, 0.02, MAT.chrome), -0.12, 1.45, 0);
+  return g;
+}
+
+export function medCart() {
+  const g = new THREE.Group();
+  put(g, box(0.6, 0.08, 0.46, MAT.plasticWhite), 0, 0.82, 0);
+  for (let i = 0; i < 4; i++) {
+    put(g, box(0.56, 0.16, 0.42, i === 0 ? MAT.plasticGrey : MAT.plasticWhite), 0, 0.7 - i * 0.18, 0);
+    put(g, box(0.24, 0.02, 0.02, MAT.darkMetal), 0, 0.66 - i * 0.18, 0.22);
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const w = cyl(0.05, 0.03, MAT.rubber, 8);
+    w.rotation.z = Math.PI / 2;
+    put(g, w, sx * 0.24, 0.05, sz * 0.18);
+  }
+  put(g, box(0.3, 0.05, 0.2, MAT.plasticGrey), 0, 0.88, 0.05);
+  return g;
+}
+
+export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63 } = {}) {
+  const g = new THREE.Group();
+  put(g, box(len, .035, .045, MAT.aluminium), 0, y, 0);
+  for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
+  const width = (1 - retracted) * (len - .10);
+  const start = -len / 2 + .055;
+  const cloth = new THREE.PlaneGeometry(width, 1.61, 24, 3);
+  const vertices = cloth.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const wave = (vertices.getX(i) / width + .5) * Math.PI * 11;
+    vertices.setZ(i, Math.sin(wave) * .025);
+    if (vertices.getY(i) < -.7) vertices.setY(i, vertices.getY(i) + .012 * Math.cos(wave));
+  }
+  cloth.computeVertexNormals();
+  const c = new THREE.Mesh(cloth, MAT.curtain);
+  c.position.set(start + width / 2, y - .835, 0);
+  g.add(c);
+  for (let i = 0; i < 7; i++) {
+    put(g, box(.017, .048, .026, MAT.plasticWhite), start + width * i / 6, y - .029, 0);
+  }
+  return g;
+}
+
+export function privacyScreen() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const p = box(0.02, 1.7, 0.55, MAT.fabricGrey);
+    p.position.set(0, 0.9, -0.55 + i * 0.55);
+    p.rotation.y = (i % 2 ? 1 : -1) * 0.5;
+    g.add(p);
+  }
+  return g;
+}
+
+export function handrail(len = 3, { y = 0.95, z = 0 } = {}) {
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, len, 10), MAT.wood);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, y, z);
+  bar.castShadow = true;
+  g.add(bar);
+  for (let i = 0; i <= Math.floor(len / 1.5); i++) {
+    const b = box(0.12, 0.03, 0.03, MAT.aluminium);
+    b.position.set(-len / 2 + i * 1.5, y - 0.02, z - 0.06);
+    g.add(b);
+  }
+  put(g, box(len, 0.12, 0.02, MAT.wallAccent), 0, y - 0.28, z - 0.09);
+  return g;
+}
+
+export function wallClock() {
+  const g = new THREE.Group();
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28), MAT.signWhite);
+  face.rotation.x = Math.PI / 2;
+  g.add(face);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 30), MAT.aluminium);
+  g.add(rim);
+  const h1 = box(0.012, 0.1, 0.006, MAT.black);
+  h1.position.set(0.03, 0.03, 0.03);
+  h1.rotation.z = -0.6;
+  g.add(h1);
+  const h2 = box(0.008, 0.14, 0.006, MAT.black);
+  h2.position.set(-0.02, 0.05, 0.03);
+  h2.rotation.z = 0.9;
+  g.add(h2);
+  return g;
+}
+
+export function plant({ s = 1 } = {}) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.42, 16), MAT.plantPot);
+  pot.position.y = 0.21;
+  pot.castShadow = true;
+  g.add(pot);
+  put(g, cyl(0.03, 0.5, MAT.plant, 6), 0, 0.62, 0);
+  for (let i = 0; i < 14; i++) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 5), MAT.plant);
+    leaf.scale.set(0.35, 0.1, 1);
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * 0.3;
+    leaf.position.set(Math.cos(a) * r, 0.75 + Math.random() * 0.7, Math.sin(a) * r);
+    leaf.rotation.set(Math.random() * 0.7 - 0.35, a, Math.random() * 0.7 - 0.35);
+    g.add(leaf);
+  }
+  g.scale.setScalar(s);
+  return g;
+}
+
+export function tvDisplay({ w = 1.4, title = '丹阳市人民医院', sub = '急诊就诊流程' } = {}) {
+  const g = new THREE.Group();
+  const tex = canvasTex(512, 288, (c, cw, ch) => {
+    const grd = c.createLinearGradient(0, 0, cw, ch);
+    grd.addColorStop(0, '#0b3a52');
+    grd.addColorStop(1, '#0f7f9e');
+    c.fillStyle = grd;
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = 'rgba(255,255,255,0.08)';
+    c.beginPath(); c.arc(cw * 0.85, ch * 0.2, 120, 0, 7); c.fill();
+    c.fillStyle = '#fff';
+    c.font = '600 40px "PingFang SC",sans-serif';
+    c.fillText(title, 40, 90);
+    c.fillStyle = '#bfe9f5';
+    c.font = '400 28px "PingFang SC",sans-serif';
+    c.fillText(sub, 40, 150);
+    c.fillStyle = '#7fd8ec';
+    c.fillRect(40, 180, 180, 6);
+    c.fillStyle = 'rgba(255,255,255,0.8)';
+    c.font = '400 22px "PingFang SC",sans-serif';
+    c.fillText('挂号 · 分诊 · 就诊 · 检查 · 取药', 40, 225);
+  });
+  const frame = box(w + 0.06, w * 0.57, 0.06, MAT.black);
+  g.add(frame);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.56),
+    new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.3 }));
+  scr.position.z = 0.035;
+  g.add(scr);
+  return g;
+}
+
+export function poster({ w = 0.8, h = 1.1, title = '健康宣教', tint = '#e8f2f5' } = {}) {
+  const tex = canvasTex(320, 440, (c, cw, ch) => {
+    c.fillStyle = tint;
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#0f7f9e';
+    c.fillRect(0, 0, cw, 12);
+    c.fillStyle = '#123b4d';
+    c.font = '600 34px "PingFang SC",sans-serif';
+    c.fillText(title, 26, 72);
+    c.fillStyle = '#5d7f8e';
+    c.font = '400 20px "PingFang SC",sans-serif';
+    const lines = ['勤洗手 · 戴口罩', '保持一米社交距离', '如有发热请先至分诊台', '就诊全程请保管好随身物品'];
+    lines.forEach((l, i) => c.fillText(l, 26, 122 + i * 34));
+    c.strokeStyle = 'rgba(15,127,158,0.25)';
+    c.lineWidth = 2;
+    c.strokeRect(26, 270, cw - 52, 120);
+    c.fillStyle = '#7fa6b5';
+    c.font = '400 16px "PingFang SC",sans-serif';
+    c.fillText('丹阳市人民医院 · 院感科', 30, 420);
+  });
+  const g = new THREE.Group();
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
+  p.position.z = 0.021;
+  g.add(p);
+  g.add(box(w + 0.05, h + 0.05, 0.03, MAT.aluminium));
+  return g;
+}
+
+export function doorSign(name, sub = '') {
+  const w = Math.min(1.1, 0.28 + name.length * 0.2);
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.24),
+    signMaterial(name, sub, { w: 640, h: 140, bg: '#ffffff', fg: '#123b4d', accent: '#0f7f9e' }));
+  plate.position.z = 0.013;
+  g.add(plate);
+  const back = box(w + 0.02, 0.26, 0.02, MAT.signWhite);
+  back.position.z = -0.012;
+  g.add(back);
+  return g;
+}
+
+export function hangingSign(title, sub = '', arrow = '→') {
+  const g = new THREE.Group();
+  const tex = signTexture(title, sub, { w: 1024, h: 256, kind: 'hanging', arrow });
+  const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide });
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), mat);
+  panel.position.z = 0.035;
+  g.add(panel);
+  const back = panel.clone();
+  back.rotation.y = Math.PI;
+  back.position.z = -0.035;
+  g.add(back);
+  const frame = box(2.68, 0.72, 0.06, MAT.aluminium);
+  frame.position.z = 0;
+  g.add(frame);
+  for (const s of [-1, 1]) {
+    const rod = cyl(0.014, 0.75, MAT.chrome, 6);
+    rod.position.set(s * 0.8, 0.72, 0);
+    g.add(rod);
+  }
+  return g;
+}
+
+export function directoryBoard(title, lines) {
+  const g = new THREE.Group();
+  const tex = signTexture(title, lines.join('\n'), {
+    w: 1024, h: 620, kind: 'directory', bg: '#ffffff', fg: '#28495c', accent: '#0f6f9c',
+  });
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.34),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.1 }));
+  panel.position.z = 0.04;
+  g.add(panel);
+  const back = box(2.3, 1.44, 0.08, MAT.aluminium);
+  back.position.z = -0.012;
+  g.add(back);
+  return g;
+}
+
+export function oxygenPanel({ y = 1.35 } = {}) {
+  const g = new THREE.Group();
+  put(g, box(0.5, 0.28, 0.05, MAT.plasticWhite), 0, y, 0);
+  const colors = [MAT.greenAccent, MAT.yellow, MAT.plasticWhite];
+  for (let i = 0; i < 3; i++) {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), colors[i]);
+    o.rotation.x = Math.PI / 2;
+    o.position.set(-0.14 + i * 0.14, y, 0.035);
+    g.add(o);
+  }
+  return g;
+}
+
+export function wheelchair() {
+  const g = new THREE.Group();
+  put(g, box(0.44, 0.06, 0.44, MAT.fabricBlue), 0, 0.5, 0);
+  put(g, box(0.44, 0.46, 0.05, MAT.fabricBlue), 0, 0.74, -0.22);
+  for (const s of [-1, 1]) {
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.028, 8, 24), MAT.rubber);
+    wheel.position.set(s * 0.27, 0.3, 0.06);
+    wheel.castShadow = true;
+    g.add(wheel);
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 8), MAT.chrome);
+    spoke.rotation.z = Math.PI / 2;
+    spoke.position.set(s * 0.27, 0.3, 0.06);
+    g.add(spoke);
+    put(g, box(0.04, 0.5, 0.04, MAT.chrome), s * 0.24, 0.55, -0.2);
+    put(g, box(0.04, 0.04, 0.4, MAT.chrome), s * 0.24, 0.16, 0.1);
+    const cw = cyl(0.07, 0.03, MAT.rubber, 8);
+    cw.rotation.z = Math.PI / 2;
+    put(g, cw, s * 0.24, 0.08, 0.42);
+  }
+  put(g, box(0.46, 0.04, 0.03, MAT.chrome), 0, 0.85, -0.24);
+  return g;
+}
+
+export function scrubSink() {
+  const g = new THREE.Group();
+  put(g, box(1.6, 0.9, 0.6, MAT.corian), 0, 0.45, 0);
+  put(g, box(1.5, 0.1, 0.62, MAT.chrome), 0, 0.92, 0);
+  for (let i = 0; i < 2; i++) {
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.12, 20), MAT.plasticWhite);
+    basin.position.set(-0.4 + i * 0.8, 1.0, 0);
+    g.add(basin);
+    const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), MAT.chrome);
+    tap.position.set(-0.4 + i * 0.8, 1.3, -0.22);
+    g.add(tap);
+  }
+  return g;
+}
+
+export function crib() {
+  const g = new THREE.Group();
+  put(g, box(0.62, 0.06, 1.0, MAT.plasticWhite), 0, 0.72, 0);
+  put(g, box(0.58, 0.08, 0.94, MAT.bedSheet), 0, 0.8, 0);
+  for (const s of [-1, 1]) {
+    put(g, box(0.05, 0.55, 0.05, MAT.plasticWhite), s * 0.3, 0.95, 0.48);
+    put(g, box(0.05, 0.55, 0.05, MAT.plasticWhite), s * 0.3, 0.95, -0.48);
+    put(g, box(0.04, 0.4, 1.0, MAT.glassFrost), s * 0.3, 1.0, 0);
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    put(g, cyl(0.02, 0.7, MAT.chrome, 8), sx * 0.28, 0.36, sz * 0.45);
+    const w = cyl(0.05, 0.03, MAT.rubber, 8);
+    w.rotation.z = Math.PI / 2;
+    put(g, w, sx * 0.28, 0.06, sz * 0.45);
+  }
+  return g;
+}
+
+/* ------------------------------------------------------------------ */
+/* wayfinding furniture                                                */
+/* ------------------------------------------------------------------ */
+
+export function queueBarrier({ len = 2.4, color = MAT.fabricGrey } = {}) {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 10), MAT.chrome);
+    post.position.set(s * len / 2, 0.48, 0);
+    g.add(post);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.04, 18), MAT.darkMetal);
+    base.position.set(s * len / 2, 0.02, 0);
+    g.add(base);
+  }
+  const belt = box(len, 0.06, 0.012, color, 0, 0.9, 0);
+  g.add(belt);
+  return g;
+}
+
+export function selfKiosk() {
+  const g = new THREE.Group();
+  put(g, box(0.62, 1.42, 0.4, MAT.corian), 0, 0.71, 0);
+  put(g, box(0.66, 0.1, 0.46, MAT.blueAccent), 0, 1.44, 0);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34), scrMat(emrTexture(), 0.55));
+  scr.position.set(0, 1.18, 0.205);
+  scr.rotation.x = -0.12;
+  g.add(scr);
+  put(g, box(0.3, 0.03, 0.22, MAT.plasticGrey), 0, 1.02, 0.23);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), signMaterial('自助服务', '', {
+    w: 512, h: 128, bg: '#0f5f86', fg: '#ffffff',
+  }));
+  plate.position.set(0, 0.78, 0.205);
+  g.add(plate);
+  return g;
+}
+
+export function noticeBoard({ w = 1.6, h = 1.0, title = '院内公告' } = {}) {
+  const tex = canvasTex(640, 400, (c, cw, ch) => {
+    c.fillStyle = '#fbfcfb';
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#0f6f9c';
+    c.fillRect(0, 0, cw, 54);
+    c.fillStyle = '#fff';
+    c.font = '600 26px "PingFang SC",sans-serif';
+    c.fillText(title, 22, 36);
+    const items = ['门诊时间：07:45 — 17:00', '急诊 24 小时开放', '住院探视：14:00 — 20:00', '检验报告自助打印 · 一层大厅', '投诉与建议：0511-8******'];
+    c.fillStyle = '#375a6b';
+    c.font = '400 22px "PingFang SC",sans-serif';
+    items.forEach((t, i) => c.fillText(t, 22, 105 + i * 42));
+    c.strokeStyle = 'rgba(15,111,156,0.2)';
+    c.lineWidth = 1;
+    for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(20, 120 + i * 42); c.lineTo(cw - 20, 120 + i * 42); c.stroke(); }
+  });
+  const g = new THREE.Group();
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
+  p.position.z = 0.022;
+  g.add(p);
+  g.add(box(w + 0.06, h + 0.06, 0.03, MAT.aluminium));
+  return g;
+}
+
+export function supplyTrolley() {
+  const g = new THREE.Group();
+  put(g, box(0.7, 0.06, 0.5, MAT.plasticWhite), 0, 0.8, 0);
+  put(g, box(0.66, 0.3, 0.46, MAT.plasticGrey), 0, 0.62, 0);
+  for (let i = 0; i < 3; i++) put(g, box(0.2, 0.16, 0.3, [MAT.bedSheet, MAT.plasticWhite, MAT.fabricTeal][i]), -0.2 + i * 0.2, 0.9, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const w = cyl(0.05, 0.03, MAT.rubber, 8);
+    w.rotation.z = Math.PI / 2;
+    put(g, w, sx * 0.28, 0.05, sz * 0.2);
+  }
+  put(g, cyl(0.018, 0.1, MAT.chrome, 8), 0, 0.42, 0);
+  return g;
+}
