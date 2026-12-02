@@ -19,8 +19,12 @@ const fade = document.getElementById('entryFade');
 const clock = new THREE.Clock();
 const doorPreference = 'danyang-walkthrough:door-mode';
 
-function contactLighting(renderer, scene, camera) {
-  if (!renderer.extensions.has('EXT_color_buffer_float')) {
+function contactLighting(renderer, scene, camera, { mobile = false } = {}) {
+  // Safari on iOS commonly exposes EXT_color_buffer_float, but the full-size
+  // render target plus GTAO pass is still a very expensive three-pass frame.
+  // Do not use the extension as a proxy for mobile GPU capacity: a direct
+  // render keeps the image crisp while avoiding the source of the hitching.
+  if (mobile || !renderer.extensions.has('EXT_color_buffer_float')) {
     return { resize() {}, draw: () => renderer.render(scene, camera) };
   }
   const frame = new THREE.WebGLRenderTarget(1, 1, {
@@ -112,7 +116,10 @@ function audioSetup() {
 function run() {
   const renderer = new THREE.WebGLRenderer({ canvas: surface, antialias: true, powerPreference: 'high-performance', alpha: false });
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-  const pixelCap = coarsePointer ? 1.15 : window.innerWidth > 1700 ? 1.2 : 1.45;
+  // The old 1.15 cap made a high-DPR iPhone render visibly soft. Mobile now
+  // gets a sharper 1.5 cap; skipping GTAO above more than pays for the extra
+  // pixels and avoids the frame-time spikes seen in iOS Safari.
+  const pixelCap = coarsePointer ? 1.5 : window.innerWidth > 1700 ? 1.2 : 1.45;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -137,7 +144,7 @@ function run() {
   const fill = new THREE.DirectionalLight(0xd9ecff, .42);
   fill.position.set(6, 11, -18);
   scene.add(fill);
-  const lightingRenderer = contactLighting(renderer, scene, camera);
+  const lightingRenderer = contactLighting(renderer, scene, camera, { mobile: coarsePointer });
   const localLights = Array.from({ length: 5 }, () => {
     const light = new THREE.PointLight(0xfff0de, 0, 5.3, 2);
     scene.add(light);
