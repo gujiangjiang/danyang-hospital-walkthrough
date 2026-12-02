@@ -130,7 +130,9 @@ function glazing(group, floor, collision) {
     const depth = Math.max(.055, w.depth);
     onSpan(group, finish.panel, edge, 0, low, depth);
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
-    onSpan(group, MAT.wall, edge, high, windowTop, depth);
+    // Interior glass screens have one continuous outer frame up to the
+    // ceiling. Door-leaf trim may differ, but the fixed top band must not.
+    onSpan(group, feature && !w.outside ? finish.frame : MAT.wall, edge, high, windowTop, depth);
     onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
     onSpan(group, finish.frame, edge, high - .045, high, depth * .67);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
@@ -185,10 +187,11 @@ function doors(group, moving, floor, collision, signs) {
     const glazedOpening = Boolean(item.glazed && item.type !== 'auto');
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
-    onSpan(group, MAT.wall, edge, top, floor.ceiling + .09, depth);
+    const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
+    onSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, floor.ceiling + .09, depth);
     if (glazedOpening && glassHead > high + jambFace) {
       onSpan(group, finish.glass, edge, high + jambFace, glassHead - .035, .014);
-      onSpan(group, frame, edge, glassHead - .035, glassHead, .064);
+      onSpan(group, screenFrame, edge, glassHead - .035, glassHead, .064);
     }
     if (item.type === 'auto') {
       onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
