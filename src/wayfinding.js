@@ -143,18 +143,40 @@ export function wayfinding(group, floor, decks) {
       }
       return null;
     },
+    roomSide(edge, outward, name) {
+      const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
+      const nx = -edge.dz * outward, nz = edge.dx * outward;
+      for (const side of [-1, 1]) {
+        for (const gap of [.20, .34, .48, .62]) {
+          const x = edge.x + edge.dx * side * (edge.length / 2 + gap) + nx * ((edge.depth || .18) / 2 + .045);
+          const z = edge.z + edge.dz * side * (edge.length / 2 + gap) + nz * ((edge.depth || .18) / 2 + .045);
+          if (!fits(x, z, yaw, .40)) continue;
+          reserve(x, z, yaw, .40);
+          const plate = sign(group, x, Math.min(2.02, floor.ceiling - .70), z, yaw,
+            .40, .88, name, '', { kind: 'vertical', theme: 'clinical', back: { title: name, sub: '' } });
+          plate.name = `${name} · 侧边竖牌`;
+          for (const y of [-.32, .32]) block(plate, MAT.steel, 0, y, -.034, .44, .025, .09);
+          return plate;
+        }
+      }
+      return null;
+    },
     warning(edge, doorHeight, outward, title) {
       const light = this.header(edge, Math.min(doorHeight + .51, floor.ceiling - .16), outward,
-        .86, .20, title, '', { theme: 'emergency', kind: 'room' });
+        1.12, .23, title, '', { theme: title === '放射中' ? 'clinical' : 'emergency', kind: 'warning' });
       if (!light) return null;
-      light.name = `${title} · 门上警示灯`;
-      block(light, MAT.plasticDark, 0, 0, -.023, .90, .24, .075);
-      for (const side of [-1, 1]) block(light, MAT.ledRed, side * .405, 0, .023, .018, .15, .012);
+      light.name = `${title} · 滚动电子屏`;
+      block(light, MAT.plasticDark, 0, 0, -.023, 1.16, .27, .075);
       return light;
     },
     hanging(x, z, yaw, width, title, sub, options) {
       const y = floor.ceiling - .53;
       const height = options.kind === 'room' ? .225 : .405;
+      if (options.kind !== 'multiway') {
+        const estimate = text => [...(text || '')].reduce((sum, char) =>
+          sum + (char.charCodeAt(0) > 255 ? .19 : /[A-Z]/.test(char) ? .105 : .075), 0) + .86;
+        width = Math.min(width, Math.max(2.05, estimate(title), estimate(sub)));
+      }
       const rod = .54 - height / 2;
       const cos = Math.cos(yaw);
       const sin = Math.sin(yaw);

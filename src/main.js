@@ -5,7 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFloor } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
-import { finishMaterials } from './finishes.js';
+import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
 import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
 import { keyCode, Player } from './player.js';
@@ -293,6 +293,7 @@ function run() {
   function render() {
     requestAnimationFrame(render);
     const dt = Math.min(.085, clock.getDelta());
+    updateSignAnimations(dt);
     const p = player.position;
     lifts.update(dt, floor, p, arrive);
     const world = built[floor - 1];

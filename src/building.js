@@ -243,7 +243,9 @@ function doors(group, moving, floor, collision, signs) {
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
 
-    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && (!assigned.has(nearest) || design.lettering)) {
+    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+      && !['or', 'dsa', 'shielded'].includes(design.kind)
+      && !assigned.has(nearest)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
       const size = Math.min(width - .075, 1.07);
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
@@ -254,6 +256,7 @@ function doors(group, moving, floor, collision, signs) {
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
       if (signs.department(edge, outward, nearest.name)) departments.add(nearest);
     }
+    if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)) signs.roomSide(edge, outward, nearest.name);
     if (width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)) {
       signs.warning(edge, high, outward, design.kind === 'or' ? '手术中' : '放射中');
     }

@@ -66,13 +66,16 @@ export function finishMaterials() {
 }
 
 const signMaterials = new Map();
+const scrollingSigns = new Set();
 const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '' } = options;
-  const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
-  const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
+  const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560
+    : kind === 'multiway' ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const maxWidth = kind === 'multiway' ? 3072 : 1536;
+  const w = aspect ? Math.max(176, Math.min(maxWidth, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
   const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer]);
   if (signMaterials.has(key)) return signMaterials.get(key);
   const textured = canvasTex(w, h, ctx => {
@@ -148,6 +151,49 @@ export function signFace(title, sub, options = {}) {
       });
       ctx.fillStyle = '#586c5e'; ctx.font = `500 24px ${font}`;
       ctx.fillText('丹阳市人民医院 · 急诊部', 42, h - 31, w - 84);
+      return;
+    }
+    if (kind === 'multiway') {
+      ctx.fillStyle = '#7f2e27'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 13);
+      ctx.fillStyle = '#fff8ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `700 ${Math.min(56, h * .19)}px ${font}`;
+      ctx.fillText(title, w / 2, h * .19, w * .9);
+      ctx.fillStyle = '#e7cf9b'; ctx.fillRect(w * .055, h * .39, w * .89, 3);
+      const segment = w * .89 / Math.max(items.length, 1);
+      items.forEach((item, i) => {
+        const centre = w * .055 + segment * (i + .5);
+        if (i) { ctx.fillStyle = 'rgba(255,244,220,.38)'; ctx.fillRect(w * .055 + segment * i - 1, h * .44, 2, h * .46); }
+        ctx.fillStyle = '#f2cf81'; ctx.font = `700 ${Math.min(70, h * .27)}px sans-serif`;
+        ctx.fillText(item.arrow, centre, h * .52);
+        ctx.fillStyle = '#fff9ef'; ctx.font = `650 ${Math.min(39, segment * .15)}px ${font}`;
+        item.label.split('\n').forEach((line, row, lines) =>
+          ctx.fillText(line, centre, h * .83 + (row - (lines.length - 1) / 2) * 36, segment * .90));
+      });
+      return;
+    }
+    if (kind === 'warning') {
+      ctx.fillStyle = '#17212a'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = theme === 'clinical' ? '#ffc94e' : '#ff7165';
+      ctx.fillRect(0, 0, 12, h);
+      ctx.fillStyle = '#fff7e9'; ctx.font = `700 ${Math.min(112, h * .58)}px ${font}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const message = title;
+      for (let x = 34; x < w + 380; x += 382) ctx.fillText(message, x, h * .51);
+      return;
+    }
+    if (kind === 'radiation') {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.beginPath(); ctx.moveTo(w / 2, 13); ctx.lineTo(w - 17, h * .78); ctx.lineTo(17, h * .78); ctx.closePath();
+      ctx.fillStyle = '#ffd92f'; ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 12; ctx.stroke();
+      const cx = w / 2, cy = h * .48;
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + i * Math.PI * 2 / 3;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 21, cy + Math.sin(a) * 21);
+        ctx.arc(cx, cy, 62, a - .37, a + .37); ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 68, 0, Math.PI * 2); ctx.lineWidth = 9; ctx.strokeStyle = '#111'; ctx.stroke();
       return;
     }
     if (kind === 'profile') {
@@ -239,8 +285,18 @@ export function signFace(title, sub, options = {}) {
     }
   });
   const face = new THREE.MeshBasicMaterial({ map: textured, toneMapped: false });
+  if (kind === 'warning') {
+    face.map.wrapS = THREE.RepeatWrapping;
+    face.map.repeat.x = .40;
+  }
   signMaterials.set(key, face);
   return face;
+}
+
+export function updateSignAnimations(dt) {
+  for (const material of scrollingSigns) {
+    material.map.offset.x = (material.map.offset.x + dt * .12) % .60;
+  }
 }
 
 export function sign(group, x, y, z, yaw, width, height, title, sub, options = {}) {
@@ -255,10 +311,12 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   block(frame, base, 0, 0, 0, width, height, .039);
   const geo = new THREE.PlaneGeometry(width - .016, height - .016);
   const face = new THREE.Mesh(geo, signFace(title, sub, print));
+  if (options.kind === 'warning') scrollingSigns.add(face.material);
   face.position.z = .021;
   frame.add(face);
   if (options.back) {
     const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...print, arrow: options.back.arrow }));
+    if (options.kind === 'warning') scrollingSigns.add(rear.material);
     rear.position.z = -.021;
     rear.rotation.y = Math.PI;
     frame.add(rear);
