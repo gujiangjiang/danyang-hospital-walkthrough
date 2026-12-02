@@ -1,0 +1,288 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildFloor } from './building.js';
+import { createElevators } from './elevators.js';
+import { buildExterior } from './exterior.js';
+import { finishMaterials } from './finishes.js';
+import { initMaterials } from './materials.js';
+import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
+import { keyCode, Player } from './player.js';
+import { updateBedsideDisplay } from './props.js';
+import { addUI } from './ui.js';
+import './styles.css';
+
+const surface = document.getElementById('scene');
+const fade = document.getElementById('entryFade');
+const clock = new THREE.Clock();
+
+function audioSetup() {
+  let ac, volume, air, buffer, enabled = false;
+  const button = document.getElementById('sound');
+  button.addEventListener('click', async () => {
+    if (!ac) {
+      ac = new AudioContext();
+      volume = ac.createGain();
+      volume.gain.value = 0;
+      volume.connect(ac.destination);
+      buffer = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+      const input = buffer.getChannelData(0);
+      for (let i = 0; i < input.length; i++) input[i] = Math.random() * 2 - 1;
+      air = ac.createBufferSource();
+      air.buffer = buffer;
+      air.loop = true;
+      const soft = ac.createBiquadFilter();
+      soft.type = 'lowpass';
+      soft.frequency.value = 165;
+      const hum = ac.createGain();
+      hum.gain.value = .13;
+      air.connect(soft).connect(hum).connect(volume);
+      air.start();
+    }
+    await ac.resume();
+    enabled = !enabled;
+    volume.gain.setTargetAtTime(enabled ? .35 : 0, ac.currentTime, .12);
+    button.setAttribute('aria-pressed', String(enabled));
+    button.setAttribute('aria-label', enabled ? '关闭环境音' : '开启环境音');
+    button.querySelector('path').setAttribute('d', enabled ? 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14' : 'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6');
+  });
+  return function sound(type) {
+    if (!enabled) return;
+    const now = ac.currentTime;
+    const gain = ac.createGain();
+    gain.connect(volume);
+    if (type === 'step') {
+      const sample = ac.createBufferSource();
+      sample.buffer = buffer;
+      const low = ac.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.value = 240 + Math.random() * 110;
+      gain.gain.setValueAtTime(.22, now);
+      gain.gain.exponentialRampToValueAtTime(.002, now + .14);
+      sample.connect(low).connect(gain);
+      sample.start(0, Math.random(), .15);
+    } else {
+      const bell = ac.createOscillator();
+      bell.type = 'sine';
+      bell.frequency.value = 554;
+      gain.gain.setValueAtTime(.11, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .48);
+      bell.connect(gain);
+      bell.start(now);
+      bell.stop(now + .49);
+    }
+  };
+}
+
+function run() {
+  const renderer = new THREE.WebGLRenderer({ canvas: surface, antialias: true, powerPreference: 'high-performance', alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth > 1700 ? 1.2 : 1.45));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xc9dde1);
+  scene.fog = new THREE.Fog(0xc9dde1, 48, 126);
+  const camera = new THREE.PerspectiveCamera(63, 1, .035, 135);
+  initMaterials();
+  finishMaterials();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = new RoomEnvironment();
+  const lighting = pmrem.fromScene(env, .034);
+  scene.environment = lighting.texture;
+  scene.environmentIntensity = .58;
+  env.dispose();
+  pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xe5f1f3, 0xc5bcae, 1.14));
+  const sun = new THREE.DirectionalLight(0xffedcf, 1.35);
+  sun.position.set(-17, 23, 14);
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xd9ecff, .42);
+  fill.position.set(6, 11, -18);
+  scene.add(fill);
+  const localLights = Array.from({ length: 5 }, () => {
+    const light = new THREE.PointLight(0xfff0de, 0, 5.3, 2);
+    scene.add(light);
+    return light;
+  });
+
+  buildExterior(scene, FLOORS);
+  const built = FLOORS.map(f => buildFloor(f));
+  for (const b of built) scene.add(b.group);
+  let floor = 1, traveling = null, target = null, foot = 0;
+  const sound = audioSetup();
+  const player = new Player(camera, surface, locked => {
+    document.body.classList.toggle('mouse-captured', locked);
+  }, () => !ui.modalOpen());
+  const lifts = createElevators(scene, built, text => ui.toast(text));
+  const ui = addUI({
+    enter() {
+      start();
+      player.capture();
+    },
+    jump(id, viewpoint) {
+      if (traveling) { ui.toast('电梯运行中，请稍候'); return false; }
+      const state = built[id - 1];
+      const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
+      if (!at) { ui.toast('该观察点暂不可站立'); return false; }
+      flash();
+      floor = id;
+      player.moveTo(...at, LEVELS[id], viewpoint.lookX, viewpoint.lookZ);
+      start();
+      return true;
+    },
+    ride(car, id) {
+      if (traveling || lifts.inside(floor, player.position) !== car) return false;
+      if (!car.request(id, id !== floor)) return false;
+      if (id === floor) { ui.toast(`已在 ${floor}F，电梯开门`); return true; }
+      traveling = car;
+      player.keys.clear();
+      ui.toast(`电梯 ${car.id} · 前往 ${id}F`);
+      return true;
+    },
+    modal() { player.keys.clear(); document.exitPointerLock?.(); },
+    activate,
+  });
+
+  function flash() {
+    fade.classList.add('flash');
+    window.setTimeout(() => fade.classList.remove('flash'), 265);
+  }
+
+  function activate(item) {
+    if (!item || traveling || ui.modalOpen()) return;
+    if (item.type === 'lift') {
+      const car = item.car;
+      if (car.request(floor)) {
+        ui.toast(car.floor === floor ? `${car.id} 开门，走入轿厢后按 E 选层` : `${car.id} 正在前往 ${floor}F`);
+        sound('bell');
+      } else ui.toast(`${car.id} 正在运行`);
+    } else if (item.type === 'panel') ui.elevator(item.car);
+    else if (item.type === 'exhibit') ui.examine(item);
+    else item.activate();
+  }
+
+  function start() {
+    if (player.playing) return;
+    player.playing = true;
+    ui.start();
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.repeat || !player.playing) return;
+    const code = keyCode(event);
+    if (code === 'KeyM') {
+      if (document.getElementById('guide').open) ui.closeGuide();
+      else if (!ui.modalOpen()) ui.guide(floor);
+    }
+    if (code === 'KeyE') activate(target);
+  });
+  surface.addEventListener('click', () => {
+    if (document.pointerLockElement === surface && target) activate(target);
+  });
+  for (const button of document.querySelectorAll('[data-move]')) {
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      player.keys.add(button.dataset.move);
+    });
+    for (const trigger of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(trigger, () => player.keys.delete(button.dataset.move));
+    }
+  }
+
+  function nearestAction(world) {
+    const p = player.position;
+    const car = lifts.inside(floor, p);
+    if (car) return { type: 'panel', car, label: `${car.id} · 选择楼层` };
+    const frontX = -Math.sin(player.yaw), frontZ = -Math.cos(player.yaw);
+    let best = null, score = Infinity;
+    for (const item of [...world.doors, ...world.exhibits, ...lifts.lobbyTargets]) {
+      if (item.type === 'door' && (item.auto || item.open > .42 || item.target)) continue;
+      const dx = item.x - p.x, dz = item.z - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d >= item.range) continue;
+      const alignment = (dx * frontX + dz * frontZ) / Math.max(d, .001);
+      if (alignment < (d > .85 ? .49 : -.12)) continue;
+      const rank = d + (1 - alignment) * .64 + (item.type === 'door' ? .08 : 0);
+      if (rank < score) { score = rank; best = item; }
+    }
+    return best;
+  }
+
+  function arrive(car) {
+    floor = car.floor;
+    player.position.y = LEVELS[floor];
+    traveling = null;
+    sound('bell');
+    ui.toast(`已到达 ${floor}F · ${FLOORS[floor - 1].title}`);
+  }
+
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.fov = camera.aspect < .92 ? 73 : 63;
+    camera.updateProjectionMatrix();
+    ui.resize();
+  }
+  window.addEventListener('resize', resize);
+  const first = FLOORS[0].views[0];
+  const at = built[0].collision.closest(first.x, first.z) || [first.x, first.z];
+  player.moveTo(...at, 0, first.lookX, first.lookZ);
+  resize();
+  let statusTime = 0;
+
+  function render() {
+    requestAnimationFrame(render);
+    const dt = Math.min(.085, clock.getDelta());
+    const p = player.position;
+    lifts.update(dt, floor, p, arrive);
+    const world = built[floor - 1];
+    if (traveling) p.y = traveling.y;
+    for (const door of world.doors) door.update(dt, p);
+    foot += player.update(dt, world.collision, traveling);
+    if (foot > .74) { sound('step'); foot %= .74; }
+    if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);
+    else target = null;
+
+    statusTime -= dt;
+    if (statusTime <= 0) {
+      statusTime = .105;
+      if (player.playing) {
+        const car = traveling || lifts.inside(floor, p);
+        const info = currentRoom(world.floor, p.x, p.z);
+        if (['resus', 'ecg', 'or', 'dsa'].includes(info.kind)) updateBedsideDisplay(clock.elapsedTime);
+        const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
+        ui.location(world.floor, wing, traveling ? `前往 ${traveling.stop}F` : car ? '电梯轿厢' : info.name, p, player.yaw);
+        ui.prompt(target);
+      }
+      const close = world.lights.map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
+      localLights.forEach((light, index) => {
+        const spot = close[index];
+        if (!spot || traveling || spot[3] > 34) { light.intensity = 0; return; }
+        const [x, y, z] = spot;
+        light.position.set(x, y + LEVELS[floor], z);
+        light.intensity = 7.5;
+      });
+      // The cabin contains its own enclosure while moving; leave the building
+      // stacked during the walkthrough so daylight and the light well read correctly.
+      built.forEach((entry, i) => { entry.group.visible = !traveling || i === floor - 1 || i === traveling.stop - 1; });
+    }
+    renderer.render(scene, camera);
+  }
+
+  surface.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    ui.toast('图形设备暂不可用，请重新载入本页');
+  });
+  render();
+  ui.ready();
+}
+
+requestAnimationFrame(() => window.setTimeout(() => {
+  try { run(); }
+  catch (error) {
+    console.error(error);
+    document.getElementById('coverHint').textContent = '场景未能初始化；请使用带硬件加速的 Chrome、Edge 或 Safari 打开。';
+    document.getElementById('enter').textContent = '三维场景暂不可用';
+  }
+}, 35));
