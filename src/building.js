@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
 import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
-import { furnish } from './interior.js';
+import { buildCashierWindow, furnish } from './interior.js';
 
 const publicHalls = {
   1: [
@@ -94,6 +94,10 @@ function walls(group, floor, collision) {
 function glazing(group, floor, collision) {
   const pale = finish.manifest;
   for (const w of floor.windows) {
+    if (w.type === 'cashier') {
+      buildCashierWindow(group, floor, w, collision);
+      continue;
+    }
     const edge = span(w.a, w.b);
     const ceil = ceilingHeight(floor, edge.x, edge.z);
     const feature = w.type === 'glass';

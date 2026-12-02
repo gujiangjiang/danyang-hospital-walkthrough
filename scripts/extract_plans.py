@@ -54,6 +54,7 @@ ATRIUM = [(1670, 1202), (2064, 1202), (2064, 1390), (1670, 1390)]
 ENTRANCES = [(1138.8, 1785.8, 1206.8, 1785.8), (1808.52, 1394.3, 1936.08, 1394.3)]
 WEST_ENTRY = (871.32, 1667.36, 922.32, 1667.36)  # M1822, paired leaves to the south
 LAB_DOORS = [(1369.08, 700.7, 1411.68, 700.7), (1992.72, 700.7, 2035.32, 700.7)]
+CASHIER_WINDOW = (1115.40, 1548.32, 1194.84, 1548.32)  # C2815, between the jambs of the 2800 mm opening
 
 
 def metres(point):
@@ -319,6 +320,10 @@ def determine_doors(curves, wall, floor):
 
 
 def reviewed_windows(number):
+    if number == 1:
+        x, z, X, Z = CASHIER_WINDOW
+        return [{'a': metres((x, z)), 'b': metres((X, Z)), 'depth': 5.04 * METRES_PER_POINT,
+                 'type': 'cashier', 'code': 'C2815', 'height': 1.50, 'outside': False}]
     if number == 2:
         # The east changing-room facade has the same diagonal run of windows
         # on all three drawings. The inner partition masks part of its symbol.

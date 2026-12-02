@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
-import { block, inPolygon, rectangle, surface } from './geometry.js';
+import { block, inPolygon, rectangle, span, surface } from './geometry.js';
 import * as prop from './props.js';
 
 const TURN = Math.PI / 2;
@@ -36,6 +36,67 @@ function phone(group, x, y, z) {
   block(group, MAT.plasticDark, x, y + .019, z, .16, .038, .18);
   block(group, MAT.plasticDark, x - .047, y + .042, z, .042, .048, .19);
   block(group, MAT.screen, x + .021, y + .039, z - .045, .068, .013, .043);
+}
+
+export function buildCashierWindow(group, floor, window, collision) {
+  const edge = span(window.a, window.b);
+  const g = new THREE.Group();
+  g.position.set(edge.x, 0, edge.z);
+  g.rotation.y = edge.yaw;
+  group.add(g);
+
+  // C2815: an original 2800 × 1500 mm opening. The fitted left counter
+  // steps down for wheelchair access; its recessed face leaves knee room.
+  const width = edge.length;
+  const bay = width / 2;
+  const depth = window.depth;
+  const wallFace = depth / 2;
+  const head = .80 + window.height;
+  block(g, MAT.wall, 0, (head + floor.ceiling + .09) / 2, 0, width, floor.ceiling + .09 - head, depth);
+  block(g, finish.frame, 0, head - .018, 0, width, .036, .095);
+  block(g, finish.frame, 0, 1.51, 0, .072, head - .72, .105);
+  sign(g, 0, head + .29, wallFace + .029, 0, width - .14, .34, '挂号收费', 'REGISTRATION / CASHIER',
+    { theme: 'clinical' });
+
+  for (const [side, sill, title] of [[-1, .77, '无障碍低位窗口'], [1, .96, '挂号 · 收费']]) {
+    const x = side * bay / 2;
+    const recess = side < 0 ? -.27 : -.052;
+    const baseDepth = side < 0 ? .25 : .30;
+    const slot = .37;
+    const glassBottom = sill + .18;
+    const glassTop = head - .037;
+    const plank = (bay - slot) / 2;
+    block(g, finish.panel, x, sill / 2, recess, bay - .05, sill, baseDepth);
+    block(g, finish.skirting, x, .062, recess + baseDepth / 2, bay - .09, .124, .025);
+    block(g, MAT.corian, x, sill - .024, -.065, bay - .006, .050, .70);
+    block(g, finish.teal, x, sill - .071, .257, bay - .08, .026, .021);
+    block(g, MAT.steel, x, sill + .006, .136, slot + .05, .018, .24);
+
+    // Separate the glass into upper and side panes so the document slot
+    // remains a real opening. A circular intercom sits over each slot.
+    block(g, finish.glass, x, (glassBottom + glassTop) / 2, 0, bay - .048, glassTop - glassBottom, .014);
+    for (const edgeSide of [-1, 1]) {
+      const offset = edgeSide * (slot / 2 + plank / 2);
+      block(g, finish.glass, x + offset, (sill + glassBottom) / 2, 0, plank - .021, glassBottom - sill, .014);
+      block(g, finish.frame, x + offset, sill + .014, 0, plank - .009, .029, .067);
+    }
+    block(g, finish.frame, x + side * bay / 2 - side * .016, (sill + head) / 2, 0, .046, head - sill, .105);
+    block(g, finish.frame, x, 2.062, 0, bay - .052, .039, .074);
+    sign(g, x, 2.062, .063, 0, bay - .145, .152, title, '',
+      { theme: side < 0 ? 'inpatient' : 'clinical', kind: 'room', code: side < 0 ? '01' : '02' });
+    const grille = new THREE.Mesh(new THREE.CylinderGeometry(.054, .054, .022, 24), MAT.steel);
+    grille.rotation.x = TURN;
+    onObject(g, grille, x, 1.32, .020);
+    for (const dx of [-.025, 0, .025]) block(g, MAT.wallDark, x + dx, 1.32, .034, .009, .023, .007);
+    block(g, MAT.plasticDark, x + .42, sill + .056, .159, .165, .088, .149);
+    block(g, MAT.screen, x + .42, sill + .103, .175, .105, .009, .088);
+
+    onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.29, Math.PI);
+    onObject(g, prop.officeChair(), x + .11, 0, -.86);
+    phone(g, x - .38, sill + .006, -.282);
+  }
+  block(g, finish.frame, 0, .44, 0, .065, .88, .18);
+  collision.add([rectangle(edge.x, edge.z, width, .70, edge.yaw)]);
 }
 
 function counter(width, name, theme, pods = 2) {
@@ -163,8 +224,6 @@ function showcase(rig, floor) {
     fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
     onObject(group, prop.wallClock(), 48.31, 2.54, 25.46, -TURN);
-    fixed(counter(2.65, '挂号收费', 'clinical', 2), 17.0, 34.7, 0, [2.76, .62]);
-    sign(group, 17.05, 2.61, 35.56, 0, 2.8, .35, '挂号收费', 'REGISTRATION / CASHIER', { theme: 'clinical' });
     sign(group, 24.06, 2.23, 35.61, 0, 2.28, .58, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
     posterBank(group, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
     routeStripe(group, 17.32, 40.2, .075, 6.38, finish.clay);
