@@ -119,26 +119,31 @@ function counter(width, name, theme, pods = 2) {
   return g;
 }
 
-function posterBank(group, x, z, yaw, names) {
+function posterBank(signs, x, z, yaw, names) {
   names.forEach((title, i) => {
     const shift = (i - (names.length - 1) / 2) * .77;
-    onObject(group, prop.poster({ w: .66, h: .85, title, tint: i % 2 ? '#f3eadb' : '#e5ede5' }),
-      x + Math.cos(yaw) * shift, 1.69, z - Math.sin(yaw) * shift, yaw);
+    signs.mounted(prop.poster({ w: .66, h: .85, title, tint: i % 2 ? '#f3eadb' : '#e5ede5' }),
+      x + Math.cos(yaw) * shift, 1.69, z - Math.sin(yaw) * shift, yaw, .66);
   });
-}
-
-function hanging(group, floor, x, z, yaw, w, title, sub, arrow, theme = 'clinical', back) {
-  const node = sign(group, x, floor.ceiling - .53, z, yaw, w, .405, title, sub, { arrow, theme, back });
-  for (const s of [-1, 1]) block(node, MAT.steel, s * w * .37, .367, 0, .018, .35, .018);
 }
 
 function routeStripe(group, x, z, width, depth, color, yaw = 0) {
   surface(group, [rectangle(x, z, width, depth, yaw)], .009, color);
 }
 
-function precautions(group, x, z, yaw, title, subtitle) {
-  const plaque = sign(group, x, 2.11, z, yaw, .79, .225, title, subtitle, { theme: 'emergency', kind: 'room' });
-  block(plaque, MAT.red, .35, .157, 0, .105, .046, .080);
+function precautions(signs, x, z, yaw, title, subtitle) {
+  const plaque = signs.wall(x, 2.36, z, yaw, .79, .225, title, subtitle, { theme: 'emergency', kind: 'room' });
+  if (plaque) block(plaque, MAT.red, .25, .157, .012, .105, .046, .064);
+}
+
+function triageBackdrop() {
+  const group = new THREE.Group();
+  block(group, finish.quartz, 0, 1.48, -.040, 3.23, 2.62, .077);
+  for (const side of [-1, 1]) block(group, finish.panel, side * 1.49, .13, -.043, .15, .26, .22);
+  for (let i = 0; i < 23; i++) block(group, MAT.wood, (i - 11) * .133, 1.52, .023, .035, 2.42, .045);
+  sign(group, 0, 2.31, .080, 0, 2.93, .59, '丹阳市人民医院', '急诊部 · 预检分诊', { theme: 'emergency', kind: 'tall' });
+  onObject(group, prop.tvDisplay({ w: 1.12, title: '急诊叫号', sub: '请在候诊区等候' }), .64, 1.60, .092);
+  return group;
 }
 
 function ct() {
@@ -192,21 +197,20 @@ function dsaGantry() {
 }
 
 function showcase(rig, floor) {
-  const { group, place, exhibit, bed } = rig;
+  const { group, place, exhibit, bed, signs } = rig;
   const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
-  const banner = (x, z, yaw, w, title, sub, arrow, theme) => hanging(group, floor, x, z, yaw, w, title, sub, arrow, theme,
-    { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: '↑' });
+  const banner = (x, z, yaw, w, title, sub, arrow, theme = 'clinical') => signs.hanging(x, z, yaw, w, title, sub, {
+    theme, arrow, back: { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: '↑' },
+  });
   if (floor.id === 1) {
     fixed(counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
-    sign(group, 26.66, 2.24, 41.29, -2.34, 3.2, .61, '丹阳市人民医院', '急诊部 · 预检分诊', { theme: 'emergency', kind: 'tall' });
-    onObject(group, prop.tvDisplay({ w: 1.47, title: '急诊叫号', sub: '请在候诊区等候' }), 26.58, 1.84, 42.08, -2.34);
-    for (let i = 0; i < 18; i++) block(group, MAT.wood, 26.28 - i * .077, 1.09, 41.18 + i * .076, .039, 1.90, .039, -.79);
+    fixed(triageBackdrop(), 25.40, 42.10, -2.32, [3.23, .16]);
     banner(17.8, 37.36, 0, 4.26, '急诊部  ·  急救大厅', '挂号收费  /  影像检查  /  抢救室', '↑', 'emergency');
     banner(20.78, 34.78, 0, 3.80, '抢救室 · 急诊医技', 'RESUSCITATION  /  IMAGING', '↑', 'emergency');
     banner(9.66, 14.96, 0, 3.36, '急诊电梯 · 影像检查', 'JZ1 / JZ2     CT / DR', '↑');
     banner(34.76, 5.97, .02, 3.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', '←');
     banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', '↑', 'inpatient');
-    banner(42.27, 25.39, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', '↑', 'inpatient');
+    banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', '↑', 'inpatient');
     for (const z of [38.73, 40.47, 42.40]) fixed(prop.benchRow(7, { color: MAT.fabricTeal }), 11.17, z, Math.PI, [3.64, .50]);
     fixed(prop.selfKiosk(), 18.82, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk(), 19.62, 35.95, 0, [.63, .53]);
@@ -223,24 +227,22 @@ function showcase(rig, floor) {
     fixed(counter(2.65, '导医', 'inpatient', 2), 47.38, 18.97, -TURN, [2.78, .82]);
     fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
-    onObject(group, prop.wallClock(), 48.31, 2.54, 25.46, -TURN);
-    sign(group, 24.06, 2.23, 35.61, 0, 2.28, .58, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
-    posterBank(group, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
+    signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
+    signs.wall(24.06, 2.59, 35.61, 0, 2.14, .49, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
+    posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
     routeStripe(group, 17.32, 40.2, .075, 6.38, finish.clay);
     routeStripe(group, 42.21, 27.72, .077, 3.84, finish.teal);
     routeStripe(group, 44.01, 24.21, 3.67, .077, finish.teal);
-    sign(group, 17.37, 3.095, 43.86, 0, 3.66, .51, '急 诊 急 救', 'EMERGENCY DEPARTMENT', { theme: 'emergency' });
-    sign(group, 42.12, 3.34, 30.17, 0, 4.52, .53, '内科住院部入口', 'INPATIENT ENTRANCE', { theme: 'inpatient' });
 
     const ctYaw = 1.28;
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
     rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
     fixed(prop.drSystem(), 34.12, 2.56, .20, [2.75, 2.67]);
-    sign(group, 23.47, 2.31, .77, 0, 2.25, .36, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
-    sign(group, 35.02, 2.30, .77, 0, 1.99, .35, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
+    signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
+    signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
-    precautions(group, 22.16, 5.42, 0, 'CT 检查', '检查中请勿进入');
-    precautions(group, 31.67, 5.42, 0, 'DR 检查', '影像检查室');
+    precautions(signs, 22.16, 5.65, 0, 'CT 检查', '检查中请勿进入');
+    precautions(signs, 31.67, 5.65, 0, 'DR 检查', '影像检查室');
     fixed(prop.ultrasound(), 13.94, 9.57, TURN, [.62, .58]);
     fixed(prop.examBed(), 15.30, 11.55, Math.PI, [.71, 1.97]);
     fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
@@ -254,7 +256,7 @@ function showcase(rig, floor) {
     fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
     for (const [x, z, title] of [[18.17, 29.20, '胸痛'], [21.04, 29.20, '心肺'], [26.20, 29.20, '卒中']])
-      sign(group, x, 2.22, z, Math.PI, .98, .21, title, '抢救床位', { theme: 'emergency', kind: 'room' });
+      signs.hanging(x, z, Math.PI, .98, title, '抢救床位', { theme: 'emergency', kind: 'room' });
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '依照平面布置复原床位方向，配置围帘、床旁监护仪、吊臂、治疗车与护士工作台。', 22.68, 26.21);
@@ -279,8 +281,8 @@ function showcase(rig, floor) {
     }
     fixed(counter(3.2, '穿刺 · 护士站', 'inpatient', 2), 18.8, 19.2, TURN, [3.38, .89]);
     fixed(counter(1.8, '穿刺', 'clinical', 1), 19.83, 17.15, 0, [1.9, .80]);
-    sign(group, 25.70, 2.32, 27.13, Math.PI, 3.54, .61, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
-    posterBank(group, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
+    signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
+    posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
     place(prop.waterDispenser(), 28.12, 23.03, -TURN, [.42, .46]);
     place(prop.supplyTrolley(), 21.15, 20.76, 0, [.69, .50]);
     place(prop.binPair(), 21.0, 25.66, 0, [.70, .42]);
@@ -304,7 +306,7 @@ function showcase(rig, floor) {
     onObject(group, dsaGantry(), 17.2, 0, 39.25);
     fixed(prop.anesthesiaMachine(), 15.50, 40.23, .1, [.68, .63]);
     fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
-    precautions(group, 17.38, 36.75, 0, 'DSA 介入室', '检查中请勿进入');
+    precautions(signs, 17.38, 36.75, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '检验大厅沿原墙线设置带窗台的玻璃隔断，保留采样、人员、耗材及污物出入口。室内陈设包括工作台、分析仪与样本架。', 39.65, 3.83);
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
@@ -316,7 +318,7 @@ function showcase(rig, floor) {
     banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', '←', 'emergency');
     fixed(counter(3.48, '护士站', 'inpatient', 2), 29.04, 10.44, TURN, [3.57, .82]);
     fixed(counter(3.16, 'EICU 护士站', 'clinical', 2), 4.66, 24.65, -TURN, [3.25, .88]);
-    sign(group, -1.71, 2.37, 25.08, TURN, 2.90, .55, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', { theme: 'clinical', kind: 'tall' });
+    signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', { theme: 'clinical', kind: 'tall' });
 
     // Traced bed centres and head-wall orientation, grouped by room/row.
     const wardBeds = [
@@ -335,13 +337,13 @@ function showcase(rig, floor) {
     fixed(prop.linenTrolley(), 8.87, 6.45, 0, [.56, .71]);
     fixed(prop.medCart(), 4.52, 27.95, TURN, [.59, .55]);
     fixed(prop.wheelchair(), 42.88, 14.99, TURN, [.68, .83]);
-    posterBank(group, 35.50, 14.16, 0, ['病区探视', '安静护理']);
+    posterBank(signs, 35.50, 14.16, 0, ['病区探视', '安静护理']);
     exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、监护屏、床旁吊臂、隐私围帘和护士站的布置。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
   }
 }
 
 function fitRooms(rig, floor) {
-  const { group, place, collision } = rig;
+  const { group, place, collision, signs } = rig;
   const set = new Set();
   const doorCenters = floor.doors.map(d => [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2]);
   for (const room of floor.districts) {
@@ -428,12 +430,12 @@ function fitRooms(rig, floor) {
     : [[34.39, 14.63, 0], [7.65, 6.4, 0], [6.54, 20.85, -TURN]]).entries()) {
     if (!collision.slab.some(p => inPolygon(p, x, z))) continue;
     onObject(group, prop.fireCabinet(), x, 0, z, yaw);
-    sign(group, x + Math.sin(yaw) * .04, 2.55, z + Math.cos(yaw) * .04, yaw, .63, .14,
+    signs.wall(x, 2.55, z, yaw, .63, .14,
       '安全出口', '', { theme: 'exit', arrow: i % 2 ? '←' : '→', kind: 'room' });
   }
 }
 
-export function furnish(group, floor, collision) {
+export function furnish(group, floor, collision, signs) {
   const exhibits = [];
   const place = (item, x, z, yaw = 0, size = null, check = true) => {
     if (size) {
@@ -463,7 +465,7 @@ export function furnish(group, floor, collision) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, bed, collision };
+  const rig = { group, place, exhibit, bed, collision, signs };
   showcase(rig, floor);
   fitRooms(rig, floor);
   return exhibits;

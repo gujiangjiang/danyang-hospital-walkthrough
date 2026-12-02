@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { finish, lamp, sign } from './finishes.js';
+import { finish, lamp } from './finishes.js';
 import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
+import { wayfinding } from './wayfinding.js';
 
 const publicHalls = {
   1: [
@@ -134,7 +135,7 @@ function glazing(group, floor, collision) {
 const typesWithSigns = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting']);
 
-function doors(group, moving, floor, collision) {
+function doors(group, moving, floor, collision, signs) {
   const live = [];
   const assigned = new Set();
   for (const item of floor.doors) {
@@ -158,6 +159,9 @@ function doors(group, moving, floor, collision) {
       onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
       onSpan(group, frame, edge, top - .041, top + .009, .16);
       for (const s of [-1, 0, 1]) block(node, frame, s * width / 2, (high + top) / 2, 0, .042, top - high, .13);
+      const emergency = edge.x < 30;
+      signs.header(edge, 2.92, 1, width - .13, .31, emergency ? '急 诊 急 救' : '内科住院部入口',
+        emergency ? 'EMERGENCY DEPARTMENT' : 'INPATIENT ENTRANCE', { theme: emergency ? 'emergency' : 'inpatient' });
     }
     onSpan(group, frame, edge, high, high + .055, .18);
     side.forEach(s => {
@@ -211,9 +215,10 @@ function doors(group, moving, floor, collision) {
       const inward = (nearest.x - edge.x) * -edge.dz + (nearest.z - edge.z) * edge.dx;
       const s = inward > 0 ? -1 : 1;
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
-      sign(group, edge.x - edge.dz * .143 * s, high + .20, edge.z + edge.dx * .143 * s, edge.yaw + (s < 0 ? Math.PI : 0),
-        Math.min(width + .08, 1.07), .225, name, '', { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
-      assigned.add(nearest);
+      const size = Math.min(width - .075, 1.07);
+      const plate = signs.header(edge, high + .20, s, size, .205, name, '',
+        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
+      if (plate) assigned.add(nearest);
     }
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, auto: sliding,
@@ -339,10 +344,11 @@ export function buildFloor(floor) {
   if (floor.id === 1) surface(still, [floor.atrium], 7.54, MAT.ceiling, .72, true);
   walls(still, floor, collision);
   glazing(still, floor, collision);
-  const liveDoors = doors(still, moving, floor, collision);
+  const signs = wayfinding(still, floor, decks);
+  const liveDoors = doors(still, moving, floor, collision, signs);
   const lights = fitOutCeiling(still, floor, collision);
   stairs(still, floor, collision);
-  const exhibits = furnish(still, floor, collision);
+  const exhibits = furnish(still, floor, collision, signs);
   batch(still);
   group.position.y = floor.y;
   return { group, collision, doors: liveDoors, lights, exhibits, floor };

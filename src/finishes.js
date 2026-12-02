@@ -104,6 +104,7 @@ export function signFace(title, sub, { theme = 'clinical', arrow = '', code = ''
 
 export function sign(group, x, y, z, yaw, width, height, title, sub, options = {}) {
   const frame = new THREE.Group();
+  frame.name = title;
   frame.position.set(x, y, z);
   frame.rotation.y = yaw;
   block(frame, options.theme === 'light' ? MAT.corian : MAT.wallDark, 0, 0, 0, width, height, .039);
