@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import { MAT, canvasTex } from './materials.js';
+import { block } from './geometry.js';
+
+const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
+const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+export const finish = {};
+
+export function finishMaterials() {
+  finish.greige = paint(0xd8d2c5);
+  finish.quartz = paint(0xf5efe7, .37);
+  finish.clay = paint(0x9c4638, .43);
+  finish.teal = paint(0x30796f, .38);
+  finish.ocean = paint(0x466b83, .44);
+  finish.skirting = paint(0x7a827d, .55);
+  finish.cladding = paint(0xe4dfd2);
+  finish.panel = paint(0xe0e8de, .54);
+  finish.greenVinyl = MAT.epoxy.clone();
+  finish.greenVinyl.color.set(0x9ebdaf);
+  finish.warmVinyl = MAT.epoxy.clone();
+  finish.warmVinyl.color.set(0xdcd2bd);
+  finish.blueVinyl = MAT.epoxy.clone();
+  finish.blueVinyl.color.set(0xafc6d5);
+  finish.frame = new THREE.MeshStandardMaterial({ color: 0x657978, metalness: .58, roughness: .37 });
+  finish.fixture = paint(0xe5e5df, .52);
+  finish.led = new THREE.MeshBasicMaterial({ color: 0xfffbef });
+  finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });
+  finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .19,
+    roughness: .10, metalness: .20, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 2.45, depthWrite: false,
+    side: THREE.DoubleSide, forceSinglePass: true });
+  finish.manifest = new THREE.MeshBasicMaterial({ color: 0xc0e0d7, transparent: true, opacity: .49, depthWrite: false });
+
+  const shadow = canvasTex(64, 64, (g, w, h) => {
+    const fade = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+    fade.addColorStop(0, 'rgba(59,53,43,.42)');
+    fade.addColorStop(.55, 'rgba(59,53,43,.22)');
+    fade.addColorStop(1, 'rgba(59,53,43,0)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, w, h);
+  });
+  finish.shadow = new THREE.MeshBasicMaterial({ map: shadow, depthWrite: false, transparent: true });
+  finish.shadow.mergeOK = true;
+  finish.shadow.userData.order = 1;
+  const glow = canvasTex(64, 64, (g, w, h) => {
+    const fade = g.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2);
+    fade.addColorStop(0, 'rgba(255,251,235,.12)');
+    fade.addColorStop(.4, 'rgba(255,248,220,.055)');
+    fade.addColorStop(1, 'rgba(255,248,220,0)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, w, h);
+  });
+  finish.glow = new THREE.MeshBasicMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  finish.glow.mergeOK = true;
+  finish.glow.userData.order = 1;
+}
+
+const signMaterials = new Map();
+const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8' };
+
+export function signFace(title, sub, { theme = 'clinical', arrow = '', code = '', kind = 'standard' } = {}) {
+  const key = JSON.stringify([title, sub, theme, arrow, code, kind]);
+  if (signMaterials.has(key)) return signMaterials.get(key);
+  const w = kind === 'room' ? 512 : 1024;
+  const h = kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const textured = canvasTex(w, h, ctx => {
+    const background = colors[theme];
+    const darkInk = theme === 'light';
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = darkInk ? '#38776c' : '#f9fcf7';
+    ctx.fillRect(0, 0, 9, h);
+    if (code) {
+      ctx.fillStyle = darkInk ? '#38776c' : 'rgba(255,255,255,.16)';
+      ctx.fillRect(26, 25, 102, h - 50);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 46px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(code, 77, h / 2);
+      ctx.textAlign = 'left';
+    }
+    const start = code ? 151 : 40;
+    ctx.fillStyle = darkInk ? '#183f39' : '#fff';
+    ctx.textBaseline = 'middle';
+    const titleSize = kind === 'tall' ? 100 : kind === 'room' ? 55 : 62;
+    ctx.font = `700 ${titleSize}px ${font}`;
+    ctx.fillText(title, start, sub ? h * .39 : h * .51, w - start - (arrow ? 125 : 28));
+    if (sub) {
+      ctx.fillStyle = darkInk ? '#47645b' : '#e3eee8';
+      ctx.font = `500 ${kind === 'tall' ? 41 : kind === 'room' ? 26 : 31}px ${font}`;
+      ctx.fillText(sub, start, h * .74, w - start - (arrow ? 125 : 28));
+    }
+    if (arrow) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f7fdf9';
+      ctx.font = '700 76px sans-serif';
+      ctx.fillText(arrow, w - 67, h * .48);
+    }
+  });
+  const face = new THREE.MeshBasicMaterial({ map: textured, toneMapped: false });
+  signMaterials.set(key, face);
+  return face;
+}
+
+export function sign(group, x, y, z, yaw, width, height, title, sub, options = {}) {
+  const frame = new THREE.Group();
+  frame.position.set(x, y, z);
+  frame.rotation.y = yaw;
+  block(frame, options.theme === 'light' ? MAT.corian : MAT.wallDark, 0, 0, 0, width, height, .039);
+  const geo = new THREE.PlaneGeometry(width - .016, height - .016);
+  const face = new THREE.Mesh(geo, signFace(title, sub, options));
+  face.position.z = .021;
+  frame.add(face);
+  if (options.back) {
+    const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...options, arrow: options.back.arrow }));
+    rear.position.z = -.021;
+    rear.rotation.y = Math.PI;
+    frame.add(rear);
+  }
+  group.add(frame);
+  return frame;
+}
+
+export function lamp(group, x, z, height, width = 1.34, depth = .24, yaw = 0) {
+  block(group, finish.fixture, x, height - .024, z, width + .075, .048, depth + .052, yaw);
+  block(group, finish.led, x, height - .051, z, width, .009, depth, yaw);
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.7, Math.max(.65, depth * 2)), finish.glow);
+  sheen.rotation.set(-Math.PI / 2, 0, yaw);
+  sheen.position.set(x, .007, z);
+  group.add(sheen);
+}
