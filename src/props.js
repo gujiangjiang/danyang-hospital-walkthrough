@@ -456,6 +456,123 @@ export function examBed() {
   return g;
 }
 
+export function dentalChair() {
+  const g = new THREE.Group();
+  put(g, box(.74, .14, 1.12, MAT.plasticWhite), 0, .63, -.02);
+  put(g, box(.66, .12, .76, MAT.corianBlue), 0, .76, -.15);
+  const back = box(.66, .12, .70, MAT.corianBlue);
+  back.position.set(0, 1.03, -.56);
+  back.rotation.x = -.27;
+  g.add(back);
+  put(g, box(.34, .11, .25, MAT.plasticWhite), 0, 1.22, -.87);
+  put(g, box(.73, .06, .30, MAT.plasticWhite), 0, .48, .54);
+  put(g, cyl(.12, .56, MAT.steel, 20), 0, .28, -.02);
+  put(g, box(.52, .11, .56, MAT.darkMetal), 0, .08, -.02);
+  for (const s of [-1, 1]) {
+    put(g, box(.08, .05, .42, MAT.chrome), s * .40, .74, -.03);
+    put(g, box(.06, .52, .06, MAT.chrome), s * .37, .27, .43);
+  }
+  const lamp = new THREE.Group();
+  put(lamp, cyl(.12, .035, MAT.chrome, 20), 0, 0, 0);
+  put(lamp, box(.23, .06, .10, MAT.lightWarm), 0, -.08, .12);
+  const arm = box(.035, .035, .56, MAT.chrome);
+  arm.position.set(.27, -.25, .20);
+  arm.rotation.y = -.48;
+  lamp.add(arm);
+  lamp.position.set(.48, 1.78, -.28);
+  g.add(lamp);
+  put(g, box(.24, .12, .22, MAT.plasticGrey), -.53, .82, .08);
+  put(g, box(.19, .035, .17, MAT.corian), -.53, .90, .08);
+  return g;
+}
+
+export function dentalUnit() {
+  const g = new THREE.Group();
+  put(g, box(.30, .16, .32, MAT.plasticWhite), 0, .68, 0);
+  put(g, box(.24, .055, .25, MAT.plasticGrey), 0, .79, .01);
+  put(g, box(.13, .12, .08, MAT.plasticDark), 0, .90, .075);
+  put(g, box(.09, .08, .018, MAT.screen), 0, .90, .12);
+  const arm = box(.045, .045, .42, MAT.chrome);
+  arm.position.set(-.24, .79, -.12); arm.rotation.y = -.64; g.add(arm);
+  const tray = box(.46, .035, .28, MAT.plasticWhite);
+  tray.position.set(-.43, .95, -.32); tray.rotation.y = -.30; g.add(tray);
+  for (let i = 0; i < 3; i++) {
+    const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.28 - i * .09, .80, -.08), new THREE.Vector3(-.36 - i * .08, .60, -.19),
+      new THREE.Vector3(-.48 - i * .07, .51, -.26),
+    ]), 10, .012, 6), new THREE.MeshStandardMaterial({ color: [0x2c92a1, 0xc2a34e, 0x85939a][i], roughness: .55 }));
+    g.add(hose);
+  }
+  put(g, cyl(.04, .16, MAT.chrome, 14), .08, .86, .02);
+  put(g, cyl(.035, .10, MAT.plasticWhite, 14), .08, .97, .02);
+  return g;
+}
+
+export function gynecologyBed() {
+  const g = new THREE.Group();
+  put(g, box(.72, .13, 1.86, MAT.plasticWhite), 0, .66, 0);
+  put(g, box(.68, .10, 1.78, MAT.bedSheet), 0, .77, 0);
+  put(g, box(.44, .07, .31, MAT.bedSheet), 0, .85, -.62);
+  put(g, box(.68, .05, .40, MAT.blanket), 0, .84, .51);
+  put(g, cyl(.13, .58, MAT.steel, 18), 0, .31, .04);
+  put(g, box(.58, .10, .72, MAT.darkMetal), 0, .08, .04);
+  for (const s of [-1, 1]) {
+    put(g, box(.045, .58, .045, MAT.chrome), s * .30, .34, -.67);
+    put(g, box(.055, .54, .055, MAT.chrome), s * .34, .37, .70);
+    const stirrup = box(.22, .055, .09, MAT.chrome);
+    stirrup.position.set(s * .43, .62, .88);
+    stirrup.rotation.z = s * -.24;
+    g.add(stirrup);
+    put(g, box(.06, .10, .06, MAT.plasticGrey), s * .43, .55, .88);
+  }
+  return g;
+}
+
+export function eyeExamUnit() {
+  const g = new THREE.Group();
+  put(g, box(.56, .06, .58, MAT.plasticWhite), 0, .78, 0);
+  put(g, box(.34, .68, .38, MAT.plasticGrey), 0, .40, 0);
+  const base = box(.45, .035, .48, MAT.darkMetal);
+  base.position.set(0, .04, 0);
+  g.add(base);
+  put(g, box(.24, .18, .22, MAT.plasticWhite), 0, .96, -.06);
+  put(g, box(.16, .12, .04, MAT.plasticDark), 0, .97, .055);
+  put(g, cyl(.032, .24, MAT.chrome, 12), 0, 1.17, -.08);
+  put(g, box(.28, .045, .10, MAT.plasticWhite), 0, 1.30, -.08);
+  put(g, box(.10, .12, .08, MAT.plasticGrey), 0, 1.34, -.08);
+  const chin = box(.22, .025, .17, MAT.corianBlue);
+  chin.position.set(0, 1.04, .20);
+  g.add(chin);
+  for (const s of [-1, 1]) put(g, cyl(.018, .16, MAT.chrome, 8), s * .12, 1.12, .19);
+  return g;
+}
+
+export function entScope() {
+  const g = new THREE.Group();
+  put(g, box(.48, .66, .44, MAT.plasticWhite), 0, .36, 0);
+  put(g, box(.39, .26, .035, MAT.plasticDark), 0, .75, .225);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(.34, .20), scrMat(emrTexture(), .9));
+  screen.position.set(0, .76, .247);
+  g.add(screen);
+  put(g, box(.38, .04, .30, MAT.plasticGrey), 0, .84, .12);
+  put(g, cyl(.025, .42, MAT.chrome, 10), 0, 1.06, -.12);
+  for (const s of [-1, 1]) {
+    const scope = cyl(.022, .22, MAT.darkMetal, 10);
+    scope.rotation.z = Math.PI / 2;
+    put(g, scope, s * .12, 1.24, -.12);
+    put(g, cyl(.04, .05, MAT.plasticGrey, 12), s * .24, 1.24, -.12);
+    put(g, cyl(.024, .14, MAT.chrome, 10), s * .22, .91, .05);
+  }
+  for (const s of [-1, 1]) for (const z of [-.16, .16]) {
+    const wheel = cyl(.045, .025, MAT.rubber, 10);
+    wheel.rotation.z = Math.PI / 2;
+    put(g, wheel, s * .20, .05, z);
+  }
+  put(g, box(.14, .10, .12, MAT.plasticWhite), .30, .65, -.10);
+  put(g, box(.10, .02, .10, MAT.steel), .30, .71, -.10);
+  return g;
+}
+
 export function patientMonitor({ mount = 'stand' } = {}) {
   const g = new THREE.Group();
   put(g, box(0.34, 0.3, 0.1, MAT.plasticWhite), 0, 0, 0);
@@ -930,22 +1047,23 @@ export function medCart() {
   return g;
 }
 
-export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63 } = {}) {
+export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12 } = {}) {
   const g = new THREE.Group();
   put(g, box(len, .035, .045, MAT.aluminium), 0, y, 0);
   for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
   const width = (1 - retracted) * (len - .10);
   const start = -len / 2 + .055;
-  const cloth = new THREE.PlaneGeometry(width, 1.61, 24, 3);
+  const height = Math.max(.5, y - bottom);
+  const cloth = new THREE.PlaneGeometry(width, height, 24, 3);
   const vertices = cloth.attributes.position;
   for (let i = 0; i < vertices.count; i++) {
     const wave = (vertices.getX(i) / width + .5) * Math.PI * 11;
     vertices.setZ(i, Math.sin(wave) * .025);
-    if (vertices.getY(i) < -.7) vertices.setY(i, vertices.getY(i) + .012 * Math.cos(wave));
+    if (vertices.getY(i) < -height * .42) vertices.setY(i, vertices.getY(i) + .012 * Math.cos(wave));
   }
   cloth.computeVertexNormals();
   const c = new THREE.Mesh(cloth, MAT.curtain);
-  c.position.set(start + width / 2, y - .835, 0);
+  c.position.set(start + width / 2, y - height / 2, 0);
   g.add(c);
   for (let i = 0; i < 7; i++) {
     put(g, box(.017, .048, .026, MAT.plasticWhite), start + width * i / 6, y - .029, 0);
@@ -1049,9 +1167,27 @@ export function tvDisplay({ w = 1.4, title = '丹阳市人民医院', sub = '急
   return g;
 }
 
+const reservedQueueCodes = new Set();
+
+function reserveQueueCodes() {
+  for (let attempt = 0; attempt < 1200; attempt++) {
+    const first = 100 + Math.floor(Math.random() * 900);
+    const codes = Array.from({ length: 4 }, (_, i) => 100 + ((first - 100 + i) % 900));
+    if (codes.every(code => !reservedQueueCodes.has(code))) {
+      codes.forEach(code => reservedQueueCodes.add(code));
+      return codes.map(code => `A${String(code).padStart(3, '0')}`);
+    }
+  }
+  const first = 100 + reservedQueueCodes.size;
+  const codes = Array.from({ length: 4 }, (_, i) => 100 + ((first - 100 + i) % 900));
+  codes.forEach(code => reservedQueueCodes.add(code));
+  return codes.map(code => `A${String(code).padStart(3, '0')}`);
+}
+
 export function queueDisplay(name) {
   const g = new THREE.Group();
   g.name = `${name} · 竖屏叫号`;
+  const numbers = reserveQueueCodes();
   const tex = canvasTex(432, 768, (ctx, w, h) => {
     ctx.fillStyle = '#edf3f0';
     ctx.fillRect(0, 0, w, h);
@@ -1068,7 +1204,7 @@ export function queueDisplay(name) {
     ctx.fillText('当前叫号', w / 2, 208);
     ctx.fillStyle = '#b35238';
     ctx.font = '700 94px sans-serif';
-    ctx.fillText('A023', w / 2, 314);
+    ctx.fillText(numbers[0], w / 2, 314);
     ctx.fillStyle = '#205d64';
     ctx.font = '600 30px "PingFang SC",sans-serif';
     ctx.fillText('请到本诊室就诊', w / 2, 373);
@@ -1077,7 +1213,7 @@ export function queueDisplay(name) {
     ctx.font = '600 26px "PingFang SC",sans-serif';
     ctx.fillText('等候队列', w / 2, 460);
     ctx.font = '500 37px sans-serif';
-    ['A024', 'A025', 'A026'].forEach((number, i) => ctx.fillText(number, w / 2, 516 + i * 59));
+    numbers.slice(1).forEach((number, i) => ctx.fillText(number, w / 2, 516 + i * 59));
     ctx.fillStyle = '#205d64';
     ctx.fillRect(0, h - 70, w, 70);
     ctx.fillStyle = '#f3faf5';
@@ -1087,6 +1223,59 @@ export function queueDisplay(name) {
   put(g, box(.62, 1.09, .055, MAT.plasticDark), 0, 0, 0);
   put(g, new THREE.Mesh(new THREE.PlaneGeometry(.584, 1.038), scrMat(tex, .55)), 0, 0, .030);
   put(g, box(.025, .008, .008, MAT.ledGreen), .245, -.532, .031);
+  return g;
+}
+
+let hospitalLogoTex;
+
+export function hospitalLogo() {
+  if (!hospitalLogoTex) {
+    hospitalLogoTex = canvasTex(512, 512, (ctx, w, h) => {
+      const cx = w / 2, cy = h / 2, red = '#b8433b', green = '#078d4f';
+      ctx.clearRect(0, 0, w, h);
+      ctx.beginPath(); ctx.arc(cx, cy, 242, 0, Math.PI * 2); ctx.fillStyle = '#fffdf8'; ctx.fill();
+      ctx.lineWidth = 12; ctx.strokeStyle = green; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 222, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = green; ctx.stroke();
+      const arcText = (text, radius, start, end, color, size) => {
+        const letters = [...text];
+        ctx.fillStyle = color; ctx.font = `600 ${size}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        letters.forEach((letter, i) => {
+          const angle = start + (end - start) * (i / Math.max(letters.length - 1, 1));
+          ctx.save(); ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+          ctx.rotate(angle + Math.PI / 2); ctx.fillText(letter, 0, 0); ctx.restore();
+        });
+      };
+      arcText('丹阳市人民医院', 197, Math.PI * 1.08, Math.PI * 1.92, red, 31);
+      arcText("THE PEOPLE'S HOSPITAL OF DANYANG", 197, Math.PI * .08, Math.PI * .92, red, 17);
+      ctx.beginPath(); ctx.arc(cx, cy, 165, 0, Math.PI * 2); ctx.fillStyle = green; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx - 24, cy - 14, 104, 82, -.18, 0, Math.PI * 2); ctx.fillStyle = '#fffdf8'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 31, cy - 13, 92, 72, -.10, 0, Math.PI * 2); ctx.fillStyle = green; ctx.fill();
+      ctx.save(); ctx.strokeStyle = red; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(cx, cy - 92); ctx.lineTo(cx, cy + 104); ctx.moveTo(cx - 37, cy - 50); ctx.lineTo(cx + 37, cy - 50);
+      ctx.moveTo(cx - 24, cy - 37); ctx.lineTo(cx + 24, cy - 37); ctx.stroke();
+      ctx.lineWidth = 7; ctx.beginPath();
+      ctx.moveTo(cx - 9, cy + 78); ctx.bezierCurveTo(cx - 62, cy + 45, cx + 53, cy + 31, cx + 11, cy - 1);
+      ctx.bezierCurveTo(cx - 24, cy - 26, cx - 33, cy - 10, cx - 5, cy + 10);
+      ctx.bezierCurveTo(cx + 39, cy + 39, cx - 38, cy + 57, cx + 2, cy + 89); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#fffdf8'; ctx.font = '700 28px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('1914', cx, cy + 143);
+    });
+  }
+  const g = new THREE.Group();
+  g.name = '丹阳市人民医院院徽';
+  const plate = cyl(.286, .035, MAT.aluminium, 64);
+  plate.rotation.x = Math.PI / 2;
+  put(g, plate, 0, 0, 0);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(.263, 64), new THREE.MeshStandardMaterial({
+    map: hospitalLogoTex, transparent: true, roughness: .7, metalness: .02, side: THREE.DoubleSide,
+  }));
+  face.position.z = .021;
+  g.add(face);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.269, .009, 8, 64), MAT.chrome);
+  ring.position.z = .024;
+  g.add(ring);
   return g;
 }
 

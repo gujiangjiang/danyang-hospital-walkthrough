@@ -148,6 +148,10 @@ kbd {
   gap: 7px;
   pointer-events: auto;
 }
+.aboutButton {
+  min-height: 39px;
+  padding: 0 13px;
+}
 .iconButton,
 .toolButton {
   background: #1d322cf2;
@@ -750,6 +754,36 @@ kbd {
   margin: 0;
   padding: 0;
 }
+.language-options {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid rgba(54, 78, 67, .16);
+  border-radius: 12px;
+}
+.language-options legend {
+  padding: 0 7px;
+  color: #64746b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.language-options label {
+  color: #273b32;
+  font-size: 13px;
+}
+.language-options select {
+  min-width: 138px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(54, 78, 67, .2);
+  border-radius: 9px;
+  color: #243a30;
+  background: #fff;
+  font: inherit;
+}
 .door-options legend {
   font-size: 13px;
   font-weight: 750;
@@ -987,6 +1021,11 @@ kbd {
   }
   .tools {
     gap: 5px;
+  }
+  .aboutButton {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 12px;
   }
   .mini {
     top: 67px;

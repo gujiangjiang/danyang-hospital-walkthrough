@@ -23,6 +23,7 @@ export function finishMaterials() {
   finish.blueVinyl.color.set(0xafc6d5);
   finish.frame = new THREE.MeshStandardMaterial({ color: 0x657978, metalness: .58, roughness: .37 });
   finish.brass = new THREE.MeshStandardMaterial({ color: 0x987943, metalness: .62, roughness: .34 });
+  finish.columnGuard = new THREE.MeshStandardMaterial({ color: 0xaeb8b8, metalness: .78, roughness: .29 });
   finish.profileFrame = new THREE.MeshStandardMaterial({ color: 0x536b60, metalness: .18, roughness: .48 });
   finish.doorFrame = new THREE.MeshStandardMaterial({ color: 0xa0aba1, metalness: .34, roughness: .53 });
   finish.doorLeaf = paint(0xd8dfd5, .56);
@@ -70,7 +71,7 @@ const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770'
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '' } = options;
-  const h = kind === 'vertical' || kind === 'profile' ? 768 : kind === 'directory' ? 560 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const h = kind === 'vertical' || kind === 'profile' ? 768 : kind === 'directory' ? 560 : kind === 'plaque' ? 208 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
   const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer]);
   if (signMaterials.has(key)) return signMaterials.get(key);
@@ -97,6 +98,19 @@ export function signFace(title, sub, options = {}) {
       ctx.fillStyle = '#fff8e5';
       ctx.font = `700 ${Math.min(49, h * .105)}px ${font}`;
       items.forEach((item, i) => ctx.fillText(item, w / 2, 213 + i * 105, w * .86));
+      return;
+    }
+    if (kind === 'plaque') {
+      ctx.fillStyle = '#d5c08b';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#765d31';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(9, 9, w - 18, h - 18);
+      ctx.fillStyle = '#382e1f';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${Math.min(76, h * .46)}px ${font}`;
+      ctx.fillText(title, w / 2, h / 2 + 1, w - 32);
       return;
     }
     if (kind === 'profile') {

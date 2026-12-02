@@ -8,14 +8,14 @@
 ## 图纸与代码
 
 - `blueprints/` 保存未经改写的原始矢量 PDF。修正墙体、门窗、房间或标高前，对照大幅主平面图、轴网和尺寸标注；室内装修与设备摆位属于预览方案。
-- `scripts/extract_plans.py` 负责从图纸生成 `src/plan-data.json`。几何纠错优先记录在提取逻辑中，并保留对应的图号、门窗编号或尺寸依据，以便重新生成。平面基准为 ①—⑮ 轴 65.100 m，1–3F 标高为 0、4.500、9.000 m。
+- `scripts/extract_plans.py` 负责从图纸生成 `src/plan-data.json`。几何纠错优先记录在提取逻辑中，并保留对应的图号、门窗编号或尺寸依据，以便重新生成。平面基准为 ①—⑮ 轴 65.100 m，1–3F 标高为 0、4.500、9.000 m。楼梯井位置、台阶和预留门集中在 `src/stairs.json`，须与 CAD 墙柱和门扇净空一起复核。
 - `src/building.js` 与 `src/geometry.js` 负责建筑构件和行走碰撞；`src/interior.js` 与 `src/props.js` 负责室内和设备；`src/wayfinding.js` 负责门牌、壁牌和吊牌；`src/player.js`、`src/elevators.js`、`src/main.js` 和 `src/ui.js` 负责漫游交互与界面。
 - 调整建筑开口时，同时核对三维墙线、通行碰撞和楼层地图；调整吊牌、门牌时检查视线、墙柱和门扇的净空。挂号收费处保留图号 C2815 的窗洞及低位服务台。
 
 ## 构建与验收
 
-- `npm ci` 安装锁定的依赖，`npm run dev` 启动开发预览，`npm run build` 生成离线单文件 `dist/index.html`。修改应用后随源代码更新这个产物；不要直接编辑打包后的 HTML。
-- 如改动影响建筑数据或交互，在浏览器复测相关观察点，并核对普通门的两种模式、`M` 地图与 CAD 对照、轿厢实际跨层以及 4–15F 锁定状态。离线产物应可以直接打开。
+- `npm ci` 安装锁定的依赖，`npm run dev` 启动开发预览，`npm run build` 生成离线单文件 `dist/index.html`，并验证 Cloudflare 产物未包含 PDF。修改应用后随源代码更新这个产物；不要直接编辑打包后的 HTML。
+- 如改动影响建筑数据或交互，运行 `python3 scripts/check_plans.py` 和 `python3 scripts/check_scene.py`，在浏览器复测相关观察点，并核对普通门的两种模式、`M` 地图与 CAD 对照、轿厢实际跨层以及 4–15F 锁定状态。离线产物应可以直接打开。
 - 在 `changelog.md` 记录用户可见的变化。三张原始 PDF、提取数据和离线产物均为项目交付内容；依赖安装目录 `node_modules/` 由包管理器生成。
 
 ## 待办、提交与发布

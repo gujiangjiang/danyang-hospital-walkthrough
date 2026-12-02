@@ -65,9 +65,9 @@ export const DIRECTORY = {
 };
 
 const roomKinds = {
-  急诊摆药: 'pharmacy', 急诊妇产科: 'clinic', 心电: 'ecg', 口腔科: 'dental', 胸痛卒中: 'clinic',
-  眼科: 'clinic', 耳鼻喉科: 'clinic', 清创室: 'treatment', 急诊创伤科: 'clinic', 急诊综合科: 'clinic', 急诊儿科: 'clinic',
-  B超: 'ultrasound', CT: 'ct', DR: 'dr', 控制室: 'control', 探视门厅: 'inpatient', 急救大厅: 'hall',
+  急诊摆药: 'pharmacy', 急诊妇产科: 'clinic', 急诊妇科: 'clinic', 心电: 'ecg', 心电图室: 'ecg', 口腔科: 'dental', 胸痛卒中: 'clinic',
+  眼科: 'clinic', 急诊眼科: 'clinic', 耳鼻喉科: 'clinic', 急诊耳鼻喉科: 'clinic', 清创室: 'treatment', 急诊创伤科: 'clinic', 急诊综合科: 'clinic', 急诊儿科: 'clinic',
+  B超: 'ultrasound', 超声科: 'ultrasound', CT: 'ct', DR: 'dr', 控制室: 'control', 探视门厅: 'inpatient', 急救大厅: 'hall',
   抢救观察: 'resus', 抢救室: 'resus', 创伤复苏单元: 'resus', 抢救: 'resus', EICU: 'resus', 隔离: 'resus',
   处置: 'treatment', 处置间: 'treatment', 治疗室: 'treatment', 洗胃: 'treatment', 刷手准备: 'scrub', 刷手: 'scrub',
   病员准备: 'prep', 洗消: 'scrub', 准备: 'prep', 恢复区: 'prep', 预留急诊手术: 'or', DSA: 'dsa',
@@ -105,9 +105,13 @@ function area([ring]) {
 }
 
 function enrich(floor) {
+  const displayNames = {
+    眼科: '急诊眼科', 耳鼻喉科: '急诊耳鼻喉科', 急诊妇产科: '急诊妇科',
+    心电: '心电图室', B超: '超声科', 残厕: '卫生间',
+  };
   const labelled = floor.labels.flatMap(([name, [x, z]]) => {
     const kind = roomKinds[name] ?? (/^[2345]人间$/.test(name) ? 'ward' : null);
-    return kind ? [{ name, kind, x, z }] : [];
+    return kind ? [{ name: displayNames[name] ?? name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
   for (const place of districts) {
