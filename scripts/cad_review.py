@@ -136,6 +136,23 @@ VISION_SPANS = {
     3: [((57.552, 15.54), (59.127, 15.54), 'MLC1 阳台侧窗')],
 }
 
+# Measured outer rectangles on PM-洁具、配件, 建筑15/16. Unlike the round
+# symbols these are shared troughs/vanity tops, so keep their full footprint.
+BASIN_BANKS = {
+    2: [
+        ('trough', (-.825, 23.999, 1.516, 24.600), 180, 3, '刷手准备三位刷手池'),
+        ('trough', (-1.681, 24.782, -.119, 25.379), 0, 1, '洗消池'),
+        ('trough', (18.199, 34.709, 19.837, 35.310), 180, 2, 'DSA入口刷手池'),
+        ('trough', (59.097, 1.761, 59.698, 3.378), -90, 2, '检验清洗池'),
+        ('vanity', (3.306, 6.689, 5.110, 7.290), 0, 3, '北侧盥洗间洗手台'),
+        ('vanity', (3.412, 13.712, 5.910, 14.309), 180, 3, '南侧盥洗间洗手台'),
+    ],
+    3: [
+        ('vanity', (3.412, 6.689, 5.910, 7.290), 0, 3, '北侧盥洗间洗手台'),
+        ('vanity', (3.412, 13.712, 5.910, 14.309), 180, 3, '南侧盥洗间洗手台'),
+    ],
+}
+
 # The M5 partitions continue from the small leaf to the façade window.
 # On the drawing their end returns are carried in the window assembly.
 WALL_RETURNS = {

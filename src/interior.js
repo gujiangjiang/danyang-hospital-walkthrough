@@ -188,6 +188,11 @@ function cadWashbasins(rig, floor) {
     const [x, z] = basin.at;
     rig.place(prop.handWashBasin(), x, z, basin.yaw, [.56, .45], false);
   }
+  for (const bank of floor.basinBanks || []) {
+    const item = bank.kind === 'trough' ? prop.scrubSink(bank) : prop.vanityBank(bank.width, bank.depth, bank.taps);
+    item.name = bank.name;
+    rig.place(item, ...bank.at, bank.yaw, [bank.width, bank.depth], false);
+  }
 }
 
 function posterBank(signs, x, z, yaw, names) {
@@ -411,7 +416,8 @@ function fitRooms(rig, floor) {
     if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
-    const hasBasin = (floor.washbasins || []).some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
+    const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]
+      .some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
     const put = (item, offsets, size, yaw = 0) => {
       for (const [dx, dz] of offsets) {
         const a = x + dx, b = z + dz;
@@ -448,7 +454,7 @@ function fitRooms(rig, floor) {
         break;
       case 'treatment': case 'scrub': case 'wash': case 'wc':
         if (kind === 'wc') fitted = put(prop.toiletStall(), narrow, [.72, .74], TURN);
-        if (kind === 'scrub') fitted = put(prop.scrubSink(), service, [1.60, .55], Math.PI);
+        if (kind === 'scrub') fitted = hasBasin || put(prop.scrubSink(), service, [1.60, .55], Math.PI);
         if (kind !== 'scrub' && !hasBasin) fitted = put(prop.sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
         if (kind === 'treatment') {
           put(prop.medCart(), tall, [.62, .62]);

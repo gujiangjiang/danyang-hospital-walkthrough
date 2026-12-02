@@ -1204,7 +1204,7 @@ export function wheelchair() {
   return g;
 }
 
-export function scrubSink() {
+export function scrubSink({ width = 1.6, depth = .55, taps = 2 } = {}) {
   const g = new THREE.Group();
   g.name = '双位刷手池';
   put(g, box(1.52, .70, .48, MAT.corian), 0, .35, 0);
@@ -1214,14 +1214,44 @@ export function scrubSink() {
     put(g, box(1.60, .22, .03, MAT.steel), 0, .85, side * .26);
   }
   put(g, box(1.6, .25, .025, MAT.steel), 0, 1.06, -.265);
-  for (let i = 0; i < 2; i++) {
-    const x = -.4 + i * .8;
+  for (let i = 0; i < taps; i++) {
+    const x = (i - (taps - 1) / 2) * (1.6 / taps);
     put(g, cyl(.027, .008, MAT.plasticDark, 20), x, .765, 0);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
       new THREE.Vector3(x, .98, -.24), new THREE.Vector3(x, 1.21, -.24),
       new THREE.Vector3(x, 1.24, -.04), new THREE.Vector3(x, 1.16, .01),
     ]), 16, .015, 8), MAT.chrome));
   }
+  g.scale.set(width / 1.6, 1, depth / .55);
+  return g;
+}
+
+export function vanityBank(width, depth, count) {
+  const g = new THREE.Group();
+  g.name = '图纸盥洗台';
+  put(g, box(width - .02, .64, depth - .04, MAT.laminate), 0, .32, 0);
+  const top = new THREE.Shape();
+  top.moveTo(-width / 2, -depth / 2);
+  top.lineTo(width / 2, -depth / 2); top.lineTo(width / 2, depth / 2);
+  top.lineTo(-width / 2, depth / 2); top.closePath();
+  for (let i = 0; i < count; i++) {
+    const x = (i - (count - 1) / 2) * width / count;
+    const radius = Math.min(.225, width / count * .32);
+    const hole = new THREE.Path();
+    hole.absellipse(x, 0, radius * .90, radius * .90 * .82, 0, Math.PI * 2, true);
+    top.holes.push(hole);
+    washBowl(g, x, .82, 0, radius);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, .82, -.19), new THREE.Vector3(x, 1.04, -.19),
+      new THREE.Vector3(x, 1.08, -.02), new THREE.Vector3(x, 1.01, .01),
+    ]), 16, .012, 8), MAT.chrome));
+  }
+  const counter = new THREE.Mesh(new THREE.ExtrudeGeometry(top, { depth: .035, bevelEnabled: false }), MAT.corian);
+  counter.rotation.x = -Math.PI / 2;
+  counter.position.y = .77;
+  g.add(counter);
+  put(g, box(width, .80, .025, MAT.aluminium), 0, 1.36, -depth / 2 + .025);
+  put(g, new THREE.Mesh(new THREE.PlaneGeometry(width - .04, .76), MAT.mirror), 0, 1.36, -depth / 2 + .04);
   return g;
 }
 

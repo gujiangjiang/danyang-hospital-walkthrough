@@ -22,6 +22,10 @@ def check(floor):
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basins = [affinity.translate(affinity.rotate(box(-.28, -.225, .28, .225), -b['yaw'] * 180 / 3.141592653589793,
                                                origin=(0, 0)), xoff=b['at'][0], yoff=b['at'][1]) for b in floor['washbasins']]
+    assert len(floor['basinBanks']) == {1: 0, 2: 6, 3: 2}[number], 'Missing wash trough or vanity bank'
+    basins += [affinity.translate(affinity.rotate(box(-b['width'] / 2, -b['depth'] / 2, b['width'] / 2, b['depth'] / 2),
+                                                -b['yaw'] * 180 / 3.141592653589793, origin=(0, 0)),
+                                 xoff=b['at'][0], yoff=b['at'][1]) for b in floor['basinBanks']]
     solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
                          for p in polygons(floor, key)] +
                        [span_box(w['a'], w['b'], max(w['depth'], .055)) for w in floor['windows']])

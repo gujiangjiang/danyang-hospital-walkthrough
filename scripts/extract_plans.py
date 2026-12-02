@@ -18,7 +18,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from cad_openings import detect_doors, overlap, swings
-from cad_review import GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
+from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -530,6 +530,13 @@ def build_floor(page, number):
     blocked = union_all([wall, columns, glass_region, partitions,
                          *window_patches, *dividers, *lift_patches])
     basins = washbasins(page, number, shell, blocked)
+    basin_banks = []
+    for kind, (x, z, X, Z), angle, taps, name in BASIN_BANKS.get(number, []):
+        width, depth = (X - x, Z - z) if angle % 180 == 0 else (Z - z, X - x)
+        basin_banks.append({'kind': kind, 'at': [round((x + X) / 2, 3), round((z + Z) / 2, 3)],
+                            'width': round(width - .064, 3), 'depth': round(depth - .016, 3),
+                            'yaw': round(math.radians(angle), 5), 'taps': taps, 'name': name,
+                            'evidence': [f'建筑{number + 13}', 'PM-洁具、配件外轮廓', [x, z, X, Z]]})
     sealed = blocked.buffer(.14, join_style=2).buffer(-.10, join_style=2)
     floorplate = shell.difference(lightwell)
     if number == 2:
@@ -554,6 +561,7 @@ def build_floor(page, number):
         'glassPartitions': encode(glass_region, .015),
         'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'washbasins': basins,
+        'basinBanks': basin_banks,
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
     }
 
