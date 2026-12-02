@@ -784,13 +784,43 @@ export function biosafetyCabinet() {
 /* fixtures                                                            */
 /* ------------------------------------------------------------------ */
 
+function washBowl(group, x, y, z, radius = .25) {
+  const profile = [[.09, -.18], [.18, -.13], [.235, -.04], [.25, .015], [.244, .036],
+    [.225, .038], [.212, .015], [.185, -.063], [.12, -.115], [.028, -.13]];
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), 48), MAT.plasticWhite);
+  bowl.scale.set(radius / .25, 1, radius / .25 * .82);
+  put(group, bowl, x, y, z);
+  put(group, cyl(.026, .007, MAT.steel, 24), x, y - .129, z);
+  put(group, cyl(.012, .008, MAT.plasticDark, 16), x, y - .124, z);
+}
+
+export function handWashBasin() {
+  const g = new THREE.Group();
+  g.name = '图纸圆形洗手池';
+  washBowl(g, 0, .83, .017, .265);
+  put(g, box(.54, .105, .09, MAT.plasticWhite), 0, .79, -.16);
+  put(g, box(.56, .43, .018, MAT.corian), 0, 1.045, -.218);
+  const tap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, .85, -.15), new THREE.Vector3(0, 1.08, -.15),
+    new THREE.Vector3(0, 1.12, -.025), new THREE.Vector3(0, 1.055, .027),
+  ]), 20, .013, 8), MAT.chrome);
+  g.add(tap);
+  put(g, cyl(.026, .024, MAT.steel, 20), 0, .857, -.15);
+  put(g, box(.024, .018, .009, MAT.plasticDark), 0, .90, -.133);
+  put(g, cyl(.022, .25, MAT.chrome, 12), 0, .52, -.04);
+  put(g, box(.045, .045, .15, MAT.chrome), 0, .393, -.095);
+  put(g, box(.078, .16, .07, MAT.plasticWhite), .208, 1.15, -.173);
+  put(g, box(.043, .03, .02, MAT.plasticDark), .208, 1.086, -.132);
+  put(g, box(.12, .14, .06, MAT.plasticWhite), -.195, 1.15, -.177);
+  put(g, box(.08, .045, .012, MAT.bedSheet), -.195, 1.07, -.14);
+  return g;
+}
+
 export function sinkUnit({ mirror = true, width = 1.2 } = {}) {
   const g = new THREE.Group();
   put(g, box(width, 0.75, 0.5, MAT.laminate), 0, 0.38, 0);
   put(g, box(width - 0.05, 0.08, 0.52, MAT.corian), 0, 0.78, 0);
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.12, 20), MAT.plasticWhite);
-  basin.position.set(0, 0.83, 0.02);
-  g.add(basin);
+  washBowl(g, 0, .84, .02, .20);
   const tap = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 8, 16, Math.PI / 2), MAT.chrome);
   tap.position.set(0, 0.95, -0.12);
   tap.rotation.x = Math.PI / 2;
@@ -1176,15 +1206,21 @@ export function wheelchair() {
 
 export function scrubSink() {
   const g = new THREE.Group();
-  put(g, box(1.6, 0.9, 0.6, MAT.corian), 0, 0.45, 0);
-  put(g, box(1.5, 0.1, 0.62, MAT.chrome), 0, 0.92, 0);
+  g.name = '双位刷手池';
+  put(g, box(1.52, .70, .48, MAT.corian), 0, .35, 0);
+  put(g, box(1.55, .035, .52, MAT.steel), 0, .745, 0);
+  for (const side of [-1, 1]) {
+    put(g, box(.035, .22, .55, MAT.steel), side * .782, .85, 0);
+    put(g, box(1.60, .22, .03, MAT.steel), 0, .85, side * .26);
+  }
+  put(g, box(1.6, .25, .025, MAT.steel), 0, 1.06, -.265);
   for (let i = 0; i < 2; i++) {
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.12, 20), MAT.plasticWhite);
-    basin.position.set(-0.4 + i * 0.8, 1.0, 0);
-    g.add(basin);
-    const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), MAT.chrome);
-    tap.position.set(-0.4 + i * 0.8, 1.3, -0.22);
-    g.add(tap);
+    const x = -.4 + i * .8;
+    put(g, cyl(.027, .008, MAT.plasticDark, 20), x, .765, 0);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, .98, -.24), new THREE.Vector3(x, 1.21, -.24),
+      new THREE.Vector3(x, 1.24, -.04), new THREE.Vector3(x, 1.16, .01),
+    ]), 16, .015, 8), MAT.chrome));
   }
   return g;
 }

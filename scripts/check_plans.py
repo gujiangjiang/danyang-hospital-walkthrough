@@ -6,8 +6,8 @@ from itertools import combinations
 import json
 from math import dist
 
-from shapely import union_all
-from shapely.geometry import LineString, Point, Polygon
+from shapely import affinity, union_all
+from shapely.geometry import LineString, Point, Polygon, box
 
 from cad_openings import overlap
 from extract_plans import ROOT, span_box
@@ -19,9 +19,14 @@ def polygons(floor, key):
 
 def check(floor):
     number = floor['id']
+    assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
+    basins = [affinity.translate(affinity.rotate(box(-.28, -.225, .28, .225), -b['yaw'] * 180 / 3.141592653589793,
+                                               origin=(0, 0)), xoff=b['at'][0], yoff=b['at'][1]) for b in floor['washbasins']]
     solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
-                        for p in polygons(floor, key)] +
+                         for p in polygons(floor, key)] +
                        [span_box(w['a'], w['b'], max(w['depth'], .055)) for w in floor['windows']])
+    assert all(b.intersection(solids).area < .001 for b in basins), 'Basin intersects masonry or glazing'
+    solids = solids.union(union_all(basins))
     doors = floor['doors']
     axes = [LineString([door['a'], door['b']]) for door in doors]
     ends = Counter(tuple(p) for door in doors for p in (door['a'], door['b']))
@@ -38,6 +43,8 @@ def check(floor):
             assert walls.covers(Point(at)), ('Unannotated partition must be masonry', at)
         assert not floor['glassPartitions'], 'The wound/trauma divider is a solid wall'
         assert any(w['type'] == 'glass' and abs(w['a'][0] - 1.44) < .05 for w in floor['windows'])
+        for at in [(.908, 39.237), (2.682, 32.959), (21.22, 25.33), (27.451, 25.33)]:
+            assert any(dist(b['symbol'], at) < .015 for b in floor['washbasins']), ('Missing clinical basin', at)
         corridor = LineString([(7.37, 32.43), (7.37, 39.19)]).buffer(.235)
         assert not corridor.intersects(solids), 'A wall or column obstructs the clinic corridor'
         for name in ('急诊创伤科', '急诊综合科'):

@@ -183,6 +183,13 @@ function cadWorkplaces(rig, floor) {
   }
 }
 
+function cadWashbasins(rig, floor) {
+  for (const basin of floor.washbasins || []) {
+    const [x, z] = basin.at;
+    rig.place(prop.handWashBasin(), x, z, basin.yaw, [.56, .45], false);
+  }
+}
+
 function posterBank(signs, x, z, yaw, names) {
   names.forEach((title, i) => {
     const shift = (i - (names.length - 1) / 2) * .77;
@@ -404,6 +411,7 @@ function fitRooms(rig, floor) {
     if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
+    const hasBasin = (floor.washbasins || []).some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
     const put = (item, offsets, size, yaw = 0) => {
       for (const [dx, dz] of offsets) {
         const a = x + dx, b = z + dz;
@@ -430,7 +438,7 @@ function fitRooms(rig, floor) {
           put(chair, [[-1.28, -.82], [1.27, .48], [-1.04, .68]], [.75, 1.33], TURN);
         } else if (kind === 'clinic') {
           put(prop.examBed(), [[-1.69, .70], [-.52, 1.18], [1.11, -.73], [1.20, .39]], [.72, 1.91], TURN);
-          put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
+          if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         }
         put(prop.cabinet({ w: .72, h: 1.58 }), tall, [.72, .48], TURN);
         break;
@@ -440,8 +448,8 @@ function fitRooms(rig, floor) {
         break;
       case 'treatment': case 'scrub': case 'wash': case 'wc':
         if (kind === 'wc') fitted = put(prop.toiletStall(), narrow, [.72, .74], TURN);
-        if (kind === 'scrub') fitted = put(prop.scrubSink(), service, [1.26, .52], Math.PI);
-        if (kind !== 'scrub') fitted = put(prop.sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
+        if (kind === 'scrub') fitted = put(prop.scrubSink(), service, [1.60, .55], Math.PI);
+        if (kind !== 'scrub' && !hasBasin) fitted = put(prop.sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
         if (kind === 'treatment') {
           put(prop.medCart(), tall, [.62, .62]);
           put(prop.examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
@@ -526,6 +534,7 @@ export function furnish(group, floor, collision, signs) {
     return true;
   };
   const rig = { group, place, exhibit, bed, collision, signs };
+  cadWashbasins(rig, floor);
   cadWorkplaces(rig, floor);
   showcase(rig, floor);
   fitRooms(rig, floor);
