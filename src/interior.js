@@ -570,13 +570,15 @@ function fitRooms(rig, floor) {
   }
 
   // 建筑14「扩大前室」与谈话间外走廊交界没有设备符号，保持过道净空。
-  for (const [i, [x, z, yaw]] of (floor.id === 1 ? [[34.45, 16.1, TURN], [48.35, 27, -TURN]]
-    : floor.id === 2 ? [[32.04, 7.7, 0], [8.55, 28.2, TURN], [40.86, 16.18, Math.PI]]
-    : [[34.39, 14.63, 0], [7.65, 6.4, 0], [6.54, 20.85, -TURN]]).entries()) {
+  // Mount cabinets into clear wall runs, facing the corridor, instead of
+  // placing freestanding boxes in the walking path.
+  for (const [x, z, yaw] of (floor.id === 1 ? [[33.95, 16.578, Math.PI], [48.858, 27, -TURN]]
+    : floor.id === 2 ? [[31.20, 9.10, TURN], [40.0, 16.578, Math.PI]]
+    : [[35.60, 14.41, 0], [6.0, 19.55, TURN]])) {
     if (!collision.slab.some(p => inPolygon(p, x, z))) continue;
-    onObject(group, prop.fireCabinet(), x, 0, z, yaw);
-    signs.wall(x, 2.55, z, yaw, .63, .14,
-      '安全出口', '', { theme: 'exit', arrow: i % 2 ? '←' : '→', kind: 'room' });
+    const faceOffset = .06;
+    onObject(group, prop.fireCabinet(), x + Math.sin(yaw) * faceOffset, 0,
+      z + Math.cos(yaw) * faceOffset, yaw);
   }
 }
 
