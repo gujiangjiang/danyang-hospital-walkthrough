@@ -155,20 +155,30 @@ export function signFace(title, sub, options = {}) {
     }
     if (kind === 'multiway') {
       ctx.fillStyle = '#7f2e27'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 13);
-      ctx.fillStyle = '#fff8ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `700 ${Math.min(56, h * .19)}px ${font}`;
-      ctx.fillText(title, w / 2, h * .19, w * .9);
-      ctx.fillStyle = '#e7cf9b'; ctx.fillRect(w * .055, h * .39, w * .89, 3);
-      const segment = w * .89 / Math.max(items.length, 1);
-      items.forEach((item, i) => {
-        const centre = w * .055 + segment * (i + .5);
-        if (i) { ctx.fillStyle = 'rgba(255,244,220,.38)'; ctx.fillRect(w * .055 + segment * i - 1, h * .44, 2, h * .46); }
-        ctx.fillStyle = '#f2cf81'; ctx.font = `700 ${Math.min(70, h * .27)}px sans-serif`;
-        ctx.fillText(item.arrow, centre, h * .52);
-        ctx.fillStyle = '#fff9ef'; ctx.font = `650 ${Math.min(39, segment * .15)}px ${font}`;
-        item.label.split('\n').forEach((line, row, lines) =>
-          ctx.fillText(line, centre, h * .83 + (row - (lines.length - 1) / 2) * 36, segment * .90));
+      ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 9);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const labels = items.map(item => {
+        const label = item.label.replace(/\s*\n\s*/g, '/');
+        return item.arrowFirst ? `${item.arrow}${label}` : `${label}${item.arrow}`;
+      });
+      const padding = w * .035, gap = w * .029;
+      let size = h * .52;
+      ctx.font = `650 ${size}px ${font}`;
+      const measured = labels.reduce((total, label) => total + ctx.measureText(label).width, 0);
+      size *= Math.min(1, (w - padding * 2 - gap * Math.max(0, labels.length - 1)) / Math.max(1, measured));
+      ctx.font = `650 ${size}px ${font}`;
+      const total = labels.reduce((sum, label) => sum + ctx.measureText(label).width, 0)
+        + gap * Math.max(0, labels.length - 1);
+      let left = (w - total) / 2;
+      labels.forEach((label, i) => {
+        ctx.fillStyle = '#fff9ef';
+        ctx.fillText(label, left, h * .53);
+        left += ctx.measureText(label).width;
+        if (i < labels.length - 1) {
+          ctx.fillStyle = 'rgba(255,244,220,.38)';
+          ctx.fillRect(left + gap / 2 - 1, h * .26, 2, h * .48);
+          left += gap;
+        }
       });
       return;
     }
@@ -315,7 +325,7 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   face.position.z = .021;
   frame.add(face);
   if (options.back) {
-    const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...print, arrow: options.back.arrow }));
+    const rear = new THREE.Mesh(geo, signFace(options.back.title, options.back.sub, { ...print, ...options.back }));
     if (options.kind === 'warning') scrollingSigns.add(rear.material);
     rear.position.z = -.021;
     rear.rotation.y = Math.PI;

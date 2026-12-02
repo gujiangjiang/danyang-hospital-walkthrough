@@ -287,14 +287,17 @@ function showcase(rig, floor) {
   if (floor.id === 1) {
     fixed(counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
     fixed(triageBackdrop(), 25.40, 42.10, -2.32, [3.23, .16]);
-    signs.hanging(20.05, 36.62, 0, 3.65, '急诊方向指引', '就诊 · 检查 · 抢救', {
+    // Centre the board on the M2421 entrance axis (x = 17.157), so its
+    // complete single-line message is visible immediately after entering.
+    signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
       theme: 'emergency', kind: 'multiway',
       items: [
-        { arrow: '←', label: '急诊诊室\n急诊医技' },
+        { arrow: '←', label: '急诊诊室/急诊医技', arrowFirst: true },
         { arrow: '↓', label: '挂号收费处' },
-        { arrow: '→', label: '抢救大厅' },
+        { arrow: '⤴', label: '抢救大厅' },
+        { arrow: '→', label: '内科住院大楼' },
       ],
-      back: { title: '急诊方向指引', sub: '就诊 · 检查 · 抢救' },
+      back: { title: '急诊出口', sub: '', kind: 'standard', arrow: '↑' },
     });
     banner(9.66, 14.96, 0, 3.36, '急诊电梯 · 影像检查', 'JZ1 / JZ2     CT / DR', '↑');
     banner(34.76, 5.97, .02, 3.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', '←');
