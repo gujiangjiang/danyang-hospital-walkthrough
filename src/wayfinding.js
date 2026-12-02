@@ -10,7 +10,7 @@ export function wayfinding(group, floor, decks) {
   for (const polygon of solid) clearance.add(polygon);
   for (const opening of [...floor.windows, ...floor.doors]) {
     const edge = span(opening.a, opening.b);
-    const depth = opening.depth ? Math.max(.15, Math.min(.25, opening.depth + .09)) : .23;
+    const depth = Math.max(.055, opening.depth || .18);
     clearance.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
   }
 
@@ -83,16 +83,18 @@ export function wayfinding(group, floor, decks) {
     },
     header(edge, y, outward, width, height, title, sub, options) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
+      const face = (edge.depth || .23) / 2;
       for (const factor of [1, .86, .72]) {
         const size = width * factor;
-        for (const offset of [.15, .18, .22, .26, .32, .38]) {
+        for (const gap of [.035, .065, .105, .145, .205, .265]) {
+          const offset = face + gap;
           const x = edge.x - edge.dz * offset * outward;
           const z = edge.z + edge.dx * offset * outward;
           if (!fits(x, z, yaw, size)) continue;
           reserve(x, z, yaw, size);
           const plate = sign(group, x, y, z, yaw, size, height, title, sub, options);
           for (const side of [-1, 1]) block(plate, MAT.steel, side * size * .34, 0,
-            -(offset - .115) / 2, .031, .031, offset - .115);
+            -gap / 2, .031, .031, gap);
           return plate;
         }
       }

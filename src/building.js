@@ -71,23 +71,26 @@ function walls(group, floor, collision) {
     collision.add(poly);
   }
   for (const poly of floor.glassPartitions || []) {
-    const sill = floor.id === 3 ? .90 : 1.025;
-    const head = floor.id === 3 ? floor.ceiling : 2.555;
-    sides(group, poly, 0, sill - .065, finish.panel);
+    const sill = floor.id === 3 ? .90 : .065;
+    const head = floor.ceiling + .025;
+    if (sill > .065) sides(group, poly, 0, sill - .065, finish.panel);
     sides(group, poly, sill - .065, sill, finish.frame);
     sides(group, poly, sill, head - .065, finish.glass);
     sides(group, poly, head - .065, head, finish.frame);
-    if (head < floor.ceiling) sides(group, poly, head, floor.ceiling, MAT.wall);
-    surface(group, poly, sill, MAT.corian);
     collision.add(poly);
-    const x = poly[0].map(p => p[0]);
-    const z = poly[0].map(p => p[1]);
-    const [a, b] = [Math.min(...x), Math.max(...x)];
-    const centreZ = (Math.min(...z) + Math.max(...z)) / 2;
-    const n = Math.ceil((b - a) / 1.30);
+    const long = poly[0].reduce((best, point, i, ring) => {
+      const edge = span(point, ring[(i + 1) % ring.length]);
+      return edge.length > best.length ? edge : best;
+    }, { length: 0 });
+    const xs = poly[0].map(p => p[0]), zs = poly[0].map(p => p[1]);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const z = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const depth = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+    const n = Math.ceil(long.length / 1.30);
     for (let i = 0; i <= n; i++) {
-      const p = n ? THREE.MathUtils.lerp(a, b, i / n) : a;
-      block(group, finish.frame, p, (sill + head) / 2, centreZ, .045, head - sill, Math.max(...z) - Math.min(...z) + .015);
+      const shift = (i / n - .5) * long.length;
+      block(group, finish.frame, x + long.dx * shift, (sill + head) / 2, z + long.dz * shift,
+        .038, head - sill, depth + .012, long.yaw);
     }
   }
 }
@@ -111,7 +114,9 @@ function glazing(group, floor, collision) {
       high = 2.31;
     }
     if (floor.id === 1 && w.outside && edge.z > 38 && edge.x > 8.7) low = .14;
-    const depth = Math.max(.15, Math.min(.24, w.depth + .09));
+    low = w.low ?? low;
+    high = w.high ?? high;
+    const depth = Math.max(.055, w.depth);
     onSpan(group, finish.panel, edge, 0, low, depth);
     onSpan(group, MAT.wall, edge, high, Math.min(ceil, floor.ceiling), depth);
     onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
@@ -138,24 +143,35 @@ const typesWithSigns = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic
 function doors(group, moving, floor, collision, signs) {
   const live = [];
   const assigned = new Set();
+  const jambs = new Set();
+  if (floor.id === 1) {
+    const lobby = { ...span([39.751, 29.936], [44.251, 29.936]), depth: .241 };
+    const emergency = { ...span([15.955, 43.799], [18.359, 43.799]), depth: .241 };
+    signs.header(lobby, 2.75, 1, 3.32, .31, '内科住院部入口', 'INPATIENT ENTRANCE', { theme: 'inpatient' });
+    signs.header(emergency, 2.75, 1, 2.20, .31, '急 诊 急 救', 'EMERGENCY DEPARTMENT', { theme: 'emergency' });
+  }
+  for (const opening of floor.passages || []) {
+    const edge = span(opening.a, opening.b);
+    onSpan(group, MAT.wall, edge, opening.height, floor.ceiling + .09, opening.depth);
+  }
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
-    if (edge.length < .49) continue;
-    const high = item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.35 : 2.22;
+    const depth = item.depth || .18;
+    edge.depth = depth;
+    const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
     const node = new THREE.Group();
     node.rotation.y = edge.yaw;
     node.position.set(edge.x, 0, edge.z);
     moving.add(node);
-    const sliding = item.type === 'auto';
-    const wardOr = floor.id === 3 && (edge.z < 6.05 || edge.z > 16.72 && edge.z < 17.4);
-    const glazed = sliding || item.type === 'entrance' || item.isLab || (wardOr && item.type !== 'fire');
+    const sliding = item.type === 'auto' || item.type === 'slide';
+    const glazed = item.glazed;
     const frame = sliding ? finish.frame : MAT.aluminium;
     const width = edge.length;
     const side = [-1, 1];
     const body = glazed ? finish.glass : item.type === 'fire' ? finish.greige : MAT.doorWood;
-    const top = sliding ? 2.68 : high + .055;
-    onSpan(group, MAT.wall, edge, top, floor.ceiling, .23);
-    if (sliding) {
+    const top = item.type === 'auto' ? 2.68 : high + .055;
+    onSpan(group, MAT.wall, edge, top, floor.ceiling + .09, depth);
+    if (item.type === 'auto') {
       onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
       onSpan(group, frame, edge, top - .041, top + .009, .16);
       for (const s of [-1, 0, 1]) block(node, frame, s * width / 2, (high + top) / 2, 0, .042, top - high, .13);
@@ -163,20 +179,24 @@ function doors(group, moving, floor, collision, signs) {
       signs.header(edge, 2.92, 1, width - .13, .31, emergency ? '急 诊 急 救' : '内科住院部入口',
         emergency ? 'EMERGENCY DEPARTMENT' : 'INPATIENT ENTRANCE', { theme: emergency ? 'emergency' : 'inpatient' });
     }
-    onSpan(group, frame, edge, high, high + .055, .18);
-    side.forEach(s => {
+    onSpan(group, frame, edge, high, high + .055, depth + .012);
+    side.forEach((s, index) => {
+      const key = String(index ? item.b : item.a);
+      if (jambs.has(key)) return;
+      jambs.add(key);
       const l = width / 2 * s;
-      block(node, frame, l, high / 2, 0, .055, high, .177);
-      collision.add([rectangle(edge.x + edge.dx * l, edge.z + edge.dz * l, .055, .17, edge.yaw)]);
+      block(group, frame, edge.x + edge.dx * l, high / 2, edge.z + edge.dz * l, .055, high, depth + .012, edge.yaw);
+      collision.add([rectangle(edge.x + edge.dx * l, edge.z + edge.dz * l, .055, depth, edge.yaw)]);
     });
 
     const leaves = [];
-    const paired = item.pair || sliding;
+    const paired = item.pair;
     const pivotSides = paired ? side : [-1];
     for (const s of pivotSides) {
       const doorWidth = paired ? width * (s < 0 ? item.split || .5 : 1 - (item.split || .5)) : width;
       const pivot = new THREE.Group();
       pivot.position.x = s * (width / 2 - .035);
+      if (item.type === 'slide') pivot.position.z = depth / 2 + .032;
       node.add(pivot);
       const leafX = -s * (doorWidth - .066) / 2;
       block(pivot, body, leafX, high * .5, 0, doorWidth - .065, high - .078, .037);
@@ -200,30 +220,32 @@ function doors(group, moving, floor, collision, signs) {
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
 
-    let nearest = null;
+    let nearest = item.room ? { name: item.room, kind: 'clinic' } : null;
     let distance = Infinity;
+    let outward = 1;
     for (const room of floor.districts) {
-      if (!typesWithSigns.has(room.kind) || assigned.has(room)) continue;
+      if (item.room ? room.name !== item.room : !typesWithSigns.has(room.kind) || assigned.has(room) || !room.poly) continue;
       const d = Math.hypot(room.x - edge.x, room.z - edge.z);
-      const along = (room.x - edge.x) * edge.dx + (room.z - edge.z) * edge.dz;
-      if (d < distance && d < (room.kind === 'lab' ? 6.5 : 4.2) && Math.abs(along) < 2.55) {
-        nearest = room;
-        distance = d;
-      }
+      if (d >= distance || d > 8) continue;
+      const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
+      const s = inward > 0 ? 1 : -1;
+      const trace = s * (depth / 2 + .29);
+      if (!item.room && !inPolygon(room.poly, edge.x - edge.dz * trace, edge.z + edge.dx * trace)) continue;
+      nearest = room;
+      distance = d;
+      outward = -s;
     }
-    if (nearest && !sliding && item.type !== 'entrance') {
-      const inward = (nearest.x - edge.x) * -edge.dz + (nearest.z - edge.z) * edge.dx;
-      const s = inward > 0 ? -1 : 1;
+    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && !assigned.has(nearest)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
       const size = Math.min(width - .075, 1.07);
-      const plate = signs.header(edge, high + .20, s, size, .205, name, '',
+      const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) assigned.add(nearest);
     }
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
-      label: nearest ? `${nearest.name} · 开门` : sliding ? '打开玻璃门' : '开门',
+      label: nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
       update(dt, pos, mode) {
         const dx = pos ? pos.x - this.x : Infinity;
@@ -240,7 +262,7 @@ function doors(group, moving, floor, collision, signs) {
         this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * speed);
         const t = this.open * this.open * (3 - 2 * this.open);
         for (const { pivot, s, doorWidth, from } of leaves) {
-          if (sliding) pivot.position.x = from + s * (doorWidth - .08) * t;
+          if (sliding) pivot.position.x = from + s * (doorWidth - .045) * t;
           else pivot.rotation.y = s * item.swing * 1.49 * t;
         }
       },

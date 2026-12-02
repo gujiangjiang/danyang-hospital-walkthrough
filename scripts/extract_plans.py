@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Build navigable metre coordinates from the three AutoCAD PDF sheets.
 
-The source is the large 1:100 plan on each sheet, not its fire-egress inset.
-Walls and glazing use the parallel CAD faces, doorways use the swing curves,
-and columns use their fill paths. All calculations take place in vector space.
+The source is the large 1:100 plan on each sheet. Walls and glazing use the
+CAD faces, doors use the jambs of complete opening symbols, and columns use
+their original fill paths. All calculations take place in vector space.
 """
 
 import argparse
 from collections import Counter, defaultdict
-from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -18,14 +17,17 @@ from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
+from cad_openings import detect_doors, overlap, swings
+from cad_review import GLASS_BANDS, OPEN_PASSAGES, WALL_RETURNS, reviewed_doors
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = (681.72, 544.88)  # ① / P grid intersection, common to all sheets
 METRES_PER_POINT = 65.100 / (2527.08 - ORIGIN[0])  # dimension ①–⑮
 DIRECTIONS = [(1, 0), (0, 1), (2 ** -.5, 2 ** -.5), (2 ** -.5, -2 ** -.5)]
-WALL_LAYERS = {'WALL', 'WALL-增加', 'PM-成品隔断'}
+WALL_LAYERS = {'WALL', 'WALL-增加', 'WALL-MOVE', 'PM-成品隔断'}
 GLAZING_LAYERS = {'WINDOW', 'A-WINDOW', 'A-CURTWALL', 'CURTWALL', 'WIN', '_WIN'}
-DOOR_LAYERS = {'DOOR', 'DOOR_FIRE', 'WINDOW'}
+DOOR_LAYERS = {'DOOR', 'DOOR_FIRE', 'WINDOW', 'WALL-增加'}
 
 # Slab edges at the traced outer wall faces, in PDF points. Open decks and
 # the existing light well are recorded separately so they are never infilled.
@@ -49,11 +51,6 @@ OUTLINE = {
 COURTYARD = [(928, 1017), (982, 1017), (1148, 1181), (1148, 1384), (928, 1384)]
 ATRIUM = [(1670, 1202), (2064, 1202), (2064, 1390), (1670, 1390)]
 
-# Controls for openings for which the symbol isn't a conventional swing arc.
-# The coordinates reference the door jambs and wall axes on the same PDF sheet.
-ENTRANCES = [(1138.8, 1785.8, 1206.8, 1785.8), (1808.52, 1394.3, 1936.08, 1394.3)]
-WEST_ENTRY = (871.32, 1667.36, 922.32, 1667.36)  # M1822, paired leaves to the south
-LAB_DOORS = [(1369.08, 700.7, 1411.68, 700.7), (1992.72, 700.7, 2035.32, 700.7)]
 CASHIER_WINDOW = (1115.40, 1548.32, 1194.84, 1548.32)  # C2815, between the jambs of the 2800 mm opening
 
 
@@ -103,9 +100,9 @@ def inside_sheet(rect):
 
 
 def read_paths(page, shell):
-    lines, curves, fills = defaultdict(list), defaultdict(list), defaultdict(list)
+    lines, records, fills = defaultdict(list), {}, defaultdict(list)
     outline = shell.buffer(.55)
-    for path in page.get_drawings():
+    for index, path in enumerate(page.get_drawings()):
         layer = path.get('layer', '')
         if layer not in WALL_LAYERS | GLAZING_LAYERS | DOOR_LAYERS | {'COLUMN', 'A-COLUMN', 'EVTR'}:
             continue
@@ -115,13 +112,13 @@ def read_paths(page, shell):
             a, b = metres(rect.tl), metres(rect.br)
             if not outline.intersects(box(*a, *b).buffer(.006)):
                 continue
-        filled_edges = []
+        filled_edges, segments_in_path, arcs_in_path = [], [], []
         for op in path['items']:
             kind = op[0]
             if kind == 'c' and layer in DOOR_LAYERS:
                 arc = tuple(metres(p) for p in op[1:])
                 if not at_inset_edge or outline.covers(LineString(arc)):
-                    curves[layer].append(arc)
+                    arcs_in_path.append(arc)
             if kind == 'l':
                 edge = [metres(p) for p in op[1:]]
             elif kind == 're':
@@ -137,11 +134,14 @@ def read_paths(page, shell):
                 segments = [(a, b) for a, b in segments if outline.covers(LineString([a, b]))]
             if path['type'] == 's' or layer in GLAZING_LAYERS:
                 lines[layer].extend(segments)
+                segments_in_path.extend(segments)
             elif path.get('fill'):
                 filled_edges.extend(LineString([a, b]) for a, b in segments)
         if filled_edges:
             fills[layer].extend(polygonize(union_all(filled_edges)))
-    return lines, curves, fills
+        if layer in DOOR_LAYERS and (segments_in_path or arcs_in_path):
+            records[index] = layer, segments_in_path, arcs_in_path
+    return lines, records, fills
 
 
 def merge_intervals(intervals, gap):
@@ -169,8 +169,7 @@ def axis_runs(segments, gap):
     result = defaultdict(list)
     for (direction, offset), intervals in grouped.items():
         for a, b in merge_intervals(intervals, gap):
-            if b - a >= .17:
-                result[direction].append((offset, a, b))
+            result[direction].append((offset, a, b))
     return result
 
 
@@ -192,7 +191,7 @@ def paired_faces(runs, depth_min, depth_max, length_min, ratio):
 def make_walls(lines, fills, slab):
     primary = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]]
     runs = axis_runs(primary, .245)
-    pairs = list(paired_faces(runs, .068, .39, .209, .68))
+    pairs = list(paired_faces(runs, .068, .39, .157, .80))
     # Longer 400 mm masonry runs, e.g. the east return to stair LT1.
     pairs.extend(paired_faces(runs, .391, .417, 1.55, 3.0))
     pieces = [span_box(unproject(a, offset, DIRECTIONS[k]), unproject(b, offset, DIRECTIONS[k]), depth)
@@ -200,10 +199,41 @@ def make_walls(lines, fills, slab):
     pieces.extend(p for layer in sorted(WALL_LAYERS) for p in fills[layer] if p.area > .022)
     wall = union_all(pieces, grid_size=.002)
     wall = wall.buffer(.077, join_style=2).buffer(-.077, join_style=2).intersection(slab.buffer(.12))
-    wall = union_all([p for p in polies(wall) if p.area >= .097 or p.length > 2.25])
     columns = union_all(fills['COLUMN'] + fills['A-COLUMN'], grid_size=.002)
-    columns = union_all([p for p in polies(columns) if p.area > .052], grid_size=.002)
+    columns = union_all([p for p in polies(columns) if p.area > .032], grid_size=.002)
+    # A short return between a jamb and a column still carries the frame.
+    # Keep these returns even when their floor area is only a few cm².
     return wall, columns
+
+
+def retain_wall_returns(wall, columns, openings):
+    jambs = [Point(p) for door in openings for p in (door['a'], door['b'])]
+    return union_all([p for p in polies(wall) if p.area >= .075 or p.length > 2.25
+                      or (p.area >= .016 and (columns.distance(p) < .027
+                                             or any(p.distance(jamb) < .065 for jamb in jambs)))])
+
+
+def jamb_returns(lines, openings):
+    # Recover short measured returns even when interrupted by unequal wall faces
+    # at an adjoining column. Pair the faces only in the direction of a jamb.
+    runs = axis_runs([s for layer in sorted(WALL_LAYERS) for s in lines[layer]], .082)
+    faces = list(paired_faces(runs, .065, .455, .087, .35))
+    jambs = [(opening, LineString([opening['a'], opening['b']])) for opening in openings]
+    pieces = []
+    for k, offset, start, end, depth in faces:
+        u = DIRECTIONS[k]
+        for opening, axis in jambs:
+            a, b = axis.coords
+            along = dot((b[0] - a[0], b[1] - a[1]), u)
+            if abs(along) < axis.length * .995 or abs(depth - opening['depth']) > .096:
+                continue
+            if abs(dot(axis.centroid.coords[0], normal(u)) - offset) > .062:
+                continue
+            left, right = sorted((dot(a, u), dot(b, u)))
+            for lo, hi in [(max(start, left - .6), min(end, left)), (max(start, right), min(end, right + .6))]:
+                if hi - lo >= .06 and min(abs(hi - left), abs(lo - right)) < .045:
+                    pieces.append(span_box(unproject(lo, offset, u), unproject(hi, offset, u), depth))
+    return union_all(pieces)
 
 
 def washroom_partitions(lines, number):
@@ -220,103 +250,51 @@ def washroom_partitions(lines, number):
     return union_all(pieces, grid_size=.002)
 
 
-def bezier_arc(controls):
-    a, b, c, d = controls
-    n = (b[1] - a[1], a[0] - b[0])
-    m = (c[1] - d[1], d[0] - c[0])
-    det = n[0] * m[1] - n[1] * m[0]
-    if abs(det) < .005:
-        return None
-    t = ((d[0] - a[0]) * m[1] - (d[1] - a[1]) * m[0]) / det
-    hinge = a[0] + t * n[0], a[1] + t * n[1]
-    r = math.dist(a, hinge)
-    if not .51 < r < 1.76 or abs(math.dist(d, hinge) - r) > .045:
-        return None
-    return hinge, r, (a, d)
+def determine_doors(records, lines, wall, columns, floor):
+    curtain = lines['CURTWALL'] + lines['A-CURTWALL']
+    outlines = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]] + curtain
+    for polygon in polies(columns):
+        edge = list(polygon.exterior.coords)
+        outlines.extend(zip(edge, edge[1:]))
+    support = union_all([wall, columns, *[span_box(a, b, .041) for a, b in curtain]]).buffer(.009)
+    doors, consumed = detect_doors(records, outlines, support)
 
-
-def determine_doors(curves, wall, floor):
-    doors, arc_groups = [], {}
-    for layer, items in curves.items():
-        for controls in items:
-            arc = bezier_arc(controls)
-            if not arc:
-                continue
-            h, r, ends = arc
-            key = (round(h[0] * 16), round(h[1] * 16), round(r * 18))
-            arc_groups.setdefault(key, (h, r, layer, []))[3].extend(ends)
-
-    outline = wall.boundary
-    for h, radius, layer, ends in arc_groups.values():
-        best = None
-        for end in ends:
-            ray = ((end[0] - h[0]) / radius, (end[1] - h[1]) / radius)
-            u = max((u for d in DIRECTIONS for u in (d, (-d[0], -d[1]))), key=lambda u: dot(u, ray))
-            if dot(u, ray) < .985:
-                continue
-            p, t = dot(h, normal(u)), dot(h, u)
-
-            def gap(sample, off):
-                return wall.distance(Point(unproject(t + sample, p + off, u)))
-
-            # The closed leaf points along the wall toward the opposite jamb.
-            for off in (-.12, -.07, -.025, .025, .07, .12):
-                near = min(gap(-d, off) for d in (.075, .15, .27))
-                far = min(gap(radius + d, off) for d in (.085, .17, .28))
-                block = sum(gap(radius * s, off) < .045 for s in (.29, .53, .77))
-                score = 1.34 * max(0, 1 - near / .18) + max(0, 1 - far / .22) - .64 * block - abs(off) * .5
-                if best is None or score > best[0]:
-                    a = unproject(t - .028, p + off, u)
-                    b = unproject(t + radius + .027, p + off, u)
-                    best = (score, a, b, u)
-        if best is None or best[0] < (1.03 if layer == 'WINDOW' else .99):
+    reviewed = reviewed_doors(floor)
+    measured = [LineString([d['a'], d['b']]) for d in reviewed]
+    doors = [d for d in doors if not any(overlap(m, LineString([d['a'], d['b']])) for m in measured)]
+    doors.extend(reviewed)
+    axes = [LineString([d['a'], d['b']]) for d in doors]
+    used_segments = {s for i in consumed if records[i][0] == 'WINDOW' for s in records[i][1]}
+    for leaf in swings(records):
+        if leaf.layer != 'WINDOW':
             continue
-        _, a, b, u = best
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        if outline.distance(Point(mid)) > 1.09:
-            continue
-        open_end = max(ends, key=lambda p: abs(dot((p[0] - h[0], p[1] - h[1]), normal(u))))
-        sign = 1 if dot((open_end[0] - h[0], open_end[1] - h[1]), normal(u)) > 0 else -1
-        doors.append({'a': a, 'b': b, 'type': 'fire' if layer == 'DOOR_FIRE' else 'swing', 'swing': sign})
-
-    merged, used = [], set()
-    for i, door in enumerate(doors):
-        if i in used:
-            continue
-        a, b = door['a'], door['b']
-        length = math.dist(a, b)
-        u = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-        for j, other in enumerate(doors[i + 1:], i + 1):
-            if j in used or other['type'] != door['type'] or math.dist(b, other['b']) > .20:
+        for axis in axes:
+            if axis.distance(Point(leaf.hinge)) > .10 or min(axis.distance(Point(p)) for p in leaf.ends) > .10:
                 continue
-            if dot((other['a'][0] - b[0], other['a'][1] - b[1]), u) < .45:
-                continue
-            if abs(dot((other['a'][0] - a[0], other['a'][1] - a[1]), normal(u))) > .19:
-                continue
-            used.add(j)
-            door = {**door, 'b': other['a'], 'pair': True, 'split': length / math.dist(a, other['a'])}
+            end = max(leaf.ends, key=lambda p: axis.distance(Point(p)))
+            wing = LineString([leaf.hinge, end]).buffer(.067, cap_style=3)
+            for index in range(leaf.record - 5, leaf.record + 7):
+                layer, segments, _ = records.get(index, ('', (), ()))
+                if layer == 'WINDOW':
+                    used_segments.update((a, b) for a, b in segments if wing.covers(LineString([a, b])))
             break
-        merged.append(door)
 
-    if floor == 1:
-        for x, z, X, Z in ENTRANCES:
-            a, b = metres((x, z)), metres((X, Z))
-            portal = LineString([a, b])
-            merged = [d for d in merged if portal.distance(LineString([d['a'], d['b']]).centroid) > .42]
-            merged.append({'a': a, 'b': b, 'type': 'auto', 'swing': 1, 'pair': True})
-        x, z, X, Z = WEST_ENTRY
-        a, b = metres((x, z)), metres((X, Z))
-        portal = LineString([a, b])
-        # The original M1822 is one double doorway, not two perpendicular leaves.
-        merged = [d for d in merged if portal.distance(LineString([d['a'], d['b']]).centroid) > .58]
-        merged.append({'a': a, 'b': b, 'type': 'entrance', 'swing': 1, 'pair': True})
-    if floor == 2:
-        for x, z, X, Z in LAB_DOORS:
-            a, b = metres((x, z)), metres((X, Z))
-            portal = LineString([a, b])
-            merged = [d for d in merged if portal.distance(LineString([d['a'], d['b']]).centroid) > .68]
-            merged.append({'a': a, 'b': b, 'type': 'swing', 'swing': -1, 'pair': True, 'isLab': True})
-    return merged
+    curtain_edges = [LineString(edge) for edge in curtain]
+    for door in doors:
+        axis = LineString([door['a'], door['b']])
+        if all(any(edge.distance(Point(p)) < .085 for edge in curtain_edges) for p in (door['a'], door['b'])):
+            door['glazed'] = True
+        x, z = axis.centroid.coords[0]
+        if floor == 1 and abs(x - 6) < .08:
+            if 33.6 < z < 35.1:
+                door.update(room='急诊创伤科', height=2.30)
+            if 37.6 < z < 39.1:
+                door.update(room='急诊综合科', height=2.30)
+        if floor == 1 and abs(z - 32.7) < .04 and 3.8 < x < 4.5:
+            door.update(height=2.30, glazed=True)
+        if floor == 1 and abs(x - 1.405) < .065 and 33.18 < z < 34.19:
+            door.update(room='创伤科值班隔间', height=2.30, glazed=True)
+    return doors, used_segments
 
 
 def reviewed_windows(number):
@@ -329,6 +307,10 @@ def reviewed_windows(number):
         # on all three drawings. The inner partition masks part of its symbol.
         return [{'a': (56.561, 18.982), 'b': (59.774, 15.769), 'depth': .162,
                  'type': 'window', 'outside': True}]
+    if number == 3:
+        # 建筑16 MLC1: the fixed light is continuous with the balcony jamb.
+        return [{'a': (53.949, 19.200), 'b': (55.533, 19.200), 'depth': .097,
+                 'type': 'glass', 'outside': False, 'low': .065, 'high': 2.22}]
     return []
 
 
@@ -337,7 +319,8 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
     for layers, kind in [(['WINDOW', 'A-WINDOW', 'WIN', '_WIN'], 'window'),
                          (['CURTWALL', 'A-CURTWALL'], 'glass')]:
         stroke = [edge for layer in layers for edge in lines[layer]]
-        candidates = list(paired_faces(axis_runs(stroke, .10), .015, .23, .42, 3.4))
+        minimum = .16 if kind == 'glass' else .36
+        candidates = list(paired_faces(axis_runs(stroke, .075), .015, .23, minimum, 2.25))
         candidates.sort(key=lambda v: v[3] - v[2], reverse=True)
         for k, off, a, b, thick in candidates:
             u = DIRECTIONS[k]
@@ -358,10 +341,10 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
                             columns.distance(Point(p)), columns.distance(Point(q))) < .40
             if not near_wall and kind != 'glass':
                 continue
-            clipped = guide.difference(doors) if not doors.is_empty else guide
+            clipped = guide.difference(doors.union(columns))
             segments = [clipped] if clipped.geom_type == 'LineString' else getattr(clipped, 'geoms', [])
             for seg in segments:
-                if seg.geom_type != 'LineString' or seg.length < .40:
+                if seg.geom_type != 'LineString' or seg.length < minimum:
                     continue
                 start, end = seg.coords[0], seg.coords[-1]
                 mid = seg.centroid
@@ -412,16 +395,17 @@ def room_text(page):
 
 def build_floor(page, number):
     shell = Polygon(list(map(metres, OUTLINE[number])))
-    lines, curves, fills = read_paths(page, shell)
+    lines, door_records, fills = read_paths(page, shell)
     lightwell = Polygon(list(map(metres, COURTYARD)))
     atrium = Polygon(list(map(metres, ATRIUM)))
     wall, columns = make_walls(lines, fills, shell)
     wall = wall.difference(lightwell.buffer(-.075))
-    doors = determine_doors(curves, wall.union(columns), number)
+    doors, used_leaves = determine_doors(door_records, lines, wall, columns, number)
+    open_passages = OPEN_PASSAGES.get(number, [])
+    wall = retain_wall_returns(wall, columns, doors + open_passages)
+    wall = union_all([wall, jamb_returns(lines, doors), *[box(*r) for r in WALL_RETURNS.get(number, [])]])
     lifts = load_lifts(lines, page)
-    # The boxed FM labels over the two lab symbols are drawn on WALL-增加.
-    # Clear their overlapping linework within the two measured jambs.
-    door_patches = [span_box(d['a'], d['b'], 1.76 if d.get('isLab') else .51) for d in doors]
+    door_patches = [span_box(d['a'], d['b'], d['depth'] + .025) for d in doors + open_passages]
     lift_patches = []
     for lift in lifts:
         x, z, X, Z = lift['bounds']
@@ -433,26 +417,20 @@ def build_floor(page, number):
     openings_override = reviewed_windows(number)
     reviewed_cutouts = [span_box(w['a'], w['b'], w['depth'] + .065) for w in openings_override]
     passages = union_all(door_patches + lift_patches + reviewed_cutouts)
-    wall = wall.difference(passages).simplify(.007, preserve_topology=True)
-    glass_region = union_all([])
-    if number == 2:
-        # Interior finish variant: use the actual corridor-facing partition
-        # footprint as the sill; keep its jambs, columns and openings intact.
-        band = union_all([box(23.6, 5.49, 42.7, 6.0), box(44.9, 5.49, 51.2, 6.0)])
-        glass_region = union_all([p for p in polies(wall.intersection(band)) if p.area >= .06])
-    if number == 3:
-        # EICU isolation separation: CAD annotation specifies a 900 mm sill
-        # and glazing up to the suspended ceiling.
-        band = box(-1.81, 18.49, 1.84, 18.91)
-        glass_region = union_all([p for p in polies(wall.intersection(band)) if p.area >= .046])
+    wall = wall.difference(passages.union(columns)).simplify(.005, preserve_topology=True)
+    glass_region = wall.intersection(union_all([box(*bounds) for bounds in GLASS_BANDS.get(number, [])]))
     wall = wall.difference(glass_region)
     partitions = washroom_partitions(lines, number).difference(wall.union(passages))
-    windows = make_windows(lines, wall.union(glass_region), columns, passages, shell, lightwell) + openings_override
-    window_patches = [span_box(w['a'], w['b'], .09) for w in windows]
-    dividers = [span_box(d['a'], d['b'], .12) for d in doors]
+    glazing = dict(lines)
+    glazing['WINDOW'] = [s for s in lines['WINDOW'] if s not in used_leaves]
+    for layer in GLAZING_LAYERS:
+        glazing.setdefault(layer, [])
+    windows = make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell) + openings_override
+    window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
+    dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages]
     # Small closure is used to classify room cells only. Rendered walls retain
     # the vectors and openings above; the player uses that same wall geometry.
-    blocked = union_all([wall, columns, glass_region,
+    blocked = union_all([wall, columns, glass_region, partitions,
                          *window_patches, *dividers, *lift_patches])
     sealed = blocked.buffer(.14, join_style=2).buffer(-.10, join_style=2)
     floorplate = shell.difference(lightwell)
@@ -475,8 +453,8 @@ def build_floor(page, number):
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
         'walls': encode(wall, .015), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
-        'glassPartitions': encode(glass_region),
-        'windows': openings(windows), 'doors': openings(doors), 'lifts': lifts,
+        'glassPartitions': encode(glass_region, .015),
+        'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
     }
 

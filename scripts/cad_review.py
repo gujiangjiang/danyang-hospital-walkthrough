@@ -1,0 +1,122 @@
+"""Jambs and fixed partitions verified on the main plans (建筑14–16).
+
+Coordinates here are calibrated plan metres. These exceptions are the symbols
+with a shared jamb, a corner return, a stepped threshold or no swing arc.
+"""
+
+import re
+
+
+def reviewed_doors(number):
+    def opening(code, a, b, depth, swing=1, split=None, *, kind=None, glazed=False, room=None):
+        door = {'a': a, 'b': b, 'depth': depth, 'swing': swing,
+                'type': kind or ('fire' if code.startswith('FM') else 'swing'),
+                'evidence': [f'建筑{number + 13}', code]}
+        size = re.search(r'(\d{2})(21|22|23)(?:-K)?$', code)
+        if size:
+            door['height'] = int(size[2]) / 10
+        if split is not None:
+            door.update(pair=True, split=split)
+        if glazed:
+            door['glazed'] = True
+        if room:
+            door['room'] = room
+        return door
+
+    if number == 1:
+        return [
+            opening('M2421', (15.955, 43.799), (18.359, 43.799), .241, 1, .5, kind='entrance', glazed=True),
+            *[opening('住院部入口', (a, 29.936), (b, 29.936), .241, 1, .5, kind='entrance', glazed=True)
+              for a, b in ((39.751, 41.249), (41.249, 42.748), (42.748, 44.251))],
+            opening('M1822', (6.689, 39.598), (8.488, 39.598), .241, 1, .5, kind='entrance', glazed=True),
+            opening('M1523', (.334, 3.302), (1.837, 3.302), .241, -1, .5),  # 急诊摆药外门
+            opening('FMZ1823-K', (6.532, 8.600), (8.331, 8.600), .182, -1, .5),
+            opening('FMZ1321', (10.287, 2.701), (11.591, 2.701), .178, 1, .25),  # LT2
+            opening('FMZ1321', (10.302, 0), (11.601, 0), .241, -1),
+            opening('FHM1523', (21.298, 5.689), (22.801, 5.689), .203, kind='slide', room='CT'),
+            opening('FHM1523', (32.520, 5.689), (34.019, 5.689), .203, kind='slide', room='DR'),
+            opening('M1023', (31.301, 5.490), (31.301, 4.508), .199, -1, room='控制室'),
+            opening('M1023', (27.298, 8.100), (26.297, 8.100), .182, -1, room='处置'),
+            opening('M1023', (29.599, 9.246), (29.599, 10.245), .178, -1, room='医务人员休息室'),
+            opening('FM甲1023', (29.599, 14.047), (29.599, 13.047), .178, 1, room='UPS'),
+            opening('FMZ1523', (34.798, 14.690), (34.798, 16.189), .182, -1, .5),
+            opening('FMZ1323', (27.241, 15.409), (27.241, 16.711), .182, -1, .5),
+            opening('FMZ1823-K', (39.048, 14.400), (40.847, 14.400), .182, -1, .5),
+            opening('FMZ1823-K', (41.051, 14.400), (42.850, 14.400), .182, -1, .5),
+            opening('FMZ1323', (47.612, 8.130), (48.916, 8.130), .242, -1, .5),
+            opening('FMZ1423', (45.599, 9.650), (45.599, 8.251), .241, -1),
+            opening('M1523', (59.999, 3.387), (59.999, 4.889), .241, -1, .5),
+            opening('FMZ1023', (55.073, 13.669), (55.780, 12.962), .182, -1),
+        ]
+
+    # Two neighbouring double doors at the patient lift lobby (FM1521 / FM15乙).
+    x = 39.294 if number == 2 else 39.264
+    doors = [opening('FM1521', (x, 14.370), (x + 1.50, 14.370), .241, -1, .5),
+             opening('FM1521', (x + 1.50, 14.370), (x + 3, 14.370), .241, -1, .5),
+             opening('FMZ1321', (10.287, 2.701), (11.591, 2.701), .178, -1),
+             opening('FMZ1423', (45.599, 8.276), (45.599, 9.675), .241, -1),
+             opening('FMZ1623', (41.664, 8.130), (43.163, 8.130), .242, 1, .5)]
+    if number == 2:
+        return doors + [
+            opening('M1023', (6.001, 3.730), (6.001, 4.729), .182, 1, room='处置间'),
+            opening('M1023', (6.001, 9.009), (6.001, 8.009), .182, -1, room='盥洗间'),
+            opening('FMZ1523', (11.043, 14.834), (11.043, 16.332), .182, 1, .5),
+            opening('FMZ1523', (24.248, 5.499), (25.751, 5.499), .178, 1, .5),
+            opening('FMZ1523', (46.249, 5.499), (47.748, 5.499), .178, 1, .5, room='急诊检验'),
+            opening('FM甲1223', (52.798, -.902), (52.798, .299), .118, 1, .5, room='试剂库'),
+            opening('FM甲1223', (60.448, 5.698), (61.654, 5.698), .182, 1, .5, room='新风机房'),
+            opening('M1523', (61.798, 6.148), (61.798, 7.650), .178, -1, .5, room='检验科办公'),
+            opening('FMZ1023', (56.511, 8.100), (57.510, 8.100), .182, -1),
+            opening('FM甲1023', (56.329, 9.969), (56.329, 10.969), .178, 1, room='UPS'),
+            opening('M1023', (62.890, 11.100), (61.891, 11.100), .178, -1, room='检验科值班'),
+            opening('M1023', (65.837, 11.100), (64.838, 11.100), .178, -1, room='检验科办公'),
+            opening('M1023', (51.795, 15.634), (52.502, 14.927), .240, 1, room='男更衣室'),
+            opening('M1023', (50.609, 19.549), (51.608, 19.549), .101, 1),
+            opening('FMZ1523', (3.901, 31.483), (3.901, 32.982), .182, 1, .5, room='病员准备'),
+            opening('M1023', (3.901, 33.312), (3.901, 34.311), .182, 1, room='谈话'),
+            opening('M1023', (5.891, 39.074), (5.891, 38.074), .182, -1, room='恢复区'),
+            opening('M1023', (14.402, 39.320), (14.402, 38.321), .402, -1),
+        ]
+
+    return doors + [
+        opening('FMZ1023', (21.298, 10.871), (21.298, 11.870), .182, 1, room='被服'),
+        opening('M6', (56.398, 6.029), (56.398, 7.341), .182, -1, .75),
+        opening('M6', (56.398, 9.936), (56.398, 11.244), .182, -1, .75),
+        opening('M6', (10.600, 14.834), (10.600, 16.159), .178, 1, .75, room='抢救'),
+        opening('M10', (56.570, 3.302), (57.569, 3.302), .178, -1, room='开水'),
+        opening('FM15甲', (57.700, 3.437), (57.700, 4.936), .182, -1, .5, room='新风机房'),
+        opening('M5', (55.609, 14.370), (54.910, 14.370), .098, -1),
+        opening('MLC1', (56.748, 15.598), (57.552, 15.598), .178, 1, glazed=True),
+        opening('MLC1', (53.149, 19.198), (53.954, 19.198), .098, 1, glazed=True),
+        *[opening('M5', (25.322, z), (24.621, z), .101, -1 if z == 26.596 else 1)
+          for z in (26.596, 29.796, 33.598)],
+        *[opening('M5', (x, 23.203), (x, 23.901), .097, side)
+          for x, side in [(29.800, 1), (32.603, -1), (36.214, -1), (40.600, 1),
+                          (43.402, -1), (47.801, 1), (50.603, -1)]],
+        *[opening('M5', (x, .051), (x, -.652), .097, side)
+          for x, side in [(33.403, -1), (43.402, 1), (47.801, -1), (50.603, 1)]],
+    ]
+
+
+# Building 14: dashed jamb-to-jamb rectangle marked DK1521 at LT3; no leaf.
+OPEN_PASSAGES = {1: [{'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .182, 'height': 2.10}]}
+
+# Glazing specified by construction notes on the wall layer itself.
+# Other glazing is read from the dedicated window / curtain-wall strokes.
+GLASS_BANDS = {
+    1: [(-.120, 32.606, 5.910, 32.795)],  # 清创室：玻璃隔断，耐火极限不低于0.75h
+    3: [(-1.810, 18.490, 1.840, 18.910),  # EICU 隔离：窗台高900
+        (3.470, 27.750, 3.660, 34.430)],  # 治疗室/库房：玻璃隔断至吊顶底
+}
+
+# The M5 partitions continue from the small leaf to the façade window.
+# On the drawing their end returns are carried in the window assembly.
+WALL_RETURNS = {
+    1: [(18.359, 43.679, 18.500, 43.920)],  # M2421 jamb / original south wall end
+    3: [
+        *[(x - .05, 23.901, x + .05, 24.482)
+          for x in (29.800, 32.603, 36.214, 40.600, 43.402, 47.801, 50.603)],
+        *[(x - .05, -1.192, x + .05, -.652) for x in (33.403, 43.402, 47.801, 50.603)],
+        *[(25.322, z - .05, 25.853, z + .05) for z in (26.596, 29.796, 33.598)],
+    ],
+}
