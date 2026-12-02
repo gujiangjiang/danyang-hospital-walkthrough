@@ -300,8 +300,12 @@ function showcase(rig, floor) {
     fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
-    signs.wall(24.06, 2.59, 35.61, 0, 1.82, .49, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
-    signs.wall(26.32, 1.98, 35.61, 0, 1.92, 1.08, '丹阳市人民医院急诊科', '1964 年始建 · 1991 年正式设科', {
+    signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
+      theme: 'light', kind: 'guide', items: ['预检分诊', '挂号缴费', '诊室就诊', '检查与治疗'],
+    });
+    // Centre the main board on the usable front wall, between M1823 and
+    // the east return; put the workflow on the waiting-side solid wall.
+    signs.wall(25.44, 1.88, 35.61, 0, 3.32, 1.60, '丹阳市人民医院急诊科', '1964 年始建 · 1991 年正式设科', {
       theme: 'emergency', kind: 'profile',
       body: '集医疗、教学、科研于一体，提供院内急诊、留观与 EICU 连续救治。',
       centres: ['胸痛中心', '卒中中心', '创伤中心', '危重孕产妇\n救治中心', '危重新生儿\n救治中心'],
@@ -309,8 +313,11 @@ function showcase(rig, floor) {
     });
     posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
 
-    signs.plaqueStack(22.97, 43.63, Math.PI, 2.94,
-      ['三级甲等医院', '南通大学附属丹阳医院', '江苏大学丹阳临床医学院']);
+    signs.plaqueRow(22.97, 43.63, Math.PI, 2.94, [
+      { title: '三级甲等医院', sub: '中华人民共和国卫生部' },
+      { title: '南通大学\n附属丹阳医院', sub: '丹阳市人民医院' },
+      { title: '江苏大学\n丹阳临床医学院', sub: '丹阳市人民医院' },
+    ]);
 
     const ctYaw = 1.28;
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);

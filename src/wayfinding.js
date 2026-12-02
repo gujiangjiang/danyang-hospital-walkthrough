@@ -82,13 +82,18 @@ export function wayfinding(group, floor, decks) {
       reserve(p.x, p.z, p.yaw, p.width);
       return sign(group, p.x, y, p.z, p.yaw, p.width, height, title, sub, options);
     },
-    plaqueStack(x, z, yaw, width, titles) {
+    plaqueRow(x, z, yaw, width, plaques) {
       const p = wallPose(x, z, yaw, width);
       if (!p) return [];
       reserve(p.x, p.z, p.yaw, p.width);
-      const height = .31, gap = .075, top = 2.65;
-      return titles.map((title, i) => sign(group, p.x, top - height / 2 - i * (height + gap), p.z,
-        p.yaw, p.width, height, title, '', { theme: 'brass', kind: 'plaque' }));
+      const gap = .14;
+      const size = (p.width - gap * (plaques.length - 1)) / plaques.length;
+      const height = size * 3 / 4;
+      return plaques.map(({ title, sub = '' }, i) => {
+        const shift = (i - (plaques.length - 1) / 2) * (size + gap);
+        return sign(group, p.x + Math.cos(p.yaw) * shift, 2.08, p.z - Math.sin(p.yaw) * shift,
+          p.yaw, size, height, title, sub, { theme: 'brass', kind: 'plaque' });
+      });
     },
     header(edge, y, outward, width, height, title, sub, options) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);

@@ -71,7 +71,7 @@ const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770'
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '' } = options;
-  const h = kind === 'vertical' || kind === 'profile' ? 768 : kind === 'directory' ? 560 : kind === 'plaque' ? 208 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
   const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer]);
   if (signMaterials.has(key)) return signMaterials.get(key);
@@ -101,16 +101,53 @@ export function signFace(title, sub, options = {}) {
       return;
     }
     if (kind === 'plaque') {
-      ctx.fillStyle = '#d5c08b';
+      const gold = ctx.createLinearGradient(0, 0, w, h);
+      [[0, '#a47a32'], [.19, '#d5b76e'], [.44, '#e7d49c'], [.65, '#c2a158'], [1, '#ad873d']].forEach(([at, color]) => gold.addColorStop(at, color));
+      ctx.fillStyle = gold;
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#765d31';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(9, 9, w - 18, h - 18);
-      ctx.fillStyle = '#382e1f';
+      for (let y = 0; y < h; y += 2) {
+        ctx.strokeStyle = `rgba(91,65,24,${.016 + .024 * (Math.sin(y * 1.83) + 1) / 2})`;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#9c7c3f';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.strokeStyle = '#f2e0a8'; ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.fillStyle = '#201b13';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${Math.min(76, h * .46)}px ${font}`;
-      ctx.fillText(title, w / 2, h / 2 + 1, w - 32);
+      const lines = title.split('\n');
+      ctx.font = `700 ${Math.min(108, w * .135)}px "Songti SC", "STSong", "SimSun", serif`;
+      lines.forEach((line, i) => ctx.fillText(line, w / 2, h * .43 + (i - (lines.length - 1) / 2) * 140, w * .88));
+      if (sub) {
+        ctx.font = `600 ${Math.min(40, w * .048)}px "Songti SC", "SimSun", serif`;
+        ctx.fillText(sub, w / 2, h * .81, w * .86);
+      }
+      return;
+    }
+    if (kind === 'guide') {
+      ctx.fillStyle = '#f4f1e5'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#286557'; ctx.fillRect(0, 0, w, 148);
+      ctx.fillStyle = '#e4c480'; ctx.fillRect(0, 148, w, 7);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fffaf0'; ctx.font = `700 60px ${font}`;
+      ctx.fillText(title, 40, 62, w - 80);
+      ctx.fillStyle = '#dceadd'; ctx.font = `500 28px ${font}`;
+      ctx.fillText(sub, 42, 116, w - 84);
+      items.forEach((label, i) => {
+        const y = 232 + i * 124;
+        ctx.fillStyle = '#dfe9db'; ctx.fillRect(34, y - 40, w - 68, 86);
+        ctx.fillStyle = '#2e6b58'; ctx.beginPath(); ctx.arc(86, y + 3, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '700 31px sans-serif'; ctx.fillText(String(i + 1), 86, y + 4);
+        ctx.fillStyle = '#2c4b40'; ctx.textAlign = 'left'; ctx.font = `650 42px ${font}`;
+        ctx.fillText(label, 137, y + 4, w - 175);
+        if (i < items.length - 1) {
+          ctx.fillStyle = '#aa8b4c'; ctx.font = '32px sans-serif'; ctx.fillText('↓', 75, y + 84);
+        }
+      });
+      ctx.fillStyle = '#586c5e'; ctx.font = `500 24px ${font}`;
+      ctx.fillText('丹阳市人民医院 · 急诊部', 42, h - 31, w - 84);
       return;
     }
     if (kind === 'profile') {
@@ -211,6 +248,7 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   frame.name = title;
   frame.position.set(x, y, z);
   frame.rotation.y = yaw;
+  frame.userData.sign = { width, height, kind: options.kind || 'standard', title };
   const print = { ...options, aspect: (width - .016) / (height - .016) };
   const base = options.theme === 'light' ? MAT.corian : options.theme === 'brass' ? finish.brass
     : options.kind === 'profile' ? finish.profileFrame : MAT.wallDark;
