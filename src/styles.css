@@ -116,17 +116,13 @@ kbd {
   box-shadow: 0 5px 26px #14272227;
 }
 .brandMark {
-  width: 35px;
-  height: 35px;
-  border-radius: 8px;
-  background: #cce8d6;
-  color: #28574a;
-  font:
-    700 32px/0.96 ui-sans-serif,
-    sans-serif;
-  display: grid;
-  place-content: center;
-  padding-bottom: 3px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  display: block;
 }
 .brand strong,
 .brand small {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
+import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1230,38 +1231,8 @@ let hospitalLogoTex;
 
 export function hospitalLogo() {
   if (!hospitalLogoTex) {
-    hospitalLogoTex = canvasTex(512, 512, (ctx, w, h) => {
-      const cx = w / 2, cy = h / 2, red = '#b8433b', green = '#078d4f';
-      ctx.clearRect(0, 0, w, h);
-      ctx.beginPath(); ctx.arc(cx, cy, 242, 0, Math.PI * 2); ctx.fillStyle = '#fffdf8'; ctx.fill();
-      ctx.lineWidth = 12; ctx.strokeStyle = green; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, 222, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = green; ctx.stroke();
-      const arcText = (text, radius, start, end, color, size) => {
-        const letters = [...text];
-        ctx.fillStyle = color; ctx.font = `600 ${size}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        letters.forEach((letter, i) => {
-          const angle = start + (end - start) * (i / Math.max(letters.length - 1, 1));
-          ctx.save(); ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
-          ctx.rotate(angle + Math.PI / 2); ctx.fillText(letter, 0, 0); ctx.restore();
-        });
-      };
-      arcText('丹阳市人民医院', 197, Math.PI * 1.08, Math.PI * 1.92, red, 31);
-      arcText("THE PEOPLE'S HOSPITAL OF DANYANG", 197, Math.PI * .08, Math.PI * .92, red, 17);
-      ctx.beginPath(); ctx.arc(cx, cy, 165, 0, Math.PI * 2); ctx.fillStyle = green; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cx - 24, cy - 14, 104, 82, -.18, 0, Math.PI * 2); ctx.fillStyle = '#fffdf8'; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cx + 31, cy - 13, 92, 72, -.10, 0, Math.PI * 2); ctx.fillStyle = green; ctx.fill();
-      ctx.save(); ctx.strokeStyle = red; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 9;
-      ctx.beginPath(); ctx.moveTo(cx, cy - 92); ctx.lineTo(cx, cy + 104); ctx.moveTo(cx - 37, cy - 50); ctx.lineTo(cx + 37, cy - 50);
-      ctx.moveTo(cx - 24, cy - 37); ctx.lineTo(cx + 24, cy - 37); ctx.stroke();
-      ctx.lineWidth = 7; ctx.beginPath();
-      ctx.moveTo(cx - 9, cy + 78); ctx.bezierCurveTo(cx - 62, cy + 45, cx + 53, cy + 31, cx + 11, cy - 1);
-      ctx.bezierCurveTo(cx - 24, cy - 26, cx - 33, cy - 10, cx - 5, cy + 10);
-      ctx.bezierCurveTo(cx + 39, cy + 39, cx - 38, cy + 57, cx + 2, cy + 89); ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = '#fffdf8'; ctx.font = '700 28px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('1914', cx, cy + 143);
-    });
+    hospitalLogoTex = new THREE.TextureLoader().load(hospitalLogoUrl);
+    hospitalLogoTex.colorSpace = THREE.SRGBColorSpace;
   }
   const g = new THREE.Group();
   g.name = '丹阳市人民医院院徽';
