@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Check the published CAD geometry for opening and circulation regressions."""
+
+from collections import Counter
+from itertools import combinations
+import json
+from math import dist
+
+from shapely import union_all
+from shapely.geometry import LineString, Point, Polygon
+
+from cad_openings import overlap
+from extract_plans import ROOT, span_box
+
+
+def polygons(floor, key):
+    return [Polygon(outer, holes) for outer, *holes in floor[key]]
+
+
+def check(floor):
+    number = floor['id']
+    solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
+                        for p in polygons(floor, key)] +
+                       [span_box(w['a'], w['b'], max(w['depth'], .055)) for w in floor['windows']])
+    doors = floor['doors']
+    axes = [LineString([door['a'], door['b']]) for door in doors]
+    ends = Counter(tuple(p) for door in doors for p in (door['a'], door['b']))
+    for i, axis in enumerate(axes):
+        assert axis.intersection(solids).length < .14, (number, 'blocked door', doors[i])
+        for end in axis.coords:
+            assert ends[end] > 1 or solids.distance(Point(end)) < .20, (number, 'detached jamb', doors[i])
+    for a, b in combinations(axes, 2):
+        assert not overlap(a, b), (number, 'overlapping doors', a.wkt, b.wkt)
+
+    if number == 1:
+        corridor = LineString([(7.37, 32.43), (7.37, 39.19)]).buffer(.235)
+        assert not corridor.intersects(solids), 'A wall or column obstructs the clinic corridor'
+        for name in ('急诊创伤科', '急诊综合科'):
+            entry, = [door for door in doors if door.get('room') == name]
+            assert entry['pair'] and abs(dist(entry['a'], entry['b']) - 1.50) < .015, name
+        rest, = [door for door in doors if door.get('room') == '创伤科值班隔间']
+        assert rest['glazed'] and abs(dist(rest['a'], rest['b']) - 1) < .015
+        rooms = polygons(floor, 'rooms')
+        cells = [next(i for i, room in enumerate(rooms) if room.covers(Point(at)))
+                 for at in [(3.036, 34.007), (2.892, 37.986), (.84, 33.71), (8.315, 34.185)]]
+        assert len(set(cells)) == len(cells), 'Clinic, duty room and corridor must enclose separate cells'
+    print(f'{number}F: {len(doors)} 个门洞与 {len(floor["rooms"])} 个平面单元通过检查')
+
+
+if __name__ == '__main__':
+    for floor in json.loads((ROOT / 'src' / 'plan-data.json').read_text(encoding='utf-8'))['floors']:
+        check(floor)

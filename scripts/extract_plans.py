@@ -201,16 +201,23 @@ def make_walls(lines, fills, slab):
     wall = wall.buffer(.077, join_style=2).buffer(-.077, join_style=2).intersection(slab.buffer(.12))
     columns = union_all(fills['COLUMN'] + fills['A-COLUMN'], grid_size=.002)
     columns = union_all([p for p in polies(columns) if p.area > .032], grid_size=.002)
-    # A short return between a jamb and a column still carries the frame.
-    # Keep these returns even when their floor area is only a few cm².
-    return wall, columns
+    # WALL-增加 also contains outlined annotation glyphs. Their vertical
+    # strokes are short and don't have a continuous pair of wall faces.
+    continuous = paired_faces(axis_runs(primary, .045), .065, .455, .41, 1.25)
+    faces = union_all([span_box(unproject(a, off, DIRECTIONS[k]), unproject(b, off, DIRECTIONS[k]), depth)
+                       for k, off, a, b, depth in continuous])
+    structural_fills = union_all([p for p in fills['WALL'] if p.area > .045])
+    return wall, columns, faces.union(structural_fills)
 
 
-def retain_wall_returns(wall, columns, openings):
-    jambs = [Point(p) for door in openings for p in (door['a'], door['b'])]
-    return union_all([p for p in polies(wall) if p.area >= .075 or p.length > 2.25
-                      or (p.area >= .016 and (columns.distance(p) < .027
-                                             or any(p.distance(jamb) < .065 for jamb in jambs)))])
+def retain_wall_returns(wall, columns, openings, faces, lines):
+    jambs = [Point(p).buffer(.072) for door in openings for p in (door['a'], door['b'])]
+    curtain = [LineString(edge) for layer in ('CURTWALL', 'A-CURTWALL') for edge in lines[layer]]
+    anchors = union_all([columns.buffer(.026), *jambs, *curtain])
+    # Short returns can join a column, a jamb or a curtain wall without
+    # having a long face of their own. Detached note strokes have neither.
+    return union_all([p for p in polies(wall) if p.area >= .016
+                      and (p.intersects(anchors) or p.intersection(faces).area > .008)])
 
 
 def jamb_returns(lines, openings):
@@ -398,11 +405,11 @@ def build_floor(page, number):
     lines, door_records, fills = read_paths(page, shell)
     lightwell = Polygon(list(map(metres, COURTYARD)))
     atrium = Polygon(list(map(metres, ATRIUM)))
-    wall, columns = make_walls(lines, fills, shell)
+    wall, columns, faces = make_walls(lines, fills, shell)
     wall = wall.difference(lightwell.buffer(-.075))
     doors, used_leaves = determine_doors(door_records, lines, wall, columns, number)
     open_passages = OPEN_PASSAGES.get(number, [])
-    wall = retain_wall_returns(wall, columns, doors + open_passages)
+    wall = retain_wall_returns(wall, columns, doors + open_passages, faces, lines)
     wall = union_all([wall, jamb_returns(lines, doors), *[box(*r) for r in WALL_RETURNS.get(number, [])]])
     lifts = load_lifts(lines, page)
     door_patches = [span_box(d['a'], d['b'], d['depth'] + .025) for d in doors + open_passages]
