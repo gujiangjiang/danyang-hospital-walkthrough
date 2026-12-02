@@ -110,7 +110,9 @@ function audioSetup() {
 
 function run() {
   const renderer = new THREE.WebGLRenderer({ canvas: surface, antialias: true, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth > 1700 ? 1.2 : 1.45));
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const pixelCap = coarsePointer ? 1.15 : window.innerWidth > 1700 ? 1.2 : 1.45;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -266,14 +268,19 @@ function run() {
   }
 
   function resize() {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    const width = Math.round(window.visualViewport?.width || window.innerWidth);
+    const height = Math.round(window.visualViewport?.height || window.innerHeight);
+    renderer.setSize(width, height, false);
     lightingRenderer.resize();
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.fov = camera.aspect < .92 ? 73 : 63;
+    camera.aspect = width / height;
+    camera.fov = coarsePointer
+      ? width < height ? 78 : camera.aspect > 1.75 ? 64 : 67
+      : camera.aspect < .92 ? 73 : 63;
     camera.updateProjectionMatrix();
     ui.resize();
   }
   window.addEventListener('resize', resize);
+  window.visualViewport?.addEventListener('resize', resize);
   const first = FLOORS[0].views[0];
   const at = built[0].collision.closest(first.x, first.z) || [first.x, first.z];
   player.moveTo(...at, 0, first.lookX, first.lookZ);

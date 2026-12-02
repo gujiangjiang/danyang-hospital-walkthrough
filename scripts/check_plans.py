@@ -43,8 +43,11 @@ def check(floor):
 
     if number == 1:
         walls = union_all(polygons(floor, 'walls'))
-        for at in [(2.5, 32.7), (3.0, 39.519), (11.0, 43.719)]:
+        for at in [(2.5, 32.7), (3.0, 39.519), (13.0, 43.719)]:
             assert walls.covers(Point(at)), ('Unannotated partition must be masonry', at)
+        waiting_window, = [w for w in floor['windows'] if '候诊区外墙' in ' '.join(w.get('evidence', []))]
+        assert not walls.covers(Point(11.2, 43.719)), 'Waiting-hall window must open the existing facade wall'
+        assert abs(dist(waiting_window['a'], waiting_window['b']) - 2.4) < .01
         assert not floor['glassPartitions'], 'The wound/trauma divider is a solid wall'
         assert any(w['type'] == 'glass' and abs(w['a'][0] - 1.44) < .05 for w in floor['windows'])
         for at in [(.908, 39.237), (2.682, 32.959), (21.22, 25.33), (27.451, 25.33)]:

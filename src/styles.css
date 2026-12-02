@@ -17,6 +17,7 @@
 body {
   margin: 0;
   overflow: hidden;
+  min-height: 100dvh;
 }
 button {
   font: inherit;
@@ -61,7 +62,7 @@ kbd {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
 }
 #scene {
   display: block;
@@ -973,5 +974,196 @@ kbd {
     left: auto;
     right: 13px;
     transform: none;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .topbar {
+    padding: max(10px, env(safe-area-inset-top)) 10px 8px;
+    gap: 8px;
+  }
+  .brand {
+    gap: 7px;
+    padding: 6px 9px 6px 6px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .mini {
+    top: 67px;
+    right: 10px;
+    width: min(142px, 36vw);
+    padding: 8px;
+  }
+  .mini canvas {
+    height: 78px;
+  }
+  .touch {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .touch button {
+    width: 48px;
+    height: 46px;
+  }
+  .floor-status {
+    left: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    padding: 6px 10px 6px 6px;
+    gap: 8px;
+  }
+  .levelBadge {
+    width: 42px;
+    height: 44px;
+    font-size: 19px;
+  }
+  .status-copy strong {
+    font-size: 15px;
+  }
+  .interaction {
+    right: 10px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    max-width: 46vw;
+    white-space: normal;
+  }
+  .cover {
+    min-height: 100dvh;
+    padding: max(82px, calc(70px + env(safe-area-inset-top))) 20px calc(142px + env(safe-area-inset-bottom));
+    align-items: flex-start;
+  }
+  .cover-facts {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+  }
+  .cover-facts div {
+    padding: 8px 7px;
+  }
+  .cover-facts b {
+    font-size: 15px;
+  }
+  .cover-facts span {
+    font-size: 8px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .topbar {
+    padding: max(7px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  }
+  .brand {
+    padding: 5px 9px 5px 6px;
+  }
+  .brandMark {
+    width: 29px;
+    height: 29px;
+    font-size: 27px;
+  }
+  .mini {
+    top: 58px;
+    right: 10px;
+    width: 166px;
+    padding: 7px;
+  }
+  .mini canvas {
+    height: 49px;
+  }
+  .mini-foot {
+    display: none;
+  }
+  .touch {
+    left: max(10px, env(safe-area-inset-left));
+    bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+  .touch button {
+    width: 38px;
+    height: 34px;
+  }
+  .floor-status {
+    left: 103px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    min-width: 0;
+    padding: 5px 9px 5px 5px;
+    gap: 7px;
+  }
+  .levelBadge {
+    width: 36px;
+    height: 38px;
+    font-size: 17px;
+  }
+  .status-copy span,
+  .status-copy small {
+    font-size: 8px;
+  }
+  .status-copy strong {
+    font-size: 14px;
+    margin: 0;
+  }
+  .interaction {
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    top: auto;
+    max-width: 28vw;
+    white-space: normal;
+  }
+  .cover {
+    min-height: 100dvh;
+    padding: 58px 5vw 62px;
+    align-items: center;
+  }
+  .cover h1 {
+    margin: 12px 0 7px;
+    font-size: clamp(34px, 7vh, 57px);
+  }
+  .cover-subtitle {
+    font-size: clamp(16px, 3.4vh, 22px);
+    margin-bottom: 8px;
+  }
+  .intro {
+    max-width: 420px;
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .primary,
+  .secondary {
+    height: 40px;
+  }
+  .cover-facts {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .cover-facts div {
+    padding: 6px 9px;
+  }
+  .cover-facts b {
+    font-size: 15px;
+  }
+  .cover-facts span {
+    font-size: 8px;
+  }
+  .dialog {
+    max-height: calc(100dvh - 14px);
+    padding: 13px;
+  }
+  .guide {
+    width: min(920px, calc(100vw - 20px));
+  }
+  .guide-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(190px, 1fr);
+    gap: 10px;
+  }
+  .mapPane {
+    padding: 8px;
+  }
+  .mapPane canvas {
+    aspect-ratio: 1.65;
+    margin-top: 5px;
+  }
+  .guide .viewPane {
+    max-height: calc(100dvh - 180px);
+  }
+  .views button {
+    padding: 6px;
   }
 }

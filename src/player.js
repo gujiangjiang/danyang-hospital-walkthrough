@@ -19,6 +19,7 @@ export class Player {
     this.position = new THREE.Vector3();
     this.keys = new Set();
     this.yaw = this.pitch = this.walk = this.speed = this.bob = 0;
+    this.coarsePointer = window.matchMedia('(pointer: coarse)').matches;
     this.playing = false;
     this.camera.rotation.order = 'YXZ';
 
@@ -46,7 +47,8 @@ export class Player {
     });
     canvas.addEventListener('pointermove', e => {
       if (!this.drag || !canMove()) return;
-      this.look((e.clientX - this.drag[0]) * 1.32, (e.clientY - this.drag[1]) * 1.32);
+      const sensitivity = this.coarsePointer ? 1.72 : 1.32;
+      this.look((e.clientX - this.drag[0]) * sensitivity, (e.clientY - this.drag[1]) * sensitivity);
       this.drag = [e.clientX, e.clientY];
     });
     canvas.addEventListener('pointerup', () => { this.drag = null; });

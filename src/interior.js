@@ -299,8 +299,19 @@ function showcase(rig, floor) {
     fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
-    signs.wall(24.06, 2.59, 35.61, 0, 2.14, .49, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
+    signs.wall(24.06, 2.59, 35.61, 0, 1.82, .49, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
+    signs.wall(26.32, 1.98, 35.61, 0, 1.92, 1.08, '丹阳市人民医院急诊科', '1964 年始建 · 1991 年正式设科', {
+      theme: 'emergency', kind: 'profile',
+      body: '集医疗、教学、科研于一体，提供院内急诊、留观与 EICU 连续救治。',
+      centres: ['胸痛中心', '卒中中心', '创伤中心', '危重孕产妇\n救治中心', '危重新生儿\n救治中心'],
+      footer: '危重症抢救绿色通道 · 突发公共事件应急医疗救援',
+    });
     posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
+
+    signs.wall(22.97, 2.08, 43.63, Math.PI, 2.94, .86, '丹阳市人民医院', '', {
+      theme: 'brass', kind: 'directory',
+      items: ['三级甲等医院', '南通大学附属丹阳医院', '江苏大学丹阳临床医学院'],
+    });
 
     const ctYaw = 1.28;
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
@@ -509,8 +520,18 @@ export function furnish(group, floor, collision, signs) {
   const place = (item, x, z, yaw = 0, size = null, check = true) => {
     if (size) {
       const poly = rectangle(x, z, ...size, yaw);
-      const corners = rectangle(x, z, size[0] * .91, size[1] * .87, yaw);
-      if (check && ![[x, z], ...corners].every(([a, b]) => collision.clear(a, b, .034, false))) return false;
+      const halfW = size[0] * .455, halfD = size[1] * .435;
+      const nx = Math.max(1, Math.ceil(size[0] * .91 / .14));
+      const nz = Math.max(1, Math.ceil(size[1] * .87 / .14));
+      if (check) {
+        for (let ix = 0; ix <= nx; ix++) for (let iz = 0; iz <= nz; iz++) {
+          const a = (ix / nx * 2 - 1) * halfW;
+          const b = (iz / nz * 2 - 1) * halfD;
+          const px = x + a * Math.cos(yaw) + b * Math.sin(yaw);
+          const pz = z - a * Math.sin(yaw) + b * Math.cos(yaw);
+          if (!collision.clear(px, pz, .025, false)) return false;
+        }
+      }
       collision.add([poly]);
       groundShadow(group, x, z, ...size, yaw);
     }

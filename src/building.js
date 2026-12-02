@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
-import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
+import { batch, block, boundaryDistanceSq, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
+import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 import { floorRoutes } from './routes.js';
@@ -46,16 +47,22 @@ function ceilingHeight(floor, x, z) {
 }
 
 function walls(group, floor, collision) {
+  const facade = [floor.slab[0][0]];
+  const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
   for (const poly of floor.walls) {
+    const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
+    const top = exterior ? structureTop : floor.ceiling + .09;
     sides(group, poly, 0, .105, finish.skirting);
     sides(group, poly, .105, .96, finish.panel);
-    sides(group, poly, .96, floor.ceiling + .09, MAT.wall);
+    sides(group, poly, .96, top, MAT.wall);
     collision.add(poly);
   }
   for (const poly of floor.columns) {
+    const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
+    const top = exterior ? structureTop : floor.ceiling + .14;
     sides(group, poly, 0, .12, finish.skirting);
-    sides(group, poly, .12, floor.ceiling + .14, finish.cladding);
-    surface(group, poly, floor.ceiling + .14, finish.cladding);
+    sides(group, poly, .12, top, finish.cladding);
+    surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }
 
@@ -64,7 +71,7 @@ function walls(group, floor, collision) {
     // around the double-height lobby, leaving its circulation open below.
     for (let i = 0; i < floor.atrium.length; i++) {
       const edge = span(floor.atrium[i], floor.atrium[(i + 1) % floor.atrium.length]);
-      onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, 4.51, .215);
+      onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, structureTop, .215);
     }
   }
   for (const poly of floor.partitions || []) {
@@ -119,7 +126,8 @@ function glazing(group, floor, collision) {
     high = w.high ?? high;
     const depth = Math.max(.055, w.depth);
     onSpan(group, finish.panel, edge, 0, low, depth);
-    onSpan(group, MAT.wall, edge, high, Math.min(ceil, floor.ceiling), depth);
+    const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
+    onSpan(group, MAT.wall, edge, high, windowTop, depth);
     onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
     onSpan(group, finish.frame, edge, high - .045, high, depth * .67);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);

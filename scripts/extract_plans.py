@@ -52,6 +52,7 @@ COURTYARD = [(928, 1017), (982, 1017), (1148, 1181), (1148, 1384), (928, 1384)]
 ATRIUM = [(1670, 1202), (2064, 1202), (2064, 1390), (1670, 1390)]
 
 CASHIER_WINDOW = (1115.40, 1548.32, 1194.84, 1548.32)  # C2815, between the jambs of the 2800 mm opening
+WAITING_WINDOW = ((10.00, 43.719), (12.40, 43.719))  # User-requested preview opening on the existing waiting-hall facade
 
 
 def metres(point):
@@ -312,6 +313,9 @@ def reviewed_windows(number):
         x, z, X, Z = CASHIER_WINDOW
         return [{'a': metres((x, z)), 'b': metres((X, Z)), 'depth': 5.04 * METRES_PER_POINT,
                  'type': 'cashier', 'code': 'C2815', 'height': 1.50, 'outside': False},
+                {'a': WAITING_WINDOW[0], 'b': WAITING_WINDOW[1], 'depth': .24,
+                 'type': 'window', 'outside': True, 'evidence': ['建筑14候诊区外墙',
+                 '用户要求的室内预览优化；沿原墙轴线开窗，不改变房间轮廓']},
                 *[{'a': (a, 43.799), 'b': (b, 43.799), 'depth': .24, 'type': 'glass',
                    'outside': True, 'low': .065, 'high': 2.60,
                    'evidence': ['建筑14 M2421', '入口优化：固定侧玻璃，中央双扇保持2400净宽']}

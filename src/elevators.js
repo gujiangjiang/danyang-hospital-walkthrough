@@ -132,7 +132,9 @@ class Car {
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(.35, .154), this.display.material);
     screen.position.set(0, 2.56, .126);
     g.add(screen);
-    sign(g, 0, 2.81, .152, 0, w + .21, .224, `${this.id}  ${this.name}`, floor === 1 ? '1–3F · 开放' : `${floor}F  /  ${entry.floor.title}`,
+    // Keep the plaque inside the clear elevator opening; overhanging the
+    // side piers lets the surrounding wall cover its lettering.
+    sign(g, 0, 2.81, .168, 0, w - .06, .224, `${this.id}  ${this.name}`, floor === 1 ? '1–3F · 开放' : `${floor}F  /  ${entry.floor.title}`,
       { theme: this.id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
     const buttonX = w / 2 + .16;
     block(g, MAT.steel, buttonX, 1.24, .174, .114, .37, .065);

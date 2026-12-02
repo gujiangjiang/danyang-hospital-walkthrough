@@ -1187,6 +1187,9 @@ export function wheelchair() {
   put(g, box(0.44, 0.46, 0.05, MAT.fabricBlue), 0, 0.74, -0.22);
   for (const s of [-1, 1]) {
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.028, 8, 24), MAT.rubber);
+    // The rear wheels sit on either side of the chair; their axles run across
+    // its width, so the wheel planes must face toward the front/back.
+    wheel.rotation.y = Math.PI / 2;
     wheel.position.set(s * 0.27, 0.3, 0.06);
     wheel.castShadow = true;
     g.add(wheel);

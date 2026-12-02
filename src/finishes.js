@@ -22,6 +22,8 @@ export function finishMaterials() {
   finish.blueVinyl = MAT.epoxy.clone();
   finish.blueVinyl.color.set(0xafc6d5);
   finish.frame = new THREE.MeshStandardMaterial({ color: 0x657978, metalness: .58, roughness: .37 });
+  finish.brass = new THREE.MeshStandardMaterial({ color: 0x987943, metalness: .62, roughness: .34 });
+  finish.profileFrame = new THREE.MeshStandardMaterial({ color: 0x536b60, metalness: .18, roughness: .48 });
   finish.doorFrame = new THREE.MeshStandardMaterial({ color: 0xa0aba1, metalness: .34, roughness: .53 });
   finish.doorLeaf = paint(0xd8dfd5, .56);
   finish.fireDoorLeaf = paint(0xd9d3c8, .59);
@@ -63,18 +65,87 @@ export function finishMaterials() {
 }
 
 const signMaterials = new Map();
-const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8' };
+const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
-export function signFace(title, sub, { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect } = {}) {
-  const h = kind === 'vertical' ? 768 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+export function signFace(title, sub, options = {}) {
+  const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
+    items = [], body = '', centres = [], footer = '' } = options;
+  const h = kind === 'vertical' || kind === 'profile' ? 768 : kind === 'directory' ? 560 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
-  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w]);
+  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer]);
   if (signMaterials.has(key)) return signMaterials.get(key);
   const textured = canvasTex(w, h, ctx => {
     const background = colors[theme];
     const darkInk = theme === 'light';
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, w, h);
+    if (kind === 'directory') {
+      ctx.strokeStyle = '#e9d39b';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f5e8c4';
+      ctx.font = `600 ${Math.min(39, h * .075)}px ${font}`;
+      ctx.fillText(title || '丹阳市人民医院', w / 2, 82);
+      ctx.strokeStyle = 'rgba(245,232,196,.62)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w * .12, 135);
+      ctx.lineTo(w * .88, 135);
+      ctx.stroke();
+      ctx.fillStyle = '#fff8e5';
+      ctx.font = `700 ${Math.min(49, h * .105)}px ${font}`;
+      items.forEach((item, i) => ctx.fillText(item, w / 2, 213 + i * 105, w * .86));
+      return;
+    }
+    if (kind === 'profile') {
+      ctx.fillStyle = '#f2f3e9';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#276255';
+      ctx.fillRect(0, 0, w, 130);
+      ctx.fillStyle = '#d6b66e';
+      ctx.fillRect(0, 130, w, 8);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fffaf0';
+      ctx.font = `700 ${Math.min(52, h * .074)}px ${font}`;
+      ctx.fillText(title, 48, 57, w - 96);
+      ctx.fillStyle = '#d6ebd9';
+      ctx.font = `500 ${Math.min(29, h * .041)}px ${font}`;
+      ctx.fillText(sub, 50, 103, w - 100);
+      ctx.fillStyle = '#294b40';
+      ctx.font = `500 ${Math.min(25, h * .035)}px ${font}`;
+      ctx.fillText(body, 50, 197, w - 100);
+      const gap = 12;
+      const chipWidth = (w - 100 - gap * (centres.length - 1)) / Math.max(centres.length, 1);
+      centres.forEach((label, i) => {
+        const left = 50 + i * (chipWidth + gap);
+        ctx.fillStyle = i < 3 ? '#e3eee4' : '#f1e8d5';
+        ctx.fillRect(left, 254, chipWidth, 178);
+        ctx.fillStyle = i < 3 ? '#347262' : '#9c7540';
+        ctx.fillRect(left, 254, chipWidth, 7);
+        ctx.fillStyle = '#24483d';
+        ctx.font = `700 ${Math.min(23, chipWidth * .105)}px ${font}`;
+        ctx.textAlign = 'center';
+        label.split('\n').forEach((line, row) => ctx.fillText(line, left + chipWidth / 2, 326 + row * 38, chipWidth - 14));
+      });
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#536b60';
+      ctx.font = `500 ${Math.min(23, h * .032)}px ${font}`;
+      ctx.fillText(footer, 50, 483, w - 100);
+      ctx.fillStyle = '#a34a3c';
+      ctx.fillRect(50, 527, 78, 8);
+      ctx.fillStyle = '#e2eae0';
+      ctx.fillRect(50, 565, w - 100, 132);
+      ctx.fillStyle = '#347262';
+      ctx.font = `700 ${Math.min(26, h * .036)}px ${font}`;
+      ctx.fillText('急危重症特色救治', 72, 607);
+      ctx.fillStyle = '#49675c';
+      ctx.font = `500 ${Math.min(23, h * .032)}px ${font}`;
+      ctx.fillText('心肺脑复苏 · 急性中毒 · 严重创伤 · 急危重症救治', 72, 654, w - 144);
+      return;
+    }
     if (kind === 'vertical') {
       ctx.fillStyle = '#f5fbf7';
       ctx.fillRect(0, 0, w, 12);
@@ -127,7 +198,9 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   frame.position.set(x, y, z);
   frame.rotation.y = yaw;
   const print = { ...options, aspect: (width - .016) / (height - .016) };
-  block(frame, options.theme === 'light' ? MAT.corian : MAT.wallDark, 0, 0, 0, width, height, .039);
+  const base = options.theme === 'light' ? MAT.corian : options.theme === 'brass' ? finish.brass
+    : options.kind === 'profile' ? finish.profileFrame : MAT.wallDark;
+  block(frame, base, 0, 0, 0, width, height, .039);
   const geo = new THREE.PlaneGeometry(width - .016, height - .016);
   const face = new THREE.Mesh(geo, signFace(title, sub, print));
   face.position.z = .021;
