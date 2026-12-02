@@ -16,6 +16,7 @@ import './styles.css';
 const surface = document.getElementById('scene');
 const fade = document.getElementById('entryFade');
 const clock = new THREE.Clock();
+const doorPreference = 'danyang-walkthrough:door-mode';
 
 function contactLighting(renderer, scene, camera) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) {
@@ -144,12 +145,23 @@ function run() {
   const built = FLOORS.map(f => buildFloor(f));
   for (const b of built) scene.add(b.group);
   let floor = 1, traveling = null, target = null, foot = 0;
+  let doorMode = 'auto';
+  try {
+    if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
+  } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
   const player = new Player(camera, surface, locked => {
     document.body.classList.toggle('mouse-captured', locked);
   }, () => !ui.modalOpen());
   const lifts = createElevators(scene, built, text => ui.toast(text));
   const ui = addUI({
+    doorMode,
+    setDoorMode(mode) {
+      doorMode = mode;
+      target = null;
+      ui.prompt(null);
+      try { localStorage.setItem(doorPreference, mode); } catch { /* Session-only setting. */ }
+    },
     enter() {
       start();
       player.capture();
@@ -193,7 +205,7 @@ function run() {
       } else ui.toast(`${car.id} 正在运行`);
     } else if (item.type === 'panel') ui.elevator(item.car);
     else if (item.type === 'exhibit') ui.examine(item);
-    else item.activate();
+    else if (doorMode === 'manual') item.activate();
   }
 
   function start() {
@@ -232,7 +244,7 @@ function run() {
     const frontX = -Math.sin(player.yaw), frontZ = -Math.cos(player.yaw);
     let best = null, score = Infinity;
     for (const item of [...world.doors, ...world.exhibits, ...lifts.lobbyTargets]) {
-      if (item.type === 'door' && (item.auto || item.open > .42 || item.target)) continue;
+      if (item.type === 'door' && (doorMode === 'auto' || item.open > .42 || item.target)) continue;
       const dx = item.x - p.x, dz = item.z - p.z;
       const d = Math.hypot(dx, dz);
       if (d >= item.range) continue;
@@ -274,7 +286,10 @@ function run() {
     lifts.update(dt, floor, p, arrive);
     const world = built[floor - 1];
     if (traveling) p.y = traveling.y;
-    for (const door of world.doors) door.update(dt, p);
+    for (const entry of built) {
+      const observer = player.playing && !traveling && entry === world ? p : null;
+      for (const door of entry.doors) door.update(dt, observer, doorMode);
+    }
     foot += player.update(dt, world.collision, traveling);
     if (foot > .74) { sound('step'); foot %= .74; }
     if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);

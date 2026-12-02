@@ -220,16 +220,24 @@ function doors(group, moving, floor, collision, signs) {
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) assigned.add(nearest);
     }
+    const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
-      x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, auto: sliding,
-      label: sliding ? '自动感应门' : nearest ? `${nearest.name} · 开门` : '开门',
-      activate() { this.target = 1; },
-      update(dt, pos) {
-        const range = Math.hypot(pos.x - this.x, pos.z - this.z);
-        if (sliding) this.target = range < 2.7 ? 1 : range > 3.2 ? 0 : this.target;
+      x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
+      label: nearest ? `${nearest.name} · 开门` : sliding ? '打开玻璃门' : '开门',
+      activate() { this.hold = 3.5; },
+      update(dt, pos, mode) {
+        const dx = pos ? pos.x - this.x : Infinity;
+        const dz = pos ? pos.z - this.z : Infinity;
+        const across = pos ? Math.abs(-dx * edge.dz + dz * edge.dx) : Infinity;
+        const along = pos ? Math.abs(dx * edge.dx + dz * edge.dz) : Infinity;
+        const leavingRoom = along < width / 2 + .33 && across < clearance;
+        const approaches = mode === 'auto' && along < width / 2 + .31 && across < (sliding ? 1.95 : 1.50);
+        this.hold = approaches ? .65 : Math.max(0, this.hold - dt);
+        this.target = this.hold > 0 || (leavingRoom && this.open > 0) ? 1 : 0;
         if (this.open === this.target) return;
         const diff = this.target - this.open;
-        this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * (sliding ? 2.9 : 2.25));
+        const speed = this.target ? (sliding ? 2.9 : 2.6) : 1.75;
+        this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * speed);
         const t = this.open * this.open * (3 - 2 * this.open);
         for (const { pivot, s, doorWidth, from } of leaves) {
           if (sliding) pivot.position.x = from + s * (doorWidth - .08) * t;

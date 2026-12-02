@@ -739,6 +739,58 @@ kbd {
   margin: 10px 0 0;
   min-height: 23px;
 }
+.settings {
+  width: 405px;
+}
+.door-options {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.door-options legend {
+  font-size: 13px;
+  font-weight: 750;
+  margin-bottom: 9px;
+}
+.door-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #cedacf;
+  border-radius: 8px;
+  background: #fafaf4;
+  cursor: pointer;
+}
+.door-options label:has(input:checked) {
+  border-color: #72a085;
+  background: #e7efe3;
+}
+.door-options input {
+  accent-color: #285e4a;
+  margin: 0;
+}
+.door-options strong,
+.door-options small {
+  display: block;
+}
+.door-options strong {
+  font-size: 13px;
+}
+.door-options small,
+.settings-note {
+  font-size: 11px;
+  color: #4e6b5f;
+  line-height: 1.6;
+}
+.door-options small {
+  margin-top: 3px;
+}
+.settings-note {
+  margin: 12px 0 0;
+}
 .help {
   width: 480px;
 }
@@ -875,6 +927,18 @@ kbd {
   }
   .keys {
     display: none;
+  }
+}
+@media (max-width: 380px) {
+  .topbar {
+    gap: 6px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools .iconButton,
+  .tools .toolButton {
+    width: 31px;
   }
 }
 @media (pointer: coarse) {

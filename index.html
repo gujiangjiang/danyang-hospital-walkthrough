@@ -18,6 +18,7 @@
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg>
       </button>
       <button id="openGuide" class="toolButton" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>楼层地图</span><kbd>M</kbd></button>
+      <button id="openSettings" class="iconButton" type="button" aria-label="漫游设置" title="漫游设置" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h6m4 0h6M4 12h11m4 0h1M4 17h2m4 0h10"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
       <button id="showHelp" class="iconButton" type="button" aria-label="操作说明" title="操作说明">?</button>
     </div>
   </header>
@@ -78,13 +79,25 @@
     <p id="liftMessage" class="lift-message" role="status">按楼层键选择目的地。</p>
   </dialog>
 
+  <dialog id="settings" class="dialog settings" aria-labelledby="settingsTitle">
+    <div class="dialog-head"><span class="eyebrow"><i></i> SETTINGS</span><button type="button" class="close" data-close aria-label="关闭设置">×</button></div>
+    <h2 id="settingsTitle">漫游设置</h2>
+    <fieldset class="door-options">
+      <legend>开门方式</legend>
+      <label><input type="radio" name="doorMode" value="auto" checked><span><strong>靠近自动开门</strong><small>默认。走到门前即开门，离开后自动关闭。</small></span></label>
+      <label><input type="radio" name="doorMode" value="manual"><span><strong>按 E 开门</strong><small>面向门，出现提示后按 E 或点击提示。</small></span></label>
+    </fieldset>
+    <p class="settings-note">更改立即生效。乘电梯仍需呼叫和选层。</p>
+  </dialog>
+
   <dialog id="help" class="dialog help" aria-labelledby="helpTitle">
     <div class="dialog-head"><span class="eyebrow"><i></i> WALKTHROUGH</span><button type="button" class="close" data-close aria-label="关闭操作说明">×</button></div>
     <h2 id="helpTitle">操作说明</h2>
     <dl>
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>按前、左、后、右方向行走，按住 Shift 快走。</dd>
       <dt>鼠标</dt><dd>点击场景捕获鼠标并环顾，Esc 释放。也可用 ← → 转向。</dd>
-      <dt><kbd>E</kbd></dt><dd>面向门、电梯或设备，出现提示时交互。电梯先呼叫，等门打开后走进轿厢，再按 E 选层。</dd>
+      <dt><kbd>E</kbd></dt><dd>操作电梯、查看设备，或在「按 E 开门」模式下开门。电梯先呼叫，进轿厢后再按 E 选层。</dd>
+      <dt>设置</dt><dd>默认靠近即开门；可在右上角「漫游设置」切换。</dd>
       <dt><kbd>M</kbd></dt><dd>查看楼层平面、当前位置和主要观察点。触屏可用方向按钮移动，拖动视角。</dd>
     </dl>
   </dialog>

@@ -214,6 +214,14 @@ export function addUI(actions) {
   const buttons = [$('openGuide'), $('miniMap'), $('coverGuide')];
   buttons.forEach(btn => btn.addEventListener('click', () => guide()));
   $('showHelp').addEventListener('click', () => modal('help'));
+  const doorOptions = $('settings').querySelectorAll('input[name="doorMode"]');
+  for (const option of doorOptions) {
+    option.checked = option.value === actions.doorMode;
+    option.addEventListener('change', () => {
+      if (option.checked) actions.setDoorMode(option.value);
+    });
+  }
+  $('openSettings').addEventListener('click', () => modal('settings'));
   $('resetView').addEventListener('click', () => {
     if (actions.jump(1, FLOORS[0].views[0])) $('guide').close();
   });
