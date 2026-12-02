@@ -44,6 +44,10 @@ def check(floor):
         cells = [next(i for i, room in enumerate(rooms) if room.covers(Point(at)))
                  for at in [(3.036, 34.007), (2.892, 37.986), (.84, 33.71), (8.315, 34.185)]]
         assert len(set(cells)) == len(cells), 'Clinic, duty room and corridor must enclose separate cells'
+    elif number == 2:
+        for x in (24.999, 46.999):
+            approach = LineString([(x, 6.22), (x, 4.57)]).buffer(.235)
+            assert not approach.intersects(solids), 'Lab door must be clear on both sides of its threshold'
     print(f'{number}F: {len(doors)} 个门洞与 {len(floor["rooms"])} 个平面单元通过检查')
 
 

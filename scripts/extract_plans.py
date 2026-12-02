@@ -18,7 +18,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from cad_openings import detect_doors, overlap, swings
-from cad_review import GLASS_BANDS, OPEN_PASSAGES, WALL_RETURNS, reviewed_doors
+from cad_review import GLASS_BANDS, OPEN_PASSAGES, WALL_NOTES, WALL_RETURNS, reviewed_doors
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,9 +99,10 @@ def inside_sheet(rect):
             and not (rect.x1 > 2285 and rect.y1 > 1135))
 
 
-def read_paths(page, shell):
+def read_paths(page, shell, number):
     lines, records, fills = defaultdict(list), {}, defaultdict(list)
     outline = shell.buffer(.55)
+    notes = [box(*bounds) for bounds in WALL_NOTES.get(number, [])]
     for index, path in enumerate(page.get_drawings()):
         layer = path.get('layer', '')
         if layer not in WALL_LAYERS | GLAZING_LAYERS | DOOR_LAYERS | {'COLUMN', 'A-COLUMN', 'EVTR'}:
@@ -132,6 +133,8 @@ def read_paths(page, shell):
             segments = [(a, b) for a, b in zip(edge, edge[1:]) if math.dist(a, b) > .008]
             if at_inset_edge:
                 segments = [(a, b) for a, b in segments if outline.covers(LineString([a, b]))]
+            if layer == 'WALL-增加' and notes:
+                segments = [(a, b) for a, b in segments if not any(note.covers(LineString([a, b])) for note in notes)]
             if path['type'] == 's' or layer in GLAZING_LAYERS:
                 lines[layer].extend(segments)
                 segments_in_path.extend(segments)
@@ -402,7 +405,7 @@ def room_text(page):
 
 def build_floor(page, number):
     shell = Polygon(list(map(metres, OUTLINE[number])))
-    lines, door_records, fills = read_paths(page, shell)
+    lines, door_records, fills = read_paths(page, shell, number)
     lightwell = Polygon(list(map(metres, COURTYARD)))
     atrium = Polygon(list(map(metres, ATRIUM)))
     wall, columns, faces = make_walls(lines, fills, shell)

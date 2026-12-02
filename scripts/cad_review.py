@@ -101,6 +101,10 @@ def reviewed_doors(number):
 # Building 14: dashed jamb-to-jamb rectangle marked DK1521 at LT3; no leaf.
 OPEN_PASSAGES = {1: [{'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .182, 'height': 2.10}]}
 
+# The boxed FM甲1523 designations on sheet 15 were plotted on WALL-增加.
+# The masonry jambs for these two entrances are on WALL.
+WALL_NOTES = {2: [(24.044, 4.881, 25.758, 5.448), (46.044, 4.881, 47.753, 5.448)]}
+
 # Glazing specified by construction notes on the wall layer itself.
 # Other glazing is read from the dedicated window / curtain-wall strokes.
 GLASS_BANDS = {
