@@ -22,6 +22,7 @@ from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, VIS
 
 
 ROOT = Path(__file__).resolve().parents[1]
+STAIRWELLS = json.loads((ROOT / 'src' / 'stairs.json').read_text(encoding='utf-8'))
 ORIGIN = (681.72, 544.88)  # ① / P grid intersection, common to all sheets
 METRES_PER_POINT = 65.100 / (2527.08 - ORIGIN[0])  # dimension ①–⑮
 DIRECTIONS = [(1, 0), (0, 1), (2 ** -.5, 2 ** -.5), (2 ** -.5, -2 ** -.5)]
@@ -555,6 +556,9 @@ def build_floor(page, number):
     final_passages = union_all([passages, *shielded_cutouts])
     wall = wall.union(opaque).difference(union_all([*reviewed_cutouts, final_passages]))
     wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages)
+    # LT1/LT2 centre lines belong to the stair guard, not a storey-high wall.
+    # Retain all surrounding CAD walls, columns and the DT5 lift jambs.
+    wall = wall.difference(union_all([box(*s['separator']) for s in STAIRWELLS if 'separator' in s]))
     # Drop the precision model after snapping: other CAD assemblies retain
     # their measured precision and must not inherit this wall-only grid.
     wall = from_wkb(set_precision(wall, .002).wkb).simplify(.002, preserve_topology=True)
@@ -576,7 +580,10 @@ def build_floor(page, number):
     floorplate = shell.difference(lightwell)
     if number == 2:
         floorplate = floorplate.difference(atrium)
-    soffit = floorplate.difference(atrium) if number == 1 else floorplate
+    stair_shafts = union_all([box(*s['bounds']) for s in STAIRWELLS])
+    stair_voids = union_all([box(s['start'], s['bounds'][1], s['bounds'][2], s['bounds'][3]) for s in STAIRWELLS])
+    soffit = (floorplate.difference(atrium) if number == 1 else floorplate).difference(stair_shafts)
+    floorplate = floorplate.difference(stair_voids)
     cells = sorted(polies(floorplate.difference(sealed)), key=lambda p: -p.area)
     rooms = [p.simplify(.045, preserve_topology=True) for p in cells if p.area >= 1.1]
     labels = [[text, points([at])[0]] for text, at in room_text(page)]

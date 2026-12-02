@@ -11,6 +11,7 @@ import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
 import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { addUI } from './ui.js';
+import { createStaircases } from './stairs.js';
 import './styles.css';
 
 const surface = document.getElementById('scene');
@@ -146,6 +147,7 @@ function run() {
   buildExterior(scene, FLOORS);
   const built = FLOORS.map(f => buildFloor(f));
   for (const b of built) scene.add(b.group);
+  const staircases = createStaircases(scene, built);
   let floor = 1, traveling = null, target = null, foot = 0;
   let doorMode = 'auto';
   try {
@@ -241,6 +243,7 @@ function run() {
 
   function nearestAction(world) {
     const p = player.position;
+    if (Math.abs(p.y - world.floor.y) > .35) return null;
     const car = lifts.inside(floor, p);
     if (car) return { type: 'panel', car, label: `${car.id} · 选择楼层` };
     const frontX = -Math.sin(player.yaw), frontZ = -Math.cos(player.yaw);
@@ -295,10 +298,11 @@ function run() {
     const world = built[floor - 1];
     if (traveling) p.y = traveling.y;
     for (const entry of built) {
-      const observer = player.playing && !traveling && entry === world ? p : null;
+      const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
-    foot += player.update(dt, world.collision, traveling);
+    foot += player.update(dt, staircases.navigation(world, p), traveling);
+    if (!traveling && staircases.at(p.x, p.z)) floor = THREE.MathUtils.clamp(Math.round(p.y / 4.5) + 1, 1, 3);
     if (foot > .74) { sound('step'); foot %= .74; }
     if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);
     else target = null;
@@ -311,7 +315,11 @@ function run() {
         const info = currentRoom(world.floor, p.x, p.z);
         if (['resus', 'ecg', 'or', 'dsa'].includes(info.kind)) updateBedsideDisplay(clock.elapsedTime);
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
-        ui.location(world.floor, wing, traveling ? `前往 ${traveling.stop}F` : car ? '电梯轿厢' : info.name, p, player.yaw);
+        const stair = staircases.at(p.x, p.z);
+        const reserved = stair && (p.y < -.2 || p.y > 9.2);
+        const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
+        ui.location(level, stair ? `${stair.id} · 楼梯间` : wing,
+          traveling ? `前往 ${traveling.stop}F` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : '楼梯 · B1–4F' : info.name, p, player.yaw);
         ui.prompt(target);
       }
       const close = world.lights.map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
@@ -335,6 +343,12 @@ function run() {
   });
   render();
   ui.ready();
+  if (import.meta.env.DEV) window.__hospital = {
+    built, player, scene, camera, renderer, lifts, staircases, ui,
+    go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
+      floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
+    },
+  };
 }
 
 requestAnimationFrame(() => window.setTimeout(() => {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
 import { batch, block, rectangle, surface } from './geometry.js';
+import stairwells from './stairs.json';
 
 function landscaping(group, x, z, y = 0, scale = 1) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
@@ -25,7 +26,8 @@ export function buildExterior(scene, floors) {
   const shell = new THREE.Group();
   const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
   const sidewalk = MAT.paving;
-  surface(shell, [rectangle(31, 24, 214, 163)], -.35, sidewalk, 2.6);
+  const basementVoids = stairwells.map(({ start, bounds: [, z, X, Z] }) => [[start, z], [X, z], [X, Z], [start, Z]]);
+  surface(shell, [rectangle(31, 24, 214, 163), ...basementVoids], -.35, sidewalk, 2.6);
   surface(shell, [rectangle(33, 58.99, 155, 12.8)], -.337, road);
   for (let x = -21; x < 93; x += 7.31) surface(shell, [rectangle(x, 59.0, 3.32, .11)], -.332, MAT.laminate);
   for (const x of [9.3, 16.7, 24.6, 31.7, 52.1, 57.5, 63, 71]) landscaping(shell, x, 51.8 + Math.sin(x * .9) * 1.2, -.34, 1.06);

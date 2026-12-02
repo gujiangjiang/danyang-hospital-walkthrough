@@ -52,7 +52,8 @@ function walls(group, floor, collision) {
   const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
   for (const poly of floor.walls) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
-    const top = exterior ? structureTop : floor.ceiling + .09;
+    const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
+    const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
     sides(group, poly, 0, .105, finish.skirting);
     sides(group, poly, .105, .96, finish.panel);
     sides(group, poly, .96, top, MAT.wall);
@@ -339,48 +340,6 @@ function fitOutCeiling(group, floor, collision) {
   return lights;
 }
 
-function reserveLanding(group, collision, x, z, baseY, label) {
-  const yaw = Math.PI / 2;
-  const door = new THREE.Group();
-  door.position.set(x, baseY, z);
-  door.rotation.y = yaw;
-  group.add(door);
-  block(door, finish.doorFrame, 0, 1.08, 0, 1.08, 2.16, .095);
-  block(door, finish.fireDoorLeaf, 0, 1.055, .055, .98, 2.05, .055);
-  block(door, MAT.steel, .36, 1.04, .09, .026, .22, .022);
-  sign(door, 0, 2.30, .095, 0, 1.02, .25, label, '预留 · 待补充图纸',
-    { theme: 'staff', kind: 'room' });
-  collision.add([rectangle(x, z, 1.12, .15, yaw)]);
-}
-
-function stairs(group, floor, collision) {
-  // Existing LT1/LT2/LT3 stair wells: the two flights have the drawn tread
-  // rhythm, a half landing, and an actual guard/handrail at the open side.
-  for (let stair = 0; stair < stairwells.length; stair++) {
-    const { id, at: [x, z], width, depth, basement, upper } = stairwells[stair];
-    if (stair === 2 && floor.id === 1) {
-      for (let i = 0; i < 9; i++) block(group, MAT.stone, x - 1.42 + i * .28, -.04 - i * .16, z + .18, .278, .15, 1.3);
-    } else {
-      const run = width - 1.54;
-      for (let i = 0; i < 14; i++) {
-        const dx = (i + .5) * run / 14;
-        const y = (i + 1) * .1607;
-        block(group, MAT.stone, x - width * .5 + .68 + dx, y - .085, z + depth * .247, run / 14, .178, depth * .468);
-        if (floor.id < 3) block(group, MAT.stone, x + width * .5 - .84 - dx, y + 2.166, z - depth * .247, run / 14, .177, depth * .468);
-        if (i % 3 === 0) block(group, MAT.steel, x - width * .5 + .68 + dx, y + .46, z, .026, .96, .026);
-      }
-      block(group, MAT.stone, x + width * .5 - 1.20, 2.15, z, .86, .2, depth);
-      const rail = block(group, MAT.steel, x, 2.12, z, run * 1.15, .046, .052);
-      rail.rotation.z = .47;
-    }
-    // Stair treads are walkable surfaces, not a solid 2D collision slab. A
-    // broad footprint here blocks the nearby LT3 fire-door approach and can
-    // make the elevator/stair lobbies unreachable.
-    if (floor.id === 1) reserveLanding(group, collision, ...basement, 'B1 楼梯间 · 预留');
-    if (floor.id === 3) reserveLanding(group, collision, ...upper, `${id} · 4F 楼梯间 · 预留`);
-  }
-}
-
 export function buildFloor(floor) {
   const group = new THREE.Group();
   group.name = `${floor.id}F floor model`;
@@ -413,7 +372,6 @@ export function buildFloor(floor) {
   const signs = wayfinding(still, floor, decks);
   const liveDoors = doors(still, moving, floor, collision, signs);
   const lights = fitOutCeiling(still, floor, collision);
-  stairs(still, floor, collision);
   const exhibits = furnish(still, floor, collision, signs);
   floorRoutes(still, floor, collision);
   batch(still);

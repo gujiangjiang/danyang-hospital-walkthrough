@@ -110,6 +110,7 @@ export class Player {
           if (collision.clear(a, p.z)) p.x = a;
           if (collision.clear(p.x, b)) p.z = b;
         }
+        if (collision.height) p.y = collision.height(p.x, p.z);
       }
       distance = Math.hypot(p.x - startX, p.z - startZ);
       this.walk += distance * 7.7;

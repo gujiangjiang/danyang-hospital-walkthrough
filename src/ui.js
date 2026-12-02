@@ -120,12 +120,14 @@ export function addUI(actions) {
   catch { language = initialLanguage(); }
 
   function renderLocation(floor, wing, room, pos, yaw) {
-    const levelName = language === 'en' ? `Floor ${floor.id}` : levels[floor.id - 1];
-    const floorValue = floor.y === 0 ? '±0.000' : `+${floor.y.toFixed(3)}`;
-    $('levelBadge').textContent = `${floor.id}F`;
+    const reserved = floor.id === 0 || floor.id === 4;
+    const levelName = reserved ? (floor.id === 0 ? 'B1 预留楼梯间' : '4F 预留楼梯间')
+      : language === 'en' ? `Floor ${floor.id}` : levels[floor.id - 1];
+    const floorValue = floor.y === 0 ? '±0.000' : `${floor.y > 0 ? '+' : ''}${floor.y.toFixed(3)}`;
+    $('levelBadge').textContent = floor.id === 0 ? 'B1' : `${floor.id}F`;
     $('wingText').textContent = displayName(wing, language);
     $('roomText').textContent = displayName(room, language);
-    $('miniLevel').textContent = `0${floor.id} / 03`;
+    $('miniLevel').textContent = reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
     $('floorText').textContent = `${floorValue} m · ${levelName}`;
     mini(floor, pos, yaw);
   }
@@ -306,7 +308,7 @@ export function addUI(actions) {
       if (target) $('interactText').textContent = displayName(target.label, language);
     },
     location(floor, wing, room, pos, yaw) {
-      currentFloor = floor.id;
+      currentFloor = Math.min(3, Math.max(1, floor.id));
       location = pos;
       look = yaw;
       lastLocation = [floor, wing, room, pos, yaw];
