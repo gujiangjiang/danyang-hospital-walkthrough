@@ -24,7 +24,7 @@ def reviewed_doors(number):
         return door
 
     if number == 1:
-        return [
+        doors = [
             opening('M2421', (15.955, 43.799), (18.359, 43.799), .241, 1, .5, kind='entrance', glazed=True),
             *[opening('住院部入口', (a, 29.936), (b, 29.936), .241, 1, .5, kind='entrance', glazed=True)
               for a, b in ((39.751, 41.249), (41.249, 42.748), (42.748, 44.251))],
@@ -48,6 +48,10 @@ def reviewed_doors(number):
             opening('M1523', (59.999, 3.387), (59.999, 4.889), .241, -1, .5),
             opening('FMZ1023', (55.073, 13.669), (55.780, 12.962), .182, -1),
         ]
+        # User-requested entrance fit-out: a taller central double glass door,
+        # flanked by two fixed lights (reviewed_windows); original clear width.
+        doors[0].update(height=2.60, design='四联玻璃入口；仅中间双扇开启')
+        return doors
 
     # Two neighbouring double doors at the patient lift lobby (FM1521 / FM15乙).
     x = 39.294 if number == 2 else 39.264
@@ -76,6 +80,7 @@ def reviewed_doors(number):
             opening('M1023', (3.901, 33.312), (3.901, 34.311), .182, 1, room='谈话'),
             opening('M1023', (5.891, 39.074), (5.891, 38.074), .182, -1, room='恢复区'),
             opening('M1023', (14.402, 39.320), (14.402, 38.321), .402, -1),
+            opening('ZDM15-Q4', (15.198, 35.399), (16.700, 35.399), .182, kind='slide', room='DSA'),
         ]
 
     return doors + [

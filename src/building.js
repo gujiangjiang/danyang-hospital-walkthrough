@@ -4,6 +4,7 @@ import { finish, lamp } from './finishes.js';
 import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { wayfinding } from './wayfinding.js';
+import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 
 const publicHalls = {
   1: [
@@ -136,9 +137,6 @@ function glazing(group, floor, collision) {
   }
 }
 
-const typesWithSigns = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
-  'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting']);
-
 function doors(group, moving, floor, collision, signs) {
   const live = [];
   const assigned = new Set();
@@ -157,15 +155,18 @@ function doors(group, moving, floor, collision, signs) {
     const edge = span(item.a, item.b);
     const depth = item.depth || .18;
     edge.depth = depth;
+    const { room: nearest, outward } = doorRoom(floor, item, edge);
+    const design = doorDesign(floor, item, edge, nearest);
     const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
     const node = new THREE.Group();
     node.rotation.y = edge.yaw;
     node.position.set(edge.x, 0, edge.z);
     moving.add(node);
     const sliding = item.type === 'auto' || item.type === 'slide';
-    const glazed = item.glazed;
+    const glazed = design.glazed;
     const frame = finish.doorFrame;
     const width = edge.length;
+    node.name = `${nearest?.name || '通道'} · ${design.kind} 门`;
     const side = [-1, 1];
     const jambFace = .037;
     const top = item.type === 'auto' ? 2.68 : high + jambFace;
@@ -204,21 +205,8 @@ function doors(group, moving, floor, collision, signs) {
       const leafX = -s * doorWidth / 2;
       const leafWidth = doorWidth - .013;
       const leafHeight = high - .024;
-      if (glazed) {
-        const stile = .036;
-        block(pivot, finish.glass, leafX, high / 2, 0, leafWidth - .042, leafHeight - .080, .016);
-        for (const [y, h] of [[.055, .086], [high - .035, .046]]) {
-          block(pivot, frame, leafX, y, 0, leafWidth, h, .049);
-        }
-        for (const side of [-1, 1]) {
-          block(pivot, frame, leafX + side * (leafWidth - stile) / 2, high / 2, 0, stile, leafHeight, .049);
-        }
-        block(pivot, finish.manifest, leafX, 1.13, 0, leafWidth - .069, .043, .021);
-      } else {
-        const body = item.type === 'fire' || item.type === 'slide' ? finish.fireDoorLeaf : finish.doorLeaf;
-        block(pivot, body, leafX, high / 2, 0, leafWidth, leafHeight, .047);
-        block(pivot, finish.doorGuard, leafX, .076, 0, leafWidth - .007, .111, .049);
-      }
+      const text = design.lettering && paired ? (s * outward < 0 ? '抢救' : '大厅') : '';
+      doorLeaf(pivot, design, leafX, leafWidth, leafHeight, text);
       const handleX = -s * (doorWidth - (glazed ? .038 : .105));
       if (item.type !== 'auto') for (const normal of [-1, 1]) {
         if (glazed || sliding) {
@@ -233,21 +221,6 @@ function doors(group, moving, floor, collision, signs) {
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
 
-    let nearest = item.room ? { name: item.room, kind: 'clinic' } : null;
-    let distance = Infinity;
-    let outward = 1;
-    for (const room of floor.districts) {
-      if (item.room ? room.name !== item.room : !typesWithSigns.has(room.kind) || assigned.has(room) || !room.poly) continue;
-      const d = Math.hypot(room.x - edge.x, room.z - edge.z);
-      if (d >= distance || d > 8) continue;
-      const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
-      const s = inward > 0 ? 1 : -1;
-      const trace = s * (depth / 2 + .29);
-      if (!item.room && !inPolygon(room.poly, edge.x - edge.dz * trace, edge.z + edge.dx * trace)) continue;
-      nearest = room;
-      distance = d;
-      outward = -s;
-    }
     if (nearest && item.type !== 'auto' && item.type !== 'entrance' && !assigned.has(nearest)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
       const size = Math.min(width - .075, 1.07);

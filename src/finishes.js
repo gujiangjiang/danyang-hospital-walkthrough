@@ -26,6 +26,10 @@ export function finishMaterials() {
   finish.doorLeaf = paint(0xd8dfd5, .56);
   finish.fireDoorLeaf = paint(0xd9d3c8, .59);
   finish.doorGuard = paint(0xb7c2b7, .57);
+  finish.clinicDoor = paint(0xd8ccba, .56);
+  finish.surgicalDoor = paint(0x629c94, .40);
+  finish.imagingDoor = paint(0x728eab, .43);
+  finish.resusDoor = paint(0xcedbd5, .48);
   finish.fixture = paint(0xe5e5df, .52);
   finish.led = new THREE.MeshBasicMaterial({ color: 0xfffbef });
   finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });
@@ -62,7 +66,7 @@ const signMaterials = new Map();
 const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8' };
 
 export function signFace(title, sub, { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect } = {}) {
-  const h = kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+  const h = kind === 'vertical' ? 768 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const w = aspect ? Math.max(176, Math.min(1536, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
   const key = JSON.stringify([title, sub, theme, arrow, code, kind, w]);
   if (signMaterials.has(key)) return signMaterials.get(key);
@@ -71,6 +75,17 @@ export function signFace(title, sub, { theme = 'clinical', arrow = '', code = ''
     const darkInk = theme === 'light';
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, w, h);
+    if (kind === 'vertical') {
+      ctx.fillStyle = '#f5fbf7';
+      ctx.fillRect(0, 0, w, 12);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const chars = [...title.replace(/\s/g, '')];
+      const step = Math.min(118, (h - 80) / chars.length);
+      ctx.font = `700 ${Math.min(w * .69, step * .82)}px ${font}`;
+      chars.forEach((char, i) => ctx.fillText(char, w / 2, h / 2 + (i - (chars.length - 1) / 2) * step));
+      return;
+    }
     ctx.fillStyle = darkInk ? '#38776c' : '#f9fcf7';
     ctx.fillRect(0, 0, 9, h);
     if (code) {

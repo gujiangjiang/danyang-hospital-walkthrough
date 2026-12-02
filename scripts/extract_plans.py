@@ -311,7 +311,11 @@ def reviewed_windows(number):
     if number == 1:
         x, z, X, Z = CASHIER_WINDOW
         return [{'a': metres((x, z)), 'b': metres((X, Z)), 'depth': 5.04 * METRES_PER_POINT,
-                 'type': 'cashier', 'code': 'C2815', 'height': 1.50, 'outside': False}]
+                 'type': 'cashier', 'code': 'C2815', 'height': 1.50, 'outside': False},
+                *[{'a': (a, 43.799), 'b': (b, 43.799), 'depth': .24, 'type': 'glass',
+                   'outside': True, 'low': .065, 'high': 2.60,
+                   'evidence': ['建筑14 M2421', '入口优化：固定侧玻璃，中央双扇保持2400净宽']}
+                  for a, b in ((15.155, 15.955), (18.359, 19.159))]]
     if number == 2:
         # The east changing-room facade has the same diagonal run of windows
         # on all three drawings. The inner partition masks part of its symbol.
@@ -469,7 +473,7 @@ def build_floor(page, number):
     windows, opaque = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
                                      number, doors, columns)
     windows += openings_override
-    wall = wall.union(opaque).simplify(.005, preserve_topology=True)
+    wall = wall.union(opaque).difference(union_all(reviewed_cutouts)).simplify(.005, preserve_topology=True)
     window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
     dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages]
     # Small closure is used to classify room cells only. Rendered walls retain
