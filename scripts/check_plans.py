@@ -36,13 +36,26 @@ def check(floor):
     ends = Counter(tuple(p) for door in doors for p in (door['a'], door['b']))
     for i, axis in enumerate(axes):
         assert axis.intersection(solids).length < .14, (number, 'blocked door', doors[i])
+        if doors[i]['type'] == 'slide':
+            threshold = axis.buffer(.265, cap_style=2)
+            assert threshold.intersection(union_all(polygons(floor, 'walls'))).area < .005, (number, 'wall behind sliding door', doors[i])
         for end in axis.coords:
             assert ends[end] > 1 or solids.distance(Point(end)) < .20, (number, 'detached jamb', doors[i])
     for a, b in combinations(axes, 2):
         assert not overlap(a, b), (number, 'overlapping doors', a.wkt, b.wkt)
 
+    walls_only = union_all(polygons(floor, 'walls'))
+    for lift in floor['lifts']:
+        x, z = lift['front']
+        nx, nz = lift['normal']
+        axis = LineString([(x - nz * lift['width'] / 2, z + nx * lift['width'] / 2),
+                           (x + nz * lift['width'] / 2, z - nx * lift['width'] / 2)])
+        assert walls_only.intersection(axis.buffer(.32, cap_style=2)).area < .005, (number, 'wall blocks lift door', lift['id'])
+
     if number == 1:
         walls = union_all(polygons(floor, 'walls'))
+        for at in [(5.99, 14.54), (5.80, 15.06), (11.70, 29.68), (-.10, 14.54)]:
+            assert solids.covers(Point(at)), ('Open assembly joint', at)
         for at in [(2.5, 32.7), (3.0, 39.519), (13.0, 43.719)]:
             assert walls.covers(Point(at)), ('Unannotated partition must be masonry', at)
         waiting_window, = [w for w in floor['windows'] if '候诊区外墙' in ' '.join(w.get('evidence', []))]

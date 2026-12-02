@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 
 import fitz
-from shapely import affinity, union_all
+from shapely import affinity, from_wkb, set_precision, union_all
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
@@ -404,6 +404,27 @@ def review_glazing(candidates, number, doors, columns):
     return windows, union_all(masonry).difference(cutouts.union(columns))
 
 
+def close_assembly_joints(wall, columns, glass, partitions, windows, passages):
+    """Seal short CAD assembly joints without filling real openings.
+
+    建筑14: the separate column fills at the ECG / dental boundary and C2''
+    talk-room window returns stop 98–180 mm short of adjoining faces. Review
+    all three sheets using the final wall/column/window assembly, rather than
+    closing masonry alone. Long parallel wall cavities are intentionally kept.
+    """
+    window_bodies = union_all([span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows])
+    assembly = union_all([wall, columns, glass, partitions, window_bodies])
+    seams = assembly.buffer(.16, join_style=2).buffer(-.16, join_style=2).difference(assembly)
+    short_joints = []
+    for piece in polies(seams):
+        x, z, X, Z = piece.bounds
+        if max(X - x, Z - z) < 1.0 and piece.area < .17:
+            short_joints.append(piece)
+    return union_all([wall, *short_joints]).difference(union_all([
+        columns, glass, partitions, window_bodies, passages,
+    ]))
+
+
 def load_lifts(lines, page):
     labels = room_text(page)
     axes = {'JZ1': 'west', 'JZ2': 'west', 'DT1': 'east', 'DT2': 'east',
@@ -526,7 +547,17 @@ def build_floor(page, number):
     windows, opaque = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
                                      number, doors, columns)
     windows += openings_override
-    wall = wall.union(opaque).difference(union_all(reviewed_cutouts)).simplify(.005, preserve_topology=True)
+    # WINDOW carries FHM1523 leaves 128 mm behind the threshold. Their opaque
+    # conversion used to rebuild a wall behind the CT/DR sliding door. Recut
+    # every passage AFTER glazing classification, including lift thresholds.
+    shielded_cutouts = [span_box(d['a'], d['b'], max(.56, d['depth'] + .30))
+                       for d in doors if d['type'] == 'slide']
+    final_passages = union_all([passages, *shielded_cutouts])
+    wall = wall.union(opaque).difference(union_all([*reviewed_cutouts, final_passages]))
+    wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages)
+    # Drop the precision model after snapping: other CAD assemblies retain
+    # their measured precision and must not inherit this wall-only grid.
+    wall = from_wkb(set_precision(wall, .002).wkb).simplify(.002, preserve_topology=True)
     window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
     dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages]
     # Small closure is used to classify room cells only. Rendered walls retain
