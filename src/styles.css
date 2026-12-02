@@ -980,8 +980,8 @@ kbd {
     display: grid;
     justify-items: center;
     position: absolute;
-    bottom: 92px;
-    left: 15px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
     gap: 3px;
     pointer-events: auto;
     touch-action: none;
@@ -998,9 +998,23 @@ kbd {
   .touch button:active {
     background: #426b51;
   }
+  .floor-status {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    min-width: 0;
+    max-width: calc(100vw - 174px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  .levelBadge {
+    flex-shrink: 0;
+  }
+  .status-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .interaction {
     top: auto;
-    bottom: 94px;
+    bottom: calc(118px + env(safe-area-inset-bottom));
     left: auto;
     right: 13px;
     transform: none;
@@ -1034,14 +1048,13 @@ kbd {
   }
   .touch {
     left: max(12px, env(safe-area-inset-left));
-    bottom: calc(104px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
   .touch button {
     width: 48px;
     height: 46px;
   }
   .floor-status {
-    left: 12px;
     bottom: calc(16px + env(safe-area-inset-bottom));
     padding: 6px 10px 6px 6px;
     gap: 8px;
@@ -1056,7 +1069,7 @@ kbd {
   }
   .interaction {
     right: 10px;
-    bottom: calc(24px + env(safe-area-inset-bottom));
+    bottom: calc(130px + env(safe-area-inset-bottom));
     max-width: 46vw;
     white-space: normal;
   }
@@ -1114,7 +1127,6 @@ kbd {
     height: 34px;
   }
   .floor-status {
-    left: 103px;
     bottom: calc(10px + env(safe-area-inset-bottom));
     min-width: 0;
     padding: 5px 9px 5px 5px;
@@ -1136,7 +1148,7 @@ kbd {
   .interaction {
     left: auto;
     right: max(10px, env(safe-area-inset-right));
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    bottom: calc(88px + env(safe-area-inset-bottom));
     top: auto;
     max-width: 28vw;
     white-space: normal;
