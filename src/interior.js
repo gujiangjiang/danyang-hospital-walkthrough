@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, inPolygon, rectangle, span, surface } from './geometry.js';
+import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
 
 const TURN = Math.PI / 2;
@@ -133,6 +134,7 @@ function tracedWorktop(rig, runs, seats, plaque) {
   for (const [left, north, right, south] of runs) {
     const x = (left + right) / 2, z = (north + south) / 2;
     const w = right - left, d = south - north;
+    if (!rig.reserve(rectangle(x, z, w, d), '原图固定工作台')) continue;
     block(rig.group, plaque ? MAT.corian : MAT.laminate, x, top - .025, z, w, .05, d);
     if (plaque) {
       block(rig.group, finish.greige, x, .53, z, w - .016, .95, d - .016);
@@ -334,8 +336,15 @@ function showcase(rig, floor) {
 
     // A bed is visible behind each CAD-marked rear glazed clinic bay, matching
     // the trauma duty-room treatment backdrop rather than leaving the glass empty.
-    for (const z of [10.25, 13.55, 16.95, 20.35, 24.20, 27.90])
-      fixed(prop.hospitalBed({ blanket: true }), .35, z, 0, [.94, 2.0]);
+    for (const z of [10.25, 13.55, 16.95, 20.35, 24.20, 27.90]) {
+      // The ECG/dental rear bays have column returns: a narrow examination
+      // couch fits their side passage; a full ward bed does not.
+      const narrow = z === 13.55 || z === 16.95;
+      const item = narrow ? prop.examBed() : prop.hospitalBed({ blanket: true });
+      item.name = '诊室后侧检查床';
+      fixed(item, narrow ? .45 : .35, z === 13.55 ? 13.0 : z === 16.95 ? 16.4 : z,
+        0, narrow ? [.72, 1.91] : [.94, 2.0]);
+    }
 
     signs.plaqueRow(22.97, 43.63, Math.PI, 2.94, [
       { title: '三级甲等医院', sub: '中华人民共和国卫生部' },
@@ -465,7 +474,6 @@ function showcase(rig, floor) {
 function fitRooms(rig, floor) {
   const { group, place, collision, signs } = rig;
   const set = new Set();
-  const doorCenters = floor.doors.map(d => [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2]);
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
     if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
@@ -474,9 +482,10 @@ function fitRooms(rig, floor) {
     const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]
       .some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
     const put = (item, offsets, size, yaw = 0) => {
+      item.name ||= `${name} · 室内陈设`;
       for (const [dx, dz] of offsets) {
         const a = x + dx, b = z + dz;
-        if (!zone(a, b) || doorCenters.some(([p, q]) => Math.hypot(a - p, b - q) < .73)) continue;
+        if (!zone(a, b)) continue;
         if (place(item, a, b, yaw, size)) return true;
       }
       return false;
@@ -544,8 +553,16 @@ function fitRooms(rig, floor) {
         if (kind === 'scrub') fitted = hasBasin || put(prop.scrubSink(), service, [1.60, .55], Math.PI);
         if (kind !== 'scrub' && !hasBasin) fitted = put(prop.sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
         if (kind === 'treatment') {
-          put(prop.medCart(), tall, [.62, .62]);
-          put(prop.examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
+          if (floor.id === 1 && name === '清创室') {
+            // 建筑14：保留与创伤科之间的原门洞；横向摆床，床尾不再伸入南侧入口。
+            const bed = prop.examBed();
+            bed.name = '清创室 · 诊疗床';
+            put(bed, [[-1.12, .34], [-.92, .34]], [.72, 1.92], TURN);
+            put(prop.medCart(), tall, [.62, .62]);
+          } else {
+            put(prop.medCart(), tall, [.62, .62]);
+            put(prop.examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
+          }
         }
         break;
       case 'locker':
@@ -595,31 +612,72 @@ function fitRooms(rig, floor) {
 
 export function furnish(group, floor, collision, signs) {
   const exhibits = [];
-  const place = (item, x, z, yaw = 0, size = null, check = true) => {
+  const firstChild = group.children.length;
+  const placedObjects = new Set();
+  const clearances = openingClearances(floor);
+  const audit = { placed: [], relocated: [], rejected: [] };
+  if (import.meta.env.DEV) group.userData.furnitureClearance = audit;
+  const reserve = (polygon, name) => {
+    if (blocksOpening(polygon, clearances)) {
+      if (import.meta.env.DEV) audit.rejected.push({ name, polygon });
+      return false;
+    }
+    if (import.meta.env.DEV) audit.placed.push({ name, polygon });
+    return true;
+  };
+  const place = (item, x, z, yaw = 0, size = null, check = true, relocate = false) => {
     if (size) {
-      const poly = rectangle(x, z, ...size, yaw);
+      const bounds = new THREE.Box3().setFromObject(item);
+      const left = Math.min(-size[0] / 2, bounds.min.x), right = Math.max(size[0] / 2, bounds.max.x);
+      const north = Math.min(-size[1] / 2, bounds.min.z), south = Math.max(size[1] / 2, bounds.max.z);
+      const footprint = (a, b) => rectangle(a + (left + right) / 2 * Math.cos(yaw) + (north + south) / 2 * Math.sin(yaw),
+        b - (left + right) / 2 * Math.sin(yaw) + (north + south) / 2 * Math.cos(yaw), right - left, south - north, yaw);
       const halfW = size[0] * .455, halfD = size[1] * .435;
       const nx = Math.max(1, Math.ceil(size[0] * .91 / .14));
       const nz = Math.max(1, Math.ceil(size[1] * .87 / .14));
-      if (check) {
+      const fits = (cx, cz) => {
         for (let ix = 0; ix <= nx; ix++) for (let iz = 0; iz <= nz; iz++) {
           const a = (ix / nx * 2 - 1) * halfW;
           const b = (iz / nz * 2 - 1) * halfD;
-          const px = x + a * Math.cos(yaw) + b * Math.sin(yaw);
-          const pz = z - a * Math.sin(yaw) + b * Math.cos(yaw);
+          const px = cx + a * Math.cos(yaw) + b * Math.sin(yaw);
+          const pz = cz - a * Math.sin(yaw) + b * Math.cos(yaw);
           if (!collision.clear(px, pz, .025, false)) return false;
         }
+        return true;
+      };
+      if (blocksOpening(footprint(x, z), clearances)) {
+        if (check && !relocate) return false;
+        // Fixed preview furniture must obey the same doorway rule. Try the
+        // nearest clear location in its original room, never across a wall.
+        const room = floor.rooms.find(poly => inPolygon(poly, x, z));
+        const offsets = [];
+        for (let dx = -1.8; dx <= 1.81; dx += .2) for (let dz = -1.8; dz <= 1.81; dz += .2)
+          offsets.push([dx, dz]);
+        offsets.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+        const at = offsets.find(([dx, dz]) => (!room || inPolygon(room, x + dx, z + dz))
+          && !blocksOpening(footprint(x + dx, z + dz), clearances) && fits(x + dx, z + dz));
+        if (!at) {
+          if (import.meta.env.DEV) audit.rejected.push({ name: item.name || '固定家具', x, z });
+          return false;
+        }
+        if (import.meta.env.DEV) audit.relocated.push({ name: item.name || '固定家具', from: [x, z], to: [x + at[0], z + at[1]] });
+        x += at[0]; z += at[1];
       }
-      collision.add([poly]);
+      if (check && !fits(x, z)) return false;
+      reserve(footprint(x, z), item.name || '室内家具');
+      collision.add([rectangle(x, z, ...size, yaw)]);
       groundShadow(group, x, z, ...size, yaw);
     }
     onObject(group, item, x, 0, z, yaw);
+    placedObjects.add(item);
     return true;
   };
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null) => {
     const item = prop.hospitalBed({ icu });
-    if (!place(item, x, z, yaw, [1.03, 2.14], fitted)) return false;
+    item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
+    if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
+    x = item.position.x; z = item.position.z;
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
     onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
@@ -638,10 +696,24 @@ export function furnish(group, floor, collision, signs) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, bed, collision, signs };
+  const rig = { group, place, exhibit, bed, collision, signs, reserve };
   cadWashbasins(rig, floor);
   cadWorkplaces(rig, floor);
   showcase(rig, floor);
   fitRooms(rig, floor);
+  if (import.meta.env.DEV) {
+    audit.attachments = [];
+    for (const item of group.children.slice(firstChild)) {
+      if (!item.isGroup || placedObjects.has(item)) continue;
+      item.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const box = new THREE.Box3().setFromObject(mesh);
+        if (box.min.y >= 2.1 || box.max.y < .08 || box.isEmpty()) return;
+        const polygon = rectangle((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2,
+          box.max.x - box.min.x, box.max.z - box.min.z);
+        if (blocksOpening(polygon, clearances)) audit.attachments.push({ name: item.name, polygon });
+      });
+    }
+  }
   return exhibits;
 }
