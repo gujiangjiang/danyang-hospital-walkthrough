@@ -5,6 +5,7 @@ import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface
 import { buildCashierWindow, furnish } from './interior.js';
 import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
+import { floorRoutes } from './routes.js';
 
 const publicHalls = {
   1: [
@@ -381,6 +382,7 @@ export function buildFloor(floor) {
   const lights = fitOutCeiling(still, floor, collision);
   stairs(still, floor, collision);
   const exhibits = furnish(still, floor, collision, signs);
+  floorRoutes(still, floor, collision);
   batch(still);
   group.position.y = floor.y;
   return { group, collision, doors: liveDoors, lights, exhibits, floor };

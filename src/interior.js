@@ -191,10 +191,6 @@ function posterBank(signs, x, z, yaw, names) {
   });
 }
 
-function routeStripe(group, x, z, width, depth, color, yaw = 0) {
-  surface(group, [rectangle(x, z, width, depth, yaw)], .009, color);
-}
-
 function precautions(signs, x, z, yaw, title, subtitle) {
   const plaque = signs.wall(x, 2.36, z, yaw, .79, .225, title, subtitle, { theme: 'emergency', kind: 'room' });
   if (plaque) block(plaque, MAT.red, .25, .157, .012, .105, .046, .064);
@@ -293,9 +289,6 @@ function showcase(rig, floor) {
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(24.06, 2.59, 35.61, 0, 2.14, .49, '急诊就诊指引', '分诊  ›  挂号  ›  就诊  ›  检查', { theme: 'light', kind: 'tall' });
     posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
-    routeStripe(group, 17.32, 40.2, .075, 6.38, finish.clay);
-    routeStripe(group, 42.21, 27.72, .077, 3.84, finish.teal);
-    routeStripe(group, 44.01, 24.21, 3.67, .077, finish.teal);
 
     const ctYaw = 1.28;
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
