@@ -222,7 +222,7 @@ function doors(group, moving, floor, collision, signs) {
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
 
-    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && !assigned.has(nearest)) {
+    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && (!assigned.has(nearest) || design.lettering)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
       const size = Math.min(width - .075, 1.07);
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',

@@ -30,13 +30,15 @@ export function doorRoom(floor, item, edge) {
 }
 
 function resusEntrance(floor, edge) {
-  return floor.id === 1 && ((Math.abs(edge.x - 21.3) < .03 && Math.abs(edge.z - 34.049) < .04)
-    || (Math.abs(edge.x - 14.4) < .03 && Math.abs(edge.z - 31.2) < .04));
+  // 建筑14 M1823: from the waiting hall into 应急/抢救室; the M1523
+  // farther west is the cashier staff door, and FM1521 serves stair LT3.
+  return floor.id === 1 && ((Math.abs(edge.x - 22.473) < .03 && Math.abs(edge.z - 35.399) < .04)
+    || (Math.abs(edge.x - 27.599) < .03 && Math.abs(edge.z - 33.960) < .04));
 }
 
 export function doorDesign(floor, item, edge, room) {
   if (item.type === 'entrance' || item.type === 'auto') return { kind: 'entrance', glazed: true };
-  // 建筑14 抢救室南侧及谈话间东侧的患者出入口。
+  // 建筑14 抢救室面向急救大厅和急救平台的患者出入口。
   if (resusEntrance(floor, edge)) {
     return { kind: 'resus', body: finish.resusDoor, vision: [.29, .52], lettering: true };
   }
