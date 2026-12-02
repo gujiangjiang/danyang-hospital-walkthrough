@@ -1,5 +1,7 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
+[![版本 1.1.0](https://img.shields.io/badge/version-1.1.0-256d4a)](changelog.md#110)
+
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院部入口的第一人称建筑预览，基于三张 AutoCAD 矢量平面图，使用 Three.js 展示科室布局、就医动线、导视和室内设备。
 
 **离线试玩：下载 [`dist/index.html`](dist/index.html) 的原始文件，在 Chrome、Edge 或 Safari 中打开。** 场景、地图和材质已打包进同一个 HTML，无需安装 Node.js 或启动服务器。
