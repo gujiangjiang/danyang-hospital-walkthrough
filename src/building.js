@@ -1,0 +1,336 @@
+import * as THREE from 'three';
+import { MAT } from './materials.js';
+import { finish, lamp, sign } from './finishes.js';
+import { batch, block, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
+import { furnish } from './interior.js';
+
+const publicHalls = {
+  1: [
+    [[9.0, 35.68], [24.6, 35.68], [27.55, 35.68], [27.55, 40.36], [24.58, 43.78], [8.64, 43.78]],
+    [[34.64, 14.15], [48.52, 14.15], [48.52, 30.17], [34.64, 30.17]],
+  ],
+  2: [],
+  3: [],
+};
+
+function sides(group, polygon, low, high, material) {
+  const positions = [], uv = [];
+  const ccw = ring => ring.reduce((acc, a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    return acc + a[0] * b[1] - a[1] * b[0];
+  }, 0) > 0;
+  polygon.forEach((ring, hole) => {
+    const loop = ccw(ring) !== Boolean(hole) ? [...ring].reverse() : ring;
+    loop.forEach(([x, z], i) => {
+      const [X, Z] = loop[(i + 1) % loop.length];
+      const len = Math.hypot(X - x, Z - z);
+      if (len < .003) return;
+      positions.push(x, low, z, X, low, Z, X, high, Z, x, low, z, X, high, Z, x, high, z);
+      uv.push(0, low, len, low, len, high, 0, low, len, high, 0, high);
+    });
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.computeVertexNormals();
+  const wall = new THREE.Mesh(geometry, material);
+  group.add(wall);
+  return wall;
+}
+
+function ceilingHeight(floor, x, z) {
+  return floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
+}
+
+function walls(group, floor, collision) {
+  for (const poly of floor.walls) {
+    sides(group, poly, 0, .105, finish.skirting);
+    sides(group, poly, .105, .96, finish.panel);
+    sides(group, poly, .96, floor.ceiling + .09, MAT.wall);
+    collision.add(poly);
+  }
+  for (const poly of floor.columns) {
+    sides(group, poly, 0, .12, finish.skirting);
+    sides(group, poly, .12, floor.ceiling + .14, finish.cladding);
+    surface(group, poly, floor.ceiling + .14, finish.cladding);
+    collision.add(poly);
+  }
+
+  if (floor.id === 1) {
+    // The exterior faces of the double-height lobby rise to the next slab.
+    const [, , a, b] = floor.atrium;
+    onSpan(group, finish.cladding, span(a, b), 3.11, 4.52, .215);
+    onSpan(group, MAT.wall, span(floor.atrium[1], a), 3.11, 4.53, .18);
+  }
+  for (const poly of floor.labGlass || []) {
+    sides(group, poly, 0, .94, finish.panel);
+    sides(group, poly, .94, 1.025, finish.frame);
+    sides(group, poly, 1.025, 2.49, finish.glass);
+    sides(group, poly, 2.49, 2.555, finish.frame);
+    sides(group, poly, 2.555, floor.ceiling, MAT.wall);
+    surface(group, poly, 1.025, MAT.corian);
+    collision.add(poly);
+    const x = poly[0].map(p => p[0]);
+    const z = poly[0].map(p => p[1]);
+    const [a, b] = [Math.min(...x), Math.max(...x)];
+    const centreZ = (Math.min(...z) + Math.max(...z)) / 2;
+    const n = Math.ceil((b - a) / 1.30);
+    for (let i = 0; i <= n; i++) {
+      const p = n ? THREE.MathUtils.lerp(a, b, i / n) : a;
+      block(group, finish.frame, p, 1.76, centreZ, .045, 1.48, Math.max(...z) - Math.min(...z) + .015);
+    }
+  }
+}
+
+function glazing(group, floor, collision) {
+  const pale = finish.manifest;
+  for (const w of floor.windows) {
+    const edge = span(w.a, w.b);
+    const ceil = ceilingHeight(floor, edge.x, edge.z);
+    const feature = w.type === 'glass';
+    const courtyard = edge.x > 8 && edge.x < 16.8 && edge.z > 16.0 && edge.z < 30.1;
+    let low = feature ? .09 : .86;
+    let high = feature ? floor.ceiling - .19 : 2.52;
+    if (courtyard) low = feature ? .9 : .70;
+    if (w.type === 'vision') {
+      low = edge.z < 6 && floor.id === 1 ? 1.05 : .92;
+      high = 2.31;
+    }
+    if (floor.id === 1 && w.outside && edge.z > 38 && edge.x > 8.7) low = .14;
+    const depth = Math.max(.15, Math.min(.24, w.depth + .09));
+    onSpan(group, finish.panel, edge, 0, low, depth);
+    onSpan(group, MAT.wall, edge, high, Math.min(ceil, floor.ceiling), depth);
+    onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
+    onSpan(group, finish.frame, edge, high - .045, high, depth * .67);
+    onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
+    if (feature || w.type === 'vision') {
+      onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
+      onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
+    }
+    if (low > .3) onSpan(group, MAT.corian, edge, low - .028, low + .012, depth + .066);
+    const count = Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
+    for (let i = 0; i <= count; i++) {
+      const s = (i / count - .5) * edge.length;
+      block(group, finish.frame, edge.x + edge.dx * s, (low + high) / 2, edge.z + edge.dz * s,
+        .043, high - low, depth * .68, edge.yaw);
+    }
+    collision.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
+  }
+}
+
+const typesWithSigns = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
+  'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting']);
+
+function doors(group, moving, floor, collision) {
+  const live = [];
+  const assigned = new Set();
+  for (const item of floor.doors) {
+    const edge = span(item.a, item.b);
+    if (edge.length < .49) continue;
+    const high = item.type === 'auto' ? 2.10 : edge.length > 1.56 ? 2.35 : 2.22;
+    const node = new THREE.Group();
+    node.rotation.y = edge.yaw;
+    node.position.set(edge.x, 0, edge.z);
+    moving.add(node);
+    const sliding = item.type === 'auto';
+    const wardOr = floor.id === 3 && (edge.z < 6.05 || edge.z > 16.72 && edge.z < 17.4);
+    const glazed = sliding || item.isLab || (wardOr && item.type !== 'fire');
+    const frame = sliding ? finish.frame : MAT.aluminium;
+    const width = edge.length;
+    const side = [-1, 1];
+    const body = glazed ? finish.glass : item.type === 'fire' ? finish.greige : MAT.doorWood;
+    const top = sliding ? 2.68 : high + .055;
+    onSpan(group, MAT.wall, edge, top, floor.ceiling, .23);
+    if (sliding) {
+      onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
+      onSpan(group, frame, edge, top - .041, top + .009, .16);
+      for (const s of [-1, 0, 1]) block(node, frame, s * width / 2, (high + top) / 2, 0, .042, top - high, .13);
+    }
+    onSpan(group, frame, edge, high, high + .055, .18);
+    side.forEach(s => {
+      const l = width / 2 * s;
+      block(node, frame, l, high / 2, 0, .055, high, .177);
+      collision.add([rectangle(edge.x + edge.dx * l, edge.z + edge.dz * l, .055, .17, edge.yaw)]);
+    });
+
+    const leaves = [];
+    const paired = item.pair || sliding;
+    const pivotSides = paired ? side : [-1];
+    for (const s of pivotSides) {
+      const doorWidth = paired ? width * (s < 0 ? item.split || .5 : 1 - (item.split || .5)) : width;
+      const pivot = new THREE.Group();
+      pivot.position.x = s * (width / 2 - .035);
+      node.add(pivot);
+      const leafX = -s * (doorWidth - .066) / 2;
+      block(pivot, body, leafX, high * .5, 0, doorWidth - .065, high - .078, .037);
+      if (glazed) {
+        for (const yy of [.065, high - .06]) block(pivot, frame, leafX, yy, 0, doorWidth - .06, .06, .055);
+        for (const xx of [leafX - doorWidth * .5 + .043, leafX + doorWidth * .5 - .043])
+          block(pivot, frame, xx, high * .5, 0, .045, high - .056, .056);
+        block(pivot, finish.manifest, leafX, 1.06, 0, doorWidth - .07, .069, .046);
+        block(pivot, finish.manifest, leafX, 1.24, 0, doorWidth - .07, .026, .046);
+      } else {
+        const inset = item.type === 'fire' || (floor.id !== 1 && width > .75);
+        if (inset) {
+          block(pivot, finish.frame, leafX, high * .752, 0, Math.min(.18, doorWidth * .24), .36, .042);
+          block(pivot, MAT.glassFrost, leafX, high * .752, .0225, Math.min(.134, doorWidth * .20), .31, .008);
+        }
+        block(pivot, MAT.steel, leafX, .13, 0, doorWidth - .078, .158, .041);
+      }
+      if (!sliding) for (const dz of [-.041, .041]) {
+        block(pivot, MAT.steel, leafX - s * (doorWidth * .5 - .116), .99, dz, .16, .029, .056);
+      }
+      leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
+    }
+
+    let nearest = null;
+    let distance = Infinity;
+    for (const room of floor.districts) {
+      if (!typesWithSigns.has(room.kind) || assigned.has(room)) continue;
+      const d = Math.hypot(room.x - edge.x, room.z - edge.z);
+      const along = (room.x - edge.x) * edge.dx + (room.z - edge.z) * edge.dz;
+      if (d < distance && d < (room.kind === 'lab' ? 6.5 : 4.2) && Math.abs(along) < 2.55) {
+        nearest = room;
+        distance = d;
+      }
+    }
+    if (nearest && !sliding) {
+      const inward = (nearest.x - edge.x) * -edge.dz + (nearest.z - edge.z) * edge.dx;
+      const s = inward > 0 ? -1 : 1;
+      const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
+      sign(group, edge.x - edge.dz * .143 * s, high + .20, edge.z + edge.dx * .143 * s, edge.yaw + (s < 0 ? Math.PI : 0),
+        Math.min(width + .08, 1.07), .225, name, '', { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
+      assigned.add(nearest);
+    }
+    const door = {
+      x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, auto: sliding,
+      label: sliding ? '自动感应门' : nearest ? `${nearest.name} · 开门` : '开门',
+      activate() { this.target = 1; },
+      update(dt, pos) {
+        const range = Math.hypot(pos.x - this.x, pos.z - this.z);
+        if (sliding) this.target = range < 2.7 ? 1 : range > 3.2 ? 0 : this.target;
+        if (this.open === this.target) return;
+        const diff = this.target - this.open;
+        this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * (sliding ? 2.9 : 2.25));
+        const t = this.open * this.open * (3 - 2 * this.open);
+        for (const { pivot, s, doorWidth, from } of leaves) {
+          if (sliding) pivot.position.x = from + s * (doorWidth - .08) * t;
+          else pivot.rotation.y = s * item.swing * 1.49 * t;
+        }
+      },
+    };
+    collision.add([rectangle(edge.x, edge.z, width, .078, edge.yaw)], () => door.open < .78);
+    live.push(door);
+  }
+  return live;
+}
+
+const skyCourts = {
+  1: [[17.35, 45.1, 13.2, 3.6], [42.18, 31.93, 16.2, 3.85], [29.86, 35.2, 5.45, 9.25], [6.5, 40.85, 5.65, 3.2]],
+  2: [], 3: [],
+};
+
+function walkDecks(group, floor) {
+  return skyCourts[floor.id].map(([x, z, w, d]) => {
+    const p = [rectangle(x, z, w, d)];
+    surface(group, p, -.021, MAT.paving, 2.3);
+    sides(group, p, -.31, -.022, finish.cladding);
+    return p;
+  });
+}
+
+function fitOutCeiling(group, floor, collision) {
+  const lights = [];
+  const h = floor.ceiling;
+  for (let x = -.15; x < 66; x += 2.86) {
+    for (let z = -.3; z < 44; z += 2.71) {
+      if (!floor.slab.some(p => inPolygon(p, x, z)) || !collision.clear(x, z, .48, false)) continue;
+      if (floor.id === 1 && ((x >= 9 && x <= 27.6 && z > 35.3) || inPolygon([floor.atrium], x, z))) continue;
+      const wide = floor.id !== 3 && x > 12 && x < 48;
+      lamp(group, x, z, h, wide ? 1.28 : .62, wide ? .27 : .58, (Math.round(x) + Math.round(z)) % 2 ? 0 : Math.PI / 2);
+      lights.push([x, h - .30, z]);
+      if ((Math.floor(x + z * 4)) % 5 === 0) {
+        block(group, finish.fixture, x + .5, h - .024, z - .38, .49, .045, .48);
+        for (let j = 0; j < 5; j++) block(group, MAT.wallDark, x + .5, h - .047, z - .52 + j * .067, .40, .009, .009);
+      }
+    }
+  }
+  if (floor.id === 1) {
+    // Linear fittings and suspended soffit over the real emergency waiting zone.
+    for (const x of [10.3, 13.85, 17.35, 20.85, 24.4]) {
+      const z = x > 23 ? 39.25 : 39.65;
+      block(group, finish.cladding, x, 3.069, z, .49, .20, 6.03);
+      for (const shift of [-1.75, 0, 1.75]) lamp(group, x, z + shift, 2.967, 1.62, .148, Math.PI / 2);
+      lights.push([x, 2.65, z - 1], [x, 2.65, z + 2.45]);
+    }
+    for (const x of [36.2, 39.0, 42.2, 45.15, 47.6]) {
+      const z = 25.84;
+      for (const shift of [-2.25, 0, 2.25]) lamp(group, x, z + shift, 7.47, 1.75, .21, Math.PI / 2);
+      lights.push([x, 3.0, 23.4], [x, 3.1, 27.5]);
+    }
+  }
+  return lights;
+}
+
+function stairs(group, floor, collision) {
+  // Existing LT1/LT2/LT3 stair wells: the two flights have the drawn tread
+  // rhythm, a half landing, and an actual guard/handrail at the open side.
+  const list = [[51.48, 9.63, 5.85, 3.05], [13.21, 1.82, 5.52, 2.63], [15.16, 31.38, 5.85, 2.72]];
+  for (let stair = 0; stair < list.length; stair++) {
+    const [x, z, width, depth] = list[stair];
+    if (stair === 2 && floor.id === 1) {
+      for (let i = 0; i < 9; i++) block(group, MAT.stone, x - 1.42 + i * .28, -.04 - i * .16, z + .18, .278, .15, 1.3);
+    } else {
+      const run = width - 1.54;
+      for (let i = 0; i < 14; i++) {
+        const dx = (i + .5) * run / 14;
+        const y = (i + 1) * .1607;
+        block(group, MAT.stone, x - width * .5 + .68 + dx, y - .085, z + depth * .247, run / 14, .178, depth * .468);
+        if (floor.id < 3) block(group, MAT.stone, x + width * .5 - .84 - dx, y + 2.166, z - depth * .247, run / 14, .177, depth * .468);
+        if (i % 3 === 0) block(group, MAT.steel, x - width * .5 + .68 + dx, y + .46, z, .026, .96, .026);
+      }
+      block(group, MAT.stone, x + width * .5 - .43, 2.15, z, .86, .2, depth);
+      const rail = block(group, MAT.steel, x, 2.12, z, run * 1.15, .046, .052);
+      rail.rotation.z = .47;
+    }
+    collision.add([rectangle(x + .56, z, width - 1.1, depth - .27)]);
+  }
+}
+
+export function buildFloor(floor) {
+  const group = new THREE.Group();
+  group.name = `${floor.id}F floor model`;
+  const still = new THREE.Group();
+  const moving = new THREE.Group();
+  group.add(still, moving);
+  const decks = walkDecks(still, floor);
+  const collision = new CollisionMap([...floor.slab, ...decks]);
+  for (const poly of floor.slab) {
+    surface(still, poly, 0, MAT.terrazzo, 2.65);
+    sides(still, poly, -.29, 0, finish.cladding);
+    surface(still, poly, -.285, finish.cladding, 2, true);
+  }
+  for (const ring of publicHalls[floor.id]) surface(still, [ring], .004, MAT.stone, 2.38);
+  const finishes = new Set();
+  for (const room of floor.districts) {
+    if (!room.poly || finishes.has(room.poly)) continue;
+    const material = ['ward', 'duty', 'office'].includes(room.kind) ? finish.warmVinyl
+      : ['ct', 'dr', 'ecg', 'control', 'dsa'].includes(room.kind) ? finish.blueVinyl
+      : ['or', 'resus', 'lab'].includes(room.kind) ? finish.greenVinyl
+      : ['wc', 'wash', 'scrub'].includes(room.kind) ? MAT.tileFloor : null;
+    if (!material) continue;
+    surface(still, room.poly, .003, material, 2.3);
+    finishes.add(room.poly);
+  }
+  for (const soffit of floor.soffit ?? floor.slab) surface(still, soffit, floor.ceiling, MAT.ceiling, .615, true);
+  if (floor.id === 1) surface(still, [floor.atrium], 7.54, MAT.ceiling, .72, true);
+  walls(still, floor, collision);
+  glazing(still, floor, collision);
+  const liveDoors = doors(still, moving, floor, collision);
+  const lights = fitOutCeiling(still, floor, collision);
+  stairs(still, floor, collision);
+  const exhibits = furnish(still, floor, collision);
+  batch(still);
+  group.position.y = floor.y;
+  return { group, collision, doors: liveDoors, lights, exhibits, floor };
+}
