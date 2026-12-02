@@ -32,6 +32,15 @@ function workPod(name, width = 1.4) {
   return g;
 }
 
+function imagingWorkstation(modality, yaw) {
+  const g = prop.desk({ w: 1.30, d: .64, h: .75, mat: MAT.laminate });
+  g.name = `${modality} 控制台`;
+  onObject(g, prop.computer({ scale: .94, modality }), 0, .75, 0);
+  onObject(g, prop.officeChair(), 0, 0, -.87, yaw);
+  g.rotation.y = yaw;
+  return g;
+}
+
 function phone(group, x, y, z) {
   block(group, MAT.plasticDark, x, y + .019, z, .16, .038, .18);
   block(group, MAT.plasticDark, x - .047, y + .042, z, .042, .048, .19);
@@ -323,6 +332,10 @@ function showcase(rig, floor) {
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
     rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
     fixed(prop.drSystem(), 34.12, 2.56, .20, [2.75, 2.67]);
+    // The CT and DR observation windows are on opposite walls of the shared
+    // control room; give each its own console directly below the matching glass.
+    fixed(imagingWorkstation('CT', -TURN), 28.60, 3.49, 0, [.64, 1.30]);
+    fixed(imagingWorkstation('DR', TURN), 30.93, 2.87, 0, [.64, 1.30]);
     signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
     signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
@@ -487,7 +500,12 @@ function fitRooms(rig, floor) {
           if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         }
         break;
-      case 'control': case 'office': case 'meeting':
+      case 'control':
+        if (floor.id === 1 && name === '控制室') break;
+        fitted = put(workPod(name, 1.34), work, [1.35, .75]);
+        if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
+        break;
+      case 'office': case 'meeting':
         fitted = put(workPod(name, kind === 'meeting' ? 2.55 : 1.34), work, [kind === 'meeting' ? 2.56 : 1.35, .75]);
         if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
         break;

@@ -71,6 +71,37 @@ function emrTexture() {
   return emrTex;
 }
 
+const imagingTex = new Map();
+function imagingTexture(modality) {
+  if (imagingTex.has(modality)) return imagingTex.get(modality);
+  const title = modality === 'CT' ? 'CT 扫描控制' : 'DR 摄影控制';
+  const tex = canvasTex(512, 320, (g, w, h) => {
+    g.fillStyle = '#101b26'; g.fillRect(0, 0, w, h);
+    g.fillStyle = modality === 'CT' ? '#17647b' : '#75623e'; g.fillRect(0, 0, w, 38);
+    g.fillStyle = '#f3f7f8'; g.font = '600 19px "PingFang SC",sans-serif'; g.fillText(title, 18, 26);
+    g.fillStyle = '#1b2a36'; g.fillRect(15, 52, 145, 205);
+    g.fillStyle = '#243c4b';
+    for (let i = 0; i < 6; i++) g.fillRect(25, 67 + i * 29, 122, 13);
+    g.fillStyle = '#e5ebee'; g.fillRect(174, 52, 323, 205);
+    g.fillStyle = modality === 'CT' ? '#152936' : '#202a2c'; g.fillRect(185, 63, 301, 183);
+    if (modality === 'CT') {
+      g.strokeStyle = '#74c7cf'; g.lineWidth = 5;
+      for (const radius of [38, 58, 78]) { g.beginPath(); g.arc(335, 154, radius, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = '#e7f0f2'; g.font = '500 15px monospace'; g.fillText('AXIAL  ·  120 kV', 202, 227);
+    } else {
+      g.fillStyle = '#cbd4d4'; g.fillRect(285, 83, 99, 143);
+      g.fillStyle = '#53666a'; g.fillRect(299, 96, 71, 117);
+      g.strokeStyle = '#d8a84e'; g.lineWidth = 4; g.strokeRect(263, 75, 143, 160);
+      g.fillStyle = '#e7f0f2'; g.font = '500 15px monospace'; g.fillText('EXPOSURE  ·  READY', 202, 227);
+    }
+    g.fillStyle = '#d7e1e4'; g.font = '500 15px monospace';
+    g.fillText(modality === 'CT' ? 'GANTRY / TABLE' : 'TUBE / DETECTOR', 18, 286);
+    g.fillStyle = '#75d2a1'; g.fillText('SYSTEM READY', 352, 286);
+  }, { repeat: [1, 1] });
+  imagingTex.set(modality, tex);
+  return tex;
+}
+
 let vitalsTex = null;
 function vitalsTexture() {
   if (vitalsTex) return vitalsTex;
@@ -158,9 +189,10 @@ function scrMat(tex, glow = 1) {
 /* office / reception                                                  */
 /* ------------------------------------------------------------------ */
 
-export function computer({ scale = 1 } = {}) {
+export function computer({ scale = 1, modality = '' } = {}) {
   const g = new THREE.Group();
-  const m = scrMat(emrTexture(), 0.8);
+  if (modality) g.name = `${modality} 影像控制电脑`;
+  const m = scrMat(modality ? imagingTexture(modality) : emrTexture(), 0.8);
   put(g, box(0.52, 0.32, 0.03, m, 0, 0.32, 0), 0, 0, 0);
   put(g, box(0.55, 0.35, 0.035, MAT.plasticDark), 0, 0.32, -0.018);
   const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
