@@ -1,6 +1,7 @@
 import { MAT } from './materials.js';
 import { sign } from './finishes.js';
 import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
+import { queueDisplay } from './props.js';
 
 // Signs have their own clearance check: a door appears as a header at sign
 // height, but a sign should never add an obstacle to the walking collision map.
@@ -96,6 +97,35 @@ export function wayfinding(group, floor, decks) {
           for (const side of [-1, 1]) block(plate, MAT.steel, side * size * .34, 0,
             -gap / 2, .031, .031, gap);
           return plate;
+        }
+      }
+      return null;
+    },
+    department(edge, outward, name) {
+      const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
+      const nx = -edge.dz * outward, nz = edge.dx * outward;
+      for (const side of [1, -1]) {
+        for (const extra of [.40, .72, 1.04]) {
+          const along = side * (edge.length / 2 + extra);
+          const x = edge.x + edge.dx * along + nx * .15;
+          const z = edge.z + edge.dz * along + nz * .15;
+          const p = wallPose(x, z, yaw, .64, true);
+          if (!p || Math.hypot(p.x - x, p.z - z) > .82) continue;
+          const tangent = (p.x - edge.x) * edge.dx + (p.z - edge.z) * edge.dz;
+          if (Math.abs(tangent) < edge.length / 2 + .34) continue;
+          reserve(p.x, p.z, p.yaw, .64);
+          const screen = queueDisplay(name);
+          screen.position.set(p.x, 1.62, p.z);
+          screen.rotation.y = p.yaw;
+          group.add(screen);
+          const normalX = Math.sin(p.yaw), normalZ = Math.cos(p.yaw);
+          const height = Math.min(2.64, floor.ceiling - .47);
+          const blade = sign(group, p.x + normalX * .22, height, p.z + normalZ * .22,
+            p.yaw + Math.PI / 2, .38, .86, name, '',
+            { kind: 'vertical', theme: 'clinical', back: { title: name, sub: '' } });
+          blade.name = `${name} · 双面侧向科室牌`;
+          for (const y of [-.30, .30]) block(blade, MAT.steel, 0, y, 0, .43, .024, .023);
+          return { screen, blade };
         }
       }
       return null;

@@ -140,6 +140,7 @@ function glazing(group, floor, collision) {
 function doors(group, moving, floor, collision, signs) {
   const live = [];
   const assigned = new Set();
+  const departments = new Set();
   const jambs = new Set();
   if (floor.id === 1) {
     const lobby = { ...span([39.751, 29.936], [44.251, 29.936]), depth: .241 };
@@ -227,6 +228,10 @@ function doors(group, moving, floor, collision, signs) {
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) assigned.add(nearest);
+    }
+    if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
+      && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
+      if (signs.department(edge, outward, nearest.name)) departments.add(nearest);
     }
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {

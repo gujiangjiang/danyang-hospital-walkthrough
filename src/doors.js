@@ -12,7 +12,7 @@ export function doorRoom(floor, item, edge) {
     const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
     return { room, outward: inward > 0 ? -1 : 1 };
   }
-  let nearest = item.room ? floor.districts.find(r => r.name === item.room) || { name: item.room, kind: 'clinic' } : null;
+  let nearest = item.room ? floor.districts.find(r => r.name === item.room) || { name: item.room, kind: 'service' } : null;
   let distance = Infinity, outward = 1;
   for (const room of floor.districts) {
     if (item.room ? room.name !== item.room : !signedKinds.has(room.kind) || !room.poly) continue;
