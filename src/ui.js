@@ -55,7 +55,8 @@ function mapPainter(canvas, detailed = false) {
       }
       floor.walls.forEach(p => polygon(p, source ? '#4b81598c' : detailed ? '#516a5c' : '#c5d3b9'));
       floor.columns.forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
-      (floor.labGlass || []).forEach(p => polygon(p, detailed ? '#459e8b' : '#9fe8d4'));
+      (floor.partitions || []).forEach(p => polygon(p, detailed ? '#6c8375' : '#bac9b2'));
+      (floor.glassPartitions || []).forEach(p => polygon(p, detailed ? '#459e8b' : '#9fe8d4'));
       edges(floor.windows.map(p => [p.a, p.b]), detailed ? '#359585' : '#97daca', detailed ? 1.7 : 1.1);
       edges(floor.doors.map(p => [p.a, p.b]), detailed ? '#ad7f5e' : '#c2b191', detailed ? 1.3 : .75);
       for (const lift of floor.lifts) {

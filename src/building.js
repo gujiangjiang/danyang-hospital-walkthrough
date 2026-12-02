@@ -57,18 +57,27 @@ function walls(group, floor, collision) {
   }
 
   if (floor.id === 1) {
-    // The exterior faces of the double-height lobby rise to the next slab.
-    const [, , a, b] = floor.atrium;
-    onSpan(group, finish.cladding, span(a, b), 3.11, 4.52, .215);
-    onSpan(group, MAT.wall, span(floor.atrium[1], a), 3.11, 4.53, .18);
+    // Close the space between the first-floor soffit and the second slab
+    // around the double-height lobby, leaving its circulation open below.
+    for (let i = 0; i < floor.atrium.length; i++) {
+      const edge = span(floor.atrium[i], floor.atrium[(i + 1) % floor.atrium.length]);
+      onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, 4.51, .215);
+    }
   }
-  for (const poly of floor.labGlass || []) {
-    sides(group, poly, 0, .94, finish.panel);
-    sides(group, poly, .94, 1.025, finish.frame);
-    sides(group, poly, 1.025, 2.49, finish.glass);
-    sides(group, poly, 2.49, 2.555, finish.frame);
-    sides(group, poly, 2.555, floor.ceiling, MAT.wall);
-    surface(group, poly, 1.025, MAT.corian);
+  for (const poly of floor.partitions || []) {
+    sides(group, poly, 0, 2.02, finish.panel);
+    surface(group, poly, 2.02, finish.frame);
+    collision.add(poly);
+  }
+  for (const poly of floor.glassPartitions || []) {
+    const sill = floor.id === 3 ? .90 : 1.025;
+    const head = floor.id === 3 ? floor.ceiling : 2.555;
+    sides(group, poly, 0, sill - .065, finish.panel);
+    sides(group, poly, sill - .065, sill, finish.frame);
+    sides(group, poly, sill, head - .065, finish.glass);
+    sides(group, poly, head - .065, head, finish.frame);
+    if (head < floor.ceiling) sides(group, poly, head, floor.ceiling, MAT.wall);
+    surface(group, poly, sill, MAT.corian);
     collision.add(poly);
     const x = poly[0].map(p => p[0]);
     const z = poly[0].map(p => p[1]);
@@ -77,7 +86,7 @@ function walls(group, floor, collision) {
     const n = Math.ceil((b - a) / 1.30);
     for (let i = 0; i <= n; i++) {
       const p = n ? THREE.MathUtils.lerp(a, b, i / n) : a;
-      block(group, finish.frame, p, 1.76, centreZ, .045, 1.48, Math.max(...z) - Math.min(...z) + .015);
+      block(group, finish.frame, p, (sill + head) / 2, centreZ, .045, head - sill, Math.max(...z) - Math.min(...z) + .015);
     }
   }
 }
@@ -127,14 +136,14 @@ function doors(group, moving, floor, collision) {
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
     if (edge.length < .49) continue;
-    const high = item.type === 'auto' ? 2.10 : edge.length > 1.56 ? 2.35 : 2.22;
+    const high = item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.35 : 2.22;
     const node = new THREE.Group();
     node.rotation.y = edge.yaw;
     node.position.set(edge.x, 0, edge.z);
     moving.add(node);
     const sliding = item.type === 'auto';
     const wardOr = floor.id === 3 && (edge.z < 6.05 || edge.z > 16.72 && edge.z < 17.4);
-    const glazed = sliding || item.isLab || (wardOr && item.type !== 'fire');
+    const glazed = sliding || item.type === 'entrance' || item.isLab || (wardOr && item.type !== 'fire');
     const frame = sliding ? finish.frame : MAT.aluminium;
     const width = edge.length;
     const side = [-1, 1];
@@ -194,7 +203,7 @@ function doors(group, moving, floor, collision) {
         distance = d;
       }
     }
-    if (nearest && !sliding) {
+    if (nearest && !sliding && item.type !== 'entrance') {
       const inward = (nearest.x - edge.x) * -edge.dz + (nearest.z - edge.z) * edge.dx;
       const s = inward > 0 ? -1 : 1;
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
