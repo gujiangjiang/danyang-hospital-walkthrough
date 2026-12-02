@@ -1,6 +1,6 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.5.1](https://img.shields.io/badge/version-1.5.1-256d4a)](changelog.md#151)
+[![版本 1.5.2](https://img.shields.io/badge/version-1.5.2-256d4a)](changelog.md#152)
 
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院部入口的第一人称建筑预览，基于三张 AutoCAD 矢量平面图，使用 Three.js 展示科室布局、就医动线、导视和室内设备。
 
@@ -20,7 +20,7 @@
 - **W / A / S / D** 行走，**鼠标**环顾，**Shift** 快走，**Esc** 释放鼠标。鼠标未被捕获时，可拖动画面或用 **← / →** 转向。
 - 普通门默认**靠近自动开门**，离开后回关。右上角「漫游设置」可改为**按 E 开门**。**E** 也用于呼梯、轿厢选层和查看设备；到站后可步行离开轿厢。
 - **M** 打开楼层地图。可选观察点快速查看房间；切换「CAD 对照」可同时查看模型轮廓和墙、门、窗的原图线迹。
-- 触屏可用方向键移动、拖动画面环顾；手机竖屏和横屏分别优化工具栏、观察点地图与触控区。
+- 触屏可用左下角方向键移动、拖动画面环顾；当前地点显示在右下角，交互提示显示在地点框上方，手机竖屏和横屏分别适配安全区。
 - 地图新增「急诊候诊区窗户」「急诊科宣传栏」观察点，并保留「急诊四联玻璃入口」「诊室走廊导视」「抢救大厅入口」「影像科入口导视」「综合科洗手池」「手术室入口」「DSA 入口」等细节观察点。
 
 ## 原始图纸
@@ -67,6 +67,9 @@ npm run build
 python3 -m pip install PyMuPDF 'Shapely>=2,<3'
 python3 scripts/extract_plans.py
 python3 scripts/check_plans.py
+python3 scripts/check_scene.py
+node scripts/check_clearance.mjs
+node scripts/check_navigation.mjs
 npm run build
 ```
 
