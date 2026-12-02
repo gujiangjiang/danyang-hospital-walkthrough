@@ -478,7 +478,7 @@ function fitRooms(rig, floor) {
         break;
       case 'dental':
         fitted = put(workPod(name, 1.08), [[-.65, -.62], [-.60, -.85], [0, -.82]], [1.10, .70]);
-        put(prop.dentalChair(), [[.92, -.28], [.88, -.36], [1.0, -.10]], [.82, 1.88]);
+        put(prop.dentalChair(), [[-.72, -.95], [-.72, -.75], [.92, -.28]], [.82, 1.88]);
         put(prop.dentalUnit(), [[-1.08, .90], [-1.28, .82], [-1.08, .72]], [.58, .54], TURN);
         break;
       case 'ultrasound':

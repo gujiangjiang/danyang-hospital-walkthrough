@@ -514,13 +514,24 @@ export function dentalChair() {
   lamp.add(arm);
   lamp.position.set(.48, 1.78, -.28);
   g.add(lamp);
-  put(g, box(.24, .12, .22, MAT.plasticGrey), -.53, .82, .08);
-  put(g, box(.19, .035, .17, MAT.corian), -.53, .90, .08);
+  // The chair-side control tray is cantilevered from a visible support arm,
+  // rather than appearing as an unsupported floating block.
+  const consoleArm = box(.045, .035, .36, MAT.chrome);
+  consoleArm.position.set(-.46, .77, -.005); consoleArm.rotation.y = -.12; g.add(consoleArm);
+  put(g, box(.24, .12, .22, MAT.plasticGrey), -.54, .80, .10);
+  put(g, box(.19, .035, .17, MAT.corian), -.54, .87, .10);
   return g;
 }
 
 export function dentalUnit() {
   const g = new THREE.Group();
+  // A compact wheeled pedestal anchors the delivery console to the floor.
+  put(g, box(.42, .07, .38, MAT.darkMetal), 0, .085, 0);
+  put(g, box(.27, .48, .29, MAT.plasticWhite), 0, .35, -.015);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    put(g, cyl(.045, .035, MAT.rubber, 12), sx * .17, .04, sz * .14).rotation.z = Math.PI / 2;
+    put(g, box(.025, .12, .025, MAT.chrome), sx * .17, .14, sz * .14);
+  }
   put(g, box(.30, .16, .32, MAT.plasticWhite), 0, .68, 0);
   put(g, box(.24, .055, .25, MAT.plasticGrey), 0, .79, .01);
   put(g, box(.13, .12, .08, MAT.plasticDark), 0, .90, .075);
