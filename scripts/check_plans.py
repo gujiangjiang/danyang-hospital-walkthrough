@@ -80,6 +80,12 @@ def check(floor):
         for x in (24.999, 46.999):
             approach = LineString([(x, 6.22), (x, 4.57)]).buffer(.235)
             assert not approach.intersects(solids), 'Lab door must be clear on both sides of its threshold'
+        reviewed = [d for d in doors if d.get('thresholdDepth')]
+        assert len(reviewed) == 4, '建筑15：三处下2步门前及新增污物门洞必须逐一复核'
+        for door in reviewed:
+            x, z = LineString([door['a'], door['b']]).centroid.coords[0]
+            approach = LineString([(x, z - .50), (x, z + .50)]).buffer(.235)
+            assert not approach.intersects(solids), ('False wall blocks reviewed threshold', door)
     assert all(w.get('evidence') or w.get('code') or 'low' in w or number == 2 and w['outside']
                for w in floor['windows']), 'Glazing requires a reviewed symbol or construction note'
     print(f'{number}F: {len(doors)} 个门洞与 {len(floor["rooms"])} 个平面单元通过检查')

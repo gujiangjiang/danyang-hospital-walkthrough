@@ -18,7 +18,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from cad_openings import detect_doors, overlap, swings
-from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
+from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -297,6 +297,10 @@ def determine_doors(records, lines, wall, columns, floor):
         if all(any(edge.distance(Point(p)) < .085 for edge in curtain_edges) for p in (door['a'], door['b'])):
             door['glazed'] = True
         x, z = axis.centroid.coords[0]
+        for cx, cz, evidence in THRESHOLD_APPROACHES.get(floor, []):
+            if math.dist((x, z), (cx, cz)) < .02:
+                door['thresholdDepth'] = 1.60
+                door['evidence'] = [*door.get('evidence', []), f'建筑{floor + 13}', evidence]
         if floor == 1 and abs(x - 6) < .08:
             if 33.6 < z < 35.1:
                 door.update(room='急诊创伤科', height=2.30)
@@ -525,7 +529,8 @@ def build_floor(page, number):
     wall = retain_wall_returns(wall, columns, doors + open_passages, faces, lines)
     wall = union_all([wall, jamb_returns(lines, doors), *[box(*r) for r in WALL_RETURNS.get(number, [])]])
     lifts = load_lifts(lines, page)
-    door_patches = [span_box(d['a'], d['b'], d['depth'] + .025) for d in doors + open_passages]
+    door_patches = [span_box(d['a'], d['b'], max(d['depth'] + .025, d.get('thresholdDepth', 0)))
+                    for d in doors + open_passages]
     lift_patches = []
     for lift in lifts:
         x, z, X, Z = lift['bounds']

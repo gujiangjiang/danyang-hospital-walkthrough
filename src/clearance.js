@@ -16,7 +16,7 @@ export function footprintsOverlap(a, b) {
 export function openingClearances(floor) {
   return [...floor.doors, ...(floor.passages || [])].map(item => {
     const edge = span(item.a, item.b);
-    const halfDepth = (item.depth || .18) / 2;
+    const halfDepth = Math.max(item.depth || .18, item.thresholdDepth || 0) / 2;
     const sliding = ['auto', 'slide'].includes(item.type);
     const share = item.pair ? Math.max(item.split ?? .5, 1 - (item.split ?? .5)) : 1;
     const swing = item.type && !sliding ? (edge.length - .049) * share + .10 : 0;

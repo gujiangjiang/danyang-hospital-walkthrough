@@ -106,6 +106,16 @@ def reviewed_doors(number):
 # Building 14: dashed jamb-to-jamb rectangle marked DK1521 at LT3; no leaf.
 OPEN_PASSAGES = {1: [{'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .182, 'height': 2.10}]}
 
+# 建筑15主平面：缓冲 FM乙1023、水处理 FM甲1223、清洗 M1023
+# 的“下2步”线迹不是高墙；采样区污物出口旁明确标注“新增门洞”。
+# 仅沿已核实的门垛净宽贯通门后线迹，不改变门位置、门宽或邻墙。
+THRESHOLD_APPROACHES = {
+    2: [(21.3995, 5.700, '采样区污物出口：新增门洞'),
+        (54.4995, 5.700, '缓冲 FM乙1023：下2步'),
+        (56.3980, 5.700, '水处理 FM甲1223：下2步'),
+        (58.9805, 5.700, '清洗 M1023：下2步')],
+}
+
 # The boxed FM甲1523 designations on sheet 15 were plotted on WALL-增加.
 # The masonry jambs for these two entrances are on WALL.
 WALL_NOTES = {2: [(24.044, 4.881, 25.758, 5.448), (46.044, 4.881, 47.753, 5.448)]}
