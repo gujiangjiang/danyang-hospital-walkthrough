@@ -1,10 +1,32 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, inPolygon } from './geometry.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting']);
+
+let radiationSticker;
+function radiationMaterial() {
+  if (radiationSticker) return radiationSticker;
+  const tex = canvasTex(256, 320, g => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 320);
+    g.beginPath(); g.moveTo(128, 12); g.lineTo(248, 226); g.lineTo(8, 226); g.closePath();
+    g.fillStyle = '#ffdf32'; g.fill(); g.strokeStyle = '#111'; g.lineWidth = 12; g.stroke();
+    const cx = 128, cy = 142;
+    g.fillStyle = '#111'; g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / 3;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * 20, cy + Math.sin(a) * 20);
+      g.arc(cx, cy, 58, a - .36, a + .36); g.closePath(); g.fill();
+    }
+    g.beginPath(); g.arc(cx, cy, 64, 0, Math.PI * 2); g.lineWidth = 8; g.strokeStyle = '#111'; g.stroke();
+    g.fillStyle = '#161616'; g.font = '700 25px "PingFang SC",sans-serif'; g.textAlign = 'center';
+    g.fillText('注意电离辐射', 128, 286);
+  });
+  radiationSticker = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  return radiationSticker;
+}
 
 export function doorRoom(floor, item, edge) {
   if (resusEntrance(floor, edge)) {
@@ -94,6 +116,16 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
   }
   if (['or', 'dsa', 'shielded'].includes(design.kind)) {
     for (const side of [-1, 1]) block(g, MAT.steel, width * .32, 1.02, side * .029, .085, .26, .008);
+  }
+  if (design.kind === 'shielded') {
+    for (const side of [-1, 1]) {
+      const stickerWidth = Math.min(.34, width * .48);
+      const sticker = new THREE.Mesh(new THREE.PlaneGeometry(stickerWidth, .42), radiationMaterial());
+      // Keep the warning on the opaque upper panel, clear of the vision pane.
+      sticker.position.set(0, 1.98, side * .033);
+      if (side < 0) sticker.rotation.y = Math.PI;
+      g.add(sticker);
+    }
   }
   return g;
 }
