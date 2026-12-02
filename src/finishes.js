@@ -22,6 +22,10 @@ export function finishMaterials() {
   finish.blueVinyl = MAT.epoxy.clone();
   finish.blueVinyl.color.set(0xafc6d5);
   finish.frame = new THREE.MeshStandardMaterial({ color: 0x657978, metalness: .58, roughness: .37 });
+  finish.doorFrame = new THREE.MeshStandardMaterial({ color: 0xa0aba1, metalness: .34, roughness: .53 });
+  finish.doorLeaf = paint(0xd8dfd5, .56);
+  finish.fireDoorLeaf = paint(0xd9d3c8, .59);
+  finish.doorGuard = paint(0xb7c2b7, .57);
   finish.fixture = paint(0xe5e5df, .52);
   finish.led = new THREE.MeshBasicMaterial({ color: 0xfffbef });
   finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });

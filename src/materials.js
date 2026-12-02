@@ -244,7 +244,6 @@ export function initMaterials() {
 
   MAT.wall = std({ map: T.paint, color: 0xf3f1ea, roughness: 0.92 });
   MAT.wallTint = std({ color: 0xdfe6e4, roughness: 0.85 });
-  MAT.doorWood = std({ map: T.wood, color: 0xe6d2b4, roughness: 0.6 });
   MAT.wallAccent = std({ color: 0xbcd8dd, roughness: 0.85 });
   MAT.wallTile = std({ map: T.tile, roughness: 0.35 });
   MAT.wallDark = std({ color: 0x3b4b53, roughness: 0.8 });

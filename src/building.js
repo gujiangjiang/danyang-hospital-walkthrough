@@ -165,11 +165,11 @@ function doors(group, moving, floor, collision, signs) {
     moving.add(node);
     const sliding = item.type === 'auto' || item.type === 'slide';
     const glazed = item.glazed;
-    const frame = sliding ? finish.frame : MAT.aluminium;
+    const frame = finish.doorFrame;
     const width = edge.length;
     const side = [-1, 1];
-    const body = glazed ? finish.glass : item.type === 'fire' ? finish.greige : MAT.doorWood;
-    const top = item.type === 'auto' ? 2.68 : high + .055;
+    const jambFace = .037;
+    const top = item.type === 'auto' ? 2.68 : high + jambFace;
     onSpan(group, MAT.wall, edge, top, floor.ceiling + .09, depth);
     if (item.type === 'auto') {
       onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
@@ -179,43 +179,57 @@ function doors(group, moving, floor, collision, signs) {
       signs.header(edge, 2.92, 1, width - .13, .31, emergency ? '急 诊 急 救' : '内科住院部入口',
         emergency ? 'EMERGENCY DEPARTMENT' : 'INPATIENT ENTRANCE', { theme: emergency ? 'emergency' : 'inpatient' });
     }
-    onSpan(group, frame, edge, high, high + .055, depth + .012);
+    onSpan(group, frame, edge, high, high + jambFace, depth + .011);
     side.forEach((s, index) => {
       const key = String(index ? item.b : item.a);
       if (jambs.has(key)) return;
       jambs.add(key);
       const l = width / 2 * s;
-      block(group, frame, edge.x + edge.dx * l, high / 2, edge.z + edge.dz * l, .055, high, depth + .012, edge.yaw);
-      collision.add([rectangle(edge.x + edge.dx * l, edge.z + edge.dz * l, .055, depth, edge.yaw)]);
+      const x = edge.x + edge.dx * l;
+      const z = edge.z + edge.dz * l;
+      block(group, frame, x, high / 2, z, jambFace, high, depth + .011, edge.yaw);
+      collision.add([rectangle(x, z, jambFace, depth, edge.yaw)]);
     });
 
     const leaves = [];
     const paired = item.pair;
     const pivotSides = paired ? side : [-1];
+    const clearWidth = width - jambFace - .012;
     for (const s of pivotSides) {
-      const doorWidth = paired ? width * (s < 0 ? item.split || .5 : 1 - (item.split || .5)) : width;
+      const share = item.split ?? .5;
+      const doorWidth = clearWidth * (paired ? (s < 0 ? share : 1 - share) : 1);
       const pivot = new THREE.Group();
-      pivot.position.x = s * (width / 2 - .035);
+      pivot.position.x = s * clearWidth / 2;
       if (item.type === 'slide') pivot.position.z = depth / 2 + .032;
       node.add(pivot);
-      const leafX = -s * (doorWidth - .066) / 2;
-      block(pivot, body, leafX, high * .5, 0, doorWidth - .065, high - .078, .037);
+      const leafX = -s * doorWidth / 2;
+      const leafWidth = doorWidth - .013;
+      const leafHeight = high - .024;
       if (glazed) {
-        for (const yy of [.065, high - .06]) block(pivot, frame, leafX, yy, 0, doorWidth - .06, .06, .055);
-        for (const xx of [leafX - doorWidth * .5 + .043, leafX + doorWidth * .5 - .043])
-          block(pivot, frame, xx, high * .5, 0, .045, high - .056, .056);
-        block(pivot, finish.manifest, leafX, 1.06, 0, doorWidth - .07, .069, .046);
-        block(pivot, finish.manifest, leafX, 1.24, 0, doorWidth - .07, .026, .046);
-      } else {
-        const inset = item.type === 'fire' || (floor.id !== 1 && width > .75);
-        if (inset) {
-          block(pivot, finish.frame, leafX, high * .752, 0, Math.min(.18, doorWidth * .24), .36, .042);
-          block(pivot, MAT.glassFrost, leafX, high * .752, .0225, Math.min(.134, doorWidth * .20), .31, .008);
+        const stile = .036;
+        block(pivot, finish.glass, leafX, high / 2, 0, leafWidth - .042, leafHeight - .080, .016);
+        for (const [y, h] of [[.055, .086], [high - .035, .046]]) {
+          block(pivot, frame, leafX, y, 0, leafWidth, h, .049);
         }
-        block(pivot, MAT.steel, leafX, .13, 0, doorWidth - .078, .158, .041);
+        for (const side of [-1, 1]) {
+          block(pivot, frame, leafX + side * (leafWidth - stile) / 2, high / 2, 0, stile, leafHeight, .049);
+        }
+        block(pivot, finish.manifest, leafX, 1.13, 0, leafWidth - .069, .043, .021);
+      } else {
+        const body = item.type === 'fire' || item.type === 'slide' ? finish.fireDoorLeaf : finish.doorLeaf;
+        block(pivot, body, leafX, high / 2, 0, leafWidth, leafHeight, .047);
+        block(pivot, finish.doorGuard, leafX, .076, 0, leafWidth - .007, .111, .049);
       }
-      if (!sliding) for (const dz of [-.041, .041]) {
-        block(pivot, MAT.steel, leafX - s * (doorWidth * .5 - .116), .99, dz, .16, .029, .056);
+      const handleX = -s * (doorWidth - (glazed ? .038 : .105));
+      if (item.type !== 'auto') for (const normal of [-1, 1]) {
+        if (glazed || sliding) {
+          for (const y of [.90, 1.10]) block(pivot, MAT.steel, handleX, y, normal * .036, .022, .020, .041);
+          block(pivot, MAT.steel, handleX, 1, normal * .056, .024, .24, .025);
+        } else {
+          block(pivot, frame, handleX, 1.002, normal * .026, .041, .092, .012);
+          block(pivot, MAT.steel, handleX, 1.016, normal * .039, .022, .022, .031);
+          block(pivot, MAT.steel, handleX + s * .045, 1.016, normal * .055, .112, .018, .021);
+        }
       }
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
@@ -247,13 +261,21 @@ function doors(group, moving, floor, collision, signs) {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
       label: nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
+      canReach(pos) {
+        for (const t of [.25, .5, .75, .93]) {
+          if (!collision.clear(THREE.MathUtils.lerp(pos.x, this.x, t),
+            THREE.MathUtils.lerp(pos.z, this.z, t), .035, false)) return false;
+        }
+        return true;
+      },
       update(dt, pos, mode) {
         const dx = pos ? pos.x - this.x : Infinity;
         const dz = pos ? pos.z - this.z : Infinity;
         const across = pos ? Math.abs(-dx * edge.dz + dz * edge.dx) : Infinity;
         const along = pos ? Math.abs(dx * edge.dx + dz * edge.dz) : Infinity;
         const leavingRoom = along < width / 2 + .33 && across < clearance;
-        const approaches = mode === 'auto' && along < width / 2 + .31 && across < (sliding ? 1.95 : 1.50);
+        const approaches = mode === 'auto' && along < width / 2 + .31 && across < (sliding ? 1.95 : 1.50)
+          && this.canReach(pos);
         this.hold = approaches ? .65 : Math.max(0, this.hold - dt);
         this.target = this.hold > 0 || (leavingRoom && this.open > 0) ? 1 : 0;
         if (this.open === this.target) return;
@@ -262,7 +284,7 @@ function doors(group, moving, floor, collision, signs) {
         this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * speed);
         const t = this.open * this.open * (3 - 2 * this.open);
         for (const { pivot, s, doorWidth, from } of leaves) {
-          if (sliding) pivot.position.x = from + s * (doorWidth - .045) * t;
+          if (sliding) pivot.position.x = from + s * (doorWidth + .02) * t;
           else pivot.rotation.y = s * item.swing * 1.49 * t;
         }
       },
