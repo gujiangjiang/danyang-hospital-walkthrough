@@ -81,7 +81,7 @@ export function signFace(title, sub, { theme = 'clinical', arrow = '', code = ''
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const chars = [...title.replace(/\s/g, '')];
-      const step = Math.min(118, (h - 80) / chars.length);
+      const step = Math.min(256, (h - 80) / chars.length);
       ctx.font = `700 ${Math.min(w * .69, step * .82)}px ${font}`;
       chars.forEach((char, i) => ctx.fillText(char, w / 2, h / 2 + (i - (chars.length - 1) / 2) * step));
       return;

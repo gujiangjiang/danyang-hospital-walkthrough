@@ -90,7 +90,7 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     for (const side of [-1, 1]) block(g, MAT.steel, 0, .96, side * .045, width * .68, .035, .028);
   }
   if (text) for (const side of [-1, 1]) {
-    sign(g, 0, .91, side * .030, side < 0 ? Math.PI : 0, .23, .64, text, '', { theme: 'emergency', kind: 'vertical' });
+    sign(g, 0, .63, side * .030, side < 0 ? Math.PI : 0, .24, .60, text, '', { theme: 'emergency', kind: 'vertical' });
   }
   if (['or', 'dsa', 'shielded'].includes(design.kind)) {
     for (const side of [-1, 1]) block(g, MAT.steel, width * .32, 1.02, side * .029, .085, .26, .008);
