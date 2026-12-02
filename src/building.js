@@ -117,6 +117,9 @@ function glazing(group, floor, collision) {
     const edge = span(w.a, w.b);
     const ceil = ceilingHeight(floor, edge.x, edge.z);
     const feature = w.type === 'glass';
+    // 建筑14 FHC1512：CT/DR 防护观察窗为整块玻璃，仅保留周边框。
+    const singlePane = w.type === 'vision'
+      && w.evidence?.some(note => /^(CT|DR) 防护观察窗$/.test(note));
     const courtyard = edge.x > 8 && edge.x < 16.8 && edge.z > 16.0 && edge.z < 30.1;
     let low = feature ? .09 : .86;
     let high = feature ? floor.ceiling - .19 : 2.52;
@@ -136,12 +139,12 @@ function glazing(group, floor, collision) {
     onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
     onSpan(group, finish.frame, edge, high - .045, high, depth * .67);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
-    if (feature || w.type === 'vision') {
+    if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
     }
     if (low > .3) onSpan(group, MAT.corian, edge, low - .028, low + .012, depth + .066);
-    const count = Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
+    const count = singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
     for (let i = 0; i <= count; i++) {
       const s = (i / count - .5) * edge.length;
       block(group, finish.frame, edge.x + edge.dx * s, (low + high) / 2, edge.z + edge.dz * s,
