@@ -193,7 +193,7 @@ export function computer({ scale = 1, modality = '' } = {}) {
   const g = new THREE.Group();
   if (modality) g.name = `${modality} 影像控制电脑`;
   const m = scrMat(modality ? imagingTexture(modality) : emrTexture(), 0.8);
-  put(g, box(0.52, 0.32, 0.03, m, 0, 0.32, 0), 0, 0, 0);
+  put(g, box(0.52, 0.32, 0.03, m), 0, 0.32, 0);
   put(g, box(0.55, 0.35, 0.035, MAT.plasticDark), 0, 0.32, -0.018);
   const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
   put(g, neck, 0, 0.12, -0.04);

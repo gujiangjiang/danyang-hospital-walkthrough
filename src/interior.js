@@ -32,12 +32,12 @@ function workPod(name, width = 1.4) {
   return g;
 }
 
-function imagingWorkstation(modality, yaw) {
-  const g = prop.desk({ w: 1.30, d: .64, h: .75, mat: MAT.laminate });
-  g.name = `${modality} 控制台`;
-  onObject(g, prop.computer({ scale: .94, modality }), 0, .75, 0);
-  onObject(g, prop.officeChair(), 0, 0, -.87, yaw);
-  g.rotation.y = yaw;
+function imagingWorkstation(modality, width = 1.30) {
+  const g = prop.desk({ w: width, d: .64, h: .75, mat: MAT.laminate });
+  g.name = modality ? `${modality} 控制台` : '影像报告工位';
+  const computer = prop.computer({ scale: .94, modality });
+  if (!modality) computer.name = '影像报告电脑';
+  onObject(g, computer, 0, .75, -.07);
   return g;
 }
 
@@ -347,10 +347,20 @@ function showcase(rig, floor) {
     fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
     rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
     fixed(prop.drSystem(), 34.12, 2.56, .20, [2.75, 2.67]);
-    // The CT and DR observation windows are on opposite walls of the shared
-    // control room; give each its own console directly below the matching glass.
-    fixed(imagingWorkstation('CT', -TURN), 28.60, 3.49, 0, [.64, 1.30]);
-    fixed(imagingWorkstation('DR', TURN), 30.93, 2.87, 0, [.64, 1.30]);
+    // 建筑14 FHC1512：台面长边平行于两侧观察窗，显示器背面朝玻璃，
+    // 座椅在控制室内侧面向屏幕及机房；外窗边另设独立报告工位。
+    // Apply one shared yaw to each desk/computer; chairs have separate collisions.
+    for (const [modality, x, z, yaw, width] of [
+      ['CT', 28.60, 3.49, TURN, 1.30],
+      ['DR', 30.93, 2.87, -TURN, 1.30],
+      ['', 29.42, 1.00, 0, 1.65],
+    ]) {
+      fixed(imagingWorkstation(modality, width), x, z, yaw, [width, .64]);
+      const chair = prop.officeChair();
+      chair.name = `${modality || '影像报告'} 工位座椅`;
+      fixed(chair, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
+        yaw + Math.PI, [.62, .62]);
+    }
     signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
     signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
