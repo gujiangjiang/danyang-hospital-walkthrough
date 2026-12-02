@@ -387,8 +387,20 @@ function showcase(rig, floor) {
     fixed(prop.medCart(), 22.1, 24.67, Math.PI, [.63, .55]);
     fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
-    for (const [x, z, title] of [[18.17, 29.20, '胸痛'], [21.04, 29.20, '心肺'], [26.20, 29.20, '卒中']])
-      signs.hanging(x, z, Math.PI, .98, title, '抢救床位', { theme: 'emergency', kind: 'room' });
+     // Keep the three clinical sub-zone tags readable from the aisle. They
+     // used to sit above the bed heads, where the horizontal pendant beams
+     // hid them. Put each tag just beyond the corresponding bed foot instead;
+     // the ceiling suspension remains over the head end and no equipment is
+     // moved into the treatment footprint.
+     for (const [x, z, yaw, title] of [
+       [18.25, 28.07, Math.PI, '胸痛'],
+       [21.00, 28.13, Math.PI, '心肺'],
+       [26.26, 28.34, Math.PI, '卒中'],
+     ]) {
+       const tail = 1.18;
+       signs.hanging(x + Math.sin(yaw) * tail, z + Math.cos(yaw) * tail,
+         yaw, .98, title, '抢救床位', { theme: 'emergency', kind: 'room' });
+     }
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
