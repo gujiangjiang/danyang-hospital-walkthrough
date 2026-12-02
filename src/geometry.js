@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+
+export function block(group, mat, x, y, z, width, height, depth, yaw = 0) {
+  if (width <= 0 || height <= 0 || depth <= 0) return null;
+  const mesh = new THREE.Mesh(unitBox, mat);
+  mesh.scale.set(width, height, depth);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = yaw;
+  group.add(mesh);
+  return mesh;
+}
+
+export function surface(group, polygon, y, mat, scale = 1, underside = false) {
+  const [outer, ...holes] = polygon;
+  const vec = ring => ring.map(([x, z]) => new THREE.Vector2(x, -z));
+  const outline = new THREE.Shape(vec(outer));
+  outline.holes = holes.map(ring => new THREE.Path(vec(ring)));
+  const geo = new THREE.ShapeGeometry(outline);
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / scale, pos.getY(i) / scale);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, y, 0);
+  if (underside) {
+    const index = geo.index.array;
+    for (let i = 0; i < index.length; i += 3) [index[i], index[i + 2]] = [index[i + 2], index[i]];
+    geo.computeVertexNormals();
+  }
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+  return mesh;
+}
+
+export function span(a, b) {
+  const x = (a[0] + b[0]) / 2;
+  const z = (a[1] + b[1]) / 2;
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const length = Math.hypot(dx, dz);
+  return { x, z, length, yaw: -Math.atan2(dz, dx), dx: dx / length, dz: dz / length };
+}
+
+export function onSpan(group, material, edge, low, high, depth, offset = 0) {
+  return block(group, material, edge.x - edge.dz * offset, (low + high) / 2,
+    edge.z + edge.dx * offset, edge.length, high - low, depth, edge.yaw);
+}
+
+export function rectangle(x, z, w, d, angle = 0) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]
+    .map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]);
+}
+
+export function contains(ring, x, z) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i];
+    const [c, d] = ring[j];
+    if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) hit = !hit;
+  }
+  return hit;
+}
+
+export function inPolygon(polygon, x, z) {
+  return contains(polygon[0], x, z) && !polygon.slice(1).some(ring => contains(ring, x, z));
+}
+
+export function distanceToSegmentSq(x, z, a, b) {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const t = THREE.MathUtils.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return (x - a[0] - t * dx) ** 2 + (z - a[1] - t * dz) ** 2;
+}
+
+export function boundaryDistanceSq(polygon, x, z) {
+  let best = Infinity;
+  for (const ring of polygon) {
+    for (let i = 0; i < ring.length; i++) {
+      best = Math.min(best, distanceToSegmentSq(x, z, ring[i], ring[(i + 1) % ring.length]));
+    }
+  }
+  return best;
+}
+
+const CELL = 2;
+
+export class CollisionMap {
+  constructor(slab) {
+    this.slab = slab;
+    this.cells = new Map();
+  }
+
+  add(polygon, blocks = null) {
+    const xs = polygon[0].map(p => p[0]);
+    const zs = polygon[0].map(p => p[1]);
+    const bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    const entry = { polygon, bounds, blocks };
+    for (let ix = Math.floor((bounds[0] - .5) / CELL); ix <= Math.floor((bounds[2] + .5) / CELL); ix++) {
+      for (let iz = Math.floor((bounds[1] - .5) / CELL); iz <= Math.floor((bounds[3] + .5) / CELL); iz++) {
+        const key = `${ix},${iz}`;
+        if (!this.cells.has(key)) this.cells.set(key, []);
+        this.cells.get(key).push(entry);
+      }
+    }
+  }
+
+  clear(x, z, r = .235, includeClosed = true) {
+    if (!this.slab.some(p => inPolygon(p, x, z))) return false;
+    const candidates = this.cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) || [];
+    for (const { bounds: [a, b, c, d], polygon, blocks } of candidates) {
+      if (x + r < a || x - r > c || z + r < b || z - r > d) continue;
+      if (blocks && (!includeClosed || !blocks())) continue;
+      if (inPolygon(polygon, x, z) || boundaryDistanceSq(polygon, x, z) < r * r) return false;
+    }
+    return true;
+  }
+
+  closest(x, z, range = 1.8, radius = .235) {
+    if (this.clear(x, z, radius)) return [x, z];
+    for (let r = .16; r <= range; r += .16) {
+      for (let i = 0; i < 20; i++) {
+        const at = [x + r * Math.cos(i * Math.PI / 10), z + r * Math.sin(i * Math.PI / 10)];
+        if (this.clear(...at, radius)) return at;
+      }
+    }
+    return null;
+  }
+}
+
+export function batch(group) {
+  group.updateMatrixWorld(true);
+  const bins = new Map();
+  const remove = [];
+  const p = new THREE.Vector3();
+  const inverse = group.matrixWorld.clone().invert();
+  group.traverse(mesh => {
+    if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.userData.keepSeparate) return;
+    const mat = mesh.material;
+    // Open glass panes retain independent depth sorting. Other opaque models
+    // are batched spatially so entire rooms can be culled by the renderer.
+    if (mat.transparent && !mat.mergeOK) return;
+    const local = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+    p.setFromMatrixPosition(local);
+    const key = `${mat.id}:${Math.floor(p.x / 11)}:${Math.floor(p.z / 11)}`;
+    if (!bins.has(key)) bins.set(key, { mat, meshes: [] });
+    bins.get(key).meshes.push({ mesh, local });
+  });
+  for (const { mat, meshes } of bins.values()) {
+    if (meshes.length < 2) continue;
+    const geometries = meshes.map(({ mesh, local }) => {
+      const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      geo.applyMatrix4(local);
+      for (const attr of Object.keys(geo.attributes)) {
+        if (!['position', 'normal', 'uv'].includes(attr)) geo.deleteAttribute(attr);
+      }
+      return geo;
+    });
+    const merged = mergeGeometries(geometries);
+    geometries.forEach(geo => geo.dispose());
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.renderOrder = mat.userData.order || 0;
+    group.add(mesh);
+    remove.push(...meshes.map(entry => entry.mesh));
+  }
+  remove.forEach(mesh => mesh.removeFromParent());
+}
