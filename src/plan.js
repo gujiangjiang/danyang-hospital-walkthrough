@@ -1,0 +1,119 @@
+import source from './plan-data.json';
+import { inPolygon } from './geometry.js';
+
+export const GRID_SPAN = source.gridSpan;
+export const LEVELS = [0, 0, 4.5, 9];
+export const STOREY = 4.5;
+export const EYE = 1.67;
+export const MAP_VIEW = [-3.1, -2.45, 70.4, 49.6];
+
+const viewpoint = (name, detail, x, z, lookX, lookZ, kind) => ({ name, detail, x, z, lookX, lookZ, kind });
+
+export const DIRECTORY = {
+  1: {
+    title: '急诊急救 · 急诊医技', caption: '急救大厅 / 影像检查 / 住院部入口',
+    source: '建筑 14 · 一层平面图', ceiling: 3.18,
+    views: [
+      viewpoint('急救大厅', '急诊部 · 预检分诊与挂号候诊', 16.9, 40.73, 24.05, 40.71, 'hall'),
+      viewpoint('抢救室', '急诊部 · 创伤复苏、胸痛、心肺、卒中', 23.5, 27.1, 17.0, 22.4, 'resus'),
+      viewpoint('CT 检查室', '急诊医技 · 扫描机与防护观察窗', 26.45, 4.85, 23.66, 2.81, 'ct'),
+      viewpoint('DR 检查室', '急诊医技 · 数字化摄影', 36.15, 4.35, 33.68, 2.46, 'dr'),
+      viewpoint('心电', '急诊医技 · 心电图检查与玻璃隔断', 3.6, 12.74, 2.02, 14.12, 'clinic'),
+      viewpoint('探视门厅', '内科住院部入口 · 导医及病员电梯', 43.7, 27.6, 46.7, 18.8, 'inpatient'),
+      viewpoint('急诊电梯厅', '急诊交通核 · JZ1 / JZ2', 8.88, 9.469, 11.65, 9.469, 'lift'),
+      viewpoint('病员电梯厅', '内科住院部 · 病员梯组', 39.50, 10.742, 37.2, 10.742, 'lift'),
+    ],
+  },
+  2: {
+    title: '急诊输液 · 检验 · 手术', caption: '成人及儿童输液 / 采样 / DSA',
+    source: '建筑 15 · 二层平面图', ceiling: 3.02,
+    views: [
+      viewpoint('成人输液区', '急诊部 · 输液座椅与穿刺护士站', 27.05, 20.11, 24.76, 24.8, 'infusion'),
+      viewpoint('儿童输液区', '急诊部 · 儿童输液、雾化与隔离', 23.3, 11.58, 27.0, 10.28, 'infusion'),
+      viewpoint('急诊检验', '检验大厅 · 采样窗口、分析仪与玻璃隔断', 39.1, 4.12, 44.0, 1.4, 'lab'),
+      viewpoint('急诊检验入口', '检验大厅 · 从走廊查看玻璃隔断', 47.0, 6.76, 47.0, 4.30, 'lab'),
+      viewpoint('预留急诊手术', '图纸预留用房 · 手术台与无影灯布置示意', 3.65, 28.75, 2.7, 27.52, 'or'),
+      viewpoint('DSA', '急诊手术及 DSA · 介入设备与控制室', 19.8, 39.95, 17.8, 39.45, 'or'),
+      viewpoint('男更衣室', '急诊部 · 医护换装与值班区', 54.0, 15.85, 54.9, 16.8, 'staff'),
+    ],
+  },
+  3: {
+    title: '急诊病房 · 留观 · EICU', caption: '急诊护理单元 / 病房 / 急诊重症监护',
+    source: '建筑 16 · 三层平面图', ceiling: 3.0,
+    views: [
+      viewpoint('急诊病房走廊', '急诊部 · 护士站与病房', 33.2, 14.85, 30.0, 13.7, 'ward'),
+      viewpoint('急诊病房 · 五人间', '急诊部 · 住床、床头设备带与围帘', 28.15, 18.0, 29.1, 21.0, 'ward'),
+      viewpoint('EICU', '急诊重症监护 · 监护仪与床旁吊臂', 3.37, 22.5, .58, 25.81, 'resus'),
+      viewpoint('急诊留观', '急诊部 · 北侧留观病房', 33.4, 6.82, 29.3, 6.88, 'ward'),
+    ],
+  },
+};
+
+const roomKinds = {
+  急诊摆药: 'pharmacy', 急诊妇产科: 'clinic', 心电: 'ecg', 口腔科: 'dental', 胸痛卒中: 'clinic',
+  眼科: 'clinic', 耳鼻喉科: 'clinic', 清创室: 'treatment', 急诊创伤科: 'clinic', 急诊综合科: 'clinic', 急诊儿科: 'clinic',
+  B超: 'ultrasound', CT: 'ct', DR: 'dr', 控制室: 'control', 探视门厅: 'inpatient', 急救大厅: 'hall',
+  抢救观察: 'resus', 抢救室: 'resus', 创伤复苏单元: 'resus', 抢救: 'resus', EICU: 'resus', 隔离: 'resus',
+  处置: 'treatment', 处置间: 'treatment', 治疗室: 'treatment', 洗胃: 'treatment', 刷手准备: 'scrub', 刷手: 'scrub',
+  病员准备: 'prep', 洗消: 'scrub', 准备: 'prep', 恢复区: 'prep', 预留急诊手术: 'or', DSA: 'dsa',
+  急诊检验: 'lab', 检验大厅: 'lab', 采样: 'sampling', 试剂库: 'store', 水处理: 'plant', 清洗: 'scrub',
+  成人输液区: 'infusion', 儿童输液区: 'infusion', 雾化: 'infusion', 注射: 'treatment', 穿刺: 'treatment',
+  护士站: 'nurse', 预检分诊: 'triage', 挂号收费: 'reception', 导医: 'desk', 工作站: 'nurse', 配餐: 'service',
+  更衣室: 'locker', 男更衣室: 'locker', 女更衣室: 'locker', 更值: 'locker', 铅防护: 'locker',
+  首席值班: 'duty', 值班: 'duty', 休息室: 'duty', 医务人员休息室: 'duty', 急诊值班: 'duty',
+  '阅片/值班': 'control', 急诊示教会议: 'meeting', 谈话: 'office', 谈话间: 'office', 办公: 'office', 主任: 'office', 医办: 'office',
+  卫生间: 'wc', 残厕: 'wc', 盥洗间: 'wash', 卫浴: 'wash', 洁具: 'store', 被服: 'store', 倒便: 'wash',
+  污物间: 'store', 污物库: 'store', 污物暂存: 'store', 暂存: 'store', 库房: 'store', 材料库: 'store', 存放: 'store',
+  设备间: 'plant', 配电室: 'plant', 新风机房: 'plant', 排烟机房: 'plant', 风机房: 'plant', 汇流排: 'plant',
+  器械室: 'store', 工具间: 'store', '器械/仪器': 'store', UPS: 'plant', 弱电间: 'plant', 电井: 'plant',
+  开水: 'service', 晾衣: 'service', 晾晒: 'service', 污洗: 'wash', 阳台: 'balcony', 避难间: 'service',
+  病员电梯厅: 'lift', 污物电梯厅: 'lift', 前室: 'corridor', 合用前室: 'corridor', 扩大前室: 'corridor',
+  候诊: 'waiting', 等候: 'waiting',
+};
+
+const manualRooms = {
+  1: [ ['内科住院部入口', 'inpatient', 42.2, 29.15], ['医护工作站', 'nurse', 26.25, 22.06],
+    ['急诊交通核', 'lift', 8.8, 10.5], ['急救平台', 'hall', 29.0, 34.1] ],
+  2: [ ['成人隔离', 'resus', 29.5, 11.5], ['儿童隔离', 'resus', 15.15, 9.58],
+    ['大型输液', 'infusion', 17.8, 23.45], ['检验科值班', 'duty', 62.4, 13.01],
+    ['检验科办公', 'office', 63.9, 7.75], ['检验科办公', 'office', 64.5, 12.64] ],
+  3: [ ['EICU 准备', 'prep', 6.17, 37.8], ['急诊病房走廊', 'corridor', 33, 15],
+    ['急诊留观走廊', 'corridor', 30, 6.9], ['EICU', 'resus', 2.3, 32.8], ['EICU', 'resus', 2.3, 22.55] ],
+};
+
+function area([ring]) {
+  return Math.abs(ring.reduce((sum, [x, z], i) => {
+    const [a, b] = ring[(i + 1) % ring.length];
+    return sum + x * b - z * a;
+  }, 0) / 2);
+}
+
+function enrich(floor) {
+  const labelled = floor.labels.flatMap(([name, [x, z]]) => {
+    const kind = roomKinds[name] ?? (/^[2345]人间$/.test(name) ? 'ward' : null);
+    return kind ? [{ name, kind, x, z }] : [];
+  });
+  const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
+  for (const place of districts) {
+    const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
+    if (poly && area(poly) < 280) place.poly = poly;
+  }
+  return { ...floor, ...DIRECTORY[floor.id], y: LEVELS[floor.id], districts };
+}
+
+export const FLOORS = source.floors.map(enrich);
+
+export function currentRoom(floor, x, z) {
+  const ranked = floor.districts.map(p => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
+    .sort((a, b) => a.d - b.d);
+  const enclosed = ranked.find(({ p, d }) => p.poly && d < 8.0 && inPolygon(p.poly, x, z));
+  const fallback = floor.id === 1 && x > 33.8 && x < 49.0 && z > 14.9 && z < 30.2
+    ? { name: '探视门厅', kind: 'inpatient' } : { name: '通行走廊', kind: 'corridor' };
+  return enclosed?.p ?? (ranked[0]?.d < 3.85 ? ranked[0].p : fallback);
+}
+
+export function department(floor, room, x, z) {
+  const inLobby = floor === 1 && (room.kind === 'inpatient' || room.name === '病员电梯厅'
+    || (x > 34 && x < 49 && z > 14.1 && z < 35) || (x > 38.1 && x < 43.3 && z > 8.2 && z < 14.6));
+  return inLobby ? '内科住院部入口' : '急诊部';
+}
