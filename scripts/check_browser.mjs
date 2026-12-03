@@ -5,6 +5,61 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkColumnCladding, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
 
+function checkHangingSigns(h, THREE, includeTextures = false) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const expected = new Map();
+  for (const [floor, category, titles] of [
+    [1, 'direction', ['急诊方向指引', '急诊电梯 · 影像检查', '急诊药房 · 取药',
+      'CT · DR · 控制室', '内科住院部 · 病员电梯', '探视门厅 · 导医']],
+    [1, 'reminder', ['胸痛', '心肺', '卒中']],
+    [2, 'direction', ['急诊检验 · 采样', '成人输液区 · 护士站', '儿童输液区 · 雾化', '急诊手术 · DSA', '病员电梯厅']],
+    [3, 'direction', ['急诊病房 · 护士站', '急诊留观 · 护理单元', 'EICU · 急诊重症监护', 'EICU · 医护通道']],
+    [3, 'identity', ['EICU  急诊重症监护']],
+  ]) for (const title of titles) expected.set(floor + ':' + title, category);
+  const palettes = {
+    direction: { color: 'green', theme: 'wayfinding', rgb: '45,104,72' },
+    reminder: { color: 'red', theme: 'emergency', rgb: '141,56,44' },
+    identity: { color: 'blue', theme: 'clinical', rgb: '33,87,112' },
+  };
+  const counts = { green: 0, red: 0, blue: 0, centered: 0, faces: 0 };
+  const inventory = [], textures = [];
+  for (const b of h.built) {
+    b.group.updateMatrixWorld(true);
+    b.group.traverse(o => {
+      const tag = o.userData.hanging;
+      if (!tag) return;
+      const key = b.floor.id + ':' + o.name, category = expected.get(key);
+      assert(category && tag.category === category, 'Missing, duplicate or misclassified hanging sign: ' + key);
+      expected.delete(key);
+      const palette = palettes[category];
+      assert(tag.theme === palette.theme, 'Wrong hanging-sign palette: ' + key);
+      counts[palette.color]++;
+      if (tag.corridor) {
+        assert(Math.abs(o.position[tag.corridor.axis] - tag.corridor.middle) < .001,
+          'Off-centre corridor sign: ' + key);
+        counts.centered++;
+      }
+      // Inspect the installed front and rear, including faces moved by batching.
+      for (const side of [1, -1]) {
+        const from = o.localToWorld(new THREE.Vector3(0, 0, side * .08));
+        const direction = new THREE.Vector3(0, 0, -side).transformDirection(o.matrixWorld);
+        const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(b.group, true)[0];
+        const image = hit?.object.material.map?.image;
+        assert(image?.getContext, 'Missing actual hanging-sign face: ' + key + ' / ' + side);
+        const rgb = [...image.getContext('2d').getImageData(20, image.height - 20, 1, 1).data].slice(0, 3).join(',');
+        assert(rgb === palette.rgb, 'Wrong actual hanging-sign face color: ' + key + ' / ' + side);
+        if (includeTextures) textures.push(image.toDataURL());
+        counts.faces++;
+      }
+      inventory.push({ floor: b.floor.id, title: o.name, category, color: palette.color });
+    });
+  }
+  assert(expected.size === 0, 'Missing hanging signs: ' + [...expected.keys()].join(', '));
+  assert(counts.green === 15 && counts.red === 3 && counts.blue === 1 && counts.centered === 13 && counts.faces === 38,
+    'Wrong hanging-sign totals, back faces or corridor centring');
+  return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
+}
+
 // Exercise the installed Google Chrome through CDP without an extra browser
 // dependency or the user's existing browser profile. Start npm run dev first.
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -303,7 +358,6 @@ try {
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE);
-    const {signFace}=await import('/src/finishes.js');
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
     h.scene.updateMatrixWorld(true);
@@ -390,27 +444,11 @@ try {
       }
     }
     assert(sideDoorWalkingSamples>0,'The side door must connect continuously to the treatment aisle with a full walking radius');
-    const hanging={green:0,red:0,centered:0,faces:0};
+    const hanging=(${checkHangingSigns.toString()})(h,THREE);
     const restroomIcons={male:0,female:0,accessible:0};
     for(const b of h.built)b.group.traverse(o=>{
       for(const icon of o.userData.sign?.icons||[]) if(icon in restroomIcons)restroomIcons[icon]++;
-      const tag=o.userData.hanging;if(!tag)return;
-      const red=['胸痛','心肺','卒中'].includes(o.name);
-      assert(tag.theme===(red?'emergency':'wayfinding'),'Wrong hanging-sign palette: '+o.name);
-      hanging[red?'red':'green']++;
-      if(tag.corridor){
-        assert(Math.abs(o.position[tag.corridor.axis]-tag.corridor.middle)<.001,'Off-centre corridor sign: '+o.name);
-        hanging.centered++;
-      }
-      const textures=red?[signFace(o.name,'抢救床位',{theme:'emergency',kind:'room',aspect:(o.userData.sign.width-.016)/(o.userData.sign.height-.016)}).map.image]
-        :o.children.filter(c=>c.isMesh&&c.material.map).map(c=>c.material.map.image);
-      assert(textures.length>0,'Hanging sign lost its face: '+o.name);
-      for(const image of textures){
-        const rgb=[...image.getContext('2d').getImageData(20,image.height-20,1,1).data].slice(0,3).join(',');
-        assert(rgb===(red?'141,56,44':'45,104,72'),'Wrong hanging-sign face color: '+o.name);hanging.faces++;
-      }
     });
-    assert(hanging.green===16&&hanging.red===3&&hanging.centered===13,'Missing hanging signs or corridor centring');
     assert(Object.values(restroomIcons).every(count=>count>0),'Restroom pictograms must use the shared vector icon module');
     const lobby=h.built[0].group;
     for(const [name,x,origin] of [['急诊电梯 · 影像检查',8.397,[7.35,1.67,19.3]],['急诊药房 · 取药',8.04,[7.98,1.67,12.9]]]){
@@ -518,10 +556,16 @@ try {
     ['centred-elevator-sign',[1,7.35,19.3,7.35,8.5,0,.12]],
     ['pharmacy-gynaecology-signs',[1,7.98,12.9,7.98,8.6,0,.19]],
     ['red-resuscitation-tags',[1,22.6,31.1,22.6,26.8,0,.16]],
+    ['green-eicu-direction',[3,8.3,20,8.3,15.64,9,.12]],
+    ['blue-eicu-identity-front',[3,3.8,25.08,.94,25.08,9,.12]],
+    ['blue-eicu-identity-back',[3,-1.7,25.08,.94,25.08,9,.22]],
   ]){
     await evaluate('window.__hospital.go('+position.join(',')+')');await frames();screenshots.push(await capture(name));
   }
-  const signTextures=()=>evaluate('(()=>{const textures=[];for(const b of window.__hospital.built)b.group.traverse(o=>{if(!o.userData.hanging)return;for(const child of o.children){if(child.isMesh&&child.material.map)textures.push(child.material.map.image.toDataURL())}});return textures})()');
+  const signTextures=()=>evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return (${checkHangingSigns.toString()})(window.__hospital,THREE,true).textures;
+  })()`);
   const desktopSignTextures=await signTextures();
 
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -538,6 +582,7 @@ try {
     await stopCheck(`Chrome touch: releasing ${code} must stop movement`);
   }
   await evaluate('window.__hospital.go(1,7.98,16.1,7.98,8.6,0,.13)');await frames();screenshots.push(await capture('mobile-pharmacy-gynaecology-signs'));
+  await evaluate('window.__hospital.go(3,3.8,25.08,.94,25.08,9,.12)');await frames();screenshots.push(await capture('mobile-blue-eicu-identity'));
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
@@ -557,8 +602,17 @@ try {
   const offlinePharmacy = await evaluate(`(()=>{document.getElementById('openGuide').click();const button=[...document.querySelectorAll('#viewList button')].find(b=>/急诊药房取药窗口|Emergency Pharmacy Collection Window/.test(b.textContent));if(!button)return false;button.click();return !document.getElementById('guide').open})()`);
   assert.equal(offlinePharmacy, true, 'Offline build must include the pharmacy map viewpoint');
   await frames(); screenshots.push(await capture('pharmacy-offline'));
+  const offlineEicu = await evaluate(`(()=>{
+    document.getElementById('openGuide').click();
+    document.querySelectorAll('#guideTabs button')[2].click();
+    const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent==='EICU');
+    if(!button)return false;
+    button.click();return !document.getElementById('guide').open;
+  })()`);
+  assert.equal(offlineEicu, true, 'Offline build must include the EICU map viewpoint');
+  await frames(); screenshots.push(await capture('eicu-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, offlineEicu, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

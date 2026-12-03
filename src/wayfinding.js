@@ -4,6 +4,9 @@ import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
 import { queueDisplay } from './props.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 
+// Purpose controls colour independently of the face layout (kind).
+const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
+
 // Signs have their own clearance check: a door appears as a header at sign
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
@@ -247,11 +250,13 @@ export function wayfinding(group, floor, decks) {
       block(light, MAT.plasticDark, 0, 0, -.023, 1.16, .27, .075);
       return light;
     },
-    hanging(x, z, yaw, width, title, sub, options) {
-      // Direction boards share one palette; clinical bed-zone tags retain red.
-      if (options.kind !== 'room') options = {
-        ...options, theme: 'wayfinding',
-        back: options.back && { ...options.back, theme: 'wayfinding' },
+    hanging(x, z, yaw, width, title, sub, options = {}) {
+      const { category } = options;
+      const theme = hangingThemes[category];
+      if (!Object.hasOwn(hangingThemes, category)) throw new Error(`吊牌「${title}」缺少有效分类`);
+      options = {
+        ...options, theme,
+        back: options.back && { ...options.back, theme },
       };
       const y = floor.ceiling - .53;
       const height = options.kind === 'room' ? .225 : .405;
@@ -284,13 +289,15 @@ export function wayfinding(group, floor, decks) {
             if (center && !aisleSight(a, b, yaw, size, center)) continue;
             reserve(a, b, yaw, size);
             const board = sign(group, a, y, b, yaw, size, height, title, sub, options);
-            board.userData.hanging = { corridor: center, theme: options.theme };
+            board.userData.hanging = { category, corridor: center, theme };
             for (const side of [-1, 1]) block(board, MAT.steel, side * size * .37, height / 2 + rod / 2, 0, .018, rod, .018);
             return board;
           }
         }
       }
-      return this.wall(x, y, z, yaw, width, height, title, sub, { ...options, back: undefined });
+      const board = this.wall(x, y, z, yaw, width, height, title, sub, { ...options, back: undefined });
+      if (board) board.userData.hanging = { category, corridor: null, theme };
+      return board;
     },
   };
 }

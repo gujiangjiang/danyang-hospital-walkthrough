@@ -300,7 +300,8 @@ function showcase(rig, floor) {
   const { group, place, exhibit, bed, signs } = rig;
   const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
   const banner = (x, z, yaw, w, title, sub, arrow, centered = true) => signs.hanging(x, z, yaw, w, title, sub, {
-    arrow, centered, back: { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: 'arrow-up' },
+    category: 'direction', arrow, centered,
+    back: { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: 'arrow-up' },
   });
   if (floor.id === 1) {
     fixed(counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
@@ -308,7 +309,7 @@ function showcase(rig, floor) {
     // Centre the board on the M2421 entrance axis (x = 17.157), so its
     // complete single-line message is visible immediately after entering.
     signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
-      kind: 'multiway',
+      category: 'direction', kind: 'multiway',
       items: [
         { arrow: 'arrow-left', label: '急诊诊室/医技/药房', arrowFirst: true },
         { arrow: 'arrow-down', label: '挂号收费处' },
@@ -423,7 +424,7 @@ function showcase(rig, floor) {
        const tail = 1.18;
        signs.hanging(x + Math.sin(yaw) * tail, z + Math.cos(yaw) * tail,
          yaw, .98, title, '抢救床位', {
-           theme: 'emergency', kind: 'room', back: { title, sub: '抢救床位' },
+           category: 'reminder', kind: 'room', back: { title, sub: '抢救床位' },
          });
      }
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
@@ -484,7 +485,10 @@ function showcase(rig, floor) {
     banner(39.39, 6.73, 0, 3.92, '急诊留观 · 护理单元', 'OBSERVATION WARD', 'arrow-left', 'z');
     banner(8.12, 15.64, .02, 3.22, 'EICU · 急诊重症监护', 'EMERGENCY INTENSIVE CARE', 'arrow-up', 'x');
     banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-left', 'x');
-    signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', { kind: 'tall' });
+    signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', {
+      category: 'identity', kind: 'tall',
+      back: { title: 'EICU  急诊重症监护', sub: '床旁监护  /  医护工作区' },
+    });
 
     // Traced bed centres and head-wall orientation, grouped by room/row.
     const wardBeds = [
