@@ -2,11 +2,24 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
+const unitPane = new THREE.PlaneGeometry(1, 1);
 
 export function block(group, mat, x, y, z, width, height, depth, yaw = 0) {
   if (width <= 0 || height <= 0 || depth <= 0) return null;
   const mesh = new THREE.Mesh(unitBox, mat);
   mesh.scale.set(width, height, depth);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = yaw;
+  group.add(mesh);
+  return mesh;
+}
+
+// Thin transparent glazing has one surface. A double-sided box blends both
+// its front and back faces, producing unstable reflections as a door turns.
+export function pane(group, mat, x, y, z, width, height, yaw = 0) {
+  if (width <= 0 || height <= 0) return null;
+  const mesh = new THREE.Mesh(unitPane, mat);
+  mesh.scale.set(width, height, 1);
   mesh.position.set(x, y, z);
   mesh.rotation.y = yaw;
   group.add(mesh);

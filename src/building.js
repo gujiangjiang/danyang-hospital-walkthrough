@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
-import { batch, block, boundaryDistanceSq, CollisionMap, inPolygon, onSpan, rectangle, span, surface } from './geometry.js';
+import { batch, block, boundaryDistanceSq, CollisionMap, inPolygon, onSpan, pane, rectangle, span, surface } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
@@ -210,11 +210,17 @@ function doors(group, moving, floor, collision, signs) {
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     onSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth);
     if (glazedOpening && glassHead > high + jambFace) {
-      onSpan(group, finish.glass, edge, high + jambFace, glassHead - .035, .014);
+      const glass = pane(group, finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
+        edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
+      glass.name = '门上固定玻璃';
+      glass.userData.doorGlass = 'transom';
       onSpan(group, screenFrame, edge, glassHead - .035, glassHead, .064);
     }
     if (item.type === 'auto') {
-      onSpan(group, finish.glass, edge, high + .051, top - .032, .018);
+      const glass = pane(group, finish.glass, edge.x, (high + .051 + top - .032) / 2,
+        edge.z, edge.length, top - .032 - high - .051, edge.yaw);
+      glass.name = '自动门上固定玻璃';
+      glass.userData.doorGlass = 'transom';
       onSpan(group, frame, edge, top - .041, top + .009, .16);
       for (const s of [-1, 0, 1]) block(node, frame, s * width / 2, (high + top) / 2, 0, .042, top - high, .13);
       const emergency = edge.x < 30;

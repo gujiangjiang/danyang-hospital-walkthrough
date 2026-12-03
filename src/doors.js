@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
-import { block, inPolygon } from './geometry.js';
+import { block, inPolygon, pane } from './geometry.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
@@ -82,7 +82,9 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
   parent.add(g);
   const frame = finish.doorFrame;
   if (design.glazed) {
-    block(g, finish.glass, 0, height / 2, 0, width - .072, height - .095, .016);
+    const glass = pane(g, finish.glass, 0, height / 2, 0, width - .072, height - .095);
+    glass.name = '门扇玻璃';
+    glass.userData.doorGlass = 'leaf';
     for (const y of [.044, height - .026]) block(g, frame, 0, y, 0, width, .05, .056);
     for (const side of [-1, 1]) block(g, frame, side * (width - .036) / 2, height / 2, 0, .036, height, .056);
     block(g, finish.manifest, 0, 1.12, 0, width - .06, .055, .020);
@@ -103,8 +105,9 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
       block(g, frame, side * (paneW + .022) / 2, (top + bottom) / 2, 0, .022, paneH + .04, .057);
     }
     for (const y of [bottom - .011, top + .011]) block(g, frame, 0, y, 0, paneW, .022, .057);
-    const glass = block(g, finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH, .014);
+    const glass = pane(g, finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH);
     glass.name = '透明观察窗';
+    glass.userData.doorGlass = 'vision';
   } else block(g, design.body, 0, height / 2, 0, width, height, .052);
   block(g, finish.doorGuard, 0, .15, 0, width - .016, .24, .056);
   if (design.kind === 'clinic') block(g, finish.teal, 0, 1.03, 0, width - .025, .032, .055);
