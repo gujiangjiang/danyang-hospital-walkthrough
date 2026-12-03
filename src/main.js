@@ -19,6 +19,12 @@ const fade = document.getElementById('entryFade');
 const clock = new THREE.Clock();
 const doorPreference = 'danyang-walkthrough:door-mode';
 
+// Native selection, image dragging and long-press/context menus interrupt
+// the walkthrough's pointer gestures. Keep buttons and keyboard focus usable.
+for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
+  document.addEventListener(type, event => event.preventDefault(), { capture: true });
+}
+
 function contactLighting(renderer, scene, camera, { mobile = false } = {}) {
   // Safari on iOS commonly exposes EXT_color_buffer_float, but the full-size
   // render target plus GTAO pass is still a very expensive three-pass frame.
