@@ -8,12 +8,24 @@ import { fireCabinetMounts } from './wall-fixtures.js';
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
   const clearance = new CollisionMap([...floor.slab, ...decks]);
+  const structure = new CollisionMap(floor.soffit);
   const solid = [...floor.walls, ...floor.columns, ...(floor.glassPartitions || [])];
-  for (const polygon of solid) clearance.add(polygon);
+  const addStructure = polygon => { clearance.add(polygon); structure.add(polygon); };
+  for (const polygon of solid) addStructure(polygon);
   for (const opening of [...floor.windows, ...floor.doors]) {
     const edge = span(opening.a, opening.b);
     const depth = Math.max(.055, opening.depth || .18);
-    clearance.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
+    addStructure([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
+  }
+  for (const lift of floor.lifts) {
+    // Include the landing face: an open shaft must not widen the measured aisle.
+    const [x, z] = lift.front, [nx, nz] = lift.normal;
+    const [a, b, c, d] = lift.bounds;
+    const left = nx < 0 ? Math.min(a, x - .12) : a;
+    const right = nx > 0 ? Math.max(c, x + .12) : c;
+    const north = nz < 0 ? Math.min(b, z - .12) : b;
+    const south = nz > 0 ? Math.max(d, z + .12) : d;
+    structure.add([rectangle((left + right) / 2, (north + south) / 2, right - left, south - north)]);
   }
   for (const cabinet of fireCabinetMounts(floor.id)) {
     clearance.add([rectangle(cabinet.x, cabinet.z, cabinet.width + .24, .32, cabinet.yaw)]);
@@ -44,6 +56,59 @@ export function wayfinding(group, floor, decks) {
 
   function reserve(x, z, yaw, width) {
     clearance.add([rectangle(x, z, width, .048, yaw)]);
+  }
+
+  function corridorCenter(x, z, requestedAxis) {
+    if (!structure.clear(x, z, 0)) return null;
+    const spans = [];
+    for (const axis of requestedAxis ? [requestedAxis] : ['x', 'z']) {
+      const dx = axis === 'x' ? 1 : 0, dz = axis === 'z' ? 1 : 0;
+      const edge = direction => {
+        let near = 0, far = 0;
+        while (far < 12 && structure.clear(x + dx * far * direction, z + dz * far * direction, 0)) {
+          near = far; far += .08;
+        }
+        if (far >= 12) return null;
+        for (let i = 0; i < 12; i++) {
+          const middle = (near + far) / 2;
+          if (structure.clear(x + dx * middle * direction, z + dz * middle * direction, 0)) near = middle;
+          else far = middle;
+        }
+        return (axis === 'x' ? x : z) + direction * (near + far) / 2;
+      };
+      const min = edge(-1), max = edge(1);
+      if (min === null || max === null || max - min < 1.8 || max - min > 8) continue;
+      spans.push({ axis, min, max, middle: (min + max) / 2, width: max - min });
+    }
+    return spans.sort((a, b) => a.width - b.width)[0] || null;
+  }
+
+  function clearSight(ax, az, bx, bz) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / .06));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      if (!structure.clear(ax + (bx - ax) * t, az + (bz - az) * t, .025)) return false;
+    }
+    return true;
+  }
+
+  function aisleSight(x, z, yaw, width, center) {
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    if (Math.abs(center.axis === 'x' ? cos : sin) < .9) return true;
+    for (const direction of [-1, 1]) {
+      let ax = x + (center.axis === 'z' ? direction * 4 : 0);
+      let az = z + (center.axis === 'x' ? direction * 4 : 0);
+      const approach = corridorCenter(ax, az, center.axis);
+      if (!approach || approach.axis !== center.axis) continue;
+      if (center.axis === 'x') ax = approach.middle;
+      else az = approach.middle;
+      if (!clearSight(ax, az, x, z)) continue;
+      for (let i = 0; i <= 8; i++) {
+        const across = (i / 8 - .5) * width;
+        if (!clearSight(ax, az, x + cos * across, z - sin * across)) return false;
+      }
+    }
+    return true;
   }
 
   // Select the nearest usable face parallel to the intended sign. The rear
@@ -188,15 +253,28 @@ export function wayfinding(group, floor, decks) {
       const rod = .54 - height / 2;
       const cos = Math.cos(yaw);
       const sin = Math.sin(yaw);
+      const reference = typeof options.centered === 'object' ? options.centered : null;
+      const center = options.centered ? corridorCenter(reference?.x ?? x, reference?.z ?? z,
+        reference?.axis ?? (typeof options.centered === 'string' ? options.centered : null)) : null;
+      if (center) {
+        if (center.axis === 'x') x = center.middle;
+        else z = center.middle;
+        // Keep the ends clear of projecting room blades on both aisle walls.
+        const across = Math.abs(center.axis === 'x' ? cos : sin);
+        if (across > .01) width = Math.min(width, (center.width - 1.10) / across);
+      }
       for (const factor of [1, .87, .73, .61]) {
         const size = width * factor;
         for (const normal of [0, .38, -.38, .76, -.76, 1.12, -1.12]) {
-          for (const sideways of [0, .28, -.28, .57, -.57, .91, -.91]) {
-            const a = x + cos * sideways + sin * normal;
-            const b = z - sin * sideways + cos * normal;
+          for (const sideways of center ? [0] : [0, .28, -.28, .57, -.57, .91, -.91]) {
+            // A centred sign may move along the aisle or shrink, never drift sideways.
+            const a = center ? x + (center.axis === 'z' ? normal : 0) : x + cos * sideways + sin * normal;
+            const b = center ? z + (center.axis === 'x' ? normal : 0) : z - sin * sideways + cos * normal;
             if (!fits(a, b, yaw, size, true)) continue;
+            if (center && !aisleSight(a, b, yaw, size, center)) continue;
             reserve(a, b, yaw, size);
             const board = sign(group, a, y, b, yaw, size, height, title, sub, options);
+            board.userData.hanging = { corridor: center };
             for (const side of [-1, 1]) block(board, MAT.steel, side * size * .37, height / 2 + rod / 2, 0, .018, rod, .018);
             return board;
           }
