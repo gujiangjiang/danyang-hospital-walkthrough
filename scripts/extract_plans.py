@@ -616,7 +616,9 @@ def build_floor(page, number):
     # 在全局缓冲、精度处理与房间简化完成后局部切出服务窗，避免一个
     # 新窗改变GEOS环起点，从而让无关墙边/房间产生毫米级简化差异。
     if service_windows:
-        service_cutouts = union_all([span_box(w['a'], w['b'], w['depth'] + .065) for w in service_windows])
+        # 未核对的A-WINDOW候选会在轴东侧生成偏移60mm的假实墙带；
+        # 同窗长范围内一并切除该带，立面仍使用原图182mm墙厚。
+        service_cutouts = union_all([span_box(w['a'], w['b'], w['depth'] + .18) for w in service_windows])
         wall = wall.difference(service_cutouts)
         windows += service_windows
 

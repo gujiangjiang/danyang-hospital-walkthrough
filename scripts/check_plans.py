@@ -83,7 +83,7 @@ def check(floor):
         assert dist(pharmacy['b'], (6.001, 7.988)) < .002
         assert abs(dist(pharmacy['a'], pharmacy['b']) - 2.197) < .002
         assert len(pharmacy['worktops']) == 2 and not pharmacy['outside']
-        assert walls.intersection(LineString([pharmacy['a'], pharmacy['b']]).buffer(.06, cap_style=2)).area < .00001, '原图发药窗口不可重建为实墙'
+        assert walls.intersection(LineString([pharmacy['a'], pharmacy['b']]).buffer(.16, cap_style=2)).area < .00001, '原图发药窗口不可保留偏移的假实墙层'
         for at in [(6.001, 5.45), (6.001, 8.30), (3.0, 8.60)]:
             assert basin_solids.covers(Point(at)), ('药房窗两端墙柱及妇科分隔墙必须保留', at)
         assert any(room.covers(Point(2.951, 5.665)) and not room.covers(Point(7.2, 6.9))
