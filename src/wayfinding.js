@@ -201,7 +201,8 @@ export function wayfinding(group, floor, decks) {
           if (Math.abs(tangent) < edge.length / 2 + .34) continue;
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
-          screen.position.set(p.x, 1.62, p.z);
+          screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };
+          screen.position.set(p.x, 1.44, p.z);
           screen.rotation.y = p.yaw;
           group.add(screen);
           const normalX = Math.sin(p.yaw), normalZ = Math.cos(p.yaw);
@@ -210,6 +211,7 @@ export function wayfinding(group, floor, decks) {
             p.yaw + Math.PI / 2, .38, .86, name, '',
             { kind: 'vertical', theme: 'clinical', back: { title: name, sub: '' } });
           blade.name = `${name} · 双面侧向科室牌`;
+          blade.userData.departmentBlade = name;
           for (const y of [-.30, .30]) block(blade, MAT.steel, 0, y, 0, .43, .024, .023);
           return { screen, blade };
         }
