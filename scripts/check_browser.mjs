@@ -275,10 +275,11 @@ try {
       assert(head.x>.69&&head.z>.69,'Diagonal bed head must face southeast into the resuscitation room: '+number);
       const pendant=h.built[0].group.getObjectByName('抢救床 0'+number+' · 吊塔与心电监护');
       assert(pendant,'Missing pendant for diagonal resuscitation bed '+number);
-      const bedRotation=bed.getWorldQuaternion(new THREE.Quaternion());
-      const pendantRotation=pendant.getWorldQuaternion(new THREE.Quaternion());
-      assert(Math.abs(bedRotation.dot(pendantRotation))>.999,'Pendant must face the same way as its bed: '+number);
-      return {number,yaw:bed.rotation.y,headTowardRoom:true,pendantAligned:true};
+      assert(Math.abs(pendant.rotation.y+Math.PI/2)<.001,'Diagonal pendant must turn away from the doorway side: '+number);
+      const arm=new THREE.Vector3(1,0,0).applyQuaternion(pendant.getWorldQuaternion(new THREE.Quaternion()));
+      assert(arm.x<-.69&&arm.z<-.69&&arm.dot(head)<-.999,
+        'Pendant must use the room-facing side, opposite the doorway-facing equipment direction: '+number);
+      return {number,yaw:bed.rotation.y,headTowardRoom:true,pendantOnInteriorSide:true};
     });
     const hanging={green:0,red:0,centered:0,faces:0};
     const restroomIcons={male:0,female:0,accessible:0};

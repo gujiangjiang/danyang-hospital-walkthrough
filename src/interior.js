@@ -400,11 +400,12 @@ function showcase(rig, floor) {
     // ceiling pendants face southeast into the resuscitation room.
     const diagonalBedYaw = -3 * Math.PI / 4;
     const resuscitationBeds = [[25.68, 11.62, E], [25.68, 14.27, E], [25.68, 17.42, E],
-      [17.99, 15.54, 0], [20.81, 15.62, 0], [13.43, 16.24, diagonalBedYaw], [15.32, 18.31, diagonalBedYaw],
+      [17.99, 15.54, 0], [20.81, 15.62, 0],
+      [13.43, 16.24, diagonalBedYaw, -Math.PI / 2], [15.32, 18.31, diagonalBedYaw, -Math.PI / 2],
       [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.55, 24.45, 0],
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
       [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
-    resuscitationBeds.forEach(([x, z, yaw], i) => bed(x, z, yaw, true, true, i + 1));
+    resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, true, true, i + 1, pendantYaw));
     fixed(prop.medCart(), 22.1, 24.67, Math.PI, [.63, .55]);
     fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
@@ -735,7 +736,7 @@ export function furnish(group, floor, collision, signs) {
     return true;
   };
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
-  const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null) => {
+  const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0) => {
     const item = prop.hospitalBed({ icu });
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
@@ -745,7 +746,12 @@ export function furnish(group, floor, collision, signs) {
     onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
     if (resusNumber !== null) {
       const number = String(resusNumber).padStart(2, '0');
-      setup.add(prop.resuscitationPendant(floor.ceiling, number));
+      const pendant = prop.resuscitationPendant(floor.ceiling, number);
+      // The pendant needs its own quarter-turn in the opposite direction from
+      // the earlier setting: that places the articulated arm and monitor on the
+      // room-facing side instead of leaving them aimed toward the doorway.
+      pendant.rotation.y = pendantYaw;
+      setup.add(pendant);
     } else {
       onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
     }
