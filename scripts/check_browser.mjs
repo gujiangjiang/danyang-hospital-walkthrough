@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+// Exercise the installed Google Chrome through CDP without an extra browser
+// dependency or the user's existing browser profile. Start npm run dev first.
+const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
+assert.ok(fs.existsSync(chrome), 'Set CHROME_PATH to an installed Chrome executable.');
+const output = process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode');
+fs.mkdirSync(output, { recursive: true });
+const profile = fs.mkdtempSync(path.join(output, 'hospital-chrome-'));
+const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+  '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+let socket;
+try {
+  const endpoint = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 15000);
+    let log = '';
+    child.once('error', error => { clearTimeout(timeout); reject(error); });
+    child.stderr.on('data', chunk => {
+      log += chunk;
+      const match = log.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      if (match) { clearTimeout(timeout); resolve(match[1]); }
+    });
+    child.once('exit', code => { clearTimeout(timeout); reject(new Error(`Chrome exited: ${code}`)); });
+  });
+  socket = new WebSocket(endpoint);
+  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+  let nextId = 0;
+  const pending = new Map(), errors = [], loadWaiters = new Set();
+  socket.addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.text);
+    if (message.method === 'Page.loadEventFired') {
+      for (const resolve of loadWaiters) resolve();
+      loadWaiters.clear();
+    }
+    const entry = pending.get(message.id);
+    if (!entry) return;
+    pending.delete(message.id); clearTimeout(entry.timeout);
+    if (message.error) entry.reject(new Error(JSON.stringify(message.error)));
+    else entry.resolve(message.result);
+  });
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    const id = ++nextId;
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 30000);
+    pending.set(id, { resolve, reject, timeout });
+    socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+  });
+  const version = await send('Browser.getVersion');
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const command = (method, params) => send(method, params, sessionId);
+  const loaded = () => new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Page load timed out')), 30000);
+    loadWaiters.add(() => { clearTimeout(timeout); resolve(); });
+  });
+  const evaluate = async expression => {
+    const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result.value;
+  };
+  const frames = () => evaluate('new Promise(resolve => {const end=performance.now()+150;function tick(){performance.now()>=end?resolve():requestAnimationFrame(tick)}requestAnimationFrame(tick)})');
+  const ready = () => evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){if(window.__hospital)return resolve(true);if(performance.now()>end)return reject(new Error('Scene did not initialize'));requestAnimationFrame(check)}check()})`);
+  await command('Runtime.enable');
+  await command('Page.enable');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  const desktopLoad = loaded();
+  await command('Page.navigate', { url: origin }); await desktopLoad;
+  await ready();
+  await evaluate('window.__hospital.go(1,42,10.8,42,4.5)');
+  const key = (type, code, key, virtual) => command('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode: virtual });
+  const before = await evaluate('window.__hospital.player.position.z');
+  await key('keyDown', 'KeyW', 'w', 87); await frames(); await key('keyUp', 'KeyW', 'w', 87);
+  const forward = await evaluate('window.__hospital.player.position.z');
+  assert.ok(forward < before, 'Chrome: W must move forward');
+  await key('keyDown', 'KeyS', 's', 83); await frames(); await key('keyUp', 'KeyS', 's', 83);
+  const backward = await evaluate('window.__hospital.player.position.z');
+  assert.ok(backward > forward, 'Chrome: S must move backward');
+  await frames();
+  assert.equal(await evaluate('window.__hospital.player.position.z'), backward, 'Chrome: key release must stop walking');
+  const mouse = (type, x, y, buttons = 0, button = 'none') => command('Input.dispatchMouseEvent', { type, x, y, buttons, button });
+  const yaw = await evaluate('window.__hospital.player.yaw');
+  await mouse('mouseMoved', 650, 500); await mouse('mouseMoved', 680, 520);
+  assert.equal(await evaluate('window.__hospital.player.yaw'), yaw, 'Chrome: mouse hover must not turn');
+  await mouse('mousePressed', 680, 520, 1, 'left'); await mouse('mouseMoved', 780, 520, 1);
+  const dragged = await evaluate('window.__hospital.player.yaw');
+  assert.notEqual(dragged, yaw, 'Chrome: left drag must turn');
+  await mouse('mouseReleased', 780, 520, 0, 'left'); await mouse('mouseMoved', 850, 520);
+  assert.equal(await evaluate('window.__hospital.player.yaw'), dragged, 'Chrome: releasing left mouse must end camera motion');
+  assert.equal(await evaluate('document.pointerLockElement'), null, 'Chrome must never auto-lock the pointer');
+
+  const scene = await evaluate(`(async()=>{
+    const h=window.__hospital;
+    const {rectangle}=await import('/src/geometry.js');
+    const {footprintsOverlap}=await import('/src/clearance.js');
+    const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
+    const assert=(ok,message)=>{if(!ok)throw new Error(message)};
+    let fixtures=0,boards=0,doors=0;
+    for(const b of h.built){
+      for(const a of b.group.children.map(c=>c.userData.furnitureClearance).filter(Boolean)){
+        assert(a.restrooms.every(f=>f.placed),'A restroom fixture was rejected');fixtures+=a.restrooms.length;
+      }
+      const signs=[];
+      b.group.traverse(o=>{const m=o.userData.sign||o.userData.wallMounted;if(!m)return;
+        const p=o.getWorldPosition(h.player.position.clone()),normal=o.getWorldDirection(h.player.position.clone());
+        signs.push({name:o.name,x:p.x,z:p.z,y:p.y-b.floor.y,width:m.width,height:m.height,yaw:Math.atan2(normal.x,normal.z)});
+      });
+      boards+=signs.length;
+      for(const c of fireCabinetMounts(b.floor.id))for(const p of signs){
+        assert(!(Math.abs(c.y-p.y)<(c.height+p.height)/2&&footprintsOverlap(rectangle(c.x,c.z,c.width,.32,c.yaw),rectangle(p.x,p.z,p.width,.06,p.yaw))), 'Fire cabinet overlaps '+p.name);
+      }
+      const d=b.doors.find(d=>d.label.includes('卫生间'));
+      assert(d,'Missing restroom door');
+      d.activate();for(let i=0;i<30;i++)d.update(.05,null,'manual');assert(d.open>.99,'Manual door failed');
+      for(let i=0;i<160;i++)d.update(.05,null,'manual');assert(d.open===0,'Door did not close');
+      const points=[];for(let x=d.x-1.2;x<=d.x+1.2;x+=.3)for(let z=d.z-1.2;z<=d.z+1.2;z+=.3){if(b.collision.clear(x,z))points.push({x,z});}
+      const observer=points.find(p=>{d.update(.001,p,'auto');return d.target===1;});assert(observer,'Auto door unreachable');
+      for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
+    }
+    assert(fixtures===37,'Wrong restroom fixture count');
+    for(let x=39.4;x<=42.5;x+=.2)for(let z=13.8;z<=15.2;z+=.1)assert(h.built[0].collision.clear(x,z),'One-floor lobby not connected');
+    for(const b of h.built.slice(1))assert(b.floor.doors.filter(d=>Math.abs(d.a[1]-14.37)<.01&&d.a[0]>39&&d.a[0]<43&&d.b[0]>39&&d.b[0]<43).length===2,'Upper lobby doors changed');
+    h.ui.guide(1);document.getElementById('cadMode').click();
+    assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
+    h.ui.closeGuide();
+    const car=h.lifts.cars.find(c=>c.id==='DT1');
+    assert(Array.from({length:12},(_,i)=>i+4).every(f=>car.request(f)===false),'Reserved floors must remain locked');
+    assert(car.request(3,true),'Elevator did not accept floor 3');let arrived=false,intermediate=false;
+    for(let i=0;i<220;i++){car.update(.05,1,{x:car.x-car.nx,z:car.z-car.nz},()=>{arrived=true});if(car.y>0&&car.y<9)intermediate=true;}
+    assert(arrived&&intermediate&&car.floor===3&&car.y===9,'Cabin did not physically travel to floor 3');
+    h.ui.elevator(car);assert(document.querySelectorAll('#liftButtons [aria-disabled="true"]').length===12,'Reserved floor UI not locked');document.getElementById('lift').close();
+    const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
+    assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
+    h.go(3,36.3,16.1,36.3,14.4,9,.03);
+    return {fixtures,boards,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+  })()`);
+  await frames();
+  const capture = async name => {
+    const { data } = await command('Page.captureScreenshot', { format: 'png' });
+    const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
+  };
+  const screenshots = [await capture('ward-fire-clearance')];
+  await evaluate('window.__hospital.go(1,42,10.8,42,4.5)'); await frames(); screenshots.push(await capture('restroom-entrances'));
+  await evaluate('window.__hospital.go(1,3.1,30.7,1.35,32.29,0,-.12)'); await frames(); screenshots.push(await capture('instrument-cabinet'));
+
+  await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const mobileLoad = loaded();
+  await command('Page.reload'); await mobileLoad; await ready();
+  const button = await evaluate(`(()=>{window.__hospital.go(1,42,10.8,42,4.5);const r=document.querySelector('[data-move="KeyW"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,z:window.__hospital.player.position.z}})()`);
+  await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: button.x, y: button.y, id: 1 }] }); await frames();
+  await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const touchZ = await evaluate('window.__hospital.player.position.z');
+  assert.ok(touchZ < button.z, 'Mobile touch direction must move forward');
+  await frames();
+  assert.equal(await evaluate('window.__hospital.player.position.z'), touchZ, 'Mobile release must stop movement');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await command('Emulation.setTouchEmulationEnabled', { enabled: false });
+  const offlineLoad = loaded();
+  await command('Page.navigate', { url: new URL('../dist/index.html', import.meta.url).href }); await offlineLoad;
+  const offline = await evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){const button=document.getElementById('enter');if(button&&!button.disabled){button.click();return resolve(!document.getElementById('hud').hidden&&document.getElementById('scene').width>0)}if(performance.now()>end)return reject(new Error('Offline build did not initialize'));requestAnimationFrame(check)}check()})`);
+  assert.equal(offline, true, 'Offline single-file build must initialize without a server');
+  assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
+  console.log(JSON.stringify({ browser: version.product, desktop: { forward: true, backward: true, keyRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, screenshots }, null, 2));
+} finally {
+  socket?.close();
+  child.kill('SIGTERM');
+  await new Promise(resolve => { if(child.exitCode!==null)resolve();else child.once('exit',resolve); });
+  fs.rmSync(profile, { recursive: true, force: true });
+}
