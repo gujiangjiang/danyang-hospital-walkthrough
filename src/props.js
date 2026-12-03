@@ -968,8 +968,11 @@ export function handWashBasin() {
   g.add(tap);
   put(g, cyl(.026, .024, MAT.steel, 20), 0, .857, -.15);
   put(g, box(.024, .018, .009, MAT.plasticDark), 0, .90, -.133);
-  put(g, cyl(.022, .25, MAT.chrome, 12), 0, .52, -.04);
-  put(g, box(.045, .045, .15, MAT.chrome), 0, .393, -.095);
+  // The CAD symbol is wall-mounted, but the visible drain/support must still
+  // meet the finished floor. The old short stem stopped in mid-air below the
+  // bowl and made some sinks look detached when viewed from the side.
+  put(g, cyl(.026, .68, MAT.chrome, 12), 0, .36, -.04);
+  put(g, box(.08, .03, .18, MAT.chrome), 0, .015, -.095);
   put(g, box(.078, .16, .07, MAT.plasticWhite), .208, 1.15, -.173);
   put(g, box(.043, .03, .02, MAT.plasticDark), .208, 1.086, -.132);
   put(g, box(.12, .14, .06, MAT.plasticWhite), -.195, 1.15, -.177);

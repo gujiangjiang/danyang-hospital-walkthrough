@@ -196,8 +196,21 @@ function cadWorkplaces(rig, floor) {
 
 function cadWashbasins(rig, floor) {
   for (const basin of floor.washbasins || []) {
-    const [x, z] = basin.at;
-    rig.place(prop.handWashBasin(), x, z, basin.yaw, [.56, .45], false);
+    // One 建筑14 symbol sits beside the east face of a structural column
+    // rather than a wall. Rotate it onto that column so its backsplash and
+    // the floor-reaching drain both have a real fixing point. The remaining
+    // CAD symbols already align with a wall face and retain their surveyed
+    // coordinates and orientation.
+    const columnMount = floor.id === 1
+      && Math.abs(basin.at[0] - 21.558) < .01
+      && Math.abs(basin.at[1] - 13.766) < .01;
+    const [x, z] = columnMount ? [21.13, 13.95] : basin.at;
+    const yaw = columnMount ? TURN : basin.yaw;
+    const item = prop.handWashBasin();
+    item.name = columnMount ? '图纸圆形洗手池 · 柱面固定' : '图纸圆形洗手池 · 墙面固定';
+    item.userData.fixtureMount = columnMount ? 'column' : 'wall';
+    rig.place(item, x, z, yaw, [.56, .45], false);
+    rig.basinAudit?.push({ original: basin.at, at: [x, z], yaw, mount: item.userData.fixtureMount });
   }
   for (const bank of floor.basinBanks || []) {
     const item = bank.kind === 'trough' ? prop.scrubSink(bank) : prop.vanityBank(bank.width, bank.depth, bank.taps);
@@ -644,7 +657,7 @@ export function furnish(group, floor, collision, signs) {
   const firstChild = group.children.length;
   const placedObjects = new Set();
   const clearances = openingClearances(floor);
-  const audit = { placed: [], relocated: [], rejected: [] };
+  const audit = { placed: [], relocated: [], rejected: [], basins: [] };
   if (import.meta.env.DEV) group.userData.furnitureClearance = audit;
   const reserve = (polygon, name) => {
     if (blocksOpening(polygon, clearances)) {
@@ -725,7 +738,7 @@ export function furnish(group, floor, collision, signs) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, bed, collision, signs, reserve };
+  const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins };
   cadWashbasins(rig, floor);
   cadWorkplaces(rig, floor);
   showcase(rig, floor);

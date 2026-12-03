@@ -4,10 +4,11 @@
 from collections import Counter
 from itertools import combinations
 import json
-from math import dist
+from math import cos, dist, pi, sin
 
 from shapely import affinity, union_all
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import nearest_points
 
 from cad_openings import overlap
 from extract_plans import ROOT, span_box
@@ -20,8 +21,31 @@ def polygons(floor, key):
 def check(floor):
     number = floor['id']
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
-    basins = [affinity.translate(affinity.rotate(box(-.28, -.225, .28, .225), -b['yaw'] * 180 / 3.141592653589793,
-                                               origin=(0, 0)), xoff=b['at'][0], yoff=b['at'][1]) for b in floor['washbasins']]
+    basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
+                              for p in polygons(floor, key)])
+    basins = []
+    for index, basin in enumerate(floor['washbasins']):
+        # 建筑14 / 一层第 15 个圆盆偏离墙面，改装到最近结构柱的东面。
+        column_mount = number == 1 and index == 14
+        at = [21.13, 13.95] if column_mount else basin['at']
+        yaw = pi / 2 if column_mount else basin['yaw']
+        installed = affinity.translate(affinity.rotate(box(-.28, -.225, .28, .225),
+                                                       -yaw * 180 / pi,
+                                                       origin=(0, 0)), xoff=at[0], yoff=at[1])
+        basins.append(installed)
+
+        # Every circular basin has an actual wall/column behind its backsplash;
+        # the centre-to-support offset follows the fixture's local -Z axis.
+        centre = Point(at)
+        support = nearest_points(centre, basin_solids)[1]
+        dx, dz = support.x - at[0], support.y - at[1]
+        support_distance = centre.distance(support)
+        rear_x, rear_z = -sin(yaw), -cos(yaw)
+        alignment = (dx * rear_x + dz * rear_z) / max(support_distance, 1e-9)
+        assert .19 <= support_distance <= .40 and alignment >= .85, (
+            number, 'basin must be fixed to the wall or column behind it', basin, at, yaw,
+            support_distance, alignment,
+        )
     assert len(floor['basinBanks']) == {1: 0, 2: 6, 3: 2}[number], 'Missing wash trough or vanity bank'
     basins += [affinity.translate(affinity.rotate(box(-b['width'] / 2, -b['depth'] / 2, b['width'] / 2, b['depth'] / 2),
                                                 -b['yaw'] * 180 / 3.141592653589793, origin=(0, 0)),
