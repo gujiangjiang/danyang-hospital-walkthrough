@@ -5,6 +5,7 @@ import { block, inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
+import { fireCabinetMounts } from './wall-fixtures.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -494,7 +495,7 @@ function showcase(rig, floor) {
     fixed(prop.linenTrolley(), 8.87, 6.45, 0, [.56, .71]);
     fixed(prop.medCart(), 4.52, 27.95, TURN, [.59, .55]);
     fixed(prop.wheelchair(), 42.88, 14.99, TURN, [.68, .83]);
-    posterBank(signs, 35.50, 14.16, 0, ['病区探视', '安静护理']);
+    posterBank(signs, 37.0, 14.16, 0, ['病区探视', '安静护理']);
     exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、监护屏、床旁吊臂、隐私围帘和护士站的布置。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
   }
 }
@@ -657,13 +658,9 @@ function fitRooms(rig, floor) {
   // 建筑14「扩大前室」与谈话间外走廊交界没有设备符号，保持过道净空。
   // Mount cabinets into clear wall runs, facing the corridor, instead of
   // placing freestanding boxes in the walking path.
-  for (const [x, z, yaw] of (floor.id === 1 ? [[33.95, 16.578, Math.PI], [48.858, 27, -TURN]]
-    : floor.id === 2 ? [[31.20, 9.10, TURN], [40.0, 16.578, Math.PI]]
-    : [[35.60, 14.41, 0], [6.0, 19.55, TURN]])) {
+  for (const { x, z, yaw } of fireCabinetMounts(floor.id)) {
     if (!collision.slab.some(p => inPolygon(p, x, z))) continue;
-    const faceOffset = .06;
-    onObject(group, prop.fireCabinet(), x + Math.sin(yaw) * faceOffset, 0,
-      z + Math.cos(yaw) * faceOffset, yaw);
+    onObject(group, prop.fireCabinet(), x, 0, z, yaw);
   }
 }
 

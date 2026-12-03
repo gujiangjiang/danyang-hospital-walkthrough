@@ -1380,6 +1380,8 @@ export function poster({ w = 0.8, h = 1.1, title = '健康宣教', tint = '#e8f2
     c.fillText('丹阳市人民医院 · 院感科', 30, 420);
   });
   const g = new THREE.Group();
+  g.name = `${title} · 宣传板`;
+  g.userData.wallMounted = { width: w + .05, height: h + .05, title };
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
   p.position.z = 0.021;
   g.add(p);

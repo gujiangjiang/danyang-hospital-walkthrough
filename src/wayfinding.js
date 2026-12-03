@@ -2,6 +2,7 @@ import { MAT } from './materials.js';
 import { sign } from './finishes.js';
 import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
 import { queueDisplay } from './props.js';
+import { fireCabinetMounts } from './wall-fixtures.js';
 
 // Signs have their own clearance check: a door appears as a header at sign
 // height, but a sign should never add an obstacle to the walking collision map.
@@ -13,6 +14,9 @@ export function wayfinding(group, floor, decks) {
     const edge = span(opening.a, opening.b);
     const depth = Math.max(.055, opening.depth || .18);
     clearance.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
+  }
+  for (const cabinet of fireCabinetMounts(floor.id)) {
+    clearance.add([rectangle(cabinet.x, cabinet.z, cabinet.width + .24, .32, cabinet.yaw)]);
   }
 
   const faces = [];
@@ -55,26 +59,30 @@ export function wayfinding(group, floor, decks) {
       if (size < width * (fixedWidth ? .999 : .68)) continue;
       const [sx, sz] = edge.start;
       const projected = (x - sx) * edge.dx + (z - sz) * edge.dz;
-      const t = Math.max(size / 2 + .03, Math.min(edge.length - size / 2 - .03, projected));
-      const px = sx + t * edge.dx - Math.sign(align) * edge.dz * .038;
-      const pz = sz + t * edge.dz + Math.sign(align) * edge.dx * .038;
-      const heading = edge.yaw + (align < 0 ? Math.PI : 0);
-      const distance = Math.hypot(x - px, z - pz);
-      const score = distance + (width - size) * .34;
-      if (distance > 1.65 || (best && score >= best.score) || !fits(px, pz, heading, size)) continue;
-      best = { x: px, z: pz, yaw: heading, width: size, score };
+      for (const shift of [0, -.40, .40, -.80, .80, -1.20, 1.20]) {
+        const t = Math.max(size / 2 + .03, Math.min(edge.length - size / 2 - .03, projected + shift));
+        const px = sx + t * edge.dx - Math.sign(align) * edge.dz * .038;
+        const pz = sz + t * edge.dz + Math.sign(align) * edge.dx * .038;
+        const heading = edge.yaw + (align < 0 ? Math.PI : 0);
+        const distance = Math.hypot(x - px, z - pz);
+        const score = distance + (width - size) * .34;
+        if (distance > 1.65 || (best && score >= best.score) || !fits(px, pz, heading, size)) continue;
+        best = { x: px, z: pz, yaw: heading, width: size, score };
+      }
     }
     return best;
   }
 
   return {
     mounted(item, x, y, z, yaw, width) {
+      width = Math.max(width, item.userData.wallMounted?.width || 0);
       const p = wallPose(x, z, yaw, width, true);
       if (!p) return;
       reserve(p.x, p.z, p.yaw, p.width);
       item.position.set(p.x, y, p.z);
       item.rotation.y = p.yaw;
       group.add(item);
+      return item;
     },
     wall(x, y, z, yaw, width, height, title, sub, options) {
       const p = wallPose(x, z, yaw, width);
