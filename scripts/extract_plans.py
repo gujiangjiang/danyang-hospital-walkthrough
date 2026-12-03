@@ -555,7 +555,9 @@ def build_floor(page, number):
         t = normal(n)
         a, b = [(p[0] + s * t[0] * offset, p[1] + s * t[1] * offset) for s in (-1, 1)]
         lift_patches.append(span_box(a, b, .67))
-    openings_override = reviewed_windows(number)
+    reviewed = reviewed_windows(number)
+    service_windows = [w for w in reviewed if w['type'] == 'pharmacy']
+    openings_override = [w for w in reviewed if w['type'] != 'pharmacy']
     reviewed_cutouts = [span_box(w['a'], w['b'], w['depth'] + .065) for w in openings_override]
     passages = union_all(door_patches + lift_patches + reviewed_cutouts)
     wall = wall.difference(passages.union(columns)).simplify(.005, preserve_topology=True)
@@ -609,6 +611,14 @@ def build_floor(page, number):
     cells = sorted(polies(floorplate.difference(sealed)), key=lambda p: -p.area)
     rooms = [p.simplify(.045, preserve_topology=True) for p in cells if p.area >= 1.1]
     labels = [[text, points([at])[0]] for text, at in room_text(page)]
+
+    # 建筑14发药台保留地面层的实体隔挡，房间分区仍按原封闭墙线。
+    # 在全局缓冲、精度处理与房间简化完成后局部切出服务窗，避免一个
+    # 新窗改变GEOS环起点，从而让无关墙边/房间产生毫米级简化差异。
+    if service_windows:
+        service_cutouts = union_all([span_box(w['a'], w['b'], w['depth'] + .065) for w in service_windows])
+        wall = wall.difference(service_cutouts)
+        windows += service_windows
 
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
