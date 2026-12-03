@@ -68,7 +68,7 @@ export function finishMaterials() {
 
 const signMaterials = new Map();
 const scrollingSigns = new Set();
-const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
+const colors = { wayfinding: '#193f34', emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
@@ -155,7 +155,7 @@ export function signFace(title, sub, options = {}) {
       return;
     }
     if (kind === 'multiway') {
-      ctx.fillStyle = '#7f2e27'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = background; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 9);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       const labels = items.map(item => item.label.replace(/\s*\n\s*/g, '/'));

@@ -367,7 +367,7 @@ export function signTexture(title, sub = '', {
 
   const tex = canvasTex(w, h, (g) => {
     if (kind === 'hanging') {
-      g.fillStyle = '#0e5b7d';
+      g.fillStyle = '#193f34';
       g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,255,255,0.06)';
       g.fillRect(0, 0, w, 10);
@@ -377,12 +377,12 @@ export function signTexture(title, sub = '', {
       g.textAlign = 'left';
       g.fillText(title, arrow ? 210 : 44, sub ? h * 0.4 : h * 0.52);
       if (sub) {
-        g.fillStyle = 'rgba(220,244,252,0.85)';
+        g.fillStyle = '#e3eee8';
         g.font = `400 ${Math.min(52, h * 0.19)}px "PingFang SC",sans-serif`;
         g.fillText(sub, arrow ? 210 : 44, h * 0.75);
       }
       if (arrow) {
-        g.fillStyle = '#7fd8ec';
+        g.fillStyle = '#f7fdf9';
         drawSignArrow(g, arrow, 105, h * 0.54, h * .62);
       }
     } else if (kind === 'directory') {

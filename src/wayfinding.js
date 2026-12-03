@@ -243,6 +243,11 @@ export function wayfinding(group, floor, decks) {
       return light;
     },
     hanging(x, z, yaw, width, title, sub, options) {
+      // Direction boards share one palette; clinical bed-zone tags retain red.
+      if (options.kind !== 'room') options = {
+        ...options, theme: 'wayfinding',
+        back: options.back && { ...options.back, theme: 'wayfinding' },
+      };
       const y = floor.ceiling - .53;
       const height = options.kind === 'room' ? .225 : .405;
       if (options.kind !== 'multiway') {
@@ -274,7 +279,7 @@ export function wayfinding(group, floor, decks) {
             if (center && !aisleSight(a, b, yaw, size, center)) continue;
             reserve(a, b, yaw, size);
             const board = sign(group, a, y, b, yaw, size, height, title, sub, options);
-            board.userData.hanging = { corridor: center };
+            board.userData.hanging = { corridor: center, theme: options.theme };
             for (const side of [-1, 1]) block(board, MAT.steel, side * size * .37, height / 2 + rod / 2, 0, .018, rod, .018);
             return board;
           }
