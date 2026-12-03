@@ -75,6 +75,7 @@ npm run build
 python3 -m pip install PyMuPDF 'Shapely>=2,<3'
 python3 scripts/extract_plans.py
 python3 scripts/check_plans.py
+python3 scripts/check_columns.py
 python3 scripts/check_scene.py
 node scripts/check_clearance.mjs
 node scripts/check_restrooms.mjs

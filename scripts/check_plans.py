@@ -67,6 +67,12 @@ def check(floor):
                for z in [23.85 + i * .05 for i in range(109)]), (
         number, 'The corridor centre line must retain a clear, walkable route',
     )
+    # 建筑15的防火窗装修注记曾被配对成两条实体墙，最远伸到 x=7.062。
+    # Check the whole wall-side strip at the paediatrics entrance, rather than
+    # only the corridor centre or the unchanged column fill rectangles.
+    assert not union_all(polygons(floor, 'walls')).intersects(box(6.096, 18.91, 8.49, 21.09)), (
+        number, '儿科门边原图齐平墙面外不得生成文字或引线形成的突出墙体',
+    )
     print(f'{number}F: CAD 走道净空带、中线及8个结构柱位通过检查')
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')

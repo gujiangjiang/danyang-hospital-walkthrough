@@ -122,9 +122,22 @@ THRESHOLD_APPROACHES = {
         (58.9805, 5.700, '清洗 M1023：下2步')],
 }
 
-# The boxed FM甲1523 designations on sheet 15 were plotted on WALL-增加.
-# The masonry jambs for these two entrances are on WALL.
-WALL_NOTES = {2: [(24.044, 4.881, 25.758, 5.448), (46.044, 4.881, 47.753, 5.448)]}
+# WALL-增加 includes stroked text and leaders as well as actual masonry.
+# 建筑15 paths 15775–15959: “内侧增加甲级防火窗 / 钢附框固定，详装修”
+# beside 急诊儿科. The two text baselines and underline must not pair with
+# the real corridor wall at x=6.09. Keep the separate fire-window faces at
+# x=8.509/8.611: they extend beyond this note rectangle.
+# The other two rectangles contain the boxed FM甲1523 designations;
+# their actual masonry jambs are on WALL.
+WALL_NOTES = {
+    # FC甲2 is a vertical window designation inside the corridor, not masonry.
+    1: [(8.170, 20.320, 8.500, 21.200)],
+    2: [(8.170, 20.320, 8.500, 21.200),
+        (6.000, 18.990, 8.640, 20.360),
+        (24.044, 4.881, 25.758, 5.448),
+        (46.044, 4.881, 47.753, 5.448)],
+    3: [(8.170, 20.320, 8.500, 21.200)],
+}
 
 # Only the circled construction notes authorize a glass partition. CURTWALL
 # also contains ordinary walls in these PDFs; its layer name is not evidence.
