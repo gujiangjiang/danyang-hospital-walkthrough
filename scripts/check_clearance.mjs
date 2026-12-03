@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../src/clearance.js';
-import { rectangle } from '../src/geometry.js';
+import { boundaryDistanceSq, rectangle, span } from '../src/geometry.js';
 
 const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
 const unit = rectangle(0, 0, 2, 2);
@@ -20,13 +20,24 @@ assert.ok(!blocksOpening(rectangle(2.5, 31.075, .72, 1.92, Math.PI / 2), ground)
 
 const debridementItems = [
   ['清创小推车', rectangle(4.37, 30.285, .72, .54)],
-  ['西侧到顶器械柜', rectangle(.35, 31.205, 1.34, .50, Math.PI / 2)],
+  ['南侧实墙玻璃器械操作柜', rectangle(1.35, 32.29, 1.64, .66, Math.PI)],
   ['床侧帘轨', rectangle(2.50, 30.55, 1.95, .045)],
 ];
 for (const [name, footprint] of debridementItems) {
   assert.ok(!blocksOpening(footprint, ground), `清创室 ${name} 不得侵入门洞或门扇净空`);
 }
 console.log('清创室推车、器械柜与床侧帘轨避让门口通过检查。');
+for (const x of [.55, 1.35, 2.15]) {
+  assert.ok(floors[0].walls.some(wall => boundaryDistanceSq(wall, x, 32.603) < .035 ** 2),
+    '玻璃器械柜背板必须沿连续实墙安装');
+}
+const cabinet = rectangle(1.35, 32.272, 1.625, .662);
+for (const window of floors[0].windows) {
+  const edge = span(window.a, window.b);
+  assert.ok(!footprintsOverlap(cabinet, rectangle(edge.x, edge.z, edge.length, window.depth, edge.yaw)),
+    '清创室器械操作柜不得遮挡或碰撞窗户');
+}
+console.log('清创室玻璃器械柜实墙固定与窗户避让通过检查。');
 
 for (const floor of floors) {
   const clearances = openingClearances(floor);
