@@ -69,6 +69,38 @@ const signMaterials = new Map();
 const scrollingSigns = new Set();
 const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
+function multiwayArrow(ctx, arrow, x, y, size) {
+  // Draw the symbol as geometry so mobile emoji fonts cannot replace it.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  if (arrow === '⤴') {
+    // Right, then up: preserve the original resuscitation-hall direction.
+    ctx.moveTo(-.43, .30);
+    ctx.lineTo(.32, .30);
+    ctx.lineTo(.32, -.05);
+    ctx.lineTo(.49, -.05);
+    ctx.lineTo(.23, -.42);
+    ctx.lineTo(-.03, -.05);
+    ctx.lineTo(.14, -.05);
+    ctx.lineTo(.14, .12);
+    ctx.lineTo(-.43, .12);
+  } else {
+    ctx.rotate({ '→': 0, '↓': Math.PI / 2, '←': Math.PI, '↑': -Math.PI / 2 }[arrow]);
+    ctx.moveTo(-.43, -.09);
+    ctx.lineTo(.08, -.09);
+    ctx.lineTo(.08, -.27);
+    ctx.lineTo(.45, 0);
+    ctx.lineTo(.08, .27);
+    ctx.lineTo(.08, .09);
+    ctx.lineTo(-.43, .09);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '' } = options;
@@ -157,23 +189,28 @@ export function signFace(title, sub, options = {}) {
       ctx.fillStyle = '#7f2e27'; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 9);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const labels = items.map(item => {
-        const label = item.label.replace(/\s*\n\s*/g, '/');
-        return item.arrowFirst ? `${item.arrow}${label}` : `${label}${item.arrow}`;
-      });
+      const labels = items.map(item => item.label.replace(/\s*\n\s*/g, '/'));
       const padding = w * .035, gap = w * .029;
       let size = h * .52;
       ctx.font = `650 ${size}px ${font}`;
-      const measured = labels.reduce((total, label) => total + ctx.measureText(label).width, 0);
+      const labelWidth = (label, i) => ctx.measureText(label).width + (items[i].arrow ? size * 1.05 : 0);
+      const measured = labels.reduce((total, label, i) => total + labelWidth(label, i), 0);
       size *= Math.min(1, (w - padding * 2 - gap * Math.max(0, labels.length - 1)) / Math.max(1, measured));
       ctx.font = `650 ${size}px ${font}`;
-      const total = labels.reduce((sum, label) => sum + ctx.measureText(label).width, 0)
+      const total = labels.reduce((sum, label, i) => sum + labelWidth(label, i), 0)
         + gap * Math.max(0, labels.length - 1);
       let left = (w - total) / 2;
       labels.forEach((label, i) => {
+        const item = items[i], arrowSize = size * .88, arrowGap = size * .17;
+        const textWidth = ctx.measureText(label).width;
+        const before = item.arrow && item.arrowFirst ? arrowSize + arrowGap : 0;
         ctx.fillStyle = '#fff9ef';
-        ctx.fillText(label, left, h * .53);
-        left += ctx.measureText(label).width;
+        ctx.fillText(label, left + before, h * .53);
+        if (item.arrow) {
+          const arrowLeft = item.arrowFirst ? left : left + textWidth + arrowGap;
+          multiwayArrow(ctx, item.arrow, arrowLeft + arrowSize / 2, h * .53, arrowSize);
+        }
+        left += labelWidth(label, i);
         if (i < labels.length - 1) {
           ctx.fillStyle = 'rgba(255,244,220,.38)';
           ctx.fillRect(left + gap / 2 - 1, h * .26, 2, h * .48);
