@@ -138,8 +138,12 @@ function glazing(group, floor, collision) {
     high = w.high ?? high;
     const depth = Math.max(.055, w.depth);
     const frameDepth = w.frameDepth ?? depth * .67;
-    onSpan(group, finish.panel, edge, 0, low, depth);
-    if (low > .3) onSpan(group, finish.skirting, edge, 0, .105, depth);
+    if (low > .3) {
+      onSpan(group, finish.skirting, edge, 0, .105, depth);
+      onSpan(group, finish.panel, edge, .105, low, depth);
+    } else {
+      onSpan(group, finish.panel, edge, 0, low, depth);
+    }
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
