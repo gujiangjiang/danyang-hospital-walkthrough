@@ -71,6 +71,21 @@ try {
   const desktopLoad = loaded();
   await command('Page.navigate', { url: origin }); await desktopLoad;
   await ready();
+  const iconContract = await evaluate(`import('/src/icons.js').then(({ICON_NAMES})=>({
+    names:ICON_NAMES,pending:document.querySelectorAll('[data-icon]').length,
+    rendered:document.querySelectorAll('svg[data-vector-icon]').length,
+    inline:document.querySelectorAll('svg:not([data-vector-icon])').length,
+    favicon:document.querySelector('link[rel="icon"]').href.startsWith('data:image/svg+xml,'),
+    legacy:/[♂♀♿▣×•←→↑↓↖↗↘↙⤴⤵▲▼◀▶]/u.test(document.body.innerText),
+  }))`);
+  for (const name of ['male','female','accessible','arrow-up','arrow-turn-up','lock','hospital','volume-off','map','settings','close']) {
+    assert.ok(iconContract.names.includes(name), `Missing shared SVG icon: ${name}`);
+  }
+  assert.equal(iconContract.pending, 0, 'Unresolved interface icon placeholder');
+  assert.ok(iconContract.rendered >= 12, 'Interface SVG icons were not mounted');
+  assert.equal(iconContract.inline, 0, 'SVG geometry must only be defined in the icon module');
+  assert.equal(iconContract.favicon, true, 'Favicon must use the shared SVG icon module');
+  assert.equal(iconContract.legacy, false, 'Legacy character icon remains visible');
   const keyInfo = {
     KeyW: ['w', 87], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68],
     ArrowUp: ['ArrowUp', 38], ArrowLeft: ['ArrowLeft', 37], ArrowDown: ['ArrowDown', 40], ArrowRight: ['ArrowRight', 39],
@@ -251,7 +266,9 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     const {signFace}=await import('/src/finishes.js');
     const hanging={green:0,red:0,centered:0,faces:0};
+    const restroomIcons={male:0,female:0,accessible:0};
     for(const b of h.built)b.group.traverse(o=>{
+      for(const icon of o.userData.sign?.icons||[]) if(icon in restroomIcons)restroomIcons[icon]++;
       const tag=o.userData.hanging;if(!tag)return;
       const red=['胸痛','心肺','卒中'].includes(o.name);
       assert(tag.theme===(red?'emergency':'wayfinding'),'Wrong hanging-sign palette: '+o.name);
@@ -269,6 +286,7 @@ try {
       }
     });
     assert(hanging.green===16&&hanging.red===3&&hanging.centered===13,'Missing hanging signs or corridor centring');
+    assert(Object.values(restroomIcons).every(count=>count>0),'Restroom pictograms must use the shared vector icon module');
     const lobby=h.built[0].group;
     for(const [name,x,origin] of [['急诊电梯 · 影像检查',8.397,[7.35,1.67,19.3]],['急诊药房 · 取药',8.04,[7.98,1.67,12.9]]]){
       const board=lobby.getObjectByName(name);

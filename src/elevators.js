@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, rectangle } from './geometry.js';
+import { drawIcon } from './icons.js';
 import { LEVELS } from './plan.js';
 
 const LIFT_HEIGHT = 2.42;
@@ -36,8 +37,7 @@ function floorDisplay() {
       pen.textBaseline = 'middle';
       pen.textAlign = 'center';
       pen.fillText(`${value}F`, 103, 56);
-      pen.font = 'bold 43px sans-serif';
-      pen.fillText(arrow || '•', 203, 55);
+      drawIcon(pen, arrow || 'dot', 203, 56, arrow ? 42 : 14, '#a1f0cf');
       tex.needsUpdate = true;
     },
   };
@@ -215,7 +215,7 @@ class Car {
       default: break;
     }
     const shown = this.state === 'travel' ? Math.round(this.y / 4.5) + 1 : this.floor;
-    const arrow = this.state === 'travel' ? this.departure < LEVELS[this.stop] ? '↑' : '↓' : '';
+    const arrow = this.state === 'travel' ? this.departure < LEVELS[this.stop] ? 'arrow-up' : 'arrow-down' : '';
     const value = `${shown}${arrow}`;
     if (this.lastDisplay !== value) {
       this.lastDisplay = value;

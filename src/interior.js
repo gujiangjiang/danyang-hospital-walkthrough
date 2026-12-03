@@ -300,7 +300,7 @@ function showcase(rig, floor) {
   const { group, place, exhibit, bed, signs } = rig;
   const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
   const banner = (x, z, yaw, w, title, sub, arrow, centered = true) => signs.hanging(x, z, yaw, w, title, sub, {
-    arrow, centered, back: { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: '↑' },
+    arrow, centered, back: { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: 'arrow-up' },
   });
   if (floor.id === 1) {
     fixed(counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
@@ -310,19 +310,19 @@ function showcase(rig, floor) {
     signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
       kind: 'multiway',
       items: [
-        { arrow: '←', label: '急诊诊室/医技/药房', arrowFirst: true },
-        { arrow: '↓', label: '挂号收费处' },
-        { arrow: '⤴', label: '抢救大厅' },
-        { arrow: '→', label: '内科住院大楼' },
+        { arrow: 'arrow-left', label: '急诊诊室/医技/药房', arrowFirst: true },
+        { arrow: 'arrow-down', label: '挂号收费处' },
+        { arrow: 'arrow-turn-up', label: '抢救大厅' },
+        { arrow: 'arrow-right', label: '内科住院大楼' },
       ],
-      back: { title: '急诊出口', sub: '', kind: 'standard', arrow: '↑' },
+      back: { title: '急诊出口', sub: '', kind: 'standard', arrow: 'arrow-up' },
     });
-    banner(9.66, 14.96, 0, 3.36, '急诊电梯 · 影像检查', 'JZ1 / JZ2     CT / DR', '↑', 'x');
-    banner(7.45, 10.10, 0, 2.24, '急诊药房 · 取药', 'EMERGENCY PHARMACY', '↑', 'x');
-    banner(34.76, 5.97, .02, 3.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', '←', 'z');
+    banner(9.66, 14.96, 0, 3.36, '急诊电梯 · 影像检查', 'JZ1 / JZ2     CT / DR', 'arrow-up', 'x');
+    banner(7.45, 10.10, 0, 2.24, '急诊药房 · 取药', 'EMERGENCY PHARMACY', 'arrow-up', 'x');
+    banner(34.76, 5.97, .02, 3.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', 'arrow-left', 'z');
     // Continue the reception aisle axis through its wider lift-lobby junction.
-    banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', '↑', { axis: 'x', x: 42, z: 22.38 });
-    banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', '↑');
+    banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 42, z: 22.38 });
+    banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
     for (const z of [38.73, 40.47, 42.40]) fixed(prop.benchRow(7, { color: MAT.fabricTeal }), 11.17, z, Math.PI, [3.64, .50]);
     fixed(prop.selfKiosk(), 18.82, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk(), 19.62, 35.95, 0, [.63, .53]);
@@ -425,11 +425,11 @@ function showcase(rig, floor) {
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {
-    banner(40.76, 6.52, 0, 4.62, '急诊检验 · 采样', 'EMERGENCY LABORATORY', '↑', 'z');
-    banner(29.32, 15.08, 0, 3.52, '成人输液区 · 护士站', 'INFUSION  /  NURSE STATION', '↑');
-    banner(20.73, 6.90, 0, 3.92, '儿童输液区 · 雾化', 'PEDIATRIC INFUSION', '↑', 'z');
-    banner(7.11, 29.34, 0, 3.31, '急诊手术 · DSA', 'OPERATING SUITE', '↑', 'x');
-    banner(40.63, 14.82, Math.PI, 3.42, '病员电梯厅', 'INPATIENT ELEVATORS', '↑', 'z');
+     banner(40.76, 6.52, 0, 4.62, '急诊检验 · 采样', 'EMERGENCY LABORATORY', 'arrow-up', 'z');
+     banner(29.32, 15.08, 0, 3.52, '成人输液区 · 护士站', 'INFUSION  /  NURSE STATION', 'arrow-up');
+     banner(20.73, 6.90, 0, 3.92, '儿童输液区 · 雾化', 'PEDIATRIC INFUSION', 'arrow-up', 'z');
+     banner(7.11, 29.34, 0, 3.31, '急诊手术 · DSA', 'OPERATING SUITE', 'arrow-up', 'x');
+     banner(40.63, 14.82, Math.PI, 3.42, '病员电梯厅', 'INPATIENT ELEVATORS', 'arrow-up', 'z');
     for (const z of [17.36, 18.67, 20.0, 21.29, 23.01, 24.21, 25.41, 26.65, 27.88]) {
       for (const [i, x] of [22.54, 24.22, 26.19, 27.82].entries()) {
         if (z > 24.7 && i === 3 && z !== 26.65) continue;
@@ -475,10 +475,10 @@ function showcase(rig, floor) {
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
     exhibit('预留急诊手术', '二层 / 急诊手术区', '图纸标注为预留用房。本预览以手术台、双头无影灯、麻醉机、洁净饰面及旁侧刷手准备空间演示使用情境。', 2.8, 28.72);
   } else {
-    banner(39.53, 15.12, 0, 4.18, '急诊病房 · 护士站', 'EMERGENCY WARD', '→', 'z');
-    banner(39.39, 6.73, 0, 3.92, '急诊留观 · 护理单元', 'OBSERVATION WARD', '←', 'z');
-    banner(8.12, 15.64, .02, 3.22, 'EICU · 急诊重症监护', 'EMERGENCY INTENSIVE CARE', '↑', 'x');
-    banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', '←', 'x');
+    banner(39.53, 15.12, 0, 4.18, '急诊病房 · 护士站', 'EMERGENCY WARD', 'arrow-right', 'z');
+    banner(39.39, 6.73, 0, 3.92, '急诊留观 · 护理单元', 'OBSERVATION WARD', 'arrow-left', 'z');
+    banner(8.12, 15.64, .02, 3.22, 'EICU · 急诊重症监护', 'EMERGENCY INTENSIVE CARE', 'arrow-up', 'x');
+    banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-left', 'x');
     signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', { kind: 'tall' });
 
     // Traced bed centres and head-wall orientation, grouped by room/row.

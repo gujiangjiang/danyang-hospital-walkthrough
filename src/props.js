@@ -1471,7 +1471,7 @@ export function doorSign(name, sub = '') {
   return g;
 }
 
-export function hangingSign(title, sub = '', arrow = '→') {
+export function hangingSign(title, sub = '', arrow = 'arrow-right') {
   const g = new THREE.Group();
   const tex = signTexture(title, sub, { w: 1024, h: 256, kind: 'hanging', arrow });
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide });

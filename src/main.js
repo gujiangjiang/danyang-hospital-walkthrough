@@ -12,7 +12,10 @@ import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
+import { initializeIcons, setIcon } from './icons.js';
 import './styles.css';
+
+initializeIcons();
 
 const surface = document.getElementById('scene');
 const fade = document.getElementById('entryFade');
@@ -89,7 +92,7 @@ function audioSetup() {
     volume.gain.setTargetAtTime(enabled ? .35 : 0, ac.currentTime, .12);
     button.setAttribute('aria-pressed', String(enabled));
     button.setAttribute('aria-label', enabled ? '关闭环境音' : '开启环境音');
-    button.querySelector('path').setAttribute('d', enabled ? 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14' : 'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6');
+    setIcon(button, enabled ? 'volume-on' : 'volume-off');
   });
   return function sound(type) {
     if (!enabled) return;

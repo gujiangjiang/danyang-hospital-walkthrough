@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block } from './geometry.js';
-import { drawSignArrow } from './sign-arrows.js';
+import { drawIcon } from './icons.js';
 
 const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -72,12 +72,12 @@ const colors = { wayfinding: '#2d6848', emergency: '#8d382c', inpatient: '#18686
 
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
-    items = [], body = '', centres = [], footer = '' } = options;
+    items = [], body = '', centres = [], footer = '', icons = [] } = options;
   const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560
     : kind === 'multiway' ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const maxWidth = kind === 'multiway' ? 3072 : 1536;
   const w = aspect ? Math.max(176, Math.min(maxWidth, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
-  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer]);
+  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer, icons]);
   if (signMaterials.has(key)) return signMaterials.get(key);
   const textured = canvasTex(w, h, ctx => {
     const background = colors[theme];
@@ -147,7 +147,7 @@ export function signFace(title, sub, options = {}) {
         ctx.fillStyle = '#2c4b40'; ctx.textAlign = 'left'; ctx.font = `650 42px ${font}`;
         ctx.fillText(label, 137, y + 4, w - 175);
         if (i < items.length - 1) {
-          ctx.fillStyle = '#aa8b4c'; drawSignArrow(ctx, '↓', 86, y + 78, 32);
+          drawIcon(ctx, 'arrow-down', 86, y + 78, 32, '#aa8b4c');
         }
       });
       ctx.fillStyle = '#586c5e'; ctx.font = `500 24px ${font}`;
@@ -177,7 +177,7 @@ export function signFace(title, sub, options = {}) {
         ctx.fillText(label, left + before, h * .53);
         if (item.arrow) {
           const arrowLeft = item.arrowFirst ? left : left + textWidth + arrowGap;
-          drawSignArrow(ctx, item.arrow, arrowLeft + arrowSize / 2, h * .53, arrowSize);
+          drawIcon(ctx, item.arrow, arrowLeft + arrowSize / 2, h * .53, arrowSize, '#fff9ef');
         }
         left += labelWidth(label, i);
         if (i < labels.length - 1) {
@@ -286,8 +286,20 @@ export function signFace(title, sub, options = {}) {
     ctx.fillStyle = darkInk ? '#183f39' : '#fff';
     ctx.textBaseline = 'middle';
     const titleSize = kind === 'tall' ? 100 : kind === 'room' ? 55 : 62;
-    ctx.font = `700 ${titleSize}px ${font}`;
-    ctx.fillText(title, start, sub ? h * .39 : h * .51, w - start - (arrow ? 125 : 28));
+    const iconSize = icons.length ? Math.min(kind === 'room' ? 68 : 56, h * .42, (w - start - 56) / icons.length) : 0;
+    const iconGap = iconSize * .12;
+    const titleStart = start + (icons.length ? icons.length * (iconSize + iconGap) + 8 : 0);
+    const titleWidth = w - titleStart - (arrow ? 125 : 28);
+    let fittedTitleSize = titleSize;
+    ctx.font = `700 ${fittedTitleSize}px ${font}`;
+    while (ctx.measureText(title).width > titleWidth && fittedTitleSize > 18) {
+      fittedTitleSize -= 2;
+      ctx.font = `700 ${fittedTitleSize}px ${font}`;
+    }
+    const titleY = sub ? h * .39 : h * .51;
+    ctx.fillText(title, titleStart, titleY, titleWidth);
+    icons.forEach((name, index) => drawIcon(ctx, name,
+      start + iconSize / 2 + index * (iconSize + iconGap), titleY, iconSize, darkInk ? '#183f39' : '#fff'));
     if (sub) {
       ctx.fillStyle = darkInk ? '#47645b' : '#e3eee8';
       ctx.font = `500 ${kind === 'tall' ? 41 : kind === 'room' ? 26 : 31}px ${font}`;
@@ -295,7 +307,7 @@ export function signFace(title, sub, options = {}) {
     }
     if (arrow) {
       ctx.fillStyle = '#f7fdf9';
-      drawSignArrow(ctx, arrow, w - 67, h * .48, 90);
+      drawIcon(ctx, arrow, w - 67, h * .48, 90, '#f7fdf9');
     }
   });
   const face = new THREE.MeshBasicMaterial({ map: textured, toneMapped: false });
@@ -318,7 +330,7 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   frame.name = title;
   frame.position.set(x, y, z);
   frame.rotation.y = yaw;
-  frame.userData.sign = { width, height, kind: options.kind || 'standard', title };
+  frame.userData.sign = { width, height, kind: options.kind || 'standard', title, icons: options.icons || [] };
   const print = { ...options, aspect: (width - .016) / (height - .016) };
   const base = options.theme === 'light' ? MAT.corian : options.theme === 'brass' ? finish.brass
     : options.kind === 'profile' ? finish.profileFrame : MAT.wallDark;

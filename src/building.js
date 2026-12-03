@@ -254,15 +254,15 @@ function doors(group, moving, floor, collision, signs) {
     }
 
     if (restroom) {
-      const title = `${restroom.symbol} ${restroom.name}`;
+      const title = restroom.name;
       const plate = signs.header(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
-        title, '', { kind: 'room', theme: 'clinical' });
+        title, '', { kind: 'room', theme: 'clinical', icons: restroom.icons });
       if (plate) plate.name = `${restroom.id} · ${title}`;
       // A leaf plaque stays identifiable at eye height even with a low lintel.
       const leaf = leaves[0];
       const badge = sign(leaf.pivot, -leaf.s * leaf.doorWidth / 2, 1.58,
         outward * .052, outward < 0 ? Math.PI : 0,
-        .45, .30, restroom.symbol, restroom.name, { theme: 'clinical' });
+        .45, .30, restroom.name, '', { theme: 'clinical', icons: restroom.icons });
       badge.name = `${restroom.id} · 入口标识`;
     }
     if (!restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
@@ -288,7 +288,7 @@ function doors(group, moving, floor, collision, signs) {
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
-      label: restroom ? `${restroom.symbol} ${restroom.name} · 开门`
+      label: restroom ? `${restroom.name} · 开门`
         : nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
       canReach(pos) {

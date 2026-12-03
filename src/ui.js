@@ -1,5 +1,6 @@
 import { FLOORS, GRID_SPAN, MAP_VIEW } from './plan.js';
 import { displayName, floorTitle, initialLanguage, LANGUAGE_KEY, text } from './i18n.js';
+import { createIcon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const selectDialog = () => document.querySelector('dialog[open]');
@@ -200,7 +201,7 @@ export function addUI(actions) {
       index.textContent = String(i + 1).padStart(2, '0');
       name.textContent = displayName(view.name, language);
       description.textContent = language === 'en' ? displayName(view.detail, language) : view.detail;
-      arrow.textContent = '↗';
+      arrow.append(createIcon('arrow-up-right'));
       arrow.setAttribute('aria-hidden', 'true');
       label.append(name, description);
       item.append(index, label, arrow);
@@ -230,7 +231,8 @@ export function addUI(actions) {
         btn.setAttribute('aria-disabled', 'true');
         btn.setAttribute('aria-label', language === 'en' ? `${floor}F reserved and locked` : `${floor}F 预留锁定`);
         const lock = document.createElement('small');
-        lock.textContent = '▣';
+        lock.className = 'lift-lock';
+        lock.append(createIcon('lock'));
         lock.setAttribute('aria-hidden', 'true');
         btn.append(lock);
       }
@@ -290,7 +292,7 @@ export function addUI(actions) {
       const label = document.createElement('span');
       label.dataset.i18n = 'enterScene';
       label.textContent = text('enterScene', language);
-      enter.replaceChildren(label, ' ', Object.assign(document.createElement('span'), { textContent: '↗' }));
+      enter.replaceChildren(label, createIcon('arrow-up-right'));
       enter.disabled = $('coverGuide').disabled = false;
       $('coverHint').textContent = language === 'en'
         ? `${GRID_SPAN.toFixed(3)} m grid calibration · walk and ride on 1–3F`

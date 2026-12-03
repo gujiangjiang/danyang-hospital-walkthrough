@@ -46,10 +46,8 @@ button:focus-visible {
 svg {
   width: 20px;
   height: 20px;
-  stroke: currentColor;
-  stroke-width: 1.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  display: block;
+  flex: none;
 }
 kbd {
   display: inline-grid;
@@ -222,6 +220,14 @@ kbd {
 .mini-foot {
   margin-top: 4px;
   color: #c4d5ca;
+}
+.mini-foot b {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.mini-foot .vectorIcon {
+  width: 13px;
+  height: 13px;
 }
 .mini-foot i,
 .eyebrow i,
@@ -436,6 +442,10 @@ kbd {
 .primary span {
   font-size: 19px;
 }
+.primary .vectorIcon {
+  width: 18px;
+  height: 18px;
+}
 .secondary {
   background: #293b2bb0;
   color: #e5efe4;
@@ -517,6 +527,8 @@ kbd {
   margin: 3px 0 16px;
 }
 .close {
+  display: grid;
+  place-items: center;
   border: 1px solid #cad8c9;
   background: #edf1e7;
   color: #305648;
@@ -678,8 +690,14 @@ kbd {
   margin-top: 2px;
 }
 .views b {
+  display: flex;
+  align-items: center;
   font-weight: 400;
   color: #377357;
+}
+.views .vectorIcon {
+  width: 17px;
+  height: 17px;
 }
 .dialog-foot {
   margin-top: 12px;
@@ -736,6 +754,14 @@ kbd {
 .lift-grid button[aria-disabled="true"] small {
   font-size: 9px;
   margin-left: 3px;
+}
+.lift-lock {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.lift-lock .vectorIcon {
+  width: 11px;
+  height: 11px;
 }
 .lift-grid button[aria-current="true"] {
   background: #2e624e;
@@ -996,6 +1022,8 @@ kbd {
     touch-action: none;
   }
   .touch button {
+    display: grid;
+    place-items: center;
     border: 1px solid var(--line);
     color: var(--white);
     background: #19382de3;
@@ -1003,6 +1031,10 @@ kbd {
     width: 43px;
     height: 42px;
     touch-action: none;
+  }
+  .touch .vectorIcon {
+    width: 22px;
+    height: 22px;
   }
   .touch button:active {
     background: #426b51;

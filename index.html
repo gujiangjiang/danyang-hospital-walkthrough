@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#142722">
   <meta name="description" content="丹阳市人民医院急诊部与内科住院部入口 · 按建筑平面图制作的三维第一人称漫游。">
   <title>丹阳市人民医院 · 3D 空间漫游</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23265f50'/%3E%3Cpath d='M20 10v20M10 20h20' stroke='%23e3f0e7' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="icon">
 </head>
 <body>
   <canvas id="scene" aria-label="丹阳市人民医院第一人称三维场景"></canvas>
@@ -15,11 +15,11 @@
     <div class="brand"><img class="brandMark" src="/src/assets/hospital-logo.jpg?inline" width="40" height="40" alt="丹阳市人民医院院徽"><span><strong>丹阳市人民医院</strong><small data-i18n="brandSubtitle">内科病房楼 · 空间漫游</small></span></div>
     <div class="tools">
       <button id="sound" class="iconButton" type="button" aria-label="开启环境音" title="环境音" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg>
+        <span data-icon="volume-off"></span>
       </button>
-       <button id="openGuide" class="toolButton" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span data-i18n="floorMap">楼层地图</span><kbd>M</kbd></button>
-       <button id="openSettings" class="iconButton" type="button" aria-label="漫游设置" title="漫游设置" data-i18n-attr="aria-label:settings,title:settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h6m4 0h6M4 12h11m4 0h1M4 17h2m4 0h10"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
-       <button id="showHelp" class="iconButton" type="button" aria-label="操作说明" title="操作说明" data-i18n-attr="aria-label:help,title:help">?</button>
+       <button id="openGuide" class="toolButton" type="button"><span data-icon="map"></span><span data-i18n="floorMap">楼层地图</span><kbd>M</kbd></button>
+       <button id="openSettings" class="iconButton" type="button" aria-label="漫游设置" title="漫游设置" data-i18n-attr="aria-label:settings,title:settings" aria-haspopup="dialog"><span data-icon="settings"></span></button>
+       <button id="showHelp" class="iconButton" type="button" aria-label="操作说明" title="操作说明" data-i18n-attr="aria-label:help,title:help"><span data-icon="help"></span></button>
        <button id="openAbout" class="toolButton aboutButton" type="button" data-i18n="about">关于</button>
     </div>
   </header>
@@ -28,7 +28,7 @@
     <button id="miniMap" class="mini" type="button" aria-label="打开楼层地图">
       <span class="mini-head"><span id="miniLevel">01 / 03</span><span data-i18n="mapLocation">平面定位</span></span>
       <canvas id="miniCanvas" aria-hidden="true"></canvas>
-      <span class="mini-foot"><span><i></i> 我的视点</span><span>地图 <b>↗</b></span></span>
+      <span class="mini-foot"><span><i></i> 我的视点</span><span>地图 <b><span data-icon="arrow-up-right"></span></b></span></span>
     </button>
     <div id="reticle" class="reticle" aria-hidden="true"></div>
     <button id="interact" class="interaction" type="button" hidden><kbd>E</kbd><span id="interactText"></span></button>
@@ -37,7 +37,7 @@
       <div class="status-copy"><span id="wingText">急诊部</span><strong id="roomText">急救大厅</strong><small id="floorText">±0.000 m · 一层</small></div>
     </div>
     <div class="keys" aria-label="操作提示"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走</span><span>按住左键环顾</span><span><kbd>Shift</kbd> 快走</span><span>松开左键停止</span></div>
-    <div class="touch" aria-label="触控移动"><button data-move="KeyW" aria-label="前进">▲</button><div><button data-move="KeyA" aria-label="左移">◀</button><button data-move="KeyS" aria-label="后退">▼</button><button data-move="KeyD" aria-label="右移">▶</button></div></div>
+    <div class="touch" aria-label="触控移动"><button data-move="KeyW" aria-label="前进"><span data-icon="arrow-up"></span></button><div><button data-move="KeyA" aria-label="左移"><span data-icon="arrow-left"></span></button><button data-move="KeyS" aria-label="后退"><span data-icon="arrow-down"></span></button><button data-move="KeyD" aria-label="右移"><span data-icon="arrow-right"></span></button></div></div>
   </main>
 
   <section id="cover" class="cover" aria-labelledby="welcomeTitle">
@@ -55,7 +55,7 @@
   </section>
 
   <dialog id="guide" class="dialog guide" aria-labelledby="mapTitle">
-    <div class="dialog-head"><span class="eyebrow"><i></i> FLOOR DIRECTORY</span><button type="button" class="close" data-close aria-label="关闭地图" data-i18n-attr="aria-label:closeMap">×</button></div>
+    <div class="dialog-head"><span class="eyebrow"><i></i> FLOOR DIRECTORY</span><button type="button" class="close" data-close aria-label="关闭地图" data-i18n-attr="aria-label:closeMap"><span data-icon="close"></span></button></div>
     <h2 id="mapTitle" data-i18n="floorMap">楼层地图</h2>
     <div class="guide-tabs" id="guideTabs" role="group" aria-label="查看楼层"></div>
     <div class="guide-layout">
@@ -73,7 +73,7 @@
   </dialog>
 
   <dialog id="lift" class="dialog lift" aria-labelledby="liftTitle">
-    <div class="dialog-head"><span class="eyebrow"><i></i> ELEVATOR</span><button type="button" class="close" data-close aria-label="关闭电梯面板" data-i18n-attr="aria-label:closeElevator">×</button></div>
+    <div class="dialog-head"><span class="eyebrow"><i></i> ELEVATOR</span><button type="button" class="close" data-close aria-label="关闭电梯面板" data-i18n-attr="aria-label:closeElevator"><span data-icon="close"></span></button></div>
     <h2 id="liftTitle" data-i18n="elevatorFloors">电梯选层</h2><p id="liftSubtitle"></p>
     <div class="lift-legend"><span><i></i> <span data-i18n="openElevatorFloors">1–3F 开放</span></span><span data-i18n="reservedFloors">4–15F · 内科标准病房预留</span></div>
     <div id="liftButtons" class="lift-grid" aria-label="选择楼层"></div>
@@ -81,7 +81,7 @@
   </dialog>
 
   <dialog id="settings" class="dialog settings" aria-labelledby="settingsTitle">
-    <div class="dialog-head"><span class="eyebrow"><i></i> SETTINGS</span><button type="button" class="close" data-close aria-label="关闭设置" data-i18n-attr="aria-label:closeSettings">×</button></div>
+    <div class="dialog-head"><span class="eyebrow"><i></i> SETTINGS</span><button type="button" class="close" data-close aria-label="关闭设置" data-i18n-attr="aria-label:closeSettings"><span data-icon="close"></span></button></div>
     <h2 id="settingsTitle" data-i18n="settings">漫游设置</h2>
     <fieldset class="language-options">
       <legend data-i18n="language">语言 / Language</legend>
@@ -99,11 +99,11 @@
   </dialog>
 
   <dialog id="help" class="dialog help" aria-labelledby="helpTitle">
-    <div class="dialog-head"><span class="eyebrow"><i></i> WALKTHROUGH</span><button type="button" class="close" data-close aria-label="关闭操作说明" data-i18n-attr="aria-label:closeHelp">×</button></div>
+    <div class="dialog-head"><span class="eyebrow"><i></i> WALKTHROUGH</span><button type="button" class="close" data-close aria-label="关闭操作说明" data-i18n-attr="aria-label:closeHelp"><span data-icon="close"></span></button></div>
     <h2 id="helpTitle" data-i18n="help">操作说明</h2>
     <dl>
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd data-i18n="moveHelp">按前、左、后、右方向行走，按住 Shift 快走。</dd>
-      <dt data-i18n="mouse">鼠标</dt><dd data-i18n="mouseHelp">按住鼠标左键拖动画面环顾，松开即停止。也可用 ← → 转向。</dd>
+      <dt data-i18n="mouse">鼠标</dt><dd data-i18n="mouseHelp">按住鼠标左键拖动画面环顾，松开即停止。也可用左右方向键转向。</dd>
       <dt><kbd>E</kbd></dt><dd data-i18n="actionHelp">操作电梯、查看设备，或在「按 E 开门」模式下开门。电梯先呼叫，进轿厢后再按 E 选层。</dd>
       <dt data-i18n="settings">设置</dt><dd data-i18n="settingsHelp">默认靠近即开门；可在右上角「漫游设置」切换。</dd>
       <dt><kbd>M</kbd></dt><dd data-i18n="mapHelp">查看楼层平面、当前位置和主要观察点。触屏可用方向按钮移动，拖动视角。</dd>
@@ -111,14 +111,14 @@
   </dialog>
 
   <dialog id="about" class="dialog help" aria-labelledby="aboutTitle">
-    <div class="dialog-head"><span class="eyebrow"><i></i> ABOUT</span><button type="button" class="close" data-close aria-label="关闭关于" data-i18n-attr="aria-label:closeAbout">×</button></div>
+    <div class="dialog-head"><span class="eyebrow"><i></i> ABOUT</span><button type="button" class="close" data-close aria-label="关闭关于" data-i18n-attr="aria-label:closeAbout"><span data-icon="close"></span></button></div>
     <h2 id="aboutTitle" data-i18n="about">关于</h2>
     <p data-i18n="aboutProject">丹阳市人民医院 · 3D 空间漫游</p>
     <p class="settings-note" data-i18n="aboutAuthor">作者：丹阳市人民医院 骨科 顾江江</p>
   </dialog>
 
   <dialog id="exhibit" class="dialog help" aria-labelledby="exhibitTitle">
-    <div class="dialog-head"><span id="exhibitSection" class="eyebrow"></span><button type="button" class="close" data-close aria-label="关闭设备说明" data-i18n-attr="aria-label:closeExhibit">×</button></div>
+    <div class="dialog-head"><span id="exhibitSection" class="eyebrow"></span><button type="button" class="close" data-close aria-label="关闭设备说明" data-i18n-attr="aria-label:closeExhibit"><span data-icon="close"></span></button></div>
     <h2 id="exhibitTitle"></h2><p id="exhibitDetail"></p>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { drawSignArrow } from './sign-arrows.js';
+import { drawIcon } from './icons.js';
 
 /* ------------------------------------------------------------------ */
 /* canvas texture helpers                                              */
@@ -383,7 +383,7 @@ export function signTexture(title, sub = '', {
       }
       if (arrow) {
         g.fillStyle = '#f7fdf9';
-        drawSignArrow(g, arrow, 105, h * 0.54, h * .62);
+        drawIcon(g, arrow, 105, h * 0.54, h * .62, '#f7fdf9');
       }
     } else if (kind === 'directory') {
       g.fillStyle = bg;
