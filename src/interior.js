@@ -4,6 +4,7 @@ import { finish, sign } from './finishes.js';
 import { block, inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
+import { RESTROOMS, fixtureSize } from './restrooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -575,8 +576,11 @@ function fitRooms(rig, floor) {
         if (floor.id === 2 && z > 30)
           fitted = put(counter(1.44, '护士站', 'inpatient', 1), service, [1.58, .74]);
         break;
-      case 'treatment': case 'scrub': case 'wash': case 'wc':
-        if (kind === 'wc') fitted = put(prop.toiletStall(), narrow, [.72, .74], TURN);
+      case 'wc':
+        // Reviewed restroom fixtures and entry signs are installed once per
+        // room below; do not scatter generic seated toilets around a label.
+        break;
+      case 'treatment': case 'scrub': case 'wash':
         if (kind === 'scrub') fitted = hasBasin || put(prop.scrubSink(), service, [1.60, .55], Math.PI);
         if (kind !== 'scrub' && !hasBasin) fitted = put(prop.sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
         if (kind === 'treatment') {
@@ -639,6 +643,17 @@ function fitRooms(rig, floor) {
     if (poly && fitted) set.add(poly);
   }
 
+  for (const restroom of RESTROOMS[floor.id]) {
+    for (const fixture of restroom.fixtures) {
+      const item = fixture.kind === 'basin' ? prop.handWashBasin()
+        : fixture.kind === 'accessible' ? prop.accessibleToilet()
+        : fixture.kind === 'urinal' ? prop.urinal() : prop.squatToilet({ cubicle: fixture.cubicle });
+      item.name = `${restroom.name} · ${item.name}`;
+      const placed = place(item, fixture.x, fixture.z, fixture.yaw, fixtureSize(fixture));
+      if (import.meta.env.DEV) rig.restroomAudit.push({ room: restroom.id, kind: fixture.kind, placed });
+    }
+  }
+
   // 建筑14「扩大前室」与谈话间外走廊交界没有设备符号，保持过道净空。
   // Mount cabinets into clear wall runs, facing the corridor, instead of
   // placing freestanding boxes in the walking path.
@@ -657,7 +672,7 @@ export function furnish(group, floor, collision, signs) {
   const firstChild = group.children.length;
   const placedObjects = new Set();
   const clearances = openingClearances(floor);
-  const audit = { placed: [], relocated: [], rejected: [], basins: [] };
+  const audit = { placed: [], relocated: [], rejected: [], basins: [], restrooms: [] };
   if (import.meta.env.DEV) group.userData.furnitureClearance = audit;
   const reserve = (polygon, name) => {
     if (blocksOpening(polygon, clearances)) {
@@ -738,7 +753,7 @@ export function furnish(group, floor, collision, signs) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins };
+  const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
   cadWorkplaces(rig, floor);
   showcase(rig, floor);

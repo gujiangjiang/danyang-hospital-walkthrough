@@ -1,5 +1,6 @@
 import source from './plan-data.json';
 import { inPolygon } from './geometry.js';
+import { RESTROOMS } from './restrooms.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -120,6 +121,13 @@ function enrich(floor) {
     return kind ? [{ name: displayNames[name] ?? name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
+  for (const restroom of RESTROOMS[floor.id]) {
+    const [x, z] = restroom.anchor;
+    let room = districts.find(p => p.kind === 'wc' && Math.hypot(p.x - x, p.z - z) < .3);
+    if (!room) { room = { x, z, kind: 'wc' }; districts.push(room); }
+    room.name = restroom.name;
+    room.restroom = restroom.id;
+  }
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;

@@ -8,6 +8,7 @@ import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 import { floorRoutes } from './routes.js';
 import stairwells from './stairs.json';
+import { restroomAtDoor } from './restrooms.js';
 
 const publicHalls = {
   1: [
@@ -174,6 +175,7 @@ function doors(group, moving, floor, collision, signs) {
     const depth = item.depth || .18;
     edge.depth = depth;
     const { room: nearest, outward } = doorRoom(floor, item, edge);
+    const restroom = restroomAtDoor(floor.id, item);
     const design = doorDesign(floor, item, edge, nearest);
     const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
     const node = new THREE.Group();
@@ -246,7 +248,19 @@ function doors(group, moving, floor, collision, signs) {
       leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
     }
 
-    if (nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+    if (restroom) {
+      const title = `${restroom.symbol} ${restroom.name}`;
+      const plate = signs.header(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
+        title, '', { kind: 'room', theme: 'clinical' });
+      if (plate) plate.name = `${restroom.id} · ${title}`;
+      // A leaf plaque stays identifiable at eye height even with a low lintel.
+      const leaf = leaves[0];
+      const badge = sign(leaf.pivot, -leaf.s * leaf.doorWidth / 2, 1.58,
+        outward * .052, outward < 0 ? Math.PI : 0,
+        .45, .30, restroom.symbol, restroom.name, { theme: 'clinical' });
+      badge.name = `${restroom.id} · 入口标识`;
+    }
+    if (!restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
       && !assigned.has(nearest)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
@@ -269,7 +283,8 @@ function doors(group, moving, floor, collision, signs) {
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
-      label: nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
+      label: restroom ? `${restroom.symbol} ${restroom.name} · 开门`
+        : nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
       canReach(pos) {
         for (const t of [.25, .5, .75, .93]) {

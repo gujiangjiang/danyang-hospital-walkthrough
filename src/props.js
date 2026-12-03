@@ -1012,6 +1012,60 @@ export function toiletStall() {
   return g;
 }
 
+export function squatToilet({ cubicle = false } = {}) {
+  const g = new THREE.Group();
+  g.name = '蹲式厕位';
+  put(g, box(.54, .045, .72, MAT.plasticWhite), 0, .025, 0);
+  put(g, cushion(.24, .015, .48, .10, MAT.plasticDark), 0, .050, .015);
+  for (const side of [-1, 1]) {
+    put(g, box(.11, .018, .52, MAT.plasticWhite), side * .205, .056, .02);
+    for (let i = 0; i < 8; i++) put(g, box(.09, .006, .012, MAT.plasticGrey), side * .205, .067, -.19 + i * .059);
+  }
+  put(g, cyl(.018, .79, MAT.chrome, 10), 0, .43, -.33);
+  put(g, box(.12, .08, .06, MAT.chrome), 0, .85, -.33);
+  if (cubicle) {
+    for (const side of [-1, 1]) {
+      put(g, box(.025, 1.83, 1.21, MAT.laminate), side * .465, 1.04, 0);
+      put(g, cyl(.018, .14, MAT.aluminium, 8), side * .465, .08, .49);
+    }
+    const hinge = new THREE.Group();
+    hinge.position.set(-.45, 0, .59); hinge.rotation.y = .72; g.add(hinge);
+    put(hinge, box(.85, 1.78, .025, MAT.laminate), .425, 1.04, 0);
+    put(hinge, box(.035, .10, .04, MAT.chrome), .77, 1.02, .035);
+  }
+  return g;
+}
+
+export function urinal() {
+  const g = new THREE.Group();
+  g.name = '壁挂小便器';
+  put(g, cushion(.32, .64, .18, .065, MAT.plasticWhite), 0, .78, -.07);
+  put(g, cushion(.29, .10, .30, .04, MAT.plasticWhite), 0, .47, .015);
+  put(g, box(.20, .40, .035, MAT.plasticDark), 0, .75, .025);
+  put(g, box(.035, .035, .025, MAT.chrome), 0, 1.16, -.12);
+  put(g, cyl(.018, .22, MAT.chrome, 8), 0, .29, -.07);
+  put(g, box(.018, .72, .34, MAT.laminate), -.22, .85, -.015);
+  return g;
+}
+
+export function accessibleToilet() {
+  const g = new THREE.Group();
+  g.name = '无障碍坐便器与双侧扶手';
+  put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
+  put(g, cushion(.39, .08, .57, .09, MAT.plasticWhite), 0, .43, .04);
+  put(g, cushion(.23, .012, .36, .08, MAT.plasticDark), 0, .475, .05);
+  put(g, box(.37, .42, .14, MAT.plasticWhite), 0, .59, -.31);
+  put(g, box(.08, .014, .035, MAT.chrome), .10, .806, -.31);
+  for (const side of [-1, 1]) {
+    put(g, box(.034, .034, .72, MAT.chrome), side * .39, .73, .015);
+    put(g, cyl(.017, .71, MAT.chrome, 10), side * .39, .37, .34);
+    put(g, box(.08, .10, .025, MAT.chrome), side * .39, .73, -.365);
+  }
+  put(g, box(.07, .10, .04, MAT.red), -.38, 1.05, -.35);
+  put(g, cyl(.005, .72, MAT.red, 6), -.38, .65, -.32);
+  return g;
+}
+
 export function showerRoom() {
   const g = new THREE.Group();
   put(g, box(0.9, 0.06, 1.2, MAT.tileFloor), 0, 0.03, 0);
