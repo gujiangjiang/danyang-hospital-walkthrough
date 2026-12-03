@@ -86,6 +86,20 @@ def check(floor):
     assert sill_body.intersection(slab).area > .06 * dist(courtyard_sill['a'], courtyard_sill['b']), (
         number, '采光井窗下实体墙须与本层楼板连续相接，不能只沿窗框厚度生成',
     )
+    # The west lightwell WINDOW/F-CAD line sits beside a narrow sill return.
+    # Keep the measured full-depth window body and the masonry below it joined
+    # on every storey; an 84 mm assembly void there exposes the floor behind it.
+    lightwell_window, = [w for w in floor['windows']
+                         if abs(w['a'][0] - 8.852) < .003 and abs(w['b'][0] - 10.05) < .003
+                         and abs(w['a'][1] - 16.8) < .003 and abs(w['b'][1] - 16.8) < .003]
+    assert lightwell_window['outside'] and abs(lightwell_window['depth'] - .24) < .003
+    window_body = span_box(lightwell_window['a'], lightwell_window['b'], lightwell_window['depth'])
+    facade = union_all([*polygons(floor, 'walls'), *polygons(floor, 'columns'),
+                        *polygons(floor, 'partitions'), *polygons(floor, 'glassPartitions'), window_body])
+    sill_return = box(9.00, 16.61, 9.90, 16.67)
+    assert facade.covers(sill_return), (
+        number, '外窗窗台短墙须与建筑15/16 F-CAD 窗体连接，不可留出可见内缝',
+    )
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
                               for p in polygons(floor, key)])

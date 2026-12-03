@@ -50,7 +50,9 @@ function ceilingHeight(floor, x, z) {
 }
 
 function walls(group, floor, collision) {
-  const facade = [floor.slab[0][0]];
+  // The lightwell is an exterior facade too. Its walls and columns must meet
+  // the next slab instead of stopping above the interior suspended ceiling.
+  const facade = [floor.slab[0][0], floor.court];
   const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
   for (const poly of floor.walls) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
@@ -203,8 +205,10 @@ function doors(group, moving, floor, collision, signs) {
     const glazedOpening = Boolean(item.glazed && item.type !== 'auto');
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
+    const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
+    const wallTop = exterior && floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
-    onSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, floor.ceiling + .09, depth);
+    onSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth);
     if (glazedOpening && glassHead > high + jambFace) {
       onSpan(group, finish.glass, edge, high + jambFace, glassHead - .035, .014);
       onSpan(group, screenFrame, edge, glassHead - .035, glassHead, .064);

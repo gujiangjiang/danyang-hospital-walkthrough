@@ -439,7 +439,7 @@ def review_glazing(candidates, number, doors, columns):
     return windows, union_all(masonry).difference(cutouts.union(columns))
 
 
-def close_assembly_joints(wall, columns, glass, partitions, windows, passages):
+def close_assembly_joints(wall, columns, glass, partitions, windows, passages, doors):
     """Seal short CAD assembly joints without filling real openings.
 
     建筑14: the separate column fills at the ECG / dental boundary and C2''
@@ -458,6 +458,24 @@ def close_assembly_joints(wall, columns, glass, partitions, windows, passages):
     # A wider, correctly measured sill can connect a 98–180 mm column joint
     # to a long parallel cavity in the seam geometry. Recover that local joint
     # independently; the long cavity itself must still remain unfilled.
+    # A short, narrow void directly beside a measured exterior window is an
+    # interrupted sill return, not the long parallel wall cavity above. The
+    # CAD window body is intentionally the full 240 mm wall assembly, so keep
+    # the masonry return joined to that body while preserving actual openings.
+    window_returns = []
+    for window in windows:
+        axis = LineString([window['a'], window['b']])
+        # Masonry is snapped to a 2 mm grid below; allow that same tolerance
+        # at the window ends instead of rejecting a 0.1 mm endpoint sliver.
+        near_window = axis.buffer(.22, cap_style=2).buffer(.002)
+        for piece in polies(seams):
+            x, z, X, Z = piece.bounds
+            size = max(X - x, Z - z)
+            if size < 1.0 or size >= 1.5 or piece.area >= .17:
+                continue
+            if near_window.covers(piece):
+                window_returns.append(piece)
+
     members = list(polies(columns))
     for i, first in enumerate(members):
         x, z, X, Z = first.bounds
@@ -467,8 +485,9 @@ def close_assembly_joints(wall, columns, glass, partitions, windows, passages):
                 short_joints.append(seams.intersection(box(max(x, a), min(Z, B), min(X, A), max(z, b))))
             if min(Z, B) - max(z, b) > .10 and .006 < max(x, a) - min(X, A) < .20:
                 short_joints.append(seams.intersection(box(min(X, A), max(z, b), max(x, a), min(Z, B))))
-    return union_all([wall, *short_joints]).difference(union_all([
-        columns, glass, partitions, window_bodies, passages,
+    door_bodies = union_all([span_box(d['a'], d['b'], d['depth'] + .035) for d in doors])
+    return union_all([wall, *short_joints, *window_returns]).difference(union_all([
+        columns, glass, partitions, window_bodies, passages, door_bodies,
     ]))
 
 
@@ -610,7 +629,7 @@ def build_floor(page, number):
                        for d in doors if d['type'] == 'slide']
     final_passages = union_all([passages, *shielded_cutouts])
     wall = wall.union(opaque).difference(union_all([*reviewed_cutouts, final_passages]))
-    wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages)
+    wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages, doors)
     # LT1/LT2 centre lines belong to the stair guard, not a storey-high wall.
     # Retain all surrounding CAD walls, columns and the DT5 lift jambs.
     wall = wall.difference(union_all([box(*s['separator']) for s in STAIRWELLS if 'separator' in s]))
