@@ -399,7 +399,9 @@ function showcase(rig, floor) {
      ]) {
        const tail = 1.18;
        signs.hanging(x + Math.sin(yaw) * tail, z + Math.cos(yaw) * tail,
-         yaw, .98, title, '抢救床位', { theme: 'emergency', kind: 'room' });
+         yaw, .98, title, '抢救床位', {
+           theme: 'emergency', kind: 'room', back: { title, sub: '抢救床位' },
+         });
      }
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
