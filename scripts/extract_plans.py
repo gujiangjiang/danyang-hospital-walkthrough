@@ -53,6 +53,8 @@ COURTYARD = [(928, 1017), (982, 1017), (1148, 1181), (1148, 1384), (928, 1384)]
 ATRIUM = [(1670, 1202), (2064, 1202), (2064, 1390), (1670, 1390)]
 
 CASHIER_WINDOW = (1115.40, 1548.32, 1194.84, 1548.32)  # C2815, between the jambs of the 2800 mm opening
+PHARMACY_WINDOW = (851.82, 709.04, 851.82, 771.32)  # 建筑14 A-WINDOW paths 1936–1941, 发药窗口 / 详装修设计 / 2200
+PHARMACY_DESKS = [(836.52, 710.12, 849.24, 740.72), (836.52, 740.72, 849.24, 771.32)]  # FF-活动家具 paths 18004 / 18019
 WAITING_WINDOW = ((10.00, 43.719), (12.40, 43.719))  # User-requested preview opening on the existing waiting-hall facade
 
 
@@ -316,8 +318,16 @@ def determine_doors(records, lines, wall, columns, floor):
 def reviewed_windows(number):
     if number == 1:
         x, z, X, Z = CASHIER_WINDOW
+        px, pz, pX, pZ = PHARMACY_WINDOW
         return [{'a': metres((x, z)), 'b': metres((X, Z)), 'depth': 5.04 * METRES_PER_POINT,
                  'type': 'cashier', 'code': 'C2815', 'height': 1.50, 'outside': False},
+                {'a': metres((px, pz)), 'b': metres((pX, pZ)), 'depth': 5.16 * METRES_PER_POINT,
+                 'type': 'pharmacy', 'outside': False,
+                 'worktops': [[*points([metres((a, b))])[0], *points([metres((c, d))])[0]]
+                              for a, b, c, d in PHARMACY_DESKS],
+                 'evidence': ['建筑14', '急诊摆药东墙：发药窗口，详装修设计；标注2200',
+                              'A-WINDOW矢量1936–1941；PDF窗轴x=851.82，y=709.04–771.32',
+                              'FF-活动家具18004/18019：窗内两个原图桌面；高度及半幅玻璃为装修预览']},
                 {'a': WAITING_WINDOW[0], 'b': WAITING_WINDOW[1], 'depth': .24,
                  'type': 'window', 'outside': True, 'evidence': ['建筑14候诊区外墙',
                  '用户要求的室内预览优化；沿原墙轴线开窗，不改变房间轮廓']},

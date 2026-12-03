@@ -78,6 +78,18 @@ def check(floor):
 
     if number == 1:
         walls = union_all(polygons(floor, 'walls'))
+        pharmacy, = [w for w in floor['windows'] if w['type'] == 'pharmacy']
+        assert dist(pharmacy['a'], (6.001, 5.791)) < .002
+        assert dist(pharmacy['b'], (6.001, 7.988)) < .002
+        assert abs(dist(pharmacy['a'], pharmacy['b']) - 2.197) < .002
+        assert len(pharmacy['worktops']) == 2 and not pharmacy['outside']
+        assert walls.intersection(LineString([pharmacy['a'], pharmacy['b']]).buffer(.06, cap_style=2)).area < .00001, '原图发药窗口不可重建为实墙'
+        for at in [(6.001, 5.45), (6.001, 8.30), (3.0, 8.60)]:
+            assert basin_solids.covers(Point(at)), ('药房窗两端墙柱及妇科分隔墙必须保留', at)
+        assert any(room.covers(Point(2.951, 5.665)) and not room.covers(Point(7.2, 6.9))
+                   for room in polygons(floor, 'rooms')), '药房与患者走廊必须保持独立房间'
+        assert any(dist(d['a'], (.334, 3.302)) < .002 and dist(d['b'], (1.837, 3.302)) < .002
+                   for d in doors), '药房北侧原工作人员入口必须保留'
         lobby = LineString([(39.12, 14.4), (42.77, 14.4)])
         assert not lobby.buffer(.10, cap_style=2).intersects(solids), '一层两厅之间不得保留门或中间分隔'
         assert not any(lobby.distance(axis) < .10 for axis in axes), '一层两厅之间不得生成活动门'
