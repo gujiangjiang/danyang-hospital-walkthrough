@@ -265,7 +265,7 @@ try {
       assert(textures.length>0,'Hanging sign lost its face: '+o.name);
       for(const image of textures){
         const rgb=[...image.getContext('2d').getImageData(20,image.height-20,1,1).data].slice(0,3).join(',');
-        assert(rgb===(red?'141,56,44':'25,63,52'),'Wrong hanging-sign face color: '+o.name);hanging.faces++;
+        assert(rgb===(red?'141,56,44':'45,104,72'),'Wrong hanging-sign face color: '+o.name);hanging.faces++;
       }
     });
     assert(hanging.green===16&&hanging.red===3&&hanging.centered===13,'Missing hanging signs or corridor centring');

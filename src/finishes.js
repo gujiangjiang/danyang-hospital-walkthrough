@@ -68,7 +68,7 @@ export function finishMaterials() {
 
 const signMaterials = new Map();
 const scrollingSigns = new Set();
-const colors = { wayfinding: '#193f34', emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
+const colors = { wayfinding: '#2d6848', emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,

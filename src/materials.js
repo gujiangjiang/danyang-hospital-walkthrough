@@ -367,7 +367,7 @@ export function signTexture(title, sub = '', {
 
   const tex = canvasTex(w, h, (g) => {
     if (kind === 'hanging') {
-      g.fillStyle = '#193f34';
+      g.fillStyle = '#2d6848';
       g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,255,255,0.06)';
       g.fillRect(0, 0, w, 10);
