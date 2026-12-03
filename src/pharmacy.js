@@ -46,6 +46,10 @@ export function buildPharmacyWindow(group, floor, window, collision) {
     '请核对姓名 · 凭取药凭证领药', '', { kind: 'room', theme: 'clinical' });
   sign(g, 0, .50, depth / 2 + .03, 0, width - .16, .25,
     '取 药', 'PRESCRIPTION COLLECTION', { theme: 'clinical' });
+  const blade = sign(g, width / 2 - .18, 2.63, .34, -TURN, .30, .72,
+    '取药', '', { kind: 'vertical', theme: 'clinical', back: { title: '取药', sub: '' } });
+  blade.name = '急诊药房 · 双面取药竖牌';
+  for (const y of [-.24, .24]) block(blade, MAT.steel, -.18, y, 0, .36, .022, .022);
   collision.add([rectangle(edge.x + .05, edge.z, width, .28, TURN)]);
 
   for (const [i, [left, north, right, south]] of window.worktops.entries()) {

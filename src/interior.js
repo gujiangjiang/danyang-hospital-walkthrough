@@ -310,7 +310,7 @@ function showcase(rig, floor) {
     signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
       theme: 'emergency', kind: 'multiway',
       items: [
-        { arrow: '←', label: '急诊诊室/急诊医技', arrowFirst: true },
+        { arrow: '←', label: '急诊诊室/医技/药房', arrowFirst: true },
         { arrow: '↓', label: '挂号收费处' },
         { arrow: '⤴', label: '抢救大厅' },
         { arrow: '→', label: '内科住院大楼' },
@@ -318,6 +318,7 @@ function showcase(rig, floor) {
       back: { title: '急诊出口', sub: '', kind: 'standard', arrow: '↑' },
     });
     banner(9.66, 14.96, 0, 3.36, '急诊电梯 · 影像检查', 'JZ1 / JZ2     CT / DR', '↑');
+    banner(7.45, 10.10, 0, 2.24, '急诊药房 · 取药', 'EMERGENCY PHARMACY', '↑');
     banner(34.76, 5.97, .02, 3.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', '←');
     banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', '↑', 'inpatient');
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', '↑', 'inpatient');
@@ -338,7 +339,7 @@ function showcase(rig, floor) {
     fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
-      theme: 'light', kind: 'guide', items: ['预检分诊', '挂号缴费', '诊室就诊', '检查与治疗'],
+      theme: 'light', kind: 'guide', items: ['预检分诊', '挂号缴费', '诊室就诊', '检查治疗 · 药房取药'],
     });
     // Centre the main board on the usable front wall, between M1823 and
     // the east return; put the workflow on the waiting-side solid wall.

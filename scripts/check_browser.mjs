@@ -96,7 +96,7 @@ try {
   const scene = await evaluate(`(async()=>{
     const h=window.__hospital;
     const {rectangle}=await import('/src/geometry.js');
-    const {footprintsOverlap}=await import('/src/clearance.js');
+    const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
     let fixtures=0,boards=0,doors=0;
@@ -141,6 +141,35 @@ try {
     for(const [from,to] of [[[1.10,3.70],[1.10,4.85]],[[1.10,4.85],[4.25,4.85]],[[4.25,4.85],[4.25,7.45]]]){
       for(let i=0;i<=40;i++)assert(h.built[0].collision.clear(from[0]+(to[0]-from[0])*i/40,from[1]+(to[1]-from[1])*i/40,.235,false),'Pharmacy staff circulation obstructed');
     }
+    const ground=h.built[0],signNames=[],arrowPolygons=[];
+    ground.group.traverse(o=>{
+      if(o.userData.sign)signNames.push(o.name);
+      if(o.name.endsWith('地面箭头')){
+        const box=new THREE.Box3().setFromObject(o);
+        arrowPolygons.push({name:o.name,polygon:rectangle((box.min.x+box.max.x)/2,(box.min.z+box.max.z)/2,box.max.x-box.min.x,box.max.z-box.min.z)});
+      }
+    });
+    assert(signNames.includes('急诊药房 · 双面取药竖牌')&&signNames.includes('急诊药房 · 取药'),'Missing pharmacy corridor signs');
+    const waiting=ground.group.children.find(c=>c.userData.pharmacyWaiting)?.userData.pharmacyWaiting;
+    assert(waiting,'Missing pharmacy waiting line');
+    for(const key of ['line','label','collection','turn']){
+      assert(!blocksOpening(waiting[key],openingClearances(ground.floor)),'Pharmacy waiting area intrudes into a door swing');
+      assert(arrowPolygons.every(a=>!footprintsOverlap(a.polygon,waiting[key])),'Route arrows cover pharmacy waiting markings');
+    }
+    const pharmacyRoutes=ground.group.children.flatMap(c=>c.userData.floorRoutes||[]).filter(r=>r.name.includes('药房')||r.name.includes('CT / DR'));
+    assert(pharmacyRoutes.length===2&&pharmacyRoutes.every(r=>r.complete&&r.arrows>0),'Pharmacy and imaging routes must stay complete');
+    for(const r of pharmacyRoutes)for(const path of r.segments)for(const p of path)
+      assert(ground.collision.clear(...p,.235,false),'Floor route must fit a full walking radius');
+    for(const a of arrowPolygons.filter(a=>a.name.includes('药房')))
+      assert(arrowPolygons.filter(b=>b.name.includes('CT / DR')).every(b=>!footprintsOverlap(a.polygon,b.polygon)),'Pharmacy and imaging arrow labels overlap');
+    const pharmacyDoor=ground.doors.find(d=>Math.abs(d.x-1.0855)<.01&&Math.abs(d.z-3.302)<.01);
+    assert(pharmacyDoor?.label.includes('急诊摆药'),'Pharmacy staff door has the wrong room sign');
+    pharmacyDoor.activate();for(let i=0;i<30;i++)pharmacyDoor.update(.05,null,'manual');assert(pharmacyDoor.open>.99,'Pharmacy manual door failed');
+    for(let i=0;i<160;i++)pharmacyDoor.update(.05,null,'manual');
+    for(let i=0;i<30;i++)pharmacyDoor.update(.05,{x:1.10,z:3.90},'auto');assert(pharmacyDoor.open>.99,'Pharmacy automatic door failed');
+    for(const v of ground.floor.views.filter(v=>v.kind==='pharmacy'))assert(ground.collision.clear(v.x,v.z),'Pharmacy viewpoint is obstructed');
+    const {currentRoom}=await import('/src/plan.js');
+    assert(currentRoom(ground.floor,6.55,6.89).name==='急诊药房 · 取药窗口','Missing collection-point location label');
     for(let x=39.4;x<=42.5;x+=.2)for(let z=13.8;z<=15.2;z+=.1)assert(h.built[0].collision.clear(x,z),'One-floor lobby not connected');
     for(const b of h.built.slice(1))assert(b.floor.doors.filter(d=>Math.abs(d.a[1]-14.37)<.01&&d.a[0]>39&&d.a[0]<43&&d.b[0]>39&&d.b[0]<43).length===2,'Upper lobby doors changed');
     h.ui.guide(1);document.getElementById('cadMode').click();
@@ -155,7 +184,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -165,7 +194,8 @@ try {
   const screenshots = [await capture('ward-fire-clearance')];
   await evaluate('window.__hospital.go(1,42,10.8,42,4.5)'); await frames(); screenshots.push(await capture('restroom-entrances'));
   await evaluate('window.__hospital.go(1,3.1,30.7,1.35,32.29,0,-.12)'); await frames(); screenshots.push(await capture('instrument-cabinet'));
-  await evaluate('window.__hospital.go(1,8.25,6.92,4.25,6.90,0,-.06)'); await frames(); screenshots.push(await capture('pharmacy-window'));
+  await evaluate('window.__hospital.go(1,9.15,6.92,4.25,6.90,0,-.18)'); await frames(); screenshots.push(await capture('pharmacy-window'));
+  await evaluate('window.__hospital.go(1,8.95,7.48,6.45,6.89,0,-.57)'); await frames(); screenshots.push(await capture('pharmacy-waiting'));
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
 
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

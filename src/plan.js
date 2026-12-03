@@ -17,6 +17,8 @@ export const DIRECTORY = {
     views: [
       viewpoint('急救大厅', '急诊部 · 预检分诊与挂号候诊', 17.157, 43.0, 17.157, 37.70, 'hall'),
       viewpoint('挂号收费窗口', '一层急救大厅 · C2815 半幅玻璃窗、无障碍低台', 16.72, 38.18, 16.70, 35.40, 'reception'),
+      viewpoint('急诊药房取药窗口', '急诊妇科北侧 · 原图2200发药窗、半幅玻璃与双电脑工位', 9.15, 6.92, 4.25, 6.90, 'pharmacy', -.18),
+      viewpoint('急诊摆药工作区', '原图双发药桌 · 分类药架、摆药核对台与冷藏柜', 3.85, 4.82, 4.00, 7.10, 'pharmacy', -.12),
       viewpoint('急诊综合科', '扩大前室 · FMZ1523 门、封堵墙和走廊', 7.28, 38.36, 4.0, 38.36, 'clinic'),
       viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班隔间', 7.28, 34.36, 3.0, 34.36, 'clinic'),
       viewpoint('创伤科值班隔间', '诊室内 · 带门玻璃隔断与休息床', 2.49, 33.69, .18, 33.69, 'duty'),
@@ -138,6 +140,11 @@ function enrich(floor) {
 export const FLOORS = source.floors.map(enrich);
 
 export function currentRoom(floor, x, z) {
+  const pharmacy = floor.windows.find(w => w.type === 'pharmacy');
+  if (pharmacy && x > pharmacy.a[0] + .12 && x < pharmacy.a[0] + 1.4
+    && z > pharmacy.a[1] && z < pharmacy.b[1]) {
+    return { name: '急诊药房 · 取药窗口', kind: 'pharmacy' };
+  }
   const ranked = floor.districts.map(p => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
     .sort((a, b) => a.d - b.d);
   const enclosed = ranked.find(({ p, d }) => p.poly && d < 8.0 && inPolygon(p.poly, x, z));
