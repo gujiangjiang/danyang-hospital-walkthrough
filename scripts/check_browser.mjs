@@ -249,6 +249,41 @@ try {
     assert(pharmacy.fixtures.filter(o=>o.userData.pharmacyFixture==='shelf').length===3,'Missing medication shelving');
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
+    const {signFace}=await import('/src/finishes.js');
+    const hanging={green:0,red:0,centered:0,faces:0};
+    for(const b of h.built)b.group.traverse(o=>{
+      const tag=o.userData.hanging;if(!tag)return;
+      const red=['胸痛','心肺','卒中'].includes(o.name);
+      assert(tag.theme===(red?'emergency':'wayfinding'),'Wrong hanging-sign palette: '+o.name);
+      hanging[red?'red':'green']++;
+      if(tag.corridor){
+        assert(Math.abs(o.position[tag.corridor.axis]-tag.corridor.middle)<.001,'Off-centre corridor sign: '+o.name);
+        hanging.centered++;
+      }
+      const textures=red?[signFace(o.name,'抢救床位',{theme:'emergency',kind:'room',aspect:(o.userData.sign.width-.016)/(o.userData.sign.height-.016)}).map.image]
+        :o.children.filter(c=>c.isMesh&&c.material.map).map(c=>c.material.map.image);
+      assert(textures.length>0,'Hanging sign lost its face: '+o.name);
+      for(const image of textures){
+        const rgb=[...image.getContext('2d').getImageData(20,image.height-20,1,1).data].slice(0,3).join(',');
+        assert(rgb===(red?'141,56,44':'25,63,52'),'Wrong hanging-sign face color: '+o.name);hanging.faces++;
+      }
+    });
+    assert(hanging.green===16&&hanging.red===3&&hanging.centered===13,'Missing hanging signs or corridor centring');
+    const lobby=h.built[0].group;
+    for(const [name,x,origin] of [['急诊电梯 · 影像检查',8.397,[7.35,1.67,19.3]],['急诊药房 · 取药',8.04,[7.98,1.67,12.9]]]){
+      const board=lobby.getObjectByName(name);
+      assert(Math.abs(board.position.x-x)<.002,'Sign must use the CAD aisle midpoint: '+name);
+      for(const t of [-.42,0,.42]){
+        const target=board.localToWorld(new THREE.Vector3(board.userData.sign.width*t,0,.021));
+        const from=new THREE.Vector3(...origin);
+        const sight=new THREE.Raycaster(from,target.clone().sub(from).normalize(),0,from.distanceTo(target)+.01);
+        assert(sight.intersectObject(lobby,true)[0]?.object.parent===board,'Column hides the corridor sign: '+name);
+      }
+    }
+    const from=new THREE.Vector3(7.98,1.67,12.9);
+    const target=lobby.getObjectByName('急诊妇科 · 双面侧向科室牌').getWorldPosition(new THREE.Vector3());
+    const gynSight=new THREE.Raycaster(from,target.clone().sub(from).normalize(),0,from.distanceTo(target));
+    assert(gynSight.intersectObject(lobby.getObjectByName('急诊药房 · 取药'),true).length===0,'Pharmacy sign hides the gynaecology blade');
     const ray=new THREE.Raycaster(new THREE.Vector3(7.10,1.18,6.70),new THREE.Vector3(-1,0,0),0,1.45);
     assert(ray.intersectObject(h.built[0].group,true).length===0,'Dispensing slot must be an actual clear opening');
     ray.ray.origin.y=1.65;
@@ -307,7 +342,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -320,11 +355,22 @@ try {
   await evaluate('window.__hospital.go(1,9.15,6.92,4.25,6.90,0,-.18)'); await frames(); screenshots.push(await capture('pharmacy-window'));
   await evaluate('window.__hospital.go(1,8.95,7.48,6.45,6.89,0,-.57)'); await frames(); screenshots.push(await capture('pharmacy-waiting'));
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
+  for(const [name,position] of [
+    ['green-entry-sign',[1,17.157,43,17.157,37.7,0,.06]],
+    ['centred-elevator-sign',[1,7.35,19.3,7.35,8.5,0,.12]],
+    ['pharmacy-gynaecology-signs',[1,7.98,12.9,7.98,8.6,0,.19]],
+    ['red-resuscitation-tags',[1,22.6,31.1,22.6,26.8,0,.16]],
+  ]){
+    await evaluate('window.__hospital.go('+position.join(',')+')');await frames();screenshots.push(await capture(name));
+  }
+  const signTextures=()=>evaluate('(()=>{const textures=[];for(const b of window.__hospital.built)b.group.traverse(o=>{if(!o.userData.hanging)return;for(const child of o.children){if(child.isMesh&&child.material.map)textures.push(child.material.map.image.toDataURL())}});return textures})()');
+  const desktopSignTextures=await signTextures();
 
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const mobileLoad = loaded();
   await command('Page.reload'); await mobileLoad; await ready();
+  assert.deepEqual(await signTextures(),desktopSignTextures,'Desktop and mobile must produce identical hanging-sign textures');
   const touch = (type, point) => command('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ ...point, id: 1 }] : [] });
   await touch('touchStart', await buttonCenter('#enter')); await touch('touchEnd');
   for (const [code, axis, direction] of walkingKeys) {
@@ -333,6 +379,7 @@ try {
     assert.ok(((await pose())[axis] - before[axis]) * direction > 0, `Chrome touch: ${code} must move in the correct direction`);
     await stopCheck(`Chrome touch: releasing ${code} must stop movement`);
   }
+  await evaluate('window.__hospital.go(1,7.98,16.1,7.98,8.6,0,.13)');await frames();screenshots.push(await capture('mobile-pharmacy-gynaecology-signs'));
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
@@ -353,7 +400,7 @@ try {
   assert.equal(offlinePharmacy, true, 'Offline build must include the pharmacy map viewpoint');
   await frames(); screenshots.push(await capture('pharmacy-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');
