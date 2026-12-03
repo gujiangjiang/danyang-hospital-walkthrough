@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { drawSignArrow } from './sign-arrows.js';
 
 /* ------------------------------------------------------------------ */
 /* canvas texture helpers                                              */
@@ -382,9 +383,7 @@ export function signTexture(title, sub = '', {
       }
       if (arrow) {
         g.fillStyle = '#7fd8ec';
-        g.font = `700 ${h * 0.52}px "PingFang SC",sans-serif`;
-        g.textAlign = 'center';
-        g.fillText(arrow, 105, h * 0.54);
+        drawSignArrow(g, arrow, 105, h * 0.54, h * .62);
       }
     } else if (kind === 'directory') {
       g.fillStyle = bg;

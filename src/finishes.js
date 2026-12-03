@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block } from './geometry.js';
+import { drawSignArrow } from './sign-arrows.js';
 
 const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -68,38 +69,6 @@ export function finishMaterials() {
 const signMaterials = new Map();
 const scrollingSigns = new Set();
 const colors = { emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
-
-function multiwayArrow(ctx, arrow, x, y, size) {
-  // Draw the symbol as geometry so mobile emoji fonts cannot replace it.
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  ctx.beginPath();
-  if (arrow === '⤴') {
-    // Right, then up: preserve the original resuscitation-hall direction.
-    ctx.moveTo(-.43, .30);
-    ctx.lineTo(.32, .30);
-    ctx.lineTo(.32, -.05);
-    ctx.lineTo(.49, -.05);
-    ctx.lineTo(.23, -.42);
-    ctx.lineTo(-.03, -.05);
-    ctx.lineTo(.14, -.05);
-    ctx.lineTo(.14, .12);
-    ctx.lineTo(-.43, .12);
-  } else {
-    ctx.rotate({ '→': 0, '↓': Math.PI / 2, '←': Math.PI, '↑': -Math.PI / 2 }[arrow]);
-    ctx.moveTo(-.43, -.09);
-    ctx.lineTo(.08, -.09);
-    ctx.lineTo(.08, -.27);
-    ctx.lineTo(.45, 0);
-    ctx.lineTo(.08, .27);
-    ctx.lineTo(.08, .09);
-    ctx.lineTo(-.43, .09);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
 
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
@@ -178,7 +147,7 @@ export function signFace(title, sub, options = {}) {
         ctx.fillStyle = '#2c4b40'; ctx.textAlign = 'left'; ctx.font = `650 42px ${font}`;
         ctx.fillText(label, 137, y + 4, w - 175);
         if (i < items.length - 1) {
-          ctx.fillStyle = '#aa8b4c'; ctx.font = '32px sans-serif'; ctx.fillText('↓', 75, y + 84);
+          ctx.fillStyle = '#aa8b4c'; drawSignArrow(ctx, '↓', 86, y + 78, 32);
         }
       });
       ctx.fillStyle = '#586c5e'; ctx.font = `500 24px ${font}`;
@@ -208,7 +177,7 @@ export function signFace(title, sub, options = {}) {
         ctx.fillText(label, left + before, h * .53);
         if (item.arrow) {
           const arrowLeft = item.arrowFirst ? left : left + textWidth + arrowGap;
-          multiwayArrow(ctx, item.arrow, arrowLeft + arrowSize / 2, h * .53, arrowSize);
+          drawSignArrow(ctx, item.arrow, arrowLeft + arrowSize / 2, h * .53, arrowSize);
         }
         left += labelWidth(label, i);
         if (i < labels.length - 1) {
@@ -325,10 +294,8 @@ export function signFace(title, sub, options = {}) {
       ctx.fillText(sub, start, h * .74, w - start - (arrow ? 125 : 28));
     }
     if (arrow) {
-      ctx.textAlign = 'center';
       ctx.fillStyle = '#f7fdf9';
-      ctx.font = '700 76px sans-serif';
-      ctx.fillText(arrow, w - 67, h * .48);
+      drawSignArrow(ctx, arrow, w - 67, h * .48, 90);
     }
   });
   const face = new THREE.MeshBasicMaterial({ map: textured, toneMapped: false });
