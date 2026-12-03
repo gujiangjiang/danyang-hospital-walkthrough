@@ -99,6 +99,35 @@ export function boundaryDistanceSq(polygon, x, z) {
   return best;
 }
 
+// Split a clockwise boundary edge where its outward sample crosses the
+// building envelope. Returns on a facade column can be partly indoors.
+export function facadeSegments(a, b, envelope) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const length = Math.hypot(dx, dz);
+  if (length < .003) return [];
+  const nx = -dz / length, nz = dx / length;
+  const x = a[0] + nx * .01, z = a[1] + nz * .01;
+  const cuts = [0, 1];
+  for (const ring of envelope) for (let i = 0; i < ring.length; i++) {
+    const c = ring[i], d = ring[(i + 1) % ring.length];
+    const ex = d[0] - c[0], ez = d[1] - c[1];
+    const cross = dx * ez - dz * ex;
+    if (Math.abs(cross) < 1e-10) continue;
+    const t = ((c[0] - x) * ez - (c[1] - z) * ex) / cross;
+    const u = ((c[0] - x) * dz - (c[1] - z) * dx) / cross;
+    if (t > 1e-7 && t < 1 - 1e-7 && u >= 0 && u <= 1) cuts.push(t);
+  }
+  cuts.sort((l, r) => l - r);
+  return cuts.slice(0, -1).flatMap((t, i) => {
+    const end = cuts[i + 1];
+    if ((end - t) * length < 1e-6) return [];
+    const mid = (t + end) / 2;
+    return [{ a: [a[0] + dx * t, a[1] + dz * t],
+      b: [a[0] + dx * end, a[1] + dz * end],
+      outside: !inPolygon(envelope, x + dx * mid, z + dz * mid) }];
+  });
+}
+
 const CELL = 2;
 
 export class CollisionMap {

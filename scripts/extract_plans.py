@@ -693,6 +693,28 @@ def build_floor(page, number):
     }
 
 
+def facade_envelope(floor):
+    """Material boundary only: follow the actual wall/window/column skin.
+
+    The traced slab/lightwell edge is not the finish line at projecting
+    columns and diagonal returns. Fill the interior core, then seal the skin
+    using existing CAD solids and closed opening assemblies. A 650 mm band
+    keeps room cells out of this classification; 3 mm closes vector joints.
+    None of these buffers change rendered solids, openings or collisions.
+    """
+    nominal = Polygon(floor['slab'][0][0], [floor['court']])
+    court = Polygon(floor['court'])
+    solids = [nominal.buffer(-.65, join_style=2)]
+    solids += [Polygon(p[0], p[1:]) for key in ('walls', 'columns') for p in floor[key]]
+    solids += [span_box(w['a'], w['b'], w.get('depth', .18))
+               for w in floor['windows'] + floor['doors'] + floor['passages']]
+    skin = union_all(solids).buffer(.003, join_style=2).buffer(-.003, join_style=2)
+    main = max(polies(skin), key=lambda p: p.area)
+    outdoor = [ring for ring in main.interiors if Polygon(ring).intersection(court).area > court.area / 2]
+    assert len(outdoor) == 1, (floor['id'], 'Missing material-only lightwell boundary')
+    return encode(Polygon(main.exterior, outdoor).simplify(.001, preserve_topology=True))[0]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     default_pdf_dir = ROOT / 'blueprints'
@@ -711,6 +733,7 @@ def main():
     for i, file in enumerate(files, 1):
         with fitz.open(file) as doc:
             floor = build_floor(doc[0], i)
+        floor['facade'] = facade_envelope(floor)
         floors.append(floor)
         print(f'{i}F: {len(floor["walls"])} wall polygons, {len(floor["windows"])} glazed spans, '
               f'{len(floor["doors"])} doors, {len(floor["lifts"])} lift symbols, {len(floor["rooms"])} cells', flush=True)

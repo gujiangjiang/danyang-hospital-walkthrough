@@ -74,6 +74,18 @@ def check(floor):
         number, '儿科门边原图齐平墙面外不得生成文字或引线形成的突出墙体',
     )
     print(f'{number}F: CAD 走道净空带、中线及8个结构柱位通过检查')
+    material_envelope = Polygon(floor['facade'][0], floor['facade'][1:])
+    assert material_envelope.is_valid and len(material_envelope.interiors) == 1
+    assert material_envelope.covers(corridor_walk_band), (
+        number, '室内走廊不可被归类为室外大理石区域',
+    )
+    assert not any(material_envelope.contains(Point(x, z)) for x, z in
+                   [(12, 24), (9.02, 22.8), (16.382, 22.3)]), (
+        number, '采光井、柱外侧和斜向转角须按实际外露面判定饰面',
+    )
+    assert material_envelope.contains(Point(8.58, 22.8)), (
+        number, '同根外墙柱朝向走廊一侧须保留室内护面',
+    )
     # 建筑14–16 WINDOW outer faces x=8.61057/8.85187 enclose the
     # courtyard sill; the inner ~80 mm frame must not replace that body.
     courtyard_sill, = [w for w in floor['windows']

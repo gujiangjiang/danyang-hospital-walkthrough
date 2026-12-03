@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkDoorGlass } from './check_surfaces.mjs';
+import { checkColumnCladding, checkDoorGlass } from './check_surfaces.mjs';
 
 // Exercise the installed Google Chrome through CDP without an extra browser
 // dependency or the user's existing browser profile. Start npm run dev first.
@@ -279,6 +279,7 @@ try {
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
     const doorGlass=(${checkDoorGlass.toString()})(h,THREE);
+    const columnCladding=(${checkColumnCladding.toString()})(h,THREE);
     const {signFace}=await import('/src/finishes.js');
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
@@ -461,7 +462,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,columnCladding,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -477,6 +478,7 @@ try {
   for(const [name,position] of [
     ['pediatrics-cad-wall',[2,7.55,23.5,5.8,19.5,4.5,.018]],
     ['pediatrics-display-gap',[2,7.45,22.15,6.128,20.699,4.5,.12]],
+    ['pediatrics-door-glass',[2,7.45,22.15,6.128,20.699,4.5,-.05]],
     ['courtyard-sill-1f',[1,7.85,27,8.811,25.6,0,-.65]],
     ['courtyard-sill-2f',[2,7.85,27,8.811,25.6,4.5,-.65]],
     ['courtyard-sill-3f',[3,7.85,27,8.811,25.6,9,-.65]],

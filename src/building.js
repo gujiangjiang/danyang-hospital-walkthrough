@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
-import { batch, block, boundaryDistanceSq, CollisionMap, inPolygon, onSpan, pane, rectangle, span, surface } from './geometry.js';
+import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, rectangle, span, surface } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
@@ -20,8 +20,8 @@ const publicHalls = {
   3: [],
 };
 
-function sides(group, polygon, low, high, material) {
-  const positions = [], uv = [];
+function sides(group, polygon, low, high, material, facade = null) {
+  const bins = new Map();
   const ccw = ring => ring.reduce((acc, a, i) => {
     const b = ring[(i + 1) % ring.length];
     return acc + a[0] * b[1] - a[1] * b[0];
@@ -30,19 +30,36 @@ function sides(group, polygon, low, high, material) {
     const loop = ccw(ring) !== Boolean(hole) ? [...ring].reverse() : ring;
     loop.forEach(([x, z], i) => {
       const [X, Z] = loop[(i + 1) % loop.length];
-      const len = Math.hypot(X - x, Z - z);
-      if (len < .003) return;
-      positions.push(x, low, z, X, low, Z, X, high, Z, x, low, z, X, high, Z, x, high, z);
-      uv.push(0, low, len, low, len, high, 0, low, len, high, 0, high);
+      const edges = facade ? facadeSegments([x, z], [X, Z], facade)
+        : [{ a: [x, z], b: [X, Z], outside: false }];
+      for (const { a: [a, b], b: [c, d], outside } of edges) {
+        const len = Math.hypot(c - a, d - b);
+        if (len < 1e-6) continue;
+        const mat = outside ? finish.facadeStone : material;
+        if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [] });
+        const bin = bins.get(mat);
+        bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
+        const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
+        bin.uv.push(start, low, start + len, low, start + len, high,
+          start, low, start + len, high, start, high);
+      }
     });
   });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geometry.computeVertexNormals();
-  const wall = new THREE.Mesh(geometry, material);
-  group.add(wall);
-  return wall;
+  for (const [mat, { positions, uv }] of bins) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.computeVertexNormals();
+    group.add(new THREE.Mesh(geometry, mat));
+  }
+}
+
+function cladSpan(group, material, edge, low, high, depth, facade) {
+  if (high <= low) return;
+  const polygon = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
+  sides(group, polygon, low, high, material, facade);
+  surface(group, polygon, high, material);
+  surface(group, polygon, low, material, 1, true);
 }
 
 function ceilingHeight(floor, x, z) {
@@ -53,22 +70,23 @@ function walls(group, floor, collision) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
   const facade = [floor.slab[0][0], floor.court];
+  const materialEnvelope = floor.facade ?? facade;
   const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
   for (const poly of floor.walls) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
     const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
     const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
-    sides(group, poly, 0, .105, finish.skirting);
-    sides(group, poly, .105, .96, finish.panel);
-    sides(group, poly, .96, top, MAT.wall);
+    sides(group, poly, 0, .105, finish.skirting, materialEnvelope);
+    sides(group, poly, .105, .96, finish.panel, materialEnvelope);
+    sides(group, poly, .96, top, MAT.wall, materialEnvelope);
     collision.add(poly);
   }
   for (const poly of floor.columns) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
     const top = exterior ? structureTop : floor.ceiling + .14;
-    sides(group, poly, 0, .12, finish.skirting);
-    sides(group, poly, .12, 1.02, finish.columnGuard);
-    sides(group, poly, 1.02, top, finish.cladding);
+    sides(group, poly, 0, .12, finish.skirting, materialEnvelope);
+    sides(group, poly, .12, 1.02, finish.columnGuard, materialEnvelope);
+    sides(group, poly, 1.02, top, finish.cladding, materialEnvelope);
     surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }
@@ -113,6 +131,7 @@ function walls(group, floor, collision) {
 
 function glazing(group, floor, collision) {
   const pale = finish.manifest;
+  const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   for (const w of floor.windows) {
     if (w.type === 'cashier') {
       buildCashierWindow(group, floor, w, collision);
@@ -141,15 +160,15 @@ function glazing(group, floor, collision) {
     const depth = Math.max(.055, w.depth);
     const frameDepth = w.frameDepth ?? depth * .67;
     if (low > .3) {
-      onSpan(group, finish.skirting, edge, 0, .105, depth);
-      onSpan(group, finish.panel, edge, .105, low, depth);
+      cladSpan(group, finish.skirting, edge, 0, .105, depth, facade);
+      cladSpan(group, finish.panel, edge, .105, low, depth, facade);
     } else {
-      onSpan(group, finish.panel, edge, 0, low, depth);
+      cladSpan(group, finish.panel, edge, 0, low, depth, facade);
     }
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    onSpan(group, feature && !w.outside ? finish.frame : MAT.wall, edge, high, windowTop, depth);
+    cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, edge, high, windowTop, depth, facade);
     onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
     onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
@@ -170,6 +189,7 @@ function glazing(group, floor, collision) {
 
 function doors(group, moving, floor, collision, signs) {
   const live = [];
+  const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const assigned = new Set();
   const departments = new Set();
   const jambs = new Set();
@@ -208,7 +228,7 @@ function doors(group, moving, floor, collision, signs) {
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
     const wallTop = exterior && floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
-    onSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth);
+    cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
     if (glazedOpening && glassHead > high + jambFace) {
       const glass = pane(group, finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
