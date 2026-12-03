@@ -161,9 +161,7 @@ function run() {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, locked => {
-    document.body.classList.toggle('mouse-captured', locked);
-  }, () => !ui.modalOpen());
+  const player = new Player(camera, surface, () => !ui.modalOpen());
   const lifts = createElevators(scene, built, text => ui.toast(text));
   const ui = addUI({
     doorMode,
@@ -175,7 +173,6 @@ function run() {
     },
     enter() {
       start();
-      player.capture();
     },
     jump(id, viewpoint) {
       if (traveling) { ui.toast('电梯运行中，请稍候'); return false; }
@@ -193,11 +190,11 @@ function run() {
       if (!car.request(id, id !== floor)) return false;
       if (id === floor) { ui.toast(`已在 ${floor}F，电梯开门`); return true; }
       traveling = car;
-      player.keys.clear();
+      player.resetInput();
       ui.toast(`电梯 ${car.id} · 前往 ${id}F`);
       return true;
     },
-    modal() { player.keys.clear(); document.exitPointerLock?.(); },
+    modal() { player.resetInput(); document.exitPointerLock?.(); },
     activate,
   });
 
@@ -234,18 +231,11 @@ function run() {
     }
     if (code === 'KeyE') activate(target);
   });
-  surface.addEventListener('click', () => {
-    if (document.pointerLockElement === surface && target) activate(target);
+  surface.addEventListener('click', event => {
+    if (event.button === 0 && !player.didDrag && target) activate(target);
   });
   for (const button of document.querySelectorAll('[data-move]')) {
-    button.addEventListener('pointerdown', event => {
-      event.preventDefault();
-      button.setPointerCapture(event.pointerId);
-      player.keys.add(button.dataset.move);
-    });
-    for (const trigger of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(trigger, () => player.keys.delete(button.dataset.move));
-    }
+    player.bindMoveButton(button);
   }
 
   function nearestAction(world) {

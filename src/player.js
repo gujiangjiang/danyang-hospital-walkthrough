@@ -4,60 +4,108 @@ import { EYE } from './plan.js';
 const LOOK_SCALE = .00217;
 const forward = new Set(['KeyW', 'ArrowUp']);
 const backward = new Set(['KeyS', 'ArrowDown']);
+const movement = new Set([...forward, ...backward, 'KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
 export function keyCode(event) {
-  if (event.code) return event.code;
+  if (event.code && event.code !== 'Unidentified') return event.code;
   if (/^[a-z]$/i.test(event.key)) return `Key${event.key.toUpperCase()}`;
   return event.key === 'Shift' ? 'ShiftLeft' : event.key;
 }
 
 export class Player {
-  constructor(camera, canvas, onLock, canMove) {
+  constructor(camera, canvas, canMove) {
     this.camera = camera;
     this.canvas = canvas;
     this.canMove = canMove;
     this.position = new THREE.Vector3();
     this.keys = new Set();
+    this.pointerKeys = new Map();
+    this.drag = null;
+    this.didDrag = false;
     this.yaw = this.pitch = this.walk = this.speed = this.bob = 0;
     this.coarsePointer = window.matchMedia('(pointer: coarse)').matches;
     this.playing = false;
     this.camera.rotation.order = 'YXZ';
 
     window.addEventListener('keydown', e => {
-      if (!this.playing || !canMove() || e.target.matches?.('input, textarea, select')) return;
+      if (!this.playing || !canMove() || e.ctrlKey || e.metaKey || e.altKey
+        || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       const code = keyCode(e);
-      if (forward.has(code) || backward.has(code) || code.startsWith('Arrow')) e.preventDefault();
+      if (!movement.has(code) || (e.repeat && !this.keys.has(code))) return;
+      e.preventDefault();
       this.keys.add(code);
     });
     window.addEventListener('keyup', e => this.keys.delete(keyCode(e)));
-    window.addEventListener('blur', () => this.keys.clear());
-    document.addEventListener('pointerlockchange', () => {
-      this.drag = null;
-      onLock(document.pointerLockElement === canvas);
+    window.addEventListener('blur', () => this.resetInput());
+    window.addEventListener('pagehide', () => this.resetInput());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') this.resetInput();
     });
-    document.addEventListener('mousemove', e => {
-      if (this.playing && canMove() && document.pointerLockElement === canvas) this.look(e.movementX, e.movementY);
+    document.addEventListener('pointerlockchange', () => {
+      // Drag-to-look never needs pointer lock. Release a legacy/pending lock
+      // instead of letting a late Chrome lock request capture free movement.
+      this.resetInput();
+      if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     });
     canvas.addEventListener('pointerdown', e => {
-      if (!this.playing || !canMove() || document.pointerLockElement === canvas) return;
-      if (e.button !== 0) return;
-      this.drag = [e.clientX, e.clientY];
+      if (!this.playing || !canMove() || e.button !== 0 || this.drag) return;
+      e.preventDefault();
+      this.didDrag = false;
+      this.drag = { id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY, distance: 0 };
       canvas.setPointerCapture(e.pointerId);
-      if (e.pointerType === 'mouse') this.capture();
     });
     canvas.addEventListener('pointermove', e => {
-      if (!this.drag || !canMove()) return;
+      const drag = this.drag;
+      if (!drag || drag.id !== e.pointerId) return;
+      // Chrome may miss pointerup when an OS menu or another window opens.
+      // The current buttons bitmask is authoritative for a mouse pointer.
+      if (!this.playing || !canMove() || (drag.type === 'mouse' && !(e.buttons & 1))) {
+        this.releaseLook();
+        return;
+      }
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       const sensitivity = this.coarsePointer ? 1.72 : 1.32;
-      this.look((e.clientX - this.drag[0]) * sensitivity, (e.clientY - this.drag[1]) * sensitivity);
-      this.drag = [e.clientX, e.clientY];
+      this.look(dx * sensitivity, dy * sensitivity);
+      drag.distance += Math.hypot(dx, dy);
+      this.didDrag ||= drag.distance > 5;
+      drag.x = e.clientX; drag.y = e.clientY;
     });
-    canvas.addEventListener('pointerup', () => { this.drag = null; });
-    canvas.addEventListener('pointercancel', () => { this.drag = null; });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(event, e => {
+        if (this.drag?.id === e.pointerId) this.releaseLook();
+      });
+    }
   }
 
-  capture() {
-    if (document.pointerLockElement !== this.canvas) {
-      try { this.canvas.requestPointerLock?.()?.catch(() => {}); } catch { /* Drag-to-look stays available. */ }
+  releaseLook() {
+    const id = this.drag?.id;
+    this.drag = null;
+    if (id !== undefined && this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id);
+  }
+
+  resetInput() {
+    this.keys.clear();
+    const held = [...this.pointerKeys.entries()];
+    this.pointerKeys.clear();
+    for (const [id, { button }] of held) {
+      if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+    }
+    this.releaseLook();
+    this.speed = 0;
+  }
+
+  bindMoveButton(button) {
+    button.addEventListener('pointerdown', e => {
+      if (!this.playing || !this.canMove() || e.button !== 0) return;
+      e.preventDefault();
+      this.pointerKeys.set(e.pointerId, { button, code: button.dataset.move });
+      button.setPointerCapture(e.pointerId);
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(event, e => {
+        this.pointerKeys.delete(e.pointerId);
+        if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
+      });
     }
   }
 
@@ -71,7 +119,7 @@ export class Player {
     this.yaw = Math.atan2(x - lookX, z - lookZ);
     this.pitch = pitch;
     this.speed = this.bob = 0;
-    this.keys.clear();
+    this.resetInput();
     this.syncCamera();
   }
 
@@ -82,7 +130,8 @@ export class Player {
   }
 
   update(dt, collision, frozen) {
-    const keys = this.keys;
+    if (!this.playing || !this.canMove() || frozen) this.resetInput();
+    const keys = new Set([...this.keys, ...[...this.pointerKeys.values()].map(value => value.code)]);
     if (this.playing && this.canMove()) {
       const turn = Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight'));
       this.yaw += turn * dt * 1.65;
