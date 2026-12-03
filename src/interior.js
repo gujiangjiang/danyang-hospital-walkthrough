@@ -572,7 +572,22 @@ function fitRooms(rig, floor) {
             const bed = prop.examBed();
             bed.name = '清创室 · 诊疗床';
             put(bed, [[-1.12, .34], [-.92, .34]], [.72, 1.92], TURN);
-            put(prop.medCart(), tall, [.62, .62]);
+            // 把清创物品车放到床尾外侧，和床、门洞及柜门开启面错开。
+            const trolley = prop.supplyTrolley();
+            trolley.name = '清创室 · 清创小推车';
+            put(trolley, [[.75, -.45], [.92, -.32], [.55, -.65]], [.72, .54], 0);
+
+            // 西侧墙边设置一组到顶器械柜；柜体深度收进墙边，既不
+            // 侵入床旁通道，也不碰到清创室南北两处门的开启净空。
+            const cabinet = prop.cabinet({ w: 1.30, h: floor.ceiling - .08, d: .46, doors: 3 });
+            cabinet.name = '清创室 · 到顶器械柜';
+            put(cabinet, [[-3.27, .47], [-3.20, .30], [-3.32, .66]], [1.34, .50], TURN);
+
+            // 帘轨沿横向诊疗床的长边布置，帘子收在墙侧，床旁仍保留
+            // 推车和医护人员的操作宽度。
+            onObject(group, prop.curtainTrack(1.95, {
+              y: floor.ceiling - .12, retracted: .58, bottom: .12,
+            }), 2.50, 0, 30.55, 0);
           } else {
             put(prop.medCart(), tall, [.62, .62]);
             put(prop.examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);

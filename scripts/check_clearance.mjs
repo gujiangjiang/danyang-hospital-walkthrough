@@ -18,6 +18,16 @@ assert.ok(blocksOpening(rectangle(4.34, 31.485, .72, 1.92), [wound]),
 assert.ok(!blocksOpening(rectangle(2.5, 31.075, .72, 1.92, Math.PI / 2), ground),
   '清创室横向诊疗床须避开两个入口');
 
+const debridementItems = [
+  ['清创小推车', rectangle(4.37, 30.285, .72, .54)],
+  ['西侧到顶器械柜', rectangle(.35, 31.205, 1.34, .50, Math.PI / 2)],
+  ['床侧帘轨', rectangle(2.50, 30.55, 1.95, .045)],
+];
+for (const [name, footprint] of debridementItems) {
+  assert.ok(!blocksOpening(footprint, ground), `清创室 ${name} 不得侵入门洞或门扇净空`);
+}
+console.log('清创室推车、器械柜与床侧帘轨避让门口通过检查。');
+
 for (const floor of floors) {
   const clearances = openingClearances(floor);
   assert.equal(clearances.length, floor.doors.length + (floor.passages?.length || 0));
