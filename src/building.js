@@ -137,13 +137,15 @@ function glazing(group, floor, collision) {
     low = w.low ?? low;
     high = w.high ?? high;
     const depth = Math.max(.055, w.depth);
+    const frameDepth = w.frameDepth ?? depth * .67;
     onSpan(group, finish.panel, edge, 0, low, depth);
+    if (low > .3) onSpan(group, finish.skirting, edge, 0, .105, depth);
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
     onSpan(group, feature && !w.outside ? finish.frame : MAT.wall, edge, high, windowTop, depth);
-    onSpan(group, finish.frame, edge, low, low + .046, depth * .67);
-    onSpan(group, finish.frame, edge, high - .045, high, depth * .67);
+    onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
+    onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
     if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
@@ -154,7 +156,7 @@ function glazing(group, floor, collision) {
     for (let i = 0; i <= count; i++) {
       const s = (i / count - .5) * edge.length;
       block(group, finish.frame, edge.x + edge.dx * s, (low + high) / 2, edge.z + edge.dz * s,
-        .043, high - low, depth * .68, edge.yaw);
+        .043, high - low, w.frameDepth ?? depth * .68, edge.yaw);
     }
     collision.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
   }

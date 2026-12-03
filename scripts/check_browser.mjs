@@ -278,6 +278,14 @@ try {
       assert(b.collision.clear(6.42,z,.235,false),'CAD wall-side walking clearance is blocked');
       cadCorridorFaces++;
     }
+    let cadCourtyardSeams=0;
+    for(const b of h.built)for(const z of [24,25.5,28.5])for(const y of [.025,.10,.35,.65]){
+      const ray=new THREE.Raycaster(new THREE.Vector3(7.9,b.floor.y+y,z),new THREE.Vector3(1,0,0),0,1.2);
+      const hit=ray.intersectObject(b.group,true)[0];
+      assert(hit&&Math.abs(hit.point.x-8.6105)<.005,'Window sill must reach the CAD inner wall face and overlap the slab: '+b.floor.id+'F / '+z+' / '+y);
+      assert(!b.collision.clear(8.65,z,.02,false),'The closed window base must also block walking');
+      cadCourtyardSeams++;
+    }
     const diagonalBeds=[6,7].map(number=>{
       const bed=h.built[0].group.getObjectByName('抢救床 '+number);
       assert(bed,'Missing diagonal resuscitation bed '+number);
@@ -389,7 +397,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,cadCorridorFaces,diagonalBeds,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,cadCorridorFaces,cadCourtyardSeams,diagonalBeds,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -404,6 +412,9 @@ try {
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
   for(const [name,position] of [
     ['pediatrics-cad-wall',[2,7.55,23.5,5.8,19.5,4.5,.018]],
+    ['courtyard-sill-1f',[1,7.85,27,8.811,25.6,0,-.65]],
+    ['courtyard-sill-2f',[2,7.85,27,8.811,25.6,4.5,-.65]],
+    ['courtyard-sill-3f',[3,7.85,27,8.811,25.6,9,-.65]],
     ['green-entry-sign',[1,17.157,43,17.157,37.7,0,.06]],
     ['centred-elevator-sign',[1,7.35,19.3,7.35,8.5,0,.12]],
     ['pharmacy-gynaecology-signs',[1,7.98,12.9,7.98,8.6,0,.19]],

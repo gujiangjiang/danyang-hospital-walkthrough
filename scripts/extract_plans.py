@@ -353,7 +353,15 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
                          (['CURTWALL', 'A-CURTWALL'], 'glass')]:
         stroke = [edge for layer in layers for edge in lines[layer]]
         minimum = .16 if kind == 'glass' else .36
-        candidates = list(paired_faces(axis_runs(stroke, .075), .015, .23, minimum, 2.25))
+        runs = axis_runs(stroke, .075)
+        candidates = list(paired_faces(runs, .015, .23, minimum, 2.25))
+        # WINDOW draws four parallel faces at a typical 240 mm facade:
+        # two outer masonry/jamb faces and the inner ~80 mm frame faces.
+        # Keep the existing symbol/door classification, then recover the
+        # complete measured assembly for exterior sills and heads. Otherwise
+        # picking the first 80 mm pair shifts the axis by 80 mm and leaves
+        # the courtyard sill disconnected from the slab on every storey.
+        envelopes = list(paired_faces(runs, .231, .26, minimum, 2.25)) if kind == 'window' else []
         candidates.sort(key=lambda v: v[3] - v[2], reverse=True)
         for k, off, a, b, thick in candidates:
             u = DIRECTIONS[k]
@@ -382,8 +390,20 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
                 start, end = seg.coords[0], seg.coords[-1]
                 mid = seg.centroid
                 outside = min(slab.boundary.distance(mid), lightwell.boundary.distance(mid)) < .47
-                result.append({'a': start, 'b': end, 'depth': round(thick, 3),
-                               'type': kind if kind == 'glass' or outside else 'vision', 'outside': outside})
+                window = {'a': start, 'b': end, 'depth': round(thick, 3),
+                          'type': kind if kind == 'glass' or outside else 'vision', 'outside': outside}
+                envelope = next((assembly for assembly in envelopes
+                                 if outside and assembly[0] == k and abs(assembly[1] - off) < .125
+                                 and abs(assembly[2] - a) < .03 and abs(assembly[3] - b) < .03), None)
+                if envelope:
+                    _, centre, _, _, depth = envelope
+                    frame = min((t for direction, o, c, d, t in candidates
+                                 if direction == k and abs(o - centre) < .009
+                                 and abs(c - a) < .03 and abs(d - b) < .03), default=thick)
+                    window.update(a=unproject(dot(start, u), centre, u),
+                                  b=unproject(dot(end, u), centre, u), depth=round(depth, 3),
+                                  frameDepth=round(frame, 3))
+                result.append(window)
             pieces.append((k, off, a, b))
     return result
 
@@ -435,6 +455,18 @@ def close_assembly_joints(wall, columns, glass, partitions, windows, passages):
         x, z, X, Z = piece.bounds
         if max(X - x, Z - z) < 1.0 and piece.area < .17:
             short_joints.append(piece)
+    # A wider, correctly measured sill can connect a 98–180 mm column joint
+    # to a long parallel cavity in the seam geometry. Recover that local joint
+    # independently; the long cavity itself must still remain unfilled.
+    members = list(polies(columns))
+    for i, first in enumerate(members):
+        x, z, X, Z = first.bounds
+        for second in members[i + 1:]:
+            a, b, A, B = second.bounds
+            if min(X, A) - max(x, a) > .10 and .006 < max(z, b) - min(Z, B) < .20:
+                short_joints.append(seams.intersection(box(max(x, a), min(Z, B), min(X, A), max(z, b))))
+            if min(Z, B) - max(z, b) > .10 and .006 < max(x, a) - min(X, A) < .20:
+                short_joints.append(seams.intersection(box(min(X, A), max(z, b), max(x, a), min(Z, B))))
     return union_all([wall, *short_joints]).difference(union_all([
         columns, glass, partitions, window_bodies, passages,
     ]))

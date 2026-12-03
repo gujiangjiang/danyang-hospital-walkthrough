@@ -74,6 +74,18 @@ def check(floor):
         number, '儿科门边原图齐平墙面外不得生成文字或引线形成的突出墙体',
     )
     print(f'{number}F: CAD 走道净空带、中线及8个结构柱位通过检查')
+    # 建筑14–16 WINDOW outer faces x=8.61057/8.85187 enclose the
+    # courtyard sill; the inner ~80 mm frame must not replace that body.
+    courtyard_sill, = [w for w in floor['windows']
+                       if 8.6 < w['a'][0] < 8.9 and w['a'][1] > 22.9 and w['b'][1] > 29.3]
+    assert abs(courtyard_sill['a'][0] - 8.731) < .003
+    assert abs(courtyard_sill['depth'] - .241) < .003
+    assert .07 < courtyard_sill['frameDepth'] < .09
+    slab = union_all(polygons(floor, 'slab'))
+    sill_body = span_box(courtyard_sill['a'], courtyard_sill['b'], courtyard_sill['depth'])
+    assert sill_body.intersection(slab).area > .06 * dist(courtyard_sill['a'], courtyard_sill['b']), (
+        number, '采光井窗下实体墙须与本层楼板连续相接，不能只沿窗框厚度生成',
+    )
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
                               for p in polygons(floor, key)])
