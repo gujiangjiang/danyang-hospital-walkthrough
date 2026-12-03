@@ -526,6 +526,12 @@ def build_floor(page, number):
     wall = wall.difference(lightwell.buffer(-.075))
     doors, used_leaves = determine_doors(door_records, lines, wall, columns, number)
     open_passages = OPEN_PASSAGES.get(number, [])
+    merged_openings = [span_box(p['a'], p['b'], p['depth'])
+                       for p in open_passages if p.get('connectRooms')]
+    if merged_openings:
+        approved_opening = union_all(merged_openings)
+        doors = [d for d in doors if not approved_opening.covers(LineString([d['a'], d['b']]))]
+        columns = columns.difference(approved_opening)
     wall = retain_wall_returns(wall, columns, doors + open_passages, faces, lines)
     wall = union_all([wall, jamb_returns(lines, doors), *[box(*r) for r in WALL_RETURNS.get(number, [])]])
     lifts = load_lifts(lines, page)
@@ -568,7 +574,8 @@ def build_floor(page, number):
     # their measured precision and must not inherit this wall-only grid.
     wall = from_wkb(set_precision(wall, .002).wkb).simplify(.002, preserve_topology=True)
     window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
-    dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages]
+    dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages
+                if not d.get('connectRooms')]
     # Small closure is used to classify room cells only. Rendered walls retain
     # the vectors and openings above; the player uses that same wall geometry.
     blocked = union_all([wall, columns, glass_region, partitions,

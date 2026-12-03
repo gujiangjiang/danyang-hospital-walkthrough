@@ -104,7 +104,13 @@ def reviewed_doors(number):
 
 
 # Building 14: dashed jamb-to-jamb rectangle marked DK1521 at LT3; no leaf.
-OPEN_PASSAGES = {1: [{'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .182, 'height': 2.10}]}
+OPEN_PASSAGES = {1: [
+    {'a': (12.192, 32.700), 'b': (13.691, 32.700), 'depth': .182, 'height': 2.10},
+    # 建筑14：用户确认的一层装修变更，合并两处 FMZ1823-K 门洞，
+    # 移除两门之间被 CAD 填充识别为柱的小分隔。建筑15/16保持原门。
+    {'a': (39.048, 14.400), 'b': (42.850, 14.400), 'depth': .30, 'height': 3.27,
+     'connectRooms': True, 'evidence': ['建筑14', '用户确认：探视门厅与病员电梯厅合并为开放空间']},
+]}
 
 # 建筑15主平面：缓冲 FM乙1023、水处理 FM甲1223、清洗 M1023
 # 的“下2步”线迹不是高墙；采样区污物出口旁明确标注“新增门洞”。

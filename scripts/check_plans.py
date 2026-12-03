@@ -78,6 +78,11 @@ def check(floor):
 
     if number == 1:
         walls = union_all(polygons(floor, 'walls'))
+        lobby = LineString([(39.12, 14.4), (42.77, 14.4)])
+        assert not lobby.buffer(.10, cap_style=2).intersects(solids), '一层两厅之间不得保留门或中间分隔'
+        assert not any(lobby.distance(axis) < .10 for axis in axes), '一层两厅之间不得生成活动门'
+        assert any(room.covers(Point(40, 13.8)) and room.covers(Point(40, 15.0))
+                   for room in polygons(floor, 'rooms')), '两厅必须归属同一连续空间'
         for at in [(5.99, 14.54), (5.80, 15.06), (11.70, 29.68), (-.10, 14.54)]:
             assert solids.covers(Point(at)), ('Open assembly joint', at)
         for at in [(2.5, 32.7), (3.0, 39.519), (13.0, 43.719)]:
@@ -110,6 +115,10 @@ def check(floor):
             x, z = LineString([door['a'], door['b']]).centroid.coords[0]
             approach = LineString([(x, z - .50), (x, z + .50)]).buffer(.235)
             assert not approach.intersects(solids), ('False wall blocks reviewed threshold', door)
+    if number in (2, 3):
+        lobby_doors = [d for d in doors if abs(d['a'][1] - 14.37) < .01
+                       and 39 < d['a'][0] < 43 and 39 < d['b'][0] < 43]
+        assert len(lobby_doors) == 2 and all(d.get('pair') for d in lobby_doors), '二、三层电梯厅双门必须保留'
     assert all(w.get('evidence') or w.get('code') or 'low' in w or number == 2 and w['outside']
                for w in floor['windows']), 'Glazing requires a reviewed symbol or construction note'
     print(f'{number}F: {len(doors)} 个门洞与 {len(floor["rooms"])} 个平面单元通过检查')
