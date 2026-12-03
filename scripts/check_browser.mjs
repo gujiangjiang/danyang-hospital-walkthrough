@@ -98,7 +98,8 @@ try {
     const key = (modifiers & shift) && name.length === 1 ? name.toUpperCase() : name;
     return command('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode, modifiers, autoRepeat });
   };
-  const mouse = (type, x, y, buttons = 0, button = 'none', modifiers = 0) => command('Input.dispatchMouseEvent', {
+  // CDP moves must name the held button to preserve Chrome's pointer capture.
+  const mouse = (type, x, y, buttons = 0, button = buttons & 1 ? 'left' : buttons & 2 ? 'right' : 'none', modifiers = 0) => command('Input.dispatchMouseEvent', {
     type, x, y, buttons, button, modifiers, clickCount: type === 'mouseMoved' ? 0 : 1,
   });
   const buttonCenter = selector => evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
