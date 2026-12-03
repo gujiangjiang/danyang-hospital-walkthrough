@@ -63,7 +63,7 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
-  const frames = () => evaluate('new Promise(resolve => {const end=performance.now()+150;function tick(){performance.now()>=end?resolve():requestAnimationFrame(tick)}requestAnimationFrame(tick)})');
+  const frames = (ms = 150) => evaluate(`new Promise(resolve => {const end=performance.now()+${ms};function tick(){performance.now()>=end?resolve():requestAnimationFrame(tick)}requestAnimationFrame(tick)})`);
   const ready = () => evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){if(window.__hospital)return resolve(true);if(performance.now()>end)return reject(new Error('Scene did not initialize'));requestAnimationFrame(check)}check()})`);
   await command('Runtime.enable');
   await command('Page.enable');
@@ -71,18 +71,132 @@ try {
   const desktopLoad = loaded();
   await command('Page.navigate', { url: origin }); await desktopLoad;
   await ready();
-  await evaluate('window.__hospital.go(1,42,10.8,42,4.5)');
-  const key = (type, code, key, virtual) => command('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode: virtual });
-  const before = await evaluate('window.__hospital.player.position.z');
-  await key('keyDown', 'KeyW', 'w', 87); await frames(); await key('keyUp', 'KeyW', 'w', 87);
-  const forward = await evaluate('window.__hospital.player.position.z');
-  assert.ok(forward < before, 'Chrome: W must move forward');
-  await key('keyDown', 'KeyS', 's', 83); await frames(); await key('keyUp', 'KeyS', 's', 83);
-  const backward = await evaluate('window.__hospital.player.position.z');
-  assert.ok(backward > forward, 'Chrome: S must move backward');
-  await frames();
-  assert.equal(await evaluate('window.__hospital.player.position.z'), backward, 'Chrome: key release must stop walking');
-  const mouse = (type, x, y, buttons = 0, button = 'none') => command('Input.dispatchMouseEvent', { type, x, y, buttons, button });
+  const keyInfo = {
+    KeyW: ['w', 87], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68],
+    ArrowUp: ['ArrowUp', 38], ArrowLeft: ['ArrowLeft', 37], ArrowDown: ['ArrowDown', 40], ArrowRight: ['ArrowRight', 39],
+    ShiftLeft: ['Shift', 16], ShiftRight: ['Shift', 16], Escape: ['Escape', 27],
+  };
+  const shift = 8; // CDP modifier mask
+  const key = (type, code, modifiers = 0, autoRepeat = false) => {
+    const [name, windowsVirtualKeyCode] = keyInfo[code];
+    const key = (modifiers & shift) && name.length === 1 ? name.toUpperCase() : name;
+    return command('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode, modifiers, autoRepeat });
+  };
+  const mouse = (type, x, y, buttons = 0, button = 'none', modifiers = 0) => command('Input.dispatchMouseEvent', {
+    type, x, y, buttons, button, modifiers, clickCount: type === 'mouseMoved' ? 0 : 1,
+  });
+  const buttonCenter = selector => evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  const pose = () => evaluate('(({position:{x,z},yaw})=>({x,z,yaw}))(window.__hospital.player)');
+  const speed = () => evaluate('window.__hospital.player.speed');
+  const stopCheck = async message => {
+    const stopped = await pose();
+    await frames();
+    assert.deepEqual(await pose(), stopped, message);
+  };
+  const holdKey = async (code, modifiers = 0) => {
+    await key('keyDown', code, modifiers); await frames(); await key('keyUp', code, modifiers);
+  };
+  const goToCorridor = () => evaluate('window.__hospital.go(1,42,10.8,42,4.5)');
+  const entry = await buttonCenter('#enter');
+  await mouse('mousePressed', entry.x, entry.y, 1, 'left'); await mouse('mouseReleased', entry.x, entry.y, 0, 'left');
+  assert.equal(await evaluate('document.getElementById("hud").hidden'), false, 'Chrome: click must enter the scene');
+  const walkingKeys = [['KeyW', 'z', -1], ['KeyS', 'z', 1], ['KeyA', 'x', -1], ['KeyD', 'x', 1]];
+  const arrowKeys = [['ArrowUp', 'z', -1], ['ArrowDown', 'z', 1], ['ArrowLeft', 'yaw', 1], ['ArrowRight', 'yaw', -1]];
+  for (const [code, axis, direction] of [...arrowKeys, ...walkingKeys]) {
+    const before = await pose();
+    await holdKey(code);
+    assert.ok(((await pose())[axis] - before[axis]) * direction > 0, `Chrome: ${code} must respond on first entry`);
+    await stopCheck(`Chrome: releasing ${code} must stop movement or turning`);
+  }
+
+  await goToCorridor();
+  await key('keyDown', 'ShiftLeft', shift); await key('keyDown', 'KeyW', shift); await frames(320);
+  assert.ok(await speed() > 2.6, 'Chrome: Shift+W must sprint');
+  const running = await pose();
+  await key('keyUp', 'ShiftLeft'); await frames(380);
+  assert.ok(await speed() < 1.95 && (await pose()).z < running.z, 'Chrome: releasing Shift first must return to walking');
+  await key('keyUp', 'KeyW'); await stopCheck('Chrome: W release after Shift release must stop movement');
+  await key('keyDown', 'ShiftRight', shift); await key('keyDown', 'ArrowUp', shift); await frames(320);
+  assert.ok(await speed() > 2.6, 'Chrome: Shift+Up must sprint');
+  await evaluate(`document.body.addEventListener('keyup', event => event.stopPropagation(), { once: true })`);
+  await key('keyUp', 'ArrowUp', shift);
+  await stopCheck('Chrome: a direction release must stop despite Shift or a blocked bubbling event');
+  await key('keyUp', 'ShiftRight');
+
+  await goToCorridor();
+  await key('keyDown', 'ArrowUp'); await frames(1800); // No keyup and no auto-repeat.
+  assert.equal(await evaluate('window.__hospital.player.keys.size'), 0, 'Chrome: an initial press with no keyup must expire');
+  await key('keyDown', 'ArrowUp', 0, true);
+  await stopCheck('Chrome: a late auto-repeat must not restart an expired direction');
+  await key('keyUp', 'ArrowUp');
+
+  await goToCorridor();
+  await key('keyDown', 'ShiftLeft', shift); await key('keyDown', 'ArrowUp', shift);
+  for (let i = 0; i < 16; i++) {
+    await frames(130);
+    await key('keyDown', 'ArrowUp', shift, true);
+  }
+  assert.ok(await speed() > 2.6, 'Chrome: an actively repeating direction must sustain a sprint');
+  await frames(780); // Lose the release of a key after auto-repeat as well.
+  assert.equal(await evaluate('window.__hospital.player.keys.size'), 0, 'Chrome: loss of repeats must stop a sprint even with Shift held');
+  await stopCheck('Chrome: a lost sprint release must not keep moving');
+  await key('keyUp', 'ArrowUp', shift);
+
+  await goToCorridor();
+  await key('keyDown', 'ArrowUp', shift); await frames();
+  const beforeReverse = await pose();
+  await holdKey('ArrowDown', shift);
+  assert.ok((await pose()).z > beforeReverse.z, 'Chrome: down must override a forward key with a missing release');
+  await key('keyDown', 'ArrowUp', shift, true);
+  await stopCheck('Chrome: the replaced forward direction must not resume after releasing down');
+  await key('keyUp', 'ArrowUp', shift); await key('keyUp', 'ShiftLeft');
+  await key('keyDown', 'KeyW'); await frames(); await holdKey('Escape');
+  await stopCheck('Chrome: Escape must clear a held direction immediately');
+  await key('keyUp', 'KeyW');
+
+  // Expose the touch controls to the mouse as on a hybrid device.
+  await goToCorridor();
+  await evaluate(`document.querySelector('.touch').style.cssText = 'display:block;position:fixed;bottom:10px;left:10px;pointer-events:auto'`);
+  const moveButton = await buttonCenter('[data-move="KeyW"]');
+  await key('keyDown', 'ShiftLeft', shift);
+  await mouse('mousePressed', moveButton.x, moveButton.y, 1, 'left', shift); await frames(320);
+  assert.ok(await speed() > 2.6, 'Chrome: Shift and the forward button must sprint while held');
+  await mouse('mousePressed', moveButton.x, moveButton.y, 3, 'right', shift);
+  await mouse('mouseReleased', moveButton.x, moveButton.y, 2, 'left', shift);
+  await stopCheck('Chrome: releasing the primary mouse button must stop even if the secondary button stays down');
+  assert.equal(await evaluate('window.__hospital.player.pointerKeys.size'), 0);
+  await mouse('mouseReleased', moveButton.x, moveButton.y, 0, 'right', shift);
+  await key('keyUp', 'ShiftLeft');
+
+  for (const [code, axis, direction] of walkingKeys) {
+    const button = await buttonCenter(`[data-move="${code}"]`);
+    const before = await pose();
+    await mouse('mousePressed', button.x, button.y, 1, 'left'); await frames();
+    await mouse('mouseReleased', button.x, button.y, 0, 'left');
+    assert.ok(((await pose())[axis] - before[axis]) * direction > 0, `Chrome mouse: ${code} button must respond`);
+    await stopCheck(`Chrome mouse: releasing ${code} button must stop`);
+  }
+
+  await goToCorridor();
+  await mouse('mousePressed', moveButton.x, moveButton.y, 1, 'left'); await frames();
+  const beforeKeyboardReverse = await pose();
+  await holdKey('ArrowDown');
+  assert.ok((await pose()).z > beforeKeyboardReverse.z, 'Chrome: keyboard reverse must override a held forward button');
+  await stopCheck('Chrome: a replaced forward button must not resume after keyboard release');
+  await mouse('mouseReleased', moveButton.x, moveButton.y, 0, 'left');
+
+  await goToCorridor();
+  await key('keyDown', 'ArrowUp'); await frames();
+  const reverseButton = await buttonCenter('[data-move="KeyS"]');
+  const beforeButtonReverse = await pose();
+  await mouse('mousePressed', reverseButton.x, reverseButton.y, 1, 'left'); await frames();
+  assert.ok((await pose()).z > beforeButtonReverse.z, 'Chrome: a reverse button must override a held forward key');
+  await mouse('mouseReleased', reverseButton.x, reverseButton.y, 0, 'left');
+  await key('keyDown', 'ArrowUp', 0, true);
+  await stopCheck('Chrome: a replaced forward key must not resume after button release');
+  await key('keyUp', 'ArrowUp');
+  await evaluate(`document.querySelector('.touch').removeAttribute('style')`);
+
   const yaw = await evaluate('window.__hospital.player.yaw');
   await mouse('mouseMoved', 650, 500); await mouse('mouseMoved', 680, 520);
   assert.equal(await evaluate('window.__hospital.player.yaw'), yaw, 'Chrome: mouse hover must not turn');
@@ -211,24 +325,35 @@ try {
   await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const mobileLoad = loaded();
   await command('Page.reload'); await mobileLoad; await ready();
-  const button = await evaluate(`(()=>{window.__hospital.go(1,42,10.8,42,4.5);const r=document.querySelector('[data-move="KeyW"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,z:window.__hospital.player.position.z}})()`);
-  await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: button.x, y: button.y, id: 1 }] }); await frames();
-  await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  const touchZ = await evaluate('window.__hospital.player.position.z');
-  assert.ok(touchZ < button.z, 'Mobile touch direction must move forward');
-  await frames();
-  assert.equal(await evaluate('window.__hospital.player.position.z'), touchZ, 'Mobile release must stop movement');
+  const touch = (type, point) => command('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ ...point, id: 1 }] : [] });
+  await touch('touchStart', await buttonCenter('#enter')); await touch('touchEnd');
+  for (const [code, axis, direction] of walkingKeys) {
+    const before = await pose();
+    await touch('touchStart', await buttonCenter(`[data-move="${code}"]`)); await frames(); await touch('touchEnd');
+    assert.ok(((await pose())[axis] - before[axis]) * direction > 0, `Chrome touch: ${code} must move in the correct direction`);
+    await stopCheck(`Chrome touch: releasing ${code} must stop movement`);
+  }
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
   await command('Page.navigate', { url: new URL('../dist/index.html', import.meta.url).href }); await offlineLoad;
   const offline = await evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){const button=document.getElementById('enter');if(button&&!button.disabled){button.click();return resolve(!document.getElementById('hud').hidden&&document.getElementById('scene').width>0)}if(performance.now()>end)return reject(new Error('Offline build did not initialize'));requestAnimationFrame(check)}check()})`);
   assert.equal(offline, true, 'Offline single-file build must initialize without a server');
+  const miniMapImage = () => evaluate('document.getElementById("miniCanvas").toDataURL()');
+  await frames();
+  const offlineStart = await miniMapImage();
+  await key('keyDown', 'ShiftLeft', shift); await key('keyDown', 'ArrowUp', shift); await frames(320);
+  await key('keyUp', 'ArrowUp', shift); await frames(240);
+  const offlineStopped = await miniMapImage();
+  assert.notEqual(offlineStopped, offlineStart, 'Offline: Shift+Up must change the map position');
+  await frames();
+  assert.equal(await miniMapImage(), offlineStopped, 'Offline: releasing forward must stop even with Shift held');
+  await key('keyUp', 'ShiftLeft');
   const offlinePharmacy = await evaluate(`(()=>{document.getElementById('openGuide').click();const button=[...document.querySelectorAll('#viewList button')].find(b=>/急诊药房取药窗口|Emergency Pharmacy Collection Window/.test(b.textContent));if(!button)return false;button.click();return !document.getElementById('guide').open})()`);
   assert.equal(offlinePharmacy, true, 'Offline build must include the pharmacy map viewpoint');
   await frames(); screenshots.push(await capture('pharmacy-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { forward: true, backward: true, keyRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, offlinePharmacy, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

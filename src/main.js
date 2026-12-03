@@ -167,7 +167,7 @@ function run() {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, () => !ui.modalOpen());
+  const player = new Player(camera, surface, () => !traveling && !ui.modalOpen());
   const lifts = createElevators(scene, built, text => ui.toast(text));
   const ui = addUI({
     doorMode,
