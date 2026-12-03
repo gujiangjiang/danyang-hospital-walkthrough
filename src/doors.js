@@ -95,16 +95,19 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     const paneW = Math.min(design.vision[0], width - .15);
     const paneH = design.vision[1];
     const bottom = 1.32, top = bottom + paneH;
-    // Four opaque pieces surround an actual cutout. No solid leaf is left
-    // behind the glass, so the closed door still allows a view into the room.
-    block(g, design.body, 0, bottom / 2, 0, width, bottom, .052);
-    block(g, design.body, 0, (height + top) / 2, 0, width, height - top, .052);
+    const trim = .022, openingW = paneW + 2 * trim;
+    const openingBottom = bottom - trim, openingTop = top + trim;
+    // Cut the opaque leaf to the OUTSIDE of the frame. Cutting only to the
+    // glass left door-panel faces coplanar with all four inner reveals.
+    block(g, design.body, 0, openingBottom / 2, 0, width, openingBottom, .052);
+    block(g, design.body, 0, (height + openingTop) / 2, 0, width, height - openingTop, .052);
     for (const side of [-1, 1]) {
-      block(g, design.body, side * (width + paneW) / 4, (top + bottom) / 2, 0,
-        (width - paneW) / 2, paneH, .052);
-      block(g, frame, side * (paneW + .022) / 2, (top + bottom) / 2, 0, .022, paneH + .04, .057);
+      block(g, design.body, side * (width + openingW) / 4, (top + bottom) / 2, 0,
+        (width - openingW) / 2, openingTop - openingBottom, .052);
+      block(g, frame, side * (paneW + trim) / 2, (top + bottom) / 2, 0,
+        trim, openingTop - openingBottom, .057);
     }
-    for (const y of [bottom - .011, top + .011]) block(g, frame, 0, y, 0, paneW, .022, .057);
+    for (const y of [bottom - trim / 2, top + trim / 2]) block(g, frame, 0, y, 0, paneW, trim, .057);
     const glass = pane(g, finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH);
     glass.name = '透明观察窗';
     glass.userData.doorGlass = 'vision';

@@ -53,6 +53,91 @@ export function checkDoorGlass(h, THREE) {
   return counts;
 }
 
+export function checkDoorReveals(h, THREE) {
+  const assert = (test, message) => { if (!test) throw new Error(message); };
+  const counts = { windows: 0, sideSamples: 0, states: 0 };
+  for (const b of h.built) {
+    const windows = [];
+    b.group.children[1].traverse(o => { if (o.userData.doorGlass === 'vision') windows.push(o); });
+    counts.windows += windows.length;
+    const probe = () => {
+      b.group.updateMatrixWorld(true);
+      for (const glass of windows) for (const depth of [-.013, .013]) {
+        const leaf = glass.parent;
+        for (const [dx, dy, distance] of [[-1, 0, glass.scale.x / 2], [1, 0, glass.scale.x / 2],
+          [0, -1, glass.scale.y / 2], [0, 1, glass.scale.y / 2]]) {
+          const from = leaf.localToWorld(new THREE.Vector3(dy ? glass.scale.x * .137 : 0,
+            glass.position.y + (dx ? glass.scale.y * .173 : 0), depth));
+          const direction = new THREE.Vector3(dx, dy, 0).transformDirection(leaf.matrixWorld);
+          const hits = new THREE.Raycaster(from, direction, 0, distance + .04).intersectObject(leaf, true)
+            .filter(hit => !hit.object.material.transparent && Math.abs(hit.distance - distance) < .0005);
+          assert(hits.length === 1,
+            'Observation-window reveal has overlapping/missing opaque faces: ' + b.floor.id + 'F / ' + dx + ',' + dy);
+          assert(hits[0].object.material.color?.getHex() === 0xa0aba1, 'Door panel remains exposed inside the frame');
+          counts.sideSamples++;
+        }
+      }
+      counts.states++;
+    };
+    for (const door of b.doors) { door.hold = 0; door.update(10, null, 'manual'); }
+    probe();
+    for (const step of [.18, .24]) {
+      for (const door of b.doors) { door.activate(); door.update(step, null, 'manual'); }
+      probe();
+    }
+    for (const door of b.doors) { door.hold = 0; door.update(10, null, 'manual'); }
+  }
+  assert(counts.windows === 323, 'Observation-window coverage changed');
+  return counts;
+}
+
+export function checkDoorRevealRendering(h, THREE) {
+  // Exercise the real leaf geometry under moving perspective views. Flat
+  // material IDs expose even a one-pixel door-panel intrusion into a reveal.
+  let source;
+  h.built[1].group.children[1].traverse(o => {
+    if (!source && o.userData.doorGlass === 'vision' && o.parent.name === 'clinic 门扇') source = o;
+  });
+  if (!source) throw new Error('Missing clinic observation window for moving render check');
+  const root = source.parent.clone(true);
+  root.position.set(0, 0, 0); root.rotation.set(0, 0, 0);
+  const frame = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+  const panel = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material.transparent) o.visible = false;
+    else o.material = o.material.color?.getHex() === 0xa0aba1 ? frame : panel;
+  });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000); scene.add(root);
+  const camera = new THREE.PerspectiveCamera(35, 1, .02, 4);
+  const target = new THREE.WebGLRenderTarget(512, 512);
+  const previous = h.renderer.getRenderTarget();
+  const counts = { frames: 0, framePixels: 0, panelPixels: 0, otherPixels: 0 };
+  try {
+    h.renderer.setRenderTarget(target);
+    for (const side of [-1, 1]) for (const front of [-1, 1]) for (let step = 0; step < 9; step++) {
+      const at = new THREE.Vector3(side * source.scale.x / 2,
+        source.position.y + source.scale.y * .173, front * .013);
+      camera.position.set(-side * (.15 + step * .025), at.y + .015 * Math.sin(step), front * .5);
+      camera.lookAt(at); camera.updateMatrixWorld(true);
+      h.renderer.render(scene, camera);
+      const pixels = new Uint8Array(3 * 3 * 4);
+      h.renderer.readRenderTargetPixels(target, 255, 255, 3, 3, pixels);
+      for (let p = 0; p < pixels.length; p += 4) {
+        if (pixels[p + 1] > 150 && pixels[p] < 50) counts.framePixels++;
+        else if (pixels[p] > 150 && pixels[p + 1] < 50) counts.panelPixels++;
+        else counts.otherPixels++;
+      }
+      counts.frames++;
+    }
+  } finally {
+    h.renderer.setRenderTarget(previous);
+    target.dispose(); frame.dispose(); panel.dispose();
+  }
+  if (counts.panelPixels || counts.otherPixels) throw new Error('Moving door-reveal render has non-frame pixels: ' + JSON.stringify(counts));
+  return counts;
+}
+
 export function checkColumnCladding(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const inside = (ring, x, z) => {
