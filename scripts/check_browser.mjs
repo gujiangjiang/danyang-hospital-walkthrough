@@ -122,6 +122,8 @@ try {
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
     assert(fixtures===37,'Wrong restroom fixture count');
+    const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorRoutes||[]));
+    assert(routes.length===9&&routes.every(r=>r.complete&&r.arrows>0),'All nine floor routes must stay complete');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};
     h.built[0].group.traverse(o=>{
       if(o.userData.pharmacyWindow)pharmacy.windows.push(o);
@@ -175,6 +177,13 @@ try {
     h.ui.guide(1);document.getElementById('cadMode').click();
     assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
     h.ui.closeGuide();
+    for(const v of ground.floor.views.filter(v=>v.kind==='pharmacy')){
+      h.ui.guide(1);
+      const button=document.querySelectorAll('#viewList button')[ground.floor.views.indexOf(v)];
+      assert(button&&/药房|摆药|Pharmacy/.test(button.textContent),'Pharmacy viewpoint is missing from the map');
+      button.click();
+      assert(!document.getElementById('guide').open&&Math.hypot(h.player.position.x-v.x,h.player.position.z-v.z)<.01,'Pharmacy map jump failed');
+    }
     const car=h.lifts.cars.find(c=>c.id==='DT1');
     assert(Array.from({length:12},(_,i)=>i+4).every(f=>car.request(f)===false),'Reserved floors must remain locked');
     assert(car.request(3,true),'Elevator did not accept floor 3');let arrived=false,intermediate=false;
@@ -184,7 +193,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -215,8 +224,11 @@ try {
   await command('Page.navigate', { url: new URL('../dist/index.html', import.meta.url).href }); await offlineLoad;
   const offline = await evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){const button=document.getElementById('enter');if(button&&!button.disabled){button.click();return resolve(!document.getElementById('hud').hidden&&document.getElementById('scene').width>0)}if(performance.now()>end)return reject(new Error('Offline build did not initialize'));requestAnimationFrame(check)}check()})`);
   assert.equal(offline, true, 'Offline single-file build must initialize without a server');
+  const offlinePharmacy = await evaluate(`(()=>{document.getElementById('openGuide').click();const button=[...document.querySelectorAll('#viewList button')].find(b=>/急诊药房取药窗口|Emergency Pharmacy Collection Window/.test(b.textContent));if(!button)return false;button.click();return !document.getElementById('guide').open})()`);
+  assert.equal(offlinePharmacy, true, 'Offline build must include the pharmacy map viewpoint');
+  await frames(); screenshots.push(await capture('pharmacy-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { forward: true, backward: true, keyRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { forward: true, backward: true, keyRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, mobileTouch: true, offline, offlinePharmacy, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');
