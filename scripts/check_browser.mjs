@@ -228,16 +228,28 @@ try {
     const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
-    let fixtures=0,boards=0,doors=0;
+    let fixtures=0,boards=0,doors=0,departmentDisplays=0;
     for(const b of h.built){
       for(const a of b.group.children.map(c=>c.userData.furnitureClearance).filter(Boolean)){
         assert(a.restrooms.every(f=>f.placed),'A restroom fixture was rejected');fixtures+=a.restrooms.length;
       }
-      const signs=[];
+      const signs=[],screens=[],blades=new Map();
       b.group.traverse(o=>{const m=o.userData.sign||o.userData.wallMounted;if(!m)return;
         const p=o.getWorldPosition(h.player.position.clone()),normal=o.getWorldDirection(h.player.position.clone());
         signs.push({name:o.name,x:p.x,z:p.z,y:p.y-b.floor.y,width:m.width,height:m.height,yaw:Math.atan2(normal.x,normal.z)});
       });
+      b.group.traverse(o=>{
+        if(o.userData.queueDisplay)screens.push(o);
+        if(o.userData.departmentBlade)blades.set(o.userData.departmentBlade,o);
+      });
+      for(const screen of screens){
+        const blade=blades.get(screen.userData.queueDisplay.department);
+        assert(blade,'Missing side-facing department plaque beside '+screen.userData.queueDisplay.department+' queue display');
+        const verticalGap=blade.position.y-blade.userData.sign.height/2
+          -(screen.position.y+screen.userData.queueDisplay.height/2);
+        assert(verticalGap>=.10,'Department plaque must clear the queue display by at least 100 mm: '+screen.userData.queueDisplay.department);
+        departmentDisplays++;
+      }
       boards+=signs.length;
       for(const c of fireCabinetMounts(b.floor.id))for(const p of signs){
         assert(!(Math.abs(c.y-p.y)<(c.height+p.height)/2&&footprintsOverlap(rectangle(c.x,c.z,c.width,.32,c.yaw),rectangle(p.x,p.z,p.width,.06,p.yaw))), 'Fire cabinet overlaps '+p.name);
@@ -251,6 +263,7 @@ try {
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
     assert(fixtures===37,'Wrong restroom fixture count');
+    assert(departmentDisplays===13,'All 13 department queue displays must retain a separated side plaque');
     const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorRoutes||[]));
     assert(routes.length===9&&routes.every(r=>r.complete&&r.arrows>0),'All nine floor routes must stay complete');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};
@@ -281,27 +294,76 @@ try {
     let cadCourtyardSeams=0;
     for(const b of h.built)for(const z of [24,25.5,28.5])for(const y of [.025,.10,.35,.65]){
       const ray=new THREE.Raycaster(new THREE.Vector3(7.9,b.floor.y+y,z),new THREE.Vector3(1,0,0),0,1.2);
-      const hit=ray.intersectObject(b.group,true)[0];
+      const intersections=ray.intersectObject(b.group,true);
+      const hit=intersections[0];
       assert(hit&&Math.abs(hit.point.x-8.6105)<.005,'Window sill must reach the CAD inner wall face and overlap the slab: '+b.floor.id+'F / '+z+' / '+y);
+      if(y<.105){
+        const atBaseboardFace=intersections.filter(item=>Math.abs(item.point.x-8.6105)<.005);
+        assert(atBaseboardFace.length===1,'Window sill baseboard and wall panel must not occupy the same face: '+b.floor.id+'F / '+z+' / '+y);
+      }
       assert(!b.collision.clear(8.65,z,.02,false),'The closed window base must also block walking');
       cadCourtyardSeams++;
+    }
+    let courtyardUpperFaces=0;
+    for(const b of h.built.slice(0,2)){
+      const court=b.floor.court;
+      for(let i=0;i<court.length;i++){
+        const [x,z]=court[i],[X,Z]=court[(i+1)%court.length];
+        const inward=new THREE.Vector3(-(Z-z),0,X-x).normalize();
+        for(const t of [.2,.5,.8])for(const y of [b.floor.ceiling+.18,3.8,4.18]){
+          const from=new THREE.Vector3(x+(X-x)*t,b.floor.y+y,z+(Z-z)*t).addScaledVector(inward,.65);
+          const ray=new THREE.Raycaster(from,inward.clone().negate(),0,1.05);
+          const hit=ray.intersectObject(b.group,true).find(hit=>!hit.object.material.transparent);
+          assert(hit,'Lightwell exterior must stay closed above the suspended ceiling: '+b.floor.id+'F / edge '+i+' / '+t+' / '+y);
+          courtyardUpperFaces++;
+        }
+      }
     }
     const diagonalBeds=[6,7].map(number=>{
       const bed=h.built[0].group.getObjectByName('抢救床 '+number);
       assert(bed,'Missing diagonal resuscitation bed '+number);
-      const expectedYaw=-3*Math.PI/4;
+      const expectedYaw=3*Math.PI/4;
       assert(Math.abs(Math.atan2(Math.sin(bed.rotation.y-expectedYaw),Math.cos(bed.rotation.y-expectedYaw)))<.001,
-        'Diagonal bed must follow the CAD NW–SE axis and face into the room: '+number);
+        'Diagonal bed must turn a quarter-turn while its pendant stays in place: '+number);
       const head=new THREE.Vector3(0,0,-1).applyQuaternion(bed.getWorldQuaternion(new THREE.Quaternion()));
-      assert(head.x>.69&&head.z>.69,'Diagonal bed head must face southeast into the resuscitation room: '+number);
+      assert(head.x<-.69&&head.z>.69,'Diagonal bed head must face its existing pendant tower: '+number);
       const pendant=h.built[0].group.getObjectByName('抢救床 0'+number+' · 吊塔与心电监护');
       assert(pendant,'Missing pendant for diagonal resuscitation bed '+number);
-      assert(Math.abs(pendant.rotation.y+Math.PI/2)<.001,'Diagonal pendant must turn away from the doorway side: '+number);
+      assert(Math.abs(pendant.rotation.y)<.001,'Diagonal pendant beam must stay perpendicular to the bed: '+number);
+      const bedPosition=bed.getWorldPosition(new THREE.Vector3());
+      const bedQuaternion=bed.getWorldQuaternion(new THREE.Quaternion());
+      const headPosition=bedPosition.clone().add(new THREE.Vector3(0,0,-1.17).applyQuaternion(bedQuaternion));
+      const pendantPosition=pendant.getWorldPosition(new THREE.Vector3());
+      const pendantQuaternion=pendant.getWorldQuaternion(new THREE.Quaternion());
+      assert(pendantPosition.distanceTo(new THREE.Vector3(...(number===6?[13.43,0,16.24]:[15.32,0,18.31])))<.001,
+        'The existing pendant position must remain unchanged: '+number);
+      const towerPosition=pendantPosition.clone().add(new THREE.Vector3(.63,0,-.80).applyQuaternion(pendantQuaternion));
+      assert(headPosition.distanceTo(towerPosition)<.80,'Bed head must remain beside its pendant tower: '+number);
       const arm=new THREE.Vector3(1,0,0).applyQuaternion(pendant.getWorldQuaternion(new THREE.Quaternion()));
-      assert(arm.x<-.69&&arm.z<-.69&&arm.dot(head)<-.999,
-        'Pendant must use the room-facing side, opposite the doorway-facing equipment direction: '+number);
-      return {number,yaw:bed.rotation.y,headTowardRoom:true,pendantOnInteriorSide:true};
+      assert(arm.x<-.69&&arm.z<-.69,'Pendant must keep the released room-facing world direction: '+number);
+      assert(Math.abs(arm.dot(head))<.001,
+        'Pendant beam must be perpendicular to the bed axis: '+number);
+      return {number,yaw:bed.rotation.y,pendantPositionPreserved:true,pendantDirectionPreserved:true,pendantPerpendicular:true,towerBesideHead:true};
     });
+    const sideDoor=h.built[0].doors.find(d=>Math.abs(d.x-10.791)<.01&&Math.abs(d.z-15.439)<.01);
+    assert(sideDoor&&h.built[0].collision.clear(9.6,15.439,.235,false)
+      &&sideDoor.canReach({x:9.6,z:15.439}),
+      'The diagonal-bed layout must leave the side-door approach walkable and reachable');
+    // Check a continuous route through the doorway to the treatment aisle,
+    // not just a free point on the corridor side of the door.
+    const walkQueue=[[0,0]],walkSeen=new Map([['0,0',0]]);
+    let sideDoorWalkingSamples=0;
+    for(let n=0;n<walkQueue.length;n++){
+      const [i,j]=walkQueue[n],steps=walkSeen.get(i+','+j);
+      if(i>=72&&j>=17&&j<=23){sideDoorWalkingSamples=steps+1;break;}
+      for(const [dx,dz] of [[1,0],[0,1],[0,-1],[-1,0]]){
+        const a=i+dx,b=j+dz,key=a+','+b;
+        if(a<0||a>84||b< -15||b>55||walkSeen.has(key)
+          ||!h.built[0].collision.clear(9.6+a*.1,15.439+b*.1,.235,false))continue;
+        walkSeen.set(key,steps+1);walkQueue.push([a,b]);
+      }
+    }
+    assert(sideDoorWalkingSamples>0,'The side door must connect continuously to the treatment aisle with a full walking radius');
     const hanging={green:0,red:0,centered:0,faces:0};
     const restroomIcons={male:0,female:0,accessible:0};
     for(const b of h.built)b.group.traverse(o=>{
@@ -397,7 +459,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,cadCorridorFaces,cadCourtyardSeams,diagonalBeds,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -412,9 +474,13 @@ try {
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
   for(const [name,position] of [
     ['pediatrics-cad-wall',[2,7.55,23.5,5.8,19.5,4.5,.018]],
+    ['pediatrics-display-gap',[2,7.45,22.15,6.128,20.699,4.5,.12]],
     ['courtyard-sill-1f',[1,7.85,27,8.811,25.6,0,-.65]],
     ['courtyard-sill-2f',[2,7.85,27,8.811,25.6,4.5,-.65]],
     ['courtyard-sill-3f',[3,7.85,27,8.811,25.6,9,-.65]],
+    ['courtyard-facade-2f',[2,7.85,25.5,13,22,4.5,-.35]],
+    ['courtyard-facade-3f',[3,7.85,25.5,13,22,9,-.35]],
+    ['resuscitation-diagonal-beds',[1,16.8,17.1,13.9,17.3,0,-.35]],
     ['green-entry-sign',[1,17.157,43,17.157,37.7,0,.06]],
     ['centred-elevator-sign',[1,7.35,19.3,7.35,8.5,0,.12]],
     ['pharmacy-gynaecology-signs',[1,7.98,12.9,7.98,8.6,0,.19]],
