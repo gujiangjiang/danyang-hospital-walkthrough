@@ -439,6 +439,68 @@ def review_glazing(candidates, number, doors, columns):
     return windows, union_all(masonry).difference(cutouts.union(columns))
 
 
+def courtyard_fire_windows(windows, lines, number):
+    """建筑14–16 FC甲1–5: all six inner bays are on WALL-增加.
+
+    Require four complete, parallel source strokes at each reviewed bay.
+    Read their actual offsets and jambs, including the 1F west 9 mm shift and
+    each floor's different east short window. Layer names alone do not make
+    these assemblies masonry. The north FC甲3 is 250 mm behind its outer
+    window; the other five are about 170 mm behind theirs.
+    """
+    bays = [((9.45, 16.8), 'FC甲3'), ((8.73, 20.75), 'FC甲2'),
+            ((12.296, 18.337), 'FC甲4'), ((15.009, 21.051), 'FC甲5'),
+            ((16.521, 24.0), 'FC甲3'), ((16.521, 27.89), 'FC甲1')]
+    for at, code in bays:
+        window, = [w for w in windows if math.dist(LineString([w['a'], w['b']]).centroid.coords[0], at) < .25]
+        axis = LineString([window['a'], window['b']])
+        direction = (window['b'][0] - window['a'][0], window['b'][1] - window['a'][1])
+        u = max(DIRECTIONS, key=lambda u: abs(dot(direction, u)))
+        start, end = sorted((dot(window['a'], u), dot(window['b'], u)))
+        outside = dot(window['a'], normal(u))
+        strokes = []
+        for a, b in lines['WALL-增加']:
+            c, d = sorted((dot(a, u), dot(b, u)))
+            p, q = dot(a, normal(u)), dot(b, normal(u))
+            offset = (p + q) / 2
+            if (abs(p - q) < .008 and .10 < abs(offset - outside) < .32
+                    and abs(start - c) < .02 and abs(end - d) < .02
+                    and abs(math.dist(a, b) - axis.length) < .02):
+                strokes.append((offset, c, d))
+        strokes.sort()
+        assert len(strokes) == 4, (number, code, at, 'Expected four drawn inner fire-window faces', strokes)
+        centre = (strokes[0][0] + strokes[-1][0]) / 2
+        depth = strokes[-1][0] - strokes[0][0]
+        frame_depth = strokes[2][0] - strokes[1][0]
+        assert .09 < depth < .11 and .025 < frame_depth < .045, (number, code, strokes)
+        c, d = max(s[1] for s in strokes), min(s[2] for s in strokes)
+        window['innerFireWindow'] = {
+            'a': points([unproject(c, centre, u)])[0], 'b': points([unproject(d, centre, u)])[0],
+            'depth': round(depth, 3), 'frameDepth': round(frame_depth, 3),
+            'evidence': [f'建筑{number + 13}', code, '内侧增加甲级防火窗；钢附框固定，详装修',
+                         'WALL-增加四条连续窗总成线；不是实体墙'],
+        }
+
+
+def courtyard_open_leaf_cutout(lines, number):
+    """建筑15 WALL-增加 16856/16857: rest-room open leaf beside FC甲1.
+
+    Its 51 mm faces were paired with the fire-window frame as 156 mm masonry.
+    Keep the separately detected moving door (arc 16855), clearing only the
+    source leaf's false backing and the small bridge back to the inner window.
+    """
+    if number != 2:
+        return union_all([])
+    leaves = [(a, b) for a, b in lines['WALL-增加']
+              if abs(a[0] - b[0]) < .003 and 16.84 < a[0] < 16.90
+              and abs(min(a[1], b[1]) - 26.598) < .003
+              and abs(max(a[1], b[1]) - 27.576) < .003]
+    assert len(leaves) == 2 and abs(leaves[0][0][0] - leaves[1][0][0]) < .055
+    end = max(p[0] for leaf in leaves for p in leaf)
+    start, stop = min(p[1] for leaf in leaves for p in leaf), max(p[1] for leaf in leaves for p in leaf)
+    return box(16.637, start - .004, end + .004, stop + .004)
+
+
 def close_assembly_joints(wall, columns, glass, partitions, windows, passages, doors):
     """Seal short CAD assembly joints without filling real openings.
 
@@ -622,6 +684,7 @@ def build_floor(page, number):
     windows, opaque = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
                                      number, doors, columns)
     windows += openings_override
+    courtyard_fire_windows(windows, lines, number)
     # WINDOW carries FHM1523 leaves 128 mm behind the threshold. Their opaque
     # conversion used to rebuild a wall behind the CT/DR sliding door. Recut
     # every passage AFTER glazing classification, including lift thresholds.
@@ -673,6 +736,23 @@ def build_floor(page, number):
         wall = wall.difference(service_cutouts)
         windows += service_windows
 
+    # Recut only the six verified FC甲1–5 double-window assemblies after precision,
+    # room-cell extraction and simplification. This avoids changing unrelated
+    # CAD polygons through GEOS ring reordering. The added frame/glass and its
+    # sill/head are rendered explicitly, rather than as storey-high masonry.
+    fire_cutouts = []
+    for window in windows:
+        inner = window.get('innerFireWindow')
+        if not inner:
+            continue
+        # Remove false bridges too: the north FC甲3 has an 80 mm cavity
+        # between the two drawn assemblies, previously closed as a high wall.
+        fire_cutouts.append(union_all([
+            span_box(window['a'], window['b'], window['depth'] + .012),
+            span_box(inner['a'], inner['b'], inner['depth'] + .012),
+        ]).convex_hull.buffer(.002, join_style=2))
+    wall = wall.difference(union_all([*fire_cutouts, courtyard_open_leaf_cutout(lines, number)]))
+
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
                 for i in items]
@@ -706,8 +786,11 @@ def facade_envelope(floor):
     court = Polygon(floor['court'])
     solids = [nominal.buffer(-.65, join_style=2)]
     solids += [Polygon(p[0], p[1:]) for key in ('walls', 'columns') for p in floor[key]]
-    solids += [span_box(w['a'], w['b'], w.get('depth', .18))
-               for w in floor['windows'] + floor['doors'] + floor['passages']]
+    for w in floor['windows'] + floor['doors'] + floor['passages']:
+        body = span_box(w['a'], w['b'], w.get('depth', .18))
+        if inner := w.get('innerFireWindow'):
+            body = body.union(span_box(inner['a'], inner['b'], inner['depth'])).convex_hull
+        solids.append(body)
     skin = union_all(solids).buffer(.003, join_style=2).buffer(-.003, join_style=2)
     main = max(polies(skin), key=lambda p: p.area)
     outdoor = [ring for ring in main.interiors if Polygon(ring).intersection(court).area > court.area / 2]

@@ -159,16 +159,27 @@ function glazing(group, floor, collision) {
     high = w.high ?? high;
     const depth = Math.max(.055, w.depth);
     const frameDepth = w.frameDepth ?? depth * .67;
+    const inner = w.innerFireWindow;
+    const fire = inner ? span(inner.a, inner.b) : null;
+    // The two physical frames share a continuous sill/head. In particular,
+    // north FC甲3 has an 80 mm space between its outer and inner assemblies:
+    // close that space below/above the aperture, never across the glazing.
+    const offset = fire ? -(fire.x - edge.x) * edge.dz + (fire.z - edge.z) * edge.dx : 0;
+    const near = Math.min(-depth / 2, offset - (inner?.depth ?? depth) / 2);
+    const far = Math.max(depth / 2, offset + (inner?.depth ?? depth) / 2);
+    const body = { ...edge, x: edge.x - edge.dz * (near + far) / 2,
+      z: edge.z + edge.dx * (near + far) / 2 };
+    const bodyDepth = far - near;
     if (low > .3) {
-      cladSpan(group, finish.skirting, edge, 0, .105, depth, facade);
-      cladSpan(group, finish.panel, edge, .105, low, depth, facade);
+      cladSpan(group, finish.skirting, body, 0, .105, bodyDepth, facade);
+      cladSpan(group, finish.panel, body, .105, low, bodyDepth, facade);
     } else {
-      cladSpan(group, finish.panel, edge, 0, low, depth, facade);
+      cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
     }
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, edge, high, windowTop, depth, facade);
+    cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
     onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
     onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
     onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
@@ -176,14 +187,29 @@ function glazing(group, floor, collision) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
     }
-    if (low > .3) onSpan(group, MAT.corian, edge, low - .028, low + .012, depth + .066);
+    if (low > .3) onSpan(group, MAT.corian, body, low - .028, low + .012, bodyDepth + .066);
     const count = singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
     for (let i = 0; i <= count; i++) {
       const s = (i / count - .5) * edge.length;
       block(group, finish.frame, edge.x + edge.dx * s, (low + high) / 2, edge.z + edge.dz * s,
         .043, high - low, w.frameDepth ?? depth * .68, edge.yaw);
     }
-    collision.add([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);
+    collision.add([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)]);
+    if (inner) {
+      // 建筑14–16 FC甲1–5: preserve both original physical window layers.
+      onSpan(group, finish.frame, fire, low, low + .046, inner.frameDepth);
+      onSpan(group, finish.frame, fire, high - .045, high, inner.frameDepth);
+      const glass = pane(group, finish.glass, fire.x, (low + high) / 2, fire.z,
+        fire.length, high - low - .08, fire.yaw);
+      glass.name = `${inner.evidence[1]} · 内侧甲级防火窗`;
+      glass.userData.courtyardFireWindow = { code: inner.evidence[1], low, high };
+      for (let i = 0; i <= count; i++) {
+        const shift = (i / count - .5) * fire.length;
+        block(group, finish.frame, fire.x + fire.dx * shift, (low + high) / 2,
+          fire.z + fire.dz * shift, .043, high - low, inner.frameDepth, fire.yaw);
+      }
+      collision.add([rectangle(fire.x, fire.z, fire.length, inner.depth, fire.yaw)]);
+    }
   }
 }
 

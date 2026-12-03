@@ -138,6 +138,76 @@ export function checkDoorRevealRendering(h, THREE) {
   return counts;
 }
 
+export function checkCourtyardWindows(h, THREE) {
+  const assert = (test, message) => { if (!test) throw new Error(message); };
+  const counts = { bays: 0, throughSamples: 0, solidSamples: 0, innerFireWindows: 0, collisionSamples: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) {
+    const innerPanes = [];
+    b.group.traverse(o => { if (o.userData.courtyardFireWindow) innerPanes.push(o); });
+    assert(innerPanes.length === 6, 'All six inner fire windows must be rendered on each floor');
+    counts.innerFireWindows += innerPanes.length;
+    for (const w of b.floor.windows.filter(w => w.outside && w.a[0] > 8 && w.b[0] < 16.8
+      && w.a[1] > 16 && w.b[1] < 30.1)) {
+      counts.bays++;
+      const length = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+      const dx = (w.b[0] - w.a[0]) / length, dz = (w.b[1] - w.a[1]) / length;
+      const normal = new THREE.Vector3(-dz, 0, dx);
+      // The south C2″ has a real 600×102 mm return behind its jamb: probe
+      // its glass locally. Added fire bays must be clear through both layers,
+      // including the north cavity and the 2F rest-room open-leaf false wall.
+      const reach = w.innerFireWindow ? .40 : .10;
+      for (const t of [.17, .48, .81]) {
+        const x = w.a[0] + (w.b[0] - w.a[0]) * t, z = w.a[1] + (w.b[1] - w.a[1]) * t;
+        for (const y of [1.25, 1.7, 2.15]) for (const side of [-1, 1]) {
+          const at = new THREE.Vector3(x, b.floor.y + y, z);
+          const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, side * reach),
+            normal.clone().multiplyScalar(-side), 0, reach * 2);
+          const hits = ray.intersectObject(b.group, true);
+          assert(!hits.some(hit => !hit.object.material.transparent),
+            'A solid surface blocks a courtyard window: ' + b.floor.id + 'F / ' + JSON.stringify(w.a));
+          assert(new Set(hits.filter(hit => hit.object.material.color?.getHex() === 0xb5dcd2)
+            .map(hit => hit.object)).size === (w.innerFireWindow ? 2 : 1), 'Every physical window layer must remain visible');
+          counts.throughSamples++;
+        }
+        for (const y of [.30, 2.8]) {
+          const ray = new THREE.Raycaster(new THREE.Vector3(x, b.floor.y + y, z).addScaledVector(normal, .30),
+            normal.clone().negate(), 0, .60);
+          assert(ray.intersectObject(b.group, true).some(hit => !hit.object.material.transparent),
+             'Courtyard window sill/head was removed with the false wall');
+          counts.solidSamples++;
+        }
+        assert(!b.collision.clear(x, z, .02, false), 'A restored window must still block walking');
+        counts.collisionSamples++;
+        if (w.innerFireWindow) {
+          const inner = w.innerFireWindow;
+          const ix = inner.a[0] + (inner.b[0] - inner.a[0]) * t;
+          const iz = inner.a[1] + (inner.b[1] - inner.a[1]) * t;
+          assert(!b.collision.clear(ix, iz, .02, false), 'The inner fire window must block walking too');
+          counts.collisionSamples++;
+        }
+      }
+    }
+    const pier = new THREE.Raycaster(new THREE.Vector3(13.55, b.floor.y + 1.7, 19.60)
+      .add(new THREE.Vector3(-.3, 0, .3)), new THREE.Vector3(1, 0, -1).normalize(), 0, .85);
+    assert(pier.intersectObject(b.group, true).some(hit => !hit.object.material.transparent),
+      'The masonry pier between the windows must remain solid');
+    counts.solidSamples++;
+    // The former north 80 mm wall bridge is open only at glass height:
+    // sill and head must continuously cover the complete double assembly.
+    for (const [y, direction] of [[.80, -1], [2.4, 1]]) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(9.43, b.floor.y + y, 16.64),
+        new THREE.Vector3(0, direction, 0), 0, .25);
+      assert(ray.intersectObject(b.group, true).some(hit => !hit.object.material.transparent),
+        'North sill/head must close the space between the two window assemblies');
+      counts.solidSamples++;
+    }
+  }
+  assert(counts.bays === 29 && counts.innerFireWindows === 18 && counts.throughSamples === 522,
+    'Courtyard window coverage is incomplete');
+  return counts;
+}
+
 export function checkColumnCladding(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const inside = (ring, x, z) => {

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkColumnCladding, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
+import { checkColumnCladding, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
 
 // Exercise the installed Google Chrome through CDP without an extra browser
 // dependency or the user's existing browser profile. Start npm run dev first.
@@ -212,14 +212,33 @@ try {
   await stopCheck('Chrome: a replaced forward key must not resume after button release');
   await key('keyUp', 'ArrowUp');
   await evaluate(`document.querySelector('.touch').removeAttribute('style')`);
+  await evaluate(`window.__dragTrace=[];for(const type of ['pointerdown','pointermove','pointerup','gotpointercapture','lostpointercapture','pointercancel','blur'])window.addEventListener(type,e=>{
+    const event={type,target:e.target.id,button:e.button,buttons:e.buttons,pointerId:e.pointerId,x:e.clientX,y:e.clientY};
+    queueMicrotask(()=>window.__dragTrace.push({...event,drag:window.__hospital.player.drag&&{...window.__hospital.player.drag},canMove:window.__hospital.player.canMove()}));
+  },true)`);
 
   const yaw = await evaluate('window.__hospital.player.yaw');
-  await mouse('mouseMoved', 650, 500); await mouse('mouseMoved', 680, 520);
+  await mouse('mouseMoved', 650, 500); await mouse('mouseMoved', 680, 520); await frames(50);
   assert.equal(await evaluate('window.__hospital.player.yaw'), yaw, 'Chrome: mouse hover must not turn');
-  await mouse('mousePressed', 680, 520, 1, 'left'); await mouse('mouseMoved', 780, 520, 1);
+  // CDP can acknowledge input before the compositor dispatches/coalesces its
+  // pointermove. Let capture and each move settle before reading camera yaw.
+  await mouse('mousePressed', 680, 520, 1, 'left'); await frames(50);
+  await mouse('mouseMoved', 780, 520, 1); await frames(50);
   const dragged = await evaluate('window.__hospital.player.yaw');
+  if (dragged === yaw) {
+    console.error('Drag diagnostics:', JSON.stringify(await evaluate(`(()=>({
+      target:document.elementFromPoint(680,520)?.outerHTML.slice(0,250),
+      playing:window.__hospital.player.playing,drag:window.__hospital.player.drag,
+      visibility:document.visibilityState,focus:document.hasFocus(),
+      dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),
+      active:document.activeElement?.outerHTML.slice(0,150),
+      events:window.__dragTrace,
+    }))()`)));
+    const { data } = await command('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(output, 'hospital-drag-failure.png'), Buffer.from(data, 'base64'));
+  }
   assert.notEqual(dragged, yaw, 'Chrome: left drag must turn');
-  await mouse('mouseReleased', 780, 520, 0, 'left'); await mouse('mouseMoved', 850, 520);
+  await mouse('mouseReleased', 780, 520, 0, 'left'); await mouse('mouseMoved', 850, 520); await frames(50);
   assert.equal(await evaluate('window.__hospital.player.yaw'), dragged, 'Chrome: releasing left mouse must end camera motion');
   assert.equal(await evaluate('document.pointerLockElement'), null, 'Chrome must never auto-lock the pointer');
 
@@ -281,6 +300,7 @@ try {
     const doorGlass=(${checkDoorGlass.toString()})(h,THREE);
     const doorReveals=(${checkDoorReveals.toString()})(h,THREE);
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
+    const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE);
     const {signFace}=await import('/src/finishes.js');
     // The old column-only check missed WALL-增加 note strokes extruded as
@@ -464,7 +484,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,columnCladding,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,columnCladding,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -486,6 +506,12 @@ try {
     ['courtyard-sill-3f',[3,7.85,27,8.811,25.6,9,-.65]],
     ['courtyard-facade-2f',[2,7.85,25.5,13,22,4.5,-.35]],
     ['courtyard-facade-3f',[3,7.85,25.5,13,22,9,-.35]],
+    ['courtyard-office-3f',[3,18.5,23.85,16.1,23.85,9,.018]],
+    ['courtyard-office-outside-3f',[3,14.3,23.85,17.5,23.85,9,.018]],
+    ['courtyard-rest-room-2f',[2,18.2,28.1,16.1,27.9,4.5,.018]],
+    ['courtyard-west-fire-2f',[2,7.65,20.6,10.2,20.6,4.5,.018]],
+    ['courtyard-north-fire-3f',[3,9.43,15.9,9.43,18,9,-.10]],
+    ['courtyard-diagonal-fire-1f',[1,13.0,17.45,11.9,18.6,0,.018]],
     ['resuscitation-diagonal-beds',[1,16.8,17.1,13.9,17.3,0,-.35]],
     ['green-entry-sign',[1,17.157,43,17.157,37.7,0,.06]],
     ['centred-elevator-sign',[1,7.35,19.3,7.35,8.5,0,.12]],

@@ -59,7 +59,9 @@ function mapPainter(canvas, detailed = false) {
       floor.columns.forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
       (floor.partitions || []).forEach(p => polygon(p, detailed ? '#6c8375' : '#bac9b2'));
       (floor.glassPartitions || []).forEach(p => polygon(p, detailed ? '#459e8b' : '#9fe8d4'));
-      edges(floor.windows.map(p => [p.a, p.b]), detailed ? '#359585' : '#97daca', detailed ? 1.7 : 1.1);
+      edges(floor.windows.flatMap(p => [[p.a, p.b],
+        ...(p.innerFireWindow ? [[p.innerFireWindow.a, p.innerFireWindow.b]] : [])]),
+      detailed ? '#359585' : '#97daca', detailed ? 1.7 : 1.1);
       edges(floor.doors.map(p => [p.a, p.b]), detailed ? '#ad7f5e' : '#c2b191', detailed ? 1.3 : .75);
       edges((floor.passages || []).map(p => [p.a, p.b]), detailed ? '#b7a389' : '#b5bb9c', 1);
       for (const lift of floor.lifts) {

@@ -105,12 +105,14 @@ def check(floor):
                          if abs(w['a'][0] - 8.852) < .003 and abs(w['b'][0] - 10.05) < .003
                          and abs(w['a'][1] - 16.8) < .003 and abs(w['b'][1] - 16.8) < .003]
     assert lightwell_window['outside'] and abs(lightwell_window['depth'] - .24) < .003
-    window_body = span_box(lightwell_window['a'], lightwell_window['b'], lightwell_window['depth'])
+    inner = lightwell_window['innerFireWindow']
+    window_body = span_box(lightwell_window['a'], lightwell_window['b'], lightwell_window['depth']).union(
+        span_box(inner['a'], inner['b'], inner['depth'])).convex_hull
     facade = union_all([*polygons(floor, 'walls'), *polygons(floor, 'columns'),
                         *polygons(floor, 'partitions'), *polygons(floor, 'glassPartitions'), window_body])
     sill_return = box(9.00, 16.61, 9.90, 16.67)
     assert facade.covers(sill_return), (
-        number, '外窗窗台短墙须与建筑15/16 F-CAD 窗体连接，不可留出可见内缝',
+        number, '北侧FC甲3两套窗之间须由窗台连续封闭，不能依赖整高墙填缝',
     )
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
