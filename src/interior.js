@@ -6,6 +6,7 @@ import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
+import { furnishPharmacy } from './pharmacy.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -622,10 +623,12 @@ function fitRooms(rig, floor) {
         put(workPod(name, 1.03), [[.67, -.98], [-.66, -.82]], [1.03, .71]);
         put(prop.cabinet({ w: .66, h: 1.7 }), tall, [.67, .45], TURN);
         break;
-      case 'store': case 'pharmacy':
+      case 'pharmacy':
+        // 原图发药桌、窗口和房内设施由专用场景安装，避免散放柜台。
+        break;
+      case 'store':
         fitted = put(prop.shelving(), tall, [1.22, .50], TURN);
         put(prop.shelving(), service, [1.23, .50]);
-        if (kind === 'pharmacy') put(counter(2.8, '急诊摆药', 'clinical', 2), [[.72, 1.32], [0, .92], [0, 0]], [2.87, .78], -TURN);
         break;
       case 'service':
         fitted = put(prop.waterDispenser(), tall, [.45, .42]);
@@ -753,6 +756,7 @@ export function furnish(group, floor, collision, signs) {
   const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
   cadWorkplaces(rig, floor);
+  furnishPharmacy(rig, floor);
   showcase(rig, floor);
   fitRooms(rig, floor);
   if (import.meta.env.DEV) {

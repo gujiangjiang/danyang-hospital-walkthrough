@@ -4,7 +4,7 @@ import { finish, sign } from './finishes.js';
 import { block, inPolygon } from './geometry.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
-  'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting']);
+  'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
 
 let radiationSticker;
 function radiationMaterial() {

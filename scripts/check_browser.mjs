@@ -122,6 +122,25 @@ try {
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
     assert(fixtures===37,'Wrong restroom fixture count');
+    const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};
+    h.built[0].group.traverse(o=>{
+      if(o.userData.pharmacyWindow)pharmacy.windows.push(o);
+      if(o.userData.pharmacyDesk)pharmacy.desks.push(o);
+      if(o.userData.pharmacyComputer)pharmacy.computers.push(o);
+      if(o.userData.pharmacyFixture)pharmacy.fixtures.push(o);
+    });
+    assert(pharmacy.windows.length===1&&pharmacy.desks.length===2&&pharmacy.computers.length===2,'Missing CAD pharmacy window or dispensing workstations');
+    assert(pharmacy.fixtures.filter(o=>o.userData.pharmacyFixture==='shelf').length===3,'Missing medication shelving');
+    assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    const ray=new THREE.Raycaster(new THREE.Vector3(7.10,1.18,6.70),new THREE.Vector3(-1,0,0),0,1.45);
+    assert(ray.intersectObject(h.built[0].group,true).length===0,'Dispensing slot must be an actual clear opening');
+    ray.ray.origin.y=1.65;
+    assert(ray.intersectObject(h.built[0].group,true).some(hit=>hit.object.name==='发药窗 · 上半幅玻璃'),'Upper half of dispensing window must be glass');
+    assert(!h.built[0].collision.clear(6.001,6.89),'Dispensing window must block walking');
+    for(const [from,to] of [[[1.10,3.70],[1.10,4.85]],[[1.10,4.85],[4.25,4.85]],[[4.25,4.85],[4.25,7.45]]]){
+      for(let i=0;i<=40;i++)assert(h.built[0].collision.clear(from[0]+(to[0]-from[0])*i/40,from[1]+(to[1]-from[1])*i/40,.235,false),'Pharmacy staff circulation obstructed');
+    }
     for(let x=39.4;x<=42.5;x+=.2)for(let z=13.8;z<=15.2;z+=.1)assert(h.built[0].collision.clear(x,z),'One-floor lobby not connected');
     for(const b of h.built.slice(1))assert(b.floor.doors.filter(d=>Math.abs(d.a[1]-14.37)<.01&&d.a[0]>39&&d.a[0]<43&&d.b[0]>39&&d.b[0]<43).length===2,'Upper lobby doors changed');
     h.ui.guide(1);document.getElementById('cadMode').click();
@@ -136,7 +155,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -146,6 +165,8 @@ try {
   const screenshots = [await capture('ward-fire-clearance')];
   await evaluate('window.__hospital.go(1,42,10.8,42,4.5)'); await frames(); screenshots.push(await capture('restroom-entrances'));
   await evaluate('window.__hospital.go(1,3.1,30.7,1.35,32.29,0,-.12)'); await frames(); screenshots.push(await capture('instrument-cabinet'));
+  await evaluate('window.__hospital.go(1,8.25,6.92,4.25,6.90,0,-.06)'); await frames(); screenshots.push(await capture('pharmacy-window'));
+  await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
 
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

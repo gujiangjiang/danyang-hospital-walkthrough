@@ -9,6 +9,7 @@ import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 import { floorRoutes } from './routes.js';
 import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
+import { buildPharmacyWindow } from './pharmacy.js';
 
 const publicHalls = {
   1: [
@@ -113,6 +114,10 @@ function glazing(group, floor, collision) {
   for (const w of floor.windows) {
     if (w.type === 'cashier') {
       buildCashierWindow(group, floor, w, collision);
+      continue;
+    }
+    if (w.type === 'pharmacy') {
+      buildPharmacyWindow(group, floor, w, collision);
       continue;
     }
     const edge = span(w.a, w.b);

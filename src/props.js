@@ -102,6 +102,27 @@ function imagingTexture(modality) {
   return tex;
 }
 
+let pharmacyTex;
+function pharmacyTexture() {
+  if (pharmacyTex) return pharmacyTex;
+  pharmacyTex = canvasTex(512, 320, (g, w, h) => {
+    g.fillStyle = '#eef4f1'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#27776a'; g.fillRect(0, 0, w, 42);
+    g.fillStyle = '#fff'; g.font = '600 21px "PingFang SC",sans-serif';
+    g.fillText('急诊药房 · 调剂发药', 18, 29);
+    for (const [i, title] of ['处方审核', '药品核对', '发药确认'].entries()) {
+      g.fillStyle = '#fff'; g.fillRect(16, 57 + i * 71, 480, 61);
+      g.fillStyle = '#27584d'; g.font = '600 18px "PingFang SC",sans-serif';
+      g.fillText(title, 29, 81 + i * 71);
+      g.fillStyle = '#b6d1c5'; g.fillRect(30, 91 + i * 71, 260 - i * 35, 9);
+      g.fillStyle = '#27776a'; g.fillRect(421, 75 + i * 71, 52, 24);
+    }
+    g.fillStyle = '#526e65'; g.font = '15px "PingFang SC",sans-serif';
+    g.fillText('演示界面 · 无真实处方或患者信息', 18, 303);
+  });
+  return pharmacyTex;
+}
+
 let vitalsTex = null;
 function vitalsTexture() {
   if (vitalsTex) return vitalsTex;
@@ -189,10 +210,10 @@ function scrMat(tex, glow = 1) {
 /* office / reception                                                  */
 /* ------------------------------------------------------------------ */
 
-export function computer({ scale = 1, modality = '' } = {}) {
+export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
   const g = new THREE.Group();
   if (modality) g.name = `${modality} 影像控制电脑`;
-  const m = scrMat(modality ? imagingTexture(modality) : emrTexture(), 0.8);
+  const m = scrMat(pharmacy ? pharmacyTexture() : modality ? imagingTexture(modality) : emrTexture(), 0.8);
   put(g, box(0.52, 0.32, 0.03, m), 0, 0.32, 0);
   put(g, box(0.55, 0.35, 0.035, MAT.plasticDark), 0, 0.32, -0.018);
   const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
