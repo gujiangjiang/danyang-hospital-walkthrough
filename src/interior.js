@@ -396,8 +396,11 @@ function showcase(rig, floor) {
     onObject(group, prop.curtainTrack(2.05, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),
       16.10, 0, 11.55, TURN);
     fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
+    // The two diagonal CAD beds sit along the NW–SE axis; their head ends and
+    // ceiling pendants face southeast into the resuscitation room.
+    const diagonalBedYaw = -3 * Math.PI / 4;
     const resuscitationBeds = [[25.68, 11.62, E], [25.68, 14.27, E], [25.68, 17.42, E],
-      [17.99, 15.54, 0], [20.81, 15.62, 0], [13.43, 16.24, -.76], [15.32, 18.31, -.76],
+      [17.99, 15.54, 0], [20.81, 15.62, 0], [13.43, 16.24, diagonalBedYaw], [15.32, 18.31, diagonalBedYaw],
       [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.55, 24.45, 0],
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
       [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];

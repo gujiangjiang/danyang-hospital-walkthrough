@@ -14,12 +14,60 @@ from cad_openings import overlap
 from extract_plans import ROOT, span_box
 
 
+# These 400 mm structural column fills flank the west emergency corridor on
+# the original 建筑14–16 vectors. Keep each floor's measured row offset; the
+# 2F west column at z=29.498 is not snapped to the adjacent-storey position.
+CORRIDOR_COLUMN_BOUNDS = {
+    1: [(5.69, 18.5, 6.092, 18.902), (8.61, 18.5, 9.008, 18.902),
+        (5.69, 22.602, 6.092, 23.0), (8.61, 22.602, 9.008, 23.0),
+        (5.69, 29.392, 6.092, 29.79), (8.61, 29.392, 9.008, 29.79),
+        (5.69, 35.31, 6.092, 35.708), (8.61, 35.31, 9.008, 35.708)],
+    2: [(5.69, 18.5, 6.092, 18.902), (8.61, 18.5, 9.008, 18.902),
+        (5.69, 22.602, 6.092, 23.0), (8.61, 22.602, 9.008, 23.0),
+        (5.69, 29.498, 6.092, 29.9), (8.61, 29.384, 9.008, 29.786),
+        (5.69, 35.31, 6.092, 35.708), (8.61, 35.31, 9.008, 35.708)],
+    3: [(5.69, 18.5, 6.092, 18.902), (8.61, 18.5, 9.008, 18.902),
+        (5.69, 22.602, 6.092, 23.0), (8.61, 22.602, 9.008, 23.0),
+        (5.69, 29.392, 6.092, 29.79), (8.61, 29.384, 9.008, 29.786),
+        (5.69, 35.31, 6.092, 35.708), (8.61, 35.31, 9.008, 35.708)],
+}
+
+
 def polygons(floor, key):
     return [Polygon(outer, holes) for outer, *holes in floor[key]]
 
 
 def check(floor):
     number = floor['id']
+    corridor_columns = [p for p in polygons(floor, 'columns')
+                        if 5.5 <= p.bounds[0] and p.bounds[2] <= 9.1
+                        and 18.4 <= p.bounds[1] and p.bounds[3] <= 36]
+    measured_bounds = sorted(tuple(round(value, 3) for value in p.bounds)
+                             for p in corridor_columns)
+    expected_bounds = sorted(CORRIDOR_COLUMN_BOUNDS[number])
+    assert measured_bounds == expected_bounds, (
+        number, 'The original CAD corridor column fills must remain at their measured positions',
+        measured_bounds,
+    )
+    # The west emergency circulation strip appears on 建筑14–16. Keep the
+    # unobstructed, 2.18 m CAD walk band distinct from its real column ends,
+    # especially the 建筑15 paediatrics approach; do not "square up" the
+    # corridor by discarding those original column footprints.
+    corridor_walk_band = box(6.32, 23.8, 8.50, 29.3)
+    corridor_obstacles = union_all([
+        *[p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
+          for p in polygons(floor, key)],
+        *[span_box(window['a'], window['b'], max(window.get('depth', .1), .055))
+          for window in floor['windows']],
+    ])
+    assert corridor_walk_band.intersection(corridor_obstacles).area < .00001, (
+        number, 'The 建筑14–16 CAD corridor walk band must remain unobstructed',
+    )
+    assert all(corridor_obstacles.distance(Point(7.41, z)) > .95
+               for z in [23.85 + i * .05 for i in range(109)]), (
+        number, 'The corridor centre line must retain a clear, walkable route',
+    )
+    print(f'{number}F: CAD 走道净空带、中线及8个结构柱位通过检查')
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
                               for p in polygons(floor, key)])

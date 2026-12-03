@@ -265,6 +265,21 @@ try {
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
     const {signFace}=await import('/src/finishes.js');
+    const diagonalBeds=[6,7].map(number=>{
+      const bed=h.built[0].group.getObjectByName('抢救床 '+number);
+      assert(bed,'Missing diagonal resuscitation bed '+number);
+      const expectedYaw=-3*Math.PI/4;
+      assert(Math.abs(Math.atan2(Math.sin(bed.rotation.y-expectedYaw),Math.cos(bed.rotation.y-expectedYaw)))<.001,
+        'Diagonal bed must follow the CAD NW–SE axis and face into the room: '+number);
+      const head=new THREE.Vector3(0,0,-1).applyQuaternion(bed.getWorldQuaternion(new THREE.Quaternion()));
+      assert(head.x>.69&&head.z>.69,'Diagonal bed head must face southeast into the resuscitation room: '+number);
+      const pendant=h.built[0].group.getObjectByName('抢救床 0'+number+' · 吊塔与心电监护');
+      assert(pendant,'Missing pendant for diagonal resuscitation bed '+number);
+      const bedRotation=bed.getWorldQuaternion(new THREE.Quaternion());
+      const pendantRotation=pendant.getWorldQuaternion(new THREE.Quaternion());
+      assert(Math.abs(bedRotation.dot(pendantRotation))>.999,'Pendant must face the same way as its bed: '+number);
+      return {number,yaw:bed.rotation.y,headTowardRoom:true,pendantAligned:true};
+    });
     const hanging={green:0,red:0,centered:0,faces:0};
     const restroomIcons={male:0,female:0,accessible:0};
     for(const b of h.built)b.group.traverse(o=>{
@@ -360,7 +375,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,diagonalBeds,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
