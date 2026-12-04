@@ -57,7 +57,8 @@ export function buildExterior(scene, floors) {
   }
   const shade = new THREE.MeshStandardMaterial({ color: 0xcad4d0, roughness: .89 });
   const fascia = new THREE.MeshStandardMaterial({ color: 0xa8b8b8, roughness: .46, metalness: .13 });
-  for (const [x, z, w, d, h] of [[22, 83, 23, 12, 13.5], [-18, 26, 14, 25, 11.3], [83, 25, 16, 18, 15.8], [50, -21, 23, 13, 12.4]]) {
+  // 建筑15西侧外窗前没有附加建筑，保持儿科值班房窗外开敞。
+  for (const [x, z, w, d, h] of [[22, 83, 23, 12, 13.5], [83, 25, 16, 18, 15.8], [50, -21, 23, 13, 12.4]]) {
     block(shell, shade, x, h / 2 - .3, z, w, h, d);
     for (let y = 2.2; y < h; y += 3.05) block(shell, fascia, x, y, z, w + .045, .84, d + .049);
   }

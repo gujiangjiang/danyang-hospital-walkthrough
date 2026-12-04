@@ -87,7 +87,24 @@ function checkPediatrics(h, THREE, currentRoom) {
     && computers[0].getWorldDirection(new THREE.Vector3()).dot(computers[1].getWorldDirection(new THREE.Vector3())) < -.99,
   '两个电脑须各自安装在诊桌上并朝向两侧座位');
 
-  group.updateMatrixWorld(true);
+  h.scene.updateMatrixWorld(true);
+  // 建筑15 WINDOW 3692–3696: verify the whole sight line through the room's
+  // clear western window, including scenery outside the CAD facade.
+  const westward = (y, z, reach) => new THREE.Raycaster(new THREE.Vector3(-.44, floor.y + y, z),
+    new THREE.Vector3(-1, 0, 0), 0, reach).intersectObject(h.scene, true);
+  let windowSightlines = 0;
+  for (const z of [20.18, 20.55, 21.72]) for (const y of [1.15, 1.67, 2.18]) {
+    const hits = westward(y, z, 20);
+    assert(hits.length > 0 && hits.every(hit => hit.object.material.transparent) && Math.abs(hits[0].point.x + 1.8) < .02,
+      '儿科值班房西外窗须保持通透，窗外不得有背景建筑挡住视线');
+    windowSightlines++;
+  }
+  // WALL-增加 31464 is the measured room-side return, ending at z=19.753.
+  const windowReturn = westward(1.67, 19.15, 1.17)[0];
+  assert(windowReturn && !windowReturn.object.material.transparent && Math.abs(windowReturn.point.x + 1.578) < .004,
+    '建筑15窗北端的室内折墙须保留');
+  assert(!collision.clear(-1.80, 20.55), '儿科值班房西外窗须保留碰撞');
+
   for (const z of [19.15, 21.05]) for (const side of [-1, 1]) {
     const ray = new THREE.Raycaster(new THREE.Vector3(.08 + side * .25, floor.y + 1.40, z),
       new THREE.Vector3(-side, 0, 0), 0, .50);
@@ -131,7 +148,7 @@ function checkPediatrics(h, THREE, currentRoom) {
     assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - view.x, h.player.position.z - view.z) < .01,
       '儿科观察点未跳转：' + view.name);
   }
-  return { desks: 2, computers: computers.length, glassPanels: 2, doorModes: entries.length, viewpoints: views.length };
+  return { desks: 2, computers: computers.length, glassPanels: 2, doorModes: entries.length, viewpoints: views.length, windowSightlines };
 }
 
 // Exercise the installed Google Chrome through CDP without an extra browser
