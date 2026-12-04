@@ -123,6 +123,11 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
       for (const x of [-.275, .275]) for (const z of [-.08, .39]) {
         const corner = pc.localToWorld(new THREE.Vector3(x, 0, z));
         assert(inPolygon([tabletop.polygon], corner.x, corner.z), '电脑、键盘或鼠标超出桌面：' + name);
+        const down = new THREE.Raycaster(new THREE.Vector3(corner.x, floor.y + .90, corner.z),
+          new THREE.Vector3(0, -1, 0), 0, .20);
+        const support = down.intersectObject(group, true).find(hit => !hit.object.material.transparent);
+        assert(support && Math.abs(support.point.y - floor.y - .7525) < .01,
+          '电脑完整占地须由实际诊桌台面承托：' + name);
       }
       const target = pc.localToWorld(new THREE.Vector3(0, .32, .016));
       const from = chair.getWorldPosition(new THREE.Vector3()); from.y = target.y;
@@ -871,6 +876,14 @@ try {
       h.go(1,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
     await frames(); screenshots.push(await capture(file));
   }
+  for (const [name, position] of [
+    ['gynecology-door-privacy', [1,6.65,10.8965,2.03,9.64,0,-.15]],
+    ['gynecology-workstation', [1,3.18,9.57,4.59,9.57,0,-.43]],
+    ['dentistry-staff-wardrobe', [1,1.08,17.86,.63,15.6,0,-.12]],
+  ]) {
+    await evaluate('window.__hospital.go('+position.join(',')+')');
+    await frames(); screenshots.push(await capture(name));
+  }
   for (const [name, file] of [['急诊儿科', 'pediatrics-interior'], ['儿科值班室', 'pediatrics-staff-room']]) {
     await evaluate(`(()=>{const h=window.__hospital,v=h.built[1].floor.views.find(v=>v.name===${JSON.stringify(name)});
       h.go(2,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
@@ -1015,8 +1028,20 @@ try {
   })()`);
   assert.equal(offlinePediatrics,true,'Offline map must include both pediatrics viewpoints');
   await frames();screenshots.push(await capture('pediatrics-offline'));
+  const offlineClinicViews = await evaluate(`(()=>{
+    let count=0;
+    for(const [floor,name] of [[0,'妇产科值班室'],[0,'心电科值班室'],[0,'口腔科值班室'],
+      [0,'胸痛卒中科值班室'],[0,'眼科值班室'],[0,'耳鼻喉科值班室'],[0,'创伤科值班室'],
+      [1,'儿科值班室'],[0,'急诊妇科检查床']]){
+      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[floor].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
+      if(!button)return count;button.click();if(document.getElementById('guide').open)return count;count++;
+    }return count;
+  })()`);
+  assert.equal(offlineClinicViews,9,'Offline map must include all eight staff rooms and the gynecology privacy view');
+  await frames();screenshots.push(await capture('gynecology-privacy-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

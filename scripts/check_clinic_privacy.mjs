@@ -21,7 +21,7 @@ export function checkGynecologyPrivacy(h, THREE) {
     '妇科隐私帘须使用不透明帘布，防止透出患者');
   let sightlines = 0, aisleSamples = 0;
   for (const distance of [.20, .80, 1.40]) for (const offset of [-1.1, -.4, 0, .4, 1.1]) {
-    for (const eye of [1.15, 1.67, 1.85]) for (const x of [-.26, 0, .26]) {
+    for (const eye of [1.15, 1.67, 1.85]) for (const x of [-.45, -.3, 0, .3, .45]) {
       for (const z of [-.70, -.35, 0, .35, .70]) for (const height of [.85, 1.12]) {
         const from = new THREE.Vector3(entry.x + distance, floor.y + eye, entry.z + offset);
         const target = bed.localToWorld(new THREE.Vector3(x, height, z));
@@ -36,7 +36,7 @@ export function checkGynecologyPrivacy(h, THREE) {
       }
     }
   }
-  assert(sightlines > 600, '妇科隐私检查须覆盖门外正面、斜向和不同视线高度');
+  assert(sightlines > 1000, '妇科隐私检查须覆盖门外正面、斜向和不同视线高度');
   const aisle = [[5.4, entry.z], [4.4, 10.9], [3.25, 10.9], [3.13, 10.965],
     [2.65, staff.z], [2.05, staff.z]];
   for (let i = 1; i < aisle.length; i++) {
