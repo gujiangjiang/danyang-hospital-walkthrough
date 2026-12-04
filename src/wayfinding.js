@@ -33,7 +33,7 @@ export const AREA_GATES = {
     { id: 'west-infusion', at: [11.043, 15.583], normal: [-1, 0], width: 2.10,
       front: '输液区 · 护士站', rear: '急诊电梯 · 急诊手术', sub: '儿童输液 / 成人输液', backSub: 'JZ1 / JZ2 / 手术及DSA' },
     { id: 'surgery', at: [4.801, 23.749], normal: [1, 0], width: 1.75,
-      front: '急诊手术 · 刷手准备', rear: '急诊电梯 · 输液区', sub: '手术区入口', backSub: 'JZ1 / JZ2 / 输液护理' },
+      front: '急诊手术室', rear: '急诊电梯 · 输液区', sub: '手术区入口', backSub: 'JZ1 / JZ2 / 输液护理' },
     { id: 'lab', at: [46.9985, 5.499], normal: [0, 1], width: 2.80,
       front: '急诊检验 · 检验大厅', rear: '输液区 · 病员电梯', sub: '检验大厅入口', backSub: '出门后右转前往输液区', backArrow: 'arrow-right' },
     { id: 'dsa', at: [15.949, 35.399], normal: [0, -1], width: 2.60,
