@@ -11,7 +11,7 @@ import { floorRoutes } from './routes.js';
 import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
-import { footSwitch, footSwitchRecesses, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
+import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 
 const publicHalls = {
   1: [
@@ -293,9 +293,11 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const warningTitle = width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)
       ? design.kind === 'or' ? '手术中' : '放射中' : null;
     node.name = `${nearest?.name || '通道'} · ${design.kind} 门`;
+    const medicalSize = item.medicalSlide ? medicalDoorDimensions(width, high, item.medicalSlide) : null;
     if (item.medicalSlide) {
-      node.userData.medicalSlide = { ...item.medicalSlide, width, depth, height: high };
+      node.userData.medicalSlide = { ...item.medicalSlide, ...medicalSize, width, depth, height: high };
       medicalDoorTrack(node, width, high, depth, item.medicalSlide, warningTitle);
+      medicalDoorSeals(node, width, high, depth, item.medicalSlide);
     }
     const side = [-1, 1];
     const jambFace = .037;
@@ -342,17 +344,18 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const clearWidth = width - jambFace - .012;
     for (const s of pivotSides) {
       const share = item.split ?? .5;
-      const doorWidth = clearWidth * (paired ? (s < 0 ? share : 1 - share) : 1);
+      const doorWidth = medicalSize?.leafWidth ?? clearWidth * (paired ? (s < 0 ? share : 1 - share) : 1);
       const pivot = new THREE.Group();
-      pivot.position.x = s * clearWidth / 2;
+      pivot.position.x = s * (medicalSize ? doorWidth : clearWidth) / 2;
       if (item.type === 'slide') pivot.position.z = item.medicalSlide
-        ? item.medicalSlide.face * (depth / 2 + .055) : depth / 2 + .032;
+        ? item.medicalSlide.face * (depth / 2 + medicalSize.standoff) : depth / 2 + .032;
       node.add(pivot);
       const leafX = -s * doorWidth / 2;
-      const leafWidth = doorWidth - .013;
-      const leafHeight = high - .024;
+      const leafWidth = medicalSize?.leafWidth ?? doorWidth - .013;
+      const leafHeight = medicalSize?.leafHeight ?? high - .024;
       const text = design.lettering && paired ? (s * outward < 0 ? '抢救' : '大厅') : '';
       const leaf = doorLeaf(pivot, design, leafX, leafWidth, leafHeight, text);
+      if (medicalSize) leaf.position.y = medicalSize.bottom;
       if (item.medicalSlide) medicalPullHandles(leaf, leafWidth, item.medicalSlide.direction, item.medicalSlide.face);
       const handleX = -s * (doorWidth - (glazed ? .038 : .105));
       if (item.type !== 'auto' && !item.medicalSlide) for (const normal of [-1, 1]) {
@@ -365,7 +368,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
           block(pivot, MAT.steel, handleX + s * .045, 1.016, normal * .055, .112, .018, .021);
         }
       }
-      leaves.push({ pivot, s, doorWidth, from: pivot.position.x });
+      leaves.push({ pivot, s, doorWidth, from: pivot.position.x, travel: medicalSize?.travel ?? doorWidth + .02 });
     }
 
     if (restroom) {
@@ -395,7 +398,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     }
     if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {
-      signs.roomSide(edge, outward, nearest.name);
+      signs.roomSide(edge, outward, nearest.name, item.medicalSlide);
     }
     if (warningTitle && !item.medicalSlide) {
       signs.warning(edge, high, outward, warningTitle);
@@ -431,8 +434,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
         const speed = this.target ? (sliding ? 2.9 : 2.6) : 1.75;
         this.open += Math.sign(diff) * Math.min(Math.abs(diff), dt * speed);
         const t = this.open * this.open * (3 - 2 * this.open);
-        for (const { pivot, s, doorWidth, from } of leaves) {
-          if (sliding) pivot.position.x = from + s * (doorWidth + .02) * t;
+        for (const { pivot, s, travel, from } of leaves) {
+          if (sliding) pivot.position.x = from + s * travel * t;
           else pivot.rotation.y = s * item.swing * 1.49 * t;
         }
       },

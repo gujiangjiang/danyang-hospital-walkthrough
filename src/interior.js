@@ -278,7 +278,9 @@ function cadWashbasins(rig, floor) {
     item.name = bank.name;
     // Keep all three scrub positions and the original CAD reference. The
     // corridor-side surgery door needs its west foot switch clear of the sink.
-    const x = bank.at[0] - (floor.id === 2 && bank.name === '刷手准备三位刷手池' ? .40 : 0);
+    const shift = floor.id !== 2 ? 0 : bank.name === '刷手准备三位刷手池' ? -.40
+      : bank.name === 'DSA入口刷手池' ? .12 : 0;
+    const x = bank.at[0] + shift;
     item.userData.basinBank = { original: bank.at, at: [x, bank.at[1]], width: bank.width, taps: bank.taps };
     rig.place(item, x, bank.at[1], bank.yaw, [bank.width, bank.depth], false);
   }

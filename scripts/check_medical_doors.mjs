@@ -8,7 +8,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
-    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0 };
+    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
@@ -53,7 +53,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     close(sideDoor);
   }
   for (const { node, world: b } of assemblies) {
-    const { width, direction, face, depth, footSwitch } = node.userData.medicalSlide;
+    const { width, height, direction, face, depth, footSwitch, travel, standoff } = node.userData.medicalSlide;
     const door = b.doors.find(d => Math.hypot(d.x - node.position.x, d.z - node.position.z) < .002);
     const cad = sourceFloors[b.floor.id - 1].doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - door.x,
       (d.a[1] + d.b[1]) / 2 - door.z) < .002);
@@ -66,6 +66,23 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
       '横拉门必须沿原图门洞保留净宽');
     const track = node.getObjectByName('横拉门上导轨');
     assert(leaf && track && door.controls.length === (footSwitch ? 2 : 0), '横拉门缺少单扇、导轨或对应脚踏开关');
+    const closedBox = new THREE.Box3().setFromObject(leaf).applyMatrix4(node.matrixWorld.clone().invert());
+    assert(closedBox.min.x < -width / 2 - .039 && closedBox.max.x > width / 2 + .039
+      && closedBox.max.y > height + .024 && closedBox.min.y >= .007 && closedBox.min.y < .009,
+      '表装横拉门须比原门洞两侧各宽40mm、上方覆盖25mm，下方仅留8mm运行间隙');
+    const descendsFromLeaf = object => {
+      for (let p = object; p; p = p.parent) if (p === leaf) return true;
+      return false;
+    };
+    for (const side of [-1, 1]) for (const x of [-width / 2 + .035, 0, width / 2 - .035]) {
+      for (const y of [.02, 1.10, height - .01]) {
+        const from = node.localToWorld(new THREE.Vector3(x, y, side * (depth / 2 + .65)));
+        const ray = new THREE.Raycaster(from, new THREE.Vector3(0, 0, -side).transformDirection(node.matrixWorld), 0, 1.6);
+        const hit = ray.intersectObject(node, true)[0];
+        assert(hit && descendsFromLeaf(hit.object), '关门后门洞边缘与上方不得透过缝隙：' + door.label);
+        counts.closedCoverRays++;
+      }
+    }
     const trackBox = new THREE.Box3().setFromObject(track);
     const localBox = trackBox.clone().applyMatrix4(node.matrixWorld.clone().invert());
     assert(Math.min(localBox.min.z * face, localBox.max.z * face) >= depth / 2 - .001,
@@ -90,9 +107,12 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
       '横拉门半开时只能沿导轨平移');
     door.update(.5, null, 'manual');
     assert(door.open === 1 && Math.abs(pivot.position.x - closed.x) > width - .07
-      && Math.abs(pivot.position.z - face * (depth / 2 + .055)) < .001,
+      && Math.abs(pivot.position.z - face * (depth / 2 + standoff)) < .001,
       '横拉门须完全滑离原门洞并贴墙停靠');
     h.scene.updateMatrixWorld(true);
+    const parkedBox = new THREE.Box3().setFromObject(leaf).applyMatrix4(node.matrixWorld.clone().invert());
+    assert(direction > 0 ? parkedBox.min.x >= width / 2 + .019 : parkedBox.max.x <= -width / 2 - .019,
+      '加宽后的门扇全开时仍须完全离开原门洞');
     for (const handle of handles) handle.traverse(mesh => {
       if (!mesh.isMesh) return;
       const positions = mesh.geometry.attributes.position;
@@ -105,10 +125,10 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
       }
     });
     // Probe the panel against walls, columns, signs and sinks throughout travel.
-    for (const fraction of [0, .5, 1]) {
-      pivot.position.x = closed.x + direction * (width - .029) * fraction;
+    for (const fraction of [0, .25, .5, .75, 1]) {
+      pivot.position.x = closed.x + direction * travel * fraction;
       h.scene.updateMatrixWorld(true);
-      for (const x of [-.44, 0, .44]) for (const y of [.4, 1.1, 2.0]) {
+      for (const x of [-.49, -.25, 0, .25, .49]) for (const y of [.1, 1.1, height - .03]) {
         const target = leaf.localToWorld(new THREE.Vector3(x * leaf.children[0].scale.x, y, 0));
         const ray = new THREE.Raycaster(target.clone().addScaledVector(normal, .034), normal.clone().negate(), 0, .068);
         assert(!ray.intersectObject(b.group.children[0], true).some(hit => !hit.object.material.transparent),

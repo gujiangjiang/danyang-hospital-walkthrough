@@ -10,7 +10,7 @@ import { block, polygonEdges, span } from './geometry.js';
 const fitouts = [
   { floor: 1, at: [22.0495, 5.689], room: 'CT', direction: 1, face: 1, footSwitch: false },
   { floor: 1, at: [33.2695, 5.689], room: 'DR', direction: 1, face: 1, footSwitch: false },
-  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1 },
+  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1, standoff: .14 },
   { floor: 2, at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: 1, switchGap: .17 },
   { floor: 2, at: [15.949, 35.399], room: 'DSA', direction: 1, face: -1 },
 ];
@@ -29,8 +29,30 @@ export function medicalDoorFitouts(floor) {
     const fitout = fitouts.find(({ at, floor: id }) => id === floor.id && Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
       medicalSlide: { direction: fitout.direction, face: fitout.face, footSwitch: fitout.footSwitch !== false,
-        switchGap: fitout.switchGap ?? .21 } } : item;
+        standoff: fitout.standoff ?? .055, switchGap: fitout.switchGap ?? .21 } } : item;
   });
+}
+
+export function medicalDoorDimensions(width, height = 0, { standoff = .055 } = {}) {
+  const overlap = .04, bottom = .008;
+  const leafWidth = width + overlap * 2;
+  const travel = (width + leafWidth) / 2 + .02;
+  // Rollers sit 140 mm in from the panel ends. Cover their full travel plus
+  // 30 mm at each rail end, without sending the casing through a wall return.
+  return { overlap, bottom, standoff, leafWidth, leafHeight: height + .025 - bottom,
+    travel, trackLength: leafWidth + travel - .28 + .06 };
+}
+
+export function medicalDoorSeals(node, width, height, depth, fitout) {
+  const { bottom, standoff } = medicalDoorDimensions(width, height, fitout);
+  const normal = fitout.face * (depth / 2 + (standoff - .027) / 2);
+  const top = height + .025;
+  const frame = new THREE.Group();
+  frame.name = '横拉门门边密封框';
+  for (const side of [-1, 1]) block(frame, finish.doorFrame, side * (width / 2 + .012),
+    (top + bottom) / 2, normal, .026, top - bottom, standoff - .027);
+  block(frame, finish.doorFrame, 0, height + .0125, normal, width - .002, .025, standoff - .027);
+  node.add(frame);
 }
 
 export function footSwitchRecesses(floor) {
@@ -55,9 +77,9 @@ export function footSwitchRecesses(floor) {
   });
 }
 
-export function medicalDoorTrack(node, width, height, depth, { direction, face }, warningTitle) {
-  const clearWidth = width - .049, travel = clearWidth + .02;
-  const length = clearWidth + travel + .07;
+export function medicalDoorTrack(node, width, height, depth, fitout, warningTitle) {
+  const { direction, face } = fitout;
+  const { travel, trackLength: length } = medicalDoorDimensions(width, height, fitout);
   const track = new THREE.Group();
   track.name = '横拉门上导轨';
   track.position.set(direction * travel / 2, height + .135, face * (depth / 2 + .094));

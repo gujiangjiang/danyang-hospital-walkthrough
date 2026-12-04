@@ -3,6 +3,7 @@ import { sign } from './finishes.js';
 import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
 import { queueDisplay } from './props.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
+import { medicalDoorDimensions } from './medical-doors.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -93,9 +94,10 @@ export function wayfinding(group, floor, decks) {
   for (const opening of floor.doors.filter(d => d.medicalSlide)) {
     const edge = span(opening.a, opening.b);
     const { direction, face } = opening.medicalSlide;
-    const along = direction * (edge.length - .029), normal = face * (opening.depth / 2 + .11);
+    const { travel, leafWidth, standoff } = medicalDoorDimensions(edge.length, 0, opening.medicalSlide);
+    const along = direction * travel, normal = face * (opening.depth / 2 + standoff + .055);
     medicalClearance.add([rectangle(edge.x + edge.dx * along - edge.dz * normal,
-      edge.z + edge.dz * along + edge.dx * normal, edge.length + .07, .22, edge.yaw)]);
+      edge.z + edge.dz * along + edge.dx * normal, leafWidth + .10, .22, edge.yaw)]);
   }
 
   const faces = [];
@@ -271,8 +273,9 @@ export function wayfinding(group, floor, decks) {
     department(edge, outward, name, sliding) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
+      const parkingEnd = sliding ? medicalDoorDimensions(edge.length).travel + .04 : 0;
       for (const side of sliding ? [-sliding.direction, sliding.direction] : [1, -1]) {
-        const parking = sliding && side === sliding.direction ? edge.length - .029 : 0;
+        const parking = sliding && side === sliding.direction ? parkingEnd : 0;
         for (const extra of [.40, .72, 1.04].map(gap => gap + parking)) {
           const along = side * (edge.length / 2 + extra);
           const x = edge.x + edge.dx * along + nx * .15;
@@ -282,7 +285,7 @@ export function wayfinding(group, floor, decks) {
           const tangent = (p.x - edge.x) * edge.dx + (p.z - edge.z) * edge.dz;
           if (Math.abs(tangent) < edge.length / 2 + .34) continue;
           if (sliding && tangent * sliding.direction > 0
-            && tangent * sliding.direction < edge.length / 2 + edge.length - .029 + .34) continue;
+            && tangent * sliding.direction < edge.length / 2 + parkingEnd + .34) continue;
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
           screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };
@@ -302,11 +305,12 @@ export function wayfinding(group, floor, decks) {
       }
       return null;
     },
-    roomSide(edge, outward, name) {
+    roomSide(edge, outward, name, sliding) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
       for (const side of [-1, 1]) {
-        for (const gap of [.20, .34, .48, .62]) {
+        const cover = sliding ? medicalDoorDimensions(edge.length).overlap + .02 : 0;
+        for (const gap of [.20, .34, .48, .62].map(value => value + cover)) {
           const x = edge.x + edge.dx * side * (edge.length / 2 + gap) + nx * ((edge.depth || .18) / 2 + .045);
           const z = edge.z + edge.dz * side * (edge.length / 2 + gap) + nz * ((edge.depth || .18) / 2 + .045);
           if (!fits(x, z, yaw, .40)) continue;
