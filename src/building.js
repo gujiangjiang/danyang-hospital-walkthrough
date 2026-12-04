@@ -181,9 +181,9 @@ function glazing(group, floor, collision) {
     const edge = span(w.a, w.b);
     const ceil = ceilingHeight(floor, edge.x, edge.z);
     const feature = w.type === 'glass';
-    // 建筑14 FHC1512：CT/DR 防护观察窗为整块玻璃，仅保留周边框。
+    // FHC1512 / FHC1814：影像及DSA防护观察窗为整块玻璃，仅保留周边框。
     const singlePane = w.type === 'vision'
-      && w.evidence?.some(note => /^(CT|DR) 防护观察窗$/.test(note));
+      && w.evidence?.some(note => /^(CT|DR|DSA) 防护观察窗$/.test(note));
     const courtyard = edge.x > 8 && edge.x < 16.8 && edge.z > 16.0 && edge.z < 30.1;
     let low = feature ? .09 : .86;
     let high = feature ? floor.ceiling - .19 : 2.52;
@@ -219,7 +219,15 @@ function glazing(group, floor, collision) {
     cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
     onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
     onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
-    onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
+    if (singlePane) {
+      const glass = pane(group, finish.glass, edge.x, (low + high) / 2, edge.z,
+        edge.length - .043, high - low - .08, edge.yaw);
+      glass.name = `${w.evidence[1]} · 整块玻璃`;
+      glass.userData.protectiveWindow = w.evidence[1];
+    } else {
+      onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
+        edge, low + .04, high - .04, .014);
+    }
     if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);

@@ -5,7 +5,8 @@ import { block, polygonEdges, span } from './geometry.js';
 
 // User-requested fit-out on 建筑14/15's existing jambs. Keep the extracted CAD
 // doors and reference strokes intact; the walkthrough uses corridor-side tracks.
-// M1523: DOOR 4874/4959; M1023: WALL-增加 4938/4813; DSA: ZDM15-Q4.
+// M1523: DOOR 4874/4959; M1023: WALL-增加 4938;
+// DSA main: ZDM15-Q4; side: M10-Q4 / WALL-增加 4813.
 const fitouts = [
   { floor: 1, at: [22.0495, 5.689], room: 'CT', direction: 1, face: 1, footSwitch: false },
   { floor: 1, at: [33.2695, 5.689], room: 'DR', direction: 1, face: 1, footSwitch: false },

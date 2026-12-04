@@ -9,6 +9,7 @@ import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
+import { furnishDsa } from './dsa.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -339,24 +340,6 @@ function ct() {
   return g;
 }
 
-function dsaGantry() {
-  const g = new THREE.Group();
-  const arm = new THREE.Mesh(new THREE.TorusGeometry(.865, .077, 14, 56, Math.PI * 1.43), MAT.plasticWhite);
-  arm.rotation.set(0, TURN, -.29);
-  onObject(g, arm, -.23, 1.04, .02, TURN);
-  const yoke = new THREE.Mesh(new THREE.TorusGeometry(.93, .052, 10, 56, Math.PI * 1.43), MAT.aluminium);
-  yoke.rotation.set(0, TURN, -.29);
-  yoke.position.set(-.23, 1.04, .02);
-  g.add(yoke);
-  block(g, MAT.plasticGrey, -.32, 2.66, .05, .34, .71, .44);
-  block(g, MAT.steel, -.32, 2.99, .04, 2.62, .04, .34);
-  block(g, MAT.plasticWhite, -.29, 1.77, -.60, .51, .27, .44, .15);
-  block(g, MAT.darkMetal, -.29, 1.618, -.60, .40, .03, .38, .15);
-  block(g, MAT.plasticWhite, -.29, .34, .61, .40, .32, .47);
-  onObject(g, prop.patientMonitor({ mount: 'arm' }), 1.0, 1.98, -.53, -.5);
-  return g;
-}
-
 function showcase(rig, floor) {
   const { group, place, exhibit, bed, signs } = rig;
   const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
@@ -513,15 +496,12 @@ function showcase(rig, floor) {
     fixed(prop.anesthesiaMachine(), 3.98, 27.15, -.25, [.65, .61]);
     fixed(prop.medCart(), 4.36, 29.39, TURN, [.62, .56]);
     fixed(prop.biosafetyCabinet(), .66, 28.97, TURN, [1.17, .80]);
-    fixed(prop.operatingTable(), 17.44, 39.03, -TURN, [.83, 2.16]);
-    onObject(group, dsaGantry(), 17.2, 0, 39.25);
-    fixed(prop.anesthesiaMachine(), 15.50, 40.23, .1, [.68, .63]);
-    fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
+    furnishDsa(rig, floor);
     precautions(signs, 19.05, 35.0, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
-    exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
+    exhibit('DSA 介入设备', '二层 / 手术与 DSA', '吊装C臂围绕检查床中心布置，球管与平板探测器上下对准；配悬吊影像屏、铅玻璃防护屏、床侧铅帘、高压注射器及麻醉监护与供气吊塔。西侧控制室透过整块防护观察窗监控检查。', 20.05, 41.25);
     exhibit('急诊手术室', '二层 / 急诊手术区', '手术台、双头无影灯、麻醉机与洁净饰面展示急诊手术室内的设备布局，旁侧设医护准备空间。', 2.8, 28.72);
   } else {
     banner(35.60, 15.12, 0, 4.18, '急诊病房 · 护士站', 'EMERGENCY WARD', 'arrow-right', 'z');
@@ -588,7 +568,7 @@ function fitRooms(rig, floor, furnishedClinics) {
         if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         break;
       case 'control':
-        if (floor.id === 1 && name === '控制室') break;
+        if (name === '控制室') break;
         fitted = put(workPod(name, 1.34), work, [1.35, .75]);
         if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
         break;
