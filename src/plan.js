@@ -11,7 +11,7 @@ export const MAP_VIEW = [-3.1, -2.45, 70.4, 49.6];
 
 const viewpoint = (name, detail, x, z, lookX, lookZ, kind, pitch = .018) => ({ name, detail, x, z, lookX, lookZ, kind, pitch });
 const dutyViews = floor => clinicDutyRooms[floor].map(({ name, view }) =>
-  viewpoint(name, '诊室后侧 · 到顶玻璃、值班床与床尾衣柜', ...view, 'duty', .035));
+  viewpoint(name, '诊室后侧 · 到顶玻璃、值班床与床尾衣柜', ...view, 'duty', .085));
 
 export const DIRECTORY = {
   1: {

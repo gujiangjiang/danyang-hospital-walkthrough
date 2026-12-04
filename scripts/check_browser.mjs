@@ -71,7 +71,7 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
 
 function checkStaffRooms(h, THREE, currentRoom) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  let rooms = 0, wardrobeSections = 0;
+  let rooms = 0, wardrobeSections = 0, signSightlines = 0;
   for (const world of h.built) for (const layout of world.floor.staffRooms) {
     const { floor, group, collision, doors } = world;
     const { name, anchor } = layout;
@@ -111,11 +111,22 @@ function checkStaffRooms(h, THREE, currentRoom) {
     h.ui.guide(floor.id);
     document.querySelectorAll('#viewList button')[index].click();
     assert(!document.getElementById('guide').open, '值班室观察点未跳转：' + name);
+    h.camera.updateMatrixWorld(true);
+    for (const fraction of [-.42, 0, .42]) {
+      const target = sign.localToWorld(new THREE.Vector3(sign.userData.sign.width * fraction, 0, .018));
+      const from = h.camera.position;
+      const ray = new THREE.Raycaster(from, target.clone().sub(from).normalize(), 0, from.distanceTo(target) + .035);
+      const hit = ray.intersectObject(group, true).find(item => !item.object.material.transparent || item.object.material.opacity > .6);
+      const projected = target.project(h.camera);
+      assert(hit?.object.parent === sign && Math.abs(projected.x) < .95 && Math.abs(projected.y) < .92,
+        '值班室门牌被帘子、设备或视口遮挡：' + name);
+      signSightlines++;
+    }
     rooms++;
     wardrobeSections += cabinets.length;
   }
   assert(rooms === 8, '须覆盖建筑14和15的8间诊室值班室');
-  return { rooms, wardrobeSections };
+  return { rooms, wardrobeSections, signSightlines };
 }
 
 function checkPediatrics(h, THREE, currentRoom) {
