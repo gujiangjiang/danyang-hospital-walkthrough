@@ -144,7 +144,7 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
   return { rooms: expected.length, computers, devices, entries, views };
 }
 
-function checkStaffRooms(h, THREE, currentRoom) {
+function checkStaffRooms(h, THREE, currentRoom, footprintsOverlap) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   let rooms = 0, wardrobeSections = 0, signSightlines = 0;
   for (const world of h.built) for (const layout of world.floor.staffRooms) {
@@ -162,9 +162,20 @@ function checkStaffRooms(h, THREE, currentRoom) {
     const bed = group.getObjectByName(`${name} · 值班床`);
     const cabinets = [];
     group.traverse(item => { if (item.name === `${name} · 床尾衣柜`) cabinets.push(item); });
-    assert(bed && audit.placed.some(item => item.name === bed.name) && cabinets.length === layout.wardrobe.length,
+    assert(bed && audit.placed.some(item => item.name === bed.name) && cabinets.length === 1 && layout.wardrobe.length === 1,
       '值班床或床尾衣柜未完整安装：' + name);
     const foot = Math.cos(bed.rotation.y);
+    const [[left, right, back, depth, bottom = 0]] = layout.wardrobe;
+    const opening = floor.doors.find(item => item.room === name);
+    const doorEnd = foot > 0 ? Math.max(opening.a[1], opening.b[1]) : Math.min(opening.a[1], opening.b[1]);
+    assert(right - left >= 1 && depth >= .42 && bottom === 0 && cabinets[0].position.y === 0
+      && (back - foot * depth - doorEnd) * foot > .25
+      && !audit.relocated.some(item => item.name.startsWith(`${name} · `)),
+      '每间值班室须在门洞另一端安装等深落地整柜，不能削浅或悬空避门：' + name);
+    const bedFootprint = audit.placed.find(item => item.name === bed.name);
+    const cabinetFootprint = audit.placed.find(item => item.name === `${name} · 床尾衣柜`);
+    assert(cabinetFootprint && !footprintsOverlap(bedFootprint.polygon, cabinetFootprint.polygon),
+      '值班床与整柜占地重叠：' + name);
     if (['妇产科值班室', '眼科值班室'].includes(name)) {
       const [[left, right, back, depth]] = layout.wardrobe;
       assert(cabinets.length === 1 && right - left >= 1.45 && depth >= .50 && Math.abs(back - door.z) > 2.40,
@@ -779,7 +790,7 @@ try {
     h.ui.closeGuide();
     const clinicWorkstations=(${checkClinicWorkstations.toString()})(h,THREE,inPolygon,currentRoom,footprintsOverlap);
     const clinicRoutes=(${checkClinicRoutes.toString()})(h,{inPolygon,boundaryDistanceSq});
-    const staffRooms=(${checkStaffRooms.toString()})(h,THREE,currentRoom);
+    const staffRooms=(${checkStaffRooms.toString()})(h,THREE,currentRoom,footprintsOverlap);
     const pediatrics=(${checkPediatrics.toString()})(h,THREE,currentRoom);
     let gatewayMapViews=0;
     for(const b of h.built)for(const v of b.floor.views.filter(v=>/门导向|区入口导向/.test(v.name))){

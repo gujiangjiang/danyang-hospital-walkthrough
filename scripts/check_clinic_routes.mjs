@@ -98,8 +98,9 @@ export function checkClinicRoutes(h, { inPolygon, boundaryDistanceSq }) {
       result.bedSides++;
       // Reach the cabinet bank's working face through the clear bed-side
       // aisle. A module directly beyond a bed need not have its own walkway.
-      const cabinetFronts = duty.wardrobe.flatMap(([a, b, back, depth, bottom = 0]) => bottom ? []
-        : [.25, .5, .75].map(t => [a + (b - a) * t, back - Math.cos(yaw) * (depth + .26)]));
+      const cabinetFronts = duty.wardrobe.flatMap(([a, b, back, depth]) =>
+        Array.from({ length: 9 }, (_, i) => [a + (b - a) * (i + 1) / 10,
+          back - Math.cos(yaw) * (depth + .26)]));
       assert(cabinetFronts.some(reachable), `衣柜正面无法走到：${dutyName}`);
       result.wardrobeFronts++;
       result.staffRooms++;

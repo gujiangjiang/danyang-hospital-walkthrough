@@ -180,16 +180,16 @@ function furnishClinicDutyRooms(rig, floor) {
     rest.name = `${name} · 值班床`;
     rig.place(rest, x, z, yaw, bedSize);
 
-    // Measured wall returns set the module depths; shallow ends keep the
-    // adjoining door clear. The ECG wall has a column at the bed foot.
-    for (const [left, right, back, depth, bottom = 0] of wardrobe) {
+    // Place a complete rectangular bank on the solid end away from the door.
+    // The ECG bank fits beside its column; trauma uses a uniform 420 mm depth
+    // against the wall return rather than trimming only the door-side end.
+    for (const [left, right, back, depth] of wardrobe) {
       const width = right - left;
-      const cabinet = prop.staffWardrobe(width, floor.ceiling - bottom - .02, depth);
+      const cabinet = prop.staffWardrobe(width, floor.ceiling - .02, depth);
       cabinet.name = `${name} · 床尾衣柜`;
       const cx = (left + right) / 2;
       const cz = back - Math.cos(yaw) * depth / 2;
-      if (bottom) onObject(rig.group, cabinet, cx, bottom, cz, yaw + Math.PI);
-      else rig.place(cabinet, cx, cz, yaw + Math.PI, [width, depth], false);
+      rig.place(cabinet, cx, cz, yaw + Math.PI, [width, depth], false);
     }
   }
 }
