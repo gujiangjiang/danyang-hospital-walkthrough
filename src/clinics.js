@@ -5,11 +5,12 @@ const EAST = Math.PI / 2, WEST = -EAST, NORTH = Math.PI, SOUTH = 0;
 // 建筑14 calibrated metres. Keep the drawn worktops, chairs, equipment side
 // and doorway relationships. Where the plan shows a straight workstation,
 // extend its available end into a short return for the consultation preview.
+// Align each screen with its chair across the worktop; retain its depth.
 const clinics = {
   急诊妇科: {
     // 00家具 5046–5047, J-家具 18134–18242.
     desks: [{ top: [4.149, 8.700, 4.847, 10.190], turn: [3.247, 8.700, 4.149, 9.089],
-      yaw: WEST, computer: [4.59, 9.09], seat: [3.75, 9.57] }],
+      yaw: WEST, computer: [4.59, 9.57], seat: [3.75, 9.57] }],
     fixtures: [
       // Turn the examination end away from the doctor's desk: head north,
       // foot south. Leave the south aisle clear of the CAD washbasin.
@@ -25,7 +26,7 @@ const clinics = {
   心电图室: {
     // P-家具 18328–18483, 18659–18674: PC, ECG cart and the north-wall bed.
     desks: [{ top: [1.944, 11.998, 3.141, 12.691], turn: [1.508, 11.998, 1.944, 12.969],
-      yaw: SOUTH, computer: [2.68, 12.23], seat: [2.55, 13.02] }],
+      yaw: SOUTH, computer: [2.55, 12.23], seat: [2.55, 13.02] }],
     fixtures: [
       ['心电图机', prop.ecgMachine, 3.520, 12.315, SOUTH, .55, .50],
       ['心电图检查床', () => prop.examBed({ width: .60, length: 1.80 }), 4.242, 12.899, SOUTH, .60, 1.80],
@@ -37,7 +38,7 @@ const clinics = {
     // The CAD counter is straight: add its short return at the east end so
     // the treatment chair can sit farther north with a clear aisle behind it.
     desks: [{ top: [3.39, 15.33, 5.586, 15.883], turn: [5.146, 15.883, 5.586, 16.260],
-      yaw: SOUTH, computer: [4.76, 15.543], seat: [4.824, 16.191] }],
+      yaw: SOUTH, computer: [4.824, 15.543], seat: [4.824, 16.191] }],
     fixtures: [
       ['口腔综合治疗椅', prop.dentalChair, 3.49, 16.80, WEST, 1.45, 2.00],
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
@@ -47,7 +48,7 @@ const clinics = {
   胸痛卒中: {
     // 00家具 19481–19482 and 4710–4711, left-facing pod and screened couch.
     desks: [{ top: [2.608, 18.800, 3.306, 20.290], turn: [1.706, 18.800, 2.608, 19.190],
-      yaw: WEST, computer: [3.095, 19.13], seat: [2.23, 19.677] }],
+      yaw: WEST, computer: [3.095, 19.677], seat: [2.23, 19.677] }],
     fixtures: [
       ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 4.544, 19.701, SOUTH, .60, 1.80],
       ['就诊圆凳', prop.roundStool, 2.948, 20.674, SOUTH, .35, .35],
@@ -57,7 +58,7 @@ const clinics = {
   急诊眼科: {
     // FF-活动家具 19410; layer 0: 5220 / 5247, stepped bench and instrument chair.
     desks: [{ top: [1.499, 25.561, 2.659, 26.154], turn: [2.659, 24.922, 3.349, 26.154],
-      yaw: NORTH, computer: [2.063, 25.93], seat: [2.055, 25.214],
+      yaw: NORTH, computer: [2.055, 25.93], seat: [2.055, 25.214],
       instrument: ['测光仪（焦度计）', prop.lensmeter, 3.10, 25.70] }],
     fixtures: [
       ['裂隙灯显微镜', prop.slitLamp, 3.86, 25.714, NORTH, .54, .55],
@@ -69,7 +70,7 @@ const clinics = {
   急诊耳鼻喉科: {
     // FF-活动家具 5583; layer 0: 5431 / 5458, mirrored bench and treatment chair.
     desks: [{ top: [1.499, 26.348, 2.659, 26.941], turn: [2.659, 26.348, 3.349, 27.580],
-      yaw: SOUTH, computer: [2.063, 26.568], seat: [2.055, 27.282] }],
+      yaw: SOUTH, computer: [2.055, 26.568], seat: [2.055, 27.282] }],
     fixtures: [
       ['电子喉镜检查工作站', prop.entScope, 3.892, 26.714, SOUTH, .70, .54],
       ['耳鼻喉科检查椅', prop.clinicalExamChair, 4.822, 26.895, SOUTH, .79, 1.06],
@@ -80,12 +81,12 @@ const clinics = {
     // ICU病床 4849 identifies the west work surface; keep the treatment bed,
     // instrument cabinet and trolley installed by the treatment-room layout.
     desks: [{ top: [.155, 30.060, .704, 31.407], turn: [.704, 30.060, 1.367, 30.478],
-      yaw: EAST, computer: [.342, 30.893], seat: [1.055, 30.908] }],
+      yaw: EAST, computer: [.342, 30.908], seat: [1.055, 30.908] }],
   },
   急诊创伤科: {
     // 00家具 5004–5005, south-wall return and west-facing PC.
     desks: [{ top: [2.925, 33.922, 3.624, 35.413], turn: [2.024, 35.018, 2.925, 35.413],
-      yaw: WEST, computer: [3.423, 35.061], seat: [2.54, 34.54] }],
+      yaw: WEST, computer: [3.423, 34.54], seat: [2.54, 34.54] }],
     // Keep the north passage between the basin and desk free all the way
     // to the staff-room door; the patient sits on the east side of the desk.
     fixtures: [['就诊圆凳', prop.roundStool, 4.35, 33.60, SOUTH, .35, .35]],
@@ -94,9 +95,9 @@ const clinics = {
     // 00家具 4728–4729 / 4770–4771: two separate mirrored L-shaped desks.
     desks: [
       { top: [1.545, 35.606, 2.246, 37.101], turn: [.648, 35.606, 1.545, 36.000],
-        yaw: WEST, computer: [2.061, 35.94], seat: [1.214, 36.484] },
+        yaw: WEST, computer: [2.061, 36.484], seat: [1.214, 36.484] },
       { top: [2.249, 35.606, 2.946, 37.101], turn: [2.946, 35.606, 3.844, 36.000],
-        yaw: EAST, computer: [2.43, 35.94], seat: [3.264, 36.487] },
+        yaw: EAST, computer: [2.43, 36.487], seat: [3.264, 36.487] },
     ],
     fixtures: [
       ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 2.661, 39.086, EAST, .60, 1.80],
@@ -107,7 +108,7 @@ const clinics = {
   超声科: {
     // P-家具 18838–18842 / 18981, 18983–19174: west-wall desk, cart and main bed.
     desks: [{ top: [13.142, 10.990, 13.830, 12.191], turn: [13.830, 11.813, 14.981, 12.191],
-      yaw: EAST, computer: [13.385, 11.530], seat: [14.143, 11.51] }],
+      yaw: EAST, computer: [13.385, 11.51], seat: [14.143, 11.51] }],
     fixtures: [
       ['超声诊断仪', prop.ultrasound, 13.53, 10.584, EAST, .55, .68],
       ['超声检查床', () => prop.examBed({ width: .60, length: 1.80 }), 14.049, 9.891, EAST, .60, 1.80],

@@ -204,14 +204,15 @@ function furnishPediatrics({ group, place }, floor) {
   block(group, MAT.aluminium, 3.378, railHeight, 19.031, .045, .035, .698);
 
   // 00家具 17185–17266：南墙前两组镜像 L 形诊桌，座椅与电脑朝向各自工位。
+  const deskZ = 21.851, chairZ = 21.707;
   for (const [x, side, chairX] of [[1.848, -1, 1.096], [2.547, 1, 3.309]]) {
     const yaw = side * TURN;
     const desk = prop.desk({ w: 1.50, d: .695, drawers: false });
     desk.name = '急诊儿科 · 诊桌';
     const computer = prop.computer({ scale: .84 });
     computer.name = '急诊儿科 · 电脑';
-    onObject(desk, computer, -side * .40, .755, -.145);
-    place(desk, x, 21.851, yaw, [1.50, .695]);
+    onObject(desk, computer, side * (deskZ - chairZ), .755, -.145);
+    place(desk, x, deskZ, yaw, [1.50, .695]);
 
     const returnTop = prop.desk({ w: .902, d: .400, drawers: false });
     returnTop.name = '急诊儿科 · 诊桌侧台';
@@ -220,7 +221,7 @@ function furnishPediatrics({ group, place }, floor) {
     const chair = prop.officeChair();
     chair.name = '急诊儿科 · 工位椅';
     chair.scale.set(.88, 1, .88);
-    place(chair, chairX, 21.707, yaw + Math.PI, [.55, .57]);
+    place(chair, chairX, chairZ, yaw + Math.PI, [.55, .57]);
   }
   for (const x of [1.839, 2.563]) {
     const stool = prop.roundStool();

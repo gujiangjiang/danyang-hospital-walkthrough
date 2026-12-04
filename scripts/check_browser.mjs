@@ -86,7 +86,7 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
     ['超声科', 1, ['超声诊断仪', '超声检查床', '检查准备床'], '超声科'],
     ['急诊儿科', 2, ['检查床'], '急诊儿科'],
   ];
-  let computers = 0, devices = 0, entries = 0, views = 0;
+  let computers = 0, devices = 0, entries = 0, views = 0, screenSightlines = 0;
   for (const [name, count, fixtures, viewName] of expected) {
     const pediatric = name === '急诊儿科';
     const { floor, group, collision, doors } = h.built[pediatric ? 1 : 0];
@@ -94,8 +94,11 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
     const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
     const main = audit.placed.filter(item => item.name === prefix + (pediatric ? '诊桌' : 'L形诊桌'));
     const returns = audit.placed.filter(item => item.name === prefix + (pediatric ? '诊桌侧台' : '诊桌回折'));
-    const pcs = [];
-    group.traverse(item => { if (item.name === prefix + '电脑') pcs.push(item); });
+    const pcs = [], chairs = [];
+    group.traverse(item => {
+      if (item.name === prefix + '电脑') pcs.push(item);
+      if (item.name === prefix + '工位椅') chairs.push(item);
+    });
     assert(main.length === count && returns.length === count && pcs.length === count
       && audit.placed.filter(item => item.name === prefix + '工位椅').length === count
       && !audit.relocated.some(item => item.name.startsWith(prefix)), '缺少原位 L 形电脑工位：' + name);
@@ -106,8 +109,28 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
     group.updateMatrixWorld(true);
     for (const pc of pcs) {
       const p = pc.getWorldPosition(new THREE.Vector3());
-      assert(Math.abs(p.y - floor.y - .75) < .02 && main.some(item => inPolygon([item.polygon], p.x, p.z)),
+      const tabletop = main.find(item => inPolygon([item.polygon], p.x, p.z));
+      assert(Math.abs(p.y - floor.y - .75) < .02 && tabletop,
         '电脑须实际落在诊桌上：' + name);
+      const normal = pc.getWorldDirection(new THREE.Vector3());
+      const chair = chairs.find(item => {
+        const seat = item.getWorldPosition(new THREE.Vector3()), delta = seat.clone().sub(p);
+        return Math.abs(delta.x * normal.z - delta.z * normal.x) < .015
+          && delta.dot(normal) > .55 && delta.dot(normal) < 1.05
+          && item.getWorldDirection(new THREE.Vector3()).dot(normal) < -.99;
+      });
+      assert(chair, '电脑屏幕须居中正对办公椅：' + name);
+      for (const x of [-.275, .275]) for (const z of [-.08, .39]) {
+        const corner = pc.localToWorld(new THREE.Vector3(x, 0, z));
+        assert(inPolygon([tabletop.polygon], corner.x, corner.z), '电脑、键盘或鼠标超出桌面：' + name);
+      }
+      const target = pc.localToWorld(new THREE.Vector3(0, .32, .016));
+      const from = chair.getWorldPosition(new THREE.Vector3()); from.y = target.y;
+      const ray = new THREE.Raycaster(from, target.clone().sub(from).normalize(), 0, from.distanceTo(target) + .02);
+      const hit = ray.intersectObject(group, true).find(item => !item.object.material.transparent || item.object.material.opacity > .9);
+      assert(hit?.object.material.emissiveMap && hit.point.distanceTo(target) < .01,
+        '办公椅前方须直接看到电脑屏幕正面：' + name);
+      screenSightlines++;
       computers++;
     }
     for (const label of fixtures) {
@@ -142,7 +165,7 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
       views++;
     }
   }
-  return { rooms: expected.length, computers, devices, entries, views };
+  return { rooms: expected.length, computers, screenSightlines, devices, entries, views };
 }
 
 function checkStaffRooms(h, THREE, currentRoom, footprintsOverlap) {
