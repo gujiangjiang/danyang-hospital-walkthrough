@@ -8,7 +8,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
-    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0 };
+    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
@@ -87,6 +87,26 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     const localBox = trackBox.clone().applyMatrix4(node.matrixWorld.clone().invert());
     assert(Math.min(localBox.min.z * face, localBox.max.z * face) >= depth / 2 - .001,
       '导轨外壳须完整处于房间外墙面之外');
+    // Check the installed exterior skin. Drawing order or polygon offsets
+    // would hide, rather than remove, overlapping end-cap/casing faces.
+    const length = track.userData.medicalTrack.length;
+    const uniqueSkin = (point, normal) => {
+      const target = track.localToWorld(point);
+      const n = normal.transformDirection(track.matrixWorld);
+      const hits = new THREE.Raycaster(target.clone().addScaledVector(n, .10), n.clone().negate(), 0, .102)
+        .intersectObject(track, true).filter(hit => Math.abs(hit.distance - .10) < .0001);
+      assert(new Set(hits.map(hit => hit.object.id)).size === 1,
+        '轨道外壳与端盖不得存在同一外表面的重复绘制：' + door.label);
+      counts.casingSurfaceRays++;
+    };
+    for (const end of [-1, 1]) {
+      for (const y of [-.075, .013, .075]) for (const z of [-.07, -.011, .055, .08])
+        uniqueSkin(new THREE.Vector3(end * length / 2, y, z), new THREE.Vector3(end, 0, 0));
+      for (const x of [.006, .013, .021, .04]) {
+        uniqueSkin(new THREE.Vector3(end * (length / 2 - x), .013, .09), new THREE.Vector3(0, 0, 1));
+        uniqueSkin(new THREE.Vector3(end * (length / 2 - x), .105, -.01), new THREE.Vector3(0, 1, 0));
+      }
+    }
     for (const x of [-.44, -.22, 0, .22, .44]) for (const y of [-.08, 0, .08]) {
       const from = track.localToWorld(new THREE.Vector3(x * track.userData.medicalTrack.length, y, .089));
       const inward = new THREE.Vector3(0, 0, -1).transformDirection(track.matrixWorld);
