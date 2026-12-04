@@ -16,7 +16,7 @@ export const AREA_GATES = {
       front: '急诊诊室 · 医技 · 药房', rear: '急救大厅 · 挂号收费', sub: '诊室 / CT / DR / 取药', backSub: '挂号收费 / 预检分诊 / 出口' },
     { id: 'hall-inpatient', at: [27.599, 37.5135], normal: [-1, 0], width: 3.10, sides: [1],
       front: '内科住院部 · 病员电梯', rear: '急救大厅 · 挂号收费', sub: '经急救平台前往住院部', backSub: '预检分诊 / 急诊出口' },
-    { id: 'hall-resuscitation', at: [22.4725, 35.399], normal: [0, 1], width: 2.90,
+    { id: 'hall-resuscitation', at: [22.4725, 35.399], normal: [0, 1], width: 2.90, sides: [1],
       front: '抢救大厅 · 抢救观察', rear: '急救大厅 · 挂号收费', sub: '危重症救治 / 抢救床位', backSub: '预检分诊 / 急诊出口' },
     { id: 'inpatient-entry', at: [41.9985, 29.936], normal: [0, -1], width: 3.10, sides: [1],
       front: '急救平台 · 急诊大厅', rear: '内科住院部 · 探视门厅', sub: '出门后右转前往急诊', backSub: '导医 / 病员电梯' },
@@ -28,23 +28,23 @@ export const AREA_GATES = {
   2: [
     { id: 'lift-infusion', at: [40.044, 14.37], normal: [0, -1], width: 2.60,
       front: '输液区 · 急诊手术', rear: '病员电梯厅', sub: '出门右转 / DSA', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
-    { id: 'adult-infusion', at: [28.8245, 14.4], normal: [0, -1], width: 2.50,
-      front: '成人输液区 · 护士站', rear: '儿童输液 · 急诊检验', sub: '成人输液 / 穿刺 / 护理', backSub: '儿童输液 / 采样 / 电梯' },
-    { id: 'west-infusion', at: [11.043, 15.583], normal: [-1, 0], width: 2.10,
+    // The door at 28.8245, 14.4 belongs to the isolation room, not a public
+    // infusion entrance. Use the reviewed west entrance for public guidance.
+    { id: 'west-infusion', at: [11.043, 15.583], normal: [-1, 0], width: 2.10, sides: [1],
       front: '输液区 · 护士站', rear: '急诊电梯 · 急诊手术', sub: '儿童输液 / 成人输液', backSub: 'JZ1 / JZ2 / 手术及DSA' },
-    { id: 'surgery', at: [4.801, 23.749], normal: [1, 0], width: 1.75,
+    { id: 'surgery', at: [4.801, 23.749], normal: [1, 0], width: 1.75, sides: [1],
       front: '急诊手术室', rear: '急诊电梯 · 输液区', sub: '手术区入口', backSub: 'JZ1 / JZ2 / 输液护理' },
-    { id: 'lab', at: [46.9985, 5.499], normal: [0, 1], width: 2.80,
+    { id: 'lab', at: [46.9985, 5.499], normal: [0, 1], width: 2.80, sides: [1],
       front: '急诊检验 · 检验大厅', rear: '输液区 · 病员电梯', sub: '检验大厅入口', backSub: '出门后右转前往输液区', backArrow: 'arrow-right' },
-    { id: 'dsa', at: [15.949, 35.399], normal: [0, -1], width: 2.60,
+    { id: 'dsa', at: [15.949, 35.399], normal: [0, -1], width: 2.60, sides: [1],
       front: 'DSA · 介入检查', rear: '急诊电梯 · 输液区', sub: 'DSA入口 / 介入治疗', backSub: '出门后左转前往急诊电梯', backArrow: 'arrow-left' },
   ],
   3: [
     { id: 'lift-ward', at: [40.014, 14.37], normal: [0, -1], width: 2.60,
       front: '急诊病房 · 护士站', rear: '病员电梯厅', sub: '出门右转 / EICU', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
-    { id: 'eicu', at: [5.781, 21.5495], normal: [1, 0], width: 2.35,
+    { id: 'eicu', at: [5.781, 21.5495], normal: [1, 0], width: 2.35, sides: [1],
       front: 'EICU · 急诊重症监护', rear: '急诊电梯 · 病房', sub: '重症监护 / 护士站', backSub: 'JZ1 / JZ2 / 急诊病房' },
-    { id: 'eicu-preparation', at: [7.404, 35.399], normal: [0, -1], width: 2.50,
+    { id: 'eicu-preparation', at: [7.404, 35.399], normal: [0, -1], width: 2.50, sides: [1],
       front: 'EICU · 医护准备', rear: '急诊电梯 · 病房', sub: '医护准备区入口', backSub: 'JZ1 / JZ2 / 急诊病房' },
   ],
 };
@@ -109,6 +109,16 @@ export function wayfinding(group, floor, decks) {
     }
   }
 
+  // Clearance alone cannot distinguish an aisle from the inside of a DSA,
+  // isolation room or laboratory. Direction boards belong on the approach.
+  const clinicalRooms = floor.districts.filter(room => room.poly
+    && ['or', 'dsa', 'ct', 'dr', 'control', 'resus', 'lab', 'ward', 'clinic', 'ecg',
+      'dental', 'ultrasound', 'treatment', 'pharmacy'].includes(room.kind));
+  const publicRooms = floor.districts.filter(room => room.poly
+    && ['hall', 'inpatient', 'corridor', 'waiting', 'lift', 'infusion'].includes(room.kind));
+  const publicApproach = (x, z) => !clinicalRooms.some(room => inPolygon(room.poly, x, z))
+    || publicRooms.some(room => inPolygon(room.poly, x, z));
+
   function fits(x, z, yaw, width, suspended = false, highLobby = false) {
     const pieces = Math.ceil(width / .072);
     for (let i = 0; i <= pieces; i++) {
@@ -163,7 +173,9 @@ export function wayfinding(group, floor, decks) {
 
   function aisleSight(x, z, yaw, width, center) {
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
-    if (Math.abs(center.axis === 'x' ? cos : sin) < .9) return true;
+    // The measured axis is the aisle's width, so the board must span that
+    // axis. The old early return silently accepted boards parallel to travel.
+    if (Math.abs(center.axis === 'x' ? cos : sin) < .985) return false;
     for (const direction of [-1, 1]) {
       let ax = x + (center.axis === 'z' ? direction * 4 : 0);
       let az = z + (center.axis === 'x' ? direction * 4 : 0);
@@ -330,7 +342,7 @@ export function wayfinding(group, floor, decks) {
       for (const width of [gate.width, gate.width * .88, gate.width * .76, gate.width * .68, gate.width * .56]) {
         for (const offset of [.48, .64, .82, 1.0]) {
           const x = edge.x + nx * offset, z = edge.z + nz * offset;
-          if (!fits(x, z, yaw, width, true, true)) continue;
+          if (!publicApproach(x, z) || !fits(x, z, yaw, width, true, true)) continue;
           reserve(x, z, yaw, width);
           const board = sign(group, x, y, z, yaw, width, height, title, sub,
             { theme: hangingThemes.direction, arrow, back: { ...back, theme: hangingThemes.direction } });
@@ -382,6 +394,7 @@ export function wayfinding(group, floor, decks) {
             // A centred sign may move along the aisle or shrink, never drift sideways.
             const a = center ? x + (center.axis === 'z' ? normal : 0) : x + cos * sideways + sin * normal;
             const b = center ? z + (center.axis === 'x' ? normal : 0) : z - sin * sideways + cos * normal;
+            if (category === 'direction' && !publicApproach(a, b)) continue;
             if (!fits(a, b, yaw, size, true)) continue;
             if (center && !aisleSight(a, b, yaw, size, center)) continue;
             reserve(a, b, yaw, size);

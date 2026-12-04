@@ -10,7 +10,6 @@ export function checkAreaGateSigns(h, THREE) {
     ['1:north-inpatient', ['住院部 · 病员电梯', '急诊医技 · 急诊电梯']],
     ['1:imaging-east', ['急诊医技 · CT / DR', '病员电梯 · 住院部']],
     ['2:lift-infusion', ['输液区 · 急诊手术', '病员电梯厅']],
-    ['2:adult-infusion', ['成人输液区 · 护士站', '儿童输液 · 急诊检验']],
     ['2:west-infusion', ['输液区 · 护士站', '急诊电梯 · 急诊手术']],
     ['2:surgery', ['急诊手术室', '急诊电梯 · 输液区']],
     ['2:lab', ['急诊检验 · 检验大厅', '输液区 · 病员电梯']],
@@ -80,8 +79,59 @@ export function checkAreaGateSigns(h, THREE) {
       signs++;
     }
   }
-  for (const key of expected.keys()) for (const side of /hall-inpatient|inpatient-entry/.test(key) ? [1] : [1, -1])
+  for (const key of expected.keys()) for (const side of /hall-clinics|north-inpatient|imaging-east|lift-infusion|lift-ward/.test(key) ? [1, -1] : [1])
     assert(seen.has(key + ':' + side), 'Missing gateway approach: ' + key + '/' + side);
-  assert(signs === 28 && doorStates === 56, 'Wrong gateway or moving-door coverage');
+  assert(signs === 19 && doorStates === 38, 'Wrong gateway or moving-door coverage');
   return { thresholds: expected.size, signs, doorStates, raySamples, viewpoints };
+}
+
+// Review purpose and approach, not just empty mounting space. Each green
+// board needs a public location and at least one full readable approach.
+export function checkDirectionPlacement(h, THREE, inPolygon) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  let signs = 0, transverse = 0, sightRays = 0;
+  const viewpoints = [];
+  for (const b of h.built) {
+    const publicRooms = b.floor.districts.filter(r => r.poly
+      && ['hall','inpatient','corridor','waiting','lift','infusion'].includes(r.kind));
+    const clinicalRooms = b.floor.districts.filter(r => r.poly
+      && ['or','dsa','ct','dr','control','resus','lab','ward','clinic','ecg','dental','ultrasound','treatment','pharmacy'].includes(r.kind));
+    const publicAt = (x, z) => !clinicalRooms.some(r => inPolygon(r.poly, x, z))
+      || publicRooms.some(r => inPolygon(r.poly, x, z));
+    const boards = [];
+    b.group.traverse(o => { if (o.userData.hanging?.category === 'direction') boards.push(o); });
+    for (const board of boards) {
+      const { corridor } = board.userData.hanging, { width } = board.userData.sign;
+      assert(publicAt(board.position.x, board.position.z), '指路牌不得悬挂于诊疗室内：' + board.name);
+      if (corridor) {
+        const across = Math.abs(corridor.axis === 'x' ? Math.cos(board.rotation.y) : Math.sin(board.rotation.y));
+        assert(across > .985, '走廊指路牌必须横跨走道并正对通行来向：' + board.name);
+        transverse++;
+      }
+      const normal = board.getWorldDirection(new THREE.Vector3());
+      let approach;
+      for (const side of [1, -1]) {
+        for (const distance of [2.4, 1.8, 3.2, 1.3, 4]) for (const offset of [0, -.3, .3, -.6, .6]) {
+          if (approach) break;
+          const from = board.getWorldPosition(new THREE.Vector3()).addScaledVector(normal, distance * side);
+          from.x += normal.z * offset; from.z -= normal.x * offset; from.y = b.floor.y + 1.67;
+          if (!publicAt(from.x, from.z) || !b.collision.clear(from.x, from.z, .235, false)) continue;
+          let visible = true;
+          for (const x of [-.42, 0, .42]) for (const y of [-.12, .12]) {
+            const target = board.localToWorld(new THREE.Vector3(x * width, y, side * .021));
+            const hit = new THREE.Raycaster(from, target.clone().sub(from).normalize(), 0, from.distanceTo(target) + .01)
+              .intersectObject(b.group, true)[0];
+            if (!hit || hit.point.distanceTo(target) > .004) { visible = false; break; }
+          }
+          if (visible) { approach = { side, position: from.toArray() }; sightRays += 6; }
+        }
+      }
+      assert(approach, '指路牌缺少可站立且能看全牌面的公共来向：' + board.name);
+      viewpoints.push({ floor: b.floor.id, title: board.name, ...approach,
+        lookAt: board.getWorldPosition(new THREE.Vector3()).toArray() });
+      signs++;
+    }
+  }
+  assert(signs === 32 && transverse === 12, '指路牌及横跨走道牌数量不符');
+  return { signs, transverse, sightRays, viewpoints };
 }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
-import { checkAreaGateSigns } from './check_wayfinding.mjs';
+import { checkAreaGateSigns, checkDirectionPlacement } from './check_wayfinding.mjs';
 import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_routes.mjs';
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
@@ -20,15 +20,16 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
     [1, 'direction', ['急诊方向指引', '急诊电梯 · 影像检查', '急诊药房 · 取药',
       'CT · DR · 控制室', '内科住院部 · 病员电梯', '探视门厅 · 导医']],
     [1, 'reminder', ['胸痛', '心肺', '卒中']],
-    [2, 'direction', ['急诊检验 · 采样', '儿童输液区 · 雾化', '急诊手术 · DSA']],
+    [2, 'direction', ['急诊检验 · 检验大厅', '儿童输液区 · 雾化', '急诊手术室']],
     [3, 'direction', ['急诊病房 · 护士站', '急诊留观 · 护理单元', 'EICU · 急诊重症监护', 'EICU · 医护通道']],
     [3, 'identity', ['EICU  急诊重症监护']],
   ]) for (const title of titles) expected.set(floor + ':' + title, category);
   const gateIds = { 1: ['hall-clinics','hall-inpatient','hall-resuscitation','inpatient-entry','north-inpatient','imaging-east'],
-    2: ['lift-infusion','adult-infusion','west-infusion','surgery','lab','dsa'],
+    2: ['lift-infusion','west-infusion','surgery','lab','dsa'],
     3: ['lift-ward','eicu','eicu-preparation'] };
   for (const [floor, ids] of Object.entries(gateIds)) for (const id of ids) {
-    for (const side of ['hall-inpatient','inpatient-entry'].includes(id) ? ['去向'] : ['去向','返回'])
+    for (const side of ['hall-clinics','north-inpatient','imaging-east','lift-infusion','lift-ward'].includes(id)
+      ? ['去向','返回'] : ['去向'])
       expected.set(floor + ':区域导向 · ' + id + ' · ' + side, 'direction');
   }
   const palettes = {
@@ -70,7 +71,7 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
     });
   }
   assert(expected.size === 0, 'Missing hanging signs: ' + [...expected.keys()].join(', '));
-  assert(counts.green === 41 && counts.red === 3 && counts.blue === 1 && counts.centered === 12 && counts.faces === 90,
+  assert(counts.green === 32 && counts.red === 3 && counts.blue === 1 && counts.centered === 12 && counts.faces === 72,
     'Wrong hanging-sign totals, back faces or corridor centring');
   return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
 }
@@ -766,6 +767,7 @@ try {
     assert(sideDoorWalkingSamples>0,'The side door must connect continuously to the treatment aisle with a full walking radius');
     const hanging=(${checkHangingSigns.toString()})(h,THREE);
     const areaGates=(${checkAreaGateSigns.toString()})(h,THREE);
+    const directionPlacement=(${checkDirectionPlacement.toString()})(h,THREE,inPolygon);
     const restroomIcons={male:0,female:0,accessible:0};
     for(const b of h.built)b.group.traverse(o=>{
       for(const icon of o.userData.sign?.icons||[]) if(icon in restroomIcons)restroomIcons[icon]++;
@@ -859,7 +861,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {
