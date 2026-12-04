@@ -107,6 +107,19 @@ export function checkDsaSuite(h, THREE) {
     const point = equipment.get('碳纤维悬浮检查床').localToWorld(new THREE.Vector3(...p));
     assert(contains(support(a), point) && contains(support(z), point), `检查床缺少实际承托：${a} / ${z}`);
   }
+  // Inspect the rendered, locally batched trolley rather than trusting its
+  // part names: each wheel stem must connect continuously to the worktop.
+  const trolley = equipment.get('无菌器械推车');
+  let trolleySupportSamples = 0;
+  for (const x of [-.28, .28]) for (const z of [-.20, .20]) {
+    for (let y = .095; y <= .795; y += .02) {
+      assert(contains(trolley, trolley.localToWorld(new THREE.Vector3(x, y, z))),
+        '器械推车脚轮与台面之间存在悬空断点：' + x + '/' + z + '/' + y.toFixed(3));
+      trolleySupportSamples++;
+    }
+    const base = trolley.localToWorld(new THREE.Vector3(x, .23, z));
+    assert(contains(trolley, base), '器械推车下层底架须连接四角立柱');
+  }
   doubleSide.dispose();
   let equipmentVertices = 0;
   for (const name of ['碳纤维悬浮检查床', '吊装C臂', '悬吊影像屏', '悬吊辐射防护', '床头麻醉监护']) {
@@ -161,5 +174,5 @@ export function checkDsaSuite(h, THREE) {
     noteArtifactsClear: true, beamAligned: true, bedInOrbitCentre: true, frontalView: true,
     connectedJoints: joints.length, tableSupportJoints: tableJoints.length,
     equipmentVertices, observationRays, singleObservationPane: true,
-    consoleDisplays, consoleFacesWindow: true };
+    consoleDisplays, consoleFacesWindow: true, trolleySupportSamples };
 }
