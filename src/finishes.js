@@ -206,7 +206,7 @@ export function signFace(title, sub, options = {}) {
       return;
     }
     if (kind === 'warning') {
-      ctx.fillStyle = '#17212a'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = colors.wayfinding; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = theme === 'clinical' ? '#ffc94e' : '#ff7165';
       ctx.fillRect(0, 0, 12, h);
       ctx.fillStyle = '#fff7e9'; ctx.font = `700 ${Math.min(112, h * .58)}px ${font}`;
