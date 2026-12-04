@@ -69,11 +69,58 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
   return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
 }
 
+function checkStaffRooms(h, THREE, currentRoom) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  let rooms = 0, wardrobeSections = 0;
+  for (const world of h.built) for (const layout of world.floor.staffRooms) {
+    const { floor, group, collision, doors } = world;
+    const { name, anchor } = layout;
+    const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
+    const door = doors.find(d => d.label === `${name} · 开门`);
+    const sign = group.getObjectByName(name);
+    assert(door && sign?.userData.sign?.kind === 'room' && sign.position.x > door.x
+      && Math.abs(sign.position.z - door.z) < .001 && Math.abs(sign.position.y - 2.50) < .001,
+      '值班室门牌须正对诊室并居中安装：' + name);
+    const transom = new THREE.Raycaster(new THREE.Vector3(door.x + .30, floor.y + floor.ceiling - .27, door.z),
+      new THREE.Vector3(-1, 0, 0), 0, .60).intersectObject(group, true);
+    assert(transom.some(hit => hit.object.userData.doorGlass === 'transom'), '值班门缺少上亮玻璃：' + name);
+    const bed = group.getObjectByName(`${name} · 值班床`);
+    const cabinets = [];
+    group.traverse(item => { if (item.name === `${name} · 床尾衣柜`) cabinets.push(item); });
+    assert(bed && audit.placed.some(item => item.name === bed.name) && cabinets.length === layout.wardrobe.length,
+      '值班床或床尾衣柜未完整安装：' + name);
+    const foot = Math.cos(bed.rotation.y);
+    for (const cabinet of cabinets) {
+      assert((cabinet.position.z - bed.position.z) * foot > 1 && Math.cos(cabinet.rotation.y) * foot < -.99,
+        '衣柜须贴床尾墙并朝向床：' + name);
+      if (!cabinet.position.y) assert(!collision.clear(cabinet.position.x, cabinet.position.z), '落地衣柜须有碰撞');
+    }
+    assert(currentRoom(floor, ...anchor).name === name && collision.clear(...anchor), '值班室名称或内部净空错误：' + name);
+    door.hold = 0; door.update(1, null, 'manual');
+    door.update(.5, { x: door.x + .6, z: door.z }, 'auto');
+    assert(door.open === 1, '值班门无法自动开启：' + name);
+    for (let i = 0; i <= 20; i++) {
+      assert(collision.clear(door.x + .6 - .94 * i / 20, door.z), '值班门两侧须连续可走：' + name);
+    }
+    door.hold = 0; door.update(1, null, 'manual');
+    const index = floor.views.findIndex(view => view.name === name);
+    const view = floor.views[index];
+    assert(view && collision.clear(view.x, view.z), '值班室缺少可用观察点：' + name);
+    h.ui.guide(floor.id);
+    document.querySelectorAll('#viewList button')[index].click();
+    assert(!document.getElementById('guide').open, '值班室观察点未跳转：' + name);
+    rooms++;
+    wardrobeSections += cabinets.length;
+  }
+  assert(rooms === 8, '须覆盖建筑14和15的8间诊室值班室');
+  return { rooms, wardrobeSections };
+}
+
 function checkPediatrics(h, THREE, currentRoom) {
   const { floor, group, collision, doors } = h.built[1];
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const furniture = new Map([
-    ['急诊儿科 · 检查床', 1], ['儿科值班隔间 · 值班床', 1],
+    ['急诊儿科 · 检查床', 1], ['儿科值班室 · 值班床', 1],
     ['急诊儿科 · 诊桌', 2], ['急诊儿科 · 诊桌侧台', 2], ['急诊儿科 · 工位椅', 2], ['急诊儿科 · 圆凳', 2],
   ]);
   const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
@@ -122,8 +169,8 @@ function checkPediatrics(h, THREE, currentRoom) {
     ray.ray.origin.y = floor.y + floor.ceiling - .05;
     assert(ray.intersectObject(group, true).some(hit => !hit.object.material.transparent), '隔断及门框须同高接至吊顶');
   }
-  const traumaHeader = h.built[0].group.getObjectByName('创伤科值班隔间');
-  const pediatricHeader = group.getObjectByName('儿科值班隔间');
+  const traumaHeader = h.built[0].group.getObjectByName('创伤科值班室');
+  const pediatricHeader = group.getObjectByName('儿科值班室');
   const sample = traumaHeader?.userData.sign, header = pediatricHeader?.userData.sign;
   assert(sample && header && header.kind === sample.kind && header.height === sample.height
     && Math.abs(header.width - sample.width) < .01 && pediatricHeader.position.y === traumaHeader.position.y
@@ -131,7 +178,7 @@ function checkPediatrics(h, THREE, currentRoom) {
     && pediatricHeader.getWorldDirection(new THREE.Vector3()).x > .99,
   '儿科值班门牌须与创伤科样式一致，在门上正对诊室');
 
-  const entries = ['急诊儿科', '儿科值班隔间'].map(name => doors.find(door => door.label === `${name} · 开门`));
+  const entries = ['急诊儿科', '儿科值班室'].map(name => doors.find(door => door.label === `${name} · 开门`));
   for (const door of entries) {
     assert(door, '缺少儿科诊室或值班隔间门');
     const observer = { x: door.x + .85, z: door.z };
@@ -152,7 +199,7 @@ function checkPediatrics(h, THREE, currentRoom) {
       '走廊经诊室至值班床侧须连续可走');
   }
   for (const door of entries) { door.hold = 0; door.update(1, null, 'manual'); }
-  assert(currentRoom(floor, -.78, 21.34).name === '儿科值班隔间', '值班隔间须显示独立房间名称');
+  assert(currentRoom(floor, -.78, 21.34).name === '儿科值班室', '值班室须显示独立房间名称');
 
   const views = floor.views.filter(view => view.name.includes('儿科'));
   assert(views.length === 2, '楼层地图须有两个儿科观察点');
@@ -633,6 +680,7 @@ try {
     h.ui.guide(1);document.getElementById('cadMode').click();
     assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
     h.ui.closeGuide();
+    const staffRooms=(${checkStaffRooms.toString()})(h,THREE,currentRoom);
     const pediatrics=(${checkPediatrics.toString()})(h,THREE,currentRoom);
     let gatewayMapViews=0;
     for(const b of h.built)for(const v of b.floor.views.filter(v=>/门导向|区入口导向/.test(v.name))){
@@ -660,7 +708,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -683,7 +731,7 @@ try {
   await evaluate('window.__hospital.go(1,9.15,6.92,4.25,6.90,0,-.18)'); await frames(); screenshots.push(await capture('pharmacy-window'));
   await evaluate('window.__hospital.go(1,8.95,7.48,6.45,6.89,0,-.57)'); await frames(); screenshots.push(await capture('pharmacy-waiting'));
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
-  for (const [name, file] of [['急诊儿科', 'pediatrics-interior'], ['儿科值班隔间', 'pediatrics-staff-room']]) {
+  for (const [name, file] of [['急诊儿科', 'pediatrics-interior'], ['儿科值班室', 'pediatrics-staff-room']]) {
     await evaluate(`(()=>{const h=window.__hospital,v=h.built[1].floor.views.find(v=>v.name===${JSON.stringify(name)});
       h.go(2,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
     await frames(); screenshots.push(await capture(file));
@@ -819,7 +867,7 @@ try {
   assert.equal(offlineGateways,true,'Offline map must include all four new gateway viewpoints');
   await frames();screenshots.push(await capture('gateway-offline'));
   const offlinePediatrics = await evaluate(`(()=>{
-    for (const label of [/^(急诊儿科|Emergency Pediatrics)$/, /^(儿科值班隔间|Pediatrics Staff Room)$/]) {
+    for (const label of [/^(急诊儿科|Emergency Pediatrics)$/, /^(儿科值班室|Pediatrics Staff Room)$/]) {
       document.getElementById('openGuide').click(); document.querySelectorAll('#guideTabs button')[1].click();
       const button=[...document.querySelectorAll('#viewList button')].find(b=>label.test(b.querySelector('strong')?.textContent));
       if(!button)return false; button.click(); if(document.getElementById('guide').open)return false;

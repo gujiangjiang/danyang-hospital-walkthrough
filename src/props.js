@@ -365,6 +365,25 @@ export function cabinet({ w = 0.9, h = 1.85, d = 0.42, mat = MAT.laminate, doors
   return g;
 }
 
+export function staffWardrobe(width, height, depth) {
+  const g = new THREE.Group();
+  const plinth = height > 2 ? .07 : 0;
+  const upper = height > 2 ? .45 : 0;
+  const split = height - upper;
+  const face = depth / 2 - .015;
+  put(g, box(width, height, depth - .027, MAT.laminate), 0, height / 2, -.0135);
+  const count = Math.ceil(width / .58);
+  const bay = width / count;
+  for (let i = 0; i < count; i++) {
+    const x = -width / 2 + (i + .5) * bay;
+    put(g, box(bay - .007, split - plinth - .010, .024, MAT.wood), x, (plinth + split) / 2, face);
+    if (upper) put(g, box(bay - .007, upper - .010, .024, MAT.wood), x, split + upper / 2, face);
+    put(g, box(.018, .105, .004, MAT.darkMetal), x + bay / 2 - .065,
+      plinth + (split - plinth) * .43, depth / 2 - .002);
+  }
+  return g;
+}
+
 export function instrumentWorkCabinet() {
   const g = new THREE.Group();
   g.name = '玻璃器械操作柜';

@@ -25,6 +25,7 @@ from cad_review import (BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PE
 
 ROOT = Path(__file__).resolve().parents[1]
 STAIRWELLS = json.loads((ROOT / 'src' / 'stairs.json').read_text(encoding='utf-8'))
+CLINIC_DUTY_ROOMS = json.loads((ROOT / 'src' / 'clinic-duty-rooms.json').read_text(encoding='utf-8'))
 ORIGIN = (681.72, 544.88)  # ① / P grid intersection, common to all sheets
 METRES_PER_POINT = 65.100 / (2527.08 - ORIGIN[0])  # dimension ①–⑮
 DIRECTIONS = [(1, 0), (0, 1), (2 ** -.5, 2 ** -.5), (2 ** -.5, -2 ** -.5)]
@@ -351,6 +352,8 @@ def determine_doors(records, lines, wall, columns, floor):
             break
 
     curtain_edges = [LineString(edge) for edge in curtain]
+    # 建筑14：各诊室后侧 M1023，复用此前已从原弧线识别的门位及开启方向。
+    staff_doors = {room['doorPath']: room['name'] for room in CLINIC_DUTY_ROOMS['1']} if floor == 1 else {}
     for door in doors:
         axis = LineString([door['a'], door['b']])
         if all(any(edge.distance(Point(p)) < .085 for edge in curtain_edges) for p in (door['a'], door['b'])):
@@ -367,8 +370,9 @@ def determine_doors(records, lines, wall, columns, floor):
                 door.update(room='急诊综合科', height=2.30)
         if floor == 1 and abs(z - 32.7) < .04 and 3.8 < x < 4.5:
             door.update(height=2.30, glazed=True)
-        if floor == 1 and abs(x - 1.405) < .065 and 33.18 < z < 34.19:
-            door.update(room='创伤科值班隔间', height=2.30, glazed=True)
+        evidence = door.get('evidence', [])
+        if evidence[:2] == ['DOOR', 'leaf+jambs'] and evidence[2] in staff_doors:
+            door.update(room=staff_doors[evidence[2]], height=2.30, glazed=True)
     return doors, used_segments
 
 

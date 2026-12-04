@@ -172,6 +172,27 @@ function dutyBed(width = .884, length = 2.02) {
   return rest;
 }
 
+function furnishClinicDutyRooms(rig, floor) {
+  for (const { name, bed: [x, z, heading], bedSize = [.884, 2.02], wardrobe } of floor.staffRooms) {
+    const yaw = heading * Math.PI / 180;
+    const rest = dutyBed(...bedSize);
+    rest.name = `${name} · 值班床`;
+    rig.place(rest, x, z, yaw, bedSize);
+
+    // Measured wall returns set the module depths; shallow ends keep the
+    // adjoining door clear. The ECG wall has a column at the bed foot.
+    for (const [left, right, back, depth, bottom = 0] of wardrobe) {
+      const width = right - left;
+      const cabinet = prop.staffWardrobe(width, floor.ceiling - bottom - .02, depth);
+      cabinet.name = `${name} · 床尾衣柜`;
+      const cx = (left + right) / 2;
+      const cz = back - Math.cos(yaw) * depth / 2;
+      if (bottom) onObject(rig.group, cabinet, cx, bottom, cz, yaw + Math.PI);
+      else rig.place(cabinet, cx, cz, yaw + Math.PI, [width, depth], false);
+    }
+  }
+}
+
 function furnishPediatrics({ group, place }, floor) {
   // 建筑15 00家具 17269–17284：靠北墙的横向检查床及床侧帘轨。
   const exam = prop.examBed({ width: .597, length: 1.80 });
@@ -180,11 +201,6 @@ function furnishPediatrics({ group, place }, floor) {
   const railHeight = floor.ceiling - .12;
   onObject(group, prop.curtainTrack(1.90, { y: railHeight, retracted: .70 }), 2.428, 0, 19.380);
   block(group, MAT.aluminium, 3.378, railHeight, 19.031, .045, .035, .698);
-
-  // fur 17415–17436：值班床沿西窗，床头靠北墙。
-  const rest = dutyBed(.90, 2.00);
-  rest.name = '儿科值班隔间 · 值班床';
-  place(rest, -1.048, 19.686, 0, [.90, 2.00]);
 
   // 00家具 17185–17266：南墙前两组镜像 L 形诊桌，座椅与电脑朝向各自工位。
   for (const [x, side, chairX] of [[1.848, -1, 1.096], [2.547, 1, 3.309]]) {
@@ -214,12 +230,11 @@ function furnishPediatrics({ group, place }, floor) {
 
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
-    // 建筑14：创伤科的转角桌、综合科的双工位与西侧职工休息床。
+    // 建筑14：创伤科的转角桌与综合科的双工位。
     tracedWorktop(rig, [[2.16, 35.00, 3.60, 35.42], [2.94, 33.98, 3.60, 35.00]],
       [[3.13, 34.65, E]]);
     tracedWorktop(rig, [[.84, 35.61, 3.49, 35.99], [1.55, 35.99, 2.95, 37.09]],
       [[1.70, 36.55, E], [2.80, 36.55, W]]);
-    rig.place(dutyBed(), .331, 33.790, 0, [.884, 2.02], false);
     rig.place(prop.examBed(), 2.81, 38.76, W, [.72, 1.91]);
 
     // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
@@ -400,18 +415,6 @@ function showcase(rig, floor) {
     });
     posterBank(signs, 9.06, 39.9, TURN, ['急诊就诊须知', '胸痛卒中识别', '自助服务']);
 
-    // A bed is visible behind each CAD-marked rear glazed clinic bay, matching
-    // the trauma duty-room treatment backdrop rather than leaving the glass empty.
-    for (const z of [10.25, 13.55, 16.95, 20.35, 24.20, 27.90]) {
-      // The ECG/dental rear bays have column returns: a narrow examination
-      // couch fits their side passage; a full ward bed does not.
-      const narrow = z === 13.55 || z === 16.95;
-      const item = narrow ? prop.examBed() : prop.hospitalBed({ blanket: true });
-      item.name = '诊室后侧检查床';
-      fixed(item, narrow ? .45 : .35, z === 13.55 ? 13.0 : z === 16.95 ? 16.4 : z,
-        0, narrow ? [.72, 1.91] : [.94, 2.0]);
-    }
-
     signs.plaqueRow(22.97, 43.63, Math.PI, 2.94, [
       { title: '三级甲等医院', sub: '中华人民共和国卫生部' },
       { title: '南通大学\n附属丹阳医院', sub: '丹阳市人民医院' },
@@ -562,8 +565,9 @@ function fitRooms(rig, floor) {
   const set = new Set();
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
-    if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
-    if (floor.id === 2 && ['急诊儿科', '儿科值班隔间'].includes(name)) continue;
+    if (room.clinicDuty) continue;
+    if (floor.id === 1 && ['急诊创伤科', '急诊综合科'].includes(name)) continue;
+    if (floor.id === 2 && name === '急诊儿科') continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
     const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]
@@ -816,6 +820,7 @@ export function furnish(group, floor, collision, signs) {
   };
   const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
+  furnishClinicDutyRooms(rig, floor);
   cadWorkplaces(rig, floor);
   furnishPharmacy(rig, floor);
   showcase(rig, floor);

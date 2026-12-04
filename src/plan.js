@@ -1,4 +1,5 @@
 import source from './plan-data.json';
+import clinicDutyRooms from './clinic-duty-rooms.json';
 import { inPolygon } from './geometry.js';
 import { RESTROOMS } from './restrooms.js';
 
@@ -9,6 +10,8 @@ export const EYE = 1.67;
 export const MAP_VIEW = [-3.1, -2.45, 70.4, 49.6];
 
 const viewpoint = (name, detail, x, z, lookX, lookZ, kind, pitch = .018) => ({ name, detail, x, z, lookX, lookZ, kind, pitch });
+const dutyViews = floor => clinicDutyRooms[floor].map(({ name, view }) =>
+  viewpoint(name, '诊室后侧 · 到顶玻璃、值班床与床尾衣柜', ...view, 'duty', .035));
 
 export const DIRECTORY = {
   1: {
@@ -20,8 +23,7 @@ export const DIRECTORY = {
       viewpoint('急诊药房取药窗口', '急诊妇科北侧 · 原图2200发药窗、半幅玻璃与双电脑工位', 9.15, 6.92, 4.25, 6.90, 'pharmacy', -.18),
       viewpoint('急诊摆药工作区', '原图双发药桌 · 分类药架、摆药核对台与冷藏柜', 3.85, 4.82, 4.00, 7.10, 'pharmacy', -.12),
       viewpoint('急诊综合科', '扩大前室 · FMZ1523 门、封堵墙和走廊', 7.28, 38.36, 4.0, 38.36, 'clinic'),
-      viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班隔间', 7.28, 34.36, 3.0, 34.36, 'clinic'),
-      viewpoint('创伤科值班隔间', '诊室内 · 带门玻璃隔断与休息床', 2.49, 33.69, .18, 33.69, 'duty'),
+      viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班室', 7.28, 34.36, 3.0, 34.36, 'clinic'),
       viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
       viewpoint('CT 检查室', '急诊医技 · 扫描机与防护观察窗', 26.45, 4.85, 23.66, 2.81, 'ct'),
       viewpoint('DR 检查室', '急诊医技 · 数字化摄影', 36.15, 4.35, 33.68, 2.46, 'dr'),
@@ -40,11 +42,12 @@ export const DIRECTORY = {
       viewpoint('急诊大厅左侧门导向', '门前指引 · 急诊诊室、医技与药房', 15.10, 37.56, 8.699, 37.56, 'hall', .15),
       viewpoint('急诊大厅右侧门导向', '经急救平台前往内科住院部与病员电梯', 22.00, 37.51, 27.599, 37.51, 'inpatient', .18),
       viewpoint('CT / DR 控制室双工位', '面向观察窗的双操作台与外窗边独立报告工位', 29.70, 4.65, 29.72, 2.30, 'control'),
-      viewpoint('急诊妇科检查床', '后侧玻璃隔间 · 床旁隐私帘与检查设备', 3.25, 10.55, .72, 10.35, 'clinic'),
+      viewpoint('急诊妇科检查床', '诊室内 · 床旁隐私帘与检查设备', 3.25, 10.55, 2.42, 10.23, 'clinic'),
       viewpoint('急诊通道消火栓', '嵌墙式消防箱 · 玻璃窗及醒目标识', 34.45, 15.05, 33.95, 16.58, 'hall'),
       viewpoint('抢救室谈话间', '医患沟通用房 · 工作台与墙体净空', 10.32, 31.50, 10.82, 30.56, 'clinic', -.12),
       viewpoint('影像科入口导视', 'CT 防护门 · 放射中灯箱 · 科室牌及叫号屏', 23.60, 6.90, 22.05, 5.689, 'ct'),
       viewpoint('综合科洗手池', '图纸原位圆盆 · 感应龙头与手卫生配件', 2.0, 37.40, .906, 39.137, 'clinic', -.32),
+      ...dutyViews(1),
     ],
   },
   2: {
@@ -54,7 +57,7 @@ export const DIRECTORY = {
       viewpoint('成人输液区', '急诊部 · 输液座椅与穿刺护士站', 27.05, 20.11, 24.76, 24.8, 'infusion'),
       viewpoint('儿童输液区', '急诊部 · 儿童输液、雾化与隔离', 23.3, 11.58, 27.0, 10.28, 'infusion'),
       viewpoint('急诊儿科', '检查床 · 双 L 形诊桌与电脑', 5.60, 20.78, 2.10, 20.65, 'clinic', -.22),
-      viewpoint('儿科值班隔间', '诊室内 · 到顶玻璃隔断与值班床', 3.05, 20.12, -1.05, 20.18, 'duty', .035),
+      ...dutyViews(2),
       viewpoint('急诊检验', '检验大厅 · 采样窗口、分析仪与工作台', 39.1, 4.12, 44.0, 1.4, 'lab'),
       viewpoint('急诊检验入口', '检验大厅 · 走廊隔墙与 FMZ1523 门', 47.0, 6.76, 47.0, 4.30, 'lab'),
       viewpoint('预留急诊手术', '图纸预留用房 · 手术台与无影灯布置示意', 3.65, 28.75, 2.7, 27.52, 'or'),
@@ -103,9 +106,8 @@ const roomKinds = {
 
 const manualRooms = {
   1: [ ['内科住院部入口', 'inpatient', 42.2, 29.15], ['医护工作站', 'nurse', 26.25, 22.06],
-    ['创伤科值班隔间', 'duty', .84, 33.71],
     ['急诊交通核', 'lift', 8.8, 10.5], ['急救平台', 'hall', 29.0, 34.1] ],
-  2: [ ['儿科值班隔间', 'duty', -.78, 21.34], ['成人隔离', 'resus', 29.5, 11.5], ['儿童隔离', 'resus', 15.15, 9.58],
+  2: [ ['成人隔离', 'resus', 29.5, 11.5], ['儿童隔离', 'resus', 15.15, 9.58],
     ['大型输液', 'infusion', 17.8, 23.45], ['检验科值班', 'duty', 62.4, 13.01],
     ['检验科办公', 'office', 63.9, 7.75], ['检验科办公', 'office', 64.5, 12.64] ],
   3: [ ['EICU 准备', 'prep', 6.17, 37.8], ['急诊病房走廊', 'corridor', 33, 15],
@@ -129,6 +131,8 @@ function enrich(floor) {
     return kind ? [{ name: displayNames[name] ?? name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
+  const staffRooms = clinicDutyRooms[floor.id] ?? [];
+  for (const { name, anchor: [x, z] } of staffRooms) districts.push({ name, kind: 'duty', x, z, clinicDuty: true });
   for (const restroom of RESTROOMS[floor.id]) {
     const [x, z] = restroom.anchor;
     let room = districts.find(p => p.kind === 'wc' && Math.hypot(p.x - x, p.z - z) < .3);
@@ -140,7 +144,7 @@ function enrich(floor) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
   }
-  return { ...floor, ...DIRECTORY[floor.id], y: LEVELS[floor.id], districts };
+  return { ...floor, ...DIRECTORY[floor.id], y: LEVELS[floor.id], districts, staffRooms };
 }
 
 export const FLOORS = source.floors.map(enrich);

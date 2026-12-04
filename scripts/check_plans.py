@@ -11,7 +11,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points
 
 from cad_openings import overlap
-from extract_plans import ROOT, span_box
+from extract_plans import CLINIC_DUTY_ROOMS, ROOT, span_box
 
 
 # These 400 mm structural column fills flank the west emergency corridor on
@@ -163,6 +163,15 @@ def check(floor):
         assert not overlap(a, b), (number, 'overlapping doors', a.wkt, b.wkt)
 
     walls_only = union_all(polygons(floor, 'walls'))
+    staff_rooms = CLINIC_DUTY_ROOMS.get(str(number), [])
+    staff_doors = {d['room']: d for d in doors if d.get('room', '').endswith('科值班室')}
+    assert set(staff_doors) == {r['name'] for r in staff_rooms}, '每间诊室值班室须对应唯一的一樘门'
+    for room in staff_rooms:
+        door = staff_doors[room['name']]
+        assert door['glazed'] and door['height'] == 2.30 and not door.get('pair')
+        if 'doorPath' in room:
+            assert door['evidence'] == ['DOOR', 'leaf+jambs', room['doorPath']]
+        assert any(p.covers(Point(room['anchor'])) for p in polygons(floor, 'rooms')), room['name']
     for lift in floor['lifts']:
         x, z = lift['front']
         nx, nz = lift['normal']
@@ -205,7 +214,7 @@ def check(floor):
         for name in ('急诊创伤科', '急诊综合科'):
             entry, = [door for door in doors if door.get('room') == name]
             assert entry['pair'] and abs(dist(entry['a'], entry['b']) - 1.50) < .015, name
-        rest, = [door for door in doors if door.get('room') == '创伤科值班隔间']
+        rest = staff_doors['创伤科值班室']
         assert rest['glazed'] and abs(dist(rest['a'], rest['b']) - 1) < .015
         rooms = polygons(floor, 'rooms')
         cells = [next(i for i, room in enumerate(rooms) if room.covers(Point(at)))
@@ -221,7 +230,7 @@ def check(floor):
         ], '儿科玻璃固定段须紧接原柱和 M1023 门框'
         assert all(w['type'] == 'glass' and not w['outside'] and 'high' not in w and 'low' not in w for w in screen)
         assert walls_only.intersection(box(-.01, 18.902, .22, 22.602)).area < .0001, '儿科隔断旁不得残留实墙'
-        duty_door, = [door for door in doors if door.get('room') == '儿科值班隔间']
+        duty_door = staff_doors['儿科值班室']
         assert duty_door['a'] == screen[0]['b'] and duty_door['b'] == screen[1]['a']
         assert duty_door['glazed'] and duty_door['height'] == 2.30
         assert duty_door['swing'] == -1 and not duty_door.get('pair'), 'M1023 门扇须向诊室开启'
