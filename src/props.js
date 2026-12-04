@@ -587,55 +587,156 @@ export function examBed({ width = .68, length = 1.90 } = {}) {
   return g;
 }
 
+// Rounded, tapered upholstery with a broad top and a closed underside. Each
+// profile is [longitudinal position, half width, half thickness], in metres.
+function dentalPad(profiles, material) {
+  const vertices = [], uv = [], indices = [], sides = 24;
+  for (const [row, [z, width, thickness]] of profiles.entries()) for (let i = 0; i <= sides; i++) {
+    const angle = i / sides * Math.PI * 2, sin = Math.sin(angle);
+    vertices.push(width * Math.cos(angle), Math.sign(sin) * Math.abs(sin) ** .65 * thickness, z);
+    uv.push(i / sides, row / (profiles.length - 1));
+  }
+  for (let row = 0; row < profiles.length - 1; row++) for (let i = 0; i < sides; i++) {
+    const a = row * (sides + 1) + i, b = a + sides + 1;
+    indices.push(a, a + 1, b, a + 1, b + 1, b);
+  }
+  for (const end of [0, profiles.length - 1]) {
+    const centre = vertices.length / 3;
+    vertices.push(0, 0, profiles[end][0]);
+    uv.push(.5, end / (profiles.length - 1));
+    for (let i = 0; i < sides; i++) {
+      const a = end * (sides + 1) + i;
+      indices.push(...(end ? [centre, a, a + 1] : [centre, a + 1, a]));
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+
+let dentalTex;
+function dentalTexture() {
+  if (dentalTex) return dentalTex;
+  dentalTex = canvasTex(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#edf6f8'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#185273'; ctx.fillRect(0, 0, w, 46);
+    ctx.fillStyle = '#fff'; ctx.font = '600 23px "PingFang SC",sans-serif';
+    ctx.fillText('口腔检查 · 牙位示意', 20, 32);
+    for (const side of [-1, 1]) for (let i = 0; i < 14; i++) {
+      const angle = (i / 13 - .5) * Math.PI * .85;
+      const x = w / 2 + Math.sin(angle) * 174, y = 172 + side * Math.cos(angle) * 72;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-side * angle);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#78a6bb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-12, -16, 24, 32, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    ctx.fillStyle = '#38708b'; ctx.font = '18px "PingFang SC",sans-serif';
+    ctx.fillText('综合治疗单元', 191, 180);
+    ctx.fillStyle = '#6194a5'; ctx.fillRect(26, 286, 460, 3);
+  });
+  return dentalTex;
+}
+
 export function dentalChair() {
   const g = new THREE.Group();
-  put(g, box(.74, .14, 1.12, MAT.plasticWhite), 0, .63, -.02);
-  put(g, box(.66, .12, .76, MAT.corianBlue), 0, .76, -.15);
-  const back = box(.66, .12, .70, MAT.corianBlue);
-  back.position.set(0, 1.03, -.56);
-  back.rotation.x = -.27;
-  g.add(back);
-  put(g, box(.34, .11, .25, MAT.plasticWhite), 0, 1.22, -.87);
-  put(g, box(.73, .06, .30, MAT.plasticWhite), 0, .48, .54);
-  put(g, cyl(.12, .56, MAT.steel, 20), 0, .28, -.02);
-  put(g, box(.52, .11, .56, MAT.darkMetal), 0, .08, -.02);
-  for (const s of [-1, 1]) {
-    put(g, box(.08, .05, .42, MAT.chrome), s * .40, .74, -.03);
-    put(g, box(.06, .52, .06, MAT.chrome), s * .37, .27, .43);
+  const blue = new THREE.MeshStandardMaterial({ color: 0x103f66, roughness: .40 });
+  const insert = new THREE.MeshStandardMaterial({ color: 0x195579, roughness: .46 });
+  const hoseMat = new THREE.MeshStandardMaterial({ color: 0x8b969c, roughness: .60 });
+  const tube = (parent, points, radius, material) => {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8), material);
+    mesh.castShadow = true; parent.add(mesh);
+  };
+  const link = (a, b, radius = .035, material = MAT.plasticWhite) => {
+    const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), delta = to.clone().sub(from);
+    const mesh = cyl(radius, delta.length(), material, 16);
+    mesh.position.copy(from.add(to).multiplyScalar(.5));
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    g.add(mesh);
+  };
+  // Low, stable plinth and a shrouded lift, rather than four chair legs.
+  put(g, cushion(.69, .10, 1.15, .045, MAT.plasticGrey), 0, .075, .22);
+  put(g, cushion(.64, .27, .70, .11, MAT.plasticWhite), 0, .24, .37);
+  link([0, .28, .36], [0, .55, -.14], .13);
+  put(g, cyl(.105, .31, MAT.steel, 20), 0, .47, -.12);
+  put(g, cushion(.57, .13, .53, .05, MAT.plasticWhite), 0, .64, .02);
+
+  const back = new THREE.Group();
+  const backProfile = [[-.39, .15, .015], [-.35, .275, .055], [-.23, .33, .070],
+    [.12, .285, .075], [.32, .225, .055], [.39, .16, .015]];
+  put(back, dentalPad(backProfile.map(([z, w, h]) => [z, w + .018, h * .80]), MAT.plasticWhite), 0, -.075, 0);
+  back.add(dentalPad(backProfile, blue));
+  put(back, dentalPad([[-.29, .14, .008], [-.23, .22, .025], [.12, .19, .028], [.29, .12, .008]], insert), 0, .062, 0);
+  back.rotation.x = .64;
+  put(g, back, 0, .99, -.46);
+  link([0, 1.21, -.76], [0, 1.32, -.88], .023, MAT.chrome);
+  const head = put(g, cushion(.32, .12, .24, .052, blue), 0, 1.32, -.88);
+  head.rotation.x = .60;
+  put(g, dentalPad([[-.27, .18, .015], [-.22, .29, .065], [.17, .32, .070], [.29, .24, .025]], blue), 0, .745, .02);
+  const leg = new THREE.Group();
+  const legProfile = [[-.36, .25, .020], [-.30, .315, .065], [.21, .26, .065], [.33, .21, .048], [.38, .12, .015]];
+  put(leg, dentalPad(legProfile, MAT.plasticWhite), 0, -.065, 0);
+  leg.add(dentalPad(legProfile, blue));
+  put(leg, dentalPad([[-.30, .17, .008], [-.23, .235, .023], [.25, .18, .022], [.32, .10, .008]], insert), 0, .057, 0);
+  leg.rotation.x = .24;
+  put(g, leg, 0, .65, .62);
+  for (const side of [-1, 1]) {
+    tube(g, [[side * .30, .66, -.20], [side * .39, .79, -.12], [side * .39, .87, .20]], .023, MAT.plasticWhite);
+    tube(g, [[side * .39, .84, -.17], [side * .40, .91, -.05], [side * .39, .90, .28]], .032, MAT.plasticDark);
+  }
+
+  // Both side units share the plinth; every cantilever has a visible support.
+  put(g, cushion(.80, .13, .23, .045, MAT.plasticWhite), .14, .34, -.28);
+  put(g, cushion(.32, .67, .40, .065, MAT.plasticWhite), .59, .57, -.28);
+  washBowl(g, .59, .94, -.28, .17);
+  tube(g, [[.70, .94, -.40], [.70, 1.17, -.40], [.60, 1.19, -.37], [.58, 1.10, -.32]], .012, MAT.chrome);
+  link([.59, .81, -.48], [.59, 1.91, -.48], .037);
+  for (const [a, b] of [
+    [[.59, 1.91, -.48], [.64, 2.12, -.65]],
+    [[.64, 2.12, -.65], [.12, 2.16, -.76]],
+    [[.12, 2.16, -.76], [.02, 1.88, -.59]],
+  ]) {
+    link(a, b, .034);
+    put(g, new THREE.Mesh(new THREE.SphereGeometry(.050, 16, 10), MAT.plasticGrey), ...a);
   }
   const lamp = new THREE.Group();
-  put(lamp, cyl(.12, .035, MAT.chrome, 20), 0, 0, 0);
-  put(lamp, box(.23, .06, .10, MAT.lightWarm), 0, -.08, .12);
-  const arm = box(.035, .035, .56, MAT.chrome);
-  arm.position.set(.27, -.25, .20);
-  arm.rotation.y = -.48;
-  lamp.add(arm);
-  lamp.position.set(.48, 1.78, -.28);
-  g.add(lamp);
-  // The chair-side control tray is cantilevered from a visible support arm,
-  // rather than appearing as an unsupported floating block.
-  put(g, box(.61, .10, .19, MAT.plasticGrey), -.28, .42, -.07);
-  put(g, box(.10, .42, .11, MAT.plasticWhite), -.52, .60, -.07);
-  const consoleArm = box(.045, .035, .36, MAT.chrome);
-  consoleArm.position.set(-.46, .77, -.005); consoleArm.rotation.y = -.12; g.add(consoleArm);
-  put(g, box(.37, .10, .31, MAT.plasticWhite), -.54, .84, .12);
-  put(g, box(.15, .065, .093, MAT.plasticDark), -.55, .92, .059);
-  put(g, box(.105, .008, .056, MAT.screen), -.55, .955, .059);
-  for (let i = 0; i < 3; i++) {
-    const x = -.64 + i * .075;
-    put(g, box(.036, .10, .043, MAT.chrome), x, .825, .272);
-    const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(x, .79, .272), new THREE.Vector3(x, .60 - i * .026, .231),
-      new THREE.Vector3(x, .66, .088), new THREE.Vector3(x, .80, .034),
-    ]), 12, .009, 6), MAT.plasticDark);
-    g.add(hose);
+  put(lamp, cushion(.38, .12, .18, .045, MAT.plasticWhite), 0, 0, 0);
+  for (const side of [-1, 1]) {
+    put(lamp, cushion(.125, .015, .12, .025, MAT.lightWarm), side * .088, -.064, 0);
+    tube(lamp, [[side * .17, .02, 0], [side * .23, -.035, .025], [side * .21, -.11, .065]], .012, MAT.plasticGrey);
   }
-  // The rinse bowl and lamp mast share the chair's services pedestal.
-  put(g, box(.56, .10, .21, MAT.plasticGrey), .27, .38, -.23);
-  put(g, box(.21, .46, .26, MAT.plasticWhite), .52, .58, -.23);
-  washBowl(g, .56, .84, -.16, .116);
-  put(g, cyl(.026, .93, MAT.chrome), .48, 1.26, -.28);
-  put(g, cyl(.024, .13, MAT.chrome), .63, .895, -.23);
+  lamp.rotation.x = .38;
+  put(g, lamp, .02, 1.82, -.55);
+  link([.59, 1.46, -.48], [.54, 1.46, -.39], .023);
+  const monitor = put(g, new THREE.Group(), .54, 1.47, -.35);
+  monitor.add(cushion(.43, .30, .065, .022, MAT.plasticWhite));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(.365, .23), scrMat(dentalTexture(), .8));
+  put(monitor, screen, 0, .012, .036);
+  put(monitor, box(.045, .009, .005, MAT.plasticDark), 0, -.126, .035);
+
+  link([0, .38, -.10], [-.58, .38, -.10], .048);
+  link([-.58, .38, -.10], [-.58, .91, -.10], .032);
+  tube(g, [[-.58, .90, -.10], [-.67, .94, -.02], [-.63, .98, .26]], .027, MAT.plasticWhite);
+  put(g, cushion(.41, .09, .40, .040, MAT.plasticWhite), -.62, 1.00, .29);
+  put(g, cushion(.35, .013, .31, .006, MAT.plasticGrey), -.62, 1.052, .28);
+  const control = put(g, cushion(.19, .045, .085, .017, MAT.plasticWhite), -.62, .987, .51);
+  control.rotation.x = .28;
+  for (let i = 0; i < 4; i++) put(control, box(.026, .006, .020, i === 3 ? MAT.blueAccent : MAT.corianBlue), -.059 + i * .039, .025, 0);
+  for (let i = 0; i < 4; i++) {
+    const x = -.75 + i * .083;
+    put(g, cushion(.055, .09, .07, .015, MAT.plasticWhite), x, .895, .47);
+    const tool = put(g, cyl(.012, .16, MAT.chrome, 12), x, .955, .50);
+    tool.rotation.x = -.18;
+    tube(g, [[x, .88, .50], [x - .012, .28 + i * .014, .60],
+      [x + .035, .23 + i * .014, .43], [x + .04, .91, .28]], .009, hoseMat);
+  }
+  put(g, cushion(.20, .045, .15, .018, MAT.plasticGrey), .48, .04, .49);
+  for (const x of [.437, .523]) put(g, cushion(.071, .023, .10, .010, MAT.plasticDark), x, .072, .49);
+  tube(g, [[.48, .04, .44], [.41, .035, .29], [.28, .10, .16]], .010, MAT.plasticDark);
   return g;
 }
 

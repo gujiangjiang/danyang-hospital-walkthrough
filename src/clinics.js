@@ -40,7 +40,9 @@ const clinics = {
     desks: [{ top: [3.39, 15.33, 5.586, 15.883], turn: [5.146, 15.883, 5.586, 16.260],
       yaw: SOUTH, computer: [4.824, 15.543], seat: [4.824, 16.191] }],
     fixtures: [
-      ['口腔综合治疗椅', prop.dentalChair, 3.49, 16.80, WEST, 1.45, 2.00],
+      // Reserve the whole unit, including the tray, hoses, bowl and lamp arm.
+      // The south edge stays north of 17.64, outside the 0.80 m staff aisle.
+      ['口腔综合治疗椅', prop.dentalChair, 3.50, 16.80, WEST, 1.68, 2.04],
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
       ['诊疗圆凳', prop.roundStool, 4.80, 17.45, SOUTH, .35, .35],
     ],
