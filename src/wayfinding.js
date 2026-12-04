@@ -87,6 +87,15 @@ export function wayfinding(group, floor, decks) {
   for (const cabinet of fireCabinetMounts(floor.id)) {
     clearance.add([rectangle(cabinet.x, cabinet.z, cabinet.width + .24, .32, cabinet.yaw)]);
   }
+  // Keep wall boards and queue displays outside the parked medical leaf and
+  // its operator housing. This reservation affects signs, not walking space.
+  for (const opening of floor.doors.filter(d => d.medicalSlide)) {
+    const edge = span(opening.a, opening.b);
+    const { direction, face } = opening.medicalSlide;
+    const along = direction * (edge.length - .029), normal = face * (opening.depth / 2 + .11);
+    clearance.add([rectangle(edge.x + edge.dx * along - edge.dz * normal,
+      edge.z + edge.dz * along + edge.dx * normal, edge.length + .07, .22, edge.yaw)]);
+  }
 
   const faces = [];
   for (const polygon of [...floor.walls, ...floor.columns]) {
@@ -245,11 +254,12 @@ export function wayfinding(group, floor, decks) {
       }
       return null;
     },
-    department(edge, outward, name) {
+    department(edge, outward, name, sliding) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
-      for (const side of [1, -1]) {
-        for (const extra of [.40, .72, 1.04]) {
+      for (const side of sliding ? [-sliding.direction, sliding.direction] : [1, -1]) {
+        const parking = sliding && side === sliding.direction ? edge.length - .029 : 0;
+        for (const extra of [.40, .72, 1.04].map(gap => gap + parking)) {
           const along = side * (edge.length / 2 + extra);
           const x = edge.x + edge.dx * along + nx * .15;
           const z = edge.z + edge.dz * along + nz * .15;
@@ -257,6 +267,8 @@ export function wayfinding(group, floor, decks) {
           if (!p || Math.hypot(p.x - x, p.z - z) > .82) continue;
           const tangent = (p.x - edge.x) * edge.dx + (p.z - edge.z) * edge.dz;
           if (Math.abs(tangent) < edge.length / 2 + .34) continue;
+          if (sliding && tangent * sliding.direction > 0
+            && tangent * sliding.direction < edge.length / 2 + edge.length - .029 + .34) continue;
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
           screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };

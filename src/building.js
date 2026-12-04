@@ -381,7 +381,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     }
     if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
-      if (signs.department(edge, outward, nearest.name)) departments.add(nearest);
+      if (signs.department(edge, outward, nearest.name, item.medicalSlide)) departments.add(nearest);
     }
     if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {

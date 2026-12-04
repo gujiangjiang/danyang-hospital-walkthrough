@@ -275,7 +275,11 @@ function cadWashbasins(rig, floor) {
   for (const bank of floor.basinBanks || []) {
     const item = bank.kind === 'trough' ? prop.scrubSink(bank) : prop.vanityBank(bank.width, bank.depth, bank.taps);
     item.name = bank.name;
-    rig.place(item, ...bank.at, bank.yaw, [bank.width, bank.depth], false);
+    // Keep all three scrub positions and the original CAD reference. The
+    // corridor-side surgery door needs its west foot switch clear of the sink.
+    const x = bank.at[0] - (floor.id === 2 && bank.name === '刷手准备三位刷手池' ? .40 : 0);
+    item.userData.basinBank = { original: bank.at, at: [x, bank.at[1]], width: bank.width, taps: bank.taps };
+    rig.place(item, x, bank.at[1], bank.yaw, [bank.width, bank.depth], false);
   }
 }
 
@@ -513,7 +517,7 @@ function showcase(rig, floor) {
     onObject(group, dsaGantry(), 17.2, 0, 39.25);
     fixed(prop.anesthesiaMachine(), 15.50, 40.23, .1, [.68, .63]);
     fixed(prop.labBench({ w: 2.7 }), 19.42, 42.4, Math.PI, [2.7, .75]);
-    precautions(signs, 17.38, 36.75, Math.PI, 'DSA 介入室', '检查中请勿进入');
+    precautions(signs, 19.05, 35.0, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);

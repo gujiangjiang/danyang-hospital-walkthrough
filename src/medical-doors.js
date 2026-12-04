@@ -3,33 +3,36 @@ import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, polygonEdges, span } from './geometry.js';
 
-// User-requested fit-out on 建筑15's existing jambs. Keep the extracted CAD
-// doors and reference strokes intact; only the walkthrough's leaves change.
+// User-requested fit-out on 建筑14/15's existing jambs. Keep the extracted CAD
+// doors and reference strokes intact; the walkthrough uses corridor-side tracks.
 // M1523: DOOR 4874/4959; M1023: WALL-增加 4938/4813; DSA: ZDM15-Q4.
 const fitouts = [
-  { at: [2.4425, 24.691], room: '急诊手术室', direction: -1, face: 1 },
-  { at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: -1, switchGap: .17 },
-  { at: [15.949, 35.399], room: 'DSA', direction: 1, face: 1 },
-  { at: [21.300, 36.6435], room: 'DSA', direction: 1, face: 1 },
+  { floor: 1, at: [22.0495, 5.689], room: 'CT', direction: 1, face: 1, footSwitch: false },
+  { floor: 1, at: [33.2695, 5.689], room: 'DR', direction: 1, face: 1, footSwitch: false },
+  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1 },
+  { floor: 2, at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: 1, switchGap: .17 },
+  { floor: 2, at: [15.949, 35.399], room: 'DSA', direction: 1, face: -1 },
+  { floor: 2, at: [21.300, 36.6435], room: 'DSA', direction: 1, face: -1 },
 ];
 
 export function medicalDoorFitouts(floor) {
-  if (floor.id !== 2) return floor.doors;
+  if (floor.id > 2) return floor.doors;
   return floor.doors.map(item => {
     const edge = span(item.a, item.b);
-    if (Math.hypot(edge.x + .030, edge.z - 26.3315) < .002) {
+    if (floor.id === 2 && Math.hypot(edge.x + .030, edge.z - 26.3315) < .002) {
       return { ...item, type: 'swing', pair: false, swing: -1, room: '急诊手术室', medicalSwing: true };
     }
-    const fitout = fitouts.find(({ at }) => Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
+    const fitout = fitouts.find(({ at, floor: id }) => id === floor.id && Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
-      medicalSlide: { direction: fitout.direction, face: fitout.face, switchGap: fitout.switchGap ?? .21 } } : item;
+      medicalSlide: { direction: fitout.direction, face: fitout.face, footSwitch: fitout.footSwitch !== false,
+        switchGap: fitout.switchGap ?? .21 } } : item;
   });
 }
 
 export function footSwitchRecesses(floor) {
   const faces = floor.walls.flatMap(polygonEdges).map(([a, b]) => ({ a, b, ...span(a, b) }));
   return floor.doors.flatMap(item => {
-    if (!item.medicalSlide) return [];
+    if (!item.medicalSlide?.footSwitch) return [];
     const edge = span(item.a, item.b);
     const along = -item.medicalSlide.direction * (edge.length / 2 + item.medicalSlide.switchGap);
     const x = edge.x + edge.dx * along, z = edge.z + edge.dz * along;
@@ -49,12 +52,15 @@ export function footSwitchRecesses(floor) {
 }
 
 export function medicalDoorTrack(node, width, height, depth, { direction, face }) {
+  const clearWidth = width - .049, travel = clearWidth + .02;
+  const length = clearWidth + travel + .07;
   const track = new THREE.Group();
   track.name = '横拉门上导轨';
-  track.position.set(direction * width / 2, height + .105, face * (depth / 2 + .055));
-  block(track, finish.doorFrame, 0, 0, 0, width * 2 + .09, .145, .14);
-  block(track, MAT.steel, 0, -.077, 0, width * 2 + .025, .012, .055);
-  for (const end of [-1, 1]) block(track, finish.frame, end * (width + .03), 0, 0, .025, .15, .15);
+  track.position.set(direction * travel / 2, height + .135, face * (depth / 2 + .094));
+  track.rotation.y = face < 0 ? Math.PI : 0;
+  block(track, finish.doorFrame, 0, 0, 0, length, .21, .18);
+  block(track, MAT.steel, 0, -.111, 0, length - .045, .012, .055);
+  for (const end of [-1, 1]) block(track, finish.frame, end * (length - .025) / 2, 0, 0, .025, .21, .18);
   node.add(track);
   return track;
 }

@@ -1,12 +1,16 @@
 // Run in the actual browser scene, after batching and with both door modes.
-export function checkMedicalDoors(h, THREE, sourceFloors) {
+export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const b = h.built[1], assemblies = [];
-  b.group.traverse(o => { if (o.userData.medicalSlide) assemblies.push(o); });
-  assert(assemblies.length === 4 && b.doorControls.length === 8, '手术室及DSA须有4樘横拉门和8处双侧脚踏槽');
-  const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0, walkingSamples: 0, footModes: 0, parkingSamples: 0 };
+  for (const world of h.built) world.group.traverse(node => {
+    if (node.userData.medicalSlide) assemblies.push({ node, world });
+  });
+  assert(assemblies.length === 6 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 8,
+    '手术室、DSA、CT及DR须有6樘外侧横拉门，手术室及DSA保留8处脚踏槽');
+  const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
+    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
-  for (const door of b.doors) close(door);
+  for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
   const washItem = b.floor.doors.find(d => d.medicalSwing);
   const washDoor = b.doors.find(d => Math.hypot(d.x + .030, d.z - 26.3315) < .002);
@@ -27,15 +31,31 @@ export function checkMedicalDoors(h, THREE, sourceFloors) {
       '洗消侧门打开后须双向可通行');
     close(washDoor);
   }
-  for (const node of assemblies) {
-    const { width, direction, face, depth } = node.userData.medicalSlide;
+  for (const { node, world: b } of assemblies) {
+    const { width, direction, face, depth, footSwitch } = node.userData.medicalSlide;
     const door = b.doors.find(d => Math.hypot(d.x - node.position.x, d.z - node.position.z) < .002);
-    const cad = sourceFloors[1].doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - door.x,
+    const cad = sourceFloors[b.floor.id - 1].doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - door.x,
       (d.a[1] + d.b[1]) / 2 - door.z) < .002);
-    const leaf = node.children.flatMap(p => p.children).find(o => /^(or|dsa) 门扇$/.test(o.name));
+    const item = b.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - door.x,
+      (d.a[1] + d.b[1]) / 2 - door.z) < .002);
+    const edge = { x: door.x, z: door.z, dx: (item.b[0] - item.a[0]) / width, dz: (item.b[1] - item.a[1]) / width };
+    assert(doorRoom(b.floor, item, edge).outward === face, '门扇和轨道须装于真实房间外侧：' + door.label);
+    const leaf = node.children.flatMap(p => p.children).find(o => /^(or|dsa|shielded) 门扇$/.test(o.name));
     assert(cad && Math.abs(Math.hypot(cad.a[0] - cad.b[0], cad.a[1] - cad.b[1]) - width) < .001,
       '横拉门必须沿原图门洞保留净宽');
-    assert(leaf && node.getObjectByName('横拉门上导轨') && door.controls.length === 2, '横拉门缺少单扇、导轨或双侧脚踏开关');
+    const track = node.getObjectByName('横拉门上导轨');
+    assert(leaf && track && door.controls.length === (footSwitch ? 2 : 0), '横拉门缺少单扇、导轨或对应脚踏开关');
+    const trackBox = new THREE.Box3().setFromObject(track);
+    const localBox = trackBox.clone().applyMatrix4(node.matrixWorld.clone().invert());
+    assert(Math.min(localBox.min.z * face, localBox.max.z * face) >= depth / 2 - .001,
+      '导轨外壳须完整处于房间外墙面之外');
+    for (const x of [-.44, -.22, 0, .22, .44]) for (const y of [-.08, 0, .08]) {
+      const from = track.localToWorld(new THREE.Vector3(x * track.children[0].scale.x, y, .089));
+      const inward = new THREE.Vector3(0, 0, -1).transformDirection(track.matrixWorld);
+      assert(!new THREE.Raycaster(from, inward, 0, .178).intersectObject(b.group.children[0], true)
+        .some(hit => !hit.object.material.transparent), '室外轨道穿入墙柱或设备：' + door.label);
+      counts.trackSamples++;
+    }
     const handles = leaf.children.filter(o => o.userData.pullHandle);
     assert(handles.length === 2 && handles[0].userData.pullHandle.side !== handles[1].userData.pullHandle.side,
       '横拉门两面均须有手动拉手');
@@ -63,13 +83,17 @@ export function checkMedicalDoors(h, THREE, sourceFloors) {
         counts.handleVertices++;
       }
     });
-    // Probe the whole parked panel against actual static walls and furnishings.
-    for (const x of [-.40, 0, .40]) for (const y of [.4, 1.1, 2.0]) {
-      const target = leaf.localToWorld(new THREE.Vector3(x * leaf.children[0].scale.x, y, 0));
-      const ray = new THREE.Raycaster(target.clone().addScaledVector(normal, .029), normal.clone().negate(), 0, .058);
-      assert(!ray.intersectObject(b.group.children[0], true).some(hit => !hit.object.material.transparent),
-        '打开的横拉门穿入实墙或设备：' + door.label);
-      counts.parkingSamples++;
+    // Probe the panel against walls, columns, signs and sinks throughout travel.
+    for (const fraction of [0, .5, 1]) {
+      pivot.position.x = closed.x + direction * (width - .029) * fraction;
+      h.scene.updateMatrixWorld(true);
+      for (const x of [-.44, 0, .44]) for (const y of [.4, 1.1, 2.0]) {
+        const target = leaf.localToWorld(new THREE.Vector3(x * leaf.children[0].scale.x, y, 0));
+        const ray = new THREE.Raycaster(target.clone().addScaledVector(normal, .034), normal.clone().negate(), 0, .068);
+        assert(!ray.intersectObject(b.group.children[0], true).some(hit => !hit.object.material.transparent),
+          '横拉门滑行时穿入实墙或设备：' + door.label);
+        counts.parkingSamples++;
+      }
     }
     for (const side of [-1, 1]) for (let i = 0; i <= 32; i++) {
       const distance = side * (.85 - 1.70 * i / 32);

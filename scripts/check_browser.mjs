@@ -647,7 +647,8 @@ try {
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
     const {default:source}=await import('/src/plan-data.json');
-    const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors);
+    const {doorRoom}=await import('/src/doors.js');
+    const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
     const {ROUTES}=await import('/src/routes.js');
     const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
     const routeRendering=(${checkFloorRouteRendering.toString()})(h,THREE);

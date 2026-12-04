@@ -66,7 +66,8 @@ export function doorDesign(floor, item, edge, room) {
   }
   if (['or', 'dsa'].includes(room?.kind)) return { kind: room.kind, body: finish.surgicalDoor,
     vision: [.36, .56], medicalSlide: item.medicalSlide };
-  if (['ct', 'dr'].includes(room?.kind)) return { kind: 'shielded', body: finish.imagingDoor, vision: [.25, .42] };
+  if (['ct', 'dr'].includes(room?.kind)) return { kind: 'shielded', body: finish.imagingDoor,
+    vision: [.25, .42], medicalSlide: item.medicalSlide };
   if (room?.kind === 'resus') return { kind: 'resus', body: finish.resusDoor, vision: [.27, .52] };
   if (item.glazed) return { kind: 'glass', glazed: true };
   if (['clinic', 'ecg', 'dental', 'ultrasound', 'treatment', 'lab'].includes(room?.kind)) {
