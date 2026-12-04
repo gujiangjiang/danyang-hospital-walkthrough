@@ -99,6 +99,38 @@ export function boundaryDistanceSq(polygon, x, z) {
   return best;
 }
 
+// With the solid on the right, the edge's left normal faces the room.
+export function polygonEdges(polygon) {
+  return polygon.flatMap((ring, hole) => {
+    const area = ring.reduce((sum, a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      return sum + a[0] * b[1] - a[1] * b[0];
+    }, 0);
+    const loop = (area > 0) !== Boolean(hole) ? [...ring].reverse() : ring;
+    return loop.map((a, i) => [a, loop[(i + 1) % loop.length]]);
+  });
+}
+
+export function wallContinuity(walls) {
+  const faces = walls.flatMap(polygonEdges).map(([a, b]) => ({ a, ...span(a, b) }))
+    .filter(edge => edge.length >= .03);
+  return (a, b) => {
+    const edge = span(a, b);
+    // Allow for the extract's 6 mm wall-face grid and small corner joints.
+    // A wall must continue past a column end, on the same room-facing plane.
+    return faces.some(wall => {
+      const alignment = edge.dx * wall.dx + edge.dz * wall.dz;
+      if (alignment < .9995) return false;
+      const x = a[0] - wall.a[0], z = a[1] - wall.a[1];
+      const start = x * wall.dx + z * wall.dz;
+      const end = start + edge.length * alignment;
+      return (start >= .03 && start <= wall.length + .012 && Math.abs(x * wall.dz - z * wall.dx) <= .006)
+        || (end >= -.012 && end <= wall.length - .03
+          && Math.abs((b[0] - wall.a[0]) * wall.dz - (b[1] - wall.a[1]) * wall.dx) <= .006);
+    });
+  };
+}
+
 // Split a clockwise boundary edge where its outward sample crosses the
 // building envelope. Returns on a facade column can be partly indoors.
 export function facadeSegments(a, b, envelope) {

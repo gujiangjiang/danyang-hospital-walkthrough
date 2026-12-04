@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
-import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, rectangle, span, surface } from './geometry.js';
+import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
+  rectangle, span, surface, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
@@ -20,31 +21,19 @@ const publicHalls = {
   3: [],
 };
 
-function sides(group, polygon, low, high, material, facade = null) {
+function drawSides(group, faces, low, high, material) {
   const bins = new Map();
-  const ccw = ring => ring.reduce((acc, a, i) => {
-    const b = ring[(i + 1) % ring.length];
-    return acc + a[0] * b[1] - a[1] * b[0];
-  }, 0) > 0;
-  polygon.forEach((ring, hole) => {
-    const loop = ccw(ring) !== Boolean(hole) ? [...ring].reverse() : ring;
-    loop.forEach(([x, z], i) => {
-      const [X, Z] = loop[(i + 1) % loop.length];
-      const edges = facade ? facadeSegments([x, z], [X, Z], facade)
-        : [{ a: [x, z], b: [X, Z], outside: false }];
-      for (const { a: [a, b], b: [c, d], outside } of edges) {
-        const len = Math.hypot(c - a, d - b);
-        if (len < 1e-6) continue;
-        const mat = outside ? finish.facadeStone : material;
-        if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [] });
-        const bin = bins.get(mat);
-        bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
-        const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
-        bin.uv.push(start, low, start + len, low, start + len, high,
-          start, low, start + len, high, start, high);
-      }
-    });
-  });
+  for (const { a: [a, b], b: [c, d], outside } of faces) {
+    const len = Math.hypot(c - a, d - b);
+    if (len < 1e-6) continue;
+    const mat = outside ? finish.facadeStone : material;
+    if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [] });
+    const bin = bins.get(mat);
+    bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
+    const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
+    bin.uv.push(start, low, start + len, low, start + len, high,
+      start, low, start + len, high, start, high);
+  }
   for (const [mat, { positions, uv }] of bins) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -52,6 +41,17 @@ function sides(group, polygon, low, high, material, facade = null) {
     geometry.computeVertexNormals();
     group.add(new THREE.Mesh(geometry, mat));
   }
+}
+
+function sides(group, polygon, low, high, material, facade = null) {
+  const faces = polygonEdges(polygon).flatMap(([a, b]) => facade ? facadeSegments(a, b, facade) : [{ a, b }]);
+  drawSides(group, faces, low, high, material);
+}
+
+function wallFinish(group, faces, top) {
+  drawSides(group, faces, 0, .105, finish.skirting);
+  drawSides(group, faces, .105, .96, finish.panel);
+  drawSides(group, faces, .96, top, MAT.wall);
 }
 
 function cladSpan(group, material, edge, low, high, depth, facade) {
@@ -72,21 +72,29 @@ function walls(group, floor, collision) {
   const facade = [floor.slab[0][0], floor.court];
   const materialEnvelope = floor.facade ?? facade;
   const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
+  const continuesWall = wallContinuity(floor.walls);
   for (const poly of floor.walls) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
     const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
     const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
-    sides(group, poly, 0, .105, finish.skirting, materialEnvelope);
-    sides(group, poly, .105, .96, finish.panel, materialEnvelope);
-    sides(group, poly, .96, top, MAT.wall, materialEnvelope);
+    wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top);
     collision.add(poly);
   }
   for (const poly of floor.columns) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
     const top = exterior ? structureTop : floor.ceiling + .14;
-    sides(group, poly, 0, .12, finish.skirting, materialEnvelope);
-    sides(group, poly, .12, 1.02, finish.columnGuard, materialEnvelope);
-    sides(group, poly, 1.02, top, finish.cladding, materialEnvelope);
+    const flush = [], other = [];
+    for (const [a, b] of polygonEdges(poly)) {
+      const flat = continuesWall(a, b);
+      for (const face of facadeSegments(a, b, materialEnvelope)) {
+        const faces = flat && !face.outside ? flush : other;
+        faces.push(face);
+      }
+    }
+    wallFinish(group, flush, top);
+    drawSides(group, other, 0, .12, finish.skirting);
+    drawSides(group, other, .12, 1.02, finish.columnGuard);
+    drawSides(group, other, 1.02, top, finish.cladding);
     surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }

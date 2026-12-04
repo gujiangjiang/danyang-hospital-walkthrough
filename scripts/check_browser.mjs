@@ -90,8 +90,10 @@ function checkStaffRooms(h, THREE, currentRoom) {
     assert(bed && audit.placed.some(item => item.name === bed.name) && cabinets.length === layout.wardrobe.length,
       '值班床或床尾衣柜未完整安装：' + name);
     const foot = Math.cos(bed.rotation.y);
-    for (const cabinet of cabinets) {
-      assert((cabinet.position.z - bed.position.z) * foot > 1 && Math.cos(cabinet.rotation.y) * foot < -.99,
+    for (const [i, cabinet] of cabinets.entries()) {
+      const [, , back, depth] = layout.wardrobe[i];
+      assert(Math.abs(cabinet.position.z + foot * depth / 2 - back) < .001
+        && (back - bed.position.z) * foot > 1 && Math.cos(cabinet.rotation.y) * foot < -.99,
         '衣柜须贴床尾墙并朝向床：' + name);
       if (!cabinet.position.y) assert(!collision.clear(cabinet.position.x, cabinet.position.z), '落地衣柜须有碰撞');
     }
@@ -454,7 +456,7 @@ try {
 
   const scene = await evaluate(`(async()=>{
     const h=window.__hospital;
-    const {rectangle}=await import('/src/geometry.js');
+    const {rectangle,wallContinuity}=await import('/src/geometry.js');
     const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
@@ -515,7 +517,7 @@ try {
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
-    const columnCladding=(${checkColumnCladding.toString()})(h,THREE);
+    const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity);
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
     h.scene.updateMatrixWorld(true);

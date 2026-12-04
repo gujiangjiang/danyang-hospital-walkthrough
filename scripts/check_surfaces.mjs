@@ -237,7 +237,7 @@ export function checkCourtyardReturns(h, THREE) {
   return { faces, collision };
 }
 
-export function checkColumnCladding(h, THREE) {
+export function checkColumnCladding(h, THREE, wallContinuity) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const inside = (ring, x, z) => {
     let hit = false;
@@ -247,10 +247,13 @@ export function checkColumnCladding(h, THREE) {
     }
     return hit;
   };
-  const counts = { columns: 0, exterior: 0, interior: 0, boundarySamples: 0, courtyardViews: 0 };
+  const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
+  const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
+  const counts = { columns: 0, exterior: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const envelope = b.floor.facade;
+    const continuesWall = wallContinuity(b.floor.walls);
     assert(envelope?.length === 2, 'Missing actual facade material envelope');
     const meshes = [];
     b.group.children[0].traverse(o => {
@@ -269,17 +272,17 @@ export function checkColumnCladding(h, THREE) {
         const dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
         if (len < .003) continue;
         const normal = new THREE.Vector3(-dz / len, 0, dx / len);
+        const flush = continuesWall(a, c);
         for (const t of [.21, .53, .81]) {
           const x = a[0] + dx * t, z = a[1] + dz * t;
           const px = x + normal.x * .01, pz = z + normal.z * .01;
           const exterior = !inside(envelope[0], px, pz) || inside(envelope[1], px, pz);
-          for (const y of [.06, .55, 1.5]) {
+          for (const [band, y] of [.06, .55, 1.5].entries()) {
             const at = new THREE.Vector3(x, b.floor.y + y, z);
             const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, .012),
               normal.clone().negate(), 0, .024);
             const hits = ray.intersectObjects(meshes, false).filter(hit => hit.point.distanceTo(at) < .0015);
             assert(hits.length, 'Missing actual column face: ' + b.floor.id + 'F / ' + i);
-            const expected = y < .12 ? 0x7a827d : y < 1.02 ? 0xaeb8b8 : 0xe4dfd2;
             if (exterior) {
               assert(hits.every(hit => hit.object.material.name === '外立面大理石'),
                 'Exterior column retains an indoor finish: ' + b.floor.id + 'F / ' + x + ',' + z);
@@ -287,14 +290,30 @@ export function checkColumnCladding(h, THREE) {
                 'Exterior column must use nonmetallic marble tiling');
               counts.exterior++;
             } else {
+              const expected = (flush ? wallColors : guardColors)[band];
               assert(hits.some(hit => hit.object.material.color.getHex() === expected),
-                'Interior column finish changed: ' + b.floor.id + 'F / ' + x + ',' + z);
-              counts.interior++;
+                'Incorrect flush or projecting column finish: ' + b.floor.id + 'F / ' + x + ',' + z);
+              if (flush) assert(hits.every(hit => hit.object.material.color.getHex() !== guardColors[1]),
+                'A flush wall face still shows the metal wrap');
+              counts[flush ? 'flush' : 'exposed']++;
             }
             counts.boundarySamples++;
           }
         }
       }
+    }
+    // Independent source checks: the same 400 mm west-corridor column is
+    // flush east and projects into the clinic west on 建筑14–16. On 建筑15
+    // the south pillar at the staff-room glass is flush; the north one projects.
+    const joints = [[6.092, 18.68, 1, 0, wallColors], [5.69, 18.85, -1, 0, guardColors]];
+    if (b.floor.id === 2) joints.push([.24, 22.602, 0, -1, wallColors], [.23, 18.902, 0, 1, guardColors]);
+    for (const [x, z, nx, nz, colors] of joints) for (const [i, y] of [.06, .55, 1.5].entries()) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * .016, b.floor.y + y, z + nz * .016),
+        new THREE.Vector3(-nx, 0, -nz), 0, .032);
+      const hit = ray.intersectObjects(meshes, false)[0];
+      assert(hit?.object.material.color.getHex() === colors[i],
+        'CAD clinic joint finish does not follow its exposed profile: ' + b.floor.id + 'F / ' + x + ',' + z);
+      counts.cadJoints++;
     }
     // Independent sight lines from courtyard air to the exposed column
     // returns that the old slab-only boundary misclassified as indoors.
@@ -311,6 +330,7 @@ export function checkColumnCladding(h, THREE) {
       }
     }
   }
-  assert(counts.columns === 253 && counts.exterior > 0 && counts.interior > 0, 'Column coverage is incomplete');
+  assert(counts.columns === 253 && counts.exterior > 0 && counts.flush > 0 && counts.exposed > 0,
+    'Column coverage is incomplete');
   return counts;
 }
