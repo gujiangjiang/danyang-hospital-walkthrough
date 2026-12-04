@@ -890,36 +890,48 @@ try {
       assert.ok(await evaluate(`window.__hospital.built[1].doorControls[${i}].door.open>.99`), 'Foot-switch prompt did not open its door: '+i);
       pedals++;
     }
-    for (const [x,z] of [[2.4425,24.691],[15.949,35.399]]) {
+    for (const [floor,x,z,nx,nz] of [[1,22.0495,5.689,0,1],[1,33.2695,5.689,0,1],
+      [2,2.4425,24.691,0,-1],[2,1.1475,31.001,0,1],[2,15.949,35.399,0,-1],[2,21.3,36.6435,1,0]]) {
       await evaluate(`(()=>{
-        const h=window.__hospital,b=h.built[1];
+        const h=window.__hospital,b=h.built[${floor-1}];
         for(const d of b.doors){d.hold=0;d.update(10,null,'manual')}
-        h.go(2,${x},${z}-.90,${x},${z},4.5,-.12);
+        h.go(${floor},${x}+${nx}*.90,${z}+${nz}*.90,${x},${z},${(floor-1)*4.5},-.12);
       })()`);
       await frames(220);
       assert.ok(await evaluate(`!document.getElementById('interact').hidden&&/拉手开门|Pull handle/.test(document.getElementById('interactText').textContent)`),
         'Medical sliding door must retain its handle interaction');
-      await evaluate(`document.getElementById('interact').click()`); await frames(500);
-      assert.ok(await evaluate(`window.__hospital.built[1].doors.find(d=>Math.hypot(d.x-${x},d.z-${z})<.002).open>.99`),
+      if (mobile) {
+        const point = await buttonCenter('#interact');
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
+        await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else await evaluate(`document.getElementById('interact').click()`);
+      await frames(500);
+      assert.ok(await evaluate(`window.__hospital.built[${floor-1}].doors.find(d=>Math.hypot(d.x-${x},d.z-${z})<.002).open>.99`),
         'Handle prompt did not open the sliding door');
       handles++;
     }
-    await evaluate(`(()=>{const h=window.__hospital;h.go(1,17.157,43,17.157,37.7);for(const d of h.built[1].doors){d.hold=0;d.update(10,null,'manual')}document.querySelector('input[name=doorMode][value=auto]').click()})()`);
+    await evaluate(`(()=>{const h=window.__hospital;h.go(1,17.157,43,17.157,37.7);for(const b of h.built)for(const d of b.doors){d.hold=0;d.update(10,null,'manual')}document.querySelector('input[name=doorMode][value=auto]').click()})()`);
     return { pedals, handles, touch: mobile };
   };
   const medicalDoorUI = await checkMedicalDoorUI(false);
   for (const [name,position,open] of [
     ['surgery-entrance',[2,4.45,23.05,2.70,24.691,4.5,-.12],false],
-    ['surgery-foot-switch',[2,3.95,23.45,3.402,24.60,4.5,-.67],false],
+    ['surgery-foot-switch',[2,1.85,23.65,1.483,24.60,4.5,-.67],false],
     ['surgery-open',[2,4.45,23.05,2.70,24.691,4.5,-.12],true],
     ['surgery-south-door',[2,2.8,32.5,1.1475,31.001,4.5,-.16],false],
     ['dsa-entrance',[2,17.3,33.2,15.949,35.399,4.5,-.10],false],
     ['dsa-foot-switch',[2,15.65,34.45,14.988,35.31,4.5,-.70],false],
     ['dsa-open',[2,17.3,33.2,15.949,35.399,4.5,-.10],true],
+    ['surgery-embedded-display',[2,2.4425,23.40,2.4425,24.691,4.5,.45],false],
+    ['ct-exterior-track',[1,22.6,7.2,22.0495,5.689,0,.23],false],
+    ['dr-exterior-track',[1,33.8,7.2,33.2695,5.689,0,.23],false],
+    ['ct-open',[1,22.6,7.2,22.0495,5.689,0,.10],true],
+    ['dsa-east-track',[2,22.5,36.7,21.3,36.6435,4.5,.23],false],
+    ['surgery-wash-swing',[2,1.5,26.65,-.030,26.3315,4.5,-.10],true],
     ['surgery-gateway',[2,7.1,23.749,4.801,23.749,4.5,.20],false],
   ]) {
     await evaluate(`(()=>{const h=window.__hospital;document.querySelector('input[name=doorMode][value=manual]').click();
-      for(const d of h.built[1].doors){d.hold=0;d.update(10,null,'manual');if(${open}&&d.controls.length)d.activate()}
+      for(const b of h.built)for(const d of b.doors){d.hold=0;d.update(10,null,'manual');if(${open}&&b.floor.id===${position[0]})d.activate()}
       h.go(${position.join(',')});})()`);
     await frames(500);screenshots.push(await capture(name));
   }

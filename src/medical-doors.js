@@ -51,14 +51,31 @@ export function footSwitchRecesses(floor) {
   });
 }
 
-export function medicalDoorTrack(node, width, height, depth, { direction, face }) {
+export function medicalDoorTrack(node, width, height, depth, { direction, face }, warningTitle) {
   const clearWidth = width - .049, travel = clearWidth + .02;
   const length = clearWidth + travel + .07;
   const track = new THREE.Group();
   track.name = '横拉门上导轨';
   track.position.set(direction * travel / 2, height + .135, face * (depth / 2 + .094));
   track.rotation.y = face < 0 ? Math.PI : 0;
-  block(track, finish.doorFrame, 0, 0, 0, length, .21, .18);
+  track.userData.medicalTrack = { length, height: .21, depth: .18 };
+  if (warningTitle) {
+    const screenX = -direction * travel / 2 * face;
+    const screenWidth = .72, screenHeight = .125;
+    const openingWidth = screenWidth + .024, openingHeight = screenHeight + .024;
+    const left = screenX - openingWidth / 2, right = screenX + openingWidth / 2;
+    // A solid rear housing and four front sections form an actual opening.
+    // The display face sits 11 mm behind the casing, over the doorway centre.
+    block(track, finish.doorFrame, 0, 0, -.035, length, .21, .11);
+    block(track, finish.doorFrame, (left - length / 2) / 2, 0, .055, left + length / 2, .21, .07);
+    block(track, finish.doorFrame, (right + length / 2) / 2, 0, .055, length / 2 - right, .21, .07);
+    for (const side of [-1, 1]) block(track, finish.doorFrame, screenX,
+      side * (.21 + openingHeight) / 4, .055, openingWidth, (.21 - openingHeight) / 2, .07);
+    block(track, MAT.plasticDark, screenX, 0, .031, openingWidth, openingHeight, .008);
+    const screen = sign(track, screenX, 0, .058, 0, screenWidth, screenHeight, warningTitle, '',
+      { theme: warningTitle === '放射中' ? 'clinical' : 'emergency', kind: 'warning' });
+    screen.name = `${warningTitle} · 轨道内嵌滚动屏`;
+  } else block(track, finish.doorFrame, 0, 0, 0, length, .21, .18);
   block(track, MAT.steel, 0, -.111, 0, length - .045, .012, .055);
   for (const end of [-1, 1]) block(track, finish.frame, end * (length - .025) / 2, 0, 0, .025, .21, .18);
   node.add(track);

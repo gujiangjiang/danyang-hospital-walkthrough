@@ -50,7 +50,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     assert(Math.min(localBox.min.z * face, localBox.max.z * face) >= depth / 2 - .001,
       '导轨外壳须完整处于房间外墙面之外');
     for (const x of [-.44, -.22, 0, .22, .44]) for (const y of [-.08, 0, .08]) {
-      const from = track.localToWorld(new THREE.Vector3(x * track.children[0].scale.x, y, .089));
+      const from = track.localToWorld(new THREE.Vector3(x * track.userData.medicalTrack.length, y, .089));
       const inward = new THREE.Vector3(0, 0, -1).transformDirection(track.matrixWorld);
       assert(!new THREE.Raycaster(from, inward, 0, .178).intersectObject(b.group.children[0], true)
         .some(hit => !hit.object.material.transparent), '室外轨道穿入墙柱或设备：' + door.label);
@@ -150,9 +150,35 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     counts.doors++;
   }
   const warnings = [];
+  let displayRays = 0;
   h.scene.updateMatrixWorld(true);
   for (const world of h.built) world.group.traverse(o => {
     if (o.userData.sign?.kind !== 'warning') return;
+    const track = o.parent;
+    const node = track.parent;
+    const tag = node.userData.medicalSlide;
+    assert(track.userData.medicalTrack && tag, '警示屏须内嵌于室外轨道外壳');
+    assert(o.userData.sign.width === .72 && o.userData.sign.height === .125,
+      '电子屏应缩小至720 × 125mm');
+    const centre = node.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+    assert(Math.abs(centre.x) < .001 && Math.abs(centre.y - tag.height - .135) < .001,
+      '电子屏须位于门洞中心正上方，不能随整根轨道偏向停靠侧');
+    const faceNormal = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+    for (const x of [-.32, 0, .32]) for (const y of [-.04, 0, .04]) {
+      const surface = o.localToWorld(new THREE.Vector3(x, y, .021));
+      const casing = track.worldToLocal(surface.clone());
+      assert(Math.abs(.09 - casing.z - .011) < .001, '屏面须实际凹入轨道外壳11mm');
+      const hit = new THREE.Raycaster(surface.clone().addScaledVector(faceNormal, .10), faceNormal.clone().negate(), 0, .115)
+        .intersectObject(world.group, true)[0];
+      assert(hit && hit.point.distanceTo(surface) < .001 && hit.object.material.map,
+        '轨道外壳必须真实开孔，不能盖住内嵌屏');
+      displayRays++;
+    }
+    const visibleFrom = o.localToWorld(new THREE.Vector3(0, -.80, 1.5));
+    const target = o.localToWorld(new THREE.Vector3(0, 0, .021));
+    const visible = new THREE.Raycaster(visibleFrom, target.clone().sub(visibleFrom).normalize(), 0, visibleFrom.distanceTo(target) + .01)
+      .intersectObject(world.group, true)[0];
+    assert(visible && visible.point.distanceTo(target) < .001, '内嵌屏须能从室外人眼高度看见');
     const from = o.localToWorld(new THREE.Vector3(0, 0, .08));
     const direction = new THREE.Vector3(0, 0, -1).transformDirection(o.matrixWorld);
     const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(world.group, true)[0];
@@ -163,5 +189,5 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     warnings.push(o.userData.sign.title);
   });
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
-  return { ...counts, washSwingModes: 2, greenDisplays: warnings.length };
+  return { ...counts, washSwingModes: 2, greenDisplays: warnings.length, displayRays };
 }

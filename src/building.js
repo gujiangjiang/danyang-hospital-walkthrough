@@ -282,10 +282,12 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const glazed = design.glazed;
     const frame = finish.doorFrame;
     const width = edge.length;
+    const warningTitle = width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)
+      ? design.kind === 'or' ? '手术中' : '放射中' : null;
     node.name = `${nearest?.name || '通道'} · ${design.kind} 门`;
     if (item.medicalSlide) {
       node.userData.medicalSlide = { ...item.medicalSlide, width, depth, height: high };
-      medicalDoorTrack(node, width, high, depth, item.medicalSlide);
+      medicalDoorTrack(node, width, high, depth, item.medicalSlide, warningTitle);
     }
     const side = [-1, 1];
     const jambFace = .037;
@@ -387,8 +389,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {
       signs.roomSide(edge, outward, nearest.name);
     }
-    if (width > 1.2 && ['or', 'dsa', 'shielded'].includes(design.kind)) {
-      signs.warning(edge, high, outward, design.kind === 'or' ? '手术中' : '放射中');
+    if (warningTitle && !item.medicalSlide) {
+      signs.warning(edge, high, outward, warningTitle);
     }
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {

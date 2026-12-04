@@ -62,6 +62,7 @@ export function areaGateSigns(signs, floor) {
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
   const clearance = new CollisionMap([...floor.slab, ...decks]);
+  const medicalClearance = new CollisionMap([...floor.slab, ...decks]);
   const structure = new CollisionMap(floor.soffit);
   const solid = [...floor.walls, ...floor.columns, ...(floor.glassPartitions || [])];
   const addStructure = polygon => { clearance.add(polygon); structure.add(polygon); };
@@ -93,7 +94,7 @@ export function wayfinding(group, floor, decks) {
     const edge = span(opening.a, opening.b);
     const { direction, face } = opening.medicalSlide;
     const along = direction * (edge.length - .029), normal = face * (opening.depth / 2 + .11);
-    clearance.add([rectangle(edge.x + edge.dx * along - edge.dz * normal,
+    medicalClearance.add([rectangle(edge.x + edge.dx * along - edge.dz * normal,
       edge.z + edge.dz * along + edge.dx * normal, edge.length + .07, .22, edge.yaw)]);
   }
 
@@ -115,6 +116,7 @@ export function wayfinding(group, floor, decks) {
       const a = x + Math.cos(yaw) * offset;
       const b = z - Math.sin(yaw) * offset;
       if (!clearance.clear(a, b, .025)) return false;
+      if (!suspended && !medicalClearance.clear(a, b, .025)) return false;
       if (suspended && !floor.soffit.some(p => inPolygon(p, a, b))
         && !(highLobby && floor.id === 1 && inPolygon([floor.atrium], a, b))) return false;
     }
