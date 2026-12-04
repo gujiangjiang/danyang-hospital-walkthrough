@@ -13,11 +13,12 @@ import math
 from pathlib import Path
 
 import fitz
-from shapely import affinity, from_wkb, set_precision, union_all
+from shapely import affinity, from_wkb, make_valid, set_precision, union_all
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize
 
 from cad_openings import detect_doors, overlap, swings
+from cad_annotations import annotation_paths
 from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
 
 
@@ -107,7 +108,11 @@ def read_paths(page, shell, number):
     lines, records, fills = defaultdict(list), {}, defaultdict(list)
     outline = shell.buffer(.55)
     notes = [box(*bounds) for bounds in WALL_NOTES.get(number, [])]
-    for index, path in enumerate(page.get_drawings()):
+    drawings = page.get_drawings()
+    excluded = annotation_paths(drawings, number)
+    for index, path in enumerate(drawings):
+        if index in excluded:
+            continue
         layer = path.get('layer', '')
         if layer not in WALL_LAYERS | GLAZING_LAYERS | DOOR_LAYERS | {'COLUMN', 'A-COLUMN', 'EVTR'}:
             continue
@@ -699,6 +704,11 @@ def build_floor(page, number):
     # Drop the precision model after snapping: other CAD assemblies retain
     # their measured precision and must not inherit this wall-only grid.
     wall = from_wkb(set_precision(wall, .002).wkb).simplify(.002, preserve_topology=True)
+    # Simplifying separate touching rings can create a self-intersection at a
+    # snapped column corner. Repair that topology before subsequent cutouts;
+    # retain only the polygonal masonry, never line remnants from make_valid.
+    if not wall.is_valid:
+        wall = union_all(list(polies(make_valid(wall))))
     window_patches = [span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows]
     dividers = [span_box(d['a'], d['b'], d['depth']) for d in doors + open_passages
                 if not d.get('connectRooms')]

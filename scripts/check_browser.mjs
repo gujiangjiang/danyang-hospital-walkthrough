@@ -361,6 +361,20 @@ try {
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
     h.scene.updateMatrixWorld(true);
+    let cadNoteSamples=0;
+    const notePatches=[
+      [[34,.86,34.27,1.28],[37.90,3.97,38.28,4.25],[8.47,41.48,8.60,42.19],[16.76,27.55,17.12,27.72]],
+      [[34.90,22.02,36.74,22.32],[46.31,22.02,47.60,22.31],[26.31,5.80,27.16,6.22],
+       [47.80,21.49,48.13,22.31],[34.90,21.49,35.17,21.77],[16.76,27.55,17.12,27.72]],
+      [[17.80,29.18,18.63,29.60],[41.59,.68,41.90,.98],[16.76,27.55,17.12,27.72]],
+    ];
+    for(const b of h.built)for(const [x,z,X,Z] of notePatches[b.floor.id-1])for(const y of [.35,1.5,2.7]){
+      const ray=new THREE.Raycaster(new THREE.Vector3(x,b.floor.y+y,(z+Z)/2),new THREE.Vector3(1,0,0),0,X-x);
+      const masonry=ray.intersectObject(b.group,true).filter(hit=>
+        [0xe0e8de,0xf3f1ea].includes(hit.object.material.color?.getHex())||hit.object.material.name==='外立面大理石');
+      assert(masonry.length===0,'CAD note glyph still renders as masonry: '+b.floor.id+'F / '+x+' / '+z);
+      cadNoteSamples++;
+    }
     let cadCorridorFaces=0;
     for(const b of h.built)for(const z of [19.60,20.15])for(const y of [.35,1.50,2.70]){
       const ray=new THREE.Raycaster(new THREE.Vector3(7.9,b.floor.y+y,z),new THREE.Vector3(-1,0,0),0,2.5);
@@ -523,7 +537,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,columnCladding,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {

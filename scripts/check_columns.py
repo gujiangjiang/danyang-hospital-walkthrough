@@ -14,6 +14,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize
 
 from cad_review import OPEN_PASSAGES, WALL_NOTES
+from cad_annotations import annotation_paths
 from extract_plans import METRES_PER_POINT, ORIGIN, ROOT
 
 
@@ -31,7 +32,11 @@ def source_geometry(page, floor):
     fills, walls = [], []
     outline = union_all([Polygon(p[0], p[1:]) for p in floor['outline']]).buffer(.55)
     notes = [box(*bounds) for bounds in WALL_NOTES.get(floor['id'], [])]
-    for index, path in enumerate(page.get_drawings()):
+    drawings = page.get_drawings()
+    excluded = annotation_paths(drawings, floor['id'])
+    for index, path in enumerate(drawings):
+        if index in excluded:
+            continue
         layer = path.get('layer', '')
         column = layer in ('COLUMN', 'A-COLUMN') and path.get('fill') is not None
         if not column and layer not in ('WALL', 'WALL-增加', 'WALL-MOVE', 'PM-成品隔断'):

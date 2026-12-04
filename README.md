@@ -33,6 +33,7 @@
 - 儿科等13处入口的叫号屏与竖向科室牌分开安装；两张斜床转向并保持吊塔原有位置与方向，床头靠近吊塔、床身垂直于横梁，侧门至室内通道连续可走。采光井墙柱及门上封板接至上层楼板，补齐高层透窗可见的墙体缺口；窗下踢脚与饰板分段生成，消除共面闪烁。
 - 门上观察窗、全玻璃门及门上固定玻璃采用单层双面窗片，消除双层透明表面叠加；室外柱面与相邻外立面统一使用大理石铺贴，按实际内外边界拆分饰面，室内柱子保留原有护面及柱形。
 - 天井每层六组、三层共18组内加甲级防火窗按原图恢复通透，包含斜窗及主任办公室侧直窗；保留内外两套玻璃、窗框、上下实体与行走碰撞。原始矢量路径及同观察点修复对照见[天井窗复核](docs/courtyard-windows-cad.md)。
+- 三张CAD主平面逐项排除同图层中的描述文字、门窗编号和引线，清除检验通道、门厅边、CT/DR及主任办公室侧的文字假墙；[注记核对清单](docs/cad-notes.md)保留原文与矢量路径号。
 
 ## 原始图纸
 
@@ -80,6 +81,7 @@ python3 -m pip install PyMuPDF 'Shapely>=2,<3'
 python3 scripts/extract_plans.py
 python3 scripts/check_plans.py
 python3 scripts/check_columns.py
+python3 scripts/check_annotations.py
 python3 scripts/check_scene.py
 node scripts/check_clearance.mjs
 node scripts/check_restrooms.mjs
