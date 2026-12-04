@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
 import { checkAreaGateSigns } from './check_wayfinding.mjs';
+import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_routes.mjs';
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -361,6 +362,9 @@ try {
     assert(pharmacy.fixtures.filter(o=>o.userData.pharmacyFixture==='shelf').length===3,'Missing medication shelving');
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
+    const {ROUTES}=await import('/src/routes.js');
+    const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
+    const routeRendering=(${checkFloorRouteRendering.toString()})(h,THREE);
     const doorGlass=(${checkDoorGlass.toString()})(h,THREE);
     const doorReveals=(${checkDoorReveals.toString()})(h,THREE);
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
@@ -557,7 +561,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -591,6 +595,16 @@ try {
     ['courtyard-crack-overlook',[2,7.95,26.5,16.3,22.4,4.5,-.52]],
     ['courtyard-corner-1f',[1,14.6,23.1,16.3,22.4,0,.02]],
     ['courtyard-corner-3f',[3,14.6,23.1,16.3,22.4,9,.02]],
+    ['routes-hall-junctions',[1,13.6,38.8,8.5,36.8,0,-.55]],
+    ['routes-resuscitation',[1,17.15,41.4,22.47,37.15,0,-.45]],
+    ['routes-long-corridor',[1,7.5,33,7.5,7,0,-.16]],
+    ['routes-imaging-turn',[1,7.65,10.4,10,6.8,0,-.55]],
+    ['routes-inpatient',[1,42.2,28.8,44,16.1,0,-.32]],
+    ['routes-lab-surgery-junction',[2,10.8,6.8,7.35,9,4.5,-.60]],
+    ['routes-surgery',[2,7.4,19.5,7.35,25,4.5,-.4]],
+    ['routes-dsa',[2,10,34,15.95,34,4.5,-.45]],
+    ['routes-ward',[3,37,15.2,26.8,15.2,9,-.3]],
+    ['routes-eicu',[3,8.4,15.2,7.35,20,9,-.5]],
     ['courtyard-facade-3f',[3,7.85,25.5,13,22,9,-.35]],
     ['courtyard-office-3f',[3,18.5,23.85,16.1,23.85,9,.018]],
     ['courtyard-office-outside-3f',[3,14.3,23.85,17.5,23.85,9,.018]],
@@ -649,6 +663,20 @@ try {
     screenshots.push(await capture(name));
   }
   await evaluate('window.__hospital.go(3,3.8,25.08,.94,25.08,9,.12)');await frames();screenshots.push(await capture('mobile-blue-eicu-identity'));
+  const mobileRoutes = await evaluate(`(async()=>{
+    const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
+    const {ROUTES}=await import('/src/routes.js');
+    return (${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
+  })()`);
+  assert.equal(mobileRoutes.routes,9,'Mobile must preserve all joined floor routes');
+  for(const [name,position] of [
+    ['mobile-courtyard-return',[2,7.95,26.5,16.3,22.4,4.5,-.52]],
+    ['mobile-routes-long',[1,7.5,33,7.5,7,0,-.16]],
+    ['mobile-routes-junction',[2,10.8,6.8,7.35,9,4.5,-.60]],
+    ['mobile-routes-eicu',[3,8.4,15.2,7.35,20,9,-.5]],
+  ]){
+    await evaluate('window.__hospital.go('+position.join(',')+')');await frames();screenshots.push(await capture(name));
+  }
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
