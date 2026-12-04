@@ -7,6 +7,57 @@ import { fireCabinetMounts } from './wall-fixtures.js';
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
 
+// Main-plan thresholds (建筑14–16), facing the visitor before crossing to a
+// different public area. Normal points towards the forward face's approach.
+// The two exterior approaches lack a soffit: suspend only on the indoor side.
+export const AREA_GATES = {
+  1: [
+    { id: 'hall-clinics', at: [8.699, 37.5605], normal: [1, 0], width: 3.10,
+      front: '急诊诊室 · 医技 · 药房', rear: '急救大厅 · 挂号收费', sub: '诊室 / CT / DR / 取药', backSub: '挂号收费 / 预检分诊 / 出口' },
+    { id: 'hall-inpatient', at: [27.599, 37.5135], normal: [-1, 0], width: 3.10, sides: [1],
+      front: '内科住院部 · 病员电梯', rear: '急救大厅 · 挂号收费', sub: '经急救平台前往住院部', backSub: '预检分诊 / 急诊出口' },
+    { id: 'hall-resuscitation', at: [22.4725, 35.399], normal: [0, 1], width: 2.90,
+      front: '抢救大厅 · 抢救观察', rear: '急救大厅 · 挂号收费', sub: '危重症救治 / 抢救床位', backSub: '预检分诊 / 急诊出口' },
+    { id: 'inpatient-entry', at: [41.9985, 29.936], normal: [0, -1], width: 3.10, sides: [1],
+      front: '急救平台 · 急诊大厅', rear: '内科住院部 · 探视门厅', sub: '出门后右转前往急诊', backSub: '导医 / 病员电梯' },
+    { id: 'north-inpatient', at: [34.798, 15.4395], normal: [-1, 0], width: 2.10,
+      front: '住院部 · 病员电梯', rear: '急诊医技 · 急诊电梯', sub: '探视门厅 / 导医', backSub: 'CT / DR / 急诊诊室' },
+    { id: 'imaging-east', at: [38.068, 6.9005], normal: [1, 0], width: 2.10,
+      front: '急诊医技 · CT / DR', rear: '病员电梯 · 住院部', sub: '影像检查 / 急诊药房', backSub: '经电梯厅前往探视门厅' },
+  ],
+  2: [
+    { id: 'lift-infusion', at: [40.044, 14.37], normal: [0, -1], width: 2.60,
+      front: '输液区 · 急诊手术', rear: '病员电梯厅', sub: '出门右转 / DSA', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
+    { id: 'adult-infusion', at: [28.8245, 14.4], normal: [0, -1], width: 2.50,
+      front: '成人输液区 · 护士站', rear: '儿童输液 · 急诊检验', sub: '成人输液 / 穿刺 / 护理', backSub: '儿童输液 / 采样 / 电梯' },
+    { id: 'west-infusion', at: [11.043, 15.583], normal: [-1, 0], width: 2.10,
+      front: '输液区 · 护士站', rear: '急诊电梯 · 急诊手术', sub: '儿童输液 / 成人输液', backSub: 'JZ1 / JZ2 / 手术及DSA' },
+    { id: 'surgery', at: [4.801, 23.749], normal: [1, 0], width: 1.75,
+      front: '急诊手术 · 刷手准备', rear: '急诊电梯 · 输液区', sub: '手术区入口', backSub: 'JZ1 / JZ2 / 输液护理' },
+    { id: 'lab', at: [46.9985, 5.499], normal: [0, 1], width: 2.80,
+      front: '急诊检验 · 检验大厅', rear: '输液区 · 病员电梯', sub: '检验大厅入口', backSub: '出门后右转前往输液区', backArrow: 'arrow-right' },
+    { id: 'dsa', at: [15.949, 35.399], normal: [0, -1], width: 2.60,
+      front: 'DSA · 介入检查', rear: '急诊电梯 · 输液区', sub: 'DSA入口 / 介入治疗', backSub: '出门后左转前往急诊电梯', backArrow: 'arrow-left' },
+  ],
+  3: [
+    { id: 'lift-ward', at: [40.014, 14.37], normal: [0, -1], width: 2.60,
+      front: '急诊病房 · 护士站', rear: '病员电梯厅', sub: '出门右转 / EICU', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
+    { id: 'eicu', at: [5.781, 21.5495], normal: [1, 0], width: 2.35,
+      front: 'EICU · 急诊重症监护', rear: '急诊电梯 · 病房', sub: '重症监护 / 护士站', backSub: 'JZ1 / JZ2 / 急诊病房' },
+    { id: 'eicu-preparation', at: [7.404, 35.399], normal: [0, -1], width: 2.50,
+      front: 'EICU · 医护准备', rear: '急诊电梯 · 病房', sub: '医护准备区入口', backSub: 'JZ1 / JZ2 / 急诊病房' },
+  ],
+};
+
+export function areaGateSigns(signs, floor) {
+  for (const gate of AREA_GATES[floor.id]) {
+    const door = floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - gate.at[0],
+      (d.a[1] + d.b[1]) / 2 - gate.at[1]) < .02);
+    if (!door) throw new Error(`区域导向缺少原图门洞：${floor.id}F / ${gate.id}`);
+    for (const side of gate.sides || [1, -1]) signs.gateway(gate, span(door.a, door.b), side);
+  }
+}
+
 // Signs have their own clearance check: a door appears as a header at sign
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
@@ -48,14 +99,15 @@ export function wayfinding(group, floor, decks) {
     }
   }
 
-  function fits(x, z, yaw, width, suspended = false) {
+  function fits(x, z, yaw, width, suspended = false, highLobby = false) {
     const pieces = Math.ceil(width / .072);
     for (let i = 0; i <= pieces; i++) {
       const offset = (i / pieces - .5) * width;
       const a = x + Math.cos(yaw) * offset;
       const b = z - Math.sin(yaw) * offset;
       if (!clearance.clear(a, b, .025)) return false;
-      if (suspended && !floor.soffit.some(p => inPolygon(p, a, b))) return false;
+      if (suspended && !floor.soffit.some(p => inPolygon(p, a, b))
+        && !(highLobby && floor.id === 1 && inPolygon([floor.atrium], a, b))) return false;
     }
     return true;
   }
@@ -249,6 +301,37 @@ export function wayfinding(group, floor, decks) {
       light.name = `${title} · 滚动电子屏`;
       block(light, MAT.plasticDark, 0, 0, -.023, 1.16, .27, .075);
       return light;
+    },
+    gateway(gate, edge, side) {
+      const [nx, nz] = gate.normal.map(value => value * side);
+      const yaw = Math.atan2(nx, nz), height = .36, y = floor.ceiling - .27;
+      const title = side > 0 ? gate.front : gate.rear;
+      const sub = side > 0 ? gate.sub : gate.backSub;
+      const arrow = (side > 0 ? gate.arrow : gate.backArrow) || 'arrow-up';
+      const back = { title: side > 0 ? gate.rear : gate.front,
+        sub: side > 0 ? gate.backSub : gate.sub,
+        arrow: (side > 0 ? gate.backArrow : gate.arrow) || 'arrow-up' };
+      // Centre on the measured threshold; move only along its normal. Mount
+      // above the 2.1–2.3 m leaves, below the soffit, with two readable faces.
+      for (const width of [gate.width, gate.width * .88, gate.width * .76, gate.width * .68, gate.width * .56]) {
+        for (const offset of [.48, .64, .82, 1.0]) {
+          const x = edge.x + nx * offset, z = edge.z + nz * offset;
+          if (!fits(x, z, yaw, width, true, true)) continue;
+          reserve(x, z, yaw, width);
+          const board = sign(group, x, y, z, yaw, width, height, title, sub,
+            { theme: hangingThemes.direction, arrow, back: { ...back, theme: hangingThemes.direction } });
+          board.name = `区域导向 · ${gate.id} · ${side > 0 ? '去向' : '返回'}`;
+          board.userData.hanging = { category: 'direction', theme: hangingThemes.direction, corridor: null };
+          board.userData.areaGate = { id: gate.id, side, at: [edge.x, edge.z], normal: [nx, nz], offset,
+            title, sub, arrow, back, suspended: true };
+          const roof = floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
+          const rod = roof - y - height / 2 + .01;
+          for (const end of [-1, 1]) block(board, MAT.steel, end * width * .37,
+            height / 2 + rod / 2, 0, .018, rod, .018);
+          return board;
+        }
+      }
+      throw new Error(`区域入口吊牌无可用净空：${floor.id}F / ${gate.id} / ${side}`);
     },
     hanging(x, z, yaw, width, title, sub, options = {}) {
       const { category } = options;

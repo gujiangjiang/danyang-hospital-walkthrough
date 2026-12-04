@@ -7,6 +7,7 @@ import * as prop from './props.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
+import { areaGateSigns } from './wayfinding.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -432,10 +433,8 @@ function showcase(rig, floor) {
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {
      banner(40.76, 6.52, 0, 4.62, '急诊检验 · 采样', 'EMERGENCY LABORATORY', 'arrow-up', 'z');
-     banner(29.32, 15.08, 0, 3.52, '成人输液区 · 护士站', 'INFUSION  /  NURSE STATION', 'arrow-up');
      banner(20.73, 6.90, 0, 3.92, '儿童输液区 · 雾化', 'PEDIATRIC INFUSION', 'arrow-up', 'z');
      banner(7.11, 29.34, 0, 3.31, '急诊手术 · DSA', 'OPERATING SUITE', 'arrow-up', 'x');
-     banner(40.63, 14.82, Math.PI, 3.42, '病员电梯厅', 'INPATIENT ELEVATORS', 'arrow-up', 'z');
     for (const z of [17.36, 18.67, 20.0, 21.29, 23.01, 24.21, 25.41, 26.65, 27.88]) {
       for (const [i, x] of [22.54, 24.22, 26.19, 27.82].entries()) {
         if (z > 24.7 && i === 3 && z !== 26.65) continue;
@@ -481,7 +480,7 @@ function showcase(rig, floor) {
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '这里预览 C 形臂、介入检查床、监护设备与控制室之间的关系。', 17.6, 40.20);
     exhibit('预留急诊手术', '二层 / 急诊手术区', '图纸标注为预留用房。本预览以手术台、双头无影灯、麻醉机、洁净饰面及旁侧刷手准备空间演示使用情境。', 2.8, 28.72);
   } else {
-    banner(39.53, 15.12, 0, 4.18, '急诊病房 · 护士站', 'EMERGENCY WARD', 'arrow-right', 'z');
+    banner(35.60, 15.12, 0, 4.18, '急诊病房 · 护士站', 'EMERGENCY WARD', 'arrow-right', 'z');
     banner(39.39, 6.73, 0, 3.92, '急诊留观 · 护理单元', 'OBSERVATION WARD', 'arrow-left', 'z');
     banner(8.12, 15.64, .02, 3.22, 'EICU · 急诊重症监护', 'EMERGENCY INTENSIVE CARE', 'arrow-up', 'x');
     banner(8.44, 26.31, TURN, 2.88, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-left', 'x');
@@ -773,6 +772,7 @@ export function furnish(group, floor, collision, signs) {
   cadWorkplaces(rig, floor);
   furnishPharmacy(rig, floor);
   showcase(rig, floor);
+  areaGateSigns(signs, floor);
   fitRooms(rig, floor);
   if (import.meta.env.DEV) {
     audit.attachments = [];
