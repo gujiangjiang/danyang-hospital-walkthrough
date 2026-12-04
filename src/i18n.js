@@ -95,7 +95,7 @@ const names = new Map(Object.entries({
   '扩大前室 · FMZ1523 门、诊桌与后侧值班隔间': 'Expanded lobby · clinic desk and staff room',
   '诊室内 · 带门玻璃隔断与休息床': 'Glazed staff-room partition and rest bed',
   '检查床 · 双 L 形诊桌与电脑': 'Examination couch · two L-shaped desks with computers',
-  '诊室内 · 1800 mm 玻璃隔断与值班床': 'Inside the clinic · 1,800 mm glass partition and staff bed',
+  '诊室内 · 到顶玻璃隔断与值班床': 'Inside the clinic · full-height glass partition and staff bed',
   '急诊部 · 创伤复苏床、独立吊塔与心电监护': 'Trauma beds, ceiling pendants and ECG monitoring',
   '急诊医技 · 扫描机与防护观察窗': 'Emergency diagnostics · scanner and shielded viewing window',
   '急诊医技 · 数字化摄影': 'Emergency diagnostics · digital radiography',

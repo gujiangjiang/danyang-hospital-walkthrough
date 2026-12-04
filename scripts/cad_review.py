@@ -67,8 +67,8 @@ def reviewed_doors(number):
              opening('FMZ1623', (41.664, 8.130), (43.163, 8.130), .242, 1, .5)]
     if number == 2:
         return doors + [
-            {**opening('M1023', PEDIATRIC_DUTY_SCREEN[1], PEDIATRIC_DUTY_SCREEN[2], .102, -1,
-                       glazed=True, room='儿科值班隔间'), 'openAbove': True},
+            opening('M1023', PEDIATRIC_DUTY_SCREEN[1], PEDIATRIC_DUTY_SCREEN[2], .102, -1,
+                    glazed=True, room='儿科值班隔间'),
             opening('M1023', (6.001, 3.730), (6.001, 4.729), .182, 1, room='处置间'),
             opening('M1023', (6.001, 9.009), (6.001, 8.009), .182, -1, room='盥洗间'),
             opening('FMZ1523', (11.043, 14.834), (11.043, 16.332), .182, 1, .5),

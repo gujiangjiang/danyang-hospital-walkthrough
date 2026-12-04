@@ -105,16 +105,31 @@ function checkPediatrics(h, THREE, currentRoom) {
     '建筑15窗北端的室内折墙须保留');
   assert(!collision.clear(-1.80, 20.55), '儿科值班房西外窗须保留碰撞');
 
-  for (const z of [19.15, 21.05]) for (const side of [-1, 1]) {
+  const dutyDoorZ = 19.9495;
+  for (const z of [19.15, dutyDoorZ, 21.05]) for (const side of [-1, 1]) {
     const ray = new THREE.Raycaster(new THREE.Vector3(.08 + side * .25, floor.y + 1.40, z),
       new THREE.Vector3(-side, 0, 0), 0, .50);
-    const hits = ray.intersectObject(group, true);
-    assert(hits.length === 1 && hits[0].object.geometry.type === 'PlaneGeometry' && hits[0].object.material.transparent,
-      '儿科隔断须为双向可见的单片透明玻璃');
-    ray.ray.origin.y = floor.y + 1.81;
-    assert(ray.intersectObject(group, true).length === 0 && !collision.clear(.08, z),
-      '玻璃隔断上方须留空，同时保留玻璃段的行走碰撞');
+    if (z !== dutyDoorZ) {
+      const hits = ray.intersectObject(group, true);
+      assert(hits.length > 0 && hits.every(hit => hit.object.material.transparent) && !collision.clear(.08, z),
+        '儿科固定玻璃须双向通透并保持行走碰撞');
+    }
+    ray.ray.origin.y = floor.y + floor.ceiling - .27;
+    const upper = ray.intersectObject(group, true);
+    assert(upper.length > 0 && upper.every(hit => hit.object.material.transparent),
+      '固定隔断和门上亮子须在同一上沿保持通透');
+    if (z === dutyDoorZ) assert(upper[0].object.userData.doorGlass === 'transom', 'M1023 缺少门上固定玻璃');
+    ray.ray.origin.y = floor.y + floor.ceiling - .05;
+    assert(ray.intersectObject(group, true).some(hit => !hit.object.material.transparent), '隔断及门框须同高接至吊顶');
   }
+  const traumaHeader = h.built[0].group.getObjectByName('创伤科值班隔间');
+  const pediatricHeader = group.getObjectByName('儿科值班隔间');
+  const sample = traumaHeader?.userData.sign, header = pediatricHeader?.userData.sign;
+  assert(sample && header && header.kind === sample.kind && header.height === sample.height
+    && Math.abs(header.width - sample.width) < .01 && pediatricHeader.position.y === traumaHeader.position.y
+    && Math.abs(pediatricHeader.position.z - dutyDoorZ) < .001
+    && pediatricHeader.getWorldDirection(new THREE.Vector3()).x > .99,
+  '儿科值班门牌须与创伤科样式一致，在门上正对诊室');
 
   const entries = ['急诊儿科', '儿科值班隔间'].map(name => doors.find(door => door.label === `${name} · 开门`));
   for (const door of entries) {
@@ -148,7 +163,8 @@ function checkPediatrics(h, THREE, currentRoom) {
     assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - view.x, h.player.position.z - view.z) < .01,
       '儿科观察点未跳转：' + view.name);
   }
-  return { desks: 2, computers: computers.length, glassPanels: 2, doorModes: entries.length, viewpoints: views.length, windowSightlines };
+  return { desks: 2, computers: computers.length, glassPanels: 2, transom: true, doorSign: true,
+    doorModes: entries.length, viewpoints: views.length, windowSightlines };
 }
 
 // Exercise the installed Google Chrome through CDP without an extra browser

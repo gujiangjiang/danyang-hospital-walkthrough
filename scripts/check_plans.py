@@ -212,18 +212,18 @@ def check(floor):
                  for at in [(3.036, 34.007), (2.892, 37.986), (.84, 33.71), (8.315, 34.185)]]
         assert len(set(cells)) == len(cells), 'Clinic, duty room and corridor must enclose separate cells'
     elif number == 2:
-        # 建筑15: the 1800 mm screen replaces false masonry on the two
-        # A-CURTWALL runs beside M1023, without closing the door opening.
+        # 建筑15: retain the two A-CURTWALL runs beside M1023, with the
+        # same default full-height glazing as the trauma staff room.
         screen = sorted((w for w in floor['windows'] if 'A-CURTWALL 17437–17442' in w.get('evidence', [])),
                         key=lambda w: w['a'][1])
         assert [(w['a'], w['b']) for w in screen] == [
             ([.08, 18.902], [.08, 19.448]), ([.08, 20.451], [.08, 22.602]),
         ], '儿科玻璃固定段须紧接原柱和 M1023 门框'
-        assert all(w['type'] == 'glass' and w['openAbove'] and w['high'] == 1.80 for w in screen)
+        assert all(w['type'] == 'glass' and not w['outside'] and 'high' not in w and 'low' not in w for w in screen)
         assert walls_only.intersection(box(-.01, 18.902, .22, 22.602)).area < .0001, '儿科隔断旁不得残留实墙'
         duty_door, = [door for door in doors if door.get('room') == '儿科值班隔间']
         assert duty_door['a'] == screen[0]['b'] and duty_door['b'] == screen[1]['a']
-        assert duty_door['glazed'] and duty_door['openAbove'] and duty_door['height'] == 2.30
+        assert duty_door['glazed'] and duty_door['height'] == 2.30
         assert duty_door['swing'] == -1 and not duty_door.get('pair'), 'M1023 门扇须向诊室开启'
         rooms = polygons(floor, 'rooms')
         cells = [next(i for i, room in enumerate(rooms) if room.covers(Point(at)))

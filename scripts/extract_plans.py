@@ -396,10 +396,10 @@ def reviewed_windows(number):
         # The east changing-room facade has the same diagonal run of windows
         # on all three drawings. The inner partition masks part of its symbol.
         screen = PEDIATRIC_DUTY_SCREEN
+        # 儿科沿原图两段框轴；装修预览采用创伤科值班隔间的到顶玻璃做法。
         return [{'a': (56.561, 18.982), 'b': (59.774, 15.769), 'depth': .162,
                  'type': 'window', 'outside': True},
                 *[{'a': a, 'b': b, 'depth': .102, 'type': 'glass', 'outside': False,
-                   'low': .065, 'high': 1.80, 'openAbove': True,
                    'evidence': ['建筑15', '儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h',
                                 'A-CURTWALL 17437–17442']}
                   for a, b in (screen[:2], screen[2:])]]
