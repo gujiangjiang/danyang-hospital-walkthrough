@@ -44,7 +44,9 @@ const clinics = {
       // The south edge stays north of 17.64, outside the 0.80 m staff aisle.
       ['口腔综合治疗椅', prop.dentalChair, 3.50, 16.80, WEST, 1.68, 2.04],
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
-      ['诊疗圆凳', prop.roundStool, 4.80, 17.45, SOUTH, .35, .35],
+      // Spare seat behind the south entrance leaf, outside its swing and the
+      // main aisle. Keep its complete footprint clear of both adjacent walls.
+      ['诊疗圆凳', prop.roundStool, 5.66, 18.29, SOUTH, .35, .35],
     ],
   },
   胸痛卒中: {
