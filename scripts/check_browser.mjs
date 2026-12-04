@@ -90,6 +90,14 @@ function checkStaffRooms(h, THREE, currentRoom) {
     assert(bed && audit.placed.some(item => item.name === bed.name) && cabinets.length === layout.wardrobe.length,
       '值班床或床尾衣柜未完整安装：' + name);
     const foot = Math.cos(bed.rotation.y);
+    if (['妇产科值班室', '眼科值班室'].includes(name)) {
+      const [[left, right, back, depth]] = layout.wardrobe;
+      assert(cabinets.length === 1 && right - left >= 1.45 && depth >= .50 && Math.abs(back - door.z) > 2.40,
+        '眼科和妇产科须在远离门洞的床尾墙设置同深整柜：' + name);
+      const front = back - foot * depth;
+      const near = bed.position.z + foot * 1.28;
+      assert((front - near) * foot > .24 && collision.clear(bed.position.x, near), '床尾到整柜须有可站立空间：' + name);
+    }
     for (const [i, cabinet] of cabinets.entries()) {
       const [, , back, depth] = layout.wardrobe[i];
       assert(Math.abs(cabinet.position.z + foot * depth / 2 - back) < .001
