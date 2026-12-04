@@ -5,14 +5,15 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   for (const world of h.built) world.group.traverse(node => {
     if (node.userData.medicalSlide) assemblies.push({ node, world });
   });
-  assert(assemblies.length === 6 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 8,
-    '手术室、DSA、CT及DR须有6樘外侧横拉门，手术室及DSA保留8处脚踏槽');
+  assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
+    '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
     walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
-  const washItem = b.floor.doors.find(d => d.medicalSwing);
+  const washItem = b.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 + .030,
+    (d.a[1] + d.b[1]) / 2 - 26.3315) < .002);
   const washDoor = b.doors.find(d => Math.hypot(d.x + .030, d.z - 26.3315) < .002);
   const washNode = b.group.children[1].children.find(o => Math.hypot(o.position.x + .030, o.position.z - 26.3315) < .002);
   const washLeaf = washNode?.children.flatMap(p => p.children).find(o => o.name === 'or 门扇');
@@ -30,6 +31,26 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     for (let i = 0; i <= 24; i++) assert(b.collision.clear(washDoor.x - .6 + 1.2 * i / 24, washDoor.z),
       '洗消侧门打开后须双向可通行');
     close(washDoor);
+  }
+  const sideItem = b.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - 21.3,
+    (d.a[1] + d.b[1]) / 2 - 36.6435) < .002);
+  const sideDoor = b.doors.find(d => Math.hypot(d.x - 21.3, d.z - 36.6435) < .002);
+  const sideNode = b.group.children[1].children.find(o => Math.hypot(o.position.x - 21.3, o.position.z - 36.6435) < .002);
+  const sideLeaf = sideNode?.children.flatMap(p => p.children).find(o => o.name === 'dsa 门扇');
+  assert(sideItem?.type === 'swing' && !sideItem.pair && sideItem.swing === 1 && !sideItem.medicalSlide
+    && sideDoor.controls.length === 0 && sideLeaf && !sideNode.getObjectByName('横拉门上导轨'),
+    'DSA小门须为原洞口北侧铰链、无轨道无脚踏的单扇内开门');
+  for (const mode of ['manual', 'auto']) {
+    close(sideDoor);
+    if (mode === 'manual') sideDoor.activate();
+    sideDoor.update(.5, { x: sideDoor.x + .65, z: sideDoor.z }, mode);
+    h.scene.updateMatrixWorld(true);
+    const tip = sideLeaf.localToWorld(new THREE.Vector3(.35, 1, 0));
+    assert(sideDoor.open === 1 && sideLeaf.parent.rotation.y < -1.4 && tip.x < sideDoor.x - .7,
+      'DSA小门须向DSA西侧室内旋转开启');
+    for (let i = 0; i <= 32; i++) assert(b.collision.clear(sideDoor.x - .85 + 1.70 * i / 32, sideDoor.z),
+      'DSA小门须保留室内外双向通行');
+    close(sideDoor);
   }
   for (const { node, world: b } of assemblies) {
     const { width, direction, face, depth, footSwitch } = node.userData.medicalSlide;
@@ -189,5 +210,5 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     warnings.push(o.userData.sign.title);
   });
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
-  return { ...counts, washSwingModes: 2, greenDisplays: warnings.length, displayRays };
+  return { ...counts, washSwingModes: 2, dsaSwingModes: 2, greenDisplays: warnings.length, displayRays };
 }

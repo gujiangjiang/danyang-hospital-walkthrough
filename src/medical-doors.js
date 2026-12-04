@@ -12,7 +12,6 @@ const fitouts = [
   { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1 },
   { floor: 2, at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: 1, switchGap: .17 },
   { floor: 2, at: [15.949, 35.399], room: 'DSA', direction: 1, face: -1 },
-  { floor: 2, at: [21.300, 36.6435], room: 'DSA', direction: 1, face: -1 },
 ];
 
 export function medicalDoorFitouts(floor) {
@@ -21,6 +20,10 @@ export function medicalDoorFitouts(floor) {
     const edge = span(item.a, item.b);
     if (floor.id === 2 && Math.hypot(edge.x + .030, edge.z - 26.3315) < .002) {
       return { ...item, type: 'swing', pair: false, swing: -1, room: '急诊手术室', medicalSwing: true };
+    }
+    if (floor.id === 2 && Math.hypot(edge.x - 21.300, edge.z - 36.6435) < .002) {
+      // 建筑15 M10-Q4: north hinge, opening west into the DSA room.
+      return { ...item, type: 'swing', pair: false, swing: 1, room: 'DSA', medicalSwing: true };
     }
     const fitout = fitouts.find(({ at, floor: id }) => id === floor.id && Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
