@@ -161,6 +161,57 @@ function tracedWorktop(rig, runs, seats, plaque) {
   }
 }
 
+function dutyBed(width = .884, length = 2.02) {
+  const rest = new THREE.Group();
+  block(rest, finish.greige, 0, .22, 0, .87, .39, 1.99);
+  block(rest, MAT.bedSheet, 0, .443, 0, .86, .13, 1.94);
+  block(rest, MAT.laminate, 0, .42, -.98, .882, .72, .065);
+  block(rest, MAT.bedSheet, 0, .526, -.72, .71, .09, .33);
+  block(rest, MAT.blanket, 0, .521, .21, .842, .046, 1.29);
+  rest.scale.set(width / .884, 1, length / 2.02);
+  return rest;
+}
+
+function furnishPediatrics({ group, place }, floor) {
+  // 建筑15 00家具 17269–17284：靠北墙的横向检查床及床侧帘轨。
+  const exam = prop.examBed({ width: .597, length: 1.80 });
+  exam.name = '急诊儿科 · 检查床';
+  place(exam, 2.377, 18.987, W, [.597, 1.80]);
+  const railHeight = floor.ceiling - .12;
+  onObject(group, prop.curtainTrack(1.90, { y: railHeight, retracted: .70 }), 2.428, 0, 19.380);
+  block(group, MAT.aluminium, 3.378, railHeight, 19.031, .045, .035, .698);
+
+  // fur 17415–17436：值班床沿西窗，床头靠北墙。
+  const rest = dutyBed(.90, 2.00);
+  rest.name = '儿科值班隔间 · 值班床';
+  place(rest, -1.048, 19.686, 0, [.90, 2.00]);
+
+  // 00家具 17185–17266：南墙前两组镜像 L 形诊桌，座椅与电脑朝向各自工位。
+  for (const [x, side, chairX] of [[1.848, -1, 1.096], [2.547, 1, 3.309]]) {
+    const yaw = side * TURN;
+    const desk = prop.desk({ w: 1.50, d: .695, drawers: false });
+    desk.name = '急诊儿科 · 诊桌';
+    const computer = prop.computer({ scale: .84 });
+    computer.name = '急诊儿科 · 电脑';
+    onObject(desk, computer, -side * .40, .755, -.145);
+    place(desk, x, 21.851, yaw, [1.50, .695]);
+
+    const returnTop = prop.desk({ w: .902, d: .400, drawers: false });
+    returnTop.name = '急诊儿科 · 诊桌侧台';
+    place(returnTop, x + side * .80, 22.400, Math.PI, [.902, .400]);
+
+    const chair = prop.officeChair();
+    chair.name = '急诊儿科 · 工位椅';
+    chair.scale.set(.88, 1, .88);
+    place(chair, chairX, 21.707, yaw + Math.PI, [.55, .57]);
+  }
+  for (const x of [1.839, 2.563]) {
+    const stool = prop.roundStool();
+    stool.name = '急诊儿科 · 圆凳';
+    place(stool, x, 20.716, 0, [.35, .35]);
+  }
+}
+
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
     // 建筑14：创伤科的转角桌、综合科的双工位与西侧职工休息床。
@@ -168,13 +219,7 @@ function cadWorkplaces(rig, floor) {
       [[3.13, 34.65, E]]);
     tracedWorktop(rig, [[.84, 35.61, 3.49, 35.99], [1.55, 35.99, 2.95, 37.09]],
       [[1.70, 36.55, E], [2.80, 36.55, W]]);
-    const rest = new THREE.Group();
-    block(rest, finish.greige, 0, .22, 0, .87, .39, 1.99);
-    block(rest, MAT.bedSheet, 0, .443, 0, .86, .13, 1.94);
-    block(rest, MAT.laminate, 0, .42, -.98, .882, .72, .065);
-    block(rest, MAT.bedSheet, 0, .526, -.72, .71, .09, .33);
-    block(rest, MAT.blanket, 0, .521, .21, .842, .046, 1.29);
-    rig.place(rest, .331, 33.790, 0, [.884, 2.02], false);
+    rig.place(dutyBed(), .331, 33.790, 0, [.884, 2.02], false);
     rig.place(prop.examBed(), 2.81, 38.76, W, [.72, 1.91]);
 
     // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
@@ -184,6 +229,7 @@ function cadWorkplaces(rig, floor) {
     tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
       [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
   } else if (floor.id === 2) {
+    furnishPediatrics(rig, floor);
     // 建筑15：护士站、穿刺共用 L 台，外侧 3600 / 6550 mm。
     tracedWorktop(rig, [[17.20, 16.637, 20.798, 17.437], [19.998, 17.437, 20.798, 22.288]],
       [[18.11, 17.06, 0], [19.16, 17.06, 0], [20.27, 19.24, E], [20.27, 21.34, E]],
@@ -517,6 +563,7 @@ function fitRooms(rig, floor) {
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
     if (floor.id === 1 && ['急诊创伤科', '急诊综合科', '创伤科值班隔间'].includes(name)) continue;
+    if (floor.id === 2 && ['急诊儿科', '儿科值班隔间'].includes(name)) continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
     const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]

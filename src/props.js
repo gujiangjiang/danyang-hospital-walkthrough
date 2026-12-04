@@ -280,6 +280,15 @@ export function sideChair({ color = MAT.fabricTeal } = {}) {
   return g;
 }
 
+export function roundStool() {
+  const g = new THREE.Group();
+  put(g, cyl(.175, .06, MAT.fabricTeal, 24), 0, .45, 0);
+  for (const x of [-.092, .092]) for (const z of [-.092, .092]) {
+    put(g, cyl(.014, .42, MAT.steel, 12), x, .21, z);
+  }
+  return g;
+}
+
 export function benchRow(n = 4, { color = MAT.fabricTeal } = {}) {
   const g = new THREE.Group();
   const seatW = 0.52;
@@ -544,7 +553,7 @@ export function infusionChair() {
   return g;
 }
 
-export function examBed() {
+export function examBed({ width = .68, length = 1.90 } = {}) {
   const g = new THREE.Group();
   put(g, box(0.68, 0.1, 1.9, MAT.plasticWhite), 0, 0.68, 0);
   put(g, box(0.66, 0.12, 1.86, MAT.bedSheet), 0, 0.79, 0);
@@ -555,6 +564,7 @@ export function examBed() {
     put(g, box(0.04, 0.62, 0.04, MAT.chrome), s * 0.3, 0.34, 0.7);
   }
   put(g, box(0.6, 0.05, 0.06, MAT.chrome), 0, 0.18, 0);
+  g.scale.set(width / .68, 1, length / 1.90);
   return g;
 }
 

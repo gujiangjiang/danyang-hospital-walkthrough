@@ -177,12 +177,17 @@ function glazing(group, floor, collision) {
       cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
     }
     const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
-    // Interior glass screens have one continuous outer frame up to the
-    // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
+    // For enclosed interior screens, use the same top band as over their doors.
+    if (!w.openAbove) {
+      cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
+    }
     onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
     onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
-    onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
+    if (w.openAbove) {
+      pane(group, finish.glass, edge.x, (low + high) / 2, edge.z, edge.length, high - low - .08, edge.yaw);
+    } else {
+      onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass, edge, low + .04, high - .04, .014);
+    }
     if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
@@ -248,13 +253,15 @@ function doors(group, moving, floor, collision, signs) {
     node.name = `${nearest?.name || '通道'} · ${design.kind} 门`;
     const side = [-1, 1];
     const jambFace = .037;
-    const glazedOpening = Boolean(item.glazed && item.type !== 'auto');
+    const glazedOpening = Boolean(item.glazed && item.type !== 'auto' && !item.openAbove);
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
     const wallTop = exterior && floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
-    cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
+    if (!item.openAbove) {
+      cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
+    }
     if (glazedOpening && glassHead > high + jambFace) {
       const glass = pane(group, finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
@@ -327,7 +334,7 @@ function doors(group, moving, floor, collision, signs) {
         .45, .30, restroom.name, '', { theme: 'clinical', icons: restroom.icons });
       badge.name = `${restroom.id} · 入口标识`;
     }
-    if (!restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+    if (!restroom && nearest && !item.openAbove && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
       && !assigned.has(nearest)) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;

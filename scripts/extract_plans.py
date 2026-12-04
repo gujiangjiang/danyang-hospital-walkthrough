@@ -19,7 +19,8 @@ from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
-from cad_review import BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors
+from cad_review import (BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN,
+                        THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -394,8 +395,14 @@ def reviewed_windows(number):
     if number == 2:
         # The east changing-room facade has the same diagonal run of windows
         # on all three drawings. The inner partition masks part of its symbol.
+        screen = PEDIATRIC_DUTY_SCREEN
         return [{'a': (56.561, 18.982), 'b': (59.774, 15.769), 'depth': .162,
-                 'type': 'window', 'outside': True}]
+                 'type': 'window', 'outside': True},
+                *[{'a': a, 'b': b, 'depth': .102, 'type': 'glass', 'outside': False,
+                   'low': .065, 'high': 1.80, 'openAbove': True,
+                   'evidence': ['建筑15', '儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h',
+                                'A-CURTWALL 17437–17442']}
+                  for a, b in (screen[:2], screen[2:])]]
     if number == 3:
         # 建筑16 MLC1: the fixed light is continuous with the balcony jamb.
         return [{'a': (53.949, 19.200), 'b': (55.533, 19.200), 'depth': .097,

@@ -69,6 +69,71 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
   return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
 }
 
+function checkPediatrics(h, THREE, currentRoom) {
+  const { floor, group, collision, doors } = h.built[1];
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const furniture = new Map([
+    ['急诊儿科 · 检查床', 1], ['儿科值班隔间 · 值班床', 1],
+    ['急诊儿科 · 诊桌', 2], ['急诊儿科 · 诊桌侧台', 2], ['急诊儿科 · 工位椅', 2], ['急诊儿科 · 圆凳', 2],
+  ]);
+  const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
+  for (const [name, count] of furniture) {
+    assert(audit.placed.filter(item => item.name === name).length === count, '儿科家具数量或净空错误：' + name);
+  }
+  const computers = [];
+  group.traverse(item => { if (item.name === '急诊儿科 · 电脑') computers.push(item); });
+  assert(computers.length === 2 && new Set(computers.map(item => item.parent)).size === 2
+    && computers.every(item => item.parent.name === '急诊儿科 · 诊桌')
+    && computers[0].getWorldDirection(new THREE.Vector3()).dot(computers[1].getWorldDirection(new THREE.Vector3())) < -.99,
+  '两个电脑须各自安装在诊桌上并朝向两侧座位');
+
+  group.updateMatrixWorld(true);
+  for (const z of [19.15, 21.05]) for (const side of [-1, 1]) {
+    const ray = new THREE.Raycaster(new THREE.Vector3(.08 + side * .25, floor.y + 1.40, z),
+      new THREE.Vector3(-side, 0, 0), 0, .50);
+    const hits = ray.intersectObject(group, true);
+    assert(hits.length === 1 && hits[0].object.geometry.type === 'PlaneGeometry' && hits[0].object.material.transparent,
+      '儿科隔断须为双向可见的单片透明玻璃');
+    ray.ray.origin.y = floor.y + 1.81;
+    assert(ray.intersectObject(group, true).length === 0 && !collision.clear(.08, z),
+      '玻璃隔断上方须留空，同时保留玻璃段的行走碰撞');
+  }
+
+  const entries = ['急诊儿科', '儿科值班隔间'].map(name => doors.find(door => door.label === `${name} · 开门`));
+  for (const door of entries) {
+    assert(door, '缺少儿科诊室或值班隔间门');
+    const observer = { x: door.x + .85, z: door.z };
+    door.hold = 0; door.update(1, null, 'manual');
+    door.update(.5, observer, 'manual');
+    assert(!door.open && !collision.clear(door.x, door.z), '手动模式应保持儿科门关闭直到操作');
+    door.activate(); door.update(.5, observer, 'manual');
+    assert(door.open === 1 && collision.clear(door.x, door.z), '儿科门手动开启后须可通行');
+    door.hold = 0; door.update(1, null, 'manual');
+    door.update(.5, observer, 'auto');
+    assert(door.open === 1, '儿科门须可从入口自动开启');
+  }
+  const path = [[7.35, 21.8505], [4.45, 21.8505], [4.45, 20.12], [1.14, 19.9495],
+    [-.335, 19.9495], [-.335, 21.20], [-.78, 21.34]];
+  for (let i = 1; i < path.length; i++) {
+    const [x, z] = path[i - 1], [nextX, nextZ] = path[i];
+    for (let t = 0; t <= 40; t++) assert(collision.clear(x + (nextX - x) * t / 40, z + (nextZ - z) * t / 40),
+      '走廊经诊室至值班床侧须连续可走');
+  }
+  for (const door of entries) { door.hold = 0; door.update(1, null, 'manual'); }
+  assert(currentRoom(floor, -.78, 21.34).name === '儿科值班隔间', '值班隔间须显示独立房间名称');
+
+  const views = floor.views.filter(view => view.name.includes('儿科'));
+  assert(views.length === 2, '楼层地图须有两个儿科观察点');
+  for (const view of views) {
+    assert(collision.clear(view.x, view.z), '儿科观察点被家具挡住：' + view.name);
+    h.ui.guide(2);
+    document.querySelectorAll('#viewList button')[floor.views.indexOf(view)].click();
+    assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - view.x, h.player.position.z - view.z) < .01,
+      '儿科观察点未跳转：' + view.name);
+  }
+  return { desks: 2, computers: computers.length, glassPanels: 2, doorModes: entries.length, viewpoints: views.length };
+}
+
 // Exercise the installed Google Chrome through CDP without an extra browser
 // dependency or the user's existing browser profile. Start npm run dev first.
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -535,6 +600,7 @@ try {
     h.ui.guide(1);document.getElementById('cadMode').click();
     assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
     h.ui.closeGuide();
+    const pediatrics=(${checkPediatrics.toString()})(h,THREE,currentRoom);
     let gatewayMapViews=0;
     for(const b of h.built)for(const v of b.floor.views.filter(v=>/门导向|区入口导向/.test(v.name))){
       assert(b.collision.clear(v.x,v.z),'Gateway viewpoint is not walkable: '+v.name);
@@ -561,7 +627,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -584,6 +650,11 @@ try {
   await evaluate('window.__hospital.go(1,9.15,6.92,4.25,6.90,0,-.18)'); await frames(); screenshots.push(await capture('pharmacy-window'));
   await evaluate('window.__hospital.go(1,8.95,7.48,6.45,6.89,0,-.57)'); await frames(); screenshots.push(await capture('pharmacy-waiting'));
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
+  for (const [name, file] of [['急诊儿科', 'pediatrics-interior'], ['儿科值班隔间', 'pediatrics-staff-room']]) {
+    await evaluate(`(()=>{const h=window.__hospital,v=h.built[1].floor.views.find(v=>v.name===${JSON.stringify(name)});
+      h.go(2,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
+    await frames(); screenshots.push(await capture(file));
+  }
   for(const [name,position] of [
     ['pediatrics-cad-wall',[2,7.55,23.5,5.8,19.5,4.5,.018]],
     ['pediatrics-display-gap',[2,7.45,22.15,6.128,20.699,4.5,.12]],
@@ -714,8 +785,17 @@ try {
   })()`);
   assert.equal(offlineGateways,true,'Offline map must include all four new gateway viewpoints');
   await frames();screenshots.push(await capture('gateway-offline'));
+  const offlinePediatrics = await evaluate(`(()=>{
+    for (const label of [/^(急诊儿科|Emergency Pediatrics)$/, /^(儿科值班隔间|Pediatrics Staff Room)$/]) {
+      document.getElementById('openGuide').click(); document.querySelectorAll('#guideTabs button')[1].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>label.test(b.querySelector('strong')?.textContent));
+      if(!button)return false; button.click(); if(document.getElementById('guide').open)return false;
+    } return true;
+  })()`);
+  assert.equal(offlinePediatrics,true,'Offline map must include both pediatrics viewpoints');
+  await frames();screenshots.push(await capture('pediatrics-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

@@ -7,6 +7,11 @@ with a shared jamb, a corner return, a stepped threshold or no swing arc.
 import re
 
 
+# 建筑15：儿科值班隔断沿 A-CURTWALL 17437–17442 的 102 mm 框轴，
+# 中段为 DOOR 17443–17447 的 M1023 门洞，铰链在北端、门扇向诊室开启。
+PEDIATRIC_DUTY_SCREEN = [(0.080, z) for z in (18.902, 19.448, 20.451, 22.602)]
+
+
 def reviewed_doors(number):
     def opening(code, a, b, depth, swing=1, split=None, *, kind=None, glazed=False, room=None):
         door = {'a': a, 'b': b, 'depth': depth, 'swing': swing,
@@ -62,6 +67,8 @@ def reviewed_doors(number):
              opening('FMZ1623', (41.664, 8.130), (43.163, 8.130), .242, 1, .5)]
     if number == 2:
         return doors + [
+            {**opening('M1023', PEDIATRIC_DUTY_SCREEN[1], PEDIATRIC_DUTY_SCREEN[2], .102, -1,
+                       glazed=True, room='儿科值班隔间'), 'openAbove': True},
             opening('M1023', (6.001, 3.730), (6.001, 4.729), .182, 1, room='处置间'),
             opening('M1023', (6.001, 9.009), (6.001, 8.009), .182, -1, room='盥洗间'),
             opening('FMZ1523', (11.043, 14.834), (11.043, 16.332), .182, 1, .5),
