@@ -1,0 +1,124 @@
+// Run in the actual browser scene, after batching and with both door modes.
+export function checkMedicalDoors(h, THREE, sourceFloors) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const b = h.built[1], assemblies = [];
+  b.group.traverse(o => { if (o.userData.medicalSlide) assemblies.push(o); });
+  assert(assemblies.length === 5 && b.doorControls.length === 10, '手术室及DSA须有5樘横拉门和10处双侧脚踏槽');
+  const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0, walkingSamples: 0, footModes: 0, parkingSamples: 0 };
+  const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
+  for (const door of b.doors) close(door);
+  h.scene.updateMatrixWorld(true);
+  for (const node of assemblies) {
+    const { width, direction, face, depth } = node.userData.medicalSlide;
+    const door = b.doors.find(d => Math.hypot(d.x - node.position.x, d.z - node.position.z) < .002);
+    const cad = sourceFloors[1].doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - door.x,
+      (d.a[1] + d.b[1]) / 2 - door.z) < .002);
+    const leaf = node.children.flatMap(p => p.children).find(o => /^(or|dsa) 门扇$/.test(o.name));
+    assert(cad && Math.abs(Math.hypot(cad.a[0] - cad.b[0], cad.a[1] - cad.b[1]) - width) < .001,
+      '横拉门必须沿原图门洞保留净宽');
+    assert(leaf && node.getObjectByName('横拉门上导轨') && door.controls.length === 2, '横拉门缺少单扇、导轨或双侧脚踏开关');
+    const handles = leaf.children.filter(o => o.userData.pullHandle);
+    assert(handles.length === 2 && handles[0].userData.pullHandle.side !== handles[1].userData.pullHandle.side,
+      '横拉门两面均须有手动拉手');
+    counts.handles += handles.length;
+    const pivot = leaf.parent, closed = pivot.position.clone();
+    const normal = new THREE.Vector3(0, 0, 1).transformDirection(node.matrixWorld);
+    assert(!b.collision.clear(door.x, door.z), '闭合的横拉门必须阻挡通行');
+    door.activate(); door.update(.12, null, 'manual');
+    assert(door.open > 0 && door.open < 1 && pivot.rotation.y === 0
+      && (pivot.position.x - closed.x) * direction > 0 && pivot.position.z === closed.z,
+      '横拉门半开时只能沿导轨平移');
+    door.update(.5, null, 'manual');
+    assert(door.open === 1 && Math.abs(pivot.position.x - closed.x) > width - .07
+      && Math.abs(pivot.position.z - face * (depth / 2 + .055)) < .001,
+      '横拉门须完全滑离原门洞并贴墙停靠');
+    h.scene.updateMatrixWorld(true);
+    for (const handle of handles) handle.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const positions = mesh.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        const p = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(positions, i));
+        const local = node.worldToLocal(p.clone());
+        assert(local.z * face > depth / 2 + .002,
+          '贴墙侧拉手在停靠时侵入实墙：' + door.label);
+        counts.handleVertices++;
+      }
+    });
+    // Probe the whole parked panel against actual static walls and furnishings.
+    for (const x of [-.40, 0, .40]) for (const y of [.4, 1.1, 2.0]) {
+      const target = leaf.localToWorld(new THREE.Vector3(x * leaf.children[0].scale.x, y, 0));
+      const ray = new THREE.Raycaster(target.clone().addScaledVector(normal, .029), normal.clone().negate(), 0, .058);
+      assert(!ray.intersectObject(b.group.children[0], true).some(hit => !hit.object.material.transparent),
+        '打开的横拉门穿入实墙或设备：' + door.label);
+      counts.parkingSamples++;
+    }
+    for (const side of [-1, 1]) for (let i = 0; i <= 32; i++) {
+      const distance = side * (.85 - 1.70 * i / 32);
+      assert(b.collision.clear(door.x + normal.x * distance, door.z + normal.z * distance),
+        '打开的横拉门须支持原门洞双向通行：' + door.label);
+      counts.walkingSamples++;
+    }
+    close(door);
+    for (const control of door.controls) {
+      const root = control.root;
+      const n = root.getWorldDirection(new THREE.Vector3());
+      const origin = root.getWorldPosition(new THREE.Vector3());
+      h.scene.updateMatrixWorld(true);
+      for (const x of [-.075, 0, .075]) for (const y of [-.015, .04, .075]) {
+        const from = root.localToWorld(new THREE.Vector3(x, y, .04));
+        const hit = new THREE.Raycaster(from, n.clone().negate(), 0, .13).intersectObject(b.group, true)[0];
+        assert(hit && Math.abs(hit.distance - .105) < .003,
+          '脚踏槽必须实际凹入墙面65mm，不能被墙漆或平面贴片盖住：' + door.label);
+        counts.recessRays++;
+      }
+      assert(!b.collision.clear(origin.x, origin.z, .02, false), '低位脚踏槽不能成为可穿行的墙洞');
+      let stand;
+      for (const along of [0, -.16, .16]) {
+        const p = { x: origin.x + n.x * .36 + n.z * along, z: origin.z + n.z * .36 - n.x * along };
+        if (b.collision.clear(p.x, p.z) && control.canReach(p)) { stand = p; break; }
+      }
+      assert(stand, '脚踏槽前须有可站立且可触发的空间：' + door.label);
+      const wrongSide = { x: origin.x - n.x * .36, z: origin.z - n.z * .36 };
+      assert(!control.canReach(wrongSide), '脚踏开关不能隔墙触发');
+      for (const mode of ['manual', 'auto']) {
+        close(door);
+        door.update(.05, stand, mode);
+        assert(door.hold > 3 && control.pressed > 0, '走近墙脚压板须触发脚踩开门：' + mode);
+        door.update(.5, null, mode);
+        assert(door.open === 1, '脚踏开门须与门扇动画联动：' + mode);
+        close(door);
+        counts.footModes++;
+      }
+      control.activate(); door.update(.5, null, 'manual');
+      assert(door.open === 1, 'E键及点击使用的脚踏开关须打开关联横拉门');
+      close(door);
+      counts.recesses++;
+    }
+    door.activate(); door.update(.5, null, 'manual');
+    assert(door.open === 1, '手动拉手必须能打开横拉门');
+    door.hold = 0; door.update(.5, { x: door.x, z: door.z }, 'manual');
+    assert(door.open === 1, '通行途中横拉门不能关闭夹住行走者');
+    close(door);
+    for (const side of [-1, 1]) {
+      door.update(.5, { x: door.x + normal.x * side * .75, z: door.z + normal.z * side * .75 }, 'auto');
+      assert(door.open === 1, '横拉门须保留双侧自动开门');
+      close(door);
+    }
+    counts.doors++;
+  }
+  const warnings = [];
+  h.scene.updateMatrixWorld(true);
+  for (const world of h.built) world.group.traverse(o => {
+    if (o.userData.sign?.kind !== 'warning') return;
+    const from = o.localToWorld(new THREE.Vector3(0, 0, .08));
+    const direction = new THREE.Vector3(0, 0, -1).transformDirection(o.matrixWorld);
+    const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(world.group, true)[0];
+    const texture = hit?.object.material.map, image = texture?.image;
+    assert(image?.getContext && texture.repeat.x === .4, '警示电子屏缺少滚动纹理');
+    const rgb = [...image.getContext('2d').getImageData(20, image.height - 20, 1, 1).data].slice(0, 3);
+    assert(rgb.join(',') === '45,104,72', '所有手术中、放射中屏面均须使用绿色背景');
+    warnings.push(o.userData.sign.title);
+  });
+  assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
+  return { ...counts, greenDisplays: warnings.length };
+}

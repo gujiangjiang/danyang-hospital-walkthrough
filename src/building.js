@@ -11,6 +11,7 @@ import { floorRoutes } from './routes.js';
 import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
+import { footSwitch, footSwitchRecesses, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 
 const publicHalls = {
   1: [
@@ -48,10 +49,38 @@ function sides(group, polygon, low, high, material, facade = null) {
   drawSides(group, faces, low, high, material);
 }
 
-function wallFinish(group, faces, top) {
-  drawSides(group, faces, 0, .105, finish.skirting);
-  drawSides(group, faces, .105, .96, finish.panel);
-  drawSides(group, faces, .96, top, MAT.wall);
+function wallFinish(group, faces, top, recesses = []) {
+  for (const [low, high, material] of [[0, .105, finish.skirting], [.105, .96, finish.panel], [.96, top, MAT.wall]]) {
+    const bands = new Map();
+    for (const face of faces) {
+      const edge = span(face.a, face.b);
+      let pieces = [{ start: 0, end: edge.length, low, high }];
+      for (const recess of recesses) {
+        const dx = recess.x - face.a[0], dz = recess.z - face.a[1];
+        if (Math.abs(-dx * edge.dz + dz * edge.dx) > .001) continue;
+        const at = dx * edge.dx + dz * edge.dz;
+        const left = at - recess.width / 2, right = at + recess.width / 2;
+        pieces = pieces.flatMap(piece => {
+          const a = Math.max(left, piece.start), b = Math.min(right, piece.end);
+          const bottom = Math.max(recess.low, piece.low), head = Math.min(recess.high, piece.high);
+          if (a >= b || bottom >= head) return [piece];
+          return [
+            { ...piece, high: bottom }, { ...piece, low: head },
+            { start: piece.start, end: a, low: bottom, high: head },
+            { start: b, end: piece.end, low: bottom, high: head },
+          ].filter(p => p.high > p.low && p.end > p.start);
+        });
+      }
+      for (const piece of pieces) {
+        const key = `${piece.low}:${piece.high}`;
+        if (!bands.has(key)) bands.set(key, { low: piece.low, high: piece.high, faces: [] });
+        bands.get(key).faces.push({ ...face,
+          a: [face.a[0] + edge.dx * piece.start, face.a[1] + edge.dz * piece.start],
+          b: [face.a[0] + edge.dx * piece.end, face.a[1] + edge.dz * piece.end] });
+      }
+    }
+    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material);
+  }
 }
 
 function cladSpan(group, material, edge, low, high, depth, facade) {
@@ -66,7 +95,7 @@ function ceilingHeight(floor, x, z) {
   return floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
 }
 
-function walls(group, floor, collision) {
+function walls(group, floor, collision, recesses) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
   const facade = [floor.slab[0][0], floor.court];
@@ -77,7 +106,7 @@ function walls(group, floor, collision) {
     const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
     const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
     const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
-    wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top);
+    wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top, recesses);
     collision.add(poly);
   }
   for (const poly of floor.columns) {
@@ -221,8 +250,8 @@ function glazing(group, floor, collision) {
   }
 }
 
-function doors(group, moving, floor, collision, signs) {
-  const live = [];
+function doors(group, moving, floor, collision, signs, recesses) {
+  const live = [], controls = [];
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const assigned = new Set();
   const departments = new Set();
@@ -254,6 +283,10 @@ function doors(group, moving, floor, collision, signs) {
     const frame = finish.doorFrame;
     const width = edge.length;
     node.name = `${nearest?.name || '通道'} · ${design.kind} 门`;
+    if (item.medicalSlide) {
+      node.userData.medicalSlide = { ...item.medicalSlide, width, depth, height: high };
+      medicalDoorTrack(node, width, high, depth, item.medicalSlide);
+    }
     const side = [-1, 1];
     const jambFace = .037;
     const glazedOpening = Boolean(item.glazed && item.type !== 'auto');
@@ -295,22 +328,24 @@ function doors(group, moving, floor, collision, signs) {
 
     const leaves = [];
     const paired = item.pair;
-    const pivotSides = paired ? side : [-1];
+    const pivotSides = paired ? side : [item.medicalSlide?.direction ?? -1];
     const clearWidth = width - jambFace - .012;
     for (const s of pivotSides) {
       const share = item.split ?? .5;
       const doorWidth = clearWidth * (paired ? (s < 0 ? share : 1 - share) : 1);
       const pivot = new THREE.Group();
       pivot.position.x = s * clearWidth / 2;
-      if (item.type === 'slide') pivot.position.z = depth / 2 + .032;
+      if (item.type === 'slide') pivot.position.z = item.medicalSlide
+        ? item.medicalSlide.face * (depth / 2 + .055) : depth / 2 + .032;
       node.add(pivot);
       const leafX = -s * doorWidth / 2;
       const leafWidth = doorWidth - .013;
       const leafHeight = high - .024;
       const text = design.lettering && paired ? (s * outward < 0 ? '抢救' : '大厅') : '';
-      doorLeaf(pivot, design, leafX, leafWidth, leafHeight, text);
+      const leaf = doorLeaf(pivot, design, leafX, leafWidth, leafHeight, text);
+      if (item.medicalSlide) medicalPullHandles(leaf, leafWidth, item.medicalSlide.direction, item.medicalSlide.face);
       const handleX = -s * (doorWidth - (glazed ? .038 : .105));
-      if (item.type !== 'auto') for (const normal of [-1, 1]) {
+      if (item.type !== 'auto' && !item.medicalSlide) for (const normal of [-1, 1]) {
         if (glazed || sliding) {
           for (const y of [.90, 1.10]) block(pivot, MAT.steel, handleX, y, normal * .036, .022, .020, .041);
           block(pivot, MAT.steel, handleX, 1, normal * .056, .024, .24, .025);
@@ -358,7 +393,9 @@ function doors(group, moving, floor, collision, signs) {
     const clearance = sliding ? .55 : Math.min(1.9, Math.max(...leaves.map(leaf => leaf.doorWidth)) + .23);
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
+      controls: [], collision,
       label: restroom ? `${restroom.name} · 开门`
+        : item.medicalSlide ? `${nearest.name} · 拉手开门`
         : nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
       canReach(pos) {
@@ -369,6 +406,7 @@ function doors(group, moving, floor, collision, signs) {
         return true;
       },
       update(dt, pos, mode) {
+        for (const control of this.controls) control.update(dt, pos);
         const dx = pos ? pos.x - this.x : Infinity;
         const dz = pos ? pos.z - this.z : Infinity;
         const across = pos ? Math.abs(-dx * edge.dz + dz * edge.dx) : Infinity;
@@ -376,7 +414,7 @@ function doors(group, moving, floor, collision, signs) {
         const leavingRoom = along < width / 2 + .33 && across < clearance;
         const approaches = mode === 'auto' && along < width / 2 + .31 && across < (sliding ? 1.95 : 1.50)
           && this.canReach(pos);
-        this.hold = approaches ? .65 : Math.max(0, this.hold - dt);
+        this.hold = approaches ? Math.max(.65, this.hold) : Math.max(0, this.hold - dt);
         this.target = this.hold > 0 || (leavingRoom && this.open > 0) ? 1 : 0;
         if (this.open === this.target) return;
         const diff = this.target - this.open;
@@ -389,10 +427,15 @@ function doors(group, moving, floor, collision, signs) {
         }
       },
     };
+    for (const recess of recesses.filter(recess => recess.item === item)) {
+      const control = footSwitch(group, recess, door);
+      door.controls.push(control);
+      controls.push(control);
+    }
     collision.add([rectangle(edge.x, edge.z, width, .078, edge.yaw)], () => door.open < .78);
     live.push(door);
   }
-  return live;
+  return { live, controls };
 }
 
 const skyCourts = {
@@ -469,14 +512,15 @@ export function buildFloor(floor) {
   }
   for (const soffit of floor.soffit ?? floor.slab) surface(still, soffit, floor.ceiling, MAT.ceiling, .615, true);
   if (floor.id === 1) surface(still, [floor.atrium], 7.54, MAT.ceiling, .72, true);
-  walls(still, floor, collision);
+  const recesses = footSwitchRecesses(floor);
+  walls(still, floor, collision, recesses);
   glazing(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
-  const liveDoors = doors(still, moving, floor, collision, signs);
+  const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
   const lights = fitOutCeiling(still, floor, collision);
   const exhibits = furnish(still, floor, collision, signs);
   floorRoutes(still, floor, collision);
   batch(still);
   group.position.y = floor.y;
-  return { group, collision, doors: liveDoors, lights, exhibits, floor };
+  return { group, collision, doors: liveDoors, doorControls, lights, exhibits, floor };
 }

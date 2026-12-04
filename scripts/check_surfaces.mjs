@@ -87,7 +87,7 @@ export function checkDoorReveals(h, THREE) {
     }
     for (const door of b.doors) { door.hold = 0; door.update(10, null, 'manual'); }
   }
-  assert(counts.windows === 323, 'Observation-window coverage changed');
+  assert(counts.windows === 321, 'Observation-window coverage changed');
   return counts;
 }
 

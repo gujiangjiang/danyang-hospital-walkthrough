@@ -9,6 +9,7 @@ import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_route
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
 import { checkDentalUnit } from './check_dental_unit.mjs';
+import { checkMedicalDoors } from './check_medical_doors.mjs';
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -436,7 +437,7 @@ try {
   const keyInfo = {
     KeyW: ['w', 87], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68],
     ArrowUp: ['ArrowUp', 38], ArrowLeft: ['ArrowLeft', 37], ArrowDown: ['ArrowDown', 40], ArrowRight: ['ArrowRight', 39],
-    ShiftLeft: ['Shift', 16], ShiftRight: ['Shift', 16], Escape: ['Escape', 27],
+    ShiftLeft: ['Shift', 16], ShiftRight: ['Shift', 16], Escape: ['Escape', 27], KeyE: ['e', 69],
   };
   const shift = 8; // CDP modifier mask
   const key = (type, code, modifiers = 0, autoRepeat = false) => {
@@ -645,6 +646,8 @@ try {
     assert(pharmacy.fixtures.filter(o=>o.userData.pharmacyFixture==='shelf').length===3,'Missing medication shelving');
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
+    const {default:source}=await import('/src/plan-data.json');
+    const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors);
     const {ROUTES}=await import('/src/routes.js');
     const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
     const routeRendering=(${checkFloorRouteRendering.toString()})(h,THREE);
@@ -850,7 +853,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {
@@ -858,6 +861,67 @@ try {
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
+  const checkMedicalDoorUI = async mobile => {
+    let pedals = 0, handles = 0;
+    for (let i = 0; i < 10; i++) {
+      await evaluate(`(()=>{
+        const h=window.__hospital,b=h.built[1],c=b.doorControls[${i}];
+        document.querySelector('input[name=doorMode][value=manual]').click();
+        for(const door of b.doors){door.hold=0;door.update(10,null,'manual')}
+        const yaw=c.root.rotation.y,nx=Math.sin(yaw),nz=Math.cos(yaw);
+        const p=[0,-.16,.16].map(t=>({x:c.root.position.x+nx*.80+nz*t,z:c.root.position.z+nz*.80-nx*t}))
+          .find(p=>b.collision.clear(p.x,p.z)&&c.canReach(p));
+        if(!p)throw new Error('脚踏交互缺少可站立来向：'+${i});
+        h.go(2,p.x,p.z,c.x,c.z,4.5,-.65);
+      })()`);
+      await frames(220);
+      assert.ok(await evaluate(`!document.getElementById('interact').hidden&&/脚踩开门|Foot switch/.test(document.getElementById('interactText').textContent)`),
+        'Wall foot switch must show its own interaction prompt: '+i);
+      if (mobile) {
+        const point = await buttonCenter('#interact');
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
+        await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else if (i % 2 === 0) {
+        await key('keyDown', 'KeyE'); await key('keyUp', 'KeyE');
+      } else await evaluate(`document.getElementById('interact').click()`);
+      await frames(500);
+      assert.ok(await evaluate(`window.__hospital.built[1].doorControls[${i}].door.open>.99`), 'Foot-switch prompt did not open its door: '+i);
+      pedals++;
+    }
+    for (const [x,z] of [[2.4425,24.691],[15.949,35.399]]) {
+      await evaluate(`(()=>{
+        const h=window.__hospital,b=h.built[1];
+        for(const d of b.doors){d.hold=0;d.update(10,null,'manual')}
+        h.go(2,${x},${z}-.90,${x},${z},4.5,-.12);
+      })()`);
+      await frames(220);
+      assert.ok(await evaluate(`!document.getElementById('interact').hidden&&/拉手开门|Pull handle/.test(document.getElementById('interactText').textContent)`),
+        'Medical sliding door must retain its handle interaction');
+      await evaluate(`document.getElementById('interact').click()`); await frames(500);
+      assert.ok(await evaluate(`window.__hospital.built[1].doors.find(d=>Math.hypot(d.x-${x},d.z-${z})<.002).open>.99`),
+        'Handle prompt did not open the sliding door');
+      handles++;
+    }
+    await evaluate(`(()=>{const h=window.__hospital;h.go(1,17.157,43,17.157,37.7);for(const d of h.built[1].doors){d.hold=0;d.update(10,null,'manual')}document.querySelector('input[name=doorMode][value=auto]').click()})()`);
+    return { pedals, handles, touch: mobile };
+  };
+  const medicalDoorUI = await checkMedicalDoorUI(false);
+  for (const [name,position,open] of [
+    ['surgery-entrance',[2,4.45,23.05,2.70,24.691,4.5,-.12],false],
+    ['surgery-foot-switch',[2,3.95,23.45,3.402,24.60,4.5,-.67],false],
+    ['surgery-open',[2,4.45,23.05,2.70,24.691,4.5,-.12],true],
+    ['surgery-south-door',[2,2.8,32.5,1.1475,31.001,4.5,-.16],false],
+    ['dsa-entrance',[2,17.3,33.2,15.949,35.399,4.5,-.10],false],
+    ['dsa-foot-switch',[2,15.65,34.45,14.988,35.31,4.5,-.70],false],
+    ['dsa-open',[2,17.3,33.2,15.949,35.399,4.5,-.10],true],
+    ['surgery-gateway',[2,7.1,23.749,4.801,23.749,4.5,.20],false],
+  ]) {
+    await evaluate(`(()=>{const h=window.__hospital;document.querySelector('input[name=doorMode][value=manual]').click();
+      for(const d of h.built[1].doors){d.hold=0;d.update(10,null,'manual');if(${open}&&d.controls.length)d.activate()}
+      h.go(${position.join(',')});})()`);
+    await frames(500);screenshots.push(await capture(name));
+  }
+  await evaluate(`document.querySelector('input[name=doorMode][value=auto]').click()`);
   for (const v of scene.areaGates.viewpoints) {
     const [x,y,z]=v.position,[lookX,lookY,lookZ]=v.lookAt;
     const pitch=Math.atan2(lookY-y,Math.hypot(lookX-x,lookZ-z));
@@ -951,6 +1015,15 @@ try {
     await touch('touchStart', await buttonCenter(`[data-move="${code}"]`)); await frames(); await touch('touchEnd');
     assert.ok(((await pose())[axis] - before[axis]) * direction > 0, `Chrome touch: ${code} must move in the correct direction`);
     await stopCheck(`Chrome touch: releasing ${code} must stop movement`);
+  }
+  const mobileMedicalDoorUI = await checkMedicalDoorUI(true);
+  for (const [name,position] of [
+    ['mobile-surgery-door',[2,4.45,23.05,2.70,24.691,4.5,-.12]],
+    ['mobile-dsa-door',[2,17.3,33.2,15.949,35.399,4.5,-.10]],
+    ['mobile-surgery-gateway',[2,7.1,23.749,4.801,23.749,4.5,.20]],
+  ]) {
+    await evaluate('window.__hospital.go('+position.join(',')+')');
+    await frames();screenshots.push(await capture(name));
   }
   await evaluate('window.__hospital.go(1,7.98,16.1,7.98,8.6,0,.13)');await frames();screenshots.push(await capture('mobile-pharmacy-gynaecology-signs'));
   const mobileDentalUnit = await evaluate(`(async()=>{
@@ -1062,8 +1135,18 @@ try {
   })()`);
   assert.equal(offlineDentistry,true,'Offline map must include the rebuilt dental unit viewpoint');
   await frames();screenshots.push(await capture('dentistry-offline'));
+  const offlineMedicalViews = await evaluate(`(()=>{
+    const names=['急诊手术室','手术室入口','DSA 入口'];let count=0;
+    for(const name of names){
+      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[1].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
+      if(!button)return count;button.click();if(document.getElementById('guide').open)return count;count++;
+    }return count;
+  })()`);
+  assert.equal(offlineMedicalViews,3,'Offline map must include the renamed operating room and both sliding-door viewpoints');
+  await frames(400);screenshots.push(await capture('medical-door-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

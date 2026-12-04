@@ -64,7 +64,8 @@ export function doorDesign(floor, item, edge, room) {
   if (resusEntrance(floor, edge)) {
     return { kind: 'resus', body: finish.resusDoor, vision: [.29, .52], lettering: true };
   }
-  if (['or', 'dsa'].includes(room?.kind)) return { kind: room.kind, body: finish.surgicalDoor, vision: [.36, .56] };
+  if (['or', 'dsa'].includes(room?.kind)) return { kind: room.kind, body: finish.surgicalDoor,
+    vision: [.36, .56], medicalSlide: item.medicalSlide };
   if (['ct', 'dr'].includes(room?.kind)) return { kind: 'shielded', body: finish.imagingDoor, vision: [.25, .42] };
   if (room?.kind === 'resus') return { kind: 'resus', body: finish.resusDoor, vision: [.27, .52] };
   if (item.glazed) return { kind: 'glass', glazed: true };
@@ -120,7 +121,7 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
   if (text) for (const side of [-1, 1]) {
     sign(g, 0, .63, side * .030, side < 0 ? Math.PI : 0, .24, .60, text, '', { theme: 'emergency', kind: 'vertical' });
   }
-  if (['or', 'dsa', 'shielded'].includes(design.kind)) {
+  if (['or', 'dsa', 'shielded'].includes(design.kind) && !design.medicalSlide) {
     for (const side of [-1, 1]) block(g, MAT.steel, width * .32, 1.02, side * .029, .085, .26, .008);
   }
   if (design.kind === 'shielded') {

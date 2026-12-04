@@ -1,0 +1,128 @@
+import * as THREE from 'three';
+import { MAT } from './materials.js';
+import { finish, sign } from './finishes.js';
+import { block, polygonEdges, span } from './geometry.js';
+
+// User-requested fit-out on 建筑15's existing jambs. Keep the extracted CAD
+// doors and reference strokes intact; only the walkthrough's leaves change.
+// M1523: DOOR 4874/4959; M1023: WALL-增加 4938/4813; DSA: ZDM15-Q4.
+const fitouts = [
+  { at: [2.4425, 24.691], room: '急诊手术室', direction: -1, face: 1 },
+  { at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: -1, switchGap: .17 },
+  { at: [-.030, 26.3315], room: '急诊手术室', direction: 1, face: -1 },
+  { at: [15.949, 35.399], room: 'DSA', direction: 1, face: 1 },
+  { at: [21.300, 36.6435], room: 'DSA', direction: 1, face: 1 },
+];
+
+export function medicalDoorFitouts(floor) {
+  if (floor.id !== 2) return floor.doors;
+  return floor.doors.map(item => {
+    const edge = span(item.a, item.b);
+    const fitout = fitouts.find(({ at }) => Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
+    return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
+      medicalSlide: { direction: fitout.direction, face: fitout.face, switchGap: fitout.switchGap ?? .21 } } : item;
+  });
+}
+
+export function footSwitchRecesses(floor) {
+  const faces = floor.walls.flatMap(polygonEdges).map(([a, b]) => ({ a, b, ...span(a, b) }));
+  return floor.doors.flatMap(item => {
+    if (!item.medicalSlide) return [];
+    const edge = span(item.a, item.b);
+    const along = -item.medicalSlide.direction * (edge.length / 2 + item.medicalSlide.switchGap);
+    const x = edge.x + edge.dx * along, z = edge.z + edge.dz * along;
+    return [-1, 1].map(side => {
+      const wall = faces.find(face => {
+        const normal = -(face.x - edge.x) * edge.dz + (face.z - edge.z) * edge.dx;
+        const t = (x - face.a[0]) * face.dx + (z - face.a[1]) * face.dz;
+        return Math.abs(face.dx * edge.dx + face.dz * edge.dz) > .999
+          && Math.abs(normal - side * item.depth / 2) < .015 && t > .15 && t < face.length - .15;
+      });
+      if (!wall) throw new Error(`脚踏槽缺少门边实墙：${item.room} / ${edge.x},${edge.z} / ${side}`);
+      const offset = -(wall.x - edge.x) * edge.dz + (wall.z - edge.z) * edge.dx;
+      return { item, side, x: x - edge.dz * offset, z: z + edge.dx * offset,
+        yaw: edge.yaw + (side < 0 ? Math.PI : 0), width: .26, low: .09, high: .35, depth: .065 };
+    });
+  });
+}
+
+export function medicalDoorTrack(node, width, height, depth, { direction, face }) {
+  const track = new THREE.Group();
+  track.name = '横拉门上导轨';
+  track.position.set(direction * width / 2, height + .105, face * (depth / 2 + .055));
+  block(track, finish.doorFrame, 0, 0, 0, width * 2 + .09, .145, .14);
+  block(track, MAT.steel, 0, -.077, 0, width * 2 + .025, .012, .055);
+  for (const end of [-1, 1]) block(track, finish.frame, end * (width + .03), 0, 0, .025, .15, .15);
+  node.add(track);
+  return track;
+}
+
+export function medicalPullHandles(leaf, width, direction, face) {
+  for (const side of [-1, 1]) {
+    const handle = new THREE.Group();
+    handle.name = '横拉门手动拉手';
+    handle.position.set(-direction * (width / 2 - .14), 1.02, 0);
+    handle.userData.pullHandle = { side };
+    block(handle, MAT.steel, 0, 0, side * .031, .085, .46, .01);
+    if (side === face) {
+      for (const y of [-.18, .18]) block(handle, MAT.steel, 0, y, side * .06, .028, .025, .058);
+      block(handle, MAT.steel, 0, 0, side * .089, .026, .385, .026);
+    } else {
+      // A low-profile finger pull clears the wall when this face parks over
+      // it. A second projecting bar would otherwise slide into the masonry.
+      block(handle, MAT.plasticDark, 0, 0, side * .037, .052, .29, .002);
+      for (const edge of [-1, 1]) {
+        block(handle, MAT.steel, edge * .032, 0, side * .041, .012, .31, .01);
+        block(handle, MAT.steel, 0, edge * .15, side * .041, .052, .012, .01);
+      }
+      block(handle, MAT.steel, .015, 0, side * .045, .015, .23, .012);
+    }
+    leaf.add(handle);
+  }
+}
+
+export function footSwitch(group, recess, door) {
+  const root = new THREE.Group();
+  root.name = `${recess.item.room} · 墙脚方形脚踏槽`;
+  root.position.set(recess.x, (recess.low + recess.high) / 2, recess.z);
+  root.rotation.y = recess.yaw;
+  root.userData.footSwitch = { width: recess.width, depth: recess.depth, side: recess.side };
+  const size = recess.width;
+  block(root, MAT.plasticDark, 0, 0, -recess.depth - .004, size, size, .008);
+  for (const side of [-1, 1]) {
+    block(root, MAT.steel, side * (size + .014) / 2, 0, -.026, .014, size + .028, .078);
+    block(root, MAT.steel, 0, side * (size + .014) / 2, -.026, size, .014, .078);
+    block(root, finish.doorFrame, side * (size + .024) / 2, 0, .006, .024, size + .048, .012);
+    block(root, finish.doorFrame, 0, side * (size + .024) / 2, .006, size, .024, .012);
+  }
+  const pedal = block(root, MAT.steel, 0, -.083, -.027, .20, .019, .072);
+  pedal.name = '脚踏压板';
+  pedal.userData.keepSeparate = true;
+  pedal.rotation.x = -.16;
+  block(root, finish.exit, 0, .112, -.006, .084, .009, .009);
+  sign(root, 0, .218, .013, 0, .30, .10, '脚踩开门', '', { theme: 'light', kind: 'room' });
+  group.add(root);
+  const nx = Math.sin(recess.yaw), nz = Math.cos(recess.yaw);
+  return {
+    type: 'footSwitch', x: recess.x + nx * .045, z: recess.z + nz * .045,
+    targetHeight: root.position.y, range: 1.05, label: `${recess.item.room} · 脚踩开门`, door, root, pressed: 0,
+    activate() { this.pressed = .32; door.activate(); },
+    canReach(pos) {
+      if ((pos.x - recess.x) * nx + (pos.z - recess.z) * nz < .02) return false;
+      for (const t of [.25, .5, .75, .93]) {
+        if (!door.collision.clear(THREE.MathUtils.lerp(pos.x, this.x, t),
+          THREE.MathUtils.lerp(pos.z, this.z, t), .025, false)) return false;
+      }
+      return true;
+    },
+    update(dt, pos) {
+      if (pos) {
+        const dx = pos.x - recess.x, dz = pos.z - recess.z;
+        const across = dx * nx + dz * nz, along = dx * nz - dz * nx;
+        if (across > .20 && across < .48 && Math.abs(along) < .21 && this.canReach(pos)) this.activate();
+      }
+      this.pressed = Math.max(0, this.pressed - dt);
+      pedal.rotation.x = this.pressed ? .06 : -.16;
+    },
+  };
+}

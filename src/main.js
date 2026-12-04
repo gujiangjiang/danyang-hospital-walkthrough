@@ -222,7 +222,7 @@ function run() {
       } else ui.toast(`${car.id} 正在运行`);
     } else if (item.type === 'panel') ui.elevator(item.car);
     else if (item.type === 'exhibit') ui.examine(item);
-    else if (doorMode === 'manual') item.activate();
+    else if (item.type === 'footSwitch' || doorMode === 'manual') item.activate();
   }
 
   function start() {
@@ -254,14 +254,15 @@ function run() {
     if (car) return { type: 'panel', car, label: `${car.id} · 选择楼层` };
     const frontX = -Math.sin(player.yaw), frontZ = -Math.cos(player.yaw);
     let best = null, score = Infinity;
-    for (const item of [...world.doors, ...world.exhibits, ...lifts.lobbyTargets]) {
+    for (const item of [...world.doorControls, ...world.doors, ...world.exhibits, ...lifts.lobbyTargets]) {
       if (item.type === 'door' && (doorMode === 'auto' || item.open > .42 || item.target)) continue;
+      if (item.type === 'footSwitch' && (item.door.open > .42 || item.door.target)) continue;
       const dx = item.x - p.x, dz = item.z - p.z;
       const d = Math.hypot(dx, dz);
       if (d >= item.range) continue;
       const alignment = (dx * frontX + dz * frontZ) / Math.max(d, .001);
       if (alignment < (d > .85 ? .49 : -.12)) continue;
-      if (item.type === 'door' && !item.canReach(p)) continue;
+      if ((item.type === 'door' || item.type === 'footSwitch') && !item.canReach(p)) continue;
       const rank = d + (1 - alignment) * .64 + (item.type === 'door' ? .08 : 0);
       if (rank < score) { score = rank; best = item; }
     }

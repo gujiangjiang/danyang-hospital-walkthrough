@@ -2,6 +2,7 @@ import source from './plan-data.json';
 import clinicDutyRooms from './clinic-duty-rooms.json';
 import { inPolygon } from './geometry.js';
 import { RESTROOMS } from './restrooms.js';
+import { medicalDoorFitouts } from './medical-doors.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -67,8 +68,8 @@ export const DIRECTORY = {
       viewpoint('急诊手术室', '手术台 · 无影灯与麻醉设备', 3.65, 28.75, 2.7, 27.52, 'or'),
       viewpoint('DSA', '急诊手术及 DSA · 介入设备与控制室', 19.8, 39.95, 17.8, 39.45, 'or'),
       viewpoint('男更衣室', '急诊部 · 医护换装与值班区', 54.0, 15.85, 54.9, 16.8, 'staff'),
-      viewpoint('手术室入口', '透明观察窗 · 门上手术中警示灯', 4.70, 23.70, 2.443, 24.691, 'or'),
-      viewpoint('DSA 入口', 'ZDM15-Q4 防护推拉门 · 放射中警示灯', 17.50, 34.0, 15.95, 35.399, 'dsa'),
+      viewpoint('手术室入口', '横拉门 · 手动拉手、墙脚脚踏槽与绿色手术中屏', 4.45, 23.05, 2.70, 24.691, 'or', -.12),
+      viewpoint('DSA 入口', '防护横拉门 · 手动拉手、墙脚脚踏槽与绿色放射中屏', 17.50, 34.0, 15.95, 35.399, 'dsa', -.16),
       viewpoint('输液区入口导向', '电梯厅出门右转 · 输液、急诊手术与DSA', 40.044, 9.50, 40.044, 14.37, 'infusion', .24),
     ],
   },
@@ -148,7 +149,7 @@ function enrich(floor) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
   }
-  return { ...floor, ...DIRECTORY[floor.id], y: LEVELS[floor.id], districts, staffRooms };
+  return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor), y: LEVELS[floor.id], districts, staffRooms };
 }
 
 export const FLOORS = source.floors.map(enrich);
