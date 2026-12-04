@@ -9,7 +9,7 @@ import fitz
 from shapely import union_all
 from shapely.geometry import Polygon, box
 
-from cad_annotations import ANNOTATIONS, annotation_paths
+from cad_annotations import ANNOTATIONS, OPENING_CODES, annotation_paths, reviewed_annotations
 from extract_plans import ROOT, metres
 
 
@@ -21,8 +21,8 @@ NOTE_CLEARANCES = {
     2: [(34.90, 22.02, 36.74, 22.32), (46.31, 22.02, 47.60, 22.31),
         (26.31, 5.80, 27.16, 6.22), (47.80, 21.49, 48.13, 22.31),
         (34.90, 21.49, 35.17, 21.77), (16.76, 27.55, 17.12, 27.72),
-        (21.58, 36.97, 21.92, 37.27), (14.55, 39.15, 14.89, 39.44),
-        (.18, 26.63, .50, 26.81)],
+         (21.58, 36.97, 21.92, 37.27), (14.55, 39.15, 14.89, 39.44),
+         (.18, 26.63, .50, 26.81), (16.82, 26.00, 17.14, 26.40)],
     3: [(17.80, 29.18, 18.63, 29.60), (41.59, .68, 41.90, .98),
         (16.76, 27.55, 17.12, 27.72)],
 }
@@ -40,27 +40,30 @@ def main():
         with fitz.open(pdf) as doc:
             drawings = doc[0].get_drawings()
         excluded = annotation_paths(drawings, number)
-        assert len(excluded) == sum(hi - lo + 1 for lo, hi, _ in ANNOTATIONS[number]), '注记清单存在重叠路径'
+        reviewed = list(reviewed_annotations(number))
+        assert len(excluded) == sum(hi - lo + 1 for lo, hi, _, _ in reviewed), '注记清单存在重叠路径'
         walls = union_all([Polygon(p[0], p[1:]) for p in floor['walls']])
         for bounds in NOTE_CLEARANCES[number]:
             assert walls.intersection(box(*bounds)).area < .00001, (number, '描述文字仍被误读为实体墙', bounds)
         rows = []
-        for lo, hi, text in ANNOTATIONS[number]:
-            rect = fitz.Rect(drawings[lo]['rect'])
-            for path in drawings[lo:hi + 1]:
-                rect |= path['rect']
+        for lo, hi, text, layer in reviewed:
+            rects = [drawings[i]['rect'] for i in range(lo, hi + 1)]
+            # fitz.Rect union ignores degenerate horizontal/vertical strokes;
+            # use every endpoint so partial F/H glyphs are included as well.
+            rect = fitz.Rect(min(r.x0 for r in rects), min(r.y0 for r in rects),
+                             max(r.x1 for r in rects), max(r.y1 for r in rects))
             bounds = [*metres(rect.tl), *metres(rect.br)]
-            rows.append(f'| {lo}–{hi} | {text} | ' + ', '.join(f'{v:.3f}' for v in bounds) + ' |')
+            rows.append(f'| {lo}–{hi} | {layer} | {text} | ' + ', '.join(f'{v:.3f}' for v in bounds) + ' |')
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
         sections.append(f'## {number}F / 建筑{number + 13}\n\n'
                         f'{len(rows)}组、{len(excluded)}条注记路径；原PDF SHA-256：`{digest}`。\n\n'
-                        '| 原图路径号 | 已读说明 / 编号 | 注记及引线范围 x₀, z₀, x₁, z₁（m） |\n'
-                        '| --- | --- | --- |\n' + '\n'.join(rows))
+                        '| 原图路径号 | 图层 | 已读说明 / 编号 | 注记及引线范围 x₀, z₀, x₁, z₁（m） |\n'
+                        '| --- | --- | --- | --- |\n' + '\n'.join(rows))
         print(f'{number}F: {len(rows)}组/{len(excluded)}条原图注记已复核；{len(NOTE_CLEARANCES[number])}处假墙范围保持空净')
     if args.write_report:
         text = ('# CAD 描述文字与实体构件复核\n\n'
                 '复核日期：2026-12-05。检查三张未经改写的建筑14–16主平面，并分别隔离墙体图层、'
-                '放大阅读矢量字形、引线和端点。`WALL-增加`同时包含真实墙、门窗、说明文字和窗编号；'
+                 '放大阅读矢量字形、引线和端点。`WALL-增加`与`WINDOW`同时包含真实墙、门窗、说明文字和窗编号；'
                 '图层名不能单独作为实体依据。下表路径号从0起计，含起止两端。\n\n'
                 '修复在读取原图路径时排除已确认的字形、引线、箭头和文字下划线；'
                 '不按整块注记外包框删除建筑几何。文字附近的封堵墙虚线框、真实门垛及天井防火窗'
@@ -69,7 +72,11 @@ def main():
                 '本次清除的误读包括一层CT/DR说明及入口净高注记、三层天井东侧FC甲1编号、'
                 '二层检验通道“新增门洞”及门厅上空“防火墙 / 耐火极限不低于3.00h”等字形、'
                 '三层主任办公室侧防火窗说明及避难区说明，以及二层DSA两处M10-Q4和手术区M1023门编号。'
-                'DSA小门与库房之间原假柱来自M10-Q4字形的配对，实际墙角和结构柱保留；16处误读范围设独立空净回归；'
+                 'DSA小门与库房之间原假柱来自M10-Q4字形的配对，实际墙角和结构柱保留。'
+                 '全图继续核对286组剩余WALL-增加路径，并逐项排除144组625条门窗编号路径；'
+                 '确认二层休息室入口的M1023字形仍形成约0.209m²的假墙，已清除。'
+                 '其余编号多数此前被面积、连续面或开口规则挡住，现从源输入明确排除，不能把144组等同于144处现存假墙。'
+                 '17处误读范围设独立空净回归；完整图层与315条房间文字的处理见[全图复核](cad-full-audit.md)；'
                 '结构柱、门洞和天井窗另由原始矢量检查验证。\n\n'
                 '下图按同一原图裁区并列显示原CAD、修复前与修复后墙体覆盖；红色为模型墙体。'
                 '“新增门洞”的字形曾在二层检验通道中形成额外墙块，真实北侧墙线仍保留。\n\n'

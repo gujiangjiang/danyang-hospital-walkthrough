@@ -97,7 +97,7 @@ const roomKinds = {
   急诊检验: 'lab', 检验大厅: 'lab', 采样: 'sampling', 试剂库: 'store', 水处理: 'plant', 清洗: 'scrub',
   成人输液区: 'infusion', 儿童输液区: 'infusion', 雾化: 'infusion', 注射: 'treatment', 穿刺: 'treatment',
   护士站: 'nurse', 预检分诊: 'triage', 挂号收费: 'reception', 导医: 'desk', 工作站: 'nurse', 配餐: 'service',
-  更衣室: 'locker', 男更衣室: 'locker', 女更衣室: 'locker', 更值: 'locker', 铅防护: 'locker',
+  更衣室: 'locker', 男更衣室: 'locker', 女更衣室: 'locker', 更值: 'locker',
   首席值班: 'duty', 值班: 'duty', 休息室: 'duty', 医务人员休息室: 'duty', 急诊值班: 'duty',
   '阅片/值班': 'control', 急诊示教会议: 'meeting', 谈话: 'office', 谈话间: 'office', 办公: 'office', 主任: 'office', 医办: 'office',
   卫生间: 'wc', 残厕: 'wc', 盥洗间: 'wash', 卫浴: 'wash', 洁具: 'store', 被服: 'store', 倒便: 'wash',
@@ -131,9 +131,14 @@ function enrich(floor) {
     眼科: '急诊眼科', 耳鼻喉科: '急诊耳鼻喉科', 急诊妇产科: '急诊妇科',
     心电: '心电图室', 口腔科: '急诊口腔科', B超: '超声科', 残厕: '卫生间', 预留急诊手术: '急诊手术室',
   };
+  // 建筑16 has a two-line “EICU / 准备” label in the southern preparation
+  // room. The reviewed manual label below names that cell once; do not turn
+  // the EICU prefix into a second intensive-care district.
+  const preparation = floor.id === 3 ? floor.rooms.find(p => inPolygon(p, 6.17, 37.80)) : null;
   const labelled = floor.labels.flatMap(([name, [x, z]]) => {
+    if (preparation && ['EICU', '准备'].includes(name) && inPolygon(preparation, x, z)) return [];
     const kind = roomKinds[name] ?? (/^[2345]人间$/.test(name) ? 'ward' : null);
-    return kind ? [{ name: displayNames[name] ?? name, kind, x, z }] : [];
+    return kind ? [{ name: displayNames[name] ?? name, sourceLabel: name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
   const staffRooms = clinicDutyRooms[floor.id] ?? [];
