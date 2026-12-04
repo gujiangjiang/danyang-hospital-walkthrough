@@ -77,6 +77,7 @@ const names = new Map(Object.entries({
   '急诊妇科检查床': 'Gynecology Examination Couch', '胸痛卒中': 'Chest Pain and Stroke Clinic',
   '口腔科': 'Emergency Dentistry', '急诊口腔科': 'Emergency Dentistry', 'B超': 'Ultrasound', '超声科': 'Ultrasound',
   '转角电脑诊桌 · 口腔综合治疗椅': 'L-shaped workstation · integrated dental treatment chair',
+  '横置检查床 · 门侧转角隐私帘': 'Sideways examination couch · entrance-side privacy curtain',
   '急诊就诊指引': 'Emergency Visit Guide', '急诊科宣传栏': 'Emergency Department Information',
   '预检分诊': 'Triage', '挂号收费': 'Registration & Cashier', '卫生间': 'Restroom',
   'CT': 'CT', 'DR': 'DR', '急诊输液区': 'Emergency Infusion', '成人输液区': 'Adult Infusion',

@@ -1309,7 +1309,7 @@ export function medCart() {
   return g;
 }
 
-export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12 } = {}) {
+export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12, opaque = false } = {}) {
   const g = new THREE.Group();
   put(g, box(len, .035, .045, MAT.aluminium), 0, y, 0);
   for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
@@ -1324,7 +1324,7 @@ export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12
     if (vertices.getY(i) < -height * .42) vertices.setY(i, vertices.getY(i) + .012 * Math.cos(wave));
   }
   cloth.computeVertexNormals();
-  const c = new THREE.Mesh(cloth, MAT.curtain);
+  const c = new THREE.Mesh(cloth, opaque ? MAT.privacyCurtain : MAT.curtain);
   c.position.set(start + width / 2, y - height / 2, 0);
   g.add(c);
   for (let i = 0; i < 7; i++) {

@@ -83,7 +83,7 @@ export function checkClinicRoutes(h, { inPolygon, boundaryDistanceSq }) {
     const destination = duty?.anchor ?? internal;
     const route = path(destination);
     const wideAisle = name === '急诊妇科'
-      ? [[5.4, entry.z], [4.4, 10.9], [3.25, 10.9], [2.65, staffDoor.z], [2.05, staffDoor.z]]
+      ? [[5.4, entry.z], [4.4, 10.9], [3.25, 10.9], [3.13, 10.965], [2.65, staffDoor.z], [2.05, staffDoor.z]]
       : name === '急诊口腔科'
         ? [[5.4, entry.z], [5.4, 18.12], [2.05, 18.12], [2.05, staffDoor.z]] : null;
     if (wideAisle) {

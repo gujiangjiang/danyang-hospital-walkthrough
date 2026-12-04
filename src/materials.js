@@ -281,6 +281,10 @@ export function initMaterials() {
     map: T.curtain, color: 0xe8f0f3, roughness: 0.95, transparent: true, opacity: 0.92,
     side: THREE.DoubleSide,
   });
+  MAT.privacyCurtain = MAT.curtain.clone();
+  MAT.privacyCurtain.name = '不透明隐私帘布';
+  MAT.privacyCurtain.transparent = false;
+  MAT.privacyCurtain.opacity = 1;
   MAT.bedSheet = std({ color: 0xf5f7f6, roughness: 0.95 });
   MAT.blanket = std({ color: 0x7fa9bb, roughness: 0.95 });
 

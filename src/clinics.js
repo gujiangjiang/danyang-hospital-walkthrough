@@ -11,13 +11,16 @@ const clinics = {
     desks: [{ top: [4.149, 8.700, 4.847, 10.190], turn: [3.247, 8.700, 4.149, 9.089],
       yaw: WEST, computer: [4.59, 9.09], seat: [3.75, 9.57] }],
     fixtures: [
-      // Turn the couch across the north bay. Its foot, trolley and stool
-      // must leave the south aisle continuous past the CAD hand-wash basin.
-      ['截石位检查床', prop.gynecologyBed, 2.46, 9.92, EAST, 1.14, 1.91],
+      // Turn the examination end away from the doctor's desk: head north,
+      // foot south. Leave the south aisle clear of the CAD washbasin.
+      ['截石位检查床', prop.gynecologyBed, 2.03, 9.64, SOUTH, 1.14, 1.91],
       ['妇科检查设备车', prop.medCart, 5.25, 8.99, SOUTH, .60, .46],
       ['就诊圆凳', prop.roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
-    curtain: [2.46, 10.52, SOUTH, 2.00],
+    // Close the entrance-facing side and its south return, so an open clinic
+    // door does not expose the patient. Keep the aisle outside the curtain.
+    curtains: [[2.86, 9.67, WEST, 2.00, 0], [2.17, 10.60, SOUTH, 1.52, 0]],
+    opaqueCurtains: true,
   },
   心电图室: {
     // P-家具 18328–18483, 18659–18674: PC, ECG cart and the north-wall bed.
@@ -154,16 +157,16 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
 export function furnishClinics({ group, place }, floor) {
   const furnished = new Set();
   if (floor.id !== 1) return furnished;
-  for (const [name, { desks, fixtures = [], curtain }] of Object.entries(clinics)) {
+  for (const [name, { desks, fixtures = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
     for (const desk of desks) installWorkstation(place, name, desk);
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
       item.name = `${name} · ${label}`;
       place(item, x, z, yaw, [width, depth]);
     }
-    if (curtain) {
-      const [x, z, yaw, length] = curtain;
-      const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted: .76 });
+    for (const [x, z, yaw, length, retracted = .76] of curtains) {
+      const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque: opaqueCurtains });
+      rail.name = `${name} · 床旁隐私帘`;
       rail.position.set(x, 0, z);
       rail.rotation.y = yaw;
       group.add(rail);
