@@ -6,6 +6,7 @@ import path from 'node:path';
 import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
 import { checkAreaGateSigns } from './check_wayfinding.mjs';
 import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_routes.mjs';
+import { checkClinicRoutes } from './check_clinic_routes.mjs';
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -349,22 +350,22 @@ try {
     if (message.error) entry.reject(new Error(JSON.stringify(message.error)));
     else entry.resolve(message.result);
   });
-  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+  const send = (method, params = {}, sessionId, timeoutMs = 30000) => new Promise((resolve, reject) => {
     const id = ++nextId;
-    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 30000);
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, timeoutMs);
     pending.set(id, { resolve, reject, timeout });
     socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
   });
   const version = await send('Browser.getVersion');
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-  const command = (method, params) => send(method, params, sessionId);
+  const command = (method, params, timeoutMs) => send(method, params, sessionId, timeoutMs);
   const loaded = () => new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('Page load timed out')), 30000);
     loadWaiters.add(() => { clearTimeout(timeout); resolve(); });
   });
-  const evaluate = async expression => {
-    const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  const evaluate = async (expression, timeoutMs) => {
+    const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, timeoutMs);
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
@@ -547,9 +548,10 @@ try {
   assert.equal(await evaluate('window.__hospital.player.yaw'), dragged, 'Chrome: releasing left mouse must end camera motion');
   assert.equal(await evaluate('document.pointerLockElement'), null, 'Chrome must never auto-lock the pointer');
 
+  // 全场景一次核对三层实体、导视、门扇及家具，单独放宽CDP时限。
   const scene = await evaluate(`(async()=>{
     const h=window.__hospital;
-    const {rectangle,wallContinuity,inPolygon}=await import('/src/geometry.js');
+    const {rectangle,wallContinuity,inPolygon,boundaryDistanceSq}=await import('/src/geometry.js');
     const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
@@ -776,6 +778,7 @@ try {
     assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
     h.ui.closeGuide();
     const clinicWorkstations=(${checkClinicWorkstations.toString()})(h,THREE,inPolygon,currentRoom,footprintsOverlap);
+    const clinicRoutes=(${checkClinicRoutes.toString()})(h,{inPolygon,boundaryDistanceSq});
     const staffRooms=(${checkStaffRooms.toString()})(h,THREE,currentRoom);
     const pediatrics=(${checkPediatrics.toString()})(h,THREE,currentRoom);
     let gatewayMapViews=0;
@@ -804,8 +807,8 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
-  })()`);
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+  })()`, 90000);
   await frames();
   const capture = async name => {
     const { data } = await command('Page.captureScreenshot', { format: 'png' });

@@ -11,11 +11,13 @@ const clinics = {
     desks: [{ top: [4.149, 8.700, 4.847, 10.190], turn: [3.247, 8.700, 4.149, 9.089],
       yaw: WEST, computer: [4.59, 9.09], seat: [3.75, 9.57] }],
     fixtures: [
-      ['截石位检查床', prop.gynecologyBed, 2.394, 9.727, SOUTH, 1.12, 1.91],
-      ['妇科检查设备车', prop.medCart, 3.28, 10.63, WEST, .60, .46],
-      ['就诊圆凳', prop.roundStool, 4.485, 10.57, SOUTH, .35, .35],
+      // Turn the couch across the north bay. Its foot, trolley and stool
+      // must leave the south aisle continuous past the CAD hand-wash basin.
+      ['截石位检查床', prop.gynecologyBed, 2.46, 9.92, EAST, 1.14, 1.91],
+      ['妇科检查设备车', prop.medCart, 5.25, 8.99, SOUTH, .60, .46],
+      ['就诊圆凳', prop.roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
-    curtain: [2.975, 9.62, WEST, 1.65],
+    curtain: [2.46, 10.52, SOUTH, 2.00],
   },
   心电图室: {
     // P-家具 18328–18483, 18659–18674: PC, ECG cart and the north-wall bed.
@@ -29,12 +31,14 @@ const clinics = {
   },
   急诊口腔科: {
     // North counter and basin (0:13271–13285); chair axis FF-活动家具 12314.
-    desks: [{ top: [3.39, 15.33, 5.586, 15.883], turn: [3.39, 15.883, 3.883, 16.260],
+    // The CAD counter is straight: add its short return at the east end so
+    // the treatment chair can sit farther north with a clear aisle behind it.
+    desks: [{ top: [3.39, 15.33, 5.586, 15.883], turn: [5.146, 15.883, 5.586, 16.260],
       yaw: SOUTH, computer: [4.76, 15.543], seat: [4.824, 16.191] }],
     fixtures: [
-      ['口腔综合治疗椅', prop.dentalChair, 3.49, 17.108, WEST, 1.45, 2.00],
+      ['口腔综合治疗椅', prop.dentalChair, 3.49, 16.80, WEST, 1.45, 2.00],
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
-      ['诊疗圆凳', prop.roundStool, 4.70, 17.99, SOUTH, .35, .35],
+      ['诊疗圆凳', prop.roundStool, 4.80, 17.45, SOUTH, .35, .35],
     ],
   },
   胸痛卒中: {
@@ -79,7 +83,9 @@ const clinics = {
     // 00家具 5004–5005, south-wall return and west-facing PC.
     desks: [{ top: [2.925, 33.922, 3.624, 35.413], turn: [2.024, 35.018, 2.925, 35.413],
       yaw: WEST, computer: [3.423, 35.061], seat: [2.54, 34.54] }],
-    fixtures: [['就诊圆凳', prop.roundStool, 3.235, 33.535, SOUTH, .35, .35]],
+    // Keep the north passage between the basin and desk free all the way
+    // to the staff-room door; the patient sits on the east side of the desk.
+    fixtures: [['就诊圆凳', prop.roundStool, 4.35, 33.60, SOUTH, .35, .35]],
   },
   急诊综合科: {
     // 00家具 4728–4729 / 4770–4771: two separate mirrored L-shaped desks.
