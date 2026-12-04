@@ -614,78 +614,127 @@ export function dentalChair() {
   g.add(lamp);
   // The chair-side control tray is cantilevered from a visible support arm,
   // rather than appearing as an unsupported floating block.
+  put(g, box(.61, .10, .19, MAT.plasticGrey), -.28, .42, -.07);
+  put(g, box(.10, .42, .11, MAT.plasticWhite), -.52, .60, -.07);
   const consoleArm = box(.045, .035, .36, MAT.chrome);
   consoleArm.position.set(-.46, .77, -.005); consoleArm.rotation.y = -.12; g.add(consoleArm);
-  put(g, box(.24, .12, .22, MAT.plasticGrey), -.54, .80, .10);
-  put(g, box(.19, .035, .17, MAT.corian), -.54, .87, .10);
-  return g;
-}
-
-export function dentalUnit() {
-  const g = new THREE.Group();
-  // A compact wheeled pedestal anchors the delivery console to the floor.
-  put(g, box(.42, .07, .38, MAT.darkMetal), 0, .085, 0);
-  put(g, box(.27, .48, .29, MAT.plasticWhite), 0, .35, -.015);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, cyl(.045, .035, MAT.rubber, 12), sx * .17, .04, sz * .14).rotation.z = Math.PI / 2;
-    put(g, box(.025, .12, .025, MAT.chrome), sx * .17, .14, sz * .14);
-  }
-  put(g, box(.30, .16, .32, MAT.plasticWhite), 0, .68, 0);
-  put(g, box(.24, .055, .25, MAT.plasticGrey), 0, .79, .01);
-  put(g, box(.13, .12, .08, MAT.plasticDark), 0, .90, .075);
-  put(g, box(.09, .08, .018, MAT.screen), 0, .90, .12);
-  const arm = box(.045, .045, .42, MAT.chrome);
-  arm.position.set(-.24, .79, -.12); arm.rotation.y = -.64; g.add(arm);
-  const tray = box(.46, .035, .28, MAT.plasticWhite);
-  tray.position.set(-.43, .95, -.32); tray.rotation.y = -.30; g.add(tray);
+  put(g, box(.37, .10, .31, MAT.plasticWhite), -.54, .84, .12);
+  put(g, box(.15, .065, .093, MAT.plasticDark), -.55, .92, .059);
+  put(g, box(.105, .008, .056, MAT.screen), -.55, .955, .059);
   for (let i = 0; i < 3; i++) {
+    const x = -.64 + i * .075;
+    put(g, box(.036, .10, .043, MAT.chrome), x, .825, .272);
     const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-.28 - i * .09, .80, -.08), new THREE.Vector3(-.36 - i * .08, .60, -.19),
-      new THREE.Vector3(-.48 - i * .07, .51, -.26),
-    ]), 10, .012, 6), new THREE.MeshStandardMaterial({ color: [0x2c92a1, 0xc2a34e, 0x85939a][i], roughness: .55 }));
+      new THREE.Vector3(x, .79, .272), new THREE.Vector3(x, .60 - i * .026, .231),
+      new THREE.Vector3(x, .66, .088), new THREE.Vector3(x, .80, .034),
+    ]), 12, .009, 6), MAT.plasticDark);
     g.add(hose);
   }
-  put(g, cyl(.04, .16, MAT.chrome, 14), .08, .86, .02);
-  put(g, cyl(.035, .10, MAT.plasticWhite, 14), .08, .97, .02);
+  // The rinse bowl and lamp mast share the chair's services pedestal.
+  put(g, box(.56, .10, .21, MAT.plasticGrey), .27, .38, -.23);
+  put(g, box(.21, .46, .26, MAT.plasticWhite), .52, .58, -.23);
+  washBowl(g, .56, .84, -.16, .116);
+  put(g, cyl(.026, .93, MAT.chrome), .48, 1.26, -.28);
+  put(g, cyl(.024, .13, MAT.chrome), .63, .895, -.23);
   return g;
 }
 
 export function gynecologyBed() {
   const g = new THREE.Group();
-  put(g, box(.72, .13, 1.86, MAT.plasticWhite), 0, .66, 0);
-  put(g, box(.68, .10, 1.78, MAT.bedSheet), 0, .77, 0);
-  put(g, box(.44, .07, .31, MAT.bedSheet), 0, .85, -.62);
-  put(g, box(.68, .05, .40, MAT.blanket), 0, .84, .51);
+  const back = new THREE.Group();
+  put(back, cushion(.68, .13, .94, .045, MAT.corianBlue), 0, 0, 0);
+  put(back, cushion(.43, .080, .24, .03, MAT.bedSheet), 0, .085, -.30);
+  back.rotation.x = .22;
+  put(g, back, 0, .87, -.44);
+  put(g, box(.70, .13, .51, MAT.plasticWhite), 0, .67, .17);
+  put(g, cushion(.68, .105, .40, .045, MAT.corianBlue), 0, .788, .085);
+  const tray = put(g, box(.39, .048, .29, MAT.steel), 0, .61, .52);
+  tray.rotation.x = .08;
   put(g, cyl(.13, .58, MAT.steel, 18), 0, .31, .04);
   put(g, box(.58, .10, .72, MAT.darkMetal), 0, .08, .04);
   for (const s of [-1, 1]) {
     put(g, box(.045, .58, .045, MAT.chrome), s * .30, .34, -.67);
-    put(g, box(.055, .54, .055, MAT.chrome), s * .34, .37, .70);
-    const stirrup = box(.22, .055, .09, MAT.chrome);
-    stirrup.position.set(s * .43, .62, .88);
-    stirrup.rotation.z = s * -.24;
-    g.add(stirrup);
-    put(g, box(.06, .10, .06, MAT.plasticGrey), s * .43, .55, .88);
+    put(g, box(.128, .105, .21, MAT.corianBlue), s * .252, .79, .365);
+    const arm = put(g, box(.040, .43, .040, MAT.chrome), s * .365, .850, .56);
+    arm.rotation.z = -s * .29;
+    put(g, box(.036, .036, .34, MAT.chrome), s * .423, .999, .68);
+    const knee = put(g, cushion(.225, .078, .285, .037, MAT.plasticDark), s * .424, 1.07, .74);
+    knee.rotation.z = -s * .22;
+    knee.rotation.y = -s * .20;
+    put(g, box(.018, .027, .285, MAT.steel), s * .488, 1.125, .74).rotation.y = -s * .20;
   }
   return g;
 }
 
-export function eyeExamUnit() {
+export function clinicalExamChair() {
   const g = new THREE.Group();
-  put(g, box(.56, .06, .58, MAT.plasticWhite), 0, .78, 0);
-  put(g, box(.34, .68, .38, MAT.plasticGrey), 0, .40, 0);
-  const base = box(.45, .035, .48, MAT.darkMetal);
-  base.position.set(0, .04, 0);
-  g.add(base);
-  put(g, box(.24, .18, .22, MAT.plasticWhite), 0, .96, -.06);
-  put(g, box(.16, .12, .04, MAT.plasticDark), 0, .97, .055);
-  put(g, cyl(.032, .24, MAT.chrome, 12), 0, 1.17, -.08);
-  put(g, box(.28, .045, .10, MAT.plasticWhite), 0, 1.30, -.08);
-  put(g, box(.10, .12, .08, MAT.plasticGrey), 0, 1.34, -.08);
-  const chin = box(.22, .025, .17, MAT.corianBlue);
-  chin.position.set(0, 1.04, .20);
-  g.add(chin);
-  for (const s of [-1, 1]) put(g, cyl(.018, .16, MAT.chrome, 8), s * .12, 1.12, .19);
+  put(g, cushion(.62, .075, .66, .035, MAT.plasticGrey), 0, .064, 0);
+  put(g, cyl(.115, .46, MAT.steel, 20), 0, .29, 0);
+  put(g, cushion(.55, .12, .52, .045, MAT.corianBlue), 0, .59, 0);
+  put(g, cushion(.53, .66, .13, .045, MAT.corianBlue), 0, .945, -.26).rotation.x = -.13;
+  put(g, box(.055, .22, .052, MAT.chrome), 0, 1.26, -.31);
+  put(g, cushion(.30, .16, .105, .038, MAT.corianBlue), 0, 1.38, -.29);
+  put(g, box(.051, .44, .051, MAT.chrome), 0, .325, .287).rotation.x = -.35;
+  put(g, cushion(.46, .040, .228, .016, MAT.darkMetal), 0, .16, .407);
+  for (const s of [-1, 1]) {
+    put(g, box(.038, .23, .045, MAT.chrome), s * .327, .70, -.018);
+    put(g, cushion(.093, .065, .39, .026, MAT.plasticDark), s * .327, .826, .013);
+  }
+  return g;
+}
+
+function opticalStand() {
+  const g = new THREE.Group();
+  put(g, box(.53, .045, .54, MAT.plasticWhite), 0, .755, 0);
+  put(g, box(.23, .67, .29, MAT.plasticGrey), 0, .378, -.028);
+  put(g, box(.47, .055, .46, MAT.darkMetal), 0, .058, 0);
+  return g;
+}
+
+function opticalHeadrest(g, z, low, high) {
+  for (const s of [-1, 1]) put(g, cyl(.013, high - .80, MAT.chrome, 12), s * .146, (high + .80) / 2, z);
+  put(g, cushion(.203, .035, .095, .013, MAT.plasticWhite), 0, low, z);
+  put(g, cushion(.314, .043, .068, .017, MAT.plasticWhite), 0, high, z);
+}
+
+export function slitLamp() {
+  const g = opticalStand();
+  opticalHeadrest(g, .195, 1.00, 1.335);
+  put(g, box(.38, .067, .29, MAT.plasticGrey), 0, .814, -.047);
+  put(g, cyl(.048, .22, MAT.chrome), 0, .973, -.119);
+  put(g, box(.245, .111, .13, MAT.plasticWhite), 0, 1.10, -.122);
+  for (const x of [-.054, .054]) {
+    put(g, cyl(.033, .093, MAT.darkMetal), x, 1.136, -.204).rotation.x = Math.PI / 2;
+  }
+  put(g, box(.045, .055, .188, MAT.steel), .112, .873, .011);
+  put(g, cyl(.034, .28, MAT.plasticGrey), .112, 1.027, .064);
+  put(g, box(.093, .09, .072, MAT.plasticWhite), .085, 1.163, .064);
+  put(g, box(.009, .045, .016, MAT.lightWarm), .033, 1.164, .078);
+  put(g, cyl(.014, .07, MAT.darkMetal), -.13, .87, -.179).rotation.x = -.30;
+  return g;
+}
+
+export function autorefractor() {
+  const g = opticalStand();
+  opticalHeadrest(g, .195, 1.03, 1.36);
+  put(g, cushion(.34, .082, .34, .026, MAT.plasticGrey), 0, .826, -.025);
+  put(g, cushion(.32, .345, .275, .045, MAT.plasticWhite), 0, 1.04, -.058);
+  put(g, cyl(.048, .055, MAT.darkMetal), 0, 1.145, .098).rotation.x = Math.PI / 2;
+  put(g, cyl(.026, .021, MAT.screen), 0, 1.145, .132).rotation.x = Math.PI / 2;
+  put(g, box(.18, .125, .022, MAT.plasticDark), 0, 1.078, -.205);
+  put(g, box(.15, .092, .008, MAT.screen), 0, 1.080, -.220);
+  return g;
+}
+
+export function lensmeter() {
+  const g = new THREE.Group();
+  put(g, cushion(.236, .055, .236, .021, MAT.plasticGrey), 0, .028, 0);
+  put(g, cushion(.198, .34, .158, .023, MAT.plasticWhite), 0, .215, -.028);
+  put(g, box(.153, .115, .024, MAT.plasticDark), 0, .292, .059);
+  put(g, box(.125, .084, .008, MAT.screen), 0, .294, .075);
+  put(g, box(.15, .017, .07, MAT.chrome), 0, .102, .082);
+  put(g, cyl(.024, .065, MAT.darkMetal), 0, .149, .071);
+  put(g, cyl(.032, .016, MAT.plasticGrey), 0, .185, .071);
   return g;
 }
 
@@ -712,6 +761,11 @@ export function entScope() {
   }
   put(g, box(.14, .10, .12, MAT.plasticWhite), .30, .65, -.10);
   put(g, box(.10, .02, .10, MAT.steel), .30, .71, -.10);
+  const scope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(.10, 1.245, -.115), new THREE.Vector3(.19, 1.15, .025),
+    new THREE.Vector3(.16, .99, .14), new THREE.Vector3(.07, 1.015, .196),
+  ]), 16, .012, 8), MAT.plasticDark);
+  g.add(scope);
   return g;
 }
 

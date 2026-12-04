@@ -4,6 +4,7 @@ import { finish, sign } from './finishes.js';
 import { block, inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
+import { furnishClinics } from './clinics.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
@@ -230,13 +231,6 @@ function furnishPediatrics({ group, place }, floor) {
 
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
-    // 建筑14：创伤科的转角桌与综合科的双工位。
-    tracedWorktop(rig, [[2.16, 35.00, 3.60, 35.42], [2.94, 33.98, 3.60, 35.00]],
-      [[3.13, 34.65, E]]);
-    tracedWorktop(rig, [[.84, 35.61, 3.49, 35.99], [1.55, 35.99, 2.95, 37.09]],
-      [[1.70, 36.55, E], [2.80, 36.55, W]]);
-    rig.place(prop.examBed(), 2.81, 38.76, W, [.72, 1.91]);
-
     // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
     tracedWorktop(rig, [[24.56, 19.62, 26.24, 20.37], [24.56, 20.37, 25.36, 24.63],
       [24.56, 24.63, 25.73, 24.93]], [[25.07, 21.07, W], [25.07, 23.22, W]],
@@ -442,10 +436,6 @@ function showcase(rig, floor) {
     signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
     signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
-    fixed(prop.ultrasound(), 13.94, 9.57, TURN, [.62, .58]);
-    fixed(prop.examBed(), 15.30, 11.55, Math.PI, [.71, 1.97]);
-    onObject(group, prop.curtainTrack(2.05, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),
-      16.10, 0, 11.55, TURN);
     fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
     // Rotate only the two preview beds a quarter-turn around their CAD centres.
     // Their pendants keep the released world yaw (3π/4) and position: the head
@@ -560,13 +550,12 @@ function showcase(rig, floor) {
   }
 }
 
-function fitRooms(rig, floor) {
+function fitRooms(rig, floor, furnishedClinics) {
   const { group, place, collision, signs } = rig;
   const set = new Set();
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
-    if (room.clinicDuty) continue;
-    if (floor.id === 1 && ['急诊创伤科', '急诊综合科'].includes(name)) continue;
+    if (room.clinicDuty || furnishedClinics.has(name)) continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
@@ -587,44 +576,11 @@ function fitRooms(rig, floor) {
     const narrow = [[1.05, -.22], [-.75, -.43], [.62, .38], [-.66, .45], [0, 0]];
     let fitted = false;
     switch (kind) {
-      case 'ecg':
-        fitted = put(workPod(name, 1.08), [[-.68, -.78], [-.68, .82], [0, -.8]], [1.10, .70]);
-        put(prop.examBed(), [[-.72, -.80], [-.78, .12], [.78, -.18]], [.72, 1.90], 0);
-        put(prop.ecgMachine(), [[1.48, .62], [1.32, -.68], [.92, -.75]], [.52, .50], TURN);
-        onObject(group, prop.curtainTrack(2.0, { y: floor.ceiling - .12, retracted: .74, bottom: .12 }),
-          x - .17, 0, z - .80, TURN);
-        break;
-      case 'dental':
-        fitted = put(workPod(name, 1.08), [[-.65, -.62], [-.60, -.85], [0, -.82]], [1.10, .70]);
-        put(prop.dentalChair(), [[-.72, -.95], [-.72, -.75], [.92, -.28]], [.82, 1.88]);
-        put(prop.dentalUnit(), [[-1.08, .90], [-1.28, .82], [-1.08, .72]], [.58, .54], TURN);
-        break;
-      case 'ultrasound':
-        // The CAD-positioned bed and ultrasound cart are in showcase(); do not
-        // add duplicate generic furniture or a cabinet by the room entrance.
-        break;
       case 'clinic':
-        if (name === '急诊妇科') {
-          fitted = put(workPod(name, 1.08), [[-.64, -.72], [-.58, -.82], [0, -.82]], [1.10, .70]);
-          put(prop.gynecologyBed(), [[-.78, .05], [-.68, .18], [.82, .10]], [.76, 1.90]);
-          put(prop.medCart(), [[1.38, -.70], [1.40, -.85], [1.35, .66]], [.58, .54], TURN);
-          onObject(group, prop.curtainTrack(1.90, { y: floor.ceiling - .12, retracted: .72, bottom: .12 }),
-            x - .76, 0, z + .05, TURN);
-        } else if (name === '急诊眼科') {
-          fitted = put(workPod(name, 1.08), [[-.62, -.64], [-.58, -.86], [0, -.82]], [1.10, .70]);
-          put(prop.examBed(), [[-.82, -.02], [-.76, .15], [.82, .10]], [.72, 1.91], 0);
-          put(prop.eyeExamUnit(), [[.84, .12], [.80, .34], [1.02, .06]], [.62, .68], TURN);
-          put(prop.sideChair(), [[.72, 1.03], [.96, .82]], [.48, .48], Math.PI);
-        } else if (name === '急诊耳鼻喉科') {
-          fitted = put(workPod(name, 1.08), [[-.62, -.68], [-.60, -.84], [0, -.82]], [1.10, .70]);
-          put(prop.examBed(), [[-.82, -.02], [-.76, .15], [.70, .05]], [.70, 1.82], 0);
-          put(prop.entScope(), [[-1.13, .90], [-1.28, .82], [-1.08, .72]], [.56, .52], TURN);
-        } else {
-          fitted = put(workPod(name, 1.34), work, [1.35, .75]);
-          if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
-          put(prop.examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
-          if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
-        }
+        fitted = put(workPod(name, 1.34), work, [1.35, .75]);
+        if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
+        put(prop.examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
+        if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         break;
       case 'control':
         if (floor.id === 1 && name === '控制室') break;
@@ -821,11 +777,12 @@ export function furnish(group, floor, collision, signs) {
   const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
   furnishClinicDutyRooms(rig, floor);
+  const furnishedClinics = furnishClinics(rig, floor);
   cadWorkplaces(rig, floor);
   furnishPharmacy(rig, floor);
   showcase(rig, floor);
   areaGateSigns(signs, floor);
-  fitRooms(rig, floor);
+  fitRooms(rig, floor, furnishedClinics);
   if (import.meta.env.DEV) {
     audit.attachments = [];
     for (const item of group.children.slice(firstChild)) {

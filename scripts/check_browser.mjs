@@ -69,6 +69,80 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
   return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
 }
 
+function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOverlap) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const expected = [
+    ['急诊妇科', 1, ['截石位检查床', '妇科检查设备车'], '急诊妇科检查床'],
+    ['心电图室', 1, ['心电图机', '心电图检查床'], '心电图室'],
+    ['急诊口腔科', 1, ['口腔综合治疗椅', '清洗台', '诊疗圆凳'], '急诊口腔科'],
+    ['胸痛卒中', 1, ['检查床'], '胸痛卒中'],
+    ['急诊眼科', 1, ['测光仪（焦度计）', '电脑验光仪', '裂隙灯显微镜', '眼科检查椅'], '急诊眼科'],
+    ['急诊耳鼻喉科', 1, ['电子喉镜检查工作站', '耳鼻喉科检查椅'], '急诊耳鼻喉科'],
+    ['清创室', 1, ['诊疗床', '清创小推车', '玻璃器械操作柜']],
+    ['急诊创伤科', 1, ['就诊圆凳']],
+    ['急诊综合科', 2, ['检查床']],
+    ['超声科', 1, ['超声诊断仪', '超声检查床', '检查准备床'], '超声科'],
+    ['急诊儿科', 2, ['检查床'], '急诊儿科'],
+  ];
+  let computers = 0, devices = 0, entries = 0, views = 0;
+  for (const [name, count, fixtures, viewName] of expected) {
+    const pediatric = name === '急诊儿科';
+    const { floor, group, collision, doors } = h.built[pediatric ? 1 : 0];
+    const prefix = `${name} · `;
+    const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
+    const main = audit.placed.filter(item => item.name === prefix + (pediatric ? '诊桌' : 'L形诊桌'));
+    const returns = audit.placed.filter(item => item.name === prefix + (pediatric ? '诊桌侧台' : '诊桌回折'));
+    const pcs = [];
+    group.traverse(item => { if (item.name === prefix + '电脑') pcs.push(item); });
+    assert(main.length === count && returns.length === count && pcs.length === count
+      && audit.placed.filter(item => item.name === prefix + '工位椅').length === count
+      && !audit.relocated.some(item => item.name.startsWith(prefix)), '缺少原位 L 形电脑工位：' + name);
+    const furnishings = audit.placed.filter(item => item.name.startsWith(prefix));
+    for (const [i, a] of furnishings.entries()) for (const b of furnishings.slice(i + 1)) {
+      assert(!footprintsOverlap(a.polygon, b.polygon), '诊室家具占地重叠：' + a.name + ' / ' + b.name);
+    }
+    group.updateMatrixWorld(true);
+    for (const pc of pcs) {
+      const p = pc.getWorldPosition(new THREE.Vector3());
+      assert(Math.abs(p.y - floor.y - .75) < .02 && main.some(item => inPolygon([item.polygon], p.x, p.z)),
+        '电脑须实际落在诊桌上：' + name);
+      computers++;
+    }
+    for (const label of fixtures) {
+      assert(group.getObjectByName(prefix + label) && (label.includes('焦度计')
+        || audit.placed.some(item => item.name === prefix + label)), '专科陈设未装入房间：' + prefix + label);
+      devices++;
+    }
+
+    const ultrasound = name === '超声科';
+    const door = doors.find(item => item.label === `${name} · 开门` && (ultrasound ? item.z < 8.2 : item.x > 5.95));
+    assert(door, '找不到诊室走廊入口：' + name);
+    const ox = ultrasound ? 0 : 1, oz = ultrasound ? -1 : 0;
+    door.hold = 0; door.update(1, null, 'manual');
+    door.update(.5, { x: door.x + ox * .65, z: door.z + oz * .65 }, 'auto');
+    assert(door.open === 1, '诊室入口无法自动打开：' + name);
+    for (let i = 0; i <= 20; i++) {
+      const offset = .65 - 1.40 * i / 20;
+      assert(collision.clear(door.x + ox * offset, door.z + oz * offset), '家具阻碍诊室入口：' + name);
+    }
+    door.hold = 0; door.update(1, null, 'manual');
+    entries++;
+
+    if (viewName) {
+      const index = floor.views.findIndex(view => view.name === viewName);
+      const view = floor.views[index];
+      assert(view && collision.clear(view.x, view.z) && currentRoom(floor, view.x, view.z).name === name,
+        '诊室观察点须在房间内的可站立处：' + name);
+      h.ui.guide(floor.id);
+      document.querySelectorAll('#viewList button')[index].click();
+      assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - view.x, h.player.position.z - view.z) < .01,
+        '诊室观察点未跳转：' + name);
+      views++;
+    }
+  }
+  return { rooms: expected.length, computers, devices, entries, views };
+}
+
 function checkStaffRooms(h, THREE, currentRoom) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   let rooms = 0, wardrobeSections = 0, signSightlines = 0;
@@ -475,7 +549,7 @@ try {
 
   const scene = await evaluate(`(async()=>{
     const h=window.__hospital;
-    const {rectangle,wallContinuity}=await import('/src/geometry.js');
+    const {rectangle,wallContinuity,inPolygon}=await import('/src/geometry.js');
     const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
@@ -701,6 +775,7 @@ try {
     h.ui.guide(1);document.getElementById('cadMode').click();
     assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map toggle failed');
     h.ui.closeGuide();
+    const clinicWorkstations=(${checkClinicWorkstations.toString()})(h,THREE,inPolygon,currentRoom,footprintsOverlap);
     const staffRooms=(${checkStaffRooms.toString()})(h,THREE,currentRoom);
     const pediatrics=(${checkPediatrics.toString()})(h,THREE,currentRoom);
     let gatewayMapViews=0;
@@ -729,7 +804,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -752,6 +827,11 @@ try {
   await evaluate('window.__hospital.go(1,9.15,6.92,4.25,6.90,0,-.18)'); await frames(); screenshots.push(await capture('pharmacy-window'));
   await evaluate('window.__hospital.go(1,8.95,7.48,6.45,6.89,0,-.57)'); await frames(); screenshots.push(await capture('pharmacy-waiting'));
   await evaluate('window.__hospital.go(1,3.85,4.82,4.00,7.1,0,-.12)'); await frames(); screenshots.push(await capture('pharmacy-interior'));
+  for (const [name, file] of [['急诊眼科', 'ophthalmology'], ['急诊耳鼻喉科', 'ent'], ['急诊口腔科', 'dentistry'], ['急诊妇科检查床', 'gynecology']]) {
+    await evaluate(`(()=>{const h=window.__hospital,v=h.built[0].floor.views.find(v=>v.name===${JSON.stringify(name)});
+      h.go(1,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
+    await frames(); screenshots.push(await capture(file));
+  }
   for (const [name, file] of [['急诊儿科', 'pediatrics-interior'], ['儿科值班室', 'pediatrics-staff-room']]) {
     await evaluate(`(()=>{const h=window.__hospital,v=h.built[1].floor.views.find(v=>v.name===${JSON.stringify(name)});
       h.go(2,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()`);
