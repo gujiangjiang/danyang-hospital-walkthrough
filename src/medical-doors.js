@@ -9,7 +9,6 @@ import { block, polygonEdges, span } from './geometry.js';
 const fitouts = [
   { at: [2.4425, 24.691], room: '急诊手术室', direction: -1, face: 1 },
   { at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: -1, switchGap: .17 },
-  { at: [-.030, 26.3315], room: '急诊手术室', direction: 1, face: -1 },
   { at: [15.949, 35.399], room: 'DSA', direction: 1, face: 1 },
   { at: [21.300, 36.6435], room: 'DSA', direction: 1, face: 1 },
 ];
@@ -18,6 +17,9 @@ export function medicalDoorFitouts(floor) {
   if (floor.id !== 2) return floor.doors;
   return floor.doors.map(item => {
     const edge = span(item.a, item.b);
+    if (Math.hypot(edge.x + .030, edge.z - 26.3315) < .002) {
+      return { ...item, type: 'swing', pair: false, swing: -1, room: '急诊手术室', medicalSwing: true };
+    }
     const fitout = fitouts.find(({ at }) => Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
       medicalSlide: { direction: fitout.direction, face: fitout.face, switchGap: fitout.switchGap ?? .21 } } : item;

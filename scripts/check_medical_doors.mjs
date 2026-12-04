@@ -3,11 +3,30 @@ export function checkMedicalDoors(h, THREE, sourceFloors) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const b = h.built[1], assemblies = [];
   b.group.traverse(o => { if (o.userData.medicalSlide) assemblies.push(o); });
-  assert(assemblies.length === 5 && b.doorControls.length === 10, '手术室及DSA须有5樘横拉门和10处双侧脚踏槽');
+  assert(assemblies.length === 4 && b.doorControls.length === 8, '手术室及DSA须有4樘横拉门和8处双侧脚踏槽');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0, walkingSamples: 0, footModes: 0, parkingSamples: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const door of b.doors) close(door);
   h.scene.updateMatrixWorld(true);
+  const washItem = b.floor.doors.find(d => d.medicalSwing);
+  const washDoor = b.doors.find(d => Math.hypot(d.x + .030, d.z - 26.3315) < .002);
+  const washNode = b.group.children[1].children.find(o => Math.hypot(o.position.x + .030, o.position.z - 26.3315) < .002);
+  const washLeaf = washNode?.children.flatMap(p => p.children).find(o => o.name === 'or 门扇');
+  assert(washItem?.type === 'swing' && !washItem.pair && washItem.swing === -1 && !washItem.medicalSlide
+    && washDoor.controls.length === 0 && washLeaf && !washNode.getObjectByName('横拉门上导轨'),
+    '洗消侧门须为无轨道、无脚踏槽的单扇内开门');
+  for (const mode of ['manual', 'auto']) {
+    close(washDoor);
+    if (mode === 'manual') washDoor.activate();
+    washDoor.update(.5, { x: washDoor.x - .6, z: washDoor.z }, mode);
+    h.scene.updateMatrixWorld(true);
+    const tip = washLeaf.localToWorld(new THREE.Vector3(.35, 1, 0));
+    assert(washDoor.open === 1 && washLeaf.parent.rotation.y > 1.4 && tip.x > washDoor.x + .7,
+      '洗消侧门须向手术室内转动开启');
+    for (let i = 0; i <= 24; i++) assert(b.collision.clear(washDoor.x - .6 + 1.2 * i / 24, washDoor.z),
+      '洗消侧门打开后须双向可通行');
+    close(washDoor);
+  }
   for (const node of assemblies) {
     const { width, direction, face, depth } = node.userData.medicalSlide;
     const door = b.doors.find(d => Math.hypot(d.x - node.position.x, d.z - node.position.z) < .002);
@@ -120,5 +139,5 @@ export function checkMedicalDoors(h, THREE, sourceFloors) {
     warnings.push(o.userData.sign.title);
   });
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
-  return { ...counts, greenDisplays: warnings.length };
+  return { ...counts, washSwingModes: 2, greenDisplays: warnings.length };
 }

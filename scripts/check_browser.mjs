@@ -863,7 +863,8 @@ try {
   const screenshots = [await capture('ward-fire-clearance')];
   const checkMedicalDoorUI = async mobile => {
     let pedals = 0, handles = 0;
-    for (let i = 0; i < 10; i++) {
+    const pedalCount = await evaluate('window.__hospital.built[1].doorControls.length');
+    for (let i = 0; i < pedalCount; i++) {
       await evaluate(`(()=>{
         const h=window.__hospital,b=h.built[1],c=b.doorControls[${i}];
         document.querySelector('input[name=doorMode][value=manual]').click();
