@@ -879,6 +879,8 @@ try {
     await frames(); screenshots.push(await capture(file));
   }
   for (const [name, position] of [
+    ['dentistry-spare-stool', [1,4.92,17.08,5.66,18.29,0,-.35]],
+    ['ophthalmology-eye-chart', [1,4.65,24.22,3.85,22.82,0,-.02]],
     ['dentistry-staff-aisle', [1,5.35,18.30,1.405,17.86,0,-.26]],
     ['gynecology-door-privacy', [1,6.65,10.8965,2.03,9.64,0,-.15]],
     ['gynecology-workstation', [1,3.18,9.57,4.59,9.57,0,-.43]],
@@ -986,6 +988,8 @@ try {
   })()`);
   assert.equal(mobileRoutes.routes,9,'Mobile must preserve all joined floor routes');
   for(const [name,position] of [
+    ['mobile-ophthalmology-eye-chart',[1,4.65,24.22,3.85,22.82,0,-.02]],
+    ['mobile-dentistry-spare-stool',[1,4.92,17.08,5.66,18.29,0,-.35]],
     ['mobile-courtyard-return',[2,7.95,26.5,16.3,22.4,4.5,-.52]],
     ['mobile-routes-long',[1,7.5,33,7.5,7,0,-.16]],
     ['mobile-routes-junction',[2,10.8,6.8,7.35,9,4.5,-.60]],

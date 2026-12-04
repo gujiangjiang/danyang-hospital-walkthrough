@@ -70,6 +70,7 @@ const clinics = {
       ['眼科检查椅', prop.clinicalExamChair, 4.822, 25.604, NORTH, .79, 1.06],
       ['检查圆凳', prop.roundStool, 4.10, 24.858, SOUTH, .35, .35],
     ],
+    wallItems: [['E字视力表', prop.eyeChart, 3.85, 1.62, 22.82, SOUTH, .60]],
   },
   急诊耳鼻喉科: {
     // FF-活动家具 5583; layer 0: 5431 / 5458, mirrored bench and treatment chair.
@@ -159,15 +160,20 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
   place(chair, ...seat, yaw + Math.PI, [.54, .55]);
 }
 
-export function furnishClinics({ group, place }, floor) {
+export function furnishClinics({ group, place, signs }, floor) {
   const furnished = new Set();
   if (floor.id !== 1) return furnished;
-  for (const [name, { desks, fixtures = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
+  for (const [name, { desks, fixtures = [], wallItems = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
     for (const desk of desks) installWorkstation(place, name, desk);
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
       item.name = `${name} · ${label}`;
       place(item, x, z, yaw, [width, depth]);
+    }
+    for (const [label, create, x, y, z, yaw, width] of wallItems) {
+      const item = create();
+      item.name = `${name} · ${label}`;
+      signs.mounted(item, x, y, z, yaw, width);
     }
     for (const [x, z, yaw, length, retracted = .76] of curtains) {
       const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque: opaqueCurtains });
