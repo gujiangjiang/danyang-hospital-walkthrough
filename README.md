@@ -34,6 +34,7 @@
 - 门上观察窗、全玻璃门及门上固定玻璃采用单层双面窗片，消除双层透明表面叠加；室外柱面与相邻外立面统一使用大理石铺贴，按实际内外边界拆分饰面，室内柱子保留原有护面及柱形。
 - 天井每层六组、三层共18组内加甲级防火窗按原图恢复通透，包含斜窗及主任办公室侧直窗；保留内外两套玻璃、窗框、上下实体与行走碰撞。原始矢量路径及同观察点修复对照见[天井窗复核](docs/courtyard-windows-cad.md)。
 - 三张CAD主平面逐项排除同图层中的描述文字、门窗编号和引线，清除检验通道、门厅边、CT/DR及主任办公室侧的文字假墙；[注记核对清单](docs/cad-notes.md)保留原文与矢量路径号。
+- 天井斜窗接柱和窗前短墙垛按原始WALL轮廓补齐；复核三层2996条墙线及441个短墙轮廓，墙体、碰撞和地图同步。[墙垛与地面导引核查](docs/walls-routes-cad.md)记录原图依据及验收。
 
 ## 原始图纸
 
@@ -82,6 +83,9 @@ python3 scripts/extract_plans.py
 python3 scripts/check_plans.py
 python3 scripts/check_columns.py
 python3 scripts/check_annotations.py
+python3 scripts/check_walls.py
+python3 scripts/check_courtyard.py
+python3 scripts/check_windows.py
 python3 scripts/check_scene.py
 node scripts/check_clearance.mjs
 node scripts/check_restrooms.mjs

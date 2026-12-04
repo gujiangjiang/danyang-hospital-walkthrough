@@ -80,7 +80,7 @@ def check(floor):
         number, '室内走廊不可被归类为室外大理石区域',
     )
     assert not any(material_envelope.contains(Point(x, z)) for x, z in
-                   [(12, 24), (9.02, 22.8), (16.382, 22.3)]), (
+                   [(12, 24), (9.02, 22.8), (16.25, 22.55)]), (
         number, '采光井、柱外侧和斜向转角须按实际外露面判定饰面',
     )
     assert material_envelope.contains(Point(8.58, 22.8)), (

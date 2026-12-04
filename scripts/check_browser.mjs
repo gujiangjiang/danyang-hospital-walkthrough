@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkColumnCladding, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
+import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering } from './check_surfaces.mjs';
 import { checkAreaGateSigns } from './check_wayfinding.mjs';
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
@@ -365,6 +365,7 @@ try {
     const doorReveals=(${checkDoorReveals.toString()})(h,THREE);
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
+    const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE);
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
@@ -556,7 +557,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{count:routes.length,arrows:routes.reduce((sum,r)=>sum+r.arrows,0)},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`);
   await frames();
   const capture = async name => {
@@ -587,6 +588,9 @@ try {
     ['courtyard-sill-2f',[2,7.85,27,8.811,25.6,4.5,-.65]],
     ['courtyard-sill-3f',[3,7.85,27,8.811,25.6,9,-.65]],
     ['courtyard-facade-2f',[2,7.85,25.5,13,22,4.5,-.35]],
+    ['courtyard-crack-overlook',[2,7.95,26.5,16.3,22.4,4.5,-.52]],
+    ['courtyard-corner-1f',[1,14.6,23.1,16.3,22.4,0,.02]],
+    ['courtyard-corner-3f',[3,14.6,23.1,16.3,22.4,9,.02]],
     ['courtyard-facade-3f',[3,7.85,25.5,13,22,9,-.35]],
     ['courtyard-office-3f',[3,18.5,23.85,16.1,23.85,9,.018]],
     ['courtyard-office-outside-3f',[3,14.3,23.85,17.5,23.85,9,.018]],

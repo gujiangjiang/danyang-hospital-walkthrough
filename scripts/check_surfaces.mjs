@@ -208,6 +208,35 @@ export function checkCourtyardWindows(h, THREE) {
   return counts;
 }
 
+export function checkCourtyardReturns(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  let faces = 0, collision = 0;
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) {
+    const patches = [
+      { a: [16.11, 22.32], b: [16.29, 22.50], normal: [-Math.SQRT1_2, Math.SQRT1_2] },
+      { a: [16.40, 23.21], b: [16.40, b.floor.id === 1 ? 23.54 : b.floor.id === 2 ? 23.44 : 23.23], normal: [-1, 0] },
+    ];
+    for (const { a, b: end, normal: [nx, nz] } of patches) {
+      const steps = Math.max(2, Math.ceil(Math.hypot(end[0] - a[0], end[1] - a[1]) / .01));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps, x = a[0] + (end[0] - a[0]) * t, z = a[1] + (end[1] - a[1]) * t;
+        for (const y of b.floor.id < 3 ? [.02, .06, .10, .5, .95, 1.6, 2.5, 2.8, 3.55, 4.17]
+          : [.02, .06, .10, .5, .95, 1.6, 2.5, 2.8]) {
+          const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * .12, b.floor.y + y, z + nz * .12),
+            new THREE.Vector3(-nx, 0, -nz), 0, .15);
+          const hit = ray.intersectObject(b.group, true).find(hit => !hit.object.material.transparent);
+          assert(hit && Math.abs(hit.distance - .12) < .006, 'Missing rendered courtyard return: ' + b.floor.id + 'F / ' + x + ',' + z + ' / ' + y);
+          faces++;
+        }
+        assert(!b.collision.clear(x - nx * .03, z - nz * .03, .02, false), 'Recovered wall must also block walking');
+        collision++;
+      }
+    }
+  }
+  return { faces, collision };
+}
+
 export function checkColumnCladding(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const inside = (ring, x, z) => {
@@ -270,11 +299,14 @@ export function checkColumnCladding(h, THREE) {
     // Independent sight lines from courtyard air to the exposed column
     // returns that the old slab-only boundary misclassified as indoors.
     for (const y of [.55, 1.5]) {
-      for (const [x, z, dx, dz] of [[15.8, 22.3, 1, 0], [9.5, 22.8, -1, 0], [14.4, 28.8, 0, 1]]) {
+      // The restored FC甲5 jamb now occludes the old z=22.3 sight line.
+      // z=22.8 targets the exposed original column instead of its window reveal.
+      for (const [x, z, dx, dz] of [[15.8, 22.8, 1, 0], [9.5, 22.8, -1, 0], [14.4, 28.8, 0, 1]]) {
         const ray = new THREE.Raycaster(new THREE.Vector3(x, b.floor.y + y, z),
           new THREE.Vector3(dx, 0, dz), 0, 1.4);
         const hit = ray.intersectObjects(meshes, false)[0];
-        assert(hit?.object.material.name === '外立面大理石', 'Lightwell column has exposed indoor cladding');
+        assert(hit?.object.material.name === '外立面大理石', 'Lightwell column has exposed indoor cladding: '
+          + b.floor.id + 'F / ' + x + ',' + z + ' / ' + y + ' / ' + hit?.point.toArray() + ' / ' + hit?.object.material.name);
         counts.courtyardViews++;
       }
     }

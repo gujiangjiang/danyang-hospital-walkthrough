@@ -15,7 +15,7 @@ from pathlib import Path
 import fitz
 from shapely import affinity, from_wkb, make_valid, set_precision, union_all
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import polygonize
+from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
@@ -104,8 +104,54 @@ def inside_sheet(rect):
             and not (rect.x1 > 2285 and rect.y1 > 1135))
 
 
+def short_wall_outline(path, columns):
+    """Keep a short WALL return's drawn outline, including its end face.
+
+    建筑14/15/16 WALL 2967/17943/4192 at FC甲5 meet the original
+    column with faces shorter than paired_faces' minimum. 建筑14 WALL
+    2989 is the neighbouring 267 mm window return. These are outlined
+    masonry, not gaps to be inferred by buffering the finished model.
+    """
+    vertices = []
+    for op in path['items']:
+        if op[0] == 'l':
+            a, b = map(metres, op[1:])
+            if vertices and math.dist(vertices[-1], a) > .002:
+                return None
+            if not vertices:
+                vertices.append(a)
+            vertices.append(b)
+        elif op[0] in ('qu', 're') and len(path['items']) == 1:
+            q = op[1]
+            vertices = list(map(metres, [q.ul, q.ur, q.lr, q.ll] if op[0] == 'qu'
+                                else [q.tl, q.tr, q.br, q.bl]))
+        else:
+            return None
+    if len(vertices) < 4:
+        return None
+    # Some U outlines stop at a separately drawn column. 建筑16 WALL4192
+    # omits the final 120 mm end-face stroke present in 建筑14 WALL2967.
+    # Continue that measured end-face direction to the original column face.
+    if len(vertices) == 4 and columns.distance(Point(vertices[0])) < .003:
+        a, b = vertices[1:3]
+        dx, dz = a[0] - b[0], a[1] - b[1]
+        length = math.hypot(dx, dz)
+        if abs(dx) > .01 and abs(dz) > .01:
+            end = vertices[-1]
+            cap = LineString([end, (end[0] + dx / length * .15, end[1] + dz / length * .15)])
+            hit = cap.intersection(columns)
+            if not hit.is_empty:
+                vertices.append(nearest_points(Point(end), hit)[1].coords[0])
+    polygon = Polygon(vertices)
+    if not polygon.is_valid or not .008 <= polygon.area <= .25:
+        return None
+    x, z, X, Z = polygon.bounds
+    return polygon if max(X - x, Z - z) <= 1.35 else None
+
+
 def read_paths(page, shell, number):
     lines, records, fills = defaultdict(list), {}, defaultdict(list)
+    short_returns = []
     outline = shell.buffer(.55)
     notes = [box(*bounds) for bounds in WALL_NOTES.get(number, [])]
     drawings = page.get_drawings()
@@ -122,6 +168,8 @@ def read_paths(page, shell, number):
             a, b = metres(rect.tl), metres(rect.br)
             if not outline.intersects(box(*a, *b).buffer(.006)):
                 continue
+        if layer == 'WALL' and not at_inset_edge:
+            short_returns.append(path)
         filled_edges, segments_in_path, arcs_in_path = [], [], []
         for op in path['items']:
             kind = op[0]
@@ -153,6 +201,9 @@ def read_paths(page, shell, number):
             fills[layer].extend(polygonize(union_all(filled_edges)))
         if layer in DOOR_LAYERS and (segments_in_path or arcs_in_path):
             records[index] = layer, segments_in_path, arcs_in_path
+    original_columns = union_all(fills['COLUMN'] + fills['A-COLUMN'])
+    fills['short-wall-returns'] = [polygon for path in short_returns
+                                  if (polygon := short_wall_outline(path, original_columns)) is not None]
     return lines, records, fills
 
 
@@ -763,6 +814,39 @@ def build_floor(page, number):
         ]).convex_hull.buffer(.002, join_style=2))
     wall = wall.difference(union_all([*fire_cutouts, courtyard_open_leaf_cutout(lines, number)]))
 
+    # Recover original short outlines after the global room/precision passes.
+    # Actual door, lift, glass and fire-window apertures take precedence. Do
+    # not extend their faces, move columns, or fill arbitrary model voids.
+    short_returns = union_all(fills['short-wall-returns']).intersection(shell.buffer(.12))
+    short_returns = short_returns.difference(union_all([
+        columns, glass_region, partitions, final_passages, *window_patches,
+        *fire_cutouts, courtyard_open_leaf_cutout(lines, number),
+        *[span_box(w['a'], w['b'], w['depth'] + .18) for w in service_windows],
+        *[box(*s['separator']) for s in STAIRWELLS if 'separator' in s],
+    ]))
+    wall = union_all([wall, short_returns], grid_size=.001)
+    # A 102 mm original assembly joint beside 建筑14 WALL2989 must also
+    # close at its newly recovered end. Only pair original short returns with
+    # a column, and preserve every physical aperture as in the first pass.
+    return_joints = []
+    for piece in polies(short_returns):
+        x, z, X, Z = piece.bounds
+        for column in polies(columns):
+            a, b, A, B = column.bounds
+            if min(X, A) - max(x, a) > .10 and .006 < max(z, b) - min(Z, B) < .12:
+                return_joints.append(box(max(x, a), min(Z, B), min(X, A), max(z, b)))
+            if min(Z, B) - max(z, b) > .10 and .006 < max(x, a) - min(X, A) < .12:
+                return_joints.append(box(min(X, A), max(z, b), max(x, a), min(Z, B)))
+    joints = union_all(return_joints).difference(union_all([
+        columns, glass_region, partitions, final_passages, *window_patches, *fire_cutouts,
+    ]))
+    wall = union_all([wall, joints], grid_size=.001)
+    # Keep model fragments below .015 m² only when a short WALL outline
+    # supports them. Lowering the global area filter would also restore stair
+    # guard symbols as masonry (建筑14 LT1), which are not full-height walls.
+    wall = union_all([piece for piece in polies(wall)
+                      if piece.area >= .015 or piece.intersection(short_returns).area >= .004])
+
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
                 for i in items]
@@ -774,7 +858,7 @@ def build_floor(page, number):
     return {
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
-        'walls': encode(wall, .015), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
+        'walls': encode(wall, .004), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
         'glassPartitions': encode(glass_region, .015),
         'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'washbasins': basins,
@@ -805,7 +889,8 @@ def facade_envelope(floor):
     main = max(polies(skin), key=lambda p: p.area)
     outdoor = [ring for ring in main.interiors if Polygon(ring).intersection(court).area > court.area / 2]
     assert len(outdoor) == 1, (floor['id'], 'Missing material-only lightwell boundary')
-    return encode(Polygon(main.exterior, outdoor).simplify(.001, preserve_topology=True))[0]
+    boundary = Polygon(main.exterior, outdoor).simplify(.001, preserve_topology=True)
+    return encode(set_precision(boundary, .001))[0]
 
 
 def main():
