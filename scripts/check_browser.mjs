@@ -16,6 +16,7 @@ import { checkOperatingRoom } from './check_operating_room.mjs';
 import { checkClinicalShell } from './check_clinical_shell.mjs';
 import { checkCareSpaces } from './check_care_spaces.mjs';
 import { checkComputerScreens } from './check_computer_screens.mjs';
+import { checkComputerPeripherals } from './check_computer_peripherals.mjs';
 import { checkInfusionSuite } from './check_infusion_suite.mjs';
 import { checkCriticalCare, checkRoomDirectory } from './check_critical_care.mjs';
 import { REVIEW_VIEWS, installReviewMapProbe } from './review-viewpoints.mjs';
@@ -702,6 +703,7 @@ try {
     const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
       imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
@@ -1403,6 +1405,7 @@ try {
     const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
       imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),

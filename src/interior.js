@@ -124,7 +124,7 @@ export function buildCashierWindow(group, floor, window, collision) {
     block(g, MAT.plasticDark, x + .42, sill + .056, .159, .165, .088, .149);
     block(g, MAT.screen, x + .42, sill + .103, .175, .105, .009, .088);
 
-    onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.29, Math.PI);
+    onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.21, Math.PI);
     onObject(g, prop.officeChair(), x + .11, 0, -.86);
     phone(g, x - .38, sill + .006, -.282);
   }

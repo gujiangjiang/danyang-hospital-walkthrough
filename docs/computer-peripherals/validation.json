@@ -1,0 +1,145 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "peripherals": {
+      "computers": 70,
+      "hosts": 70,
+      "keyboards": 70,
+      "mice": 70,
+      "mousepads": 70,
+      "supportRays": 840,
+      "perFloor": [
+        33,
+        18,
+        19
+      ]
+    },
+    "screens": {
+      "perFloor": [
+        33,
+        18,
+        19
+      ],
+      "computers": 70,
+      "rays": 980
+    },
+    "imaging": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 45277,
+      "accessSamples": 2333
+    },
+    "offices": {
+      "rooms": 2,
+      "desks": 11,
+      "chairs": 11,
+      "computers": 11,
+      "cabinets": 2,
+      "printers": 1
+    },
+    "care": {
+      "staffBeds": 6,
+      "meetingChairs": 14,
+      "furnitureVertices": 177129,
+      "screenRays": 3,
+      "logoRays": 1,
+      "computerSupport": 2,
+      "dutyWardrobes": 3,
+      "routeSamples": 698,
+      "playerSteps": 4420,
+      "doorModes": 2,
+      "dutyTravel": {
+        "routeSamples": 243,
+        "playerSteps": 1504,
+        "doorModes": 2
+      },
+      "resusRestBeds": 2,
+      "resusRestTravel": {
+        "routeSamples": 152,
+        "playerSteps": 936,
+        "doorModes": 2
+      }
+    },
+    "images": [
+      "computer-ecg-desktop.jpg",
+      "computer-imaging-desktop.jpg",
+      "computer-reading-desktop.jpg",
+      "computer-eicu-desktop.jpg"
+    ]
+  },
+  "touch": {
+    "peripherals": {
+      "computers": 70,
+      "hosts": 70,
+      "keyboards": 70,
+      "mice": 70,
+      "mousepads": 70,
+      "supportRays": 840,
+      "perFloor": [
+        33,
+        18,
+        19
+      ]
+    },
+    "screens": {
+      "perFloor": [
+        33,
+        18,
+        19
+      ],
+      "computers": 70,
+      "rays": 980
+    },
+    "imaging": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 45277,
+      "accessSamples": 2333
+    },
+    "offices": {
+      "rooms": 2,
+      "desks": 11,
+      "chairs": 11,
+      "computers": 11,
+      "cabinets": 2,
+      "printers": 1
+    },
+    "care": {
+      "staffBeds": 6,
+      "meetingChairs": 14,
+      "furnitureVertices": 177129,
+      "screenRays": 3,
+      "logoRays": 1,
+      "computerSupport": 2,
+      "dutyWardrobes": 3,
+      "routeSamples": 698,
+      "playerSteps": 4420,
+      "doorModes": 2,
+      "dutyTravel": {
+        "routeSamples": 243,
+        "playerSteps": 1504,
+        "doorModes": 2
+      },
+      "resusRestBeds": 2,
+      "resusRestTravel": {
+        "routeSamples": 152,
+        "playerSteps": 936,
+        "doorModes": 2
+      }
+    },
+    "images": [
+      "computer-ecg-touch.jpg",
+      "computer-imaging-touch.jpg",
+      "computer-reading-touch.jpg",
+      "computer-eicu-touch.jpg"
+    ]
+  },
+  "date": "2026-12-06",
+  "offlineSha256": "cba2afbed24445b86f6051ff6e7f7c1a39d7a52899ae530d31353280d4a95c28"
+}
