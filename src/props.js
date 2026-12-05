@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
+import { scrubStation } from './scrub-stations.js';
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1775,27 +1776,7 @@ export function wheelchair() {
   return g;
 }
 
-export function scrubSink({ width = 1.6, depth = .55, taps = 2 } = {}) {
-  const g = new THREE.Group();
-  g.name = '双位刷手池';
-  put(g, box(1.52, .70, .48, MAT.corian), 0, .35, 0);
-  put(g, box(1.55, .035, .52, MAT.steel), 0, .745, 0);
-  for (const side of [-1, 1]) {
-    put(g, box(.035, .22, .55, MAT.steel), side * .782, .85, 0);
-    put(g, box(1.60, .22, .03, MAT.steel), 0, .85, side * .26);
-  }
-  put(g, box(1.6, .25, .025, MAT.steel), 0, 1.06, -.265);
-  for (let i = 0; i < taps; i++) {
-    const x = (i - (taps - 1) / 2) * (1.6 / taps);
-    put(g, cyl(.027, .008, MAT.plasticDark, 20), x, .765, 0);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(x, .98, -.24), new THREE.Vector3(x, 1.21, -.24),
-      new THREE.Vector3(x, 1.24, -.04), new THREE.Vector3(x, 1.16, .01),
-    ]), 16, .015, 8), MAT.chrome));
-  }
-  g.scale.set(width / 1.6, 1, depth / .55);
-  return g;
-}
+export function scrubSink(options = {}) { return scrubStation(options); }
 
 export function vanityBank(width, depth, count) {
   const g = new THREE.Group();
