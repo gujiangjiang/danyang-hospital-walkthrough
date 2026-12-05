@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import stairwells from './stairs.json';
-import { block, distanceToSegmentSq, inPolygon, surface } from './geometry.js';
+import { batch, block, distanceToSegmentSq, inPolygon, surface } from './geometry.js';
 import { finish, sign } from './finishes.js';
 import { MAT } from './materials.js';
 import { outdoorClear, outdoorHeight } from './outdoor-access.js';
@@ -55,13 +55,50 @@ export function stairSurface(x, z, currentY, radius = .235) {
   return y !== undefined && Math.abs(y - currentY) < .245 ? { y, stair: s } : null;
 }
 
-function rail(group, x0, y0, x1, y1, z) {
-  const length = Math.hypot(x1 - x0, y1 - y0);
-  const bar = block(group, MAT.steel, (x0 + x1) / 2, (y0 + y1) / 2 + .98, z, length, .045, .045);
-  bar.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+const RAIL_HEIGHT = .98, RAIL_RADIUS = .023;
+const railJoint = new THREE.SphereGeometry(RAIL_RADIUS, 10, 6);
+const railTube = new THREE.CylinderGeometry(1, 1, 1, 10);
+
+function rod(group, from, to, radius = RAIL_RADIUS) {
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), direction = b.clone().sub(a);
+  const mesh = new THREE.Mesh(railTube, MAT.steel);
+  mesh.position.copy(a).add(b).multiplyScalar(.5);
+  mesh.scale.set(radius, direction.length(), radius);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  group.add(mesh);
+}
+
+function railPath(group, points, feet = null) {
+  const audit = group.userData.handrails ??= { paths: [], posts: [] };
+  audit.paths.push(points);
+  for (const [i, point] of points.entries()) {
+    const joint = new THREE.Mesh(railJoint, MAT.steel);
+    joint.position.set(...point); group.add(joint);
+    if (!i) continue;
+    const from = points[i - 1];
+    rod(group, from, point);
+    if (!feet) continue;
+    const count = Math.max(1, Math.ceil(Math.hypot(point[0] - from[0], point[2] - from[2]) / .85));
+    for (let j = 0; j <= count; j++) {
+      const t = j / count, top = from.map((v, axis) => v + (point[axis] - v) * t);
+      const y = feet(top[0], top[2]);
+      if (y === null) continue;
+      const foot = [top[0], y, top[2]];
+      rod(group, foot, top, .014); audit.posts.push({ foot, top });
+    }
+  }
+}
+
+function rail(group, s, nearY, farY, z, ascending) {
+  railPath(group, [[s.start, nearY + RAIL_HEIGHT, z], [s.end, farY + RAIL_HEIGHT, z]]);
+  const audit = group.userData.handrails;
   for (let i = 0; i <= 5; i++) {
-    const t = i / 5;
-    block(group, MAT.steel, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + .49, z, .028, .98, .028);
+    const x = s.start + .04 + (s.end - s.start - .08) * i / 5;
+    const t = (x - s.start) / (s.end - s.start);
+    const y = ascending ? nearY + Math.ceil(t * STEPS - 1e-7) * HALF / STEPS
+      : farY + Math.ceil((1 - t) * STEPS - 1e-7) * HALF / STEPS;
+    const foot = [x, y, z], top = [x, nearY + (farY - nearY) * t + RAIL_HEIGHT, z];
+    rod(group, foot, top, .014); audit.posts.push({ foot, top });
   }
 }
 
@@ -125,18 +162,29 @@ export function createStaircases(scene, built) {
         }
         const nearY = base + (ascending ? 0 : STOREY);
         const farY = base + HALF;
-        const inner = lane === 'north' ? high + .015 : low - .015;
-        rail(assembly, s.start, nearY, s.end, farY, inner);
+        const inner = lane === 'north' ? high - .035 : low + .035;
+        rail(assembly, s, nearY, farY, inner, ascending);
       }
       surface(assembly, [s.turn], base + HALF, MAT.stone);
       surface(assembly, [s.turn], base + HALF - .18, MAT.stone, 1, true);
       // Guard the open perimeter of the half landing, leaving both flights open.
-      for (let i = 1; i < s.turn.length - 1; i++) {
-        const [x, z] = s.turn[i], [X, Z] = s.turn[i + 1];
-        const length = Math.hypot(X - x, Z - z);
-        block(assembly, MAT.steel, (x + X) / 2, base + HALF + 1.0, (z + Z) / 2, length, .045, .045, -Math.atan2(Z - z, X - x));
-      }
+      const [a, b, c, d] = s.bounds;
+      const perimeter = s.turn.map(([x, z]) => [x === c ? x - .06 : x <= s.end + .011 ? s.end + .055 : x,
+        base + HALF + RAIL_HEIGHT, z === b ? z + .06 : z === d ? z - .06 : z]);
+      railPath(assembly, perimeter, () => base + HALF);
+      // The two flight ends meet at one height on the half landing.
+      railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
+        [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + .035]]);
+      batch(assembly);
     }
+    const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
+    group.add(mainRails);
+    for (const y of LEVELS.slice(1, -1)) {
+      const north = s.north[1] - .035, south = s.south[0] + .035;
+      railPath(mainRails, [[s.start, y + RAIL_HEIGHT, north], [s.start - .09, y + RAIL_HEIGHT, north],
+        [s.start - .09, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
+    }
+    batch(mainRails);
     reservedRoom(group, s, -STOREY, false);
     reservedRoom(group, s, STOREY * 3, true);
   }
