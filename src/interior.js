@@ -189,6 +189,39 @@ function dutyBed(width = .884, length = 2.02) {
   return finishEquipment(rest);
 }
 
+function furnishEmergencyDutyRoom(rig, floor) {
+  const name = '急诊值班室';
+  // 建筑15: the south wall is at z=22.650; the original column face is at
+  // z=22.288 (x=45.20–46.00). Vary the depth behind one continuous door plane.
+  const front = 22.01;
+  for (const [label, left, right, back] of [
+    ['西侧挂衣', 44.111, 45.177, 22.628],
+    ['柱前浅收纳', 45.177, 46.026, 22.266],
+    ['东侧挂衣', 46.026, 47.588, 22.628],
+  ]) {
+    const width = right - left, depth = back - front;
+    const wardrobe = finishEquipment(prop.staffWardrobe(width, floor.ceiling - .02, depth, MAT.woodDark));
+    wardrobe.name = `${name} · 连体衣柜 · ${label}`;
+    rig.place(wardrobe, (left + right) / 2, (front + back) / 2, Math.PI, [width, depth]);
+  }
+
+  const rows = [17.96, 20.62];
+  for (const [index, z] of rows.entries()) {
+    const bed = dutyBed(.90, 2.02);
+    bed.name = `${name} · 值班木床 ${index + 1}`;
+    rig.place(bed, 45.143, z, W, [.90, 2.02]);
+  }
+  const deskZ = (rows[0] + rows[1]) / 2;
+  const desk = prop.desk({ w: 1.04, d: .56, drawers: false });
+  desk.name = `${name} · 床尾电脑桌`;
+  onObject(desk, prop.computer({ scale: .84 }), 0, .7525, -.09);
+  rig.place(finishEquipment(desk), 47.31, deskZ, E, [1.04, .56]);
+  const chair = finishEquipment(prop.sideChair());
+  chair.name = `${name} · 电脑椅`;
+  // The seat tucks under the leg-free centre of the desk; its back stays outside the worktop.
+  rig.place(chair, 46.985, deskZ, W, [.46, .46], false);
+}
+
 function furnishClinicDutyRooms(rig, floor) {
   for (const { name, bed: [x, z, heading], bedSize = [.884, 2.02], wardrobe } of floor.staffRooms) {
     const yaw = heading * Math.PI / 180;
@@ -648,6 +681,11 @@ function fitRooms(rig, floor, furnishedClinics) {
         put(prop.benchRow(2, { color: MAT.fabricGrey }), [[.22, .29], [0, 0]], [1.05, .50]);
         break;
       case 'duty': {
+        if (floor.id === 2 && name === '急诊值班' && poly && inPolygon(poly, 45.851, 19.212)) {
+          furnishEmergencyDutyRoom(rig, floor);
+          fitted = true;
+          break;
+        }
         const rest = dutyBed(.90, 2.02);
         rest.name = `${name} · 普通值班床`;
         fitted = put(rest, [[-.59, .63], [1.0, .62], [0, 0]], [.90, 2.02], TURN);

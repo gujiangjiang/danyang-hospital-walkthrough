@@ -379,13 +379,13 @@ export function cabinet({ w = 0.9, h = 1.85, d = 0.42, mat = MAT.laminate, doors
   return g;
 }
 
-export function staffWardrobe(width, height, depth) {
+export function staffWardrobe(width, height, depth, casing = MAT.laminate) {
   const g = new THREE.Group();
   const plinth = height > 2 ? .07 : 0;
   const upper = height > 2 ? .45 : 0;
   const split = height - upper;
   const face = depth / 2 - .015;
-  put(g, box(width, height, depth - .027, MAT.laminate), 0, height / 2, -.0135);
+  put(g, box(width, height, depth - .027, casing), 0, height / 2, -.0135);
   const count = Math.ceil(width / .58);
   const bay = width / count;
   for (let i = 0; i < count; i++) {
