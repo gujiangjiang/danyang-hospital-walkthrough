@@ -12,6 +12,7 @@ import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
 import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { updateOperatingRoom } from './operating-room.js';
+import { updateDsa } from './dsa.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
@@ -228,7 +229,9 @@ function run() {
       } else ui.toast(`${car.id} 正在运行`);
     } else if (item.type === 'panel') ui.elevator(item.car);
     else if (item.type === 'exhibit') ui.examine(item);
-    else if (item.type === 'footSwitch' || item.type === 'roomControl' || doorMode === 'manual') item.activate();
+    else if (item.type === 'roomControl') {
+      const message = item.activate(); if (message) ui.toast(message);
+    } else if (item.type === 'footSwitch' || doorMode === 'manual') item.activate();
   }
 
   function start() {
@@ -328,7 +331,10 @@ function run() {
         const car = traveling || lifts.inside(floor, p);
         const info = currentRoom(world.floor, p.x, p.z);
         if (['resus', 'ecg', 'or', 'dsa'].includes(info.kind)) updateBedsideDisplay(clock.elapsedTime);
-        if (floor === 2) updateOperatingRoom(world, clock.elapsedTime);
+        if (floor === 2) {
+          updateOperatingRoom(world, clock.elapsedTime);
+          updateDsa(world, clock.elapsedTime);
+        }
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
         const stair = staircases.at(p.x, p.z);
         const reserved = stair && (p.y < -.2 || p.y > 9.2);

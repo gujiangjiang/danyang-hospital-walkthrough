@@ -168,6 +168,8 @@ export function checkOperatingRoom(h, THREE) {
       for (const value of [.65, .35, 1]) {
         targets[0].activate();
         assert(control.state.brightness === value && lights.userData.surgicalLightRig.brightness === value, '中控亮度须联动实际无影灯');
+        assert(Math.abs(lights.userData.surgicalLightRig.ledMaterial.emissiveIntensity - 1.1 * value) < .00001, 'LED发光材质须随中控调光');
+        lights.traverse(o => { if (o.isSpotLight) assert(Math.abs(o.intensity - 5.5 * value) < .00001, '实际无影灯光源须随中控调光'); });
       }
       result.controls = 2;
     } finally {

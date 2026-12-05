@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { batch, block, pane, rectangle } from './geometry.js';
 import * as prop from './props.js';
+import { clinicalCollision } from './clinical-models.js';
+import { anesthesiaWorkstation } from './surgical-equipment.js';
+import { furnishDsaFittings } from './dsa-fittings.js';
 
 // 建筑15 fixes the room, doors, FHC1814 window and scrub basin. Its note
 // delegates equipment to 建施30 (not supplied); these are preview fittings,
@@ -282,13 +285,7 @@ function injector() {
 }
 
 function anesthesia(ceiling) {
-  const g = prop.anesthesiaMachine();
-  g.traverse(mesh => {
-    if (mesh.isMesh && mesh.geometry.type === 'PlaneGeometry') {
-      mesh.position.z += .007;
-      mesh.name = 'DSA · 麻醉生命体征屏';
-    }
-  });
+  const g = anesthesiaWorkstation();
   rounded(g, MAT.plasticWhite, -.45, ceiling - .04, -.35, .34, .08, .34);
   pivot(g, -.45, ceiling - .20, -.35, .085, .24);
   beam(g, [-.45, ceiling - .26, -.35], [-.14, 2.70, -.15], .10, .12);
@@ -314,21 +311,18 @@ function roomDetails(rig, floor) {
     block(group, MAT.plasticWhite, x, top - .027, z, .79, .018, 1.02);
     for (let i = 0; i < 10; i++) block(group, MAT.plasticGrey, x, top - .038, z - .43 + i * .095, .70, .002, .010);
   }
-  for (const x of [16.44, 19.46]) block(group, MAT.lightPanel, x, top - .04, 39.25, .35, .055, 2.80);
-
-  const panel = new THREE.Group(); panel.position.set(19.70, 2.10, 43.578); panel.rotation.y = Math.PI;
-  rounded(panel, MAT.steel, 0, 0, 0, 1.20, .57, .035, .025);
-  const map = canvasTex(768, 352, (g, w, h) => {
-    g.fillStyle = '#18323b'; g.fillRect(0, 0, w, h); g.fillStyle = '#e2efed';
-    g.font = '600 29px "PingFang SC",sans-serif'; g.fillText('DSA  介入手术间', 28, 48);
-    g.fillStyle = '#80c9b4'; g.font = '56px monospace'; g.fillText('10:08', 28, 132);
-    g.fillStyle = '#e2efed'; g.font = '25px sans-serif'; g.fillText('温度 22.0°C    湿度 50%    压差 +12Pa', 28, 211);
-    g.font = '23px "PingFang SC",sans-serif'; g.fillText('照明    空调    呼叫    计时', 28, 302);
-    g.strokeStyle = '#739b9b'; g.lineWidth = 2; g.strokeRect(14, 244, 740, 88);
-  });
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(1.14, .51),
-    new THREE.MeshBasicMaterial({ map, toneMapped: false }));
-  display.position.z = .022; panel.add(display); group.add(panel);
+  const panel = MAT.lightPanel.clone(), lamps = [];
+  for (const x of [16.44, 19.46]) {
+    block(group, panel, x, top - .04, 39.25, .35, .055, 2.80);
+    const light = new THREE.PointLight(0xf1fff9, 1.7, 5, 2);
+    light.position.set(x, top - .16, 39.25); group.add(light); lamps.push(light);
+  }
+  const intensity = panel.emissiveIntensity;
+  group.userData.dsaRoomLighting = { brightness: 1, lamps, material: panel, baseIntensity: intensity,
+    setBrightness(value) {
+      this.brightness = value; panel.emissiveIntensity = intensity * value;
+      lamps.forEach(light => { light.intensity = 1.7 * value; });
+    } };
 }
 
 export function furnishDsa(rig, floor) {
@@ -339,6 +333,7 @@ export function furnishDsa(rig, floor) {
     object.userData.dsaEquipment = kind;
     finishEquipment(object);
     if (!place(object, x, z, yaw, size, false)) throw new Error(`DSA设备无法避让原门洞：${kind}`);
+    clinicalCollision(collision, object);
   };
   put(table(), '碳纤维悬浮检查床', DSA_LAYOUT.bedX, DSA_LAYOUT.bedZ, [1.12, 2.85]);
   const arm = finishEquipment(gantry(floor.ceiling));
@@ -356,8 +351,9 @@ export function furnishDsa(rig, floor) {
   put(anesthesia(floor.ceiling), '床头麻醉监护', 16.96, 37.70, [.80, 1.12], -.10);
   put(prop.supplyTrolley(), '无菌器械推车', 20.56, 41.05, [.72, .54], -Math.PI / 2);
   put(prop.cabinet({ w: 2.0, h: .90, d: .48, mat: MAT.plasticWhite }),
-    '靠墙耗材低柜', 19.45, 43.34, [2.0, .50], Math.PI);
+    '靠墙耗材低柜', 19.45, 42.82, [2.0, .50], Math.PI);
   roomDetails(rig, floor);
+  furnishDsaFittings(rig, floor);
 
   // 建筑15 FF symbols: operator sits west of the FHC1814 window and looks
   // east into the DSA room. Dedicated fittings replace an arbitrary workPod.
@@ -371,4 +367,8 @@ export function furnishDsa(rig, floor) {
   }
   put(console, '控制室双屏操作台', 14.02, 37.20, [1.64, .62], -Math.PI / 2);
   put(prop.officeChair(), '控制室座椅', 13.12, 37.20, [.60, .60], Math.PI / 2);
+}
+
+export function updateDsa(world, seconds) {
+  world.group.children[0].userData.dsaSuite?.control.update(seconds);
 }

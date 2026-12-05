@@ -47,9 +47,10 @@ export function furnishOperatingRoom(rig, floor) {
       activate() {
         const values = [1, .65, .35], next = values[(values.indexOf(control.state.brightness) + 1) % values.length];
         control.setBrightness(next); lights.userData.setBrightness(next);
+        return '无影灯亮度 ' + Math.round(next * 100) + '%';
       } },
     { type: 'roomControl', label: '手术／麻醉计时 · 暂停或继续', x: 5.38, z: 28.75, range: 1.45, targetHeight: 1.67,
-      activate() { control.toggleTimer(); } },
+      activate() { control.toggleTimer(); return '手术／麻醉计时已' + (control.state.running ? '继续' : '暂停'); } },
   ];
   rig.exhibits.push(...controls);
   group.userData.operatingRoom = { control, lights, anesthesiaPendant, surgicalPendant };

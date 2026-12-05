@@ -1,10 +1,20 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { block, component, cylinder, finishEquipment, panelMaterial, rounded, screen } from './clinical-models.js';
+import { block, component, cylinder, finishEquipment, link, panelMaterial, rounded, screen } from './clinical-models.js';
 
-function glassStorage(group, width, low, high, back) {
+function glassStorage(group, width, low, high, back, catheter = false) {
   const cavity = new THREE.Group(); group.add(cavity);
-  for (const y of [low + .35, low + .72, low + 1.08]) {
+  if (catheter) {
+    block(cavity, MAT.aluminium, 0, high - .10, back * .55, width - .07, .025, .055);
+    for (const x of [-width * .28, 0, width * .28]) {
+      link(cavity, [x, high - .10, back * .55], [x, high - .25, back * .55], .012, .012, MAT.steel);
+      const pack = new THREE.Group(); cavity.add(pack);
+      rounded(pack, MAT.plasticWhite, x, high - .79, back * .55, width * .22, 1.10, .035, .012);
+      block(pack, MAT.blueAccent, x, high - .33, back * .55 + .020, width * .18, .07, .008);
+      for (let i = 0; i < 6; i++) block(pack, MAT.plasticGrey, x, high - .48 - i * .11, back * .55 + .020, width * .12, .008, .006);
+      pack.userData.catheterPackage = true; component(pack, 'DSA · 无菌导管长包装');
+    }
+  } else for (const y of [low + .35, low + .72, low + 1.08]) {
     block(cavity, MAT.aluminium, 0, y, back / 2, width - .06, .018, -back - .025);
     for (let i = 0; i < 3; i++) {
       rounded(cavity, i === 1 ? MAT.fabricTeal : MAT.bedSheet, (i - 1) * width * .26, y + .075, back * .55,
@@ -23,10 +33,10 @@ function glassStorage(group, width, low, high, back) {
   return cavity;
 }
 
-function nursing(group, width, low, high, back) {
+function nursing(group, width, low, high, back, roomLabel) {
   const node = new THREE.Group(); group.add(node);
   screen(node, 0, high - .37, -.12, width - .17, .41,
-    panelMaterial('手术护理工作站', ['手术间 01  ·  护理记录', '器械清点      已完成', '用物核对      待确认', '术中记录      工作列表'], { dark: false, color: '#276b60' }), '内嵌护理电脑 · 屏幕');
+    panelMaterial('手术护理工作站', [roomLabel + '  ·  护理记录', '器械清点      已完成', '用物核对      待确认', '术中记录      工作列表'], { dark: false, color: '#276b60' }), '内嵌护理电脑 · 屏幕');
   block(node, MAT.corian, 0, 1.05, back / 2, width, .035, -back);
   rounded(node, MAT.plasticGrey, -.08, 1.078, -.13, width * .58, .016, .13, .006);
   for (let i = 0; i < 10; i++) block(node, MAT.plasticWhite, -.30 + i * .05, 1.088, -.13, .034, .003, .082);
@@ -35,7 +45,7 @@ function nursing(group, width, low, high, back) {
   return node;
 }
 
-function controlPanel(group, width, low, high, title) {
+function controlPanel(group, width, low, high, title, lightLabel) {
   const state = { operating: 18 * 60 + 32, anesthesia: 27 * 60 + 10, started: null, running: true, brightness: 1 };
   const format = value => [Math.floor(value / 3600), Math.floor(value / 60) % 60, Math.floor(value) % 60]
     .map(n => String(n).padStart(2, '0')).join(':');
@@ -50,7 +60,7 @@ function controlPanel(group, width, low, high, title) {
     }
     g.fillStyle = '#b7cfce'; g.font = '24px "PingFang SC",sans-serif';
     g.fillText('温度 22.0°C    湿度 50%    压差 +12Pa', 32, 293);
-    const names = ['无影灯', '室内照明', '净化空调', '呼叫'];
+    const names = [lightLabel, '室内照明', '净化空调', '呼叫'];
     names.forEach((label, i) => {
       const x = 26 + i * 248; g.fillStyle = '#1d4750'; g.fillRect(x, 335, 231, 135);
       g.fillStyle = '#e1efeb'; g.font = '26px "PingFang SC",sans-serif'; g.fillText(label, x + 18, 382);
@@ -78,7 +88,8 @@ function controlPanel(group, width, low, high, title) {
 // A service lining sits in front of the untouched CAD wall. Its front skin
 // is built around real openings: shelves/computers sit inside this cavity,
 // with a solid back, reveals and flush doors rather than a decal on masonry.
-export function clinicalWall({ width = 4.10, height = 3.02, depth = .47, title = '手术间 01 · 综合控制', modules } = {}) {
+export function clinicalWall({ width = 4.10, height = 3.02, depth = .47, title = '手术间 01 · 综合控制',
+  roomLabel = '手术间 01', lightLabel = '无影灯', modules } = {}) {
   const g = new THREE.Group(); g.name = '洁净墙板 · 内嵌设备带';
   const finish = new THREE.MeshStandardMaterial({ color: 0xe2efea, roughness: .40 });
   const back = -depth + .022;
@@ -98,9 +109,9 @@ export function clinicalWall({ width = 4.10, height = 3.02, depth = .47, title =
     for (const side of [-1, 1]) block(recess, MAT.plasticWhite, side * (module.width / 2 - .008), (module.low + module.high) / 2,
       back / 2, .016, module.high - module.low, -back);
     for (const y of [module.low, module.high]) block(recess, MAT.plasticWhite, 0, y, back / 2, module.width, .016, -back);
-    if (module.kind === 'storage') glassStorage(recess, module.width, module.low, module.high, back);
-    if (module.kind === 'nursing') nursing(recess, module.width, module.low, module.high, back);
-    if (module.kind === 'control') g.userData.control = controlPanel(recess, module.width, module.low, module.high, title);
+    if (module.kind === 'storage' || module.kind === 'catheter') glassStorage(recess, module.width, module.low, module.high, back, module.kind === 'catheter');
+    if (module.kind === 'nursing') nursing(recess, module.width, module.low, module.high, back, roomLabel);
+    if (module.kind === 'control') g.userData.control = controlPanel(recess, module.width, module.low, module.high, title, lightLabel);
     recess.userData.clinicalRecess = { ...module, depth }; component(recess, '内嵌设备空间 · ' + module.kind);
     previous = right;
   }

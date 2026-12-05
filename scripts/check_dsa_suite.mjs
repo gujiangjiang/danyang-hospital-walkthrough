@@ -176,3 +176,112 @@ export function checkDsaSuite(h, THREE) {
     equipmentVertices, observationRays, singleObservationPane: true,
     consoleDisplays, consoleFacesWindow: true, trolleySupportSamples };
 }
+
+export function checkDsaFittings(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const b = h.built[1], equipment = new Map();
+  const result = { equipmentVertices: 0, screenRays: 0, catheterPackages: 0, cavityRays: 0,
+    playerSteps: 0, doorModes: 0, controls: 0 };
+  h.scene.updateMatrixWorld(true);
+  b.group.traverse(o => { if (o.userData.dsaEquipment) equipment.set(o.userData.dsaEquipment, o); });
+  for (const name of ['内嵌导管护理中控设备带', '双区保温柜', '抢救车与除颤监护', '备用呼吸机', '移动双瓶负压吸引'])
+    assert(equipment.has(name), 'DSA介入辅助设备缺失：' + name);
+  for (const [name, object] of equipment) object.traverse(mesh => {
+    if (mesh.userData.catheterPackage) {
+      const box = new THREE.Box3().setFromObject(mesh);
+      assert(box.max.y - box.min.y > 1.05, '导管柜须有实际长包装挂架与耗材'); result.catheterPackages++;
+    }
+    if (!mesh.isMesh) return;
+    const position = mesh.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      const p = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(position, i));
+      if (p.y < b.floor.y + .025 || p.y > b.floor.y + 1.80) continue;
+      assert(!b.collision.clear(p.x, p.z, .012, false), 'DSA实际设备外伸缺少碰撞：' + name);
+      result.equipmentVertices++;
+    }
+    if (mesh.geometry.type === 'PlaneGeometry' && mesh.material.map && !mesh.material.transparent) {
+      for (const x of [-.25, 0, .25]) for (const y of [-.30, 0, .30]) {
+        const p = mesh.localToWorld(new THREE.Vector3(mesh.geometry.parameters.width * x, mesh.geometry.parameters.height * y, 0));
+        const n = mesh.getWorldDirection(new THREE.Vector3());
+        const hit = new THREE.Raycaster(p.clone().addScaledVector(n, .14), n.negate(), 0, .15).intersectObject(b.group, true)[0];
+        assert(hit?.object === mesh, 'DSA设备屏面被外壳遮盖：' + mesh.name); result.screenRays++;
+      }
+    }
+  });
+  assert(result.catheterPackages === 3, 'DSA玻璃柜须保留三列悬挂长导管包装');
+  const wall = equipment.get('内嵌导管护理中控设备带');
+  const recesses = []; wall.traverse(o => { if (o.userData.clinicalRecess) recesses.push(o); });
+  assert(recesses.length === 3, 'DSA须有导管、护理和中控三个真实内嵌开口');
+  for (const recess of recesses) {
+    const s = recess.userData.clinicalRecess;
+    const y = s.kind === 'catheter' ? s.low + .08 : s.kind === 'nursing' ? s.high - .37 : (s.low + s.high) / 2;
+    const p = recess.localToWorld(new THREE.Vector3(.12, y, .08));
+    const n = new THREE.Vector3(0, 0, -1).transformDirection(recess.matrixWorld);
+    const hit = new THREE.Raycaster(p, n, 0, .60).intersectObject(wall, true).find(hit => !hit.object.material.transparent);
+    const local = hit && recess.worldToLocal(hit.point.clone());
+    assert(local && local.z < (s.kind === 'catheter' ? -.43 : s.kind === 'nursing' ? -.10 : -.01), 'DSA内嵌设备没有真实空腔：' + s.kind);
+    result.cavityRays++;
+  }
+  const warmer = equipment.get('双区保温柜');
+  for (const [low] of warmer.userData.warmingCabinet.zones) {
+    const p = warmer.localToWorld(new THREE.Vector3(.08, low + .26, .4));
+    const n = new THREE.Vector3(0, 0, -1).transformDirection(warmer.matrixWorld);
+    const hits = new THREE.Raycaster(p, n, 0, .70).intersectObject(warmer, true);
+    const back = hits.find(hit => !hit.object.material.transparent);
+    assert(hits[0]?.object.userData.warmingGlass && back && warmer.worldToLocal(back.point.clone()).z < -.23,
+      'DSA保温柜须有透明门、真实空腔与背板'); result.cavityRays++;
+  }
+  const control = wall.userData.control, lighting = b.group.children[0].userData.dsaRoomLighting;
+  const targets = b.exhibits.filter(item => item.type === 'roomControl' && item.x > 10), saved = { ...control.state };
+  assert(targets.length === 2, 'DSA中控缺少灯光或计时交互');
+  try {
+    control.setBrightness(1); lighting.setBrightness(1);
+    for (const value of [.65, .35, 1]) {
+      targets[0].activate(); assert(control.state.brightness === value && lighting.brightness === value, 'DSA中控须联动实际术野灯光');
+      assert(lighting.lamps.length === 2 && lighting.lamps.every(light => Math.abs(light.intensity - 1.7 * value) < .00001)
+        && Math.abs(lighting.material.emissiveIntensity - lighting.baseIntensity * value) < .00001, 'DSA中控须改变真实灯具亮度');
+    }
+    control.state.running = true; control.state.started = null;
+    const initial = control.state.operating; control.update(500); control.update(502);
+    assert(control.state.operating === initial + 2, 'DSA计时首次进入不得累加全局时钟');
+    targets[1].activate(); control.update(505); assert(control.state.operating === initial + 2, 'DSA暂停须停止计时');
+    targets[1].activate(); control.update(506); assert(control.state.operating === initial + 3, 'DSA继续须恢复计时');
+    result.controls = 2;
+  } finally { Object.assign(control.state, saved); control.update(saved.started ?? 0); lighting.setBrightness(saved.brightness); }
+  const doors = b.doors.filter(d => [[15.949, 35.399], [21.3, 36.6435], [14.402, 38.8205]]
+    .some(p => Math.hypot(d.x - p[0], d.z - p[1]) < .002));
+  const routes = [
+    [[15.949, 34.65], [15.949, 36.65], [20.45, 36.65], [22.10, 36.6435]],
+    [[15.949, 36.65], [15.35, 37], [15.35, 41.65], [18.9, 41.65], [18.9, 37.1]],
+    [[13.7, 38.8205], [15.35, 38.8205]],
+    [[18.9, 41.65], [17.7, 42.15], [17.7, 42.4]],
+  ];
+  try {
+    for (const mode of ['manual', 'auto']) {
+      for (const route of routes) {
+        h.go(2, ...route[0], ...route[1]); const player = h.player, p = player.position;
+        for (const d of doors) { d.hold = 0; d.update(10, null, 'manual'); }
+        for (const point of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
+          const distance = Math.hypot(p.x - point[0], p.z - point[1]), count = Math.ceil(distance / .025);
+          player.keys.add('KeyW'); player.keyDeadline = Infinity;
+          for (let i = 0; i < count + 90; i++) {
+            const remaining = Math.hypot(p.x - point[0], p.z - point[1]); if (remaining < .0001) break;
+            const dt = Math.min(distance / count, remaining) / 1.72;
+            player.yaw = Math.atan2(p.x - point[0], p.z - point[1]);
+            for (const d of doors) {
+              if (mode === 'manual' && Math.hypot(p.x - d.x, p.z - d.z) < d.range) d.activate();
+              d.update(dt, p, mode);
+            }
+            player.speed = 1.72; player.update(dt, b.collision, false); result.playerSteps++;
+          }
+          assert(Math.hypot(p.x - point[0], p.z - point[1]) < .001, 'DSA实际往返路线受阻：' + mode + ' / ' + point);
+        }
+        player.resetInput();
+      }
+      result.doorModes++;
+    }
+    return result;
+  } finally {
+    h.player.resetInput(); for (const d of doors) { d.hold = 0; d.update(10, null, 'manual'); }
+  }
+}
