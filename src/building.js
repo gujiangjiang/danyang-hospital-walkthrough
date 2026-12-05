@@ -286,8 +286,12 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const liningOffset = clinical ? (clinical.near + clinical.far) / 2 : 0;
     const liningDepth = clinical ? clinical.far - clinical.near : depth;
     const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
-    const { room: nearest, outward } = doorRoom(floor, item, edge);
+    const { room: nearest, outward: roomOutward } = doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
+    // Public toilet entries pass through washrooms, which are not always
+    // matched by doorRoom. Face their own entrance away from the toilet anchor.
+    const outward = restroom ? ((restroom.anchor[0] - edge.x) * -edge.dz
+      + (restroom.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1) : roomOutward;
     const design = doorDesign(floor, item, edge, nearest);
     const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
     const node = new THREE.Group();
