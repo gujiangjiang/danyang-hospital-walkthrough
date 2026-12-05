@@ -1020,8 +1020,14 @@ def exterior_structure(floors):
         original = union_all([Polygon(p[0], p[1:]) for p in floor['slab']])
         skin = Polygon(floor['facade'][0], floor['facade'][1:])
         plate = original.union(skin)
-        # Keep the original lightwell, lobby and stair openings at every level.
-        voids = union_all([Polygon(hole) for p in floor['slab'] for hole in p[1:]])
+        # The measured skin includes wall/column projections into the nominal
+        # lightwell. Re-cutting that nominal hole would remove their slab edge
+        # and expose the wall feet from below. Keep the actual lightwell empty;
+        # lobby and stair openings retain their exact original boundaries.
+        court = Polygon(floor['court'])
+        voids = union_all([Polygon(hole).difference(skin)
+                           if Polygon(hole).intersection(court).area > court.area / 2 else Polygon(hole)
+                           for p in floor['slab'] for hole in p[1:]])
         floor['structureSlab'] = encode(plate.difference(voids))
     for i, floor in enumerate(floors):
         plate = union_all([Polygon(p[0], p[1:]) for p in floor['structureSlab']])

@@ -1,9 +1,9 @@
 // Probe the installed triangles from oblique directions, across both sides of
 // a wall/slab junction. Checking only the plan cannot see an open roof return.
-export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments) {
+export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments, inPolygon) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);
-  const result = { junctionRays: 0, setbackRays: 0, slabUndersides: 0 };
+  const result = { junctionRays: 0, slabTopRays: 0, setbackRays: 0, slabUndersides: 0 };
   for (const b of h.built) {
     for (const poly of [...b.floor.walls, ...b.floor.columns.filter((p, i) => !b.floor.canopyColumnIndices?.includes(i))]) {
       const faces = polygonEdges(poly).flatMap(([a, c]) => facadeSegments(a, c, b.floor.facade)).filter(f => f.outside);
@@ -12,6 +12,16 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments) {
         if (length < .65) continue;
         const tangent = new THREE.Vector3(dx / length, 0, dz / length);
         const normal = new THREE.Vector3(-tangent.z, 0, tangent.x);
+        if (b.floor.id > 1) for (const t of [.19, .51, .83]) for (const skew of [-.6, 0, .6]) {
+          const at = new THREE.Vector3(a[0] + dx * t, b.floor.y - .002, a[1] + dz * t);
+          const from = at.clone().addScaledVector(normal, .07).addScaledVector(tangent, skew * .07);
+          if (b.floor.structureSlab.some(p => inPolygon(p, from.x, from.z))) continue;
+          from.y -= .06;
+          const hit = new THREE.Raycaster(from, at.clone().sub(from).normalize(), 0, .16)
+            .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+          assert(hit, `外墙脚/楼板上沿向上斜视透缝：${b.floor.id}F / ${at.toArray()} / ${skew}`);
+          result.slabTopRays++;
+        }
         for (const t of [.19, .51, .83]) for (const y of [4.195, 4.214]) {
           for (const angle of [-.85, 0, .85]) {
             const at = new THREE.Vector3(a[0] + dx * t, b.floor.y + y, a[1] + dz * t);

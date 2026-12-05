@@ -881,6 +881,35 @@ try {
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
+  const checkFacadeAndStairs = () => evaluate(`(async()=>{
+    const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
+    const {polygonEdges,facadeSegments,inPolygon}=await import('/src/geometry.js');
+    const {default:stairs}=await import('/src/stairs.json');
+    const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
+    const {checkEntranceLink}=await import('/scripts/check_outdoor.mjs');
+    const {checkHandrailJoints,checkStairSoffits}=await import('/scripts/check_stair_details.mjs');
+    return {joints:checkExteriorJoints(h,THREE,polygonEdges,facadeSegments,inPolygon),
+      tower:checkUpperFacade(h,THREE,polygonEdges),entrances:checkEntranceLink(h,THREE),
+      handrails:checkHandrailJoints(h,THREE),soffits:checkStairSoffits(h,THREE,stairs)};
+  })()`,90000);
+  const captureFacadeAndStairs = async prefix => {
+    for (const [name,position] of [
+      ['tower-full',[1,42,51.7,39,13,-.35,.66]],
+      ['tower-east-chamfer',[1,70,37,56,12,-.35,.52]],
+      ['tower-courtyard',[1,12.6,24,16.45,23.5,-.023,1.04]],
+      ['facade-setback-joint',[2,32,33,41,29.8,7,.05]],
+      ['facade-approach-edge',[1,47,48.8,45.7,46.3,-.35,-.45]],
+      ['inpatient-high-canopy',[1,32,38,35.2,35.4,-.04,.76]],
+      ['entrance-link',[1,30.4,37.51,42,32.6,-.04,.12]],
+      ['stair-smooth-soffit',[1,11.1,2.05,14.5,1.25,0,.20]],
+      ['stair-half-landing',[1,15.75,2.05,14.8,1.34,2.25,-.15]],
+    ]) {
+      await evaluate('window.__hospital.go('+position.join(',')+')');
+      await frames(400); screenshots.push(await capture(prefix+name));
+    }
+  };
+  scene.facadeAndStairs = await checkFacadeAndStairs();
+  await captureFacadeAndStairs('');
   scene.stairEntries = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return {navigation:(${checkStairEntries.toString()})(window.__hospital,THREE),
@@ -1211,6 +1240,8 @@ try {
       sky:await (${checkDynamicSky.toString()})(window.__hospital,THREE)};
   })()`);
   await frames(400); screenshots.push(await capture('mobile-dynamic-blue-sky'));
+  scene.mobileFacadeAndStairs = await checkFacadeAndStairs();
+  await captureFacadeAndStairs('mobile-');
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
@@ -1295,6 +1326,16 @@ try {
   })()`);
   assert.equal(scene.offlineOutdoor,true,'离线地图须包含平台及门廊观察点');
   await frames(400);screenshots.push(await capture('inpatient-canopy-offline'));
+  scene.offlineFacade = [];
+  for (const name of ['急诊至住院入口平台','住院楼15层外观','天井侧外立面']) {
+    const jumped=await evaluate(`(()=>{
+      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
+      if(!button)return false;button.click();return !document.getElementById('guide').open;
+    })()`);
+    assert.equal(jumped,true,'离线版须能查看新外观观察点：'+name);
+    await frames(400);screenshots.push(await capture('offline-'+name));scene.offlineFacade.push(name);
+  }
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
   console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
