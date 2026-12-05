@@ -2699,5 +2699,11 @@
       "sha256": "224a6dbfa56691ad896305e5a05b3e92b702fe8f0abf888c337144209615c8f0",
       "archivedAs": null
     }
-  ]
+  ],
+  "scope": "operating-suite-stage",
+  "finalRelease": {
+    "validation": "../care-spaces/validation.json",
+    "artifactSha256": "38f6adcfafe570dad01319aabd4ee21a28dc102ce61faee3d55fd27f64b2ac3b",
+    "checkedApplicationCommit": "ec6f78c710487b22bc492130dd1dd5efcaef0f9f"
+  }
 }

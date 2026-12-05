@@ -1,0 +1,4476 @@
+{
+  "date": "2026-12-05",
+  "version": "1.10.0",
+  "scope": "final-combined-release",
+  "checkedApplicationCommit": "ec6f78c710487b22bc492130dd1dd5efcaef0f9f",
+  "browser": "Chrome/158.0.8127.108",
+  "desktopViewport": [
+    1440,
+    1000
+  ],
+  "touchEmulationViewport": [
+    390,
+    844
+  ],
+  "desktop": {
+    "staffMeeting": {
+      "staffBeds": 3,
+      "meetingChairs": 12,
+      "furnitureVertices": 147820,
+      "screenRays": 3,
+      "logoRays": 1,
+      "computerSupport": 2,
+      "routeSamples": 623,
+      "playerSteps": 3944,
+      "doorModes": 2
+    },
+    "infusion": {
+      "adultSeats": 42,
+      "childSeats": 10,
+      "stands": 52,
+      "hooks": 208,
+      "casters": 50,
+      "bagSupports": 52,
+      "lowVertices": 1903918,
+      "roomVertices": 1903918,
+      "separationPairs": 1891,
+      "aisleSamples": 5021,
+      "seatApproaches": 52,
+      "playerSteps": 31588,
+      "doorModes": 2,
+      "wardStands": 7,
+      "wardLowVertices": 168581
+    },
+    "critical": {
+      "beds": 26,
+      "rails": 104,
+      "railOpenings": 104,
+      "controls": 104,
+      "mattressSegments": 104,
+      "casterSets": 104,
+      "lowVertices": 1606636,
+      "eicuBridges": 7,
+      "suspensionPoints": 14,
+      "terminals": 14,
+      "aisleSamples": 789,
+      "playerSteps": 2488,
+      "resuscitationBeamsRetained": 16
+    }
+  },
+  "touchEmulation": {
+    "staffMeeting": {
+      "staffBeds": 3,
+      "meetingChairs": 12,
+      "furnitureVertices": 147820,
+      "screenRays": 3,
+      "logoRays": 1,
+      "computerSupport": 2,
+      "routeSamples": 623,
+      "playerSteps": 3944,
+      "doorModes": 2
+    },
+    "infusion": {
+      "adultSeats": 42,
+      "childSeats": 10,
+      "stands": 52,
+      "hooks": 208,
+      "casters": 50,
+      "bagSupports": 52,
+      "lowVertices": 1903918,
+      "roomVertices": 1903918,
+      "separationPairs": 1891,
+      "aisleSamples": 5021,
+      "seatApproaches": 52,
+      "playerSteps": 31588,
+      "doorModes": 2,
+      "wardStands": 7,
+      "wardLowVertices": 168581
+    },
+    "critical": {
+      "beds": 26,
+      "rails": 104,
+      "railOpenings": 104,
+      "controls": 104,
+      "mattressSegments": 104,
+      "casterSets": 104,
+      "lowVertices": 1606636,
+      "eicuBridges": 7,
+      "suspensionPoints": 14,
+      "terminals": 14,
+      "aisleSamples": 789,
+      "playerSteps": 2488,
+      "resuscitationBeamsRetained": 16
+    }
+  },
+  "clinical": {
+    "desktop": {
+      "scrub": {
+        "stations": 4,
+        "taps": 8,
+        "accessorySightlines": 12,
+        "basinDepthRays": 8,
+        "approachSamples": 4
+      },
+      "operating": {
+        "equipment": 13,
+        "clearanceSamples": 726,
+        "playerSteps": 4520,
+        "doorModes": 2,
+        "equipmentVertices": 186743,
+        "screenRays": 99,
+        "recessRays": 4,
+        "warmingRays": 2,
+        "supportSamples": 558,
+        "controls": 2
+      },
+      "dsaFittings": {
+        "equipmentVertices": 128124,
+        "screenRays": 72,
+        "catheterPackages": 3,
+        "cavityRays": 7,
+        "playerSteps": 5714,
+        "doorModes": 2,
+        "controls": 2,
+        "insetApproachSamples": 279
+      },
+      "shell": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 88504,
+        "portableVertices": 249889,
+        "heightAwarePedals": 6
+      }
+    },
+    "touchEmulation": {
+      "scrub": {
+        "stations": 4,
+        "taps": 8,
+        "accessorySightlines": 12,
+        "basinDepthRays": 8,
+        "approachSamples": 4
+      },
+      "operating": {
+        "equipment": 13,
+        "clearanceSamples": 726,
+        "playerSteps": 4520,
+        "doorModes": 2,
+        "equipmentVertices": 186743,
+        "screenRays": 99,
+        "recessRays": 4,
+        "warmingRays": 2,
+        "supportSamples": 558,
+        "controls": 2
+      },
+      "dsaFittings": {
+        "equipmentVertices": 128124,
+        "screenRays": 72,
+        "catheterPackages": 3,
+        "cavityRays": 7,
+        "playerSteps": 5714,
+        "doorModes": 2,
+        "controls": 2,
+        "insetApproachSamples": 279
+      },
+      "shell": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 88504,
+        "portableVertices": 249889,
+        "heightAwarePedals": 6
+      }
+    }
+  },
+  "clinicalControls": {
+    "clinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": false
+    },
+    "mobileClinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": true
+    },
+    "offlineClinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": false
+    }
+  },
+  "careMapViews": {
+    "careViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": false
+    },
+    "mobileCareViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": true
+    },
+    "offlineCareViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": false
+    }
+  },
+  "roomDirectory": {
+    "desktopDirectory": {
+      "groups": 13,
+      "rooms": 53,
+      "jumps": 53,
+      "touch": false
+    },
+    "mobileDirectory": {
+      "groups": 13,
+      "rooms": 53,
+      "jumps": 53,
+      "touch": true
+    },
+    "offlineDirectory": {
+      "groups": 13,
+      "rooms": 53,
+      "jumps": 53,
+      "touch": false
+    }
+  },
+  "glazingAssemblies": {
+    "desktop": {
+      "windows": 164,
+      "partitions": 4,
+      "fireRatings": 20,
+      "opticalRays": 1008,
+      "frameEdgeRays": 6048,
+      "wallSections": 180,
+      "revealRays": 834,
+      "jointRays": 600,
+      "collisionSamples": 164,
+      "flushJambRays": 36,
+      "clearWindowEndRays": 594
+    },
+    "touchEmulation": {
+      "windows": 164,
+      "partitions": 4,
+      "fireRatings": 20,
+      "opticalRays": 1008,
+      "frameEdgeRays": 6048,
+      "wallSections": 180,
+      "revealRays": 834,
+      "jointRays": 600,
+      "collisionSamples": 164,
+      "flushJambRays": 36,
+      "clearWindowEndRays": 594
+    },
+    "offlineRoomViews": [
+      {
+        "floor": 1,
+        "room": "心电图室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 1,
+        "room": "CT / DR 控制室双工位",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 2,
+        "room": "DSA 控制室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 2,
+        "room": "男更衣室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 3,
+        "room": "急诊病房 · 五人间",
+        "source": "public-room-map-and-real-mouse-input"
+      }
+    ]
+  },
+  "detailChecks": {
+    "operating": {
+      "ok": true,
+      "value": {
+        "equipment": 13,
+        "clearanceSamples": 726,
+        "playerSteps": 4520,
+        "doorModes": 2,
+        "equipmentVertices": 186743,
+        "screenRays": 99,
+        "recessRays": 4,
+        "warmingRays": 2,
+        "supportSamples": 558,
+        "controls": 2
+      }
+    },
+    "scrub": {
+      "ok": true,
+      "value": {
+        "stations": 4,
+        "taps": 8,
+        "accessorySightlines": 12,
+        "basinDepthRays": 8,
+        "approachSamples": 4
+      }
+    },
+    "dsa": {
+      "ok": true,
+      "value": {
+        "equipment": 15,
+        "walkingSamples": 593,
+        "entrySamples": 110,
+        "screenRays": 9,
+        "originalDoors": 3,
+        "noteArtifactsClear": true,
+        "beamAligned": true,
+        "bedInOrbitCentre": true,
+        "frontalView": true,
+        "connectedJoints": 9,
+        "tableSupportJoints": 2,
+        "equipmentVertices": 45846,
+        "observationRays": 30,
+        "singleObservationPane": true,
+        "consoleDisplays": 2,
+        "consoleFacesWindow": true,
+        "trolleySupportSamples": 140
+      }
+    },
+    "dsaFittings": {
+      "ok": true,
+      "value": {
+        "equipmentVertices": 128124,
+        "screenRays": 72,
+        "catheterPackages": 3,
+        "cavityRays": 7,
+        "playerSteps": 5714,
+        "doorModes": 2,
+        "controls": 2,
+        "insetApproachSamples": 279
+      }
+    },
+    "doors": {
+      "ok": true,
+      "value": {
+        "doors": 5,
+        "handles": 10,
+        "handleVertices": 1320,
+        "recesses": 6,
+        "recessRays": 54,
+        "walkingSamples": 330,
+        "footModes": 12,
+        "footApproaches": 6,
+        "parkingSamples": 375,
+        "trackSamples": 75,
+        "closedCoverRays": 90,
+        "casingSurfaceRays": 200,
+        "washSwingModes": 2,
+        "dsaSwingModes": 2,
+        "greenDisplays": 5,
+        "displayRays": 45
+      }
+    },
+    "shell": {
+      "ok": true,
+      "value": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 88504,
+        "portableVertices": 249889,
+        "heightAwarePedals": 6
+      }
+    },
+    "staffMeeting": {
+      "ok": true,
+      "value": {
+        "staffBeds": 3,
+        "meetingChairs": 12,
+        "furnitureVertices": 147820,
+        "screenRays": 3,
+        "logoRays": 1,
+        "computerSupport": 2,
+        "routeSamples": 623,
+        "playerSteps": 3944,
+        "doorModes": 2
+      }
+    },
+    "infusion": {
+      "ok": true,
+      "value": {
+        "adultSeats": 42,
+        "childSeats": 10,
+        "stands": 52,
+        "hooks": 208,
+        "casters": 50,
+        "bagSupports": 52,
+        "lowVertices": 1903918,
+        "roomVertices": 1903918,
+        "separationPairs": 1891,
+        "aisleSamples": 5021,
+        "seatApproaches": 52,
+        "playerSteps": 31588,
+        "doorModes": 2,
+        "wardStands": 7,
+        "wardLowVertices": 168581
+      }
+    },
+    "critical": {
+      "ok": true,
+      "value": {
+        "beds": 26,
+        "rails": 104,
+        "railOpenings": 104,
+        "controls": 104,
+        "mattressSegments": 104,
+        "casterSets": 104,
+        "lowVertices": 1606636,
+        "eicuBridges": 7,
+        "suspensionPoints": 14,
+        "terminals": 14,
+        "aisleSamples": 789,
+        "playerSteps": 2488,
+        "resuscitationBeamsRetained": 16
+      }
+    },
+    "directory": {
+      "ok": true,
+      "value": {
+        "groups": 13,
+        "rooms": 53,
+        "jumps": 53
+      }
+    },
+    "glazingAssemblies": {
+      "ok": true,
+      "value": {
+        "windows": 164,
+        "partitions": 4,
+        "fireRatings": 20,
+        "opticalRays": 1008,
+        "frameEdgeRays": 6048,
+        "wallSections": 180,
+        "revealRays": 834,
+        "jointRays": 600,
+        "collisionSamples": 164,
+        "flushJambRays": 36,
+        "clearWindowEndRays": 594
+      }
+    }
+  },
+  "standaloneChecksPassed": [
+    "check_plans.py",
+    "check_scene.py",
+    "check_columns.py",
+    "check_annotations.py",
+    "check_walls.py",
+    "check_courtyard.py",
+    "check_windows.py",
+    "check_eicu_glazing.py",
+    "check_glass_screens.py",
+    "check_sampling_column.py",
+    "check_window_envelopes.py",
+    "check_glazing_junctions.py",
+    "check_exterior_cad.py",
+    "check_stair_cad.py",
+    "check_clearance.mjs",
+    "check_restrooms.mjs",
+    "check_pharmacy.mjs",
+    "check_input.mjs",
+    "check_navigation.mjs",
+    "check_clinical_cad.py",
+    "check_wall_projections.py"
+  ],
+  "standaloneCheckReuse": null,
+  "reextractionIdentical": true,
+  "regression": {
+    "desktopInput": {
+      "firstEntryDirections": true,
+      "shiftReleaseOrders": true,
+      "sustainedSprint": true,
+      "missingRelease": true,
+      "immediateReverse": true,
+      "crossSourceReverse": true,
+      "escapeStop": true,
+      "moveButtonDirections": true,
+      "moveButtonRelease": true,
+      "hover": true,
+      "leftDrag": true,
+      "mouseRelease": true,
+      "pointerLock": false
+    },
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloorsLocked": 12,
+    "ordinaryDoorModes": 3,
+    "glazing": {
+      "windows": 166,
+      "serviceWindows": 2,
+      "glassPartitions": 4,
+      "addedFireWindows": 20,
+      "sightlines": 7272,
+      "clearSightlines": 6845,
+      "retainedJunctionHits": 156,
+      "radiationClosureHits": 144,
+      "furnitureHits": 145,
+      "clinicalEquipmentHits": 10,
+      "retainedJunctions": [
+        "1F 东南斜窗内SLF送风井围墙",
+        "1F 天井南窗端横墙",
+        "1F 西侧创伤科横墙",
+        "1F 西侧妇科横墙端部",
+        "1F 西侧真实结构柱",
+        "1F 西侧耳鼻喉科横墙",
+        "2F 东南斜窗内真实横墙",
+        "2F 南侧排烟长窗内真实结构柱",
+        "2F 南外窗内横墙回折",
+        "2F 天井南侧600×102mm短墙",
+        "2F 天井南窗端横墙",
+        "2F 西侧洗消及手术横墙",
+        "2F 西侧窗边102mm短墙",
+        "3F 东侧病房分隔墙",
+        "3F 东南斜窗内横墙及端部回折",
+        "3F 北侧病房卫生间侧墙",
+        "3F 南侧病房分隔墙",
+        "3F 天井南侧600×102mm短墙",
+        "3F 天井南窗端横墙",
+        "3F 西侧病房横墙"
+      ],
+      "furnishings": [
+        "1F 创伤科值班室 · 床尾衣柜",
+        "1F 口腔科值班室 · 床尾衣柜",
+        "1F 女卫生间 · 蹲式厕位",
+        "1F 妇产科值班室 · 床尾衣柜",
+        "1F 室内家具",
+        "1F 心电科值班室 · 床尾衣柜",
+        "1F 抢救床 15",
+        "1F 更衣室 · 室内陈设",
+        "1F 男卫生间 · 蹲式厕位",
+        "1F 眼科值班室 · 床尾衣柜",
+        "1F 耳鼻喉科值班室 · 床尾衣柜",
+        "1F 胸痛卒中科值班室 · 床尾衣柜",
+        "2F 儿科值班室 · 床尾衣柜",
+        "2F 室内家具",
+        "2F 工具间 · 室内陈设",
+        "2F 污物库 · 室内陈设",
+        "2F 试剂库 · 室内陈设",
+        "3F EICU 1 · 双端悬吊桥式吊梁",
+        "3F EICU 2 · 双端悬吊桥式吊梁",
+        "3F EICU 4 · 双端悬吊桥式吊梁",
+        "3F EICU 6 · 双端悬吊桥式吊梁",
+        "3F EICU 7 · 双端悬吊桥式吊梁",
+        "3F 卫生间 · 蹲式厕位",
+        "3F 库房 · 室内陈设",
+        "3F 病房床位"
+      ]
+    },
+    "touchGlazing": {
+      "screens": {
+        "glassSightlines": 114,
+        "sillFaces": 24,
+        "collisions": 19,
+        "privacyPanes": 4,
+        "doorModes": 4,
+        "walkingSamples": 84
+      },
+      "assemblies": {
+        "windows": 164,
+        "partitions": 4,
+        "fireRatings": 20,
+        "opticalRays": 1008,
+        "frameEdgeRays": 6048,
+        "wallSections": 180,
+        "revealRays": 834,
+        "jointRays": 600,
+        "collisionSamples": 164,
+        "flushJambRays": 36,
+        "clearWindowEndRays": 594
+      },
+      "exterior": {
+        "sightlines": 60,
+        "protectedWallFaces": 12
+      },
+      "northFireWindows": {
+        "addedPanes": 20,
+        "northBays": 2,
+        "sightlines": 60,
+        "sillHeads": 20,
+        "collisions": 30
+      },
+      "all": {
+        "windows": 166,
+        "serviceWindows": 2,
+        "glassPartitions": 4,
+        "addedFireWindows": 20,
+        "sightlines": 7272,
+        "clearSightlines": 6846,
+        "retainedJunctionHits": 156,
+        "radiationClosureHits": 144,
+        "furnitureHits": 146,
+        "clinicalEquipmentHits": 10,
+        "retainedJunctions": [
+          "1F 东南斜窗内SLF送风井围墙",
+          "1F 天井南窗端横墙",
+          "1F 西侧创伤科横墙",
+          "1F 西侧妇科横墙端部",
+          "1F 西侧真实结构柱",
+          "1F 西侧耳鼻喉科横墙",
+          "2F 东南斜窗内真实横墙",
+          "2F 南侧排烟长窗内真实结构柱",
+          "2F 南外窗内横墙回折",
+          "2F 天井南侧600×102mm短墙",
+          "2F 天井南窗端横墙",
+          "2F 西侧洗消及手术横墙",
+          "2F 西侧窗边102mm短墙",
+          "3F 东侧病房分隔墙",
+          "3F 东南斜窗内横墙及端部回折",
+          "3F 北侧病房卫生间侧墙",
+          "3F 南侧病房分隔墙",
+          "3F 天井南侧600×102mm短墙",
+          "3F 天井南窗端横墙",
+          "3F 西侧病房横墙"
+        ],
+        "furnishings": [
+          "1F 创伤科值班室 · 床尾衣柜",
+          "1F 口腔科值班室 · 床尾衣柜",
+          "1F 女卫生间 · 蹲式厕位",
+          "1F 妇产科值班室 · 床尾衣柜",
+          "1F 室内家具",
+          "1F 心电科值班室 · 床尾衣柜",
+          "1F 抢救床 15",
+          "1F 更衣室 · 室内陈设",
+          "1F 男卫生间 · 蹲式厕位",
+          "1F 眼科值班室 · 床尾衣柜",
+          "1F 耳鼻喉科值班室 · 床尾衣柜",
+          "1F 胸痛卒中科值班室 · 床尾衣柜",
+          "2F 儿科值班室 · 床尾衣柜",
+          "2F 室内家具",
+          "2F 工具间 · 室内陈设",
+          "2F 污物库 · 室内陈设",
+          "2F 试剂库 · 室内陈设",
+          "3F EICU 1 · 双端悬吊桥式吊梁",
+          "3F EICU 2 · 双端悬吊桥式吊梁",
+          "3F EICU 4 · 双端悬吊桥式吊梁",
+          "3F EICU 6 · 双端悬吊桥式吊梁",
+          "3F EICU 7 · 双端悬吊桥式吊梁",
+          "3F 卫生间 · 蹲式厕位",
+          "3F 库房 · 室内陈设",
+          "3F 病房床位"
+        ]
+      }
+    },
+    "columnCladding": {
+      "columns": 253,
+      "sharedCanopyRecords": 4,
+      "exterior": 1155,
+      "stairFaces": 81,
+      "clinicalFaces": 18,
+      "flush": 1758,
+      "exposed": 5997,
+      "boundarySamples": 9009,
+      "courtyardViews": 18,
+      "cadJoints": 24
+    },
+    "stairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "touchStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "facadeAndStairs": {
+      "joints": {
+        "junctionRays": 3384,
+        "slabTopRays": 889,
+        "setbackRays": 60,
+        "slabUndersides": 3
+      },
+      "tower": {
+        "floors": 12,
+        "windows": 564,
+        "solidBands": 1128,
+        "cornerRays": 1224,
+        "roofSamples": 3,
+        "views": 2,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "entrances": {
+        "doorPairs": 12,
+        "walkingSamples": 21282,
+        "supportSamples": 27,
+        "columnSamples": 12
+      },
+      "handrails": {
+        "junctions": 36,
+        "railSamples": 315,
+        "posts": 162
+      },
+      "soffits": {
+        "flights": 24,
+        "treads": 336,
+        "soffitSamples": 192,
+        "landingEdges": 12
+      },
+      "wallRails": {
+        "landings": 12,
+        "clearRays": 672
+      },
+      "enclosures": {
+        "floors": 3,
+        "wallRays": 3023,
+        "columnRays": 100,
+        "headerRays": 521,
+        "windowRays": 33,
+        "openLandingBoundaries": 22
+      },
+      "landingJoints": {
+        "platforms": 9,
+        "edgeRays": 262,
+        "reservedWallRays": 324
+      },
+      "travel": {
+        "routes": 6,
+        "walkingSamples": 7416,
+        "supportRays": 972,
+        "headroomRays": 972,
+        "minimumHeadroom": 2.25
+      }
+    },
+    "touchFacadeAndStairs": {
+      "joints": {
+        "junctionRays": 3384,
+        "slabTopRays": 889,
+        "setbackRays": 60,
+        "slabUndersides": 3
+      },
+      "tower": {
+        "floors": 12,
+        "windows": 564,
+        "solidBands": 1128,
+        "cornerRays": 1224,
+        "roofSamples": 3,
+        "views": 2,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "entrances": {
+        "doorPairs": 12,
+        "walkingSamples": 21282,
+        "supportSamples": 27,
+        "columnSamples": 12
+      },
+      "handrails": {
+        "junctions": 36,
+        "railSamples": 315,
+        "posts": 162
+      },
+      "soffits": {
+        "flights": 24,
+        "treads": 336,
+        "soffitSamples": 192,
+        "landingEdges": 12
+      },
+      "wallRails": {
+        "landings": 12,
+        "clearRays": 672
+      },
+      "enclosures": {
+        "floors": 3,
+        "wallRays": 3023,
+        "columnRays": 100,
+        "headerRays": 521,
+        "windowRays": 33,
+        "openLandingBoundaries": 22
+      },
+      "landingJoints": {
+        "platforms": 9,
+        "edgeRays": 262,
+        "reservedWallRays": 324
+      },
+      "travel": {
+        "routes": 6,
+        "walkingSamples": 7416,
+        "supportRays": 972,
+        "headroomRays": 972,
+        "minimumHeadroom": 2.25
+      }
+    },
+    "uncaughtExceptions": 0
+  },
+  "offline": {
+    "initialized": true,
+    "movement": true,
+    "careViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": false
+    },
+    "clinicalControls": {
+      "controls": 4,
+      "actions": 10,
+      "touch": false
+    },
+    "reviewNavigation": {
+      "source": "room-map-and-real-keyboard-input",
+      "segments": 34,
+      "developmentInterfaceAbsent": true
+    },
+    "developmentInterfaceAbsent": true
+  },
+  "cad": {
+    "baseline": "b033bf69cdc4095aff20e1b189308bf8dce69660",
+    "operatingStageRecord": "../operating-suite/cad-preservation.json",
+    "files": [
+      {
+        "path": "blueprints/建筑_14_一层平面图_A0(2).pdf",
+        "unchanged": true,
+        "sha256": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f"
+      },
+      {
+        "path": "blueprints/建筑_15_二层平面图_A0(2).pdf",
+        "unchanged": true,
+        "sha256": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2"
+      },
+      {
+        "path": "blueprints/建筑_16_三层平面图_A0(2).pdf",
+        "unchanged": true,
+        "sha256": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+      },
+      {
+        "path": "src/stairs.json",
+        "unchanged": true,
+        "sha256": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238"
+      },
+      {
+        "path": "src/doors.js",
+        "unchanged": true,
+        "sha256": "fda2f6d2b45ef0851998aac5e4625f3c0b22d9b41025183de5331007843b195b"
+      },
+      {
+        "path": "src/elevators.js",
+        "unchanged": true,
+        "sha256": "e90d678cc39093be3815826f831f1f3dd73b5789b3df37388d360234a9f4ec94"
+      },
+      {
+        "path": "src/player.js",
+        "unchanged": true,
+        "sha256": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e"
+      },
+      {
+        "path": "src/stairs.js",
+        "unchanged": true,
+        "sha256": "8d85fb0160152dc3184b8df4871e6fa2800a5d352495d0e1ba0e87896df828ab"
+      },
+      {
+        "path": "src/stair-enclosure.js",
+        "unchanged": true,
+        "sha256": "7081c9836a218aba4ca04ba2529fdfba0ed44cab880df47ba9a738335ce0afe9"
+      }
+    ],
+    "floors": [
+      {
+        "floor": 1,
+        "changedFields": [
+          "glazingJoints",
+          "rooms",
+          "walls",
+          "windows"
+        ],
+        "unchangedFields": {
+          "id": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "outline": "9cccab84f932833b7312665cdfa5db4d3edcbbd42b38868be90183f3bd9db130",
+          "slab": "43551d4c4a0f3d52468eb20c314316e4aa8b1f92d848b96b25c126dada91a485",
+          "soffit": "bf9669d199f673e4bc174447786f108a1eb84197463890f886a4c5fecdde8756",
+          "court": "ebbd71c9e38cf4c56691a82747bac415e04db4fa6799d30aae556720c355ac04",
+          "atrium": "cf7d46ddd0edd639e3c4ce621e3d977a88d85a1f16cdd088ea4cf059a953cddb",
+          "columns": "a43e978da7f31c825dd96fe6db503678816e3e3eeb2ffad6dd65b82efd8de75e",
+          "partitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "glassPartitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "doors": "835fd671e5a8603d8b3fba9d174e383d8728a6d451f2676110b7e49a274da65f",
+          "passages": "53b487b9ebe492a6c7773d758ce934db7ffa955e740618b3bcea5ce847b2290a",
+          "lifts": "7d2f459fb00797d8a200b1addeafaba3420e5aef590891cc91f2cfb2e4692c21",
+          "washbasins": "1c427bd3767080f9615c34d7421ce1f55145dddcb1930cd6d0988a373b851e1e",
+          "basinBanks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exteriorAccess": "bca24fee47e9c5368a98538141f03588e3fe03411e2f5c3d168ec11c5263474b",
+          "exteriorCanopies": "5ae5d2b7d40aa887f11f2c81940045847e608a6c8c44ef7f2057106fdbe00e9b",
+          "labels": "e77dd731960a19bb6f7302822b3cc8c5bf2eaebeaee65986acd2b3aa3aa8800f",
+          "reference": "9426a9a7ee5d750cec5e95d57db4201070326037b38ccec95b86196996a5a094",
+          "facade": "7e643ae1e7cf0400de087515a6b1e4f5079e2823ca6c99aed2f766b70365666b",
+          "structureSlab": "4acdd5adc7124e438414b4a78ed9e3e1acdbaa46ae75d952f5532fe288950f2d",
+          "terraceRoofs": "0825da204b78fa5ad9fcc4744f10b9df77f1b6bb36171c8a79d260e7a956e655",
+          "exteriorPlazas": "3f503ad8fcb8db6ad88e8b695a78a52fb562b613ca8846e7378c77060bb288a7",
+          "canopyColumnIndices": "594e31129bf7902ac73679621717c20d47bd831c6be04579ba4cdd03a41baf27"
+        },
+        "windowsCorrected": [
+          {
+            "index": 36,
+            "before": {
+              "a": [
+                28.167,
+                2.739
+              ],
+              "b": [
+                28.167,
+                4.242
+              ],
+              "depth": 0.066,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "CT 防护观察窗"
+              ]
+            },
+            "after": {
+              "a": [
+                28.0987,
+                2.739
+              ],
+              "b": [
+                28.0987,
+                4.242
+              ],
+              "depth": 0.199,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "CT 防护观察窗"
+              ],
+              "frameDepth": 0.0677
+            }
+          },
+          {
+            "index": 37,
+            "before": {
+              "a": [
+                31.365,
+                2.121
+              ],
+              "b": [
+                31.365,
+                3.619
+              ],
+              "depth": 0.066,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "DR 防护观察窗"
+              ]
+            },
+            "after": {
+              "a": [
+                31.2991,
+                2.121
+              ],
+              "b": [
+                31.2991,
+                3.619
+              ],
+              "depth": 0.199,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "DR 防护观察窗"
+              ],
+              "frameDepth": 0.0635
+            }
+          },
+          {
+            "index": 41,
+            "before": {
+              "a": [
+                1.44,
+                18.792
+              ],
+              "b": [
+                1.44,
+                21.285
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                18.792
+              ],
+              "b": [
+                1.4055,
+                21.285
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 42,
+            "before": {
+              "a": [
+                1.44,
+                24.028
+              ],
+              "b": [
+                1.44,
+                26.162
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                24.028
+              ],
+              "b": [
+                1.4055,
+                26.162
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 43,
+            "before": {
+              "a": [
+                1.44,
+                15.32
+              ],
+              "b": [
+                1.44,
+                17.361
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                15.32
+              ],
+              "b": [
+                1.4055,
+                17.361
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 44,
+            "before": {
+              "a": [
+                1.44,
+                26.34
+              ],
+              "b": [
+                1.44,
+                28.372
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                26.34
+              ],
+              "b": [
+                1.4055,
+                28.372
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 45,
+            "before": {
+              "a": [
+                1.44,
+                8.691
+              ],
+              "b": [
+                1.44,
+                10.71
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                8.691
+              ],
+              "b": [
+                1.4055,
+                10.71
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 46,
+            "before": {
+              "a": [
+                1.44,
+                11.989
+              ],
+              "b": [
+                1.44,
+                13.293
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                11.989
+              ],
+              "b": [
+                1.4055,
+                13.293
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 47,
+            "before": {
+              "a": [
+                1.44,
+                34.188
+              ],
+              "b": [
+                1.44,
+                35.42
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                34.188
+              ],
+              "b": [
+                1.4055,
+                35.42
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 48,
+            "before": {
+              "a": [
+                1.44,
+                14.588
+              ],
+              "b": [
+                1.44,
+                15.138
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                14.588
+              ],
+              "b": [
+                1.4055,
+                15.138
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 49,
+            "before": {
+              "a": [
+                1.44,
+                22.284
+              ],
+              "b": [
+                1.44,
+                22.602
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                22.284
+              ],
+              "b": [
+                1.4055,
+                22.602
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 50,
+            "before": {
+              "a": [
+                1.44,
+                22.779
+              ],
+              "b": [
+                1.44,
+                23.029
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                22.779
+              ],
+              "b": [
+                1.4055,
+                23.029
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 51,
+            "before": {
+              "a": [
+                1.44,
+                18.36
+              ],
+              "b": [
+                1.44,
+                18.61
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                18.36
+              ],
+              "b": [
+                1.4055,
+                18.61
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 52,
+            "before": {
+              "a": [
+                1.44,
+                29.371
+              ],
+              "b": [
+                1.44,
+                29.608
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                29.371
+              ],
+              "b": [
+                1.4055,
+                29.608
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 53,
+            "before": {
+              "a": [
+                1.44,
+                14.292
+              ],
+              "b": [
+                1.44,
+                14.491
+              ],
+              "depth": 0.036,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ]
+            },
+            "after": {
+              "a": [
+                1.4055,
+                14.292
+              ],
+              "b": [
+                1.4055,
+                14.491
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑14",
+                "西侧诊室后床玻璃隔断；综合科除外"
+              ],
+              "frameDepth": 0.0339
+            }
+          }
+        ],
+        "geometry": {
+          "walls": {
+            "symmetricDifferenceM2": 0.1201304424,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "rooms": {
+            "symmetricDifferenceM2": 0.2346665952,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "structureSlab": {
+            "symmetricDifferenceM2": 0.0,
+            "outsideCorrectedOpeningsM2": null
+          },
+          "terraceRoofs": {
+            "symmetricDifferenceM2": 0.0,
+            "outsideCorrectedOpeningsM2": null
+          }
+        },
+        "shortFrameJoints": [
+          {
+            "a": [
+              1.4055,
+              14.4907
+            ],
+            "b": [
+              1.4055,
+              14.588
+            ],
+            "depth": 0.0339,
+            "evidence": [
+              "建筑14",
+              "A-CURTWALL21547–21555固定玻璃框接头"
+            ]
+          }
+        ],
+        "endCapsChecked": 120,
+        "maximumCadJambGapMm": 4.0,
+        "columns": 92,
+        "doors": 93,
+        "windows": 60,
+        "rooms": 75
+      },
+      {
+        "floor": 2,
+        "changedFields": [
+          "glazingJoints",
+          "rooms",
+          "walls",
+          "windows"
+        ],
+        "unchangedFields": {
+          "id": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+          "outline": "390e9fb884c381697cb6c4e8b81c5bde1e2bc18a57678f406617457e6aa1c978",
+          "slab": "f1bd1a1a6b4c14edf9fef58e102b92ac582425ca0ae4a7b5b84d31e040bc6b15",
+          "soffit": "5506203c6bcfd86106f07636236194b2c80c37cf3ad614c25dc182abe9cca202",
+          "court": "ebbd71c9e38cf4c56691a82747bac415e04db4fa6799d30aae556720c355ac04",
+          "atrium": "cf7d46ddd0edd639e3c4ce621e3d977a88d85a1f16cdd088ea4cf059a953cddb",
+          "columns": "6f5c0b23e6b8a9b0989d7e7f2cfb475a6dbde727728e7b25873d9a536a226cd9",
+          "partitions": "6b13541097366f310971eb5e90a2127a32f520e6652d09f5ed990f4d5f4b1599",
+          "glassPartitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "doors": "5657af1566a6a00515570d677b66aa734a2638cbdba63c869c53726236e6f9c5",
+          "passages": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "lifts": "7d2f459fb00797d8a200b1addeafaba3420e5aef590891cc91f2cfb2e4692c21",
+          "washbasins": "47c3d56ad3865d9c9f57ea443d51336bb9410164ae6d892e5fc9759df843f34b",
+          "basinBanks": "6b528c9f0274571e17ecd612def3cd46303ecd8e2a0b4b9ec56446a7c657aa80",
+          "exteriorAccess": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exteriorCanopies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "labels": "2718970c6e7fe36496d85e213fe95ee723c39265893f6ef13f2631335a10b85b",
+          "reference": "75643b93e8581a54492efee80438cf3fd1d8cd86453fa053ed98cc4c088a492c",
+          "clinicalRooms": "1a85541ee88318f1db897da2bde5f917d12fb75424b32f89713ae976cc0a7305",
+          "facade": "ab98f4800c6ccff2997dec15e452e39e633caef598c29cb92fc77166fe366af5",
+          "structureSlab": "43a0f90504b5abfd9ea2d6cdfae8c13d019e3c2c1a2070f45fc32905dca0c195",
+          "terraceRoofs": "a9a4b02e36d58319e4a431b753c4d292e6baf75c4d4a47c9d24653a1185c29df",
+          "canopyColumnIndices": "d931b7221739c41a0e26e44011f03d4439db9e6647bbeef3e6a3817d23ea0eb5"
+        },
+        "windowsCorrected": [
+          {
+            "index": 39,
+            "before": {
+              "a": [
+                14.46,
+                36.301
+              ],
+              "b": [
+                14.46,
+                38.1
+              ],
+              "depth": 0.06,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "DSA 防护观察窗"
+              ]
+            },
+            "after": {
+              "a": [
+                14.3996,
+                36.301
+              ],
+              "b": [
+                14.3996,
+                38.1
+              ],
+              "depth": 0.182,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "DSA 防护观察窗"
+              ],
+              "frameDepth": 0.0635
+            }
+          },
+          {
+            "index": 40,
+            "before": {
+              "a": [
+                5.949,
+                35.911
+              ],
+              "b": [
+                5.949,
+                37.71
+              ],
+              "depth": 0.066,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "恢复区 C1812 观察窗"
+              ]
+            },
+            "after": {
+              "a": [
+                5.8907,
+                35.911
+              ],
+              "b": [
+                5.8907,
+                37.71
+              ],
+              "depth": 0.182,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "恢复区 C1812 观察窗"
+              ],
+              "frameDepth": 0.0593
+            }
+          },
+          {
+            "index": 48,
+            "before": {
+              "a": [
+                0.08,
+                18.902
+              ],
+              "b": [
+                0.08,
+                19.448
+              ],
+              "depth": 0.102,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h",
+                "A-CURTWALL 17437–17442"
+              ]
+            },
+            "after": {
+              "a": [
+                0.0804,
+                18.902
+              ],
+              "b": [
+                0.0804,
+                19.448
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h",
+                "A-CURTWALL 17437–17442"
+              ],
+              "frameDepth": 0.0339
+            }
+          },
+          {
+            "index": 49,
+            "before": {
+              "a": [
+                0.08,
+                20.451
+              ],
+              "b": [
+                0.08,
+                22.602
+              ],
+              "depth": 0.102,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h",
+                "A-CURTWALL 17437–17442"
+              ]
+            },
+            "after": {
+              "a": [
+                0.0804,
+                20.451
+              ],
+              "b": [
+                0.0804,
+                22.602
+              ],
+              "depth": 0.1016,
+              "type": "glass",
+              "outside": false,
+              "evidence": [
+                "建筑15",
+                "儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h",
+                "A-CURTWALL 17437–17442"
+              ],
+              "frameDepth": 0.0339
+            }
+          }
+        ],
+        "geometry": {
+          "walls": {
+            "symmetricDifferenceM2": 0.1147153,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "rooms": {
+            "symmetricDifferenceM2": 0.2246754,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "structureSlab": {
+            "symmetricDifferenceM2": 0.0,
+            "outsideCorrectedOpeningsM2": null
+          },
+          "terraceRoofs": {
+            "symmetricDifferenceM2": 0.0,
+            "outsideCorrectedOpeningsM2": null
+          }
+        },
+        "shortFrameJoints": [
+          {
+            "a": [
+              15.649,
+              17.517
+            ],
+            "b": [
+              15.68,
+              17.547
+            ],
+            "depth": 0.0635,
+            "evidence": [
+              "建筑15",
+              "注射间CURTWALL17918–17922至M1023框接头"
+            ]
+          }
+        ],
+        "endCapsChecked": 104,
+        "maximumCadJambGapMm": 4.0,
+        "columns": 85,
+        "doors": 94,
+        "windows": 52,
+        "rooms": 83
+      },
+      {
+        "floor": 3,
+        "changedFields": [
+          "facade",
+          "glazingJoints",
+          "rooms",
+          "structureSlab",
+          "terraceRoofs",
+          "walls",
+          "windows"
+        ],
+        "unchangedFields": {
+          "id": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          "outline": "49af8c590453c89829d6877e6ff5da0654e730d0b43eda548e4823697d98fe85",
+          "slab": "17f0b679030a79340775d725e98f3f42ab54b8793a578b4f15c76116b4b16932",
+          "soffit": "01442a0741e9b7b1c23904887a2c8982ce2636273e9ad8df1350412cdd8ef456",
+          "court": "ebbd71c9e38cf4c56691a82747bac415e04db4fa6799d30aae556720c355ac04",
+          "atrium": "cf7d46ddd0edd639e3c4ce621e3d977a88d85a1f16cdd088ea4cf059a953cddb",
+          "columns": "407ad3fba2e5224f6a1647140e935e792472b572ab4cb02eee8fa22c3e258a49",
+          "partitions": "6fd33690ca0431e675643fd483fa7c5cb75dd65b4bfcec35dfe68dcd71056530",
+          "glassPartitions": "f541040aecfdeadfee5c47363ecac9a57e5ea266c27eea16b893cd44befec617",
+          "doors": "bf560bcbb99b99d1b38cfa390c6669a7801faef96226d7c73aa602d36bd0fdf7",
+          "passages": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "lifts": "7d2f459fb00797d8a200b1addeafaba3420e5aef590891cc91f2cfb2e4692c21",
+          "washbasins": "387f661dcb52d8bf28adb0820bd98226379404a471e8689993e717c7b8cfb228",
+          "basinBanks": "0778ac8ddf3d8714d299464a08167b54d7c4cadf720956fc467ab853341fad77",
+          "exteriorAccess": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exteriorCanopies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "labels": "2cce272f7e3944a8518823142ba60284745dc367ad46b7586099e60e53f5fe29",
+          "reference": "5409dd1aa79d4318af05b07906bd0cca4c453c9ceaf472df9ea606b017dc2c18",
+          "canopyColumnIndices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exteriorTower": "8e1713df932adae0fd889e1c1ad63dcfbe74fef8589a483b68b6e2ce1fd10221"
+        },
+        "windowsCorrected": [
+          {
+            "index": 46,
+            "before": {
+              "a": [
+                57.552,
+                15.54
+              ],
+              "b": [
+                59.127,
+                15.54
+              ],
+              "depth": 0.06,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑16",
+                "MLC1 阳台侧窗"
+              ]
+            },
+            "after": {
+              "a": [
+                57.552,
+                15.5998
+              ],
+              "b": [
+                59.127,
+                15.5998
+              ],
+              "depth": 0.1778,
+              "type": "vision",
+              "outside": false,
+              "evidence": [
+                "建筑16",
+                "MLC1 阳台侧窗"
+              ],
+              "frameDepth": 0.0593
+            }
+          }
+        ],
+        "geometry": {
+          "walls": {
+            "symmetricDifferenceM2": 0.112488,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "rooms": {
+            "symmetricDifferenceM2": 0.0951678,
+            "outsideCorrectedOpeningsM2": 0.0
+          },
+          "structureSlab": {
+            "symmetricDifferenceM2": 5.9e-05,
+            "outsideCorrectedOpeningsM2": null
+          },
+          "terraceRoofs": {
+            "symmetricDifferenceM2": 5.9e-05,
+            "outsideCorrectedOpeningsM2": null
+          }
+        },
+        "shortFrameJoints": [
+          {
+            "a": [
+              27.9992,
+              22.724
+            ],
+            "b": [
+              28.012,
+              22.724
+            ],
+            "depth": 0.0339,
+            "evidence": [
+              "建筑16",
+              "COLUMN2119至WALL-增加32023–32027框接头"
+            ]
+          }
+        ],
+        "endCapsChecked": 108,
+        "maximumCadJambGapMm": 5.0,
+        "columns": 76,
+        "doors": 123,
+        "windows": 54,
+        "rooms": 119
+      }
+    ],
+    "intentionallyModifiedFiles": [
+      {
+        "path": "src/plan-data.json",
+        "sha256": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006"
+      },
+      {
+        "path": "scripts/extract_plans.py",
+        "sha256": "ab81ff278de611dfbe877f130ebdb97c4fb826fc91366255d09b279841616486"
+      },
+      {
+        "path": "src/building.js",
+        "sha256": "d0bf1c641e90cd021a4a87cfff4ea7937815f429b7694895b3d23ffba88acbd2"
+      },
+      {
+        "path": "src/clinical-layout.js",
+        "sha256": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0"
+      }
+    ]
+  },
+  "cadImages": [
+    {
+      "name": "cad-meeting.png",
+      "sha256": "74008405e7b12d229fafdcfdec58f513e2b5ec99a1da7477878549ec057a773a",
+      "source": "建筑15二层平面图"
+    },
+    {
+      "name": "cad-duty-east.png",
+      "sha256": "bf0a20c1fb64966ff00298127acbfa48bf82cd1a0ee0d07c8f169b31a56db58f",
+      "source": "建筑15二层平面图"
+    },
+    {
+      "name": "cad-infusion.png",
+      "sha256": "1bbc02edad704b6fa9a63c9b8f2793d512573071519585c9d27f9b9283a201cf",
+      "source": "建筑15二层平面图"
+    },
+    {
+      "name": "cad-glazing-1f-joint.png",
+      "sha256": "224c97bfa7dda59db4a49b6355468b8f609a6d0f1898d56f4340d75b6081ffd4",
+      "source": "建筑14 A-CURTWALL21547–21555"
+    },
+    {
+      "name": "cad-glazing-2f-joint.png",
+      "sha256": "feec5a132312c76d81f12113eaa944085c38856192b0cfa6df61042d9d1f783d",
+      "source": "建筑15 CURTWALL17918–17922及M1023"
+    },
+    {
+      "name": "cad-glazing-3f-joint.png",
+      "sha256": "d26213f7a86c67ae7ce7f697987cb53f95d70fd7167819f14cd2f792a898d925",
+      "source": "建筑16 COLUMN2119及WALL-增加32023–32027"
+    },
+    {
+      "name": "cad-glazing-diagonal.png",
+      "sha256": "7c7ed054e43865d95755b4fc028dffe3cc2676efbb2c95973db2da260698a2c4",
+      "source": "建筑16东南斜窗"
+    },
+    {
+      "name": "cad-glazing-north-fire.png",
+      "sha256": "779872528f11d5dcb7fcc56512d4cd2e64f478a31c47a35587a1eae3325d487b",
+      "source": "建筑16北侧FC乙1"
+    }
+  ],
+  "sameViewComparisons": [
+    "duty-south",
+    "duty-east",
+    "meeting",
+    "adult-infusion",
+    "child-infusion",
+    "resus-overview",
+    "resus-bed",
+    "eicu-overview",
+    "eicu-bed",
+    "adult-new",
+    "child-new",
+    "court-west-1f",
+    "court-north-1f",
+    "court-east-2f",
+    "court-diagonal-3f",
+    "north-fire-3f",
+    "southeast-2f",
+    "treatment-glass-3f",
+    "dsa-observation-2f"
+  ],
+  "artifact": {
+    "path": "dist/index.html",
+    "bytes": 1567569,
+    "sha256": "38f6adcfafe570dad01319aabd4ee21a28dc102ce61faee3d55fd27f64b2ac3b",
+    "productionBuild": true,
+    "cloudflareSingleFileCheck": true
+  },
+  "sourceSha256": {
+    "scripts/cad_annotations.py": "f73f3f9332516cdfa4fc745b87eef38b04b15def52c95b9d5875b3a069b2a9ca",
+    "scripts/cad_clinical.py": "a29e437d1209907ace4f57a3fc678729b9247e5009e2f6c2bacfa022348db01b",
+    "scripts/cad_openings.py": "257c107e621d72d34639edd89caadf6aede0a317f467eabcda1db0c589b4069d",
+    "scripts/cad_review.py": "1ea2a158898aefa586412c3e08bf9ea6eebce0fa42a64d2d849360b93cd3297a",
+    "scripts/check_annotations.py": "b3c06f847f6da150292b845568a1e8fb92bfd69589fd975310f62580065f89a8",
+    "scripts/check_browser.mjs": "4beadff5303339ecff4ad6d903c4c9487e62291005422795886dc8e076de4587",
+    "scripts/check_care_spaces.mjs": "8eeaa1def94b09d07b42b4790290c6bd9acb5cdd0a9583960c3f63f15bcd848f",
+    "scripts/check_clearance.mjs": "c87455ba482d8b1ff272ef79a398d02c141dec1941875d7671b4f77e68bc14b9",
+    "scripts/check_clinic_privacy.mjs": "afcda86c653010d0342a9be459a02d681db17fc22ae73940d610bd8d79a57063",
+    "scripts/check_clinic_routes.mjs": "744b98383f9ab123b70bba76026d28ead8f2c77fbe4cdc91b56e0190cc5d5d6d",
+    "scripts/check_clinical_cad.py": "954fb63813bdea1f94e6cbe8ee9662f78a3b316115e2b9daa21d618258cdda20",
+    "scripts/check_clinical_shell.mjs": "4bd1c1d28fe7fcf16ed595a39f98e6646eae431927f10e3c5e1cb15d63553e0e",
+    "scripts/check_cloud_build.js": "0afc50b7e77b3adea8336cb1593edac387598c2d170bb19bfcbef12199cb7210",
+    "scripts/check_columns.py": "12d5b5a82d427ffa149a105baaf61bc659bcf105113aed35d012d0a5096a27e6",
+    "scripts/check_courtyard.py": "4ec248b618510ae8f1ef0f9675f251340f38ebe0b84089c6f51c5ec074e0fff5",
+    "scripts/check_critical_care.mjs": "547a877f7a698438deadf3e2525e248e7f8ea36d75201fdf8fb6c4997f5001e7",
+    "scripts/check_dental_unit.mjs": "24e283d502049e520e87f41ba5779032cc9eec7e593f7f53171848e90cd3f4cf",
+    "scripts/check_dsa_suite.mjs": "225f47065c34499cd69f92be9fb8e53f13131f9c0dce1bd310e9714249eaaee0",
+    "scripts/check_eicu_glazing.py": "f46ecf6c3635c6a76eb15f2729447a807435c54285ad9ef97ca2bcd23bef0538",
+    "scripts/check_exterior_cad.py": "a48b0daab4ac0459fb2ac6a2efcdfd2b559affe9cc9fe18e3f0a1380f67f84db",
+    "scripts/check_facade.mjs": "de80c12211326e7beeee0da3120f51d74e82c6cd68bb429e509d58c3cee22138",
+    "scripts/check_glass_screens.py": "26e49b93de9c55e2f621a9c24de7478e52d811890c923aed21716dc2fd7857ca",
+    "scripts/check_glazing_audit.mjs": "c44306f1f8f3e1fabfdda30f9bade7a64c25e650f19200bbe4cb4bacf08c207b",
+    "scripts/check_glazing_junctions.py": "7dde403a73bb65450fce0c4c4eefd2c5bbc020651d656009a66422448b4e157f",
+    "scripts/check_infusion_suite.mjs": "aa2de8beb095f56cbaad14f58df5225cf0240cb70b6c2ffdf75dbf2dc2461c0c",
+    "scripts/check_input.mjs": "376f2f87525d91bd8da1bd373022e20e87bb223d2e85e8238c1a5896511cd96f",
+    "scripts/check_medical_doors.mjs": "7acea0b5e32340c6ef1895f2d21ad3b7f1473cffb84ebb30ff9f5987012d7e54",
+    "scripts/check_navigation.mjs": "fce8dab3fb0d5db3969d5120cb02f131b580c00ff292d6d3c63f2be7fa94e81a",
+    "scripts/check_operating_room.mjs": "99ebb9ad061be8fb2e4a81de850701a8842fc2a0bb7d9874e6ddcaa34689c3c1",
+    "scripts/check_outdoor.mjs": "64ffd2a1ee2f4e95d4e3fd8c8ce3e970de679a412a9452cea6e4f404c5bc9dcc",
+    "scripts/check_pharmacy.mjs": "e6c26806da1f5145453e9ede8352d80556fd902d48637d208a96f001da1c075b",
+    "scripts/check_plans.py": "17e02c5f056c9e07e9904868748251d0f2586cf2f80b9c4375cbcdb25f8b380a",
+    "scripts/check_restrooms.mjs": "0c9c5e0ab92e29da58ccc9304aeb2cb8cc32691351211b1e7ee0f8ec40133229",
+    "scripts/check_room_labels.mjs": "b7bbe0ced8d08b0ce4893005620448ddad322df24f3b35710a48329a54cd5c61",
+    "scripts/check_routes.mjs": "8191129c46c8cba6e117c131cd94b0d932693e6a8dd0f4560c11d15fd6875216",
+    "scripts/check_sampling_column.py": "53ec75b460f8a246eab1cce4255e91a18e2429e9b1955303d5d759f0345df23b",
+    "scripts/check_scene.py": "3cf7bbd73bdfcfaf0c8888388ddbaf9883051a7891d8980a7dc9ed34671ccbeb",
+    "scripts/check_scrub_stations.mjs": "3141de7b6470caed997be67731be0b40ab0a7b2fe8f58f8356ca8c936f9d69f8",
+    "scripts/check_sky.mjs": "08673595010800306f1371af41891cff922aafb274b3a7bfe337eab44fb18983",
+    "scripts/check_stair_cad.py": "1d6ec15c2c9b2fab831edc53d61ba839327db6b8841ee149581b8edad0c072a3",
+    "scripts/check_stair_details.mjs": "76e00cb2c599f252c37e249ab025cd521643f30571d9a1cd7b94866e92f4b909",
+    "scripts/check_stair_enclosures.mjs": "1df78fec691848151a8a57d0440a5ab4a5d40ed2986fc5cc5c44a9109eeb743d",
+    "scripts/check_stair_entries.mjs": "9d34573b47428d44923fa6677ce7ae31cbcb7eddc172dc1a8e2a07a612cc126b",
+    "scripts/check_stair_travel.mjs": "5b1134367c47645ec0b0a1eb2973840d382716daf6c410dcc2669c12a5e7e2fd",
+    "scripts/check_surfaces.mjs": "55ff53eebed132b889898cd4cdd4f095028aa35d6243677b7dedd31b42395cbf",
+    "scripts/check_wall_projections.py": "605f8188c27a91a863d2e76ad9cc375beaee21e058ad4de1c5723913750819c3",
+    "scripts/check_walls.py": "204de81920934c17a115d910ed318544c24a87533b989889be997f5e90a2fe02",
+    "scripts/check_wayfinding.mjs": "f759cf802c06576bf7329d78cbb75e6e06ceca690c6203898ed191b959371460",
+    "scripts/check_window_assemblies.mjs": "0cd23e3d085ad6e510341ce2df296fc475fbf2982d271509ea6ca8af26b4e948",
+    "scripts/check_window_envelopes.py": "ea2d1fc41e43c052b7ae973f9053fccbff7cd3feeb4dd606d4734ae0715458ea",
+    "scripts/check_windows.py": "2dc8ca1c1de9afd3ba2277837129656082c8fb9f176f38ea568295ce45ac4c73",
+    "scripts/extract_plans.py": "ab81ff278de611dfbe877f130ebdb97c4fb826fc91366255d09b279841616486",
+    "scripts/review-viewpoints.mjs": "d35a234d63cf1ce19a06888225a82ac5fea7a5af4afd0590f324a8129295eb93",
+    "src/building.js": "d0bf1c641e90cd021a4a87cfff4ea7937815f429b7694895b3d23ffba88acbd2",
+    "src/clearance.js": "256b254c4bed64cb7f63681cf5ae164e94d0873d68fe3d55a9f92d70a5c380ac",
+    "src/clinic-duty-rooms.json": "1d98ad182a2946e637b9e4f9ef7edde2ecd06cda1dfa127dbe9aa03d11270660",
+    "src/clinical-insets.js": "a712bccb7fa6cd79b42186383199fc2b3f99b7fc45bf10a34738f4e1b64c39ee",
+    "src/clinical-layout.js": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0",
+    "src/clinical-models.js": "c4e2bef038b8d6ec482eb3c249c5ff0fce314a6f7414743d8eaf3831aa6f9f03",
+    "src/clinical-shell.js": "ac5eab0370800259ad3799678815bb4e7207a7d03906e6ae8209bfc89b3c4f0d",
+    "src/clinical-wall.js": "57b93b3287d116295eb3113547ac7db21a41fd8bc6e37b5c2dd01d16c73eb99e",
+    "src/clinics.js": "2384a4c40c845c1b4f98ecc835767c87c7e0f763f3bd3b0818ea9e71fe6a34b0",
+    "src/critical-care-bed.js": "ef661d376024c1f546540ca3e39147b74fba62e9df88aba635aa549077883ee1",
+    "src/doors.js": "fda2f6d2b45ef0851998aac5e4625f3c0b22d9b41025183de5331007843b195b",
+    "src/dsa-fittings.js": "a91009e37658390cad2cd6638070c7f06b53d8339e0c96c05f0a339f48d5cac2",
+    "src/dsa.js": "b2d929b00341981c4674a7ee130351db3c9f1ed5761b5a3df9d2adf0e8098901",
+    "src/eicu-pendant.js": "9ff9964760597390a967c0f8ad9505d74d905812dae3a18498313a3c6dcffba3",
+    "src/elevators.js": "e90d678cc39093be3815826f831f1f3dd73b5789b3df37388d360234a9f4ec94",
+    "src/exterior.js": "fcb52e56f6bf713f3598436935c43f743e82905f7dd14715beb647a7cfc415d0",
+    "src/facade.js": "ff102f754ec615d451f5a0479231220321e467fdb22144422b7ec81e76f69176",
+    "src/finishes.js": "c84632e11fdcd9e53c025e6cf901eda6b5a2dfa036051ba20360acccbb47b3a4",
+    "src/geometry.js": "a5c428b738e6c1428f13bad131010cc2b8fdaf23f13dceb22e3eb1af20fb2b5a",
+    "src/i18n.js": "bff999c88a4e55c884ba1b4c95fbcd8b3ace2772412360f9edaeca6d533c2734",
+    "src/icons.js": "b6f3a5a9cf10a3e3bdbd1261e532a0d3be80c45e65dcd09e1708b61d8009c9b3",
+    "src/infusion-furniture.js": "cda0e4df282f73e82140717a7053396db84cf83b04e0fe01f17959dcdf4e6177",
+    "src/infusion-layout.js": "202d7a76df7ddff87cc608b7aaf8445f12343666b014f2edc80888e769b02177",
+    "src/interior.js": "b6053f3e10462883f15891225b5b401236ec25e80aecc6003e0bd3f180f90023",
+    "src/main.js": "246adb17a2e1d538ad6ae61ba3becec86ec64e321eba81b2df27267abccda00c",
+    "src/materials.js": "58a3e92e0e2f822d71c1dc48f82bd7b112232c07cae244b41e8ba90f25052c0a",
+    "src/medical-doors.js": "6b687a9abce1087bc0c0441a47463680161c9417cfd26b5392cbd27a97328c9c",
+    "src/meeting-room.js": "5682bd003323f963a28e8c2ae3a5b37062e28a3888dffd7779439f0dafdf9d60",
+    "src/operating-room.js": "404a55352aa1527ae02702c9a90181af103c9a685556abefbdfe0b5a812620de",
+    "src/outdoor-access.js": "7afc9f29ea46d3479828d2373fd821f95bd2a2d0195e116868a10e771ebe5917",
+    "src/pharmacy.js": "bca9e971edcbb677cabda82060a545f73fad57b3bbcb80d4d5f0d7d6fbd60fc9",
+    "src/plan-data.json": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006",
+    "src/plan.js": "cfc661419c404988327c00ac67df35259674fbdf2361ab7edfbb93b050dc2ed0",
+    "src/player.js": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e",
+    "src/props.js": "78cfdbf705cad60a812ca0808c272c2f665afed7e5ce9a8ac79d095a44bcbd48",
+    "src/restrooms.js": "2fefb623afcfe5bb75d20bbe7732ec4887b56288c3ea7f2118bd3a949be905bc",
+    "src/routes.js": "59142f480c4f17cafb499f411826426ad9b1bf9e855305244503a01572fcf777",
+    "src/scrub-stations.js": "ac0518f82c8d17a2a4e724f734671d528aeeaee3a0a45deaf2f463977d7e4de6",
+    "src/sky.js": "af45d180317c82c07b93659f8f2e1ad123f12284d7455fbca228a0e30fd7221a",
+    "src/stair-enclosure.js": "7081c9836a218aba4ca04ba2529fdfba0ed44cab880df47ba9a738335ce0afe9",
+    "src/stairs.js": "8d85fb0160152dc3184b8df4871e6fa2800a5d352495d0e1ba0e87896df828ab",
+    "src/stairs.json": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+    "src/styles.css": "d989e55b6e011868c815528d7ec1284440dc7abaa40a0b84fb8bc33efde0d562",
+    "src/surgical-equipment.js": "5f94cf3f54a2817a3bf12032710acdb1e9a49aec7b625a56df17e3083e74b5ff",
+    "src/surgical-light.js": "3ae4a760d2ff2866d6271ded1af155d454586bcbbb946a9d91eb142b17ab0693",
+    "src/ui.js": "c4d5b7666e4e92f867c558a90261ae215417b25941712b398b76c52040639e29",
+    "src/wall-fixtures.js": "131a1fc4b701e793f239226b03d9925f7aaa6d4907165893a6dbd337b6bcadc5",
+    "src/wayfinding.js": "3c8be76cf03a06aed8b14ae0f4f3f192ed56d37898fb0a830cdd2f9aafde9f94",
+    "src/window-assemblies.js": "27f4dbfb426e57c029f33e8b95072151f08697ee132db382617dec6949b86415"
+  },
+  "screenshots": 320,
+  "careScreenshotsArchived": 24,
+  "clinicalScreenshotsArchived": 54,
+  "criticalScreenshotsArchived": 10,
+  "directoryScreenshotsArchived": 9,
+  "glazingScreenshotsArchived": 27,
+  "sceneImagesArchived": 46,
+  "sceneImageManifest": [
+    {
+      "name": "duty-south-before.jpg",
+      "pose": [
+        2,
+        45.8,
+        21.6,
+        45.6,
+        18.6,
+        4.5,
+        -0.17
+      ],
+      "sourceSha256": "6e2a71eb287df60928fe4b4743cc4a184f26be2f291c7ce4dccf20d37b14fc89",
+      "sha256": "47f449b338c57e48bfe9dbe758297327098a1b37ead4da27b2dee2f31733e4a3"
+    },
+    {
+      "name": "duty-east-before.jpg",
+      "pose": [
+        2,
+        55.4,
+        13.4,
+        58.6,
+        14.3,
+        4.5,
+        -0.16
+      ],
+      "sourceSha256": "2820d73e5bfc3e49551014690119dba95e9f15b00270f862364de7d3a45169bd",
+      "sha256": "3619fdad0bc3e2167547cc6cc12f330be3917bd777de093a92c42ee145a93da3"
+    },
+    {
+      "name": "meeting-before.jpg",
+      "pose": [
+        2,
+        42.5,
+        21.6,
+        37.9,
+        19.5,
+        4.5,
+        -0.06
+      ],
+      "sourceSha256": "e11f7a76923ef0af10b3b4aee801fd08dc8c6e8d5b6556648bfb273eecd8e445",
+      "sha256": "a5f82bf1a59e59914faaf574628bb20f9e99eb45ca0cffd59ccc8f68b04f6433"
+    },
+    {
+      "name": "adult-infusion-before.jpg",
+      "pose": [
+        2,
+        25.1,
+        22.3,
+        26.7,
+        19.3,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "bfb93e90bd6815d75cbd8fb8cbdf12fe3a75cfc9b0674bed24ba3f6f59fd1457",
+      "sha256": "7548095408727c98fc7f62f3853f48f1088ff7ad013a3e09567308f451a24e57"
+    },
+    {
+      "name": "child-infusion-before.jpg",
+      "pose": [
+        2,
+        24.0,
+        10.8,
+        23.65,
+        12.11,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "62576ac5d83d1d61ed54704555bf89971b9f41e561a86ba215c8adb66f233bb0",
+      "sha256": "fff19891255cdb0a5ed4d9530e257fadfb90d4740615842cb06549212182a059"
+    },
+    {
+      "name": "duty-south-after.jpg",
+      "pose": [
+        2,
+        45.8,
+        21.6,
+        45.6,
+        18.6,
+        4.5,
+        -0.17
+      ],
+      "sourceSha256": "4da14e1974ca463d14ab3f17ea942ee7c0edac062ca86b592bd3ec279fde4ef0",
+      "sha256": "56e7268c76486e56b50da4639a1d52eb7962edd153cbed7fbab75913c584c87d"
+    },
+    {
+      "name": "duty-east-after.jpg",
+      "pose": [
+        2,
+        55.4,
+        13.4,
+        58.6,
+        14.3,
+        4.5,
+        -0.16
+      ],
+      "sourceSha256": "046ccf4c99ed9f820a5333f09af9b942705cbd9b5399bbc728b135ea1cbea10f",
+      "sha256": "57e4cc1344c5d92dc595a9d8ba2b00d74c2ed43ca3be1536a1ae139958415ca4"
+    },
+    {
+      "name": "meeting-after.jpg",
+      "pose": [
+        2,
+        42.5,
+        21.6,
+        37.9,
+        19.5,
+        4.5,
+        -0.06
+      ],
+      "sourceSha256": "1e1b57773459eef52b37a9981f63ac6b19d07a03d827d17adedf3d88d1b9cdf5",
+      "sha256": "2b27123daacd55804715e6d45dec29b122379d9cdac35c2df3241f91d1038b9c"
+    },
+    {
+      "name": "adult-infusion-after.jpg",
+      "pose": [
+        2,
+        25.1,
+        22.3,
+        26.7,
+        19.3,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "4267098f63961db1595eab7ba705278065544ba048d59d2209e8cecc0f67b62e",
+      "sha256": "a27d45aa6fe56935472b4eb82cfaca4b5569dfa01293126b2394de17619af1fe"
+    },
+    {
+      "name": "child-infusion-after.jpg",
+      "pose": [
+        2,
+        24.0,
+        10.8,
+        23.65,
+        12.11,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "4b407cd2f24eeeff344d787ad9b66da3b584802df196933c5c5918050a3c64b2",
+      "sha256": "463bcce676dbc043c535819876e67b0419152f180dcc92e78898b8fb3d2a9e40"
+    },
+    {
+      "name": "meeting-lectern-after.jpg",
+      "pose": [
+        2,
+        37.05,
+        20.35,
+        35.55,
+        21.3,
+        4.5,
+        -0.04
+      ],
+      "sourceSha256": "b2658fd0c77718e729ba49a40c2cf16e9fe63d0d570a98db7a60ae632a34fa82",
+      "sha256": "0bea58983d888ff4afcda5e32044570d7f07c9d0ab1accfc0d32b92c93933a60"
+    },
+    {
+      "name": "adult-overview-after.jpg",
+      "pose": [
+        2,
+        25.38,
+        23.7,
+        27.4,
+        20.92,
+        4.5,
+        -0.17
+      ],
+      "sourceSha256": "1876498c14f8c5c17455c4acba27c4c950a6cce93c440b0fc8f4feee54f72f1d",
+      "sha256": "e73122fa28982ca58ed2374534fd206d04a9c93d313d01e010c2be33e3f2198d"
+    },
+    {
+      "name": "adult-detail-after.jpg",
+      "pose": [
+        2,
+        25.38,
+        22.1,
+        26.2,
+        20.92,
+        4.5,
+        -0.24
+      ],
+      "sourceSha256": "323c76c92feb9a15dba0fd0b05dd7d89ec22a54fe57aff9ca962900a4b7e80b7",
+      "sha256": "599b51c1dcbe1d590d92be778d9d8aea609784e67bc8e9b664ca6b72f68adddd"
+    },
+    {
+      "name": "child-detail-after.jpg",
+      "pose": [
+        2,
+        26.85,
+        13.1,
+        25.64,
+        12.11,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "1dddf497862abf6f17866949bfeaed531caa0e0bde1e946722a31f6fbeb48918",
+      "sha256": "514e3fc1413af335d9502c17f4d3061c5f0c50554a53b7c98129d222a11aca20"
+    },
+    {
+      "name": "adult-row-aisle-after.jpg",
+      "pose": [
+        2,
+        25.38,
+        21.8,
+        28.57,
+        21.8,
+        4.5,
+        -0.25
+      ],
+      "sourceSha256": "264dfa9343e980ac91a2f413807a95b54d3d03d1212a20ea062b08a7b1ea92c4",
+      "sha256": "d1000b57a0b8c79f391947d8b41eb513c3001afdd3415a5a54f865995da01ab0"
+    },
+    {
+      "name": "child-north-row-after.jpg",
+      "pose": [
+        2,
+        27.36,
+        10.55,
+        24.56,
+        8.92,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "91e93c9d328042bb2262d23bcd5df7dd6c55e6659907c7b8bbb319ab4fa31647",
+      "sha256": "a37db1394b664b5e7e5c5e554bac5543865cee2079854e93caec5fd0543ccf5d"
+    },
+    {
+      "name": "iv-hooks-after.jpg",
+      "pose": [
+        2,
+        25.38,
+        22.1,
+        26.39,
+        20.49,
+        4.5,
+        0.16
+      ],
+      "sourceSha256": "5e0983bac88b1e94f44916e47bb5ab3d2751113225d2aaa93334107725f06324",
+      "sha256": "73ea42fe798db438413f7c1a9d5969d8078a207101e0ca7b42877410f8da8b91"
+    },
+    {
+      "name": "resus-overview-before.jpg",
+      "pose": [
+        1,
+        22.1,
+        26.45,
+        18.55,
+        24.45,
+        0,
+        -0.1
+      ],
+      "sourceSha256": "1c594f5351e112e9636646c94441d405a7fb3bcfe6d4224e48c7520bf911d353",
+      "sha256": "b9344c4b5d58e93f8131831ae08dc9d03cf7866a321c2abd304f61bd395a9414"
+    },
+    {
+      "name": "resus-bed-before.jpg",
+      "pose": [
+        1,
+        19.7,
+        25.5,
+        18.55,
+        24.45,
+        0,
+        -0.25
+      ],
+      "sourceSha256": "6036a7cd93767fcf8f5b44e2af1c58c0bc308b2debe1f1ea9d65de98a72f55a5",
+      "sha256": "aa33814dc05854e5576335a3f464429bb3cdb4de447591c8478d5508550157c2"
+    },
+    {
+      "name": "eicu-overview-before.jpg",
+      "pose": [
+        3,
+        3.37,
+        22.5,
+        0.58,
+        25.81,
+        9,
+        -0.08
+      ],
+      "sourceSha256": "b59516f0d030a1e7c09f765d93bd3d0324c1a53ddb506b38aa04c4df94f27be9",
+      "sha256": "b1d4577c18dc1495f8ace4e426ce7824c81959283e7665e2de2c7fb4e61d3d40"
+    },
+    {
+      "name": "eicu-bed-before.jpg",
+      "pose": [
+        3,
+        1.4,
+        28.95,
+        -0.53,
+        27.55,
+        9,
+        -0.18
+      ],
+      "sourceSha256": "f663df0e5733fabdbf721b6c00607510d5fbb4a98edc71ba9250dace1cd49a49",
+      "sha256": "09483568887d9841ff7778b1bb128cd2a4de08bd1b3893acbc73200f8fd0ab09"
+    },
+    {
+      "name": "adult-new-before.jpg",
+      "pose": [
+        2,
+        25.38,
+        22.1,
+        26.2,
+        20.92,
+        4.5,
+        -0.24
+      ],
+      "sourceSha256": "543d94f4b3aea364a9bc8e000812f5d624e7c0c928b451a2296ae195259f606d",
+      "sha256": "fb99d946c705eca5d87c9a3ece12364ba267a2a951d74321ee5e925e85f106b7"
+    },
+    {
+      "name": "child-new-before.jpg",
+      "pose": [
+        2,
+        26.85,
+        13.1,
+        25.64,
+        12.11,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "e297188bc967da36959e2d2df1db5174a826095cd9c4015a6c81cc6e8d54f616",
+      "sha256": "007630c1dc9db845fdabf8b6d2863e9ac716d97e374c29a964865670effa9b40"
+    },
+    {
+      "name": "resus-overview-after.jpg",
+      "pose": [
+        1,
+        22.1,
+        26.45,
+        18.55,
+        24.45,
+        0,
+        -0.1
+      ],
+      "sourceSha256": "441ed34840e88b98738a9a0d76ea7edac32535a81fc376b12dd5328e1a49bfcf",
+      "sha256": "b9b1a1984686cf0ca9d57a7dde914ba561ef180767e559e874889eba263d27ac"
+    },
+    {
+      "name": "resus-bed-after.jpg",
+      "pose": [
+        1,
+        19.7,
+        25.5,
+        18.55,
+        24.45,
+        0,
+        -0.25
+      ],
+      "sourceSha256": "ac5ef70d7dd113ed5455192e74eb42f50bc6be19154c7b792ebe7d93e337ea32",
+      "sha256": "2124dd4a0c855b285dd0246d869baae68a7c78c7cc0c658362b40cb5d31d68f3"
+    },
+    {
+      "name": "eicu-overview-after.jpg",
+      "pose": [
+        3,
+        3.37,
+        22.5,
+        0.58,
+        25.81,
+        9,
+        -0.08
+      ],
+      "sourceSha256": "9bfdffd968cefdceb6b3c5dfd9071ba72c4c40607eb98ea6d9bec8dbbb04383c",
+      "sha256": "059f66abc327c346a4dffbbcae663481bae395426e78361aa4eee021f8e31e10"
+    },
+    {
+      "name": "eicu-bed-after.jpg",
+      "pose": [
+        3,
+        1.4,
+        28.95,
+        -0.53,
+        27.55,
+        9,
+        -0.18
+      ],
+      "sourceSha256": "d3c26ceab34027f436aede939d51a2c67f8cf5d8c79018c5f7ac7101ddb6d248",
+      "sha256": "c4eb693780db22475c898c9ea7f0b4f68ce53d9d81598461c35d9bf0ce501f26"
+    },
+    {
+      "name": "adult-new-after.jpg",
+      "pose": [
+        2,
+        25.38,
+        22.1,
+        26.2,
+        20.92,
+        4.5,
+        -0.24
+      ],
+      "sourceSha256": "323c76c92feb9a15dba0fd0b05dd7d89ec22a54fe57aff9ca962900a4b7e80b7",
+      "sha256": "599b51c1dcbe1d590d92be778d9d8aea609784e67bc8e9b664ca6b72f68adddd"
+    },
+    {
+      "name": "child-new-after.jpg",
+      "pose": [
+        2,
+        26.85,
+        13.1,
+        25.64,
+        12.11,
+        4.5,
+        -0.2
+      ],
+      "sourceSha256": "1dddf497862abf6f17866949bfeaed531caa0e0bde1e946722a31f6fbeb48918",
+      "sha256": "514e3fc1413af335d9502c17f4d3061c5f0c50554a53b7c98129d222a11aca20"
+    },
+    {
+      "name": "eicu-bridge-after.jpg",
+      "pose": [
+        3,
+        2.55,
+        27.55,
+        -0.53,
+        27.55,
+        9,
+        0.32
+      ],
+      "sourceSha256": "1eeaafc4a9d780cbc6067fa584f68a4d255fb6bdf76e8ee48d63fbfcfa93fcb8",
+      "sha256": "7c2b75faebd80c28314a8c46322bfeecfb4c033459924f9e257aa68fc531bc6a"
+    },
+    {
+      "name": "court-west-1f-before.jpg",
+      "pose": [
+        1,
+        7.75,
+        19.05,
+        8.73,
+        20.9,
+        0,
+        -0.06
+      ],
+      "sourceSha256": "6aee1225fb058c9d9175367043cc3469b3ff553853ad2cddea813c7c75c522b5",
+      "sha256": "9f3dbd2826a70453775b703f48cac981b0bbfe256c60dc1b811e25981df38a3a"
+    },
+    {
+      "name": "court-north-1f-before.jpg",
+      "pose": [
+        1,
+        8.0,
+        15.8,
+        9.6,
+        16.8,
+        0,
+        -0.03
+      ],
+      "sourceSha256": "ef6ac4e20621a7f5d3ab4efec17ae725878c3f295da41722439914105b0193a7",
+      "sha256": "bff3f7205084c613913ed5e20d3e8fffe4633431e603daa0a9b7ca98f827aa12"
+    },
+    {
+      "name": "court-east-2f-before.jpg",
+      "pose": [
+        2,
+        17.6,
+        23.7,
+        16.521,
+        24.2,
+        4.5,
+        -0.08
+      ],
+      "sourceSha256": "e5b033ac69a3b6de22718c865339b00f84ee4e1016db6e84c544762be7734c6d",
+      "sha256": "cfefb0b7646ae13b07d49cdb36ec03759283ed2039187ff893ba74a375df922e"
+    },
+    {
+      "name": "court-diagonal-3f-before.jpg",
+      "pose": [
+        3,
+        12.8,
+        18.1,
+        14.7,
+        20.3,
+        9,
+        -0.05
+      ],
+      "sourceSha256": "98319f485a3ccd4b3320e86129ea2e820ff8eb34a0d40e735b798a3416a53961",
+      "sha256": "f5879129f6479fb764167ecdd101d2380f204f8803164e2082b38aa67125b6c9"
+    },
+    {
+      "name": "north-fire-3f-before.jpg",
+      "pose": [
+        3,
+        35.6,
+        0.5,
+        37.5,
+        -1.2,
+        9,
+        -0.08
+      ],
+      "sourceSha256": "745e52082671eab088fb5fed859ee03f4fde96062126cff0048a39da2a15dbb1",
+      "sha256": "8b2ab2ee5df43d8ce86e364a4c6467af36aa42b24cbab68b411df81c8fd7803b"
+    },
+    {
+      "name": "southeast-2f-before.jpg",
+      "pose": [
+        2,
+        58.5,
+        16.2,
+        59,
+        17.1,
+        4.5,
+        0
+      ],
+      "sourceSha256": "1e6670974501b7677295c996ebe3af4bf4c26dbef74cc233f724aaf23ebdca8f",
+      "sha256": "2c8ebf6fa081328ffabe857a0fb0a5787b1f17ede9d61af32818580e1afc23ef"
+    },
+    {
+      "name": "treatment-glass-3f-before.jpg",
+      "pose": [
+        3,
+        4.6,
+        26.4,
+        3.6,
+        28.7,
+        9,
+        -0.05
+      ],
+      "sourceSha256": "79ecacccb3cd871300ebc068762a6aa9b6e95481c68daa3935154292f156e28e",
+      "sha256": "c9c5d2003a3a44b60e73fe998515bcbd3ce52da3de3840aa10aa61c1feaf475c"
+    },
+    {
+      "name": "dsa-observation-2f-before.jpg",
+      "pose": [
+        2,
+        12.55,
+        37.2,
+        17.9,
+        39,
+        4.5,
+        -0.1
+      ],
+      "sourceSha256": "983851c5a1678002386705745c8fc0233e3e87e7995799ae80446144df1f0e92",
+      "sha256": "bb2e4cedaad2791932e217fe2fcfd34737a29d2199409112b9ecaa8bfcf39867"
+    },
+    {
+      "name": "court-west-1f-after.jpg",
+      "pose": [
+        1,
+        7.75,
+        19.05,
+        8.73,
+        20.9,
+        0,
+        -0.06
+      ],
+      "sourceSha256": "8f2e76c4f0d8c4c636a9fcb3b8ecfb1019278037d88667ee05e145210f5f9f69",
+      "sha256": "3ac7daad9a2bf194e7f0efc13a916449eee9d1a2d6597db265e986795824c53e"
+    },
+    {
+      "name": "court-north-1f-after.jpg",
+      "pose": [
+        1,
+        8.0,
+        15.8,
+        9.6,
+        16.8,
+        0,
+        -0.03
+      ],
+      "sourceSha256": "6f937708a6ccbc903ac3392b2dae57d48a5323442a3300f11bc2fb362fca90aa",
+      "sha256": "95d44582cda42948bf0bcfa4af5ec5e203319620da41193ef5eee565c8366a65"
+    },
+    {
+      "name": "court-east-2f-after.jpg",
+      "pose": [
+        2,
+        17.6,
+        23.7,
+        16.521,
+        24.2,
+        4.5,
+        -0.08
+      ],
+      "sourceSha256": "569625054b90a51c91e4e0276a1be2d92cd4262b40bfbd201ddbbf344d9835bd",
+      "sha256": "d949f08ec2d4eef1115e70bac9e88cec8f8aedba985662e51f1f0e269aede52b"
+    },
+    {
+      "name": "court-diagonal-3f-after.jpg",
+      "pose": [
+        3,
+        12.8,
+        18.1,
+        14.7,
+        20.3,
+        9,
+        -0.05
+      ],
+      "sourceSha256": "079dcbd7cfca8a2244b7790dea88f34d1ff6695b0ba82e81cbd3a2c9fd12cf66",
+      "sha256": "06cd01a892ceaf4db83843b7baffeab21cc59f98f8c0f68fbe6f45c862bdd83c"
+    },
+    {
+      "name": "north-fire-3f-after.jpg",
+      "pose": [
+        3,
+        35.6,
+        0.5,
+        37.5,
+        -1.2,
+        9,
+        -0.08
+      ],
+      "sourceSha256": "50a77ec63fe5b2bca44f14eb68e8c21c521eea5d84b300bd30350f4b7ca7bbe4",
+      "sha256": "ca1a6ba7997502dd2f3d9f2072a1fb0bb1319e3239492cc6a46ea80d9fe6dc08"
+    },
+    {
+      "name": "southeast-2f-after.jpg",
+      "pose": [
+        2,
+        58.5,
+        16.2,
+        59,
+        17.1,
+        4.5,
+        0
+      ],
+      "sourceSha256": "d16750bb107fd12aaaf3e1bb265ca271687c622579e79fe8beba70a850730d34",
+      "sha256": "703d29c47b1ed5bcfc2054f0a06e29ac796e07cf55e1e933e289eabb8543abef"
+    },
+    {
+      "name": "treatment-glass-3f-after.jpg",
+      "pose": [
+        3,
+        4.6,
+        26.4,
+        3.6,
+        28.7,
+        9,
+        -0.05
+      ],
+      "sourceSha256": "47476cdfd3b7bdba68c134685b8a39647a766a3667c10a8a6e1a0f62a1214cc2",
+      "sha256": "2c47b53c493ebf77f08df8909ed42eae0cd97b789aba271193dc4e6853e215f7"
+    },
+    {
+      "name": "dsa-observation-2f-after.jpg",
+      "pose": [
+        2,
+        12.55,
+        37.2,
+        17.9,
+        39,
+        4.5,
+        -0.1
+      ],
+      "sourceSha256": "48afc0e0ade05487c7d58d9cfa706f4e80cafa75ae8d47d1a684baf2e96ac503",
+      "sha256": "c0b0a0a2fe7bb4344e0df05add86c8a7ce3c2950aab44775e11cf4526fb9a805"
+    }
+  ],
+  "screenshotManifest": [
+    {
+      "name": "hospital-ward-fire-clearance.png",
+      "sha256": "501d02881e1636965e3b4a2491fd4bfd543857edf409515bdce5580a7c8cedd3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-tower-full.png",
+      "sha256": "ccbf48f318819c93bcc3b6cdb549a83034a3264e9afc6c06016722035f856649",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-tower-east-chamfer.png",
+      "sha256": "38c4892474ccb02ab5432c169174eb4cccbe2b9ab09ea358470d7677807f5b26",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-tower-courtyard.png",
+      "sha256": "257e2b9e720f4d259a6d58290c5c9cec85c27386c416d4098a1f5ae77017796b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-facade-setback-joint.png",
+      "sha256": "f5b9471bbf2ab918008539c0e76215825d5de510ce6ba876ed072df3a7d42a52",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-facade-approach-edge.png",
+      "sha256": "0723228a248937b44780df7d41d3816186a006a605be0fcbd60a31ccffd24b1f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-inpatient-high-canopy.png",
+      "sha256": "6b129c5842cfa0fe0cf83f735a0116e4653b2b4f619ef8f9cf7ae75bb7b1fc36",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-entrance-link.png",
+      "sha256": "81fbf1538cecfc604f4fa2f37594bdee8a272b62bf7f83f6b212d4abb53be155",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-smooth-soffit.png",
+      "sha256": "fcd048450a30b53d24c4e8f2b7f0571b91f4f5e9a0e6459075bae93f0fcfcc03",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-half-landing.png",
+      "sha256": "a9aeb80e2e8e38c46550a0876003a2898ab8d8920e66291a84b6eab083ee5133",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt1-1f.png",
+      "sha256": "bfeea1f6c10da7a447dbe3ee7ddecf427e162911ca47fd1514d6c6881510ed7f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt2-1f.png",
+      "sha256": "9abd5f212b63801dd3cea39a7877f425ce9283facfa7b5e8ca1ff4d1628b7d94",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt3-1f.png",
+      "sha256": "f1f29b19858905d4a6372583281e275bd2df7fafebbc8ea2b49ad8d723dfb030",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt1-2f.png",
+      "sha256": "3b1b99fc9ad67d7f16e148879c045540e5a17af38a8fa888d8ff9e898dbc0595",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt2-2f.png",
+      "sha256": "19715aeca48638484424f4689338b22532c942c15bf9db21f744d2971464a984",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt3-2f.png",
+      "sha256": "b619e477882731e8b727ac51f34c5e2d73603aebf471e4ed35182109177a9cb2",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt1-3f.png",
+      "sha256": "9fccb8bbc6e4048ef795b6492b52832a0121ae064cbda610d63ed62b6d3dbc04",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt2-3f.png",
+      "sha256": "fcd7890fa9d6b86200c4a99e132998c8bfef5ffc7343553e4ae54c448545c89f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt3-3f.png",
+      "sha256": "635a1f7fcfa1d7350d2680929d8c93b24db2c64038ac7fd2a76b039cda2d4760",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt2-header.png",
+      "sha256": "5ae9f7cd718cd78df8cd8466c7fb3db45d82d8e77faf2c6cfa4dc25987f16234",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt2-column.png",
+      "sha256": "c3109a59704ef3dc393b70edb3292e7ecf213284559389bb87076f51c1452535",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-stair-lt1-platform.png",
+      "sha256": "c2db91ff888ec434671f2490d835b543ac00acfa1ee78a247d26979257c4f808",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-lt2-stair-threshold.png",
+      "sha256": "e71e514dbf982dfa602515856cc1e43e46b452e9a7c08c5dbd9a383faeaff8af",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-north-platform.png",
+      "sha256": "9b5c74edc0d6bebed1d6573fc345a362bd36a5d94a30f5e2e8eba4adf21a7cd6",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-inpatient-canopy-ceiling.png",
+      "sha256": "2d099caaac670aa7e00ca8f45283dab2769a8fcdaa4b6e8f7fb0da89fb31fc08",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dynamic-blue-sky.png",
+      "sha256": "400524d8af61fcd04ac83d4b3c15f58656348999fa744f85e4df7a9b859e7516",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-glazing-north-fire-window.png",
+      "sha256": "cbb21d525ceb476dee600ed24b06ad5c09d18affbb9e18b11312bcfb897570bc",
+      "archivedAs": "glazing-north-fire-window.jpg",
+      "archivedSha256": "5600bc9455fcd92c4a9a2bac33de3796af03a57d7f68ef851d1ce58d80f5712c"
+    },
+    {
+      "name": "hospital-glazing-sampling-column.png",
+      "sha256": "8ab52b19ac85c14cbc60ca35ad0faede41a9de40241bef24c7ad75e555bbd249",
+      "archivedAs": "glazing-sampling-column.jpg",
+      "archivedSha256": "a93497226f5acb0673bc05addb63dae12c2f74955243d1279ac1f2ad13ac0a74"
+    },
+    {
+      "name": "hospital-glazing-injection-glass-corner.png",
+      "sha256": "82c074572a06af6eabc7b9c18738237147b227720b50792853756c745009f374",
+      "archivedAs": "glazing-injection-glass-corner.jpg",
+      "archivedSha256": "13ce9922ac6ce8e8c7d8a37bb0b5c435b07fb645d0b61f0606c8c23f36a57de7"
+    },
+    {
+      "name": "hospital-glazing-ward-washing-glass.png",
+      "sha256": "768a5a2c938cbf18d368de3f9c8dcaa647d0b680bd90a146ffa7c1f957238d82",
+      "archivedAs": "glazing-ward-washing-glass.jpg",
+      "archivedSha256": "29946b6b3b5f296f7d54caa1ee0b2e220dce11c1b7d4282882f7d51c7aec5674"
+    },
+    {
+      "name": "hospital-glazing-southeast-window.png",
+      "sha256": "e557b220976e0f7c020f2d8e5076c078c80599b30b3fb2a87b589d38012fc9e7",
+      "archivedAs": "glazing-southeast-window.jpg",
+      "archivedSha256": "16febddf253fb8fea86cfd858839bfb910034a6907cce53f9fe3234a6296dfc5"
+    },
+    {
+      "name": "hospital-glazing-court-west-assembly.png",
+      "sha256": "5456b418e279870134a960bb3397974350c14fef1c0f25e9482afaadd71c3319",
+      "archivedAs": "glazing-court-west-assembly.jpg",
+      "archivedSha256": "011ca853cc4802542ab90ac34756814b79b99e639b3a4a4bb647ba2a07b24ad3"
+    },
+    {
+      "name": "hospital-glazing-court-north-assembly.png",
+      "sha256": "e4c5c654f60ee31694d886bbc02028138b766962ac542c5008d8cdfac82debd6",
+      "archivedAs": "glazing-court-north-assembly.jpg",
+      "archivedSha256": "976b658189715b231e79192adfd41813a8b53d6bb23a9ce1506f480a8f2a7e3a"
+    },
+    {
+      "name": "hospital-glazing-court-diagonal-assembly.png",
+      "sha256": "3a087c33c8a722e32999a70c4eefd873597be26f1b49527d574355853b4a2bf1",
+      "archivedAs": "glazing-court-diagonal-assembly.jpg",
+      "archivedSha256": "da51b1e414e6a8c67a925d9b01206a9959d504170e1dac3431d4f4936bb309b2"
+    },
+    {
+      "name": "hospital-glazing-clinic-screen-joint.png",
+      "sha256": "16d6b24450ac2966be465abcc0d89e36ed188ea392808ff363139562f8d60929",
+      "archivedAs": "glazing-clinic-screen-joint.jpg",
+      "archivedSha256": "ba83dd6a21bcd5eeb181ac91bd8e8a4a1793fca8ecb9869630ecdefa5c1ccfa3"
+    },
+    {
+      "name": "hospital-glazing-treatment-glass-assembly.png",
+      "sha256": "f201827923cec966dcfab558453a1b05209edc12c80f7c60ae77e8cf4b8aeb23",
+      "archivedAs": "glazing-treatment-glass-assembly.jpg",
+      "archivedSha256": "198d597e7597e994abcf571b25a6f531912d593c5d18f8fe83ccb1a7922d454c"
+    },
+    {
+      "name": "hospital-glazing-dsa-observation-assembly.png",
+      "sha256": "6bd0b5f582ff6b211cb2a6d0da613a3752b1ad4c622cb5aa69fee821d13eda0d",
+      "archivedAs": "glazing-dsa-observation-assembly.jpg",
+      "archivedSha256": "e19ea699b6788bee07927ed2474308b1e6bd60ccf466e5aa8175024b48aec6ab"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-light-0.png",
+      "sha256": "250991f9d24d53483ad7ecbfc20e21a4c524e272d5a2c541e986263dac722397",
+      "archivedAs": "clinical-desktop-or-light-0.jpg",
+      "archivedSha256": "504497c19822699e8c7d43162433bbd3dc4f359803e9dcc1306516e3ff594552"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-light-2.png",
+      "sha256": "93bb169aaf846a48093ed1907a3cec9456ed8a08546d48afb89a7fad38463835",
+      "archivedAs": "clinical-desktop-or-light-2.jpg",
+      "archivedSha256": "2ef96f5150782ba07ce5cde73cec9de7598f8a04b97cded932a2d3d37d57d391"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-timer-0.png",
+      "sha256": "350cdd4430f01c8eefc3244f35e5811f93417219070b25f2c0fd925ed075e691",
+      "archivedAs": "clinical-desktop-or-timer-0.jpg",
+      "archivedSha256": "43044dd0f5b9e99629d0c52a8e973745128662faf5d5ce6b346adb7a3f7bed1d"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-light-0.png",
+      "sha256": "1a362e0bfab703a98e1e3898afa0d606095aadf1863e4a20aeec3149fbe3e040",
+      "archivedAs": "clinical-desktop-dsa-light-0.jpg",
+      "archivedSha256": "d41ca0066fee0e6dda21f4daef9a76ec63883de2649949a64d604cbae7a782f1"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-light-2.png",
+      "sha256": "828548bd6239831704c0b2473d1de5f968eee82001d4eb337112e8c0fbda8a15",
+      "archivedAs": "clinical-desktop-dsa-light-2.jpg",
+      "archivedSha256": "4774febf23589fe0b2939074c19d6a484e8faf86dac4924691c6e401cd39cdac"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-timer-0.png",
+      "sha256": "73dbe7199d0f7a9920753293f6af4039dc541e1689dcadff696d1f9641e5fb7e",
+      "archivedAs": "clinical-desktop-dsa-timer-0.jpg",
+      "archivedSha256": "cc095b7e32429a599e6ba0f57fb117c1c57f903bdffe44ecd494f60e7f496a05"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-overview.png",
+      "sha256": "f125bdbf3750616f37fa9ad23d1376c4672969b36505a8a8f9eaeb542507153a",
+      "archivedAs": "clinical-desktop-or-overview.jpg",
+      "archivedSha256": "cae9c1dce56f255d41c44f8f208530f72454fbc413c01dbbae8f5012d75843fd"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-lights.png",
+      "sha256": "4cceef84c7bb9e64d12e3ff86e5f91748b4515cead64311b5c71a6f67ce6cd1e",
+      "archivedAs": "clinical-desktop-or-lights.jpg",
+      "archivedSha256": "3f42d634aee5c4aa3cc8144b21f758c2144902c5bda9c33d6b9a2dece58d9408"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-wall.png",
+      "sha256": "634b240beae2cce287b6a61ca6b8bd6225525802f551eeb8b444f56e93e2e25f",
+      "archivedAs": "clinical-desktop-or-wall.jpg",
+      "archivedSha256": "0f019bbbf0257b275a90c4c7032a0c6cb7d6fd351d7fe24132c5eae85796087a"
+    },
+    {
+      "name": "hospital-clinical-desktop-scrub-prep.png",
+      "sha256": "9c514eb054d2d0918b2924e046c18540b95ff0e1d473d89cd0d084ef068426a9",
+      "archivedAs": "clinical-desktop-scrub-prep.jpg",
+      "archivedSha256": "0679be53afc5eda97991bc44cd4183d04f882b0ecb9b6e21f76800e46b3c4e7a"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-service-wall.png",
+      "sha256": "3bf19e39dfe4b2768e907dbae7d5f29519615a0cb45590f401cfdaf892ce1b6d",
+      "archivedAs": "clinical-desktop-dsa-service-wall.jpg",
+      "archivedSha256": "f6e85b9ce2c7f87ce17ca86198c40213985a486f3cecc8dc87e30a39ecc7188c"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-anesthesia.png",
+      "sha256": "8b9051cfde1510c8e580882c40afdb0d3005d8a75f7fd7d223c5292819e218b4",
+      "archivedAs": "clinical-desktop-dsa-anesthesia.jpg",
+      "archivedSha256": "a8cf56f9592363ce1706550a7f0eccc3e825551e297a71a102db725ab9a6f7c7"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-north.png",
+      "sha256": "4a57030ae3dca6413f36df93ada6d6d63aab524c90c4901ec4793c0ff54dc957",
+      "archivedAs": "clinical-desktop-or-north.jpg",
+      "archivedSha256": "09a8dd05465a6a5625800da5b940e69dbc33e2ecc3ece0087036bfab95bab26c"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-south.png",
+      "sha256": "5a501795e9fb3d3228d1230e2a84748ae9fdae7744b93a9ebc97747d6d8a37ee",
+      "archivedAs": "clinical-desktop-or-south.jpg",
+      "archivedSha256": "511a779e89d3b0cf9ea7225a7cf399e3e0ccca371ded9ba31811264b0392088d"
+    },
+    {
+      "name": "hospital-clinical-desktop-or-corner.png",
+      "sha256": "ae45a2372f41a5a5454bea41816cb92efc5ed98e1a71bed15c430a10b1837300",
+      "archivedAs": "clinical-desktop-or-corner.jpg",
+      "archivedSha256": "4828215aa967a5e72259e980e104aaa5ffa0f9fbf7950351537042a8c533ee12"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-north.png",
+      "sha256": "b415bfd22f7eee29b60cae06ce2c075267c643b04d938f102d96b3d755355d64",
+      "archivedAs": "clinical-desktop-dsa-north.jpg",
+      "archivedSha256": "e2c38578f4bf143585530308bef07a2cdcbab065be3bd996412e411efd7886ae"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-south.png",
+      "sha256": "4a96cb765b227a13a4fba8f80dab912baa8af691e765fda58b8906ec36b8c6d6",
+      "archivedAs": "clinical-desktop-dsa-south.jpg",
+      "archivedSha256": "9b8dc8b0fdf7d3a1b7c9b316c546dcc3ac78737b3b8090d7388712cf6dcad6d8"
+    },
+    {
+      "name": "hospital-clinical-desktop-dsa-corner.png",
+      "sha256": "9aa0b8c29b7b1c2faf91736ccdf243aa797b869d74068c893b64c090b53186ef",
+      "archivedAs": "clinical-desktop-dsa-corner.jpg",
+      "archivedSha256": "43db1b587359d3adb60cb1b055477454c5b5c3bd56d7cc3d532aa473fcc32c64"
+    },
+    {
+      "name": "hospital-care-desktop-duty-south.png",
+      "sha256": "8ed8b8327ad947aa0b009c50dfa2ac4dd85a09c30e6bf202cc33b1af73f6a74f",
+      "archivedAs": "care-desktop-duty-south.jpg",
+      "archivedSha256": "e0397a204f7ffe9c29e3d148c2baf064e73e577f337b7389cbbb09ea39e8f8bc"
+    },
+    {
+      "name": "hospital-care-desktop-duty-east.png",
+      "sha256": "5376e76cbf6639f04bee7a29c8ab8222c7c636754e4c3b123a514740c9e24272",
+      "archivedAs": "care-desktop-duty-east.jpg",
+      "archivedSha256": "1efd779c2851a95be613a01bad12cedc4356072972c557ca1568e0813d1ecbb5"
+    },
+    {
+      "name": "hospital-care-desktop-meeting.png",
+      "sha256": "e1db9f6b80b9ef543aa906d9dde0a9dceda1b7baf6db51c0989577fc0b91053b",
+      "archivedAs": "care-desktop-meeting.jpg",
+      "archivedSha256": "8b66a76d54b3f6db9f7f6fddf2371c69685a96094308e8b4583ce50e964a54cd"
+    },
+    {
+      "name": "hospital-care-desktop-lectern.png",
+      "sha256": "4d955fa686e398be213f2cb1830f24d57eaea1d7e1983b9ca7424caebc184692",
+      "archivedAs": "care-desktop-lectern.jpg",
+      "archivedSha256": "5b39ac43ce0d09c658108c2ab7523bd365e09b2519a7ae2e0a7fd4e9552aed04"
+    },
+    {
+      "name": "hospital-care-desktop-adult-overview.png",
+      "sha256": "5f4086ddabdbc7c3b880cebf53c87216ec05365e2ba979b2b64996b0dc91c079",
+      "archivedAs": "care-desktop-adult-overview.jpg",
+      "archivedSha256": "05527689824b96d7a68d7147e080872274c3589e8060f7af1bdb4e39419c2707"
+    },
+    {
+      "name": "hospital-care-desktop-child-overview.png",
+      "sha256": "e9821271d4160990ad37b9beb75dceb61e3331b473f126c7b08c60d8180a1f84",
+      "archivedAs": "care-desktop-child-overview.jpg",
+      "archivedSha256": "a3afcc018c5c87a68b3f6878e2edc5c8c2f1ca4de6cdd23d21de4e6e1209c213"
+    },
+    {
+      "name": "hospital-care-desktop-adult-detail.png",
+      "sha256": "63b4773914d0229339df17409bf8443e7a446e9ee89571167ba7d8ebb30af404",
+      "archivedAs": "care-desktop-adult-detail.jpg",
+      "archivedSha256": "b64d0a068851a2ecf498cf0afc81ff20ee50671c2f09317f6ad1d7b5fc786100"
+    },
+    {
+      "name": "hospital-care-desktop-child-detail.png",
+      "sha256": "6074835728396006a97737b3fbbc7605e918df1b701ee667083b0bffce6b7eb6",
+      "archivedAs": "care-desktop-child-detail.jpg",
+      "archivedSha256": "7c5fe19743f14db56fcef7f962c9e7ed0c2385d1ce1c609b8c6d4608d1fc164a"
+    },
+    {
+      "name": "hospital-critical-desktop-resus-overview.png",
+      "sha256": "4de0b5181de690e85cd0e86b12a5849fe2f00cffa68499104396b50c07810e54",
+      "archivedAs": "critical-desktop-resus-overview.jpg",
+      "archivedSha256": "fcaff29a8724b16e061f033be4af4cc330cfbb870a03331b7aa50bb4531cfd0a"
+    },
+    {
+      "name": "hospital-critical-desktop-resus-bed.png",
+      "sha256": "659f0d53fd54160749dc263abc96bb8590af750072874939fbe8e21a6dfaad1f",
+      "archivedAs": "critical-desktop-resus-bed.jpg",
+      "archivedSha256": "d92b596c3c7051534702cb7d3e8029c693a643eec368c562f57f31ef13cbf98e"
+    },
+    {
+      "name": "hospital-critical-desktop-eicu-bed.png",
+      "sha256": "aa91ae196404ade49358afbea8740fbc4075e3c69cdebcccdbfef1d511702d0a",
+      "archivedAs": "critical-desktop-eicu-bed.jpg",
+      "archivedSha256": "6cab55b609281b5ff16088e0871f39445064fb876074d78ac0f0b2ccb2cecd90"
+    },
+    {
+      "name": "hospital-critical-desktop-eicu-bridge.png",
+      "sha256": "4765fc98f8d642241658559c4476346108e3d126301c28d8f921b4af53fcd4ac",
+      "archivedAs": "critical-desktop-eicu-bridge.jpg",
+      "archivedSha256": "3b8aa7b71adad2e34cda9ec3d16bae7cb4bd4fb23787b8489c3dca4f8acd56bc"
+    },
+    {
+      "name": "hospital-critical-desktop-eicu-overview.png",
+      "sha256": "55ebe0510641861e7fb93b09a727ad8952658184981a3e4ac4f105f6d9f7c2cd",
+      "archivedAs": "critical-desktop-eicu-overview.jpg",
+      "archivedSha256": "0c3cc6669a8597582536a45c9467a62a1bcb4d599607d67a9ce9348e08c0b765"
+    },
+    {
+      "name": "hospital-rooms-desktop-directory-1f.png",
+      "sha256": "29e12dd65108be1ddbb066cbe61093126678dd0cf546efd99902d896bf293612",
+      "archivedAs": "rooms-desktop-directory-1f.jpg",
+      "archivedSha256": "a5fc4d0dd1f7ea39dfb1acb24f162e7711b9db42edeb966b5b22dc91939ff6e5"
+    },
+    {
+      "name": "hospital-rooms-desktop-directory-2f.png",
+      "sha256": "79bbbdcd03efdb8e98582476d77164f8fd46d002f9040f1e8f51faa9618f21d1",
+      "archivedAs": "rooms-desktop-directory-2f.jpg",
+      "archivedSha256": "ba5a5304318f341bdf6c42b15a9f4c0cfe447346ff01c859bdde09ff23b2519c"
+    },
+    {
+      "name": "hospital-rooms-desktop-directory-3f.png",
+      "sha256": "18d622d7aec128d8c2eee0e21fcc18c92c966185586eca0c199a23c51b284552",
+      "archivedAs": "rooms-desktop-directory-3f.jpg",
+      "archivedSha256": "412cc733261c9371a6c35c40ba66ba1245d82fcf2df1243d885238958badc322"
+    },
+    {
+      "name": "hospital-surgery-entrance.png",
+      "sha256": "2740d4e8136ec3da75753c440251bb54342ccd4628fd79a24676ef1fa3d20dff",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-foot-switch.png",
+      "sha256": "15def9a3bbb670f8a27a10ca7fbe51f9df1f4ab792e8cc99b5aeeb3f384b2b18",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-open.png",
+      "sha256": "44494e2d3b5fba3897b8e1cdc7e9128fc15a4ceb240f98dee16a7463881081d5",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-south-door.png",
+      "sha256": "13a2a475e9afac101075dc311118bab2b025a668447b928e7d65c3aa7fdeba68",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-entrance.png",
+      "sha256": "c18c2d081ffa42bf0eb374a145f376db4d2b9e316f78f433a7478a04dfa12dfb",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-foot-switch.png",
+      "sha256": "f35ef862f06dc8029c7b8b144dac52073993a1ab4dadfe49fbe2ff229e9e30b0",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-open.png",
+      "sha256": "59b957b6b4e53b6aa3fea1964b068610b174667029e64d559a1b7eddf1a1dc1d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-embedded-display.png",
+      "sha256": "f7fa67d02edad3a95468d0ac7480dbcd37dd9b358b75b88b8c01ea4e1c221018",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-track-cap-left.png",
+      "sha256": "7f041cfc2f4e55bd1aa50be4b5dbc26a33a09333a3f05aab72c555fc8e06b1c3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-track-cap-right.png",
+      "sha256": "e047d72afc13974f4ae0e612cfb0d4cb58afcdc11b1506e39b120881f6ffa92a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-ct-exterior-track.png",
+      "sha256": "3107815a118e8a1198e084ac320c598c06983dabda62da0fa59c9bb6f853074e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dr-exterior-track.png",
+      "sha256": "bf21b33edb83201e90b2f73cb799f44ae17320df46791e5c14a3a4e34e27dfae",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-ct-open.png",
+      "sha256": "388fe62b12199845487d36badc954851cc761e56891585ea4053da15ded32001",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-side-swing.png",
+      "sha256": "04956daded58d880139036c18254fe50bb21f4441b8fe4364067a345d70cb46b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-wash-swing.png",
+      "sha256": "bb83746f09f139c3b42f236b0a8c8b0d0befe9c56ee0cfd3694516c458dc1242",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-clear-entry.png",
+      "sha256": "ccb96012b2e29c3e70604994571a034eac4b9e97818ce979d996f080718263a2",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-suite.png",
+      "sha256": "4d9d8163c4cbaf7cdcc3b588f03cd1f5ab2efa3ac7e4d33a20ff0756f8924a8b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-trolley-support.png",
+      "sha256": "1c5f6bad3d30491ecb9f08f4ec8c075aecd59382ebefd5fe5ae7ce2ce713181d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-interior-without-direction-board.png",
+      "sha256": "f6e37ce11f781187e7010dd1f0992aad7326e58300baba3f21ba67e8ff30fade",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-bed-front.png",
+      "sha256": "c2f6532143611747075efe8e38fdf66111bfe3863d1d955485e6484523e4cdf0",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-carm-support.png",
+      "sha256": "b927d812c3de52ce24648a4cd256b3a7be78c1090cc5c0c455c56b7d1bc2d465",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-observation-glass.png",
+      "sha256": "329638feb69a8ff8f79b7295029cb5277d159f433b6a43371cbc925d2a85cb0d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-equipment-and-beam.png",
+      "sha256": "6ff1ad03aacfd82416a504bea617cf269252105bf99f7df81ab6938c370c5999",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-control-console.png",
+      "sha256": "2b24080bbfa95af03906f98e55563149d3d6b0ff0c0c4c1b0e4f7544a02dd722",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-cad-rest-room-clearance.png",
+      "sha256": "9a512419021abd341485e13583ace4f9c83e78876eaef077e64338866025ae0c",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dsa-side-cad-clearance.png",
+      "sha256": "aee10cb03a31cc1dca02db944fbb1836c4a2419a95a9f5e6a0f3caf67c5573b0",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-surgery-gateway.png",
+      "sha256": "b2f00bbbcdd9ccc2ef3d9fe621dc89b2a8b3a349205af5057bed5cada1d2811e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-hall-clinics-1.png",
+      "sha256": "77f87be4958d588b0e066fa6afc3be331a18b6f5f67e337c729d02fc00148a5a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-hall-clinics--1.png",
+      "sha256": "f4bb1ad20f84456611e16eb025084875c171502bd696a3355e5d6f901bab2be3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-hall-inpatient-1.png",
+      "sha256": "1f854b94ad3e430ecb93a0b8bac10c0eb9d1783672259c41ded0d9c87cc5a970",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-hall-resuscitation-1.png",
+      "sha256": "95b213e3e5a6eeba11de895f4e0d672df24968f4b04c93a32fb7fd1b113279cd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-inpatient-entry-1.png",
+      "sha256": "3da0a4b7003a95ac69087fd9d804c73a5c3750d48242f27dddeb55284c364453",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-north-inpatient-1.png",
+      "sha256": "d5eba28f6d3983dda92fa2224b612c43e98a23e456dbbdd42835940960fb76ab",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-north-inpatient--1.png",
+      "sha256": "3bbc1d0c3efc910d7df5aa9ac435bad584b5da077fe166c6aeba0198132ad6a6",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-imaging-east-1.png",
+      "sha256": "480dba5ecf1af8e1b73d467da20f2318137f2a88bc07c0095995477b06556cb7",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-1f-imaging-east--1.png",
+      "sha256": "2ebfa46cc2fbc0aa806608df0b808b4a5fe2654edc8e1c32cea062d08964957f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-lift-infusion-1.png",
+      "sha256": "c1af6c866d57f9f5a772b9fddcb2062bae1c5b395772d141aa5d766044d8ced5",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-lift-infusion--1.png",
+      "sha256": "9cd92b3e5dbe2cc28ff52274b9740bee57a4031fa22c36f2217a1d93714b61f4",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-west-infusion-1.png",
+      "sha256": "fc19e974dba098ac196e99deeba2b9e32533768e1b3f06c8a3c3bc8b3306ee95",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-surgery-1.png",
+      "sha256": "47087d41c32972abe55b8f3f0a122711b834814d8b619ee9bb3b16942aca7d1f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-lab-1.png",
+      "sha256": "22563c42c7e80ca3e8fcefe44427a27ba94586018c87b10bf6b553897f1b576b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-2f-dsa-1.png",
+      "sha256": "a89e6de013bc57a05fc4087b7d04275c10f63e29160c5a795ce9663e8536a113",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-3f-lift-ward-1.png",
+      "sha256": "ce3ac9944e5b1700999c0cee963cbbd70c1b80760eb342023134da6fc2c058ee",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-3f-lift-ward--1.png",
+      "sha256": "acd8a22cde32b9905ab57a38c302cb100750a2312531944c315491224d5eb919",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-3f-eicu-1.png",
+      "sha256": "eb7b162b8f7210e49f64c0d78ee1988443556ca0ee4f78d256841d148c0f4c5e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-3f-eicu-preparation-1.png",
+      "sha256": "ef370300dbd58b73d19296a842bb1d53e0526976c966b970a7011724045bea29",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-急诊方向指引.png",
+      "sha256": "6d5a467034729828a67466d288985aff359aa9cec3624b683faa4eff8bf2bf1d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-急诊电梯 · 影像检查.png",
+      "sha256": "e5cb1b52ed502005cf75356b6ec5d01b7feeb6f75e823321370502a58efa8b88",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-急诊药房 · 取药.png",
+      "sha256": "d528a355a4759db7f88e3bccbaa920835f833515152b96f0811a405ce7f95b25",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-CT · DR · 控制室.png",
+      "sha256": "001af06ee4808c31e56bca78e6bacc09b2ef456cd37f919b162854f707d2d2ed",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-内科住院部 · 病员电梯.png",
+      "sha256": "1cd4c9864371039ee2eb2d8307601cf8a4e72dac63f04facce3f69a279bbf699",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-1f-探视门厅 · 导医.png",
+      "sha256": "b84dcdbbc00fb29255dc034f8717ecbacce527c6818651f9b9cf13e1936d77f9",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-2f-急诊检验 · 检验大厅.png",
+      "sha256": "fba35bd677faa9bc6aeeef2904f2b12d9e9ce18cd77990730a1081caf0f5279a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-2f-儿童输液区 · 雾化.png",
+      "sha256": "78efca34999dedcb45b50db35abdf31aad754f9bf31fb4adc6cf5f453a46a393",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-2f-急诊手术室.png",
+      "sha256": "4e9fad0467a3cb4927df232fdec2242cd0f42661a4cc7a5e70beb0b9b9bcbe34",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-3f-急诊病房 · 护士站.png",
+      "sha256": "f2590fc33220aa39ee6bd3615ebc14ea409ce7048e1e121fefbfe382b34b4471",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-3f-急诊留观 · 护理单元.png",
+      "sha256": "502e1113a2e0abfa42408f838463a52eb298327731d573dec919e346b5b6391e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-3f-EICU · 急诊重症监护.png",
+      "sha256": "129bae5081edceeb6cc42cb631c498292562d19a6402091e0b1e77b649a99368",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-direction-3f-EICU · 医护通道.png",
+      "sha256": "87fffc6aa6ed8d6ad207ad45da642e12b92bde7d98eb6030147f61c8b6c42de3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-view-1-急诊大厅左侧门导向.png",
+      "sha256": "de572b7fdeef3dd34d78cd755c45b1643f01ed0c5abeeb3f2e3055a3d09630c3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-view-1-急诊大厅右侧门导向.png",
+      "sha256": "c41d2dda99578c6ae0e5056b708daa59680d65dabd3007375f1aa856df018138",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-view-2-输液区入口导向.png",
+      "sha256": "534d6cf7b7e358d02cc0c3b52af0182517a6606269458fb23d69077bb5f6e2d8",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gateway-view-3-病区入口导向.png",
+      "sha256": "08aa1e2667e05ac82a78f0e0c47ae8e19411546e305a6c8c996e62368021ccb9",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-restroom-entrances.png",
+      "sha256": "c74961a5529ad5ff30cdbd79bc876c78e35636a60037c4e768efa0e230f140f4",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-instrument-cabinet.png",
+      "sha256": "d1d1452860b7dcda5a7fe8199caaf66c5bad8ca77e1d490bb05b59c7f738ff37",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-window.png",
+      "sha256": "e5332e172c77cee919ebe1c1742ee076a01f3d1f81bc5e0516ea45565de67fbb",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-waiting.png",
+      "sha256": "72fdb41975fccb11b8005713b005a1b53deda20b228a6eb083065c63815efe8a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-interior.png",
+      "sha256": "b20cbf6fd8fb0586249553d0b7ccbf5522830d2a9297c42a1c466d5257c604fd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-ophthalmology.png",
+      "sha256": "57e205262114fe5ae49edfc9c79d13527fdc6ad422ec4b406c051d49ed6a4d5d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-ent.png",
+      "sha256": "f0f640180bfd4123342308894d466636eda23d35e1215dc3296a64236e8c9d0e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dentistry.png",
+      "sha256": "cde75e6e114856916e2f870a4186747af015fa2f5afc76efcf0dd820db0d1768",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gynecology.png",
+      "sha256": "7fa50a6e4ad5262bf7c6d2ae0be2ff9d164f5e4a293fbbc52e56b9d7aabc63f1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dentistry-spare-stool.png",
+      "sha256": "e6b5831f26c43cadb724ba1d09f7c5c0fe3f6e3273a403f08dd6b60c82f97e7b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-ophthalmology-eye-chart.png",
+      "sha256": "a4faee80d047fc58777b83edd1d8b40d5146cf3ed0f1f3af519db64d687d8c7d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dentistry-staff-aisle.png",
+      "sha256": "46b092b8a633b326ba5941dcbf456b3199a9e91cb058b1cba4b853b815c138da",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gynecology-door-privacy.png",
+      "sha256": "b4f3e639dd20414b5d6baa6f57c2abd8108807799563996001e28dead1e81372",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gynecology-workstation.png",
+      "sha256": "c8f463690c1adcbbf3374684fc22d6564d878280b08ca2dd92de1d14156fa7a7",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dentistry-staff-wardrobe.png",
+      "sha256": "3ab5d9b76d01e300e6281f7db5a69180720a710377606fb6237b11069bfe12e8",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pediatrics-interior.png",
+      "sha256": "f388698496b6b82196210b745e8f603da5bc8b93ccea268fa11cb92d4aa83069",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pediatrics-staff-room.png",
+      "sha256": "ba5140d954adb72f904bfa3414ef726e81428b7412d613e60c5868e7fbca331f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pediatrics-cad-wall.png",
+      "sha256": "b3bab0324b6047e1237e3e5781ebe77a77f1d9e8e7258a2f0d80c5d4aedcd856",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pediatrics-display-gap.png",
+      "sha256": "426e413a85a29e725334ae5e34f8ccd0fe156eaf431feb1904bf81386ced7445",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pediatrics-door-glass.png",
+      "sha256": "45e99334518b23f720677cc9b13a13f792da2aeb8350d2035ffe48b0ab29073b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-sill-1f.png",
+      "sha256": "4df5bafd85eab079f6d4cacc43b84740b3d485df77e5e274e60a09f1160bbcac",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-sill-2f.png",
+      "sha256": "3475db368598b983ed6fc17da0f650a58e05de2cb99e82b7d3e9f9b5806f414f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-sill-3f.png",
+      "sha256": "4d59e88ae28f0deee286856a5bbaba7c67055f106a7f29241b28c83b14f40150",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-facade-2f.png",
+      "sha256": "ca44a0695fb618772794f2258686867be86d0752ff7e3bd938579303f5b3e687",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-crack-overlook.png",
+      "sha256": "60a5dc3ad91687a70e0f7c838144b125e6ca146ea1bf85f9a93917b14f4e52bb",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-corner-1f.png",
+      "sha256": "4081ae60ad08482682046f613b696c60bb49cf278496df3d910010b380fd6cd1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-corner-3f.png",
+      "sha256": "aed0b3b83c1eb6095794688eabc944bbb4c3bebd011ee4292d48b1d930548665",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-hall-junctions.png",
+      "sha256": "face13298a50f689cc99326ad8a6078cc11b06a39cbab40dd0c29a17028994be",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-resuscitation.png",
+      "sha256": "c3fc7218dfe05f03570d633eb9159be83d09db3842370d7cccc6d3615d3a5e1c",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-long-corridor.png",
+      "sha256": "09891a09c962edd11a6d844d30bddf9e313a74917077633556dd40feb80d7be4",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-imaging-turn.png",
+      "sha256": "493b4ad9fd10609533edf7ff54463431253b9f2df06817975e7459a5869f2631",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-inpatient.png",
+      "sha256": "1d86caf82d0de780eafeeb139cf8126c695103058e896a1955056fec39e7eab8",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-lab-surgery-junction.png",
+      "sha256": "7afad67c66c52ac0a79842ed94d3e694ec8469fd68fd6a095a8a281fe75d1f24",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-surgery.png",
+      "sha256": "470b3c30c033547a4c7701a86b117d828d36dee21e1d63f857ade21819162928",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-dsa.png",
+      "sha256": "334d00638f0fd1c9d9af0097693dde8ad4e77847ccdf060cab2676c8f2b6df1f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-ward.png",
+      "sha256": "2d1018b8f4a12747a02b7fb3769b19e56651d1413e1df9b9bfb2e908ae12d9a3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-routes-eicu.png",
+      "sha256": "67da8963d5d7ce37328a31c9eca82dc3b1ec2ba3955f3185c843dc3f6161b1aa",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-facade-3f.png",
+      "sha256": "f0401f32737f8b1ef20071dd9bce9b32d2bc8b7992eb97b1ff5457268a540079",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-office-3f.png",
+      "sha256": "3ce311f95715bc5fd39b1b1201fdc4fdf4dcf2cf3760d7761acea649f9a8da7e",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-office-outside-3f.png",
+      "sha256": "03b175e8aaa1ebe7eac39e446993033efd95a7f9bad799296084f3f94e6794fb",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-rest-room-2f.png",
+      "sha256": "0ced45269d8bb6da1f6b086b9a91d4f34b22b178a50906d21aa2c8ef309a4f5b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-west-fire-2f.png",
+      "sha256": "b6223216300dd737bb984bc734321db8cdf72b693d3cffdee9442938429ff9ba",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-north-fire-3f.png",
+      "sha256": "a037caefc2f939f643ec6dff4d6b4442c39e2bd26340431d19f3b46687bda596",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-courtyard-diagonal-fire-1f.png",
+      "sha256": "48d6a20a0ce72eaf1989f4e5c481ba55c00f003db08bc1ca0508dd4ea85ac9da",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-resuscitation-diagonal-beds.png",
+      "sha256": "d416adc4a3d2bf3c33807cc1e69a2db23cc3eed4b32541f6c52d6e76aa9001c1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-green-entry-sign.png",
+      "sha256": "795a5c834ef5d85d49f2f4f1ccf536367dd97ba0cd1c05d350890f06d7392d10",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-centred-elevator-sign.png",
+      "sha256": "7344df98dda18b68cabdda050f425aed8da7f88617559678e801370f96a5f2b1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-gynaecology-signs.png",
+      "sha256": "81607b4d03c47a0837aff7fb8c7f9a30e2e14e2518da6fb454d16dc7ed37de4a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-red-resuscitation-tags.png",
+      "sha256": "a920067bcba106f346ab4e9a3f14c0ce1de8b51dd5c3d30d9d91055c9c9cf914",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-green-eicu-direction.png",
+      "sha256": "690903bcdb98519b94dd4d542beb35a3c105e7f7656fd04212164106c70bd55b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-blue-eicu-identity-front.png",
+      "sha256": "f743478fe685ce343b76c024b2a1dbecfd49fbd8937b9289cb1c975f5131c8dd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-blue-eicu-identity-back.png",
+      "sha256": "6bb52465aaec8200922eb74e0c59874b495cb2ebc4fc99bafd48e53e96f6e6fd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-eicu-treatment-glass.png",
+      "sha256": "25ffce5b09691840ec47a5b9201daadec8eb0d6ef5e1c64cd3187ef3e8ac40ae",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-eicu-treatment-north-glass.png",
+      "sha256": "31a277ffb13d9d1a372c73bad91b92e84cf492109c5d2869a09d443417c297ff",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-eicu-store-white-wall.png",
+      "sha256": "4eae767af10a8a9f819363a02f75fb46b6533b2448bdeeac60ba50b66077c609",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-clinical-mobile-or-light-0.png",
+      "sha256": "cc9658d2bc29deca6169747d50ae8a74c2796c46e3e4d3fd47151043dd0fac57",
+      "archivedAs": "clinical-mobile-or-light-0.jpg",
+      "archivedSha256": "25f16cbb6e11ff61502127a2ae3135209cd989af55d57c5629dd3011aac61c19"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-light-2.png",
+      "sha256": "9f5f4f7114ae1cf3faf50aeb686cccddbb164999ea406e70e73d088b1ded8b94",
+      "archivedAs": "clinical-mobile-or-light-2.jpg",
+      "archivedSha256": "25a1d30adfc659f3a080c08dc812313fcd7d6c59ccd544bdd0254a3ce0c668fe"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-timer-0.png",
+      "sha256": "8561e37927b77f8643c350e077dd8098692e337f3918e34709da2de5fc15b0f2",
+      "archivedAs": "clinical-mobile-or-timer-0.jpg",
+      "archivedSha256": "b44cddfb5ad91dcd0dd7e9670d8630b33b431a21447c37e206f60fec43896c61"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-light-0.png",
+      "sha256": "b3233b7eee038703c3679a821f00e775d4b2d327cc19ff5feb1a7deb6ffb6520",
+      "archivedAs": "clinical-mobile-dsa-light-0.jpg",
+      "archivedSha256": "2633b7afc23fed7502c0f46810aca6d80bb3f98d768336a0a2b687685fe19c17"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-light-2.png",
+      "sha256": "09a59c0f785ef27dcb7d999fd1e55902b1e984f592323f8b4d0d4bfc0c0da309",
+      "archivedAs": "clinical-mobile-dsa-light-2.jpg",
+      "archivedSha256": "f92753d0e12a3f83616994abf10d9e9437b7dcb8518a426577bdebfeae0fb490"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-timer-0.png",
+      "sha256": "9742d6624715c2ee39e76ceda95acf34413d9050451fad1a5ae17dd49c19d3f9",
+      "archivedAs": "clinical-mobile-dsa-timer-0.jpg",
+      "archivedSha256": "39da19cca940d202ad996d215a6dab3fa3d472da364446ebf816ca2a45dc15e2"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-overview.png",
+      "sha256": "20f935db13820e4f6f31929dfd38ebac7c6923ffcefb67caffba5e939bd662e9",
+      "archivedAs": "clinical-mobile-or-overview.jpg",
+      "archivedSha256": "6c9db54caaac98ab239a3e7ef798128c4970e8476a8ef9d94263538f17c3316c"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-lights.png",
+      "sha256": "8342a45467c0e5ef36763e54557dab94a029dee09c5e7348bbd58081b2b34141",
+      "archivedAs": "clinical-mobile-or-lights.jpg",
+      "archivedSha256": "679d1f42f1c9d8e6261c455886d1480623d671b806e6a0e3eaf4382072c666f4"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-wall.png",
+      "sha256": "7442d732967fac5e167617ff7e73a2cfdac76b9d99df6d8278721b3e9a8bbfe3",
+      "archivedAs": "clinical-mobile-or-wall.jpg",
+      "archivedSha256": "1a414f38af11ed36ea4809f14a3dcae2edec1a840ab96d370bf05a14ba64ea9a"
+    },
+    {
+      "name": "hospital-clinical-mobile-scrub-prep.png",
+      "sha256": "31190165951bd56accd2eacdfd919b5ce988ba39a7ed9b08fc4cc89d1e0d0d4e",
+      "archivedAs": "clinical-mobile-scrub-prep.jpg",
+      "archivedSha256": "c18c1b7efed00e3f712895e7dbbb73cda894cb4847a74961890531da0ce3544b"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-service-wall.png",
+      "sha256": "dad0e0f1f12c3070a388dd200a54a761615835b90e736928053b583857749b05",
+      "archivedAs": "clinical-mobile-dsa-service-wall.jpg",
+      "archivedSha256": "6314f1f2e39d3d01434ad9e0c59879fa545134d2dc9c4a5b7e54cde1d9b7a168"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-anesthesia.png",
+      "sha256": "241a8371016c5cb16ed7080d8fc14a405498b645441976a6f37ac53a02640b7a",
+      "archivedAs": "clinical-mobile-dsa-anesthesia.jpg",
+      "archivedSha256": "4d569e4fd55b26bd5c2a04eb6eb3ceaec8b21a0002e923035e58ab74f326ce72"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-north.png",
+      "sha256": "9ebbe2346f45d31db8fc777f7c35970ee138df588f116fbe1c1078c2e77a3923",
+      "archivedAs": "clinical-mobile-or-north.jpg",
+      "archivedSha256": "cc780c84de025952dd491a33a4607b415fc6f04a4815948d27100d1aef4110a4"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-south.png",
+      "sha256": "abe4f25f5ce7fb371eb89cc9ae30f136acc614433fd33a45806e7ac0a6e6c3e9",
+      "archivedAs": "clinical-mobile-or-south.jpg",
+      "archivedSha256": "4fcd7bce82386f4ab2bac22384b557c9567022db0d53f61c635139c8695822cc"
+    },
+    {
+      "name": "hospital-clinical-mobile-or-corner.png",
+      "sha256": "05fec32d64a0bc37fafcfc6df697aa397590df6082223df7058d58a6e8f1d4e4",
+      "archivedAs": "clinical-mobile-or-corner.jpg",
+      "archivedSha256": "08506c030eaa043451d413d48a95cbfa656fcaa0ff4af3094be8a2ac2035ae70"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-north.png",
+      "sha256": "bb31b6e64d886c6bf3e7fe6542b46eea103d9ea4ffd238f022e6b415a2f41806",
+      "archivedAs": "clinical-mobile-dsa-north.jpg",
+      "archivedSha256": "1a5e3d6411990b77a51498de5bb02edf7a6d4204d01f7728c5236307e31a047b"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-south.png",
+      "sha256": "4993b06f50c093707af0ed41f4eca154ecf72473999b431b6b840ff05efdaaf8",
+      "archivedAs": "clinical-mobile-dsa-south.jpg",
+      "archivedSha256": "6ca78490497bed20916c72e45ab3b8582b879e16f2a2bb83222833d8b257dd19"
+    },
+    {
+      "name": "hospital-clinical-mobile-dsa-corner.png",
+      "sha256": "56abfb8328f779d1fe4d138f4dfc0e12bc34c8ec91982977a8f78143312a1630",
+      "archivedAs": "clinical-mobile-dsa-corner.jpg",
+      "archivedSha256": "798857140bb8a3efcea81a9468ad40e76b7b42607bf1a3d20450431d0281c4f9"
+    },
+    {
+      "name": "hospital-care-mobile-duty-south.png",
+      "sha256": "e764d544cc05e539f0e91a8078d48cc2c6c739aa75b7ca16f4a196148dbe5451",
+      "archivedAs": "care-mobile-duty-south.jpg",
+      "archivedSha256": "6d12efdc9bc8e74070a4140a13838fd0af3bd1b31b1fdc909dff61ba8034355c"
+    },
+    {
+      "name": "hospital-care-mobile-duty-east.png",
+      "sha256": "762559067158e52392172eee1b56eab0a988d1abe9a80eab7bada47f9252e134",
+      "archivedAs": "care-mobile-duty-east.jpg",
+      "archivedSha256": "93d17410b69eacaf2d6975287d5271af7e0b1f27db489ecb5512c38688e87ef6"
+    },
+    {
+      "name": "hospital-care-mobile-meeting.png",
+      "sha256": "4ead0dd63c50b90df01c73597bd2445890b1155558cb3c992e8d6a87aab1418f",
+      "archivedAs": "care-mobile-meeting.jpg",
+      "archivedSha256": "9ceb0d4c619e7e2e256f585b6ae020ef60ac79332fd651981499ac76572532fb"
+    },
+    {
+      "name": "hospital-care-mobile-lectern.png",
+      "sha256": "e412667cab98617f85eb261f5c110d26bf6f59db3bc1d87e274cfe39344ecd4f",
+      "archivedAs": "care-mobile-lectern.jpg",
+      "archivedSha256": "c15096f5ef0279cf7de8848eda1934d555223b816cf4d5df38e4733878cb6d2c"
+    },
+    {
+      "name": "hospital-care-mobile-adult-overview.png",
+      "sha256": "a8cb7eeeb7890f37d3042cc8bbfd9dd3071a59fc1cb109acba5c3b4d69e4413d",
+      "archivedAs": "care-mobile-adult-overview.jpg",
+      "archivedSha256": "f37fdd1470c3c4fa20152bc1174689d147457ee0d5e45b42a41e70931f3f1c4b"
+    },
+    {
+      "name": "hospital-care-mobile-child-overview.png",
+      "sha256": "34e3f9d04f361003d2751edd064ff557e97c36d357d4dfa002ef8c4b1fd08b6f",
+      "archivedAs": "care-mobile-child-overview.jpg",
+      "archivedSha256": "5cc478a76287abf70ca2ad2437a77817fd736a42550240192231b9480142e4fa"
+    },
+    {
+      "name": "hospital-care-mobile-adult-detail.png",
+      "sha256": "4a0bc54977a8b3474f4ba82b134db3935d315e9a403f3b7a5968778001e72333",
+      "archivedAs": "care-mobile-adult-detail.jpg",
+      "archivedSha256": "d3df5f63183b7cbb353f03fc1070685b7369f884ad4fe67478b139f68c3bcab4"
+    },
+    {
+      "name": "hospital-care-mobile-child-detail.png",
+      "sha256": "6b7a8466db447e8d6d3bbd63411bf75a02975b6269816aae82483a4c177e9b22",
+      "archivedAs": "care-mobile-child-detail.jpg",
+      "archivedSha256": "e520e5fb7a95c4b8df175002ecc961bfdca3efc5bc7424bd48d4378f0e6ed67f"
+    },
+    {
+      "name": "hospital-critical-mobile-resus-overview.png",
+      "sha256": "b3a2119318acac0c562e920ad9dfacec8ac842e8ac1c0dc08c14207542ee59f5",
+      "archivedAs": "critical-mobile-resus-overview.jpg",
+      "archivedSha256": "b9e97df16ee5949999ec29fb65842e7543543e67b5d443e68636f703939fb54d"
+    },
+    {
+      "name": "hospital-critical-mobile-resus-bed.png",
+      "sha256": "21dd57461510f9e66f20e3274bdfe328338bb53391a6b037a55366bf73782f82",
+      "archivedAs": "critical-mobile-resus-bed.jpg",
+      "archivedSha256": "3fee8fe92b9452ccd18ad7be382792543be9304a9293a3f8eeba6b9bdbe830b0"
+    },
+    {
+      "name": "hospital-critical-mobile-eicu-bed.png",
+      "sha256": "bf33457aae8e4486c99f2f5db9082347a6b4a0079857f1a354cec136590b41e2",
+      "archivedAs": "critical-mobile-eicu-bed.jpg",
+      "archivedSha256": "313355e2ac960d7025aa16ad8f1e61c99ad92d933dc22c4d600c5cc914a2c359"
+    },
+    {
+      "name": "hospital-critical-mobile-eicu-bridge.png",
+      "sha256": "5a26636f0dc0798770beb71505494b95e3604cd527915dc5729ba449ce14e6de",
+      "archivedAs": "critical-mobile-eicu-bridge.jpg",
+      "archivedSha256": "ef04218f356598ee7256b36b1dc7f9897e2b328103418830f6f14eb74b86659a"
+    },
+    {
+      "name": "hospital-critical-mobile-eicu-overview.png",
+      "sha256": "752bc5ad952a93109181d51908d0266169005b4ca00036468c12a326b34f50c2",
+      "archivedAs": "critical-mobile-eicu-overview.jpg",
+      "archivedSha256": "002556c100de852fb8872236d429b4322e99819c66e5a8a8e8bb17fa2e3f8c99"
+    },
+    {
+      "name": "hospital-rooms-mobile-directory-1f.png",
+      "sha256": "dd460b730fbf4c223ca4f760f4c7c47d89619f2f2e73c3dd94046b15db90a4d3",
+      "archivedAs": "rooms-mobile-directory-1f.jpg",
+      "archivedSha256": "f9aa0ec2eb923ee122614881b3faf9a75830a6b38242074fe41335d9d3c95f69"
+    },
+    {
+      "name": "hospital-rooms-mobile-directory-2f.png",
+      "sha256": "00089f2f94f1b827da5789b28082890099828fa4ae35e53273ceefc887eaa34e",
+      "archivedAs": "rooms-mobile-directory-2f.jpg",
+      "archivedSha256": "398fe54f7c057a187a45486d403edc361015b560ee0fd0527bcf4f14d81a8219"
+    },
+    {
+      "name": "hospital-rooms-mobile-directory-3f.png",
+      "sha256": "2ba04c1fa3f268f44808404870c22b4f1060295da7604a041feefcb315e42df2",
+      "archivedAs": "rooms-mobile-directory-3f.jpg",
+      "archivedSha256": "9b07e466e41db68a313e7523ec19b803701cea8f5881ee05739fe06a22c23201"
+    },
+    {
+      "name": "hospital-mobile-glazing-north-fire-window.png",
+      "sha256": "72469ca33a9d08a925521fc01d096f973404aeef4e2225655845a1e4c972e0bf",
+      "archivedAs": "mobile-glazing-north-fire-window.jpg",
+      "archivedSha256": "be6986c96c0036634570f17353fa6228fda58ff0efa39d3d20cc8e05ba60191e"
+    },
+    {
+      "name": "hospital-mobile-glazing-sampling-column.png",
+      "sha256": "d204206a2b019e0ca4248ef033dd91b54b97d69878b29ca9caa4c341be92748a",
+      "archivedAs": "mobile-glazing-sampling-column.jpg",
+      "archivedSha256": "409632e45a934f3885018cd18d79092ed199d60bec836f112fb821633ad0ec0a"
+    },
+    {
+      "name": "hospital-mobile-glazing-injection-glass-corner.png",
+      "sha256": "a176f85614ff8cfeac44961f23abcbbf285397879b259f924678614be7d24ff4",
+      "archivedAs": "mobile-glazing-injection-glass-corner.jpg",
+      "archivedSha256": "c9cc79b4cddb805c78f149b768058764aef77ac64674dddc326fee354d1075ff"
+    },
+    {
+      "name": "hospital-mobile-glazing-ward-washing-glass.png",
+      "sha256": "269c3dcc7580bbd4cdedbd3839737ebd9b77cd60305d1224315fcb12b95ba695",
+      "archivedAs": "mobile-glazing-ward-washing-glass.jpg",
+      "archivedSha256": "6ef93c50c3852880d5d057a2c69e6c31620fdf38f1e0f8213c3bc664b5732a99"
+    },
+    {
+      "name": "hospital-mobile-glazing-southeast-window.png",
+      "sha256": "e4e530c3d33073691f77302e32fee29965dbd676a8f27367e1cbb100ecfbe35d",
+      "archivedAs": "mobile-glazing-southeast-window.jpg",
+      "archivedSha256": "29cb3c070900edc1d135dd4afb07ad4ee944bcd1a21a2f16b35e1723bfb24f0b"
+    },
+    {
+      "name": "hospital-mobile-glazing-court-west-assembly.png",
+      "sha256": "6935cbedab9a23c3c5e09cfdb69ed7f639001699ccb7502aeae8a6e5246d1db7",
+      "archivedAs": "mobile-glazing-court-west-assembly.jpg",
+      "archivedSha256": "8b0339b486d460301ad13dba7aa137c40e6de10fefb6046b0a29b26a2fda86e4"
+    },
+    {
+      "name": "hospital-mobile-glazing-court-north-assembly.png",
+      "sha256": "bbbe55ffa614a48c717a3f4dcc54c797010c1afb6554e7228273f904b0528d4c",
+      "archivedAs": "mobile-glazing-court-north-assembly.jpg",
+      "archivedSha256": "5d474aa4a57a96fca9b8c7a47aaea3c2c457e13e550f9523a6e6fba6c8fc59ea"
+    },
+    {
+      "name": "hospital-mobile-glazing-court-diagonal-assembly.png",
+      "sha256": "19406182097213cc0083a4067855c4c51e0861d35e574e1574ae3726fefa26f4",
+      "archivedAs": "mobile-glazing-court-diagonal-assembly.jpg",
+      "archivedSha256": "1b0b3d2afcdc7ebaba11b58b60cefad4e9227a92e02df8623d0bda558cf30c79"
+    },
+    {
+      "name": "hospital-mobile-glazing-clinic-screen-joint.png",
+      "sha256": "885e31b56376860a3c46ac5f224b49ed7988659240c8545830dcb14f5c70e4d5",
+      "archivedAs": "mobile-glazing-clinic-screen-joint.jpg",
+      "archivedSha256": "c3ac6b43c697de5ebd41b0766df30d81a017606d0ad211ab2c22f3c0afaa1f9f"
+    },
+    {
+      "name": "hospital-mobile-glazing-treatment-glass-assembly.png",
+      "sha256": "d1e80941b0407b7a63bfac1b0bb30ed43b5997c0060ee66ef00c56223107705a",
+      "archivedAs": "mobile-glazing-treatment-glass-assembly.jpg",
+      "archivedSha256": "c988e8d6992d71f1b5d377fb2a0c46f983a6d9001f6010f65c2bc52982f7e7c3"
+    },
+    {
+      "name": "hospital-mobile-glazing-dsa-observation-assembly.png",
+      "sha256": "5464517a4d90eae0310c2c27d03fe38217d2df0c62a527d1bd94bfa8d54054c5",
+      "archivedAs": "mobile-glazing-dsa-observation-assembly.jpg",
+      "archivedSha256": "b37757ea45323ac7e7f23f66b68d406fbc0887f244d4a71aa583209eeba75255"
+    },
+    {
+      "name": "hospital-mobile-surgery-door.png",
+      "sha256": "67cd272e387ed83afe07ec3f3b6aa0ddb6e3d7be697bdec3a95046b08f045b85",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-dsa-door.png",
+      "sha256": "be42b9810f2d66f88d4a18beab3d5fab4106f9223bd7f6f5977476b7747ab64f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-dsa-bed-front.png",
+      "sha256": "6c721a8f4f4cd0b3134725c32623d948be26bdd3b8e1d0a26b19b9b01429b3ca",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-surgery-gateway.png",
+      "sha256": "e33314be495da545dbe382275596c1c5f41d0b0ab14238e2abf782914b3a3bac",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-pharmacy-gynaecology-signs.png",
+      "sha256": "fbd713e9af6e09c6323972e901d51853855e6be7b618c20402b233c6a2b06596",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-dentistry.png",
+      "sha256": "eb70fd8955f591e95f28ee060350e7c92d6f05dbd8484b60e6826320cf0c50cd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-hall-left-gateway.png",
+      "sha256": "55fa73b14de22adad830e00af6ef43a0272da7c4fee38c2467085a441fa4f4d4",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-hall-right-gateway.png",
+      "sha256": "fa73f8b36839429f6df37a145c0416774a6e98cce74f622b529d39751f279560",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-infusion-gateway.png",
+      "sha256": "1569861c595fa4b0b8b7b3c21c808c6e6c152b20cfb0fe4d8886d29abf5dd876",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-ward-gateway.png",
+      "sha256": "4764bddca36fa8d2ad8f004390ce69385a234b8b96bdb93646d7a15bb7d52413",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-blue-eicu-identity.png",
+      "sha256": "272936abf8cf4f2631fcae9bd041b16f7353b90f9aeb969ffea8aa10ad832ae9",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-ophthalmology-eye-chart.png",
+      "sha256": "4e79729797377adcdeb6f2021ae6341ee3edc9a8406d7f2e3d22f3bcc5c6da83",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-dentistry-spare-stool.png",
+      "sha256": "5ac47d82fa896165b0c3de07ca2242955d898a1b00790b09b411f24a39c20ade",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-courtyard-return.png",
+      "sha256": "268163483e1501d1933283ec23462a39182c72e25dd2f266f0bc452c2bbcc497",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-routes-long.png",
+      "sha256": "d57b46e0ece24f3dec6b3198987ce97382a556ef236183160b441e853eda5e2f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-routes-junction.png",
+      "sha256": "406202c2f56534a0367edc5809059fc8dcd77708efdf8cd1457a1b8531b5490b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-routes-eicu.png",
+      "sha256": "f0a3e9ca3bad0376396a88e368971f0b4d3d59e659e19f519b1d643dffcd4b47",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-eicu-treatment-glass.png",
+      "sha256": "99f4398303dd8fd0fb054b0da7439b32b1d6ef362088a45b4dcbc2a546ffb338",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-eicu-store-white-wall.png",
+      "sha256": "274e5b0284dbf13c614bc216cc1cc43bb7cd5d9df3f5da525b2ea88a7fb003ac",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-lt2-stair-threshold.png",
+      "sha256": "673585a3111b9fe423ca6ff21285ba3215e1a0487dd0b72a5179b4fde3e22a6b",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-dynamic-blue-sky.png",
+      "sha256": "7e65b867d981b94cca23e1b1b84668d766fd800bcededbbafe3264896f2e74ab",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-tower-full.png",
+      "sha256": "2c86f7d7bcefbe523df443e8506520d97a0ce271d4bf08c0f489f4f33b72ef86",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-tower-east-chamfer.png",
+      "sha256": "d3df6c8bd91c3910cf4d9a6f8c3eca5e44d39adacd627c228f4e2e797af19754",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-tower-courtyard.png",
+      "sha256": "badd0bc75673be2c710a4b1ea2aded8e95069ddc7ad6e0dd1cccc75542658001",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-facade-setback-joint.png",
+      "sha256": "1cf838daedd469a906d97b522cfe981d229e03f5f76e3c8ccc16f0acedc13207",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-facade-approach-edge.png",
+      "sha256": "57dbedcfa6dd4e93fe99ac0c2e601fb0a43bb9ff4376a9f8216ac18c22445d60",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-inpatient-high-canopy.png",
+      "sha256": "ad3f27b0e712a19fe1118534c9ccc1ee713bf0850e64c98088c3288692f962b3",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-entrance-link.png",
+      "sha256": "59487baa1c69a555773827702ad4171fb0ef7c02392a61d6e4a7da2b9a73d32d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-smooth-soffit.png",
+      "sha256": "1ac6e6a067e52283823d72d7b987adcffb3a37ee30daf5c30651fce50be0f5a5",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-half-landing.png",
+      "sha256": "2267f579bf8d269f7243cf7345f4aba6ce8f7dc9d3f000a375f965b3d2773d09",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt1-1f.png",
+      "sha256": "1216e2ead8bc6d4885a68a222b2682c75087d071b56704ad382859b291cafa33",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt2-1f.png",
+      "sha256": "cd6ebe76ef7f975ec80811d1e9559e173f30a83fbea48c382770304039154ad2",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt3-1f.png",
+      "sha256": "a4f8615ba5d935630c698714be4557b2c3d0d9a3219a39c3ec95f72d312feb4f",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt1-2f.png",
+      "sha256": "c027ee30bf5e8ce3d81477d5058d7328d5f352eb213f1dc68e94104dc21117df",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt2-2f.png",
+      "sha256": "705d3f453ffd8658df7bce6c5475c430e47905760e59db91a5cc6e356cd0c055",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt3-2f.png",
+      "sha256": "a9b4007cc2aec7bfb9144da906c8a511d9b9b950af96aa46410c10064c52f8dc",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt1-3f.png",
+      "sha256": "dce96fbfbdfd2f22a5121110a221ecc219e451489cb0c2f073148c3296989b38",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt2-3f.png",
+      "sha256": "627f5f6798ccde9d9df9b9e96c095c20678620def507a9d163149e5940006ce1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt3-3f.png",
+      "sha256": "82a10e9498c322778099ef32f5cc781afad9b8e740bccc712986e4f764675339",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt2-header.png",
+      "sha256": "bce6480b84250809e982248acca25b077fc9f9c628e32ba9ea58abe38d771630",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt2-column.png",
+      "sha256": "4fd7cd887767e70de09d14b4593cb4174b58e10aaaf6ea0d14e6e28cef31dca1",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-mobile-stair-lt1-platform.png",
+      "sha256": "dce691c1937d9b4d24ee9bef96d0c153198f42dd0b4bfa544b5e32d05f817214",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-pharmacy-offline.png",
+      "sha256": "cd5f04f0c7444092b86b19a45d40515a6689b84e4ee55f2c5aa938cdb848b5e4",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-eicu-offline.png",
+      "sha256": "5cf989a896f7f419d3d77feaed1f77dfa6fb04c649825c379768d18043b0872d",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-rooms-offline-directory-1f.png",
+      "sha256": "6496d9744974578382172b9ef47a02b1df2205f8604e7d9c1d69ebc640b6ab6b",
+      "archivedAs": "rooms-offline-directory-1f.jpg",
+      "archivedSha256": "5c2f8d15793b4dfbbbbff972f0ab2e7eaa7f37a5b8cc0a8b4466f38e02904f22"
+    },
+    {
+      "name": "hospital-rooms-offline-directory-2f.png",
+      "sha256": "15015604280e55fc8de1c63f0da2c21768abe9c3261f4b1aff97a19914f3ab51",
+      "archivedAs": "rooms-offline-directory-2f.jpg",
+      "archivedSha256": "37d24f90c1af76854714fccc74dec1482abed8a04ab9347a0ac0b757d6ed7377"
+    },
+    {
+      "name": "hospital-rooms-offline-directory-3f.png",
+      "sha256": "b6893d430de541ed00775394fd674588f8b770b5b29475d9b50d3017abe0260a",
+      "archivedAs": "rooms-offline-directory-3f.jpg",
+      "archivedSha256": "020faa7562f295b41275543f006ead94941574d3192ed4bb1b654a794ea96616"
+    },
+    {
+      "name": "hospital-glazing-offline-clinic-screen-joint.png",
+      "sha256": "5f01afe9e308f35ebc67c612984fa71b2b406d157f27d9670f80793d313bfc62",
+      "archivedAs": "glazing-offline-clinic-screen-joint.jpg",
+      "archivedSha256": "3f42246f2ca269e4720e3b6fe8b0f0985dab1ef32690ca127b3415559306835c"
+    },
+    {
+      "name": "hospital-glazing-offline-ct-observation.png",
+      "sha256": "d4890a555ddde6dc39996d66420ecb517766508c0941451d549cbcd7b189a73f",
+      "archivedAs": "glazing-offline-ct-observation.jpg",
+      "archivedSha256": "49dc32d78a910c4db10caa7f01f2754d52adddc4a037c7d5fb19971a58d0411d"
+    },
+    {
+      "name": "hospital-glazing-offline-dsa-observation.png",
+      "sha256": "d9077b7747d004e55ca1493507c7ddf25b643a74ac671ca9f710630bcfc820c2",
+      "archivedAs": "glazing-offline-dsa-observation.jpg",
+      "archivedSha256": "585c5bed249b98865f850fc7b182106b694b02385a2ae4e0703f216d11977ad7"
+    },
+    {
+      "name": "hospital-glazing-offline-diagonal-window.png",
+      "sha256": "43164550f6451cd92448d2f24291c77894c6c4baddc6dd7020a7931fd7d5f058",
+      "archivedAs": "glazing-offline-diagonal-window.jpg",
+      "archivedSha256": "38f2647c87d13d12ae88fd6b9a52334e4b1b1a32c2ef043097e357a5b12b7ca5"
+    },
+    {
+      "name": "hospital-glazing-offline-washing-screen.png",
+      "sha256": "72db0d66ed8df19aa1555c7c5f792618296ffe3a4de299c8f99a0ab602b6cc42",
+      "archivedAs": "glazing-offline-washing-screen.jpg",
+      "archivedSha256": "85311ec99b87dd3687fec0770bf53836072be805434969be73b18b9d31bfca7e"
+    },
+    {
+      "name": "hospital-pediatrics-offline.png",
+      "sha256": "1abeda1c957f35232133c13b89c3aa81ae2556c070a2d04581b710a9da3936b6",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-gynecology-privacy-offline.png",
+      "sha256": "ed6d661c9667f1d2ab9eba61935ec920c848660d6dc956e61a31d7889700e8ac",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-dentistry-offline.png",
+      "sha256": "88462ff86168e0e659010ccdb0256cef11043cc1a486fdc788e75eb0a78e0986",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-medical-door-offline.png",
+      "sha256": "d0327406567483ecf1dd326e3ef9cf0b7dfa6f991dd9a887a3d5ee7a96c7357a",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-clinical-offline-or-light-0.png",
+      "sha256": "51cb0f71cf8caa8ae038382c9c6fd05f32e3351563dad3e9fcc4107e9cf85e1b",
+      "archivedAs": "clinical-offline-or-light-0.jpg",
+      "archivedSha256": "be0de400bf2159cfb4422a620d02865daee95a2955b5f905ca7383c24a6b60f2"
+    },
+    {
+      "name": "hospital-clinical-offline-or-light-2.png",
+      "sha256": "2730b7c4cf6ebc60ef1782a0ec5e94a0604e6210d211ff2fbcb708a2b9d85a59",
+      "archivedAs": "clinical-offline-or-light-2.jpg",
+      "archivedSha256": "b6fb24c8f4cd23d4bbd40bc67bbbb38a0112285ff7d7b34e9002251aca5e2a1f"
+    },
+    {
+      "name": "hospital-clinical-offline-or-timer-0.png",
+      "sha256": "f57af47363fb7b411fe30a4040f4ed76d8ce4474f94a7a5cd6387433bc9c5693",
+      "archivedAs": "clinical-offline-or-timer-0.jpg",
+      "archivedSha256": "60079f084d1045e51529f84e55f0effa0ffd1968cd009b89d5f6c961d8a33189"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-light-0.png",
+      "sha256": "7c8f9b9ef1f9f47e26cb14dde34872cd460da0be92082f81a74e525210fee2e0",
+      "archivedAs": "clinical-offline-dsa-light-0.jpg",
+      "archivedSha256": "537bf22ba9c2d440f2e96ec07b5722aa320cf06ca0aa99d8f1f86a309600fb14"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-light-2.png",
+      "sha256": "7bdf44c963c996267e2bdc52e36f06927af6e3e6f555ac42ba2edc910384b979",
+      "archivedAs": "clinical-offline-dsa-light-2.jpg",
+      "archivedSha256": "ce47f790ad83623638a544fae6a4017bfd8e30bd91bfaec806e1e55af0310f86"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-timer-0.png",
+      "sha256": "d749a5e345d6659da1d568acc8dadad14d04b5f12fc46cac2f9df549e7d6d936",
+      "archivedAs": "clinical-offline-dsa-timer-0.jpg",
+      "archivedSha256": "402257e5fb5ef0e43183d060d90f4567f17c931f9f05663903ba17f9c529a12c"
+    },
+    {
+      "name": "hospital-clinical-offline-or-overview.png",
+      "sha256": "30057a58d48e1f89db3fced295412b19f4b9ca820b2611cbeab6506fd19a6a7d",
+      "archivedAs": "clinical-offline-or-overview.jpg",
+      "archivedSha256": "095be9541aaa463ab8bfbb41cba22b5bd9b494ef2cf4772dd577ed8261520e02"
+    },
+    {
+      "name": "hospital-clinical-offline-or-lights.png",
+      "sha256": "ab2108ff5edde69c69b94a038c569a5cf2d1ef053ea81415a92e85082e81cabe",
+      "archivedAs": "clinical-offline-or-lights.jpg",
+      "archivedSha256": "56c61be8659be30f77150076ed22e60d31f643b3e8236b0345faa9822d61a63d"
+    },
+    {
+      "name": "hospital-clinical-offline-or-wall.png",
+      "sha256": "477cde6aeb97abf9f5e2ed9d98fa5cd3c526dcd27cef4640db9bc9884d1ed1f2",
+      "archivedAs": "clinical-offline-or-wall.jpg",
+      "archivedSha256": "78c2eded9f282a41700d2248e9e79de4adbb8a5b9629a801845ea878ea8bd056"
+    },
+    {
+      "name": "hospital-clinical-offline-scrub-prep.png",
+      "sha256": "f66a65afd9b8d837c2ff63d039c9a5235bf9c6c916e136cd7f4fba8ecc24a3cb",
+      "archivedAs": "clinical-offline-scrub-prep.jpg",
+      "archivedSha256": "099aa64b4687c0fdfa17cdd7c9498b51c116e76c28609befc1a0554a6a714680"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-service-wall.png",
+      "sha256": "a2e11b132bdac6558b95c815a8b182bd65c25057ce1628af1e44fbdc7bee688b",
+      "archivedAs": "clinical-offline-dsa-service-wall.jpg",
+      "archivedSha256": "5b2b909e67ac9ca940df908e1d9836d537ecd0cc61fc2237a53698dc8fdfcb40"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-anesthesia.png",
+      "sha256": "791fba798d574e8d42fd1f6cf207da92bd4bc5886feada9f72ad2c0a57676af6",
+      "archivedAs": "clinical-offline-dsa-anesthesia.jpg",
+      "archivedSha256": "4e6c9a16718cd895e0474c9968ef49e62f929739b89ba8bea12dfe8ffbe0bfd0"
+    },
+    {
+      "name": "hospital-clinical-offline-or-north.png",
+      "sha256": "894327f0599e34493fa114188c4c3377f5bcf9b52e9d750ddc82fc3b9650a866",
+      "archivedAs": "clinical-offline-or-north.jpg",
+      "archivedSha256": "0238e519006d2ce5d355c648932c58f342a1973316e3a6224d74fd5620942c52"
+    },
+    {
+      "name": "hospital-clinical-offline-or-south.png",
+      "sha256": "0e3ec1b42bab36d5723b62b8adfcf535b539a984d4696ab0a726e3b2ef997da0",
+      "archivedAs": "clinical-offline-or-south.jpg",
+      "archivedSha256": "184750704fd56df6955534decd0bd2f56f10700f88016a837094976e9432ae1f"
+    },
+    {
+      "name": "hospital-clinical-offline-or-corner.png",
+      "sha256": "17a786e3f05f27d60d77ff6cde4d10bd13fbe0a92fa9ec2bd03307415f43fe9d",
+      "archivedAs": "clinical-offline-or-corner.jpg",
+      "archivedSha256": "c46d1cc826205bd9458807618787231a9dacb279652385081c346ee900cb271c"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-north.png",
+      "sha256": "e373de0c942091eb710fd45f265c9343320f4ae1ca9020e84c95ce8a800dfb27",
+      "archivedAs": "clinical-offline-dsa-north.jpg",
+      "archivedSha256": "43b9db0f4749c7822c419661c7747915df0f5d484aaf088bf1fb965ec59cc535"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-south.png",
+      "sha256": "3def797124cbab7fe65226ca9a5da9d27be50f28ce4960009e88c3c4722361fe",
+      "archivedAs": "clinical-offline-dsa-south.jpg",
+      "archivedSha256": "047943a7fd3c85686381cb2343efaee8c37e131aa436c1f11ad9dc10cf2f03f2"
+    },
+    {
+      "name": "hospital-clinical-offline-dsa-corner.png",
+      "sha256": "e969af8c2317a59b4ee38e2eceaa755bb20f0bf0af3b38f763a92ae18601dfb2",
+      "archivedAs": "clinical-offline-dsa-corner.jpg",
+      "archivedSha256": "202a631cc691d82413e99f86fe245036f2cb3159d3ff6838bcbcd9b4241d2853"
+    },
+    {
+      "name": "hospital-care-offline-duty-south.png",
+      "sha256": "ad3a6bbf46af62a47b8f7371e359d4b1f6b8cd5d67a768f5338c7366dff6db33",
+      "archivedAs": "care-offline-duty-south.jpg",
+      "archivedSha256": "e102e276562b6e05274b09992bc3d8faa8920a417fc7f9fffbd55e3aa4da04e2"
+    },
+    {
+      "name": "hospital-care-offline-duty-east.png",
+      "sha256": "b41b23d31aafe7cab556b50046989a4fbfa25cfac775f21fcbbc9a09dea3a0cf",
+      "archivedAs": "care-offline-duty-east.jpg",
+      "archivedSha256": "47c3fa57fd2e3df9ce7ca055a56a077a9ba46cf6b6709652e2ff08197a640666"
+    },
+    {
+      "name": "hospital-care-offline-meeting.png",
+      "sha256": "4d403f08271843fc953dbf59d708319ba123438f9aea285f6af4e8aee0fa71b0",
+      "archivedAs": "care-offline-meeting.jpg",
+      "archivedSha256": "20a4d1618dbe9b4feff5dc7f7b8a33fd6547295c13ffc2750e25ea118bc5166d"
+    },
+    {
+      "name": "hospital-care-offline-lectern.png",
+      "sha256": "23838a9ded49e9dd8c4d69683e577b7feae6d7c4ca772c37b3eeaf833a28412a",
+      "archivedAs": "care-offline-lectern.jpg",
+      "archivedSha256": "aa29a11d4de05d2758be132d9efee7d4e6a5320095f655d0e6d37d42eae9130e"
+    },
+    {
+      "name": "hospital-care-offline-adult-overview.png",
+      "sha256": "93b676675d13bfc4b7a1e92eb490d3059ad959b93f024d4481e786f9775b8794",
+      "archivedAs": "care-offline-adult-overview.jpg",
+      "archivedSha256": "c0079c13c6fecc137632e4ef5ac804b53dc3c2c02e62eee7de7f2dfefed776a8"
+    },
+    {
+      "name": "hospital-care-offline-child-overview.png",
+      "sha256": "532cf7d052ac8d16e0e7ade91a1e2c82c964704a31366b37cff4372f52f53609",
+      "archivedAs": "care-offline-child-overview.jpg",
+      "archivedSha256": "61c29b3e15a8caeb8ba9b01fdaa5da8b8ddd1e0049f1427ac3a8866de96bc1eb"
+    },
+    {
+      "name": "hospital-care-offline-adult-detail.png",
+      "sha256": "334ccff736e7518a52977d26a46e974011c2b2941ac0b041a39bc055f1b94e10",
+      "archivedAs": "care-offline-adult-detail.jpg",
+      "archivedSha256": "e3293557ac8507d55a0541a5e5c1f8f5f15d5654ce0350188c20924d1057e58f"
+    },
+    {
+      "name": "hospital-care-offline-child-detail.png",
+      "sha256": "8a17b71f3529a708fa48624ddfb758bde4ec4c02597e1f093e49cc36822f1bef",
+      "archivedAs": "care-offline-child-detail.jpg",
+      "archivedSha256": "13f034b2bcd714c48e0931fd3c927e42d449db1b41414ec65d165a2111e8d057"
+    },
+    {
+      "name": "hospital-inpatient-canopy-offline.png",
+      "sha256": "68858db7e3e4fcc2948c12e195dfd200710807fe7ba857b1a36fae98d17660dd",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-offline-急诊至住院入口平台.png",
+      "sha256": "e0017dfbb59c8fa0621fa76cfc6c3914384076c616f3de828c803fd881655f09",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-offline-住院楼15层外观.png",
+      "sha256": "ae507311e25530714dbc16a7722b967f3fa5474647a42dc48dd97573ab62c7a2",
+      "archivedAs": null
+    },
+    {
+      "name": "hospital-offline-天井侧外立面.png",
+      "sha256": "f7eda4731265a827efa8d961b11e0e3ff053e88db7d0f41071eb1be3de4d24dd",
+      "archivedAs": null
+    }
+  ]
+}

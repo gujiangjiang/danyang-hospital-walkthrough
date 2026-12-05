@@ -1,0 +1,128 @@
+[
+  {
+    "name": "check_plans.py",
+    "exitCode": 0,
+    "seconds": 1.11,
+    "output": "1F: CAD 走道净空带、中线及8个结构柱位通过检查\n1F: 93 个门洞与 75 个平面单元通过检查\n2F: CAD 走道净空带、中线及8个结构柱位通过检查\n2F: 94 个门洞与 83 个平面单元通过检查\n3F: CAD 走道净空带、中线及8个结构柱位通过检查\n3F: 123 个门洞与 119 个平面单元通过检查\n"
+  },
+  {
+    "name": "check_scene.py",
+    "exitCode": 0,
+    "seconds": 0.31,
+    "output": "1F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\n2F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\n3F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\nB1 / 4F: 三组连续楼梯的端部楼梯间、锁定外门由同一楼梯配置生成\n"
+  },
+  {
+    "name": "check_columns.py",
+    "exitCode": 0,
+    "seconds": 12.79,
+    "output": "1F: 全部 92 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n2F: 全部 85 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n3F: 全部 76 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n"
+  },
+  {
+    "name": "check_annotations.py",
+    "exitCode": 0,
+    "seconds": 11.17,
+    "output": "1F: 58组/4160条原图注记已复核；4处文字范围无假墙，原图实墙保留\n2F: 79组/3867条原图注记已复核；10处文字范围无假墙，原图实墙保留\n3F: 109组/2733条原图注记已复核；3处文字范围无假墙，原图实墙保留\n"
+  },
+  {
+    "name": "check_walls.py",
+    "exitCode": 0,
+    "seconds": 17.45,
+    "output": "1F: 798条原图WALL线迹及119个短墙轮廓、采光井裂口通过独立核查\n2F: 833条原图WALL线迹及114个短墙轮廓、采光井裂口通过独立核查\n3F: 1365条原图WALL线迹及208个短墙轮廓、采光井裂口通过独立核查\n"
+  },
+  {
+    "name": "check_courtyard.py",
+    "exitCode": 0,
+    "seconds": 12.78,
+    "output": "1F: 8 个原图短墙轮廓、1032 个10 mm面线采样及FC甲5整块端墙通过\n2F: 9 个原图短墙轮廓、887 个10 mm面线采样及FC甲5整块端墙通过\n3F: 12 个原图短墙轮廓、1013 个10 mm面线采样及FC甲5整块端墙通过\n"
+  },
+  {
+    "name": "check_windows.py",
+    "exitCode": 0,
+    "seconds": 11.82,
+    "output": "1F FC甲2: original WINDOW [3006, 3007, 3008, 3009], inner fire-window WALL-增加 [16415, 16416, 16417, 16418]; both apertures clear\n1F FC甲5: original WINDOW [2975, 2976, 2977, 2978], inner fire-window WALL-增加 [34845, 34846, 34847, 34848]; both apertures clear\n1F FC甲4: original WINDOW [2969, 2970, 2971, 2972], inner fire-window WALL-增加 [34829, 34830, 34831, 34832]; both apertures clear\n1F FC甲1: original WINDOW [3460, 3461, 3462, 3463], inner fire-window WALL-增加 [16431, 16432, 16433, 16434]; both apertures clear\n1F FC甲3: original WINDOW [2990, 2991, 2992, 2993], inner fire-window WALL-增加 [34861, 34862, 34863, 34864]; both apertures clear\n1F FC甲3: original WINDOW [2981, 2982, 2983, 2984], inner fire-window WALL-增加 [34807, 34808, 34809, 34810]; both apertures clear\n2F FC甲2: original WINDOW [3756, 3757, 3758, 3759], inner fire-window WALL-增加 [15759, 15760, 15761, 15762]; both apertures clear\n2F FC甲5: original WINDOW [3718, 3719, 3720, 3721], inner fire-window WALL-增加 [32598, 32599, 32600, 32601]; both apertures clear\n2F FC甲4: original WINDOW [3712, 3713, 3714, 3715], inner fire-window WALL-增加 [32582, 32583, 32584, 32585]; both apertures clear\n2F FC甲1: original WINDOW [3740, 3741, 3742, 3743], inner fire-window WALL-增加 [15960, 15961, 15962, 15963]; both apertures clear\n2F FC甲3: original WINDOW [3724, 3725, 3726, 3727], inner fire-window WALL-增加 [32560, 32561, 32562, 32563]; both apertures clear\n2F FC甲3: original WINDOW [3734, 3735, 3736, 3737], inner fire-window WALL-增加 [32614, 32615, 32616, 32617]; both apertures clear\n3F FC甲2: original WINDOW [4025, 4026, 4027, 4028], inner fire-window WALL-增加 [32177, 32178, 32179, 32180]; both apertures clear\n3F FC甲5: original WINDOW [3987, 3988, 3989, 3990], inner fire-window WALL-增加 [43770, 43771, 43772, 43773]; both apertures clear\n3F FC甲4: original WINDOW [3981, 3982, 3983, 3984], inner fire-window WALL-增加 [43754, 43755, 43756, 43757]; both apertures clear\n3F FC乙1: original WINDOW [5147, 5148, 5149, 5150], inner fire-window WALL-增加 [46391, 46392, 46393, 46394]; both apertures clear\n3F FC乙1: original WINDOW [5141, 5142, 5143, 5144], inner fire-window WALL-增加 [46379, 46380, 46381, 46382]; both apertures clear\n3F FC甲1: original WINDOW [4009, 4010, 4011, 4012], inner fire-window WALL-增加 [32193, 32194, 32195, 32196]; both apertures clear\n3F FC甲3: original WINDOW [4003, 4004, 4005, 4006], inner fire-window WALL-增加 [43786, 43787, 43788, 43789]; both apertures clear\n3F FC甲3: original WINDOW [3993, 3994, 3995, 3996], inner fire-window WALL-增加 [43733, 43734, 43735, 43736]; both apertures clear\n"
+  },
+  {
+    "name": "check_eicu_glazing.py",
+    "exitCode": 0,
+    "seconds": 3.95,
+    "output": "3F EICU：152处原图玻璃框线、9条全厚开口、库房/南隔墙/门垛实墙及3处原门洞核对通过\n"
+  },
+  {
+    "name": "check_glass_screens.py",
+    "exitCode": 0,
+    "seconds": 10.8,
+    "output": "1F：19处原始玻璃框线、3条全厚截面及邻接实墙/门洞通过\n2F：45处原始玻璃框线、7条全厚截面及邻接实墙/门洞通过\n3F：110处原始玻璃框线、9条全厚截面及邻接实墙/门洞通过\n"
+  },
+  {
+    "name": "check_sampling_column.py",
+    "exitCode": 0,
+    "seconds": 3.91,
+    "output": "2F采样：原COLUMN1951、完整实体柱包边及四段真实窗通过；取消两段假玻璃\n"
+  },
+  {
+    "name": "check_window_envelopes.py",
+    "exitCode": 0,
+    "seconds": 11.01,
+    "output": "1F：39组原图四线窗的完整外框、轴线和内框厚度通过\n2F：42组原图四线窗的完整外框、轴线和内框厚度通过\n3F：48组原图四线窗的完整外框、轴线和内框厚度通过\n"
+  },
+  {
+    "name": "check_glazing_junctions.py",
+    "exitCode": 0,
+    "seconds": 10.61,
+    "output": "20组合法墙柱交接、35条原始路径及4处射线封堵依据通过\n"
+  },
+  {
+    "name": "check_exterior_cad.py",
+    "exitCode": 0,
+    "seconds": 3.99,
+    "output": "建筑14：药房平台、四级踏面及标高，住院门廊两原柱位通过独立PDF复核。\n"
+  },
+  {
+    "name": "check_stair_cad.py",
+    "exitCode": 0,
+    "seconds": 11.49,
+    "output": "建筑14: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n建筑15: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n建筑16: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n283处原始PDF墙线采样通过，1F LT2北侧原墙厚度完整。\n"
+  },
+  {
+    "name": "check_clearance.mjs",
+    "exitCode": 0,
+    "seconds": 0.11,
+    "output": "清创室推车、器械柜与床侧帘轨避让门口通过检查。\n清创室玻璃器械柜实墙固定与窗户避让通过检查。\n1F: 93 扇门与 2 处无扇门洞净空规则通过检查。\n2F: 94 扇门与 0 处无扇门洞净空规则通过检查。\n3F: 123 扇门与 0 处无扇门洞净空规则通过检查。\n整件家具、旋转占地、双向进出、门扇开启与清创室床尾回归检查通过。\n"
+  },
+  {
+    "name": "check_restrooms.mjs",
+    "exitCode": 0,
+    "seconds": 0.14,
+    "output": "1F: 4 组卫生间、12 件洁具及所有入口分区标识通过净空与防重叠检查。\n2F: 3 组卫生间、10 件洁具及所有入口分区标识通过净空与防重叠检查。\n3F: 5 组卫生间、15 件洁具及所有入口分区标识通过净空与防重叠检查。\n"
+  },
+  {
+    "name": "check_pharmacy.mjs",
+    "exitCode": 0,
+    "seconds": 0.1,
+    "output": "急诊药房原图双桌、2200窗洞、取药站位、候药标线及相邻门扇净空通过检查。\n"
+  },
+  {
+    "name": "check_input.mjs",
+    "exitCode": 0,
+    "seconds": 0.57,
+    "output": "八向输入、Shift释放顺序、漏松键超时、持续组合键、跨来源反向切换、失焦/隐藏/弹窗/乘梯释放、输入法与快捷键、Esc、触屏及鼠标拖拽检查通过。\n"
+  },
+  {
+    "name": "check_navigation.mjs",
+    "exitCode": 0,
+    "seconds": 0.43,
+    "output": "LT1–LT3: 6696 个移动采样通过，B1–4F 双向连续，端部门锁定，中间栏杆不可穿越。\n"
+  },
+  {
+    "name": "check_clinical_cad.py",
+    "exitCode": 0,
+    "seconds": 5.7,
+    "output": "急诊手术室：原R0.400m圆弧、四侧加厚围护及6处三面墙内嵌深度通过。\nDSA：原R0.298m圆弧、四侧加厚围护及7处三面墙内嵌深度通过。\n建筑15原图8条圆弧、328个曲线采样、6处原门洞、13处内嵌及至少60mm连续背层通过。\n"
+  },
+  {
+    "name": "check_wall_projections.py",
+    "exitCode": 0,
+    "seconds": 11.31,
+    "output": "{\"floor\": 1, \"windows\": 60, \"protectedBackingFaces\": 5, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n{\"floor\": 2, \"windows\": 52, \"protectedBackingFaces\": 3, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n{\"floor\": 3, \"windows\": 54, \"protectedBackingFaces\": 1, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n"
+  }
+]
