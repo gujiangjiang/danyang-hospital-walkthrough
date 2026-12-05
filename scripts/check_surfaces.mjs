@@ -337,7 +337,7 @@ export function checkCourtyardReturns(h, THREE) {
   return { faces, collision };
 }
 
-export function checkColumnCladding(h, THREE, wallContinuity) {
+export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const inside = (ring, x, z) => {
     let hit = false;
@@ -349,7 +349,7 @@ export function checkColumnCladding(h, THREE, wallContinuity) {
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
   const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
+  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, stairFaces: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const envelope = b.floor.facade;
@@ -378,13 +378,18 @@ export function checkColumnCladding(h, THREE, wallContinuity) {
           const x = a[0] + dx * t, z = a[1] + dz * t;
           const px = x + normal.x * .01, pz = z + normal.z * .01;
           const exterior = !inside(envelope[0], px, pz) || inside(envelope[1], px, pz);
+          const stair = stairs.some(s => inside(s.enclosures[b.floor.id - 1], x + normal.x * .4, z + normal.z * .4));
           for (const [band, y] of [.06, .55, 1.5].entries()) {
             const at = new THREE.Vector3(x, b.floor.y + y, z);
             const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, .012),
               normal.clone().negate(), 0, .024);
             const hits = ray.intersectObjects(meshes, false).filter(hit => hit.point.distanceTo(at) < .0015);
             assert(hits.length, 'Missing actual column face: ' + b.floor.id + 'F / ' + i);
-            if (exterior) {
+            if (stair) {
+              assert(hits.every(hit => hit.object.material.color.getHex() === 0xf3f1ea && hit.object.material.metalness === 0),
+                'Stair column must continue the plain shaft wall: ' + b.floor.id + 'F / ' + x + ',' + z);
+              counts.stairFaces++;
+            } else if (exterior) {
               assert(hits.every(hit => hit.object.material.name === '外立面大理石'),
                 'Exterior column retains an indoor finish: ' + b.floor.id + 'F / ' + x + ',' + z);
               assert(hits.every(hit => hit.object.material.metalness === 0 && hit.object.material.map),

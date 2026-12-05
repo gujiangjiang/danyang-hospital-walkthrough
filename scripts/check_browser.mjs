@@ -675,7 +675,7 @@ try {
     const glazingAudit=(${checkAllGlazing.toString()})(h,THREE,${JSON.stringify(glazingJunctions)});
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
-    const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity);
+    const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity,(await import('/src/stairs.json')).default);
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
     h.scene.updateMatrixWorld(true);
@@ -883,15 +883,20 @@ try {
   const screenshots = [await capture('ward-fire-clearance')];
   const checkFacadeAndStairs = () => evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const {polygonEdges,facadeSegments,inPolygon}=await import('/src/geometry.js');
+    const geometry=await import('/src/geometry.js');
+    const {polygonEdges,facadeSegments,inPolygon}=geometry;
     const {default:stairs}=await import('/src/stairs.json');
     const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
     const {checkEntranceLink}=await import('/scripts/check_outdoor.mjs');
-    const {checkHandrailJoints,checkStairSoffits}=await import('/scripts/check_stair_details.mjs');
+    const {checkHandrailJoints,checkStairSoffits,checkWallSideRails}=await import('/scripts/check_stair_details.mjs');
+    const {checkStairEnclosures}=await import('/scripts/check_stair_enclosures.mjs');
+    const {checkStairTravel,checkLandingEnclosureJoints}=await import('/scripts/check_stair_travel.mjs');
     return {joints:checkExteriorJoints(h,THREE,polygonEdges,facadeSegments,inPolygon),
       tower:checkUpperFacade(h,THREE,polygonEdges),entrances:checkEntranceLink(h,THREE),
-      handrails:checkHandrailJoints(h,THREE),soffits:checkStairSoffits(h,THREE,stairs)};
-  })()`,90000);
+      handrails:checkHandrailJoints(h,THREE),soffits:checkStairSoffits(h,THREE,stairs),
+      wallRails:checkWallSideRails(h,THREE,stairs),enclosures:checkStairEnclosures(h,THREE,stairs,geometry),
+      landingJoints:checkLandingEnclosureJoints(h,THREE,stairs),travel:checkStairTravel(h,THREE,stairs)};
+  })()`,120000);
   const captureFacadeAndStairs = async prefix => {
     for (const [name,position] of [
       ['tower-full',[1,42,51.7,39,13,-.35,.66]],
@@ -905,6 +910,20 @@ try {
       ['stair-half-landing',[1,15.75,2.05,14.8,1.34,2.25,-.15]],
     ]) {
       await evaluate('window.__hospital.go('+position.join(',')+')');
+      await frames(400); screenshots.push(await capture(prefix+name));
+    }
+    for (const floor of [1,2,3]) for (const [id,pose] of [
+      ['lt1',[48.3,10.8,51.8,8.7]],['lt2',[10.95,1.9,16.5,2.5]],['lt3',[15.2,30.4,20.8,31.8]],
+    ]) {
+      await evaluate('window.__hospital.go('+[floor,...pose,(floor-1)*4.5,.22].join(',')+')');
+      await frames(400); screenshots.push(await capture(prefix+'stair-'+id+'-'+floor+'f'));
+    }
+    for (const [name,pose] of [
+      ['stair-lt2-header',[2,11.1,.5,10.939,2.7,4.5,.45]],
+      ['stair-lt2-column',[1,15.8,1.95,16.65,.3,2.25,.12]],
+      ['stair-lt1-platform',[2,51.7,9.7,52.8,11.02,6.75,-.55]],
+    ]) {
+      await evaluate('window.__hospital.go('+pose.join(',')+')');
       await frames(400); screenshots.push(await capture(prefix+name));
     }
   };
