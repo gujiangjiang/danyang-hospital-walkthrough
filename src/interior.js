@@ -10,6 +10,7 @@ import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
+import { furnishOperatingRoom } from './operating-room.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -497,18 +498,14 @@ function showcase(rig, floor) {
       place(prop.analyzer(), x, z, 0, [.93, .63]);
     fixed(counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
     for (const z of [1.57, 3.07]) place(prop.sideChair(), 18.55, z, TURN, [.59, .55]);
-    fixed(prop.operatingTable(), 2.66, 28.05, .11, [.82, 2.15]);
-    onObject(group, prop.surgicalLight(), 2.69, 1.97, 26.98);
-    fixed(prop.anesthesiaMachine(), 3.98, 27.15, -.25, [.65, .61]);
-    fixed(prop.medCart(), 4.36, 29.39, TURN, [.62, .56]);
-    fixed(prop.biosafetyCabinet(), .66, 28.97, TURN, [1.17, .80]);
+    furnishOperatingRoom(rig, floor);
     furnishDsa(rig, floor);
     precautions(signs, 19.05, 35.0, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '吊装C臂围绕检查床中心布置，球管与平板探测器上下对准；配悬吊影像屏、铅玻璃防护屏、床侧铅帘、高压注射器及麻醉监护与供气吊塔。西侧控制室透过整块防护观察窗监控检查。', 20.05, 41.25);
-    exhibit('急诊手术室', '二层 / 急诊手术区', '手术台、双头无影灯、麻醉机与洁净饰面展示急诊手术室内的设备布局，旁侧设医护准备空间。', 2.8, 28.72);
+    exhibit('急诊手术室', '二层 / 急诊手术区', '分段电动手术床、双头LED无影灯、独立屏幕吊臂、麻醉与外科供气吊塔；靠墙设备带设玻璃门储物格、护理电脑和手术中控，配保温柜、呼吸机、麻醉工作台、器械托盘车、抢救车及吸引与止血设备。', 2.8, 28.72);
   } else {
     banner(35.60, 15.60, TURN, 2.05, '急诊病房 · 护士站', 'EMERGENCY WARD', 'arrow-up', 'z',
       { title: '病员电梯', sub: 'INPATIENT LIFTS', arrow: 'arrow-up' });
@@ -769,7 +766,7 @@ export function furnish(group, floor, collision, signs) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
+  const rig = { group, place, exhibit, exhibits, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
   furnishClinicDutyRooms(rig, floor);
   const furnishedClinics = furnishClinics(rig, floor);
