@@ -22,7 +22,7 @@ for floor in plan['floors']:
         treads = unary_union([*runs, Polygon(s['turn'])])
         assert treads.intersection(walls).area < .002, (floor['id'], s['id'], 'stair intersects wall')
         assert treads.intersection(shape('slab')).area < .002, (floor['id'], s['id'], 'slab hides treads')
-        assert box(*s['bounds']).intersection(shape('soffit')).area < .002, (floor['id'], s['id'], 'ceiling blocks stairs')
+        assert Polygon(s['enclosures'][floor['id'] - 1]).intersection(shape('soffit')).area < .002, (floor['id'], s['id'], 'ceiling blocks stairs')
         assert s.get('evidence'), 'Stair geometry requires drawing provenance'
         # An actual full-width landing remains between the CAD door and flights.
         assert s['start'] - s['bounds'][0] > 1.25, (s['id'], 'entry landing too narrow')

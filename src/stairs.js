@@ -201,7 +201,10 @@ export function createStaircases(scene, built) {
         const inner = lane === 'north' ? high - .035 : low + .035;
         rail(assembly, s, nearY, farY, inner, ascending);
       }
-      prism(assembly, [s.turn], base + HALF - .22, base + HALF, MAT.stone);
+      const enclosure = base >= 0 ? s.enclosures[Math.round(base / STOREY)] : null;
+      const landing = enclosure ? [[s.end, enclosure[0][1]], ...enclosure.slice(1, -1),
+        [s.end, enclosure.at(-1)[1]]] : s.turn;
+      prism(assembly, [landing], base + HALF - .22, base + HALF, MAT.stone);
       // 建筑14–16：all three half landings terminate against enclosure walls.
       // Their only open edge is between the flights, guarded by the return below.
       // The two flight ends meet at one height on the half landing.

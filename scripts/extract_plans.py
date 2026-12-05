@@ -797,6 +797,11 @@ def exterior_canopies(page, number):
 
 def build_floor(page, number):
     shell = Polygon(list(map(metres, OUTLINE[number])))
+    # 建筑14 LT2's north-east bay extends past the coarse main facade outline.
+    # Include the measured stair enclosure before pairing/clipping CAD walls,
+    # otherwise WALL1554/1555 are cut off east of x=15.55 despite being drawn.
+    shell = shell.union(union_all([Polygon(s['enclosures'][number - 1]) for s in STAIRWELLS])
+                        .buffer(.12, join_style=2))
     lines, door_records, fills = read_paths(page, shell, number)
     lightwell = Polygon(list(map(metres, COURTYARD)))
     atrium = Polygon(list(map(metres, ATRIUM)))
@@ -878,8 +883,9 @@ def build_floor(page, number):
     floorplate = shell.difference(lightwell)
     if number == 2:
         floorplate = floorplate.difference(atrium)
-    stair_shafts = union_all([box(*s['bounds']) for s in STAIRWELLS])
-    stair_voids = union_all([box(s['start'], s['bounds'][1], s['bounds'][2], s['bounds'][3]) for s in STAIRWELLS])
+    stair_shafts = union_all([Polygon(s['enclosures'][number - 1]) for s in STAIRWELLS])
+    stair_voids = union_all([Polygon(s['enclosures'][number - 1]).intersection(box(s['start'], -10, 80, 60))
+                             for s in STAIRWELLS])
     soffit = (floorplate.difference(atrium) if number == 1 else floorplate).difference(stair_shafts)
     floorplate = floorplate.difference(stair_voids)
     cells = sorted(polies(floorplate.difference(sealed)), key=lambda p: -p.area)

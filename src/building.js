@@ -8,7 +8,7 @@ import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 import { floorRoutes } from './routes.js';
-import stairwells from './stairs.json';
+import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
@@ -25,10 +25,12 @@ const publicHalls = {
 
 function drawSides(group, faces, low, high, material) {
   const bins = new Map();
-  for (const { a: [a, b], b: [c, d], outside } of faces) {
+  for (const { a: [a, b], b: [c, d], outside, stair } of faces) {
     const len = Math.hypot(c - a, d - b);
     if (len < 1e-6) continue;
-    const mat = outside ? finish.facadeStone : material;
+    // A stairwell is open vertically: per-floor skirting, metal column guards
+    // and misclassified exterior stone would appear to float in mid-air.
+    const mat = stair ? MAT.wall : outside ? finish.facadeStone : material;
     if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [] });
     const bin = bins.get(mat);
     bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
@@ -45,8 +47,17 @@ function drawSides(group, faces, low, high, material) {
   }
 }
 
+function enclosureEdge(a, b, facade) {
+  return stairFaces(a, b)
+    .flatMap(face => face.stair ? [{ ...face, outside: false }] : facadeSegments(face.a, face.b, facade));
+}
+
+function enclosureFaces(polygon, facade) {
+  return polygonEdges(polygon).flatMap(([a, b]) => enclosureEdge(a, b, facade));
+}
+
 function sides(group, polygon, low, high, material, facade = null) {
-  const faces = polygonEdges(polygon).flatMap(([a, b]) => facade ? facadeSegments(a, b, facade) : [{ a, b }]);
+  const faces = facade ? enclosureFaces(polygon, facade) : polygonEdges(polygon).flatMap(([a, b]) => stairFaces(a, b));
   drawSides(group, faces, low, high, material);
 }
 
@@ -109,19 +120,21 @@ function walls(group, floor, collision, recesses) {
   const continuesWall = wallContinuity(floor.walls);
   for (const poly of floor.walls) {
     const exterior = onExterior(poly, materialEnvelope);
-    const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
-    const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
-    wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top, recesses);
+    const faces = enclosureFaces(poly, materialEnvelope);
+    // There is no suspended ceiling inside a shaft. Continue to the next
+    // floor, including the slab-height band at the edge of the stair opening.
+    const top = faces.some(face => face.stair) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
+    wallFinish(group, faces, top, recesses);
     collision.add(poly);
   }
   for (const [index, poly] of floor.columns.entries()) {
     if (floor.canopyColumnIndices?.includes(index)) continue;
     const exterior = onExterior(poly, materialEnvelope);
-    const top = exterior ? structureTop : floor.ceiling + .14;
+    const top = bordersStair(poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
     for (const [a, b] of polygonEdges(poly)) {
       const flat = continuesWall(a, b);
-      for (const face of facadeSegments(a, b, materialEnvelope)) {
+      for (const face of enclosureEdge(a, b, materialEnvelope)) {
         const faces = flat && !face.outside ? flush : other;
         faces.push(face);
       }
@@ -219,7 +232,8 @@ function glazing(group, floor, collision) {
     } else {
       cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
     }
-    const windowTop = w.outside ? skinTop : Math.min(ceil, floor.ceiling);
+    const windowTop = bordersStair([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)])
+      ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
     cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
@@ -279,7 +293,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
   }
   for (const opening of floor.passages || []) {
     const edge = span(opening.a, opening.b);
-    onSpan(group, MAT.wall, edge, opening.height, floor.ceiling + .09, opening.depth);
+    const polygon = [rectangle(edge.x, edge.z, edge.length, opening.depth, edge.yaw)];
+    cladSpan(group, MAT.wall, edge, opening.height, bordersStair(polygon) ? STOREY : floor.ceiling + .09, opening.depth, facade);
   }
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
@@ -312,7 +327,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
-    const wallTop = exterior ? skinTop : floor.ceiling + .09;
+    const wallTop = bordersStair([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)])
+      ? STOREY : exterior ? skinTop : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
     if (glazedOpening && glassHead > high + jambFace) {
