@@ -37,6 +37,7 @@ export const DIRECTORY = {
       viewpoint('胸痛卒中', '转角电脑诊桌 · 床旁隐私帘', 4.36, 21.89, 3.16, 19.35, 'clinic', -.22),
       viewpoint('超声科', '转角电脑诊桌 · 超声诊断仪与检查床', 16.24, 10.69, 13.80, 10.70, 'clinic', -.22),
       viewpoint('探视门厅', '内科住院部入口 · 导医及病员电梯', 43.7, 27.6, 46.7, 18.8, 'inpatient'),
+      viewpoint('住院部入口门廊', '门外连续天花 · 原图两根门廊柱', 42, 35.05, 42, 29.94, 'inpatient', .34),
       viewpoint('急诊电梯厅', '急诊交通核 · JZ1 / JZ2', 8.0, 9.469, 10.11, 9.469, 'lift', .10),
       viewpoint('病员电梯厅', '内科住院部 · 病员梯组', 40.2, 10.742, 38.11, 10.742, 'lift', .10),
       viewpoint('急诊四联玻璃入口', '两侧固定玻璃 · 中间双扇可开启', 14.70, 46.30, 17.15, 43.799, 'hall'),
@@ -166,6 +167,8 @@ export const FLOORS = source.floors.map(enrich);
 export function currentRoom(floor, x, z) {
   if (outdoorSurfaces(floor).some(p => inPolygon(p.polygon, x, z)))
     return { name: '急诊药房 · 北门外平台与台阶', kind: 'pharmacy' };
+  if ((floor.exteriorCanopies ?? []).some(canopy => inPolygon(canopy.deck, x, z)))
+    return { name: '住院部入口 · 门廊', kind: 'inpatient' };
   const pharmacy = floor.windows.find(w => w.type === 'pharmacy');
   if (pharmacy && x > pharmacy.a[0] + .12 && x < pharmacy.a[0] + 1.4
     && z > pharmacy.a[1] && z < pharmacy.b[1]) {

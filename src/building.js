@@ -454,7 +454,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
 }
 
 const skyCourts = {
-  1: [[17.35, 45.1, 13.2, 3.6], [42.18, 31.93, 16.2, 3.85], [29.86, 35.2, 5.45, 9.25], [6.5, 40.85, 5.65, 3.2]],
+  1: [[17.35, 45.1, 13.2, 3.6], [29.86, 35.2, 5.45, 9.25], [6.5, 40.85, 5.65, 3.2]],
   2: [], 3: [],
 };
 
@@ -469,6 +469,11 @@ function walkDecks(group, floor) {
     surface(group, polygon, y, MAT.concrete, 1.5);
     sides(group, polygon, -.91, y - .001, MAT.concrete);
     decks.push(polygon);
+  }
+  for (const canopy of floor.exteriorCanopies ?? []) {
+    surface(group, canopy.deck, -.021, MAT.paving, 2.3);
+    sides(group, canopy.deck, -.31, -.022, finish.cladding);
+    decks.push(canopy.deck);
   }
   for (const access of floor.exteriorAccess ?? []) for (const step of access.steps) {
     const ring = step.polygon[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
@@ -519,6 +524,7 @@ export function buildFloor(floor) {
   group.add(still, moving);
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
+  for (const canopy of floor.exteriorCanopies ?? []) for (const column of canopy.columns) collision.add(column);
   for (const poly of floor.slab) {
     surface(still, poly, 0, MAT.terrazzo, 2.65);
     sides(still, poly, -.29, 0, finish.cladding);

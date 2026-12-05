@@ -768,6 +768,33 @@ def exterior_access(page, number):
     }]
 
 
+def exterior_canopies(page, number):
+    if number != 1:
+        return []
+    drawings = page.get_drawings()
+    columns = []
+    for index in (1345, 1347):
+        path = drawings[index]
+        assert path['layer'] == 'COLUMN' and path['items'][0][0] == 'qu'
+        q = path['items'][0][1]
+        columns.append([points(map(metres, [q.ul, q.ur, q.lr, q.ll]))])
+    edge = drawings[1010]
+    assert edge['layer'] == '0'
+    a, b = map(metres, edge['items'][0][1:])
+    # 图示柱位与右侧入口外缘约束平面；未提供雨篷立面/构造详图。
+    left = min(p[0] for p in columns[0][0]) - .18
+    canopy = encode(box(left, 29.675, a[0], max(a[1], b[1])))[0]
+    return [{
+        'id': 'inpatient-entry', 'name': '住院部入口门廊',
+        'polygon': canopy, 'deck': canopy, 'columns': columns,
+        'underside': 3.955, 'top': 4.135, 'ceiling': 3.925,
+        'reference': [points([a, b]), *[[p, ring[(i + 1) % len(ring)]]
+                      for column in columns for ring in column for i, p in enumerate(ring)]],
+        'evidence': ['建筑14', 'COLUMN1345/1347；0:1010入口右外缘', '建筑15：室内门厅上空'],
+        'preview': '按原门廊柱位补齐顶板/平台范围；雨篷厚度、标高、天花和灯具为设计预览',
+    }]
+
+
 def build_floor(page, number):
     shell = Polygon(list(map(metres, OUTLINE[number])))
     lines, door_records, fills = read_paths(page, shell, number)
@@ -956,6 +983,7 @@ def build_floor(page, number):
         'washbasins': basins,
         'basinBanks': basin_banks,
         'exteriorAccess': exterior_access(page, number),
+        'exteriorCanopies': exterior_canopies(page, number),
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
     }
 

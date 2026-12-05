@@ -55,3 +55,53 @@ export function checkPharmacyAccess(h, THREE) {
     '地图跳转须使用平台真实标高');
   return result;
 }
+
+export function checkInpatientCanopy(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const world = h.built[0], canopy = world.floor.exteriorCanopies[0];
+  const result = { ceilingSamples: 0, columns: 0, modes: 0, walkingSamples: 0, atrium: true };
+  assert(canopy?.columns.length === 2, '须使用原图两根门廊柱');
+  h.scene.updateMatrixWorld(true);
+  for (const x of [35.7, 38.6, 42, 45.1, 47.5]) for (const z of [30.7, 31.4, 33.1, 34, 35, 35.8]) {
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, 1, 0), 0, 3)
+      .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+    assert(hit && Math.abs(hit.point.y - canopy.ceiling) < .003, `门廊缺连续天花：${x},${z}`);
+    result.ceilingSamples++;
+  }
+  for (const column of canopy.columns) {
+    const ring = column[0], x = ring.reduce((v, p) => v + p[0], 0) / ring.length;
+    const z = ring.reduce((v, p) => v + p[1], 0) / ring.length;
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, 1.5, z - 1), new THREE.Vector3(0, 0, 1), 0, 2)
+      .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+    assert(hit && Math.abs(hit.point.z - Math.min(...ring.map(p => p[1]))) < .002,
+      '门廊柱实体位置须来自原图');
+    assert(!world.collision.clear(x, z), '门廊柱须有实际碰撞'); result.columns++;
+  }
+  assert(world.collision.clear(36.18, 33.25) && world.collision.clear(48.15, 33.25), '须清除旧猜测柱位碰撞');
+  const atrium = new THREE.Raycaster(new THREE.Vector3(42, 2, 25.5), new THREE.Vector3(0, 1, 0), 0, 7)
+    .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+  assert(atrium && Math.abs(atrium.point.y - 7.54) < .003, '门廊补顶不能填掉室内双层挑空');
+  const door = world.doors.find(d => Math.abs(d.x - 42.001) < .02 && Math.abs(d.z - 29.936) < .02);
+  assert(door, '须保留原中间玻璃入口');
+  for (const mode of ['manual', 'auto']) {
+    h.go(1, 42.001, 28.9, 42.001, 35.5);
+    const p = h.player.position;
+    door.hold = 0; door.update(1, null, 'manual');
+    if (mode === 'manual') door.activate();
+    door.update(.5, p, mode);
+    for (const next of [[42.001, 35.5], [42.001, 28.9]]) {
+      const distance = Math.hypot(p.x - next[0], p.z - next[1]), count = Math.ceil(distance / .025);
+      h.player.yaw = Math.atan2(p.x - next[0], p.z - next[1]);
+      h.player.keys.add('KeyW'); h.player.keyDeadline = Infinity;
+      for (let i = 0; i < count; i++) {
+        const dt = distance / count / 1.72;
+        if (mode === 'manual' && Math.hypot(p.x - door.x, p.z - door.z) < door.range) door.activate();
+        door.update(dt, p, mode); h.player.speed = 1.72;
+        h.player.update(dt, h.staircases.navigation(world, p), false); result.walkingSamples++;
+      }
+      assert(Math.hypot(p.x - next[0], p.z - next[1]) < .001, `住院门廊无法实际往返：${mode}`);
+    }
+    h.player.resetInput(); result.modes++;
+  }
+  return result;
+}

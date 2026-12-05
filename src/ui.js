@@ -53,14 +53,19 @@ function mapPainter(canvas, detailed = false) {
       floor.slab.forEach(p => polygon(p, detailed ? '#e4ebdd' : '#48695b', detailed ? '#a6bca8' : '#7caa92'));
       outdoorSurfaces(floor).forEach(({ polygon: p }) => polygon(p,
         detailed ? '#d4d4c2' : '#677c65', detailed ? '#9d9e8c' : '#9bac84'));
+      (floor.exteriorCanopies ?? []).forEach(canopy => polygon(canopy.deck,
+        detailed ? '#dce4d4' : '#5b775e', detailed ? '#9caf98' : '#91ad83'));
       if (source) {
         edges((floor.exteriorAccess ?? []).flatMap(access => access.reference), '#a4714c8a', .85);
+        edges((floor.exteriorCanopies ?? []).flatMap(canopy => canopy.reference), '#a4714c8a', .85);
         edges(floor.reference.walls, '#687a6a80', .8);
         edges(floor.reference.glass, '#3b8a997f', .9);
         edges(floor.reference.doors, '#a4714c8a', .85);
       }
       floor.walls.forEach(p => polygon(p, source ? '#4b81598c' : detailed ? '#516a5c' : '#c5d3b9'));
       floor.columns.forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
+      (floor.exteriorCanopies ?? []).flatMap(canopy => canopy.columns)
+        .forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
       (floor.partitions || []).forEach(p => polygon(p, detailed ? '#6c8375' : '#bac9b2'));
       (floor.glassPartitions || []).forEach(p => polygon(p, detailed ? '#459e8b' : '#9fe8d4'));
       edges(floor.windows.flatMap(p => [[p.a, p.b],

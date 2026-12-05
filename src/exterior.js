@@ -46,8 +46,23 @@ export function buildExterior(scene, floors) {
   block(shell, finish.fixture, 17.35, 3.507, 44.85, 10.53, .071, 3.20);
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
   for (const x of [14.8, 17.32, 19.84]) lamp(shell, x, 45.28, 3.46, 1.62, .18);
-  block(shell, finish.cladding, 42.28, 4.045, 31.60, 15.60, .18, 3.85);
-  for (const x of [36.18, 48.15]) block(shell, finish.cladding, x, 1.95, 33.25, .48, 4.23, .45);
+  for (const canopy of floors[0].exteriorCanopies ?? []) {
+    const xs = canopy.polygon[0].map(p => p[0]), zs = canopy.polygon[0].map(p => p[1]);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const width = Math.max(...xs) - Math.min(...xs), depth = Math.max(...zs) - Math.min(...zs);
+    block(shell, finish.cladding, x, (canopy.top + canopy.underside) / 2, z,
+      width, canopy.top - canopy.underside, depth);
+    block(shell, MAT.ceiling, x, (canopy.underside + canopy.ceiling) / 2, z,
+      width, canopy.underside - canopy.ceiling, depth);
+    for (const [ring] of canopy.columns) {
+      const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
+      block(shell, finish.cladding, (Math.min(...cx) + Math.max(...cx)) / 2,
+        (canopy.underside - .021) / 2, (Math.min(...cz) + Math.max(...cz)) / 2,
+        Math.max(...cx) - Math.min(...cx), canopy.underside + .021, Math.max(...cz) - Math.min(...cz));
+    }
+    for (const lx of [37.2, 40.4, 43.6, 46.8]) for (const lz of [32.0, 34.4])
+      lamp(shell, lx, lz, canopy.ceiling - .015, 1.3, .18);
+  }
 
   const court = floors[0].court;
   surface(shell, [court], -.023, sidewalk, 1.92);
