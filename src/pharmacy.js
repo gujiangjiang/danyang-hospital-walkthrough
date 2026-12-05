@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
-import { block, rectangle, span } from './geometry.js';
+import { block, pane, rectangle, span } from './geometry.js';
 import { computer, desk, officeChair } from './props.js';
 
 const TURN = Math.PI / 2;
@@ -34,8 +34,8 @@ export function buildPharmacyWindow(group, floor, window, collision) {
   for (const side of [-1, 1]) {
     block(g, finish.frame, side * (width - .028) / 2, (COUNTER + HEAD) / 2, 0,
       .028, HEAD - COUNTER, .065);
-    const glass = block(g, finish.glass, side * width / 4, (GLASS_BOTTOM + HEAD) / 2,
-      0, width / 2 - .032, HEAD - GLASS_BOTTOM - .032, .012);
+    const glass = pane(g, finish.glass, side * width / 4, (GLASS_BOTTOM + HEAD) / 2,
+      0, width / 2 - .032, HEAD - GLASS_BOTTOM - .032);
     glass.name = '发药窗 · 上半幅玻璃';
   }
   for (const y of [GLASS_BOTTOM, HEAD]) block(g, finish.frame, 0, y, 0, width, .03, .065);

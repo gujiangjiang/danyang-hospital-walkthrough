@@ -68,10 +68,9 @@ export function wayfinding(group, floor, decks) {
   const solid = [...floor.walls, ...floor.columns, ...(floor.glassPartitions || [])];
   const addStructure = polygon => { clearance.add(polygon); structure.add(polygon); };
   for (const polygon of solid) addStructure(polygon);
-  // Added courtyard fire windows are transparent, but still bound the aisle
-  // and must prevent signs from being mounted in/across their inner frames.
-  const fireWindows = floor.windows.flatMap(w => w.innerFireWindow ? [w.innerFireWindow] : []);
-  for (const opening of [...floor.windows, ...fireWindows, ...floor.doors]) {
+  // Glazing occupies its original opening; retrofit-frame reference strokes
+  // must not add another obstruction on the corridor side.
+  for (const opening of [...floor.windows, ...floor.doors]) {
     const edge = span(opening.a, opening.b);
     const depth = Math.max(.055, opening.depth || .18);
     addStructure([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)]);

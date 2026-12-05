@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
-import { block, inPolygon, rectangle, span, surface } from './geometry.js';
+import { block, inPolygon, pane, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, openingClearances } from './clearance.js';
 import * as prop from './props.js';
 import { furnishClinics } from './clinics.js';
@@ -95,10 +95,10 @@ export function buildCashierWindow(group, floor, window, collision) {
 
     // Separate the glass into upper and side panes so the document slot
     // remains a real opening. A circular intercom sits over each slot.
-    block(g, finish.glass, x, (glassBottom + glassTop) / 2, 0, bay - .048, glassTop - glassBottom, .014);
+    pane(g, finish.glass, x, (glassBottom + glassTop) / 2, 0, bay - .048, glassTop - glassBottom);
     for (const edgeSide of [-1, 1]) {
       const offset = edgeSide * (slot / 2 + plank / 2);
-      block(g, finish.glass, x + offset, (sill + glassBottom) / 2, 0, plank - .021, glassBottom - sill, .014);
+      pane(g, finish.glass, x + offset, (sill + glassBottom) / 2, 0, plank - .021, glassBottom - sill);
       block(g, finish.frame, x + offset, sill + .014, 0, plank - .009, .029, .067);
     }
     block(g, finish.frame, x + side * bay / 2 - side * .016, (sill + head) / 2, 0, .046, head - sill, .105);

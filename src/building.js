@@ -15,6 +15,7 @@ import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals
 import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
+import { windowFrame, windowProfile } from './window-assemblies.js';
 
 const publicHalls = {
   1: [
@@ -173,13 +174,17 @@ function walls(group, floor, collision, recesses) {
     surface(group, poly, 2.02, finish.frame);
     collision.add(poly);
   }
-  for (const poly of floor.glassPartitions || []) {
+  for (const [index, poly] of (floor.glassPartitions || []).entries()) {
     const sill = floor.id === 3 ? .90 : .065;
     const head = floor.ceiling + .025;
-    if (sill > .065) sides(group, poly, 0, sill - .065, finish.panel);
-    sides(group, poly, sill - .065, sill, finish.frame);
-    sides(group, poly, sill, head - .065, finish.glass);
-    sides(group, poly, head - .065, head, finish.frame);
+    if (sill > .065) {
+      sides(group, poly, 0, sill - .028, finish.panel);
+      sides(group, poly, sill - .028, sill, MAT.corian);
+      surface(group, poly, sill, MAT.corian);
+    } else {
+      sides(group, poly, 0, sill, finish.frame);
+      surface(group, poly, sill, finish.frame);
+    }
     collision.add(poly);
     const long = poly[0].reduce((best, point, i, ring) => {
       const edge = span(point, ring[(i + 1) % ring.length]);
@@ -189,19 +194,21 @@ function walls(group, floor, collision, recesses) {
     const x = (Math.min(...xs) + Math.max(...xs)) / 2;
     const z = (Math.min(...zs) + Math.max(...zs)) / 2;
     const depth = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
-    const n = Math.ceil(long.length / 1.30);
-    for (let i = 0; i <= n; i++) {
-      const shift = (i / n - .5) * long.length;
-      block(group, finish.frame, x + long.dx * shift, (sill + head) / 2, z + long.dz * shift,
-        .038, head - sill, depth + .012, long.yaw);
-    }
+    windowFrame(group, { ...long, x, z }, sill, head, Math.min(.08, depth), finish.glass,
+      { kind: 'partition', index, name: '固定玻璃隔墙 · 一体总成' });
   }
 }
 
 function glazing(group, floor, collision) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
-  for (const w of floor.windows) {
+  for (const joint of floor.glazingJoints ?? []) {
+    const edge = span(joint.a, joint.b);
+    const mesh = onSpan(group, finish.frame, edge, 0, floor.ceiling, joint.depth);
+    mesh.name = joint.evidence[1];
+    collision.add([rectangle(edge.x, edge.z, edge.length, joint.depth, edge.yaw)]);
+  }
+  for (const [index, w] of floor.windows.entries()) {
     if (w.type === 'cashier') {
       buildCashierWindow(group, floor, w, collision);
       continue;
@@ -210,39 +217,16 @@ function glazing(group, floor, collision) {
       buildPharmacyWindow(group, floor, w, collision);
       continue;
     }
-    const edge = span(w.a, w.b);
+    const profile = windowProfile(floor, w);
+    const { edge, body, low, high, depth: bodyDepth, frameDepth, clinical,
+      feature, courtyard, singlePane, glassThickness } = profile;
     const ceil = ceilingHeight(floor, edge.x, edge.z);
-    const feature = w.type === 'glass';
-    // FHC1512 / FHC1814：影像及DSA防护观察窗为整块玻璃，仅保留周边框。
-    const singlePane = w.type === 'vision'
-      && w.evidence?.some(note => /^(CT|DR|DSA) 防护观察窗$/.test(note));
-    const courtyard = edge.x > 8 && edge.x < 16.8 && edge.z > 16.0 && edge.z < 30.1;
-    let low = feature ? .09 : .86;
-    let high = feature ? floor.ceiling - .19 : 2.52;
-    if (courtyard) low = feature ? .9 : .70;
-    if (w.type === 'vision') {
-      low = edge.z < 6 && floor.id === 1 ? 1.05 : .92;
-      high = 2.31;
-    }
-    low = w.low ?? low;
-    high = w.high ?? high;
-    const depth = Math.max(.055, w.depth);
-    const frameDepth = w.frameDepth ?? depth * .67;
     const inner = w.innerFireWindow;
-    const fire = inner ? span(inner.a, inner.b) : null;
-    // The two physical frames share a continuous sill/head. In particular,
-    // north FC甲3 has an 80 mm space between its outer and inner assemblies:
-    // close that space below/above the aperture, never across the glazing.
-    const offset = fire ? -(fire.x - edge.x) * edge.dz + (fire.z - edge.z) * edge.dx : 0;
-    const clinical = clinicalOpening(floor, w);
-    const near = Math.min(-depth / 2, offset - (inner?.depth ?? depth) / 2, clinical?.near ?? Infinity);
-    const far = Math.max(depth / 2, offset + (inner?.depth ?? depth) / 2, clinical?.far ?? -Infinity);
-    const body = { ...edge, x: edge.x - edge.dz * (near + far) / 2,
-      z: edge.z + edge.dx * (near + far) / 2 };
-    const bodyDepth = far - near;
+    const sillTop = low > .3 ? low - .028 : low;
     if (low > .3) {
       cladSpan(group, finish.skirting, body, 0, .105, bodyDepth, facade);
-      cladSpan(group, finish.panel, body, .105, low, bodyDepth, facade);
+      cladSpan(group, finish.panel, body, .105, sillTop, bodyDepth, facade);
+      cladSpan(group, MAT.corian, body, sillTop, low, bodyDepth, facade);
     } else {
       cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
     }
@@ -251,45 +235,28 @@ function glazing(group, floor, collision) {
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
     cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
-    onSpan(group, finish.frame, clinical ? body : edge, low, low + .046, clinical ? bodyDepth : frameDepth);
-    onSpan(group, finish.frame, clinical ? body : edge, high - .045, high, clinical ? bodyDepth : frameDepth);
-    if (singlePane) {
-      const glass = pane(group, finish.glass, edge.x, (low + high) / 2, edge.z,
-        edge.length - .043, high - low - .08, edge.yaw);
-      glass.name = `${w.evidence[1]} · 整块玻璃`;
-      glass.userData.protectiveWindow = w.evidence[1];
-    } else {
-      onSpan(group, w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
-        edge, low + .04, high - .04, .014);
+    // Finish the original opening's jambs, including oblique window ends.
+    // These narrow reveals stay inside the CAD wall thickness.
+    if (!feature) for (const side of [-1, 1]) {
+      const shift = side * (body.length / 2 + .003);
+      block(group, MAT.wall, body.x + body.dx * shift, (low + high) / 2,
+        body.z + body.dz * shift, .012, high - low, bodyDepth, body.yaw);
     }
+    const glass = windowFrame(group, edge, low, high, frameDepth,
+      w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
+      { kind: 'window', index, a: w.a, b: w.b, glassThickness,
+        count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
+        fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
+          : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });
+    if (singlePane) glass.userData.protectiveWindow = w.evidence[1];
     if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
     }
-    if (low > .3) onSpan(group, MAT.corian, body, low - .028, low + .012, bodyDepth + .066);
-    const count = singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
-    for (let i = 0; i <= count; i++) {
-      const s = (i / count - .5) * edge.length;
-      block(group, finish.frame, (clinical ? body.x : edge.x) + edge.dx * s, (low + high) / 2,
-        (clinical ? body.z : edge.z) + edge.dz * s,
-        .043, high - low, clinical ? bodyDepth : w.frameDepth ?? depth * .68, edge.yaw);
-    }
     collision.add([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)]);
     if (inner) {
-      // 建筑14–16 FC甲1–5、建筑16北侧FC乙1：保留原窗与新增内窗。
-      onSpan(group, finish.frame, fire, low, low + .046, inner.frameDepth);
-      onSpan(group, finish.frame, fire, high - .045, high, inner.frameDepth);
-      const glass = pane(group, finish.glass, fire.x, (low + high) / 2, fire.z,
-        fire.length, high - low - .08, fire.yaw);
-      glass.name = `${inner.evidence[1]} · 内侧${inner.evidence[1][2]}级防火窗`;
       glass.userData.addedFireWindow = { code: inner.evidence[1], low, high };
       if (courtyard) glass.userData.courtyardFireWindow = glass.userData.addedFireWindow;
-      for (let i = 0; i <= count; i++) {
-        const shift = (i / count - .5) * fire.length;
-        block(group, finish.frame, fire.x + fire.dx * shift, (low + high) / 2,
-          fire.z + fire.dz * shift, .043, high - low, inner.frameDepth, fire.yaw);
-      }
-      collision.add([rectangle(fire.x, fire.z, fire.length, inner.depth, fire.yaw)]);
     }
   }
 }

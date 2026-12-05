@@ -1,0 +1,59 @@
+import * as THREE from 'three';
+import { finish } from './finishes.js';
+import { block, onSpan, pane, span } from './geometry.js';
+import { clinicalOpening } from './clinical-layout.js';
+
+// The masonry envelope comes from the CAD opening and its finished jambs.
+// Fire ratings and the source retrofit-frame strokes never enlarge that wall.
+export function windowProfile(floor, window) {
+  const edge = span(window.a, window.b), feature = window.type === 'glass';
+  const courtyard = edge.x > 8 && edge.x < 16.8 && edge.z > 16 && edge.z < 30.1;
+  let low = feature ? .09 : .86, high = feature ? floor.ceiling - .19 : 2.52;
+  if (courtyard) low = feature ? .9 : .70;
+  if (window.type === 'vision') {
+    low = edge.z < 6 && floor.id === 1 ? 1.05 : .92;
+    high = 2.31;
+  }
+  low = window.low ?? low; high = window.high ?? high;
+  const clinical = clinicalOpening(floor, window);
+  const near = Math.min(-window.depth / 2, clinical?.near ?? Infinity);
+  const far = Math.max(window.depth / 2, clinical?.far ?? -Infinity);
+  const body = { ...edge, x: edge.x - edge.dz * (near + far) / 2,
+    z: edge.z + edge.dx * (near + far) / 2 };
+  return { edge, body, low, high, depth: far - near, clinical, feature, courtyard,
+    frameDepth: Math.min(window.depth, .10, Math.max(.028, window.frameDepth ?? window.depth * .67)),
+    glassThickness: window.innerFireWindow ? .024 : .012,
+    singlePane: window.type === 'vision'
+      && window.evidence?.some(note => /^(CT|DR|DSA) 防护观察窗$/.test(note)) };
+}
+
+// One optical surface avoids double blending and widely separated reflections.
+// The compact profile and glazing seals show the composite unit's edge depth.
+export function windowFrame(parent, edge, low, high, frameDepth, material, options = {}) {
+  const group = new THREE.Group(); parent.add(group);
+  const count = options.count ?? Math.max(1, Math.ceil(edge.length / 1.30));
+  const thickness = options.glassThickness ?? .012;
+  group.userData.glazingAssembly = { ...options, a: options.a, b: options.b,
+    low, high, frameDepth, glassThickness: thickness, divisions: count };
+  onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
+  onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
+  for (const y of [low + .046, high - .045])
+    onSpan(group, finish.glazingSeal, edge, y - .003, y + .003, thickness + .004);
+  for (let i = 0; i <= count; i++) {
+    const shift = (i / count - .5) * edge.length;
+    block(group, finish.frame, edge.x + edge.dx * shift, (low + high) / 2,
+      edge.z + edge.dz * shift, .043, high - low, frameDepth, edge.yaw);
+    for (const side of [-1, 1]) {
+      const along = shift + side * .023;
+      block(group, finish.glazingSeal, edge.x + edge.dx * along, (low + high) / 2,
+        edge.z + edge.dz * along, .004, high - low - .08, thickness + .004, edge.yaw);
+    }
+  }
+  const glass = pane(group, material, edge.x, (low + high) / 2, edge.z,
+    edge.length - .04, high - low - .08, edge.yaw);
+  glass.name = options.name ?? '窗玻璃 · 一体总成';
+  glass.userData.keepSeparate = true;
+  glass.userData.architecturalGlass = { kind: options.kind ?? 'window', index: options.index,
+    glassThickness: thickness, fireRating: options.fireRating };
+  return glass;
+}

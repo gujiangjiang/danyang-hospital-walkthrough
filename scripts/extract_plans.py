@@ -433,7 +433,7 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
         # WINDOW draws four parallel faces at a typical 240 mm facade:
         # two outer masonry/jamb faces and the inner ~80 mm frame faces.
         # Keep the existing symbol/door classification, then recover the
-        # complete measured assembly for exterior sills and heads. Otherwise
+        # complete measured assembly for sills and heads. Otherwise
         # picking the first 80 mm pair shifts the axis by 80 mm and leaves
         # the courtyard sill disconnected from the slab on every storey.
         # Some east bays have a measured 199mm envelope. Recover that full
@@ -486,6 +486,75 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
                 result.append(window)
             pieces.append((k, off, a, b))
     return result
+
+
+def complete_interior_window_frames(floor, lines):
+    """Recover four-line interior frames after global cell/precision passes.
+
+    A 34/66 mm inner pair is glazing-frame geometry, not the complete screen
+    or wall opening. Correct only measured opening strips here, so changing
+    their width never reorders and resimplifies unrelated CAD rooms/walls.
+    """
+    runs = {}
+    for kind, layers in [('glass', ['CURTWALL', 'A-CURTWALL']),
+                         ('vision', ['WINDOW', 'A-WINDOW', 'WIN', '_WIN'])]:
+        # The global extractor uses a 6 mm grouping grid. Here retain the
+        # measured faces: the 102 mm screen must align with its door jamb.
+        grouped = defaultdict(list)
+        for a, b in [edge for layer in layers for edge in lines[layer]]:
+            if math.dist(a, b) < .08:
+                continue
+            for direction, u in enumerate(DIRECTIONS):
+                p, q = dot(a, normal(u)), dot(b, normal(u))
+                if abs(p - q) < .001:
+                    grouped[direction, round((p + q) / 2, 6)].append(tuple(sorted((dot(a, u), dot(b, u)))))
+                    break
+        runs[kind] = defaultdict(list)
+        for (direction, offset), intervals in grouped.items():
+            runs[kind][direction].extend((offset, a, b) for a, b in merge_intervals(intervals, .075))
+    cutouts, extra = [], []
+    for window in floor['windows']:
+        if window['outside'] or window['type'] not in runs:
+            continue
+        a, b = window['a'], window['b']
+        u = max(DIRECTIONS, key=lambda u: abs(dot((b[0] - a[0], b[1] - a[1]), u)))
+        direction = DIRECTIONS.index(u)
+        start, end = sorted((dot(a, u), dot(b, u)))
+        offset = dot(a, normal(u))
+        offsets = sorted(o for o, c, d in runs[window['type']][direction]
+                         if abs(c - start) < .03 and abs(d - end) < .03 and abs(o - offset) < .22)
+        offsets = list(dict.fromkeys(offsets))
+        if len(offsets) != 4 or not .06 < offsets[-1] - offsets[0] < .27:
+            continue
+        centre, depth = (offsets[0] + offsets[-1]) / 2, offsets[-1] - offsets[0]
+        frame_depth = offsets[2] - offsets[1]
+        if window.get('frameDepth') is not None:
+            continue  # explicitly reviewed final screens already use exact source faces
+        old_body = span_box(a, b, window['depth'])
+        window.update(a=[round(v, 4) for v in unproject(dot(a, u), centre, u)],
+                      b=[round(v, 4) for v in unproject(dot(b, u), centre, u)],
+                      depth=round(depth, 4), frameDepth=round(frame_depth, 4))
+        body = span_box(window['a'], window['b'], window['depth'])
+        cutouts.append(body.buffer(.004, join_style=2))
+        extra.append(body.difference(old_body))
+    if cutouts:
+        def recut(items, cutout):
+            result = []
+            for item in items:
+                polygon = Polygon(item[0], item[1:])
+                if polygon.intersection(cutout).area < 1e-12:
+                    result.append(item)
+                    continue
+                # Keep new intersections precise. Rounding an intersection
+                # on a slightly sloped cross-wall to 1 mm bends the complete
+                # wall edge far beyond this opening.
+                result.extend([[list(p) for p in list(ring.coords)[:-1]]
+                               for ring in [part.exterior, *part.interiors]]
+                              for part in polies(polygon.difference(cutout)))
+            return result
+        floor['walls'] = recut(floor['walls'], union_all(cutouts))
+        floor['rooms'] = recut(floor['rooms'], union_all(extra))
+    return floor
 
 
 def review_glazing(candidates, number, doors, columns):
@@ -996,7 +1065,7 @@ def build_floor(page, number):
                     curve = [tuple(sum(math.comb(3, i) * (1 - t) ** (3 - i) * t ** i * control[i][axis]
                                        for i in range(4)) for axis in (0, 1)) for t in [j / 24 for j in range(25)]]
                     reference['walls'].extend(points([a, b]) for a, b in zip(curve, curve[1:]))
-    return {
+    result = {
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
         'walls': encode(wall, .004), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
@@ -1010,6 +1079,28 @@ def build_floor(page, number):
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
         **({'clinicalRooms': clinical} if clinical else {}),
     }
+    result = complete_interior_window_frames(result, glazing)
+    if number == 1:
+        # A-CURTWALL21547–21555 stops the two fixed screens 97 mm apart.
+        # The crossing floor-opening strokes are not masonry. Close this
+        # non-walkable joint with the screen's own narrow metal connection.
+        result['glazingJoints'] = [{'a': [1.4055, 14.4907], 'b': [1.4055, 14.588],
+                                    'depth': .0339,
+                                    'evidence': ['建筑14', 'A-CURTWALL21547–21555固定玻璃框接头']}]
+    if number == 2:
+        # CURTWALL17918–17922 ends 30 mm before the M1023 threshold.
+        # Its sill and the band above the door transom also need a sealed
+        # frame connection; the original opening and leaf stay unchanged.
+        result['glazingJoints'] = [{'a': [15.649, 17.517], 'b': [15.68, 17.547],
+                                    'depth': .0635,
+                                    'evidence': ['建筑15', '注射间CURTWALL17918–17922至M1023框接头']}]
+    if number == 3:
+        # The 12.8 mm column-to-frame junction is covered by the end post at
+        # glass height. Continue its narrow closure above the fixed head too.
+        result['glazingJoints'] = [{'a': [27.9992, 22.724], 'b': [28.012, 22.724],
+                                    'depth': .0339,
+                                    'evidence': ['建筑16', 'COLUMN2119至WALL-增加32023–32027框接头']}]
+    return result
 
 
 def facade_envelope(floor):
@@ -1027,8 +1118,6 @@ def facade_envelope(floor):
     solids += [Polygon(p[0], p[1:]) for key in ('walls', 'columns') for p in floor[key]]
     for w in floor['windows'] + floor['doors'] + floor['passages']:
         body = span_box(w['a'], w['b'], w.get('depth', .18))
-        if inner := w.get('innerFireWindow'):
-            body = body.union(span_box(inner['a'], inner['b'], inner['depth'])).convex_hull
         solids.append(body)
     skin = union_all(solids).buffer(.003, join_style=2).buffer(-.003, join_style=2)
     main = max(polies(skin), key=lambda p: p.area)

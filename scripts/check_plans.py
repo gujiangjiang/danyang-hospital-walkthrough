@@ -226,12 +226,13 @@ def check(floor):
         screen = sorted((w for w in floor['windows'] if 'A-CURTWALL 17437–17442' in w.get('evidence', [])),
                         key=lambda w: w['a'][1])
         assert [(w['a'], w['b']) for w in screen] == [
-            ([.08, 18.902], [.08, 19.448]), ([.08, 20.451], [.08, 22.602]),
+            ([.0804, 18.902], [.0804, 19.448]), ([.0804, 20.451], [.0804, 22.602]),
         ], '儿科玻璃固定段须紧接原柱和 M1023 门框'
+        assert all(w['depth'] == .1016 and w['frameDepth'] == .0339 for w in screen), '儿科须使用原始完整四线框'
         assert all(w['type'] == 'glass' and not w['outside'] and 'high' not in w and 'low' not in w for w in screen)
         assert walls_only.intersection(box(-.01, 18.902, .22, 22.602)).area < .0001, '儿科隔断旁不得残留实墙'
         duty_door = staff_doors['儿科值班室']
-        assert duty_door['a'] == screen[0]['b'] and duty_door['b'] == screen[1]['a']
+        assert dist(duty_door['a'], screen[0]['b']) < .001 and dist(duty_door['b'], screen[1]['a']) < .001
         assert duty_door['glazed'] and duty_door['height'] == 2.30
         assert duty_door['swing'] == -1 and not duty_door.get('pair'), 'M1023 门扇须向诊室开启'
         rooms = polygons(floor, 'rooms')

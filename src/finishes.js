@@ -54,8 +54,9 @@ export function finishMaterials() {
   finish.fixture = paint(0xe5e5df, .52);
   finish.led = new THREE.MeshBasicMaterial({ color: 0xfffbef });
   finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });
-  finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .19,
-    roughness: .10, metalness: .20, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 2.45, depthWrite: false,
+  finish.glazingSeal = paint(0x465a55, .68);
+  finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .12,
+    roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15, depthWrite: false,
     side: THREE.DoubleSide, forceSinglePass: true });
   // Keep privacy door panes separate too, so their two faces sort correctly
   // while opening and retain the same finish as the fixed side/transom glass.
