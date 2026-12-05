@@ -1,0 +1,51 @@
+export function checkServiceRooms(h, THREE, layouts, inPolygon) {
+  const assert = (ok, text) => { if (!ok) throw new Error(text); };
+  const result = { rooms: 0, units: 0, geometryVertices: 0, lowCollisionVertices: 0, routeSamples: 0, types: {} };
+  for (const layout of layouts) {
+    const world = h.built[layout.floor - 1], root = world.group;
+    root.updateMatrixWorld(true);
+    const inverse = root.matrixWorld.clone().invert();
+    const room = world.floor.districts.find(r => r.poly && inPolygon(r.poly, ...layout.anchor));
+    const audit = [];
+    root.traverse(o => { if (o.userData.serviceRooms) audit.push(...o.userData.serviceRooms); });
+    assert(room && audit.find(a => a.id === layout.id)?.missing.length === 0, '功能房间家具未完整安装：' + layout.id);
+    const items = [];
+    root.traverse(o => { if (o.userData.serviceRoom?.id === layout.id) items.push(o); });
+    assert(items.length === layout.units.length, '功能房间家具数量异常：' + layout.id);
+    for (const [index, unit] of layout.units.entries()) {
+      const item = items.find(o => o.userData.serviceRoom.index === index);
+      assert(item?.userData.serviceRoom.type === unit.type, '功能房间家具类型不符：' + layout.id);
+      assert(Math.hypot(item.position.x - unit.at[0], item.position.z - unit.at[1]) < .001
+        && Math.abs(item.rotation.y - unit.yaw * Math.PI / 180) < .001, '功能家具偏离复核位置：' + item.name);
+      item.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const vertices = mesh.geometry.attributes.position;
+        const matrix = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+        for (let i = 0; i < vertices.count; i++) {
+          const p = new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(matrix);
+          assert(inPolygon(room.poly, p.x, p.z), '功能家具越过原房间：' + item.name + ' / ' + [p.x, p.z]);
+          result.geometryVertices++;
+          if (p.y >= .08 && p.y < 1.80) {
+            assert(!world.collision.clear(p.x, p.z, .012, false), '功能家具低位外伸缺少碰撞：' + item.name);
+            result.lowCollisionVertices++;
+          }
+        }
+      });
+      const parts = type => { const found = []; item.traverse(o => { if (o.userData.supportPart === type) found.push(o); }); return found; };
+      if (unit.type === 'hotWater') {
+        assert(parts('waterTap').length === 2 && parts('dripTray').length === 1
+          && item.getObjectByName('饮水器温度示意屏'), '饮水器须有两龙头、沥水盘及温度示意屏');
+      }
+      if (unit.type === 'cupCabinet') assert(parts('cup').length === 4 && parts('tissueBox').length === 1, '水杯台备品不完整');
+      result.types[unit.type] = (result.types[unit.type] || 0) + 1; result.units++;
+    }
+    for (const path of layout.routes) for (let k = 1; k < path.length; k++) for (let i = 0; i <= 40; i++) {
+      const x = path[k - 1][0] + (path[k][0] - path[k - 1][0]) * i / 40;
+      const z = path[k - 1][1] + (path[k][1] - path[k - 1][1]) * i / 40;
+      assert(world.collision.clear(x, z, .235, false), '功能房间入口或操作通路受阻：' + layout.id + ' / ' + [x, z]);
+      result.routeSamples++;
+    }
+    result.rooms++;
+  }
+  return result;
+}

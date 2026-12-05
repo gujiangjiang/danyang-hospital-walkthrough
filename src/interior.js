@@ -25,6 +25,7 @@ import { furnishPrivateRestrooms } from './private-restrooms.js';
 import officeLayouts from './office-layouts.json';
 import { furnishOffices } from './offices.js';
 import { furnishEicuRestroom } from './eicu-restroom.js';
+import { furnishServiceRooms, serviceRoomLayout } from './service-rooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -645,6 +646,7 @@ function fitRooms(rig, floor, furnishedClinics) {
     const { name, kind, poly, x, z } = room;
     if (room.clinicDuty || furnishedClinics.has(name)) continue;
     if (poly && officeLayouts.some(p => p.floor === floor.id && inPolygon(poly, ...p.anchor))) continue;
+    if (serviceRoomLayout(floor, poly)) continue;
     if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
@@ -896,6 +898,7 @@ export function furnish(group, floor, collision, signs) {
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
   furnishEicuRestroom(rig, floor);
+  furnishServiceRooms(rig, floor);
   furnishServiceShafts(rig, floor);
   furnishEquipmentRooms(rig, floor);
   furnishWardHandrails(rig, floor);
