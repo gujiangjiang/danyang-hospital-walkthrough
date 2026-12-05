@@ -99,7 +99,9 @@ function cladSpan(group, material, edge, low, high, depth, facade) {
   if (high <= low) return;
   const polygon = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
   sides(group, polygon, low, high, material, facade);
-  surface(group, polygon, high, material);
+  // Shaft heads meet the next storey's slab/wall. A cap on that shared
+  // plane would also cover its finished doorway floor and flicker in motion.
+  if (high !== STOREY) surface(group, polygon, high, material);
   surface(group, polygon, low, material, 1, true);
 }
 
@@ -143,7 +145,7 @@ function walls(group, floor, collision, recesses) {
     drawSides(group, other, 0, .12, finish.skirting);
     drawSides(group, other, .12, 1.02, finish.columnGuard);
     drawSides(group, other, 1.02, top, finish.cladding);
-    surface(group, poly, top, finish.cladding);
+    if (top !== STOREY) surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }
 
