@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { block } from './geometry.js';
+import { block, pane } from './geometry.js';
 import { cylinder, link, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { sign } from './finishes.js';
 import * as prop from './props.js';
 
 export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],
   ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66],
-  pantryCounter: [1.60, .66], pantrySink: [.90, .65], mealCart: [.92, .78] };
+  pantryCounter: [1.60, .66], pantrySink: [.90, .65], mealCart: [.92, .78],
+  linenCabinet: [1.32, .58], cleanLinenCart: [.86, .80] };
 
 function part(parent, name, type) {
   const group = new THREE.Group(); group.name = name;
@@ -219,5 +220,52 @@ export function mealCart() {
   return g;
 }
 
+function foldedLinen(parent, x, y, z, width = .44) {
+  const stack = part(parent, '整叠洁净被服', 'foldedLinen');
+  for (let i = 0; i < 3; i++) {
+    rounded(stack, i === 1 ? MAT.blanket : MAT.bedSheet, x, y + i * .034, z, width, .032, .34, .012);
+    block(stack, MAT.bedSheet, x, y + i * .034 - .005, z + .169, width - .025, .006, .004);
+  }
+  return stack;
+}
+
+export function linenCabinet() {
+  const g = new THREE.Group(), w = 1.28, d = .50;
+  g.userData.cleanLinenCabinet = { shelves: 4, foldedStacks: 6, doors: 2 };
+  block(g, MAT.aluminium, 0, .065, 0, w, .12, d);
+  block(g, MAT.laminate, 0, 1.13, -.24, w, 1.98, .025);
+  for (const x of [-.625, 0, .625]) block(g, MAT.laminate, x, 1.13, 0, .027, 1.98, d);
+  for (const y of [.15, .65, 1.14, 1.63, 2.11]) block(g, MAT.laminate, 0, y, 0, w, .028, d);
+  for (const x of [-.31, .31]) {
+    block(g, MAT.laminate, x, .40, .257, .59, .46, .021);
+    block(g, MAT.darkMetal, x + (x < 0 ? .24 : -.24), .43, .279, .014, .12, .025);
+    const door = part(g, '封闭观察玻璃柜门', 'linenDoor');
+    pane(door, MAT.glass, x, 1.38, .258, .58, 1.38);
+    for (const s of [-1, 1]) {
+      block(door, MAT.aluminium, x + s * .29, 1.38, .258, .023, 1.42, .025);
+      block(door, MAT.aluminium, x, 1.38 + s * .70, .258, .60, .023, .025);
+    }
+    block(door, MAT.darkMetal, x + (x < 0 ? .24 : -.24), 1.30, .284, .014, .14, .026);
+    for (const y of [.68, 1.17, 1.66]) foldedLinen(g, x, y, 0);
+  }
+  sign(g, 0, 2.035, .278, 0, .58, .09, '洁净被服 · 分类存放', '', { theme: 'clinical' });
+  return g;
+}
+
+export function cleanLinenCart() {
+  const g = new THREE.Group();
+  g.userData.cleanLinenCart = { casters: 4, foldedStacks: 2 };
+  wheels(g, .63, .46, .05);
+  for (const x of [-.32, .32]) for (const z of [-.23, .23]) cylinder(g, MAT.chrome, x, .53, z, .014, .70);
+  rounded(g, MAT.aluminium, 0, .22, 0, .76, .035, .56, .014);
+  rounded(g, MAT.plasticWhite, 0, .47, 0, .64, .46, .44, .018);
+  rounded(g, MAT.aluminium, 0, .74, 0, .76, .035, .56, .014);
+  for (const x of [-.18, .18]) foldedLinen(g, x, .774, 0, .31);
+  tube(g, [[-.32, .74, -.32], [-.32, 1.10, -.32], [.32, 1.10, -.32], [.32, .74, -.32]], .016, MAT.chrome);
+  sign(g, 0, .49, .238, 0, .40, .10, '洁净被服周转', '', { theme: 'clinical' });
+  return g;
+}
+
 export const supportFactories = { hotWater: hotWaterStation, cupCabinet,
-  ceilingRails: ceilingDryingRails, dryingRack, washTrough, pantryCounter, pantrySink, mealCart };
+  ceilingRails: ceilingDryingRails, dryingRack, washTrough, pantryCounter, pantrySink, mealCart,
+  linenCabinet, cleanLinenCart };

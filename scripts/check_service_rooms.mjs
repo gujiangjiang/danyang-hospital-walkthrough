@@ -55,6 +55,17 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
         '配餐间单槽池或龙头缺失');
       if (unit.type === 'mealCart') assert(parts('coveredMealTray').length === 2 && item.userData.mealCart.casters === 4,
         '配餐周转车应有带罩餐盘及四只脚轮');
+      if (unit.type === 'linenCabinet') assert(parts('linenDoor').length === 2 && parts('foldedLinen').length === 6,
+        '被服柜须有封闭柜门及分类叠放被服');
+      if (unit.type === 'cleanLinenCart') assert(parts('foldedLinen').length === 2 && item.userData.cleanLinenCart.casters === 4,
+        '洁净被服周转车配置不完整');
+      for (const stack of parts('foldedLinen')) {
+        const box = new THREE.Box3().setFromObject(stack), centre = box.getCenter(new THREE.Vector3());
+        const cloth = new Set(); stack.traverse(o => { if (o.isMesh) cloth.add(o); });
+        const origin = new THREE.Vector3(centre.x, box.min.y + .004, centre.z);
+        const hits = new THREE.Raycaster(origin, new THREE.Vector3(0, -1, 0), 0, .012).intersectObject(item, true);
+        assert(hits.some(hit => !cloth.has(hit.object)), '被服必须实际落在层板或车台上：' + item.name);
+      }
       result.types[unit.type] = (result.types[unit.type] || 0) + 1; result.units++;
     }
     for (const path of layout.routes) for (let k = 1; k < path.length; k++) for (let i = 0; i <= 40; i++) {
