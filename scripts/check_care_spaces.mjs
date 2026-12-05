@@ -1,4 +1,4 @@
-// Inspect actual staff furniture and the CAD meeting layout, including
+// Inspect actual staff furniture and the meeting layout, including
 // complete collisions, visible screen/logo faces and continuous walking.
 export function checkCareSpaces(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
@@ -19,14 +19,16 @@ export function checkCareSpaces(h, THREE) {
   const room = b.group.getObjectByName('急诊示教会议室');
   assert(room && room.userData.meetingRoom, '缺少专用示教会议室');
   const table = room.children.find(o => o.userData.meetingFurniture === 'table');
-  assert(table && Math.abs(table.position.x - 39.443) < .01 && Math.abs(table.position.z - 19.575) < .01,
-    '中央长桌须沿建筑15原FF-活动家具轮廓布置');
+  assert(table && Math.abs(table.position.x - 38.693) < .01 && Math.abs(table.position.z - 19.575) < .01,
+    '中央长桌须从原位向西退0.75米');
   const chairs = room.children.filter(o => o.userData.meetingFurniture === 'chair');
-  assert(chairs.length === 12 && chairs.filter(o => o.position.z < table.position.z).length === 6,
-    '原图长桌两侧须各有6席');
+  const sideSeats = chairs.filter(o => o.position.x < table.position.x + 2);
+  assert(chairs.length === 14 && sideSeats.length === 12 && sideSeats.filter(o => o.position.z < table.position.z).length === 6,
+    '长桌两侧须各有6席，靠东侧讲台的短边须有2席');
   for (const c of chairs) {
     const inward = new THREE.Vector3(0, 0, 1).transformDirection(c.matrixWorld);
-    assert(inward.z * (table.position.z - c.position.z) > .5, '会议椅须朝向长桌');
+    const towardTable = new THREE.Vector3(table.position.x - c.position.x, 0, table.position.z - c.position.z);
+    assert(inward.dot(towardTable) > .5, '会议椅须朝向长桌');
     result.meetingChairs++;
   }
   const furniture = room.children.filter(o => ['table', 'chair', 'stage', 'lectern'].includes(o.userData.meetingFurniture));
@@ -43,15 +45,19 @@ export function checkCareSpaces(h, THREE) {
   const screen = room.children.find(o => o.userData.meetingFurniture === 'screen');
   const face = screen?.children.find(o => o.userData.meetingScreen);
   assert(face && face.material.map && face.material.toneMapped === false, '须有真实示教屏面');
+  assert(screen.position.x > 43.8 && face.getWorldDirection(new THREE.Vector3()).x < -.99, '大屏须移至东墙并朝向室内');
   for (const dz of [-.8, 0, .8]) {
-    const target = new THREE.Vector3(34.988, y0 + 2.10, 21.08 + dz);
-    const origin = target.clone().add(new THREE.Vector3(2.2, 0, 0));
+    const target = face.localToWorld(new THREE.Vector3(dz, .12, 0));
+    const origin = target.clone().add(new THREE.Vector3(-2.2, 0, 0));
     const hit = new THREE.Raycaster(origin, target.clone().sub(origin).normalize(), 0, 2.3)
       .intersectObject(b.group, true).find(v => !v.object.material.transparent);
     assert(hit?.object === face, '会议大屏须朝室内且保持可见'); result.screenRays++;
   }
+  const stage = room.children.find(o => o.userData.meetingFurniture === 'stage');
   const lectern = room.children.find(o => o.userData.meetingFurniture === 'lectern');
-  assert(lectern && Math.abs(lectern.rotation.y - Math.PI / 2) > .1, '讲话桌应斜置面向听众');
+  assert(stage?.position.x > 43 && lectern?.position.x > 43, '讲台与讲话桌须移至东墙一侧');
+  assert(lectern.getWorldDirection(new THREE.Vector3()).x < -.9 && Math.abs(lectern.rotation.y + Math.PI / 2) > .1,
+    '讲话桌应斜置面向听众');
   const pc = lectern.children.find(o => o.userData.meetingComputer);
   assert(pc, '讲话桌上须有完整电脑');
   const computerParts = new Set(); pc.traverse(o => computerParts.add(o));
@@ -71,8 +77,8 @@ export function checkCareSpaces(h, THREE) {
   assert(hit && hit.point.distanceTo(centre) < .06, '院徽须位于讲话桌外表面'); result.logoRays++;
   for (const door of b.doors) { door.hold = 0; door.update(10, null, 'manual'); }
   const paths = [
-    [[42.93, 15.95], [42.93, 17.55], [42.85, 21.78], [36.97, 21.78], [36.97, 19.10], [34.20, 18.83]],
-    [[42.85, 17.68], [36.97, 17.68], [36.97, 19.10]],
+    [[42.93, 15.95], [42.93, 17.55], [41.855, 17.55], [41.855, 21.82], [36, 21.82], [36, 18.83], [34.20, 18.83]],
+    [[42.93, 15.95], [42.93, 17.68], [36, 17.68], [36, 18.83]],
   ];
   for (const path of paths) for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], z = path[i], n = Math.ceil(Math.hypot(z[0] - a[0], z[1] - a[1]) / .04);

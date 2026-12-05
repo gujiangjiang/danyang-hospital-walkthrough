@@ -5,15 +5,22 @@ import { block } from './geometry.js';
 import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
 import { computer, hospitalLogo } from './props.js';
 
+const tableX = 39.443 - .75;
+const tableZ = 19.575;
+const presentationYaw = -Math.PI / 2;
+
 export const MEETING = {
   bounds: [34.93, 16.708, 43.868, 22.61],
-  // 建筑15 FF-活动家具12716–13301: rounded central table, six seats per side.
-  table: [39.443, 19.575, 4.00, 1.55],
-  chairs: Array.from({ length: 6 }, (_, i) => 37.833 + i * .66)
-    .flatMap(x => [[x, 18.49, 0], [x, 20.67, Math.PI]]),
-  stage: [35.59, 21.10, 1.28, 2.45],
-  lectern: [35.60, 21.47, Math.PI / 2 - .24],
-  screen: [34.97, 1.98, 21.08, 2.80, 1.575],
+  // Keep the traced table and both rows of six; shift them away from the east wall.
+  table: [tableX, tableZ, 4.00, 1.55],
+  chairs: [
+    ...Array.from({ length: 6 }, (_, i) => tableX - 1.61 + i * .66)
+      .flatMap(x => [[x, 18.49, 0], [x, 20.67, Math.PI]]),
+    ...[-.36, .36].map(offset => [tableX + 2.39, tableZ + offset, presentationYaw]),
+  ],
+  stage: [43.226, 21.10, 1.28, 2.45],
+  lectern: [43.21, 21.47, presentationYaw - .24],
+  screen: [43.846, 1.98, 21.08, 2.80, 1.575],
 };
 
 function chair() {
@@ -84,9 +91,9 @@ export function furnishMeetingRoom(rig, floor) {
 
   const [sx, sz, sw, sd] = MEETING.stage, stage = new THREE.Group();
   rounded(stage, MAT.wood, 0, .09, 0, sw, .18, sd, .018);
-  // One shallow approach step, away from the original west doorway.
+  // The step faces the audience aisle, away from the north doorway.
   rounded(stage, MAT.wood, sw / 2 + .13, .045, .30, .28, .09, 1.36, .015);
-  stage.userData.meetingFurniture = 'stage'; install(stage, '靠墙低讲台', sx, sz);
+  stage.userData.meetingFurniture = 'stage'; install(stage, '靠墙低讲台', sx, sz, Math.PI);
   const lectern = new THREE.Group();
   rounded(lectern, MAT.darkMetal, 0, .038, 0, .74, .075, .62, .025);
   rounded(lectern, MAT.laminate, 0, .47, .11, .71, .88, .095, .025);
@@ -107,12 +114,12 @@ export function furnishMeetingRoom(rig, floor) {
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), presentationMaterial());
   screen.position.z = .018; display.add(screen); screen.userData.meetingScreen = true;
   display.userData.meetingFurniture = 'screen';
-  display.position.set(wx, wy, wz); display.rotation.y = Math.PI / 2; root.add(display); finishEquipment(display);
-  // Wall panels stay on solid wall south of the west door; north glazing is retained.
+  display.position.set(wx, wy, wz); display.rotation.y = presentationYaw; root.add(display); finishEquipment(display);
+  // The east wall has a continuous solid face behind the moved platform.
   for (const z of [19.94, 20.28, 20.62, 20.96, 21.30, 21.64, 21.98, 22.32])
-    block(root, z % 1 < .5 ? finish.greige : MAT.wood, 34.945, 1.48, z, .018, 2.70, .28);
-  sign(root, 34.985, 2.88, 21.08, Math.PI / 2, 2.84, .22, '急诊示教会议室', 'TEACHING & CONFERENCE', { theme: 'clinical' });
-  rig.exhibit('急诊示教会议室', '二层 / 医护教学', '原图中央长桌与两侧12席，配靠墙低讲台、斜置讲话桌、院徽及示教大屏。', 42.05, 20.00);
+    block(root, z % 1 < .5 ? finish.greige : MAT.wood, 43.895, 1.48, z, .018, 2.70, .28);
+  sign(root, 43.846, 2.88, wz, presentationYaw, 2.84, .22, '急诊示教会议室', 'TEACHING & CONFERENCE', { theme: 'clinical' });
+  rig.exhibit('急诊示教会议室', '二层 / 医护教学', '东墙前设低讲台、院徽讲话桌及示教大屏。中央长桌两侧各6席，朝向讲台的短边另设2席。', 41.855, 20.60);
   root.userData.layout = MEETING;
   root.userData.originalDoorAxes = floor.doors.filter(d => [d.a, d.b].some(([x, z]) =>
     x >= 34.75 && x <= 44.0 && z >= 16.55 && z <= 22.75)).map(d => [d.a, d.b]);
