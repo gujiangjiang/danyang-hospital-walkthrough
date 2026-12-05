@@ -17,7 +17,7 @@ export function checkEicuGlazing(h, THREE) {
   ];
   for (const [x, z, nx, nz] of apertures) {
     for (const side of [-1, 1]) {
-      for (const y of [.94, 1.60, 2.92]) {
+      for (const y of [.99, 1.60, 2.92]) {
         const hits = sweep(x, z, y, nx, nz, side);
         assert(hits.some(hit => hit.object.material.transparent && hit.object.material.opacity < .3),
           'EICU治疗室缺少通透玻璃：' + [x, z, y, side]);
@@ -25,7 +25,7 @@ export function checkEicuGlazing(h, THREE) {
           'EICU治疗室玻璃被墙体或偏移竖框遮住：' + [x, z, y, side]);
         counts.glassSightlines++;
       }
-      for (const [y, color] of [[.45, 0xe0e8de], [.88, 0x657978]]) {
+      for (const [y, color] of [[.45, 0xe0e8de], [.923, 0x657978]]) {
         const hit = sweep(x, z, y, nx, nz, side).find(hit => !hit.object.material.transparent);
         assert(hit?.object.material.color.getHex() === color, 'EICU治疗室须保留900mm实心窗台及顶框');
         counts.sillFaces++;
@@ -204,7 +204,7 @@ export function checkNorthFireWindows(h, THREE) {
   const counts = { addedPanes: 0, northBays: 0, sightlines: 0, sillHeads: 0, collisions: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) b.group.traverse(o => { if (o.userData.addedFireWindow) counts.addedPanes++; });
-  assert(counts.addedPanes === 20, 'All 18 courtyard and two north fire-window panes must exist');
+  assert(counts.addedPanes === 20, 'All 18 courtyard and two north fire ratings must exist');
   const b = h.built[2];
   for (const x0 of [35.399, 38.997]) {
     const w = b.floor.windows.find(w => Math.abs(w.a[0] - x0) < .003 && Math.abs(w.a[1] + 1.2) < .003);
@@ -217,7 +217,7 @@ export function checkNorthFireWindows(h, THREE) {
           new THREE.Vector3(0, 0, -side), 0, .92).intersectObject(b.group, true);
         assert(!hits.some(hit => !hit.object.material.transparent), 'Opaque backing behind north FC乙1');
         assert(new Set(hits.filter(hit => hit.object.material.color?.getHex() === 0xb5dcd2)
-          .map(hit => hit.object)).size === 2, 'North FC乙1 must preserve both physical glass layers');
+           .map(hit => hit.object)).size === 1, 'North FC乙1 must use one compact glazing assembly');
         counts.sightlines++;
       }
       for (const y of [.3, 2.8]) {
@@ -226,8 +226,8 @@ export function checkNorthFireWindows(h, THREE) {
         assert(hits.some(hit => !hit.object.material.transparent), 'North FC乙1 sill/head missing');
         counts.sillHeads++;
       }
-      for (const z of [-1.2, -.87]) {
-        assert(!b.collision.clear(x, z, .02, false), 'North double window must still block walking');
+      for (const z of [-1.2 - w.depth * .35, -1.2, -1.2 + w.depth * .35]) {
+        assert(!b.collision.clear(x, z, .02, false), 'North window must block walking within its original wall');
         counts.collisions++;
       }
     }
@@ -245,7 +245,7 @@ export function checkCourtyardWindows(h, THREE) {
   for (const b of h.built) {
     const innerPanes = [];
     b.group.traverse(o => { if (o.userData.courtyardFireWindow) innerPanes.push(o); });
-    assert(innerPanes.length === 6, 'All six inner fire windows must be rendered on each floor');
+    assert(innerPanes.length === 6, 'All six courtyard fire ratings must remain on each floor');
     counts.innerFireWindows += innerPanes.length;
     for (const w of b.floor.windows.filter(w => w.outside && w.a[0] > 8 && w.b[0] < 16.8
       && w.a[1] > 16 && w.b[1] < 30.1)) {
@@ -254,8 +254,8 @@ export function checkCourtyardWindows(h, THREE) {
       const dx = (w.b[0] - w.a[0]) / length, dz = (w.b[1] - w.a[1]) / length;
       const normal = new THREE.Vector3(-dz, 0, dx);
       // The south C2″ has a real 600×102 mm return behind its jamb: probe
-      // its glass locally. Added fire bays must be clear through both layers,
-      // including the north cavity and the 2F rest-room open-leaf false wall.
+      // its glass locally. Fire bays must remain clear across the original
+      // retrofit strokes too, including the former false-wall locations.
       const reach = w.innerFireWindow ? .40 : .10;
       for (const t of [.17, .48, .81]) {
         const x = w.a[0] + (w.b[0] - w.a[0]) * t, z = w.a[1] + (w.b[1] - w.a[1]) * t;
@@ -267,7 +267,7 @@ export function checkCourtyardWindows(h, THREE) {
           assert(!hits.some(hit => !hit.object.material.transparent),
             'A solid surface blocks a courtyard window: ' + b.floor.id + 'F / ' + JSON.stringify(w.a));
           assert(new Set(hits.filter(hit => hit.object.material.color?.getHex() === 0xb5dcd2)
-            .map(hit => hit.object)).size === (w.innerFireWindow ? 2 : 1), 'Every physical window layer must remain visible');
+             .map(hit => hit.object)).size === 1, 'Every courtyard window must have one optical surface');
           counts.throughSamples++;
         }
         for (const y of [.30, 2.8]) {
@@ -280,11 +280,11 @@ export function checkCourtyardWindows(h, THREE) {
         assert(!b.collision.clear(x, z, .02, false), 'A restored window must still block walking');
         counts.collisionSamples++;
         if (w.innerFireWindow) {
-          const inner = w.innerFireWindow;
-          const ix = inner.a[0] + (inner.b[0] - inner.a[0]) * t;
-          const iz = inner.a[1] + (inner.b[1] - inner.a[1]) * t;
-          assert(!b.collision.clear(ix, iz, .02, false), 'The inner fire window must block walking too');
-          counts.collisionSamples++;
+          for (const offset of [-w.depth * .35, w.depth * .35]) {
+            assert(!b.collision.clear(x + normal.x * offset, z + normal.z * offset, .02, false),
+              'The compact fire assembly must retain the original opening collision');
+            counts.collisionSamples++;
+          }
         }
       }
     }
@@ -293,13 +293,14 @@ export function checkCourtyardWindows(h, THREE) {
     assert(pier.intersectObject(b.group, true).some(hit => !hit.object.material.transparent),
       'The masonry pier between the windows must remain solid');
     counts.solidSamples++;
-    // The former north 80 mm wall bridge is open only at glass height:
-    // sill and head must continuously cover the complete double assembly.
-    for (const [y, direction] of [[.80, -1], [2.4, 1]]) {
-      const ray = new THREE.Raycaster(new THREE.Vector3(9.43, b.floor.y + y, 16.64),
-        new THREE.Vector3(0, direction, 0), 0, .25);
-      assert(ray.intersectObject(b.group, true).some(hit => !hit.object.material.transparent),
-        'North sill/head must close the space between the two window assemblies');
+    // The sill/head occupy the measured outer opening only. The historical
+    // inner-frame offset is a CAD reference, not an extra wall envelope.
+    for (const y of [.4, 2.8]) for (const side of [-1, 1]) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(9.43, b.floor.y + y, 16.8 + side * .5),
+        new THREE.Vector3(0, 0, -side), 0, 1);
+      const hit = ray.intersectObject(b.group, true).find(hit => !hit.object.material.transparent);
+      assert(hit && Math.abs(hit.point.z - 16.8) <= .125,
+        'North sill/head must stay within the original 240 mm wall');
       counts.solidSamples++;
     }
   }

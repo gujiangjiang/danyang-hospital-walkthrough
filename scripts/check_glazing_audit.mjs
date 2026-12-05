@@ -17,7 +17,8 @@ export function checkAllGlazing(h, THREE, source) {
     return contained;
   };
   const counts = { windows: 0, serviceWindows: 0, glassPartitions: 0, addedFireWindows: 0,
-    sightlines: 0, clearSightlines: 0, retainedJunctionHits: 0, radiationClosureHits: 0, furnitureHits: 0 };
+    sightlines: 0, clearSightlines: 0, retainedJunctionHits: 0, radiationClosureHits: 0,
+    furnitureHits: 0, clinicalEquipmentHits: 0 };
   const junctions = new Set(), furnishings = new Set();
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
@@ -48,9 +49,19 @@ export function checkAllGlazing(h, THREE, source) {
               if (closure) counts.radiationClosureHits++;
               else { counts.retainedJunctionHits++; junctions.add(b.floor.id + 'F ' + junction.label); }
             } else {
-              // Cabinet and bed projections are checked against their placed
-              // furniture footprints, not mistaken for architectural walls.
-              const item = furniture.find(item => inside(p, item.polygon, .16));
+              // Clinical fittings carry their own geometry-derived collision
+              // footprint. Require the hit to belong to that actual fitting;
+              // a nearby equipment footprint must never excuse a backing wall.
+              let equipment;
+              for (let object = hit.object; object && object !== b.group; object = object.parent)
+                if (object.userData.clinicalFootprint) { equipment = object; break; }
+              let item;
+              if (equipment) {
+                const local = equipment.parent.worldToLocal(hit.point.clone());
+                assert(inside([local.x, local.z], equipment.userData.clinicalFootprint),
+                  'Clinical glazing hit outside its collision footprint: ' + context + ' / ' + equipment.name);
+                item = equipment; counts.clinicalEquipmentHits++;
+              } else item = furniture.find(item => inside(p, item.polygon, .16));
               assert(item, 'Unidentified opaque object behind glass: ' + context + ' at ' + p + ' color ' + color);
               counts.furnitureHits++; furnishings.add(b.floor.id + 'F ' + item.name);
             }

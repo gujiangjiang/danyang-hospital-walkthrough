@@ -1,0 +1,116 @@
+export function checkCriticalCare(h, THREE, inPolygon) {
+  const assert = (ok, text) => { if (!ok) throw new Error(text); };
+  const result = { beds: 0, rails: 0, railOpenings: 0, controls: 0, mattressSegments: 0,
+    casterSets: 0, lowVertices: 0, eicuBridges: 0, suspensionPoints: 0, terminals: 0,
+    aisleSamples: 0, playerSteps: 0, resuscitationBeamsRetained: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) {
+    const beds = [], bridges = [];
+    b.group.traverse(o => {
+      if (o.userData.criticalCareBed) beds.push(o);
+      if (o.userData.eicuPendant) bridges.push(o);
+    });
+    assert(beds.length === [16, 1, 9][b.floor.id - 1], '抢救与重症病床须完整安装在原床位');
+    for (const bed of beds) {
+      const parts = { criticalRail: [], criticalBedControl: [], criticalCaster: [], criticalMattress: [] };
+      bed.traverse(o => { for (const key of Object.keys(parts)) if (o.userData[key]) parts[key].push(o); });
+      assert(Object.values(parts).every(p => p.length === 4), '重症床须有四片护栏、四段床垫、四套脚轮与四面控制');
+      for (const rail of parts.criticalRail) {
+        const z = rail.position.z, tall = z < 0 ? .38 : .30, side = Math.sign(rail.position.x);
+        const point = bed.localToWorld(new THREE.Vector3(side * .70, .815 + tall / 2 - .0875, z));
+        const direction = new THREE.Vector3(-side, 0, 0).transformDirection(bed.matrixWorld);
+        const hit = new THREE.Raycaster(point, direction, 0, .36).intersectObject(rail, true);
+        assert(hit.length === 0, '护栏把手须为真正贯通开孔'); result.railOpenings++;
+      }
+      for (const caster of parts.criticalCaster) {
+        const box = new THREE.Box3().setFromObject(caster);
+        assert(Math.abs(box.min.y - b.floor.y) < .002, '重症病床大脚轮须实际落地');
+      }
+      result.beds++; result.rails += 4; result.controls += 4; result.mattressSegments += 4; result.casterSets += 4;
+    }
+    for (const item of [...beds, ...bridges]) {
+      const at = item.getWorldPosition(new THREE.Vector3());
+      const room = b.floor.rooms.find(r => inPolygon(r, at.x, at.z));
+      assert(room && item.userData.clinicalFootprint, '病床和床旁终端须具有实际碰撞');
+      item.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const position = mesh.geometry.attributes.position;
+        for (let i = 0; i < position.count; i++) {
+          const p = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(position, i));
+          if (p.y < b.floor.y + .005 || p.y > b.floor.y + 1.8) continue;
+          assert(inPolygon(room, p.x, p.z) && !b.collision.clear(p.x, p.z, .008, false),
+            '床头尾板、护栏、脚轮和吊梁终端须在原净空间内并参与碰撞'); result.lowVertices++;
+        }
+      });
+    }
+    for (const bridge of bridges) {
+      const mounts = [], terminals = [], monitors = [];
+      bridge.traverse(o => {
+        if (o.userData.eicuSuspension) mounts.push(o);
+        if (o.userData.eicuTerminal) terminals.push(o);
+        if (o.userData.eicuMonitor) monitors.push(o);
+      });
+      assert(mounts.length === 2 && terminals.length === 2 && monitors.length === 1,
+        'EICU须为双端悬吊桥式梁和分置床旁终端');
+      for (const mount of mounts) {
+        const box = new THREE.Box3().setFromObject(mount);
+        assert(Math.abs(box.max.y - b.floor.y - b.floor.ceiling) < .002, '吊梁两端须接至实际吊顶');
+      }
+      result.eicuBridges++; result.suspensionPoints += 2; result.terminals += 2;
+    }
+    if (b.floor.id === 1) for (let i = 1; i <= 16; i++) {
+      const beam = b.group.getObjectByName(`抢救床 ${String(i).padStart(2, '0')} · 吊塔与心电监护`);
+      assert(beam, '抢救大厅原横梁吊臂须保留'); result.resuscitationBeamsRetained++;
+    }
+  }
+  assert(result.eicuBridges === 7, 'EICU七床均须配桥式吊梁');
+  const b = h.built[2], paths = [[[2.55,16.62],[2.55,37.20]],
+    ...[16.62,20.22,24.74,27.55,31.10,33.91,37.20].map(z => [[2.55,z],[1.05,z]])];
+  try {
+    for (const path of paths) {
+      const a = path[0], z = path[1], count = Math.ceil(Math.hypot(z[0]-a[0],z[1]-a[1])/.04);
+      for (let i=0;i<=count;i++) {
+        assert(b.collision.clear(a[0]+(z[0]-a[0])*i/count,a[1]+(z[1]-a[1])*i/count,.4,false),
+          'EICU主通路和各床床尾须保留0.80米净宽'); result.aisleSamples++;
+      }
+      h.go(3,...a,...z); const player=h.player,p=player.position;
+      for (const target of [z,a]) {
+        player.keys.add('KeyW'); player.keyDeadline=Infinity;
+        const steps=Math.ceil(Math.hypot(p.x-target[0],p.z-target[1])/.025);
+        for(let i=0;i<steps+100;i++) {
+          const remaining=Math.hypot(p.x-target[0],p.z-target[1]); if(remaining<.0001)break;
+          player.yaw=Math.atan2(p.x-target[0],p.z-target[1]); player.speed=1.72;
+          const dt=Math.min(.025,remaining)/1.72;
+          for(const door of b.doors)door.update(dt,p,'auto');
+          player.update(dt,b.collision,false); result.playerSteps++;
+        }
+        assert(Math.hypot(p.x-target[0],p.z-target[1])<.001,'EICU床尾实际往返受阻：'+target+' / '+p.x+','+p.z);
+      }
+      player.resetInput();
+    }
+  } finally { h.player.resetInput(); for(const door of b.doors){door.hold=0;door.update(10,null,'manual');} }
+  return result;
+}
+
+export function checkRoomDirectory(h) {
+  const assert = (ok, text) => { if (!ok) throw new Error(text); };
+  const result = { groups: 0, rooms: 0, jumps: 0 };
+  for (const b of h.built) {
+    const views = b.floor.views, groups = b.floor.viewGroups;
+    assert(groups.flatMap(g => g.views).every((v,i) => v === views[i]), '房间列表须按功能区稳定排列');
+    assert(new Set(views.map(v=>v.name)).size===views.length, '房间观察点不可重复');
+    assert(views.every(v=>!/(细节|圆弧|北墙|南墙|导向|吊牌|消火栓|资质牌|计时控制|灯光控制)/.test(v.name)),
+      '用户目录不得显示调试及表面检查机位');
+    h.ui.guide(b.floor.id);
+    const headings=[...document.querySelectorAll('#viewList .view-group h4')];
+    assert(headings.length===groups.length,'地图须显示功能区分组标题');
+    for(const [i,view]of views.entries()) {
+      assert(b.collision.clear(view.x,view.z,.235,false),'房间观察点必须可站立：'+view.name);
+      h.ui.guide(b.floor.id);document.querySelectorAll('#viewList button')[i].click();
+      assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x-view.x,h.player.position.z-view.z)<.01,
+        '地图房间观察点须准确跳转：'+view.name); result.jumps++;
+    }
+    result.groups+=groups.length; result.rooms+=views.length;
+  }
+  return result;
+}
