@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { browserSession } from './browser-session.mjs';
 
@@ -39,6 +40,11 @@ for (const mobile of [false, true]) {
       assert(h.built[0].doors.length===h.built[0].floor.doors.length,'Door count changed');
       return {initial,final,visits,controlStateRetained:true};
     })()`);
+    result.navigation = await browser.evaluate(`(async()=>{
+      const {checkStreamNavigation}=await import('/scripts/check_stream_navigation.mjs');
+      const stairs=await fetch('/src/stairs.json').then(r=>r.json());
+      return checkStreamNavigation(window.__hospital,stairs);
+    })()`);
     await browser.evaluate(`document.getElementById('overviewToggle').click()`);
     await browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function tick(){if(document.body.classList.contains('floor-overview'))return resolve(true);if(performance.now()>end)return reject(new Error('Overview timeout'));requestAnimationFrame(tick);}tick();})`);
     assert.equal(await browser.evaluate(`window.__hospital.built[0].tasks.every(t=>t.group)`), true);
@@ -67,7 +73,8 @@ for (const mobile of [false, true]) {
     results.push({ mobile, browser: browser.version.product, ...result, offlineViewpoints: offline });
   } finally { await browser.close(); }
 }
-const file = path.join(process.env.TEST_ARTIFACTS || results[0]?.output || process.cwd(), 'streaming-validation.json');
+const file = path.join(process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode'), 'streaming-validation.json');
 fs.writeFileSync(file, JSON.stringify(results, null, 2));
 console.log(JSON.stringify({ file, results: results.map(r => ({ mobile: r.mobile, initial: r.initial, final: r.final,
-  visits: r.visits.length, offlineViewpoints: r.offlineViewpoints, controlStateRetained: r.controlStateRetained })) }, null, 2));
+  visits: r.visits.length, offlineViewpoints: r.offlineViewpoints, controlStateRetained: r.controlStateRetained,
+  navigation: r.navigation })) }, null, 2));

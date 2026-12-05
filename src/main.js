@@ -206,7 +206,11 @@ async function run() {
       for (const child of scene.children) if (child !== world.group && !child.isLight) hide(child);
       hide(world.overhead);
       world.group.traverse(object => { if (object.userData.clinicalCeiling) hide(object); });
-      if (!overviewWalls.has(floor)) overviewWalls.set(floor, buildOverviewWalls(world.floor));
+      if (!overviewWalls.has(floor)) {
+        const walls = buildOverviewWalls(world.floor);
+        overviewWalls.set(floor, walls);
+        stream?.resources.retain(walls);
+      }
       scene.add(overviewWalls.get(floor));
       const [x, z, width, height] = MAP_VIEW;
       const centreX = x + width / 2, centreZ = z + height / 2;
@@ -216,6 +220,7 @@ async function run() {
       scene.remove(overviewWalls.get(floor));
       for (const [object, visible] of hiddenForOverview) object.visible = visible;
       hiddenForOverview.clear();
+      if (stream) { stream.resources.release(overviewWalls.get(floor)); overviewWalls.delete(floor); }
     }
     scene.background = active ? overviewBackground : walkthroughBackground;
     ui.overview(active ? floor : null);

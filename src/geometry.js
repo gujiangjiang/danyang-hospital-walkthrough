@@ -256,7 +256,12 @@ export function batch(group) {
     // into independent triangle vertices. Mixed inputs need a trivial index.
     const geometries = meshes.map(({ mesh, local }) => {
       const geo = mesh.geometry.clone();
-      if (!geo.index) geo.setIndex(Array.from({ length: geo.attributes.position.count }, (_, i) => i));
+      if (!geo.index) {
+        const count = geo.attributes.position.count;
+        const index = count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+        for (let i = 0; i < count; i++) index[i] = i;
+        geo.setIndex(new THREE.BufferAttribute(index, 1));
+      }
       geo.applyMatrix4(local);
       for (const attr of Object.keys(geo.attributes)) {
         if (!['position', 'normal', 'uv'].includes(attr)) geo.deleteAttribute(attr);

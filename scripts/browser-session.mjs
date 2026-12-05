@@ -56,7 +56,7 @@ export async function browserSession({ mobile = false } = {}) {
     : { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
   return {
-    command, evaluate, errors, version, output,
+    command, browserCommand: send, evaluate, errors, version, output,
     async navigate(url) {
       await command('Page.navigate', { url });
       return evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+90000;function check(){
@@ -76,7 +76,9 @@ export async function browserSession({ mobile = false } = {}) {
         const timer = setTimeout(() => child.kill('SIGKILL'), 3000);
         try { await exited; } finally { clearTimeout(timer); }
       }
-      child.stderr.destroy(); fs.rmSync(profile, { recursive: true, force: true });
+      child.stderr.destroy();
+      try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+      catch (error) { console.error('Temporary Chrome profile cleanup:', error.message); }
     },
   };
 }

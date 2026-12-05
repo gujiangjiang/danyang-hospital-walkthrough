@@ -75,9 +75,10 @@ export class DetailStream {
     // map only on demand; old reservations must not accumulate across visits.
     let signs;
     const lazySigns = new Proxy({}, { get: (_, key) => (signs ??= wayfinding(group, world.floor, world.decks))[key] });
-    const rig = furnishingRig(group, world.floor, world.collision, lazySigns);
+    const collision = world.collision.detail || world.collision;
+    const rig = furnishingRig(group, world.floor, collision, lazySigns);
     try {
-      world.collision.withOwner(task, () => task.build(rig));
+      collision.withOwner(task, () => task.build(rig));
       batch(group);
       if (task.state) controls(group, (name, control) => {
         if (task.state[name]) Object.assign(control.state, task.state[name]);
@@ -95,7 +96,7 @@ export class DetailStream {
       world.exhibits.push(...rig.exhibits);
       this.loads++;
     } catch (error) {
-      world.collision.removeOwner(task);
+      collision.removeOwner(task);
       this.resources.retain(group); this.resources.release(group);
       throw error;
     }
@@ -108,6 +109,7 @@ export class DetailStream {
     const world = task.world, exhibits = new Set(task.exhibits);
     world.exhibits = world.exhibits.filter(item => !exhibits.has(item));
     world.collision.removeOwner(task);
+    world.collision.detail?.removeOwner(task);
     world.detailGroups.delete(task.group);
     this.resources.release(task.group);
     task.group = null; task.exhibits = null;

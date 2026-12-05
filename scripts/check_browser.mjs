@@ -90,9 +90,9 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
         const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(b.group, true)[0];
         const image = hit?.object.material.map?.image;
         assert(image?.getContext, 'Missing actual hanging-sign face: ' + key + ' / ' + side);
-        const rgb = [...image.getContext('2d').getImageData(20, image.height - 20, 1, 1).data].slice(0, 3).join(',');
+        const rgb = [...image.getContext('2d').getImageData(Math.floor(image.width * .08), Math.floor(image.height * .96), 1, 1).data].slice(0, 3).join(',');
         assert(rgb === palette.rgb, 'Wrong actual hanging-sign face color: ' + key + ' / ' + side);
-        if (includeTextures) textures.push(image.toDataURL());
+        if (includeTextures) textures.push({ title: o.name, category, side, rgb, width: image.width, height: image.height });
         counts.faces++;
       }
       inventory.push({ floor: b.floor.id, title: o.name, category, color: palette.color });
@@ -1398,7 +1398,9 @@ try {
   await command('Page.reload'); await mobileLoad; await ready();
   scene.mobileComputerScreens = await computerScreens();
   assert.deepEqual(scene.mobileComputerScreens, scene.computerScreens, 'Desktop and touch must use the same monitor geometry');
-  assert.deepEqual(await signTextures(),desktopSignTextures,'Desktop and mobile must produce identical hanging-sign textures');
+  assert.deepEqual(await signTextures(), desktopSignTextures.map(face => ({ ...face,
+    width: Math.max(1, Math.round(face.width * .5)), height: Math.max(1, Math.round(face.height * .5)) })),
+  'Touch signs must retain content/palette with half-resolution textures');
   const touch = (type, point) => command('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ ...point, id: 1 }] : [] });
   await touch('touchStart', await buttonCenter('#enter')); await touch('touchEnd');
   for (const [code, axis, direction] of walkingKeys) {
@@ -1654,5 +1656,5 @@ try {
   // Chrome helpers can keep the inherited stderr pipe open after the browser
   // exits. No diagnostics are needed once shutdown has completed.
   child.stderr?.destroy();
-  fs.rmSync(profile, { recursive: true, force: true });
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

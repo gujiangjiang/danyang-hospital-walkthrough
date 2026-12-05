@@ -249,7 +249,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(world.group, true)[0];
     const texture = hit?.object.material.map, image = texture?.image;
     assert(image?.getContext && texture.repeat.x === .4, '警示电子屏缺少滚动纹理');
-    const rgb = [...image.getContext('2d').getImageData(20, image.height - 20, 1, 1).data].slice(0, 3);
+    const rgb = [...image.getContext('2d').getImageData(Math.floor(image.width * .08), Math.floor(image.height * .96), 1, 1).data].slice(0, 3);
     assert(rgb.join(',') === '45,104,72', '所有手术中、放射中屏面均须使用绿色背景');
     warnings.push(o.userData.sign.title);
   });
