@@ -11,6 +11,7 @@ import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishOperatingRoom } from './operating-room.js';
+import { finishEquipment } from './clinical-models.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -166,13 +167,14 @@ function tracedWorktop(rig, runs, seats, plaque) {
 
 function dutyBed(width = .884, length = 2.02) {
   const rest = new THREE.Group();
+  rest.userData.staffBed = { width, length, domestic: true };
   block(rest, finish.greige, 0, .22, 0, .87, .39, 1.99);
   block(rest, MAT.bedSheet, 0, .443, 0, .86, .13, 1.94);
   block(rest, MAT.laminate, 0, .42, -.98, .882, .72, .065);
   block(rest, MAT.bedSheet, 0, .526, -.72, .71, .09, .33);
   block(rest, MAT.blanket, 0, .521, .21, .842, .046, 1.29);
   rest.scale.set(width / .884, 1, length / 2.02);
-  return rest;
+  return finishEquipment(rest);
 }
 
 function furnishClinicDutyRooms(rig, floor) {
@@ -627,11 +629,14 @@ function fitRooms(rig, floor, furnishedClinics) {
         put(prop.lockers(3), tall, [1.26, .47], TURN);
         put(prop.benchRow(2, { color: MAT.fabricGrey }), [[.22, .29], [0, 0]], [1.05, .50]);
         break;
-      case 'duty':
-        fitted = put(prop.hospitalBed({ blanket: true }), [[-.59, .63], [1.0, .62], [0, 0]], [1.02, 2.13], TURN);
+      case 'duty': {
+        const rest = dutyBed(.90, 2.02);
+        rest.name = `${name} · 普通值班床`;
+        fitted = put(rest, [[-.59, .63], [1.0, .62], [0, 0]], [.90, 2.02], TURN);
         put(workPod(name, 1.03), [[.67, -.98], [-.66, -.82]], [1.03, .71]);
         put(prop.cabinet({ w: .66, h: 1.7 }), tall, [.67, .45], TURN);
         break;
+      }
       case 'pharmacy':
         // 原图发药桌、窗口和房内设施由专用场景安装，避免散放柜台。
         break;
