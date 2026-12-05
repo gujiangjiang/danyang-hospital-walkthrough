@@ -8,7 +8,8 @@ import * as prop from './props.js';
 export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],
   ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66],
   pantryCounter: [1.60, .66], pantrySink: [.90, .65], mealCart: [.92, .78],
-  linenCabinet: [1.32, .58], cleanLinenCart: [.86, .80], janitorStation: [1.22, .64] };
+  linenCabinet: [1.32, .58], cleanLinenCart: [.86, .80], janitorStation: [1.22, .64],
+  soiledBin: [.44, .52], soiledCart: [.84, .70], utilitySink: [.60, .64] };
 
 function part(parent, name, type) {
   const group = new THREE.Group(); group.name = name;
@@ -312,6 +313,58 @@ export function janitorStation() {
   return g;
 }
 
+export function soiledBin({ grey = false } = {}) {
+  const g = new THREE.Group(), material = grey ? MAT.plasticGrey : MAT.yellow;
+  g.userData.sealedSoiledBin = { closed: true, casters: 4 };
+  wheels(g, .29, .30, .035);
+  rounded(g, material, 0, .365, 0, .38, .55, .39, .032);
+  const lid = part(g, '完整闭合桶盖', 'soiledLid');
+  rounded(lid, material, 0, .655, 0, .42, .048, .44, .025);
+  cylinder(lid, MAT.darkMetal, 0, .64, -.218, .014, .25, 'x');
+  tube(lid, [[-.065, .68, .02], [-.065, .715, .02], [.065, .715, .02], [.065, .68, .02]], .009, MAT.plasticDark);
+  const pedal = part(g, '脚踏开盖踏板', 'binPedal');
+  rounded(pedal, MAT.darkMetal, 0, .082, .225, .17, .024, .065, .008);
+  for (const x of [-.20, .20]) block(g, MAT.plasticDark, x, .50, -.02, .018, .045, .12);
+  sign(g, 0, .40, .201, 0, .27, .115, grey ? '污物周转' : '污物收集', '加盖存放', { theme: 'emergency' });
+  return g;
+}
+
+export function soiledCart() {
+  const g = new THREE.Group();
+  g.userData.sealedSoiledCart = { closed: true, casters: 4 };
+  wheels(g, .60, .43, .05);
+  rounded(g, MAT.steel, 0, .20, 0, .78, .045, .58, .018);
+  rounded(g, MAT.plasticGrey, 0, .53, 0, .72, .61, .52, .018);
+  const door = part(g, '封闭周转车门', 'soiledCartDoor');
+  block(door, MAT.steel, 0, .53, .27, .67, .56, .018);
+  tube(door, [[.23, .58, .283], [.23, .58, .31], [.23, .72, .31], [.23, .72, .283]], .010, MAT.darkMetal);
+  const lid = part(g, '封闭周转车顶盖', 'soiledCartLid');
+  rounded(lid, MAT.steel, 0, .855, 0, .77, .04, .57, .015);
+  tube(g, [[-.30, .80, -.31], [-.30, 1.08, -.31], [.30, 1.08, -.31], [.30, .80, -.31]], .016, MAT.chrome);
+  sign(g, 0, .44, .283, 0, .45, .115, '污物封闭周转', '', { theme: 'emergency' });
+  return g;
+}
+
+export function utilitySink() {
+  const g = new THREE.Group();
+  const basin = part(g, '污物间单独深清洗池', 'soiledBasin');
+  block(basin, MAT.steel, 0, .57, 0, .53, .025, .53);
+  for (const s of [-1, 1]) {
+    block(basin, MAT.steel, s * .258, .70, 0, .022, .25, .54);
+    block(basin, MAT.steel, 0, .70, s * .258, .54, .25, .022);
+    block(basin, MAT.steel, s * .276, .84, 0, .045, .028, .60);
+    block(basin, MAT.steel, 0, .84, s * .282, .56, .028, .035);
+  }
+  for (const x of [-.24, .24]) for (const z of [-.23, .23]) block(g, MAT.steel, x, .28, z, .032, .56, .032);
+  cylinder(basin, MAT.darkMetal, 0, .584, .04, .026, .003);
+  tube(basin, [[0, .55, .04], [0, .38, .04], [.12, .29, -.19], [.12, .025, -.19]], .017, MAT.plasticGrey);
+  block(g, MAT.steel, 0, .98, -.30, .60, .30, .022);
+  const tap = part(g, '污物清洗池独立龙头', 'soiledTap');
+  tube(tap, [[0, .86, -.26], [0, 1.12, -.26], [0, 1.17, -.10], [0, 1.11, .03], [0, 1.05, .03]], .012, MAT.chrome);
+  block(tap, MAT.blueAccent, .05, .91, -.26, .075, .016, .024);
+  return g;
+}
+
 export const supportFactories = { hotWater: hotWaterStation, cupCabinet,
   ceilingRails: ceilingDryingRails, dryingRack, washTrough, pantryCounter, pantrySink, mealCart,
-  linenCabinet, cleanLinenCart, janitorStation };
+  linenCabinet, cleanLinenCart, janitorStation, soiledBin, soiledCart, utilitySink };

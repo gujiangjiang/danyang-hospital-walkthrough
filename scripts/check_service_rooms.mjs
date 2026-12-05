@@ -62,6 +62,14 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
       if (unit.type === 'janitorStation') assert(parts('janitorBasin').length === 2 && parts('janitorTap').length === 2
         && parts('mopRack').length === 1 && parts('mop').length === 2 && parts('cleaningBucket').length === 1,
         '洁具间须有独立双清洗位、两龙头、拖把卡夹架及清洁桶');
+      if (unit.type === 'soiledBin') assert(parts('soiledLid').length === 1 && parts('binPedal').length === 1
+        && item.userData.sealedSoiledBin?.closed && item.userData.sealedSoiledBin.casters === 4,
+        '污物桶须有完整桶盖、脚踏板及四轮封闭周转结构');
+      if (unit.type === 'soiledCart') assert(parts('soiledCartDoor').length === 1 && parts('soiledCartLid').length === 1
+        && item.userData.sealedSoiledCart?.closed && item.userData.sealedSoiledCart.casters === 4,
+        '污物车须有封闭车门、顶盖及四轮');
+      if (unit.type === 'utilitySink') assert(parts('soiledBasin').length === 1 && parts('soiledTap').length === 1,
+        '原图污物清洗池或独立龙头缺失');
       for (const stack of parts('foldedLinen')) {
         const box = new THREE.Box3().setFromObject(stack), centre = box.getCenter(new THREE.Vector3());
         const cloth = new Set(); stack.traverse(o => { if (o.isMesh) cloth.add(o); });
