@@ -116,10 +116,17 @@ export function checkDoorGlass(h, THREE) {
 
 export function checkDoorReveals(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
-  const counts = { windows: 0, sideSamples: 0, states: 0 };
+  const counts = { windows: 0, shaftLeaves: 0, sideSamples: 0, states: 0 };
   for (const b of h.built) {
     const windows = [];
-    b.group.children[1].traverse(o => { if (o.userData.doorGlass === 'vision') windows.push(o); });
+    b.group.children[1].traverse(o => {
+      if (o.userData.doorGlass === 'vision') windows.push(o);
+      if (o.userData.shaftDoor) {
+        counts.shaftLeaves++;
+        o.traverse(child => assert(!child.userData.doorGlass, 'Inspection door must remain opaque'));
+      }
+    });
+    assert(windows.length === [102, 96, 98][b.floor.id - 1], 'Observation-window floor coverage changed');
     counts.windows += windows.length;
     const probe = () => {
       b.group.updateMatrixWorld(true);
@@ -148,7 +155,8 @@ export function checkDoorReveals(h, THREE) {
     }
     for (const door of b.doors) { door.hold = 0; door.update(10, null, 'manual'); }
   }
-  assert(counts.windows === 321, 'Observation-window coverage changed');
+  // The original 321 glazed leaves include 25 now-reviewed opaque shaft leaves.
+  assert(counts.windows === 296 && counts.shaftLeaves === 25, 'Observation-window/inspection-door coverage changed');
   return counts;
 }
 
