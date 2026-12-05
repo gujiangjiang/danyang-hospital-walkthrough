@@ -11,12 +11,13 @@ from extract_plans import METRES_PER_POINT, ORIGIN, ROOT
 
 # Reviewed masonry/columns, never the WINDOW or curtain-wall frame lines.
 # The 1F southeast return encloses the SLF shaft shown on the original plan.
+# The unhatched west assembly-end strips (49773/62462/60393) are retained as
+# CAD references; they no longer authorize full-height walls behind glazing.
 SOURCES = {
     1: [
         ('西侧妇科横墙端部', 'WALL-增加', [3374, 3385]),
         ('西侧耳鼻喉科横墙', 'WALL', [3166]),
         ('西侧创伤科横墙', 'WALL-增加', [19729]),
-        ('天井西侧102mm短墙', 'WALL-增加', [49773]),
         ('东南斜窗内SLF送风井围墙', 'WALL-增加', [17954, 17955, 17956]),
         ('天井南窗端横墙', 'WALL-增加', [3466]),
         ('西侧真实结构柱', 'COLUMN', [1270, 1272, 1276, 1288]),
@@ -24,7 +25,6 @@ SOURCES = {
     2: [
         ('西侧洗消及手术横墙', 'WALL-增加', [4888, 5083]),
         ('西侧窗边102mm短墙', 'WALL-增加', [31464, 31479]),
-        ('天井西侧102mm短墙', 'WALL-增加', [62462]),
         ('南外窗内横墙回折', 'WALL-增加', [31437]),
         ('天井南窗端横墙', 'WALL-增加', [3762]),
         ('天井南侧600×102mm短墙', 'WALL-增加', [23274]),
@@ -33,7 +33,6 @@ SOURCES = {
     ],
     3: [
         ('西侧病房横墙', 'WALL', [4419]),
-        ('天井西侧102mm短墙', 'WALL-增加', [60393]),
         ('南侧病房分隔墙', 'WALL', [4585]),
         ('东南斜窗内横墙及端部回折', 'WALL', [4750, 4626]),
         ('东侧病房分隔墙', 'WALL', [2964]),

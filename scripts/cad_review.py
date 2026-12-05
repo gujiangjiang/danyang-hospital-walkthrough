@@ -11,6 +11,12 @@ import re
 # 中段为 DOOR 17443–17447 的 M1023 门洞，铰链在北端、门扇向诊室开启。
 PEDIATRIC_DUTY_SCREEN = [(0.080, z) for z in (18.902, 19.448, 20.451, 22.602)]
 
+# Traced end strips beside the courtyard's A-HANDRAIL/window assembly.
+# These unhatched 102 mm outlines do not establish a storey-high masonry wall.
+# The compact glazing preview retains their CAD strokes, while its finished
+# jamb follows the original COLUMN and WINDOW corridor face without an overlay.
+COURTYARD_GLAZING_ENDS = {1: (49773, 49774), 2: (62462, 62463), 3: (60393, 60394)}
+
 
 def reviewed_doors(number):
     def opening(code, a, b, depth, swing=1, split=None, *, kind=None, glazed=False, room=None):

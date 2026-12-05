@@ -2,7 +2,8 @@
 export function checkWindowAssemblies(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const counts = { windows: 0, partitions: 0, fireRatings: 0, opticalRays: 0,
-    frameEdgeRays: 0, wallSections: 0, revealRays: 0, jointRays: 0, collisionSamples: 0 };
+    frameEdgeRays: 0, wallSections: 0, revealRays: 0, jointRays: 0, collisionSamples: 0,
+    flushJambRays: 0, clearWindowEndRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (b, from, direction, reach) => new THREE.Raycaster(from, direction, 0, reach)
     .intersectObject(b.group, true);
@@ -103,6 +104,27 @@ export function checkWindowAssemblies(h, THREE) {
       assert(hit && (!metal || hit.object.material.color?.getHex() === 0x657978),
         'Unconnected CAD frame junction: ' + [id, x, z, y, side]);
       counts.jointRays++;
+    }
+  }
+  // A sparse centre-of-pane audit missed the 698 mm opaque overlay at the
+  // west window end. Check the entire former strip and the original flush
+  // column face from both the corridor and courtyard at several heights.
+  for (const b of h.built) {
+    for (const z of [22.66, 22.80, 22.94]) for (const y of [.20, 1.40, 2.10, 2.80]) {
+      const hit = ray(b, new THREE.Vector3(8.20, b.floor.y + y, z), new THREE.Vector3(1, 0, 0), 1)
+        .find(hit => !hit.object.material.transparent);
+      assert(hit && Math.abs(hit.point.x - 8.61) < .003,
+        'Courtyard column/jamb must retain its original flush corridor face: ' + [b.floor.id, z, y]);
+      counts.flushJambRays++;
+    }
+    for (let i = 0; i < 33; i++) for (const y of [1.4, 1.7, 2.1]) for (const side of [-1, 1]) {
+      const z = 23.05 + i * .02;
+      const hits = ray(b, new THREE.Vector3(8.73 + side * .43, b.floor.y + y, z),
+        new THREE.Vector3(-side, 0, 0), .86);
+      assert(hits.some(hit => hit.object.userData.architecturalGlass), 'West window end pane is missing');
+      assert(!hits.some(hit => !hit.object.material.transparent && ![0x657978, 0x465a55].includes(hit.object.material.color?.getHex())),
+        'Opaque wall covers the courtyard west window end: ' + [b.floor.id, z, y, side]);
+      counts.clearWindowEndRays++;
     }
   }
   assert(counts.windows === 164 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');

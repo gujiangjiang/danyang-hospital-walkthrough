@@ -20,7 +20,7 @@ from shapely.ops import nearest_points, polygonize
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
 from cad_clinical import restore_clinical_rooms
-from cad_review import (BASIN_BANKS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
+from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
@@ -557,6 +557,46 @@ def complete_interior_window_frames(floor, lines):
     return floor
 
 
+def courtyard_glazing_end_finish(floor, page):
+    """Remove the obsolete full-height overlay beside the compact west window.
+
+    Keep the source strip in reference.walls. Its unhatched outline adjoins an
+    A-HANDRAIL run; the original COLUMN and WINDOW share the corridor face.
+    Apply this local correction after cell/precision passes, so changing that
+    assembly never resimplifies unrelated walls, rooms or structural slabs.
+    """
+    drawings = page.get_drawings()
+    source, handrail = (drawings[i] for i in COURTYARD_GLAZING_ENDS[floor['id']])
+    assert source['layer'] == 'WALL-增加' and not source.get('fill')
+    assert handrail['layer'] == 'A-HANDRAIL'
+    assert len(source['items']) == 1 and source['items'][0][0] == 'qu'
+    quad = source['items'][0][1]
+    strip = Polygon([metres(p) for p in [quad.ul, quad.ur, quad.lr, quad.ll]])
+    x, z, X, Z = strip.bounds
+    assert abs(X - x - .1016) < .001 and abs(Z - z - 1.0371) < .001
+    column, = [Polygon(p[0], p[1:]) for p in floor['columns']
+               if Polygon(p[0], p[1:]).distance(strip) < .003
+               and abs(Polygon(p[0], p[1:]).bounds[0] - X) < .003]
+    cx, cz, cX, cZ = column.bounds
+    assert abs(cz - 22.602) < .003 and abs(cZ - 23.0) < .003
+    window, = [w for w in floor['windows'] if w['outside']
+               and math.dist(w['a'], (8.73, cZ)) < .003
+               and math.dist(w['b'], (8.73, 29.39)) < .02]
+    assert abs(window['a'][0] - window['depth'] / 2 - cx) < .003
+    cutout = box(x - .002, cz - .010, cx + .002, Z + .002)
+    result = []
+    for item in floor['walls']:
+        polygon = Polygon(item[0], item[1:])
+        if polygon.intersection(cutout).area < 1e-12:
+            result.append(item)
+        else:
+            result.extend([[list(p) for p in list(ring.coords)[:-1]]
+                           for ring in [part.exterior, *part.interiors]]
+                          for part in polies(polygon.difference(cutout)))
+    floor['walls'] = result
+    return floor
+
+
 def review_glazing(candidates, number, doors, columns):
     """Require a plan note/window symbol; all other spans become masonry."""
     windows, masonry = [], []
@@ -1080,6 +1120,7 @@ def build_floor(page, number):
         **({'clinicalRooms': clinical} if clinical else {}),
     }
     result = complete_interior_window_frames(result, glazing)
+    result = courtyard_glazing_end_finish(result, page)
     if number == 1:
         # A-CURTWALL21547–21555 stops the two fixed screens 97 mm apart.
         # The crossing floor-opening strokes are not masonry. Close this
