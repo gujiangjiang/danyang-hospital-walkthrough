@@ -129,12 +129,25 @@ def review(floor):
                 wall = paths[index]
                 assert wall['layer'] == 'WALL'
                 wall_east = calibrated(wall['rect'].br)[0]
-                assert .0210 < east - wall_east < .0213, '值班室对面柱仅应保留原图约21mm的浅错台'
+                assert .0210 < east - wall_east < .0213, '原柱填充与WALL线的平面差值应约21mm，不代表装修完成面'
             source = Polygon([calibrated(column['rect'].tl), calibrated(column['rect'].tr),
                               calibrated(column['rect'].br), calibrated(column['rect'].bl)])
             model = min((Polygon(p[0], p[1:]) for p in floor['columns']), key=source.hausdorff_distance)
             assert abs(model.bounds[2] - east) < .001, '不得为消除视觉错台移动原承重柱'
-            print(f'3F值班室对面：COLUMN2246东面相对WALL4368/2612凸出 {(east - wall_east) * 1000:.2f} mm，原柱保留')
+            # The lines outside the column in the user's crop are a closed
+            # handrail outline, not another full-height wall/finish boundary.
+            rails = [paths[index] for index in (46230, 46233)]
+            assert all(rail['layer'] == 'A-HANDRAIL' for rail in rails)
+            rail_x = [calibrated(rail['items'][0][1])[0] for rail in rails]
+            assert .042 < abs(rail_x[0] - rail_x[1]) < .043
+            assert all(x > east for x in rail_x)
+            assert all(paths[index]['layer'] == 'A-HANDRAIL'
+                       and any(item[0] == 'c' for item in paths[index]['items']) for index in (46231, 46234))
+            assert paths[46236]['layer'] == 'A-HANDRAIL'
+            cap = paths[46236]['items'][0]
+            assert cap[0] == 'l' and .042 < LineString([calibrated(p) for p in cap[1:]]).length < .043
+            print(f'3F值班室对面：柱填充与WALL线差 {(east - wall_east) * 1000:.2f} mm；'
+                  f'外侧两线为A-HANDRAIL扶手轮廓，宽 {abs(rail_x[0] - rail_x[1]) * 1000:.2f} mm，含圆弧及封端')
     measured = [Polygon(p[0], p[1:]) for p in floor['columns']]
     assert len(original) == len(measured), (floor['id'], '原图与模型柱数量不一致', len(original), len(measured))
     rows, matched = [], set()
