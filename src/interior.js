@@ -11,8 +11,9 @@ import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishOperatingRoom } from './operating-room.js';
-import { finishEquipment } from './clinical-models.js';
+import { clinicalCollision, finishEquipment } from './clinical-models.js';
 import { furnishMeetingRoom } from './meeting-room.js';
+import { furnishInfusion } from './infusion-layout.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -472,19 +473,7 @@ function showcase(rig, floor) {
        { title: '急诊检验 · 病员电梯', sub: 'LABORATORY / LIFTS', arrow: 'arrow-up' });
      banner(7.11, 29.34, 0, 3.31, '急诊手术室', 'OPERATING SUITE', 'arrow-up', 'x',
        { title: 'DSA · 介入检查', sub: 'INTERVENTIONAL RADIOLOGY', arrow: 'arrow-up' });
-    for (const z of [17.36, 18.67, 20.0, 21.29, 23.01, 24.21, 25.41, 26.65, 27.88]) {
-      for (const [i, x] of [22.54, 24.22, 26.19, 27.82].entries()) {
-        if (z > 24.7 && i === 3 && z !== 26.65) continue;
-        for (const s of [-.28, .28]) place(prop.infusionChair(), x + s, z, 0, [.51, .73]);
-        place(prop.ivPole(), x + .45, z - .25, 0, [.15, .15]);
-      }
-    }
-    for (const z of [8.92, 12.11]) {
-      for (const x of z < 10 ? [20.45, 22.5, 24.56, 26.48] : [15.5, 17.5, 19.58, 21.64, 23.65, 25.64]) {
-        place(prop.infusionChair(), x, z, TURN, [.61, .85]);
-        place(prop.ivPole(), x + .04, z + .50, 0, [.17, .17]);
-      }
-    }
+    furnishInfusion(rig, floor);
     signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
     posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
     place(prop.waterDispenser(), 28.12, 23.03, -TURN, [.42, .46]);
@@ -767,7 +756,10 @@ export function furnish(group, floor, collision, signs) {
     if (icu && resusNumber === null) {
       onObject(setup, prop.ceilingArm({ length: .98, monitor: false }), -.29, floor.ceiling - .067, -.69, TURN);
       onObject(setup, prop.patientMonitor(), .66, 1.15, -.71, -.18);
-      onObject(setup, prop.ivPole(), -.75, 0, -.43);
+      const pole = prop.ivPole();
+      onObject(group, pole, x - .75 * Math.cos(yaw) - .43 * Math.sin(yaw), 0,
+        z + .75 * Math.sin(yaw) - .43 * Math.cos(yaw), yaw);
+      clinicalCollision(collision, pole);
     }
     onObject(setup, prop.curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
     onObject(group, setup, x, 0, z, yaw);

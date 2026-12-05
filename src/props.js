@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
+export { infusionChair, ivPole } from './infusion-furniture.js';
 import { scrubStation } from './scrub-stations.js';
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
@@ -531,45 +532,6 @@ export function stretcher() {
     w.rotation.z = Math.PI / 2;
     put(g, w, sx * 0.32, 0.07, sz * 0.62);
   }
-  return g;
-}
-
-export function ivPole() {
-  const g = new THREE.Group();
-  put(g, cyl(0.022, 1.85, MAT.chrome, 10), 0, 0.95, 0);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const leg = box(0.03, 0.03, 0.3, MAT.chrome);
-    leg.position.set(Math.cos(a) * 0.14, 0.03, Math.sin(a) * 0.14);
-    leg.rotation.y = -a;
-    g.add(leg);
-  }
-  put(g, box(0.16, 0.02, 0.02, MAT.chrome), 0, 1.0, 0.24);
-  const bagMat = new THREE.MeshStandardMaterial({ color: 0xdff3f6, transparent: true, opacity: 0.65, roughness: 0.3 });
-  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.05), bagMat);
-  bag.position.set(0, 1.62, 0.26);
-  g.add(bag);
-  put(g, box(0.07, 0.13, 0.09, MAT.plasticGrey), 0, 1.3, 0.25);
-  return g;
-}
-
-export function infusionChair() {
-  const g = new THREE.Group();
-  put(g, box(0.56, 0.1, 0.62, MAT.fabricTeal), 0, 0.44, 0.05);
-  const back = box(0.56, 0.62, 0.1, MAT.fabricTeal);
-  back.position.set(0, 0.76, -0.3);
-  back.rotation.x = -0.28;
-  g.add(back);
-  put(g, box(0.5, 0.16, 0.42, MAT.fabricTeal), 0, 0.34, 0.34);
-  put(g, box(0.16, 0.12, 0.5, MAT.fabricTeal), 0, 0.5, 0.05);
-  for (const s of [-1, 1]) {
-    put(g, box(0.07, 0.04, 0.5, MAT.plasticWhite), s * 0.3, 0.6, 0.02);
-    put(g, box(0.04, 0.3, 0.04, MAT.chrome), s * 0.28, 0.2, 0.3);
-  }
-  put(g, box(0.5, 0.06, 0.05, MAT.chrome), 0, 0.13, 0.26);
-  const pole = ivPole();
-  pole.position.set(-0.38, 0, -0.1);
-  g.add(pole);
   return g;
 }
 
