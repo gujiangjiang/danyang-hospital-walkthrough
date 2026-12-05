@@ -59,6 +59,9 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
         '被服柜须有封闭柜门及分类叠放被服');
       if (unit.type === 'cleanLinenCart') assert(parts('foldedLinen').length === 2 && item.userData.cleanLinenCart.casters === 4,
         '洁净被服周转车配置不完整');
+      if (unit.type === 'janitorStation') assert(parts('janitorBasin').length === 2 && parts('janitorTap').length === 2
+        && parts('mopRack').length === 1 && parts('mop').length === 2 && parts('cleaningBucket').length === 1,
+        '洁具间须有独立双清洗位、两龙头、拖把卡夹架及清洁桶');
       for (const stack of parts('foldedLinen')) {
         const box = new THREE.Box3().setFromObject(stack), centre = box.getCenter(new THREE.Vector3());
         const cloth = new Set(); stack.traverse(o => { if (o.isMesh) cloth.add(o); });
