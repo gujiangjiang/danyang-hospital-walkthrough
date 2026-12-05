@@ -153,12 +153,25 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
           && item.getWorldDirection(new THREE.Vector3()).dot(normal) < -.99;
       });
       assert(chair, '电脑屏幕须居中正对办公椅：' + name);
-      for (const x of [-.275, .275]) for (const z of [-.08, .39]) {
+      // Measure the current model: the old hard-coded rectangle omitted the
+      // right-side mousepad and its downward ray now hits the new mini host.
+      const pcBounds = new THREE.Box3(), inverse = pc.matrixWorld.clone().invert();
+      pc.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const matrix = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+        const vertices = mesh.geometry.attributes.position;
+        for (let i = 0; i < vertices.count; i++) pcBounds.expandByPoint(
+          new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(matrix));
+      });
+      for (const x of [pcBounds.min.x, pcBounds.max.x]) for (const z of [pcBounds.min.z, pcBounds.max.z]) {
         const corner = pc.localToWorld(new THREE.Vector3(x, 0, z));
         assert(inPolygon([tabletop.polygon], corner.x, corner.z), '电脑、键盘或鼠标超出桌面：' + name);
         const down = new THREE.Raycaster(new THREE.Vector3(corner.x, floor.y + .90, corner.z),
           new THREE.Vector3(0, -1, 0), 0, .20);
-        const support = down.intersectObject(group, true).find(hit => !hit.object.material.transparent);
+        const support = down.intersectObject(group, true).find(hit => {
+          for (let node = hit.object; node; node = node.parent) if (node === pc) return false;
+          return !hit.object.material.transparent;
+        });
         assert(support && Math.abs(support.point.y - floor.y - .7525) < .01,
           '电脑完整占地须由实际诊桌台面承托：' + name);
       }

@@ -1,0 +1,23 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "rooms": 11,
+    "computers": 13,
+    "screenSightlines": 13,
+    "devices": 23,
+    "entries": 11,
+    "views": 8,
+    "extendedMousepadRejected": true
+  },
+  "touch": {
+    "rooms": 11,
+    "computers": 13,
+    "screenSightlines": 13,
+    "devices": 23,
+    "entries": 11,
+    "views": 8,
+    "extendedMousepadRejected": true
+  },
+  "date": "2026-12-06",
+  "checkSourceSha256": "4892952b3445a8bfc9936dc5d9ea2062ace5d3c5c678c74c57066b8c390fdc8b"
+}

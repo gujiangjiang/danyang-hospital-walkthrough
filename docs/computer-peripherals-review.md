@@ -8,6 +8,8 @@
 
 桌面与触屏设备仿真各检查70套主机、键盘、鼠标和鼠标垫，840条实际台面承托射线；检查键盘平底、鼠标与垫的方位和颜色差异。原显示器980条正侧背面射线检查继续通过。两间影像房、三楼办公室及二楼值班、示教会议室的完整几何、通路、两种开门模式复验通过。新检查接入完整浏览器回归的桌面及触屏阶段。
 
+完整回归发现旧诊室工位承托检查的固定矩形未覆盖新右侧鼠标垫，向下射线还会先打中新增主机顶面。已改为读取实际电脑几何投影范围，并在承托射线中排除电脑自身，独立逐件检查仍保留。桌面和触屏各复验11间诊室、13个工位、13条屏幕正面视线及23件专科设备；将鼠标垫移出台面的反例必须被拒绝。[工位回归记录](computer-peripherals/workstation-regression.json)保存结果。
+
 - [心电图工位](computer-peripherals/computer-ecg-desktop.jpg)／[触屏](computer-peripherals/computer-ecg-touch.jpg)
 - [CT/DR窗边报告工位](computer-peripherals/computer-imaging-desktop.jpg)
 - [影像阅片工位](computer-peripherals/computer-reading-desktop.jpg)
