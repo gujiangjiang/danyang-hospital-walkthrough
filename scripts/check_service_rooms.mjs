@@ -24,6 +24,8 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
         for (let i = 0; i < vertices.count; i++) {
           const p = new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(matrix);
           assert(inPolygon(room.poly, p.x, p.z), '功能家具越过原房间：' + item.name + ' / ' + [p.x, p.z]);
+          if (layout.northClear !== undefined) assert(p.z >= layout.northClear,
+            '配餐家具不得占用北侧避难区域：' + item.name);
           result.geometryVertices++;
           if (p.y >= .08 && p.y < 1.80) {
             assert(!world.collision.clear(p.x, p.z, .012, false), '功能家具低位外伸缺少碰撞：' + item.name);
@@ -47,6 +49,12 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
         && parts('dryingTowel').length === 2, '落地晾晒架横杆、挂钩衣架或毛巾缺失');
       if (unit.type === 'washTrough') assert(parts('utilityBasin').length === 2 && parts('utilityTap').length === 2,
         '污洗间须有两件真实深池及独立龙头');
+      if (unit.type === 'pantryCounter') assert(parts('microwave').length === 1 && parts('kettle').length === 1,
+        '配餐操作台须有微波炉及热水壶');
+      if (unit.type === 'pantrySink') assert(parts('pantryBasin').length === 1 && parts('pantryTap').length === 1,
+        '配餐间单槽池或龙头缺失');
+      if (unit.type === 'mealCart') assert(parts('coveredMealTray').length === 2 && item.userData.mealCart.casters === 4,
+        '配餐周转车应有带罩餐盘及四只脚轮');
       result.types[unit.type] = (result.types[unit.type] || 0) + 1; result.units++;
     }
     for (const path of layout.routes) for (let k = 1; k < path.length; k++) for (let i = 0; i <= 40; i++) {

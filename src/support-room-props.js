@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block } from './geometry.js';
-import { cylinder, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
+import { cylinder, link, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { sign } from './finishes.js';
 import * as prop from './props.js';
 
 export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],
-  ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66] };
+  ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66],
+  pantryCounter: [1.60, .66], pantrySink: [.90, .65], mealCart: [.92, .78] };
 
 function part(parent, name, type) {
   const group = new THREE.Group(); group.name = name;
@@ -156,5 +157,67 @@ export function washTrough() {
   return g;
 }
 
+export function pantryCounter() {
+  const g = prop.cabinet({ w: 1.56, h: .85, d: .56, doors: 3 });
+  rounded(g, MAT.corian, 0, .878, 0, 1.60, .05, .62, .016);
+  block(g, MAT.steel, 0, .97, -.30, 1.59, .18, .02);
+  const microwave = part(g, '微波炉', 'microwave');
+  rounded(microwave, MAT.plasticWhite, -.37, 1.08, -.035, .58, .35, .43, .018);
+  rounded(microwave, MAT.plasticDark, -.405, 1.08, .185, .45, .27, .018, .018);
+  block(microwave, MAT.darkMetal, -.42, 1.08, .198, .32, .18, .005);
+  for (let i = 0; i < 16; i++) block(microwave, MAT.wallDark, -.57 + i * .020, 1.08, .202, .003, .17, .002);
+  for (let i = 0; i < 9; i++) block(microwave, MAT.wallDark, -.42, 1.00 + i * .020, .202, .31, .003, .002);
+  block(microwave, MAT.chrome, -.18, 1.08, .216, .014, .17, .025);
+  for (const y of [1.04, 1.13]) cylinder(microwave, MAT.darkMetal, -.108, y, .194, .024, .016, 'z');
+  for (const x of [-.58, -.16]) for (const z of [-.18, .11]) cylinder(microwave, MAT.plasticDark, x, .91, z, .025, .028);
+  const kettle = part(g, '电热水壶及底座', 'kettle');
+  block(kettle, MAT.plasticDark, .34, .915, .03, .25, .025, .24);
+  cylinder(kettle, MAT.steel, .34, 1.045, .03, .078, .22);
+  cylinder(kettle, MAT.plasticDark, .34, 1.162, .03, .079, .020);
+  tube(kettle, [[.285, 1.10, .03], [.23, 1.14, .03], [.205, 1.19, .03]], .016, MAT.steel);
+  tube(kettle, [[.405, 1.14, .03], [.46, 1.12, .03], [.47, 1.00, .03], [.405, .97, .03]], .012, MAT.plasticDark);
+  sign(g, 0, .65, .302, 0, .57, .10, '配餐操作台', '', { theme: 'clinical' });
+  return g;
+}
+
+export function pantrySink() {
+  const g = prop.cabinet({ w: .86, h: .63, d: .56 });
+  const basin = part(g, '单槽配餐清洗池', 'pantryBasin');
+  block(basin, MAT.steel, 0, .65, 0, .77, .025, .50);
+  for (const s of [-1, 1]) {
+    block(basin, MAT.steel, s * .386, .76, 0, .028, .23, .56);
+    block(basin, MAT.steel, 0, .76, s * .265, .80, .23, .028);
+    block(basin, MAT.steel, s * .424, .888, 0, .05, .025, .62);
+    block(basin, MAT.steel, 0, .888, s * .294, .85, .025, .035);
+  }
+  cylinder(basin, MAT.darkMetal, 0, .666, .05, .025, .003);
+  const tap = part(g, '配餐池鹅颈龙头', 'pantryTap');
+  tube(tap, [[0, .90, -.27], [0, 1.15, -.27], [0, 1.20, -.12], [0, 1.16, .04], [0, 1.10, .04]], .013, MAT.chrome);
+  block(tap, MAT.chrome, .05, .94, -.27, .078, .017, .025);
+  block(g, MAT.steel, 0, 1.00, -.30, .88, .23, .022);
+  return g;
+}
+
+export function mealCart() {
+  const g = new THREE.Group();
+  g.userData.mealCart = { casters: 4, coveredTrays: 2 };
+  wheels(g, .64, .45, .05);
+  rounded(g, MAT.steel, 0, .22, 0, .81, .045, .57, .014);
+  rounded(g, MAT.plasticWhite, 0, .53, 0, .75, .58, .51, .014);
+  for (const x of [-.18, .18]) {
+    block(g, MAT.steel, x, .53, .266, .35, .55, .015);
+    block(g, MAT.darkMetal, x + (x < 0 ? .14 : -.14), .64, .282, .013, .14, .020);
+    const tray = part(g, '带罩餐盘', 'coveredMealTray');
+    rounded(tray, MAT.steel, x, .865, 0, .32, .025, .34, .018);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(.145, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.steel);
+    dome.position.set(x, .883, 0); tray.add(dome);
+    cylinder(tray, MAT.plasticDark, x, 1.032, 0, .022, .020);
+  }
+  rounded(g, MAT.steel, 0, .84, 0, .84, .045, .60, .014);
+  tube(g, [[-.32, .84, -.32], [-.32, 1.08, -.32], [.32, 1.08, -.32], [.32, .84, -.32]], .018, MAT.chrome);
+  sign(g, 0, .47, .281, 0, .40, .10, '配餐周转车', '', { theme: 'clinical' });
+  return g;
+}
+
 export const supportFactories = { hotWater: hotWaterStation, cupCabinet,
-  ceilingRails: ceilingDryingRails, dryingRack, washTrough };
+  ceilingRails: ceilingDryingRails, dryingRack, washTrough, pantryCounter, pantrySink, mealCart };
