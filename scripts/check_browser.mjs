@@ -15,6 +15,7 @@ import { checkRoomLabels } from './check_room_labels.mjs';
 import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
 import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
 import { checkDynamicSky } from './check_sky.mjs';
+import { checkStairEntries, checkStairEntryRendering } from './check_stair_entries.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -880,6 +881,12 @@ try {
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
+  scene.stairEntries = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return {navigation:(${checkStairEntries.toString()})(window.__hospital,THREE),
+      rendering:(${checkStairEntryRendering.toString()})(window.__hospital,THREE)};
+  })()`);
+  await frames(400); screenshots.push(await capture('lt2-stair-threshold'));
   scene.pharmacyAccess = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkPharmacyAccess.toString()})(window.__hospital,THREE);
@@ -1191,6 +1198,12 @@ try {
   ]){
     await evaluate('window.__hospital.go('+position.join(',')+')');await frames();screenshots.push(await capture(name));
   }
+  scene.mobileStairEntries = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return {navigation:(${checkStairEntries.toString()})(window.__hospital,THREE),
+      rendering:(${checkStairEntryRendering.toString()})(window.__hospital,THREE)};
+  })()`);
+  await frames(400); screenshots.push(await capture('mobile-lt2-stair-threshold'));
   scene.mobileOutdoor = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return {pharmacy:(${checkPharmacyAccess.toString()})(window.__hospital,THREE),

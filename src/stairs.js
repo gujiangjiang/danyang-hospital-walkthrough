@@ -7,6 +7,12 @@ import { outdoorClear, outdoorHeight } from './outdoor-access.js';
 
 const STOREY = 4.5, HALF = STOREY / 2, STEPS = 14;
 const LEVELS = [-STOREY, 0, STOREY, STOREY * 2, STOREY * 3];
+// B1 walls meet the 1F slab at y=0. Their top faces would overlap the
+// finished floor across the real stair doorways, producing a flickering band.
+const basementWallGeometry = new THREE.BoxGeometry(1, 1, 1);
+basementWallGeometry.setIndex([...basementWallGeometry.index.array]
+  .filter(index => basementWallGeometry.getAttribute('normal').getY(index) < .5));
+basementWallGeometry.clearGroups();
 const rect = ([x, z, X, Z]) => [[x, z], [X, z], [X, Z], [x, Z]];
 const inside = (s, x, z) => {
   const [a, b, c, d] = s.bounds;
@@ -20,7 +26,11 @@ export function stairSurface(x, z, currentY, radius = .235) {
   const s = stairAt(x, z);
   if (!s) return null;
   const [a, b, c, d] = s.bounds;
-  if (z < b + radius || z > d - radius || x > c - radius) return null;
+  // Main-floor landings connect through CAD doors at the shaft boundary.
+  // Their actual walls/jambs/leaves are checked by world.collision below.
+  // Only flights, half landings and reserved levels need a perimeter inset.
+  const mainLanding = x <= s.start && currentY >= -.2 && currentY <= 9.2;
+  if (!mainLanding && (z < b + radius || z > d - radius || x > c - radius)) return null;
   const heights = [];
   if (x <= s.start) {
     if (currentY < -.2 || currentY > 9.2) {
@@ -63,22 +73,26 @@ function reservedRoom(group, s, y, top) {
   room.name = `${s.id} · ${top ? '4F' : 'B1'} 预留楼梯间`;
   room.position.y = y;
   group.add(room);
+  const wall = (...dimensions) => {
+    const mesh = block(room, MAT.wall, ...dimensions);
+    if (!top && mesh) mesh.geometry = basementWallGeometry;
+  };
   if (!top) surface(room, [rect(s.bounds)], 0, MAT.stone);
   else {
     surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
     surface(room, [rect(s.bounds)], height, MAT.ceiling, 1, true);
   }
-  block(room, MAT.wall, (x + X) / 2, height / 2, z - .07, X - x + .28, height, .14);
-  block(room, MAT.wall, (x + X) / 2, height / 2, Z + .07, X - x + .28, height, .14);
+  wall((x + X) / 2, height / 2, z - .07, X - x + .28, height, .14);
+  wall((x + X) / 2, height / 2, Z + .07, X - x + .28, height, .14);
   // Follow LT1's chamfer rather than crossing the diagonal exterior wall.
   for (let i = 1; i < s.turn.length - 1; i++) {
     const [a, b] = s.turn[i], [c, d] = s.turn[i + 1];
     const length = Math.hypot(c - a, d - b);
-    block(room, MAT.wall, (a + c) / 2, height / 2, (b + d) / 2, length, height, .14, -Math.atan2(d - b, c - a));
+    wall((a + c) / 2, height / 2, (b + d) / 2, length, height, .14, -Math.atan2(d - b, c - a));
   }
   for (const [lo, hi] of [[z, middle - doorW / 2], [middle + doorW / 2, Z]])
-    block(room, MAT.wall, x - .07, height / 2, (lo + hi) / 2, .14, height, hi - lo);
-  block(room, MAT.wall, x - .07, (doorH + height) / 2, middle, .14, height - doorH, doorW);
+    wall(x - .07, height / 2, (lo + hi) / 2, .14, height, hi - lo);
+  wall(x - .07, (doorH + height) / 2, middle, .14, height - doorH, doorW);
   const door = new THREE.Group();
   door.name = `${s.id} · ${top ? '4F' : 'B1'} 外门（预留锁定）`;
   door.position.set(x, 0, middle); door.rotation.y = Math.PI / 2;

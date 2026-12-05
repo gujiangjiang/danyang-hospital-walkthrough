@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-05",
+  "version": "1.8.27",
+  "browser": "Chrome/158.0.8127.108",
+  "desktopViewport": [
+    1440,
+    1000
+  ],
+  "touchEmulationViewport": [
+    390,
+    844
+  ],
+  "desktop": {
+    "navigation": {
+      "entries": 7,
+      "modes": 14,
+      "walkingSamples": 4422,
+      "floorSamples": 90,
+      "basementWalls": 19
+    },
+    "rendering": {
+      "floors": 3,
+      "frames": 72,
+      "floorPixels": 648,
+      "conflictingPixels": 0
+    }
+  },
+  "touchEmulation": {
+    "navigation": {
+      "entries": 7,
+      "modes": 14,
+      "walkingSamples": 4422,
+      "floorSamples": 90,
+      "basementWalls": 19
+    },
+    "rendering": {
+      "floors": 3,
+      "frames": 72,
+      "floorPixels": 648,
+      "conflictingPixels": 0
+    }
+  },
+  "negativeControl": {
+    "oldBasementWallCapsRestoredInMemory": true,
+    "conflictingPixelsDetected": 106,
+    "restoredAfterCheck": true
+  },
+  "offline": {
+    "initialized": true,
+    "movement": true,
+    "lt2Entered": true,
+    "lt2Exited": true,
+    "developmentInterfaceAbsent": true,
+    "enteredPosition": [
+      10.941929418286314,
+      2.0645719452337588
+    ],
+    "returnedPosition": [
+      10.93862925132074,
+      3.6263556237662584
+    ]
+  },
+  "regression": {
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloorsLocked": 12,
+    "glazingSightlinesPerDevice": 7272,
+    "stairFlightNavigationSamples": 6696,
+    "uncaughtExceptions": 0,
+    "screenshots": 162
+  },
+  "cad": {
+    "plansAndSceneChecks": true,
+    "doorAndStairDataUnchangedFrom": "c72188f",
+    "originalPdfsUnchanged": true
+  }
+}
