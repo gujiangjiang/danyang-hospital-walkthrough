@@ -17,7 +17,8 @@ for (const mobile of [false, true]) {
         await h.go(world.floor.id,view.x,view.z,view.lookX,view.lookZ);
         assert(h.stream.nearReady(world.floor.id,h.player.position),'Missing nearby tasks: '+view.name);
         assert(world.collision.clear(h.player.position.x,h.player.position.z),'Blocked viewpoint: '+view.name);
-        assert(h.built.filter(b=>b!==world).every(b=>b.detailGroups.size===0),'Inactive floor retained');
+        assert(h.built.filter(b=>b!==world).every(b=>b.detailGroups.size===0&&!b.detailRoot),'Inactive floor retained');
+        assert(world.doors.length===world.floor.doors.length,'Active floor door count changed');
         visits.push({floor:world.floor.id,name:view.name,round,...h.stream.stats()});
       }
       await h.go(2,2.8,28.72,2.7,28.05);
@@ -35,7 +36,7 @@ for (const mobile of [false, true]) {
       assert(final.geometryBytes<initial.geometryBytes*1.1,'Resident geometry grew after revisiting');
       assert(final.canvasBytes<=initial.canvasBytes*1.02,'Resident canvases grew after revisiting');
       assert(final.geometryBytes<50*1024*1024,'Initial area geometry exceeded budget');
-      assert(h.built.every(b=>b.doors.length===b.floor.doors.length),'Door count changed');
+      assert(h.built[0].doors.length===h.built[0].floor.doors.length,'Door count changed');
       return {initial,final,visits,controlStateRetained:true};
     })()`);
     await browser.evaluate(`document.getElementById('overviewToggle').click()`);

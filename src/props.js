@@ -1581,6 +1581,7 @@ export function tvDisplay({ w = 1.4, title = '丹阳市人民医院', sub = '急
 }
 
 const reservedQueueCodes = new Set();
+const queueCodesByName = new Map();
 
 function reserveQueueCodes() {
   for (let attempt = 0; attempt < 1200; attempt++) {
@@ -1600,7 +1601,10 @@ function reserveQueueCodes() {
 export function queueDisplay(name) {
   const g = new THREE.Group();
   g.name = `${name} · 竖屏叫号`;
-  const numbers = reserveQueueCodes();
+  // A floor may be released and rebuilt many times. Keep its tiny identifier
+  // state, not the old screen texture, and never reserve a new queue each visit.
+  if (!queueCodesByName.has(name)) queueCodesByName.set(name, reserveQueueCodes());
+  const numbers = queueCodesByName.get(name);
   const tex = canvasTex(432, 768, (ctx, w, h) => {
     ctx.fillStyle = '#edf3f0';
     ctx.fillRect(0, 0, w, h);

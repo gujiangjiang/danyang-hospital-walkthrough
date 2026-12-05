@@ -3,6 +3,7 @@ import { batch } from './geometry.js';
 import { furnishingRig } from './interior.js';
 import { wayfinding } from './wayfinding.js';
 import { SceneResources } from './resources.js';
+import { buildFloorPhases } from './building.js';
 
 export const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 const distance = (task, x, z) => Math.hypot(Math.max(task.bounds[0] - x, 0, x - task.bounds[2]),
@@ -27,6 +28,43 @@ export class DetailStream {
       if (!scene) this.resources.retain(world.group);
       for (const task of world.tasks) task.world = world;
     }
+  }
+
+  ensureShell(world) {
+    if (!world.envelope || world.detailRoot || world.shellBuild) return;
+    world.shellBuild = { phases: buildFloorPhases(world.floor, { streaming: true }), root: null };
+  }
+
+  advanceShell(world) {
+    const build = world.shellBuild, next = build.phases.next();
+    if (!next.done) { build.root = next.value; return; }
+    const detail = next.value;
+    detail.group.position.y = 0;
+    world.group.add(detail.group);
+    this.resources.retain(detail.group);
+    world.detailRoot = detail.group;
+    world.collision.detail = detail.collision;
+    for (const key of ['overhead', 'doors', 'doorControls', 'lights', 'exhibits', 'tasks', 'decks']) world[key] = detail[key];
+    for (const task of world.tasks) { task.world = world; task.state = world.taskStates.get(task.order); }
+    world.envelope.visible = false;
+    world.shellBuild = null;
+    if (this.selection) this.select(this.selection.floor, this.selection.position, this.selection);
+  }
+
+  releaseShell(world) {
+    if (!world.envelope) return;
+    for (const task of world.tasks) {
+      this.unload(task);
+      if (task.state && Object.keys(task.state).length) world.taskStates.set(task.order, task.state);
+    }
+    if (world.detailRoot) this.resources.release(world.detailRoot);
+    if (world.shellBuild) {
+      world.shellBuild.phases.return();
+      if (world.shellBuild.root) { this.resources.retain(world.shellBuild.root); this.resources.release(world.shellBuild.root); }
+    }
+    world.detailRoot = world.shellBuild = world.collision.detail = null;
+    world.tasks = []; world.doors = []; world.doorControls = []; world.lights = []; world.exhibits = [];
+    world.overhead = world.envelope; world.envelope.visible = true;
   }
 
   load(task) {
@@ -78,6 +116,10 @@ export class DetailStream {
 
   select(floor, position, { overview = false, adjacent = null } = {}) {
     this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent };
+    for (const world of this.worlds) {
+      if (world.floor.id === floor || world.floor.id === adjacent) this.ensureShell(world);
+      else if (world.detailRoot || world.shellBuild) this.releaseShell(world);
+    }
     const wanted = [];
     for (const world of this.worlds) for (const task of world.tasks) {
       const onFloor = world.floor.id === floor;
@@ -93,21 +135,29 @@ export class DetailStream {
 
   step(budget = 5) {
     const end = performance.now() + budget;
-    while (this.queue?.length && performance.now() < end) this.load(this.queue.shift());
+    while (performance.now() < end) {
+      const shell = this.worlds.find(world => world.shellBuild);
+      if (shell) this.advanceShell(shell);
+      else if (this.queue?.length) this.load(this.queue.shift());
+      else break;
+    }
   }
 
   nearReady(floor, position) {
-    return this.worlds[floor - 1].tasks.every(task => task.group || distance(task, position.x, position.z) > 4);
+    const world = this.worlds[floor - 1];
+    return (!world.envelope || !!world.detailRoot)
+      && world.tasks.every(task => task.group || distance(task, position.x, position.z) > 4);
   }
 
   async prepare(floor, position, options) {
     this.select(floor, position, options);
-    while (this.queue.length) { this.step(6); await nextFrame(); }
+    while (this.queue.length || this.worlds.some(world => world.shellBuild)) { this.step(6); await nextFrame(); }
   }
 
   stats() {
     return { ...this.resources.stats(), loaded: this.worlds.map(world => ({ floor: world.floor.id,
-      loaded: world.tasks.filter(task => task.group).length, total: world.tasks.length })),
+      loaded: world.tasks.filter(task => task.group).length, total: world.tasks.length,
+      detailedShell: !!world.detailRoot || !world.envelope })),
     queued: this.queue?.length || 0, loads: this.loads, unloads: this.unloads };
   }
 }

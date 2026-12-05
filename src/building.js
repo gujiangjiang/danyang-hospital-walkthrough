@@ -550,7 +550,7 @@ function fitOutCeiling(group, floor, collision) {
   return lights;
 }
 
-export function buildFloor(floor, { streaming = false } = {}) {
+export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const group = new THREE.Group();
   group.name = `${floor.id}F floor model`;
   const still = new THREE.Group();
@@ -559,6 +559,7 @@ export function buildFloor(floor, { streaming = false } = {}) {
   group.add(still, moving, overhead);
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
+  yield group;
   if (floor.id === 1) {
     for (const [x, z, w, d] of COURT_PLANTERS) collision.add([rectangle(x, z, w, d)]);
     for (const z of COURT_BENCHES) collision.add([rectangle(11.1, z, .45, 1.31)]);
@@ -588,22 +589,65 @@ export function buildFloor(floor, { streaming = false } = {}) {
   }
   for (const soffit of floor.soffit ?? floor.slab) surface(overhead, soffit, floor.ceiling, MAT.ceiling, .615, true);
   if (floor.id === 1) surface(overhead, [floor.atrium], 7.54, MAT.ceiling, .72, true);
+  yield group;
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor)];
   walls(still, floor, collision, recesses);
+  yield group;
   glazing(still, floor, collision);
   buildClinicalShell(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
+  yield group;
   const lights = fitOutCeiling(overhead, floor, collision);
   const tasks = [];
   const exhibits = furnish(still, floor, collision, signs, streaming
     ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null);
   floorRoutes(still, floor, collision);
+  yield group;
   batch(still);
   batch(overhead);
   group.position.y = floor.y;
   return { group, overhead, collision, doors: liveDoors, doorControls, lights, exhibits, floor, tasks, decks,
     ...(streaming ? { detailGroups: new Set() } : {}) };
+}
+
+export function buildFloor(floor, options) {
+  const phases = buildFloorPhases(floor, options);
+  let step;
+  do { step = phases.next(); } while (!step.done);
+  return step.value;
+}
+
+// Distant floors retain their measured exterior, window openings and slab,
+// not hundreds of interior doors, signs or equipment. The detailed original
+// model replaces this envelope when walking, riding or jumping to the floor.
+export function buildFloorEnvelope(floor) {
+  const group = new THREE.Group(), envelope = new THREE.Group();
+  group.name = `${floor.id}F floor model`; envelope.name = `${floor.id}F 远景建筑外壳`;
+  group.position.y = floor.y; group.add(envelope);
+  const facade = floor.facade ?? [floor.slab[0][0], floor.court];
+  for (const poly of floor.structureSlab ?? floor.slab) {
+    surface(envelope, poly, 0, MAT.terrazzo, 2.65);
+    sides(envelope, poly, -.29, 0, finish.cladding);
+    surface(envelope, poly, -.29, finish.cladding, 2, true);
+  }
+  for (const poly of [...floor.walls, ...floor.columns]) {
+    const faces = enclosureFaces(poly, facade).filter(face => face.outside || face.stair);
+    drawSides(envelope, faces, 0, skinTop, MAT.wall);
+  }
+  const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
+  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside), glazingJoints: [] }, new CollisionMap(floor.slab));
+  for (const item of floor.doors) {
+    const edge = span(item.a, item.b);
+    if (boundaryDistanceSq(facade, edge.x, edge.z) > .3 ** 2) continue;
+    const high = item.height ?? 2.3;
+    cladSpan(envelope, MAT.wall, edge, high, skinTop, item.depth || .18, facade);
+    block(envelope, item.glazed || ['auto', 'entrance'].includes(item.type) ? finish.glass : finish.fireDoorLeaf,
+      edge.x, high / 2, edge.z, edge.length, high, .04, edge.yaw);
+  }
+  batch(envelope);
+  return { floor, group, envelope, collision, doors: [], doorControls: [], lights: [], exhibits: [], tasks: [],
+    detailGroups: new Set(), taskStates: new Map(), overhead: envelope };
 }
 
 // Walking walls are mostly vertical skins. In the orthographic view their

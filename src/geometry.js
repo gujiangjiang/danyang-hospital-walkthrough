@@ -217,7 +217,7 @@ export class CollisionMap {
       if (blocks && (!includeClosed || !blocks())) continue;
       if (inPolygon(polygon, x, z) || boundaryDistanceSq(polygon, x, z) < r * r) return false;
     }
-    return true;
+    return !this.detail || this.detail.clear(x, z, r, includeClosed, height);
   }
 
   closest(x, z, range = 1.8, radius = .235) {

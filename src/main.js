@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildFloor, buildOverviewWalls } from './building.js';
+import { buildFloor, buildFloorEnvelope, buildOverviewWalls } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
 import { buildUpperFacade } from './facade.js';
@@ -177,7 +177,7 @@ async function run() {
   const streaming = !(import.meta.env.DEV && new URLSearchParams(location.search).get('scene') === 'full');
   const built = [];
   for (const f of FLOORS) {
-    const world = buildFloor(f, { streaming });
+    const world = streaming ? buildFloorEnvelope(f) : buildFloor(f);
     built.push(world); scene.add(world.group);
     await nextFrame();
   }
@@ -429,7 +429,9 @@ async function run() {
         streamTime = .2;
         const lower = THREE.MathUtils.clamp(Math.floor(p.y / 4.5) + 1, 1, 3);
         const upper = THREE.MathUtils.clamp(Math.ceil(p.y / 4.5) + 1, 1, 3);
-        const adjacent = staircases.at(p.x, p.z) ? floor === lower ? upper : lower : null;
+        const adjacent = staircases.at(p.x, p.z) ? lower === upper
+          ? floor < built.length ? floor + 1 : floor - 1
+          : floor === lower ? upper : lower : null;
         stream.select(traveling?.stop || floor, p, { adjacent });
       }
       stream.step();

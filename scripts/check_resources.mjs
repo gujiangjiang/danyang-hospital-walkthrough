@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { batch, block } from '../src/geometry.js';
+import { batch, block, CollisionMap, rectangle } from '../src/geometry.js';
 import { reusableModel, SceneResources, WeakCache } from '../src/resources.js';
 
 const material = new THREE.MeshBasicMaterial();
@@ -30,4 +30,12 @@ batch(group);
 assert.equal(group.children.length, 1);
 assert.equal(group.children[0].geometry.index.count / 3, 24);
 assert.equal(group.children[0].geometry.attributes.position.count, 48);
+const collision = new CollisionMap([[rectangle(0, 0, 10, 10)]]), owner = {};
+collision.withOwner(owner, () => collision.add([rectangle(0, 0, 1, 1)]));
+assert.equal(collision.clear(0, 0), false);
+collision.removeOwner(owner); assert.equal(collision.clear(0, 0), true);
+collision.detail = new CollisionMap(collision.slab);
+collision.detail.add([rectangle(0, 0, 1, 1)]);
+assert.equal(collision.clear(0, 0), false);
+collision.detail = null; assert.equal(collision.clear(0, 0), true);
 console.log('共享几何、实例隔离、引用计数释放、缓存失效及索引合并检查通过。');

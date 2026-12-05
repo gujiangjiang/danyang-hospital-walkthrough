@@ -635,7 +635,7 @@ try {
       active:document.activeElement?.outerHTML.slice(0,150),
       events:window.__dragTrace,
     }))()`)));
-    const { data } = await command('Page.captureScreenshot', { format: 'png' });
+    const { data } = await command('Page.captureScreenshot', { format: 'png' }, 120000);
     fs.writeFileSync(path.join(output, 'hospital-drag-failure.png'), Buffer.from(data, 'base64'));
   }
   assert.notEqual(dragged, yaw, 'Chrome: left drag must turn');
@@ -951,7 +951,7 @@ try {
   scene.computerScreens = await computerScreens();
   await frames();
   const capture = async name => {
-    const { data } = await command('Page.captureScreenshot', { format: 'png' });
+    const { data } = await command('Page.captureScreenshot', { format: 'png' }, 120000);
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
@@ -1125,12 +1125,15 @@ try {
         if(!button)return null;button.closest('details').open=true;button.scrollIntoView({block:'center'});const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
       })()`);
       assert.ok(point,'触屏房间目录缺少：'+name); await frames(50); await tap(point);
+      await evaluate(`new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open)return resolve();requestAnimationFrame(tick);}tick();})`);
       assert.equal(await evaluate('document.getElementById("guide").open'),false,'触屏房间跳转失败：'+name);
     } else {
-      assert.equal(await evaluate(`(()=>{
+      assert.equal(await evaluate(`(async()=>{
         document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[${floor-1}].click();
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
-        if(!button)return false;button.click();return !document.getElementById('guide').open;
+        if(!button)return false;button.click();
+        await new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open)return resolve();requestAnimationFrame(tick);}tick();});
+        return true;
       })()`),true,'楼层地图房间不可用：'+name);
     }
     await frames(220);
@@ -1546,6 +1549,7 @@ try {
   const offline = await evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){const button=document.getElementById('enter');if(button&&!button.disabled){button.click();return resolve(!document.getElementById('hud').hidden&&document.getElementById('scene').width>0)}if(performance.now()>end)return reject(new Error('Offline build did not initialize'));requestAnimationFrame(check)}check()})`);
   assert.equal(offline, true, 'Offline single-file build must initialize without a server');
   assert.equal(await evaluate('typeof window.__hospital'),'undefined','Production must not expose its development scene interface');
+  await evaluate(`window.__waitRoomJump=()=>new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open)return resolve();if(performance.now()>end)return reject(new Error('Room preparation timeout'));requestAnimationFrame(tick);}tick();})`);
   await evaluate(`(${installReviewMapProbe.toString()})([-3.1,-2.75,70.4,49.9])`);
   offlineReview=true;
   const miniMapImage = () => evaluate('document.getElementById("miniCanvas").toDataURL()');
@@ -1558,15 +1562,15 @@ try {
   await frames();
   assert.equal(await miniMapImage(), offlineStopped, 'Offline: releasing forward must stop even with Shift held');
   await key('keyUp', 'ShiftLeft');
-  const offlinePharmacy = await evaluate(`(()=>{document.getElementById('openGuide').click();const button=[...document.querySelectorAll('#viewList button')].find(b=>/急诊药房取药窗口|Emergency Pharmacy Collection Window/.test(b.textContent));if(!button)return false;button.click();return !document.getElementById('guide').open})()`);
+  const offlinePharmacy = await evaluate(`(async()=>{document.getElementById('openGuide').click();const button=[...document.querySelectorAll('#viewList button')].find(b=>/急诊药房取药窗口|Emergency Pharmacy Collection Window/.test(b.textContent));if(!button)return false;button.click();await window.__waitRoomJump();return true;})()`);
   assert.equal(offlinePharmacy, true, 'Offline build must include the pharmacy map viewpoint');
   await frames(); screenshots.push(await capture('pharmacy-offline'));
-  const offlineEicu = await evaluate(`(()=>{
+  const offlineEicu = await evaluate(`(async()=>{
     document.getElementById('openGuide').click();
     document.querySelectorAll('#guideTabs button')[2].click();
     const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent==='EICU');
     if(!button)return false;
-    button.click();return !document.getElementById('guide').open;
+    button.click();await window.__waitRoomJump();return true;
   })()`);
   assert.equal(offlineEicu, true, 'Offline build must include the EICU map viewpoint');
   await frames(); screenshots.push(await capture('eicu-offline'));
@@ -1585,40 +1589,40 @@ try {
     await frames(250);screenshots.push(await capture('glazing-offline-'+name));
     scene.offlineGlazingViews.push({floor,room,source:'public-room-map-and-real-mouse-input'});
   }
-  const offlinePediatrics = await evaluate(`(()=>{
+  const offlinePediatrics = await evaluate(`(async()=>{
     for (const label of [/^(急诊儿科|Emergency Pediatrics)$/, /^(儿科值班室|Pediatrics Staff Room)$/]) {
       document.getElementById('openGuide').click(); document.querySelectorAll('#guideTabs button')[1].click();
       const button=[...document.querySelectorAll('#viewList button')].find(b=>label.test(b.querySelector('strong')?.textContent));
-      if(!button)return false; button.click(); if(document.getElementById('guide').open)return false;
+      if(!button)return false; button.click(); await window.__waitRoomJump();
     } return true;
   })()`);
   assert.equal(offlinePediatrics,true,'Offline map must include both pediatrics viewpoints');
   await frames();screenshots.push(await capture('pediatrics-offline'));
-  const offlineClinicViews = await evaluate(`(()=>{
+  const offlineClinicViews = await evaluate(`(async()=>{
     let count=0;
     for(const [floor,name] of [[0,'妇产科值班室'],[0,'心电科值班室'],[0,'口腔科值班室'],
       [0,'胸痛卒中科值班室'],[0,'眼科值班室'],[0,'耳鼻喉科值班室'],[0,'创伤科值班室'],
       [1,'儿科值班室'],[0,'急诊妇科']]){
       document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[floor].click();
       const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
-      if(!button)return count;button.click();if(document.getElementById('guide').open)return count;count++;
+      if(!button)return count;button.click();await window.__waitRoomJump();count++;
     }return count;
   })()`);
   assert.equal(offlineClinicViews,9,'Offline map must include all eight staff rooms and gynecology');
   await frames();screenshots.push(await capture('gynecology-privacy-offline'));
-  const offlineDentistry = await evaluate(`(()=>{
+  const offlineDentistry = await evaluate(`(async()=>{
     document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
     const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent==='急诊口腔科');
-    if(!button)return false;button.click();return !document.getElementById('guide').open;
+    if(!button)return false;button.click();await window.__waitRoomJump();return true;
   })()`);
   assert.equal(offlineDentistry,true,'Offline map must include the rebuilt dental unit viewpoint');
   await frames();screenshots.push(await capture('dentistry-offline'));
-  const offlineMedicalViews = await evaluate(`(()=>{
+  const offlineMedicalViews = await evaluate(`(async()=>{
     const names=['急诊手术室','刷手准备','DSA 控制室','DSA'];let count=0;
     for(const name of names){
       document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[1].click();
       const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
-      if(!button)return count;button.click();if(document.getElementById('guide').open)return count;count++;
+      if(!button)return count;button.click();await window.__waitRoomJump();count++;
     }return count;
   })()`);
   assert.equal(offlineMedicalViews,4,'Offline directory must include the operating room, scrub preparation and both DSA rooms');
