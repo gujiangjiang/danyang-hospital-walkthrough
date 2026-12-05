@@ -1,0 +1,750 @@
+{
+  "date": "2026-12-05",
+  "version": "1.9.1",
+  "checkedApplicationCommit": "19d7a229397648f4022eb4f69aead8c9fc35c5c8",
+  "browser": "Chrome/158.0.8127.108",
+  "desktopViewport": [
+    1440,
+    1000
+  ],
+  "touchEmulationViewport": [
+    390,
+    844
+  ],
+  "desktop": {
+    "joints": {
+      "junctionRays": 3384,
+      "slabTopRays": 889,
+      "setbackRays": 60,
+      "slabUndersides": 3
+    },
+    "tower": {
+      "floors": 12,
+      "windows": 564,
+      "solidBands": 1128,
+      "cornerRays": 1224,
+      "roofSamples": 3,
+      "views": 2,
+      "walkingSamples": 1577,
+      "approachEdgeRays": 18
+    },
+    "entrances": {
+      "doorPairs": 12,
+      "walkingSamples": 21282,
+      "supportSamples": 27,
+      "columnSamples": 12
+    },
+    "handrails": {
+      "junctions": 36,
+      "railSamples": 315,
+      "posts": 162
+    },
+    "soffits": {
+      "flights": 24,
+      "treads": 336,
+      "soffitSamples": 192,
+      "landingEdges": 12
+    },
+    "wallRails": {
+      "landings": 12,
+      "clearRays": 672
+    },
+    "enclosures": {
+      "floors": 3,
+      "wallRays": 3023,
+      "columnRays": 100,
+      "headerRays": 521,
+      "windowRays": 33,
+      "openLandingBoundaries": 22
+    },
+    "landingJoints": {
+      "platforms": 9,
+      "edgeRays": 262,
+      "reservedWallRays": 324
+    },
+    "travel": {
+      "routes": 6,
+      "walkingSamples": 7416,
+      "supportRays": 972,
+      "headroomRays": 972,
+      "minimumHeadroom": 2.25
+    }
+  },
+  "touchEmulation": {
+    "joints": {
+      "junctionRays": 3384,
+      "slabTopRays": 889,
+      "setbackRays": 60,
+      "slabUndersides": 3
+    },
+    "tower": {
+      "floors": 12,
+      "windows": 564,
+      "solidBands": 1128,
+      "cornerRays": 1224,
+      "roofSamples": 3,
+      "views": 2,
+      "walkingSamples": 1577,
+      "approachEdgeRays": 18
+    },
+    "entrances": {
+      "doorPairs": 12,
+      "walkingSamples": 21282,
+      "supportSamples": 27,
+      "columnSamples": 12
+    },
+    "handrails": {
+      "junctions": 36,
+      "railSamples": 315,
+      "posts": 162
+    },
+    "soffits": {
+      "flights": 24,
+      "treads": 336,
+      "soffitSamples": 192,
+      "landingEdges": 12
+    },
+    "wallRails": {
+      "landings": 12,
+      "clearRays": 672
+    },
+    "enclosures": {
+      "floors": 3,
+      "wallRays": 3023,
+      "columnRays": 100,
+      "headerRays": 521,
+      "windowRays": 33,
+      "openLandingBoundaries": 22
+    },
+    "landingJoints": {
+      "platforms": 9,
+      "edgeRays": 262,
+      "reservedWallRays": 324
+    },
+    "travel": {
+      "routes": 6,
+      "walkingSamples": 7416,
+      "supportRays": 972,
+      "headroomRays": 972,
+      "minimumHeadroom": 2.25
+    }
+  },
+  "negativeControls": {
+    "baseline": "ecd74081337b2ad297e2923bea2ff3275057bf31",
+    "original190Scene": {
+      "enclosures": {
+        "ok": false,
+        "error": "楼梯围护存在空洞或异常饰面：{\"total\":1752,\"examples\":[{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.48,\"at\":[47.753461538461536,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.86,\"at\":[47.753461538461536,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.16,\"at\":[47.753461538461536,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.32,\"at\":[47.753461538461536,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.48,\"at\":[47.753461538461536,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.48,\"at\":[48.160384615384615,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.86,\"at\":[48.160384615384615,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.16,\"at\":[48.160384615384615,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.32,\"at\":[48.160384615384615,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.48,\"at\":[48.160384615384615,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.48,\"at\":[48.56730769230769,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":3.86,\"at\":[48.56730769230769,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.16,\"at\":[48.56730769230769,8.251000000000001]},{\"floor\":1,\"stair\":\"LT1\",\"kind\":\"doors\",\"y\":4.32,\"at\":[48.56730769230769,8.251000000000001]}]}"
+      },
+      "wallRails": {
+        "ok": false,
+        "error": "LT1 -4.5m 半平台靠墙仍有栏杆：51.368750000000006,-1.27,8.362999909879282"
+      },
+      "handrails": {
+        "ok": false,
+        "error": "扶手交接处存在重叠立杆"
+      },
+      "soffits": {
+        "ok": true,
+        "value": {
+          "flights": 24,
+          "treads": 336,
+          "soffitSamples": 192,
+          "landingEdges": 12
+        }
+      },
+      "landingJoints": {
+        "ok": false,
+        "error": "LT1 1F 半平台未接到CAD内墙线：52.74203703703704,8.285"
+      },
+      "travel": {
+        "ok": true,
+        "value": {
+          "routes": 6,
+          "walkingSamples": 7416,
+          "supportRays": 972,
+          "headroomRays": 972,
+          "minimumHeadroom": 2.25
+        }
+      }
+    },
+    "oldSharedHeadCapDetectedByExistingThresholdCheck": true
+  },
+  "regression": {
+    "desktopInput": {
+      "firstEntryDirections": true,
+      "shiftReleaseOrders": true,
+      "sustainedSprint": true,
+      "missingRelease": true,
+      "immediateReverse": true,
+      "crossSourceReverse": true,
+      "escapeStop": true,
+      "moveButtonDirections": true,
+      "moveButtonRelease": true,
+      "hover": true,
+      "leftDrag": true,
+      "mouseRelease": true,
+      "pointerLock": false
+    },
+    "desktopStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "touchStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "columnCladding": {
+      "columns": 253,
+      "sharedCanopyRecords": 4,
+      "exterior": 1155,
+      "stairFaces": 81,
+      "flush": 1761,
+      "exposed": 6012,
+      "boundarySamples": 9009,
+      "courtyardViews": 18,
+      "cadJoints": 24
+    },
+    "desktopGlazingAudit": {
+      "windows": 166,
+      "serviceWindows": 2,
+      "glassPartitions": 4,
+      "addedFireWindows": 20,
+      "sightlines": 7272,
+      "clearSightlines": 6810,
+      "retainedJunctionHits": 192,
+      "radiationClosureHits": 144,
+      "furnitureHits": 145,
+      "retainedJunctions": [
+        "1F 东南斜窗内SLF送风井围墙",
+        "1F 天井南窗端横墙",
+        "1F 天井西侧102mm短墙",
+        "1F 西侧创伤科横墙",
+        "1F 西侧妇科横墙端部",
+        "1F 西侧真实结构柱",
+        "1F 西侧耳鼻喉科横墙",
+        "2F 东南斜窗内真实横墙",
+        "2F 南侧排烟长窗内真实结构柱",
+        "2F 南外窗内横墙回折",
+        "2F 天井南侧600×102mm短墙",
+        "2F 天井南窗端横墙",
+        "2F 天井西侧102mm短墙",
+        "2F 西侧洗消及手术横墙",
+        "2F 西侧窗边102mm短墙",
+        "3F 东侧病房分隔墙",
+        "3F 东南斜窗内横墙及端部回折",
+        "3F 北侧病房卫生间侧墙",
+        "3F 南侧病房分隔墙",
+        "3F 天井南侧600×102mm短墙",
+        "3F 天井南窗端横墙",
+        "3F 天井西侧102mm短墙",
+        "3F 西侧病房横墙"
+      ],
+      "furnishings": [
+        "1F 创伤科值班室 · 床尾衣柜",
+        "1F 口腔科值班室 · 床尾衣柜",
+        "1F 女卫生间 · 蹲式厕位",
+        "1F 妇产科值班室 · 床尾衣柜",
+        "1F 心电科值班室 · 床尾衣柜",
+        "1F 抢救床 15",
+        "1F 更衣室 · 室内陈设",
+        "1F 男卫生间 · 蹲式厕位",
+        "1F 眼科值班室 · 床尾衣柜",
+        "1F 耳鼻喉科值班室 · 床尾衣柜",
+        "1F 胸痛卒中科值班室 · 床尾衣柜",
+        "2F 儿科值班室 · 床尾衣柜",
+        "2F 室内家具",
+        "2F 工具间 · 室内陈设",
+        "2F 污物库 · 室内陈设",
+        "3F 卫生间 · 蹲式厕位",
+        "3F 库房 · 室内陈设",
+        "3F 病房床位"
+      ]
+    },
+    "touchGlazingAudit": {
+      "screens": {
+        "glassSightlines": 114,
+        "sillFaces": 24,
+        "collisions": 19,
+        "privacyPanes": 4,
+        "doorModes": 4,
+        "walkingSamples": 84
+      },
+      "exterior": {
+        "sightlines": 60,
+        "protectedWallFaces": 12
+      },
+      "northFireWindows": {
+        "addedPanes": 20,
+        "northBays": 2,
+        "sightlines": 60,
+        "sillHeads": 20,
+        "collisions": 20
+      },
+      "all": {
+        "windows": 166,
+        "serviceWindows": 2,
+        "glassPartitions": 4,
+        "addedFireWindows": 20,
+        "sightlines": 7272,
+        "clearSightlines": 6806,
+        "retainedJunctionHits": 192,
+        "radiationClosureHits": 144,
+        "furnitureHits": 149,
+        "retainedJunctions": [
+          "1F 东南斜窗内SLF送风井围墙",
+          "1F 天井南窗端横墙",
+          "1F 天井西侧102mm短墙",
+          "1F 西侧创伤科横墙",
+          "1F 西侧妇科横墙端部",
+          "1F 西侧真实结构柱",
+          "1F 西侧耳鼻喉科横墙",
+          "2F 东南斜窗内真实横墙",
+          "2F 南侧排烟长窗内真实结构柱",
+          "2F 南外窗内横墙回折",
+          "2F 天井南侧600×102mm短墙",
+          "2F 天井南窗端横墙",
+          "2F 天井西侧102mm短墙",
+          "2F 西侧洗消及手术横墙",
+          "2F 西侧窗边102mm短墙",
+          "3F 东侧病房分隔墙",
+          "3F 东南斜窗内横墙及端部回折",
+          "3F 北侧病房卫生间侧墙",
+          "3F 南侧病房分隔墙",
+          "3F 天井南侧600×102mm短墙",
+          "3F 天井南窗端横墙",
+          "3F 天井西侧102mm短墙",
+          "3F 西侧病房横墙"
+        ],
+        "furnishings": [
+          "1F 创伤科值班室 · 床尾衣柜",
+          "1F 口腔科值班室 · 床尾衣柜",
+          "1F 女卫生间 · 蹲式厕位",
+          "1F 妇产科值班室 · 床尾衣柜",
+          "1F 心电科值班室 · 床尾衣柜",
+          "1F 抢救床 15",
+          "1F 更衣室 · 室内陈设",
+          "1F 男卫生间 · 蹲式厕位",
+          "1F 眼科值班室 · 床尾衣柜",
+          "1F 耳鼻喉科值班室 · 床尾衣柜",
+          "1F 胸痛卒中科值班室 · 床尾衣柜",
+          "2F 儿科值班室 · 床尾衣柜",
+          "2F 室内家具",
+          "2F 工具间 · 室内陈设",
+          "2F 污物库 · 室内陈设",
+          "2F 试剂库 · 室内陈设",
+          "3F 卫生间 · 蹲式厕位",
+          "3F 库房 · 室内陈设",
+          "3F 病房床位"
+        ]
+      }
+    },
+    "doorGlass": {
+      "leaf": 27,
+      "vision": 321,
+      "transom": 21,
+      "raySamples": 2214,
+      "openStates": 6
+    },
+    "ordinaryDoorModes": 3,
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloorsLocked": 12,
+    "stairFlightNavigationSamples": 6696,
+    "uncaughtExceptions": 0,
+    "screenshots": 207,
+    "newStairScreenshots": 24
+  },
+  "offline": {
+    "initialized": true,
+    "movement": true,
+    "exteriorViews": [
+      "急诊至住院入口平台",
+      "住院楼15层外观",
+      "天井侧外立面"
+    ],
+    "developmentInterfaceAbsent": true
+  },
+  "standaloneChecksPassed": [
+    "check_plans.py",
+    "check_scene.py",
+    "check_columns.py",
+    "check_annotations.py",
+    "check_walls.py",
+    "check_courtyard.py",
+    "check_windows.py",
+    "check_eicu_glazing.py",
+    "check_glass_screens.py",
+    "check_sampling_column.py",
+    "check_window_envelopes.py",
+    "check_glazing_junctions.py",
+    "check_exterior_cad.py",
+    "check_stair_cad.py",
+    "check_clearance.mjs",
+    "check_restrooms.mjs",
+    "check_pharmacy.mjs",
+    "check_input.mjs",
+    "check_navigation.mjs"
+  ],
+  "checksRepeatedAfterHeadCapFix": [
+    "check_plans.py",
+    "check_scene.py",
+    "checkStairEntries",
+    "checkStairEntryRendering",
+    "checkStairEnclosures",
+    "checkExteriorJoints"
+  ],
+  "cad": {
+    "baseline": "ecd74081337b2ad297e2923bea2ff3275057bf31",
+    "floorFields": {
+      "1": {
+        "doors": true,
+        "windows": true,
+        "passages": true,
+        "columns": true,
+        "lifts": true,
+        "atrium": true,
+        "court": true,
+        "exteriorCanopies": true,
+        "exteriorAccess": true,
+        "labels": true,
+        "washbasins": true,
+        "basinBanks": true,
+        "exteriorPlazas": true
+      },
+      "2": {
+        "doors": true,
+        "windows": true,
+        "passages": true,
+        "columns": true,
+        "lifts": true,
+        "atrium": true,
+        "court": true,
+        "exteriorCanopies": true,
+        "exteriorAccess": true,
+        "labels": true,
+        "washbasins": true,
+        "basinBanks": true
+      },
+      "3": {
+        "doors": true,
+        "windows": true,
+        "passages": true,
+        "columns": true,
+        "lifts": true,
+        "atrium": true,
+        "court": true,
+        "exteriorCanopies": true,
+        "exteriorAccess": true,
+        "labels": true,
+        "washbasins": true,
+        "basinBanks": true
+      }
+    },
+    "stairFields": {
+      "LT1": {
+        "bounds": true,
+        "start": true,
+        "end": true,
+        "north": true,
+        "south": true,
+        "ascending": true,
+        "turn": true,
+        "separator": true
+      },
+      "LT2": {
+        "bounds": true,
+        "start": true,
+        "end": true,
+        "north": true,
+        "south": true,
+        "ascending": true,
+        "turn": true,
+        "separator": true
+      },
+      "LT3": {
+        "bounds": true,
+        "start": true,
+        "end": true,
+        "north": true,
+        "south": true,
+        "ascending": true,
+        "turn": true,
+        "separator": true
+      }
+    },
+    "originalPdfsUnchanged": true,
+    "pdfSha256": {
+      "blueprints/建筑_14_一层平面图_A0(2).pdf": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f",
+      "blueprints/建筑_15_二层平面图_A0(2).pdf": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2",
+      "blueprints/建筑_16_三层平面图_A0(2).pdf": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+    },
+    "planDataSha256": "f037425c6e399d02574fd0c4a2a5bb39b92e2caee70fdbad967fa8856bc2d193",
+    "stairsSha256": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+    "reextractedPlanDataByteIdentical": true,
+    "derivedRoomCells": {
+      "1": {
+        "byteIdentical": false,
+        "differenceAreaSquareMetres": 0.055402,
+        "simplificationDifferenceOutsideStairsSquareMetres": 0.009849,
+        "originalRoomLabelsPreserved": true
+      },
+      "2": {
+        "byteIdentical": false,
+        "differenceAreaSquareMetres": 0.051225,
+        "simplificationDifferenceOutsideStairsSquareMetres": 0.006317,
+        "originalRoomLabelsPreserved": true
+      },
+      "3": {
+        "byteIdentical": false,
+        "differenceAreaSquareMetres": 0.246915,
+        "simplificationDifferenceOutsideStairsSquareMetres": 0.006317,
+        "originalRoomLabelsPreserved": true
+      }
+    },
+    "derivedRoomCellNote": "楼梯井口按实测轮廓更新；派生房间cell随开洞及GEOS环简化重算，不声明rooms逐字节不变。原房间labels、原门窗柱和原始PDF均逐项不变。"
+  },
+  "artifact": {
+    "path": "dist/index.html",
+    "bytes": 1481588,
+    "sha256": "5271e6ec48ed0530a4068a612775f00b8cd5f6220b9053abd2633be06f7f8e41",
+    "productionBuild": true,
+    "cloudflareSingleFileCheck": true
+  },
+  "regressionScriptSha256": {
+    "scripts/check_browser.mjs": "4af01a014ad5f79b4ff12a41a9d7938f267843e2001625ee575415c0b760cb26",
+    "scripts/check_stair_enclosures.mjs": "1df78fec691848151a8a57d0440a5ab4a5d40ed2986fc5cc5c44a9109eeb743d",
+    "scripts/check_surfaces.mjs": "678e018d522f02d36f5eaeb9a3c1b78ce55491365dc115c58705496ed4932bfe"
+  },
+  "screenshotManifest": [
+    "hospital-ward-fire-clearance.png",
+    "hospital-tower-full.png",
+    "hospital-tower-east-chamfer.png",
+    "hospital-tower-courtyard.png",
+    "hospital-facade-setback-joint.png",
+    "hospital-facade-approach-edge.png",
+    "hospital-inpatient-high-canopy.png",
+    "hospital-entrance-link.png",
+    "hospital-stair-smooth-soffit.png",
+    "hospital-stair-half-landing.png",
+    "hospital-stair-lt1-1f.png",
+    "hospital-stair-lt2-1f.png",
+    "hospital-stair-lt3-1f.png",
+    "hospital-stair-lt1-2f.png",
+    "hospital-stair-lt2-2f.png",
+    "hospital-stair-lt3-2f.png",
+    "hospital-stair-lt1-3f.png",
+    "hospital-stair-lt2-3f.png",
+    "hospital-stair-lt3-3f.png",
+    "hospital-stair-lt2-header.png",
+    "hospital-stair-lt2-column.png",
+    "hospital-stair-lt1-platform.png",
+    "hospital-lt2-stair-threshold.png",
+    "hospital-pharmacy-north-platform.png",
+    "hospital-inpatient-canopy-ceiling.png",
+    "hospital-dynamic-blue-sky.png",
+    "hospital-glazing-north-fire-window.png",
+    "hospital-glazing-sampling-column.png",
+    "hospital-glazing-injection-glass-corner.png",
+    "hospital-glazing-ward-washing-glass.png",
+    "hospital-glazing-southeast-window.png",
+    "hospital-surgery-entrance.png",
+    "hospital-surgery-foot-switch.png",
+    "hospital-surgery-open.png",
+    "hospital-surgery-south-door.png",
+    "hospital-dsa-entrance.png",
+    "hospital-dsa-foot-switch.png",
+    "hospital-dsa-open.png",
+    "hospital-surgery-embedded-display.png",
+    "hospital-surgery-track-cap-left.png",
+    "hospital-surgery-track-cap-right.png",
+    "hospital-ct-exterior-track.png",
+    "hospital-dr-exterior-track.png",
+    "hospital-ct-open.png",
+    "hospital-dsa-side-swing.png",
+    "hospital-surgery-wash-swing.png",
+    "hospital-dsa-clear-entry.png",
+    "hospital-dsa-suite.png",
+    "hospital-dsa-trolley-support.png",
+    "hospital-dsa-interior-without-direction-board.png",
+    "hospital-dsa-bed-front.png",
+    "hospital-dsa-carm-support.png",
+    "hospital-dsa-observation-glass.png",
+    "hospital-dsa-equipment-and-beam.png",
+    "hospital-dsa-control-console.png",
+    "hospital-cad-rest-room-clearance.png",
+    "hospital-dsa-side-cad-clearance.png",
+    "hospital-surgery-gateway.png",
+    "hospital-gateway-1f-hall-clinics-1.png",
+    "hospital-gateway-1f-hall-clinics--1.png",
+    "hospital-gateway-1f-hall-inpatient-1.png",
+    "hospital-gateway-1f-hall-resuscitation-1.png",
+    "hospital-gateway-1f-inpatient-entry-1.png",
+    "hospital-gateway-1f-north-inpatient-1.png",
+    "hospital-gateway-1f-north-inpatient--1.png",
+    "hospital-gateway-1f-imaging-east-1.png",
+    "hospital-gateway-1f-imaging-east--1.png",
+    "hospital-gateway-2f-lift-infusion-1.png",
+    "hospital-gateway-2f-lift-infusion--1.png",
+    "hospital-gateway-2f-west-infusion-1.png",
+    "hospital-gateway-2f-surgery-1.png",
+    "hospital-gateway-2f-lab-1.png",
+    "hospital-gateway-2f-dsa-1.png",
+    "hospital-gateway-3f-lift-ward-1.png",
+    "hospital-gateway-3f-lift-ward--1.png",
+    "hospital-gateway-3f-eicu-1.png",
+    "hospital-gateway-3f-eicu-preparation-1.png",
+    "hospital-direction-1f-急诊方向指引.png",
+    "hospital-direction-1f-急诊电梯 · 影像检查.png",
+    "hospital-direction-1f-急诊药房 · 取药.png",
+    "hospital-direction-1f-CT · DR · 控制室.png",
+    "hospital-direction-1f-内科住院部 · 病员电梯.png",
+    "hospital-direction-1f-探视门厅 · 导医.png",
+    "hospital-direction-2f-急诊检验 · 检验大厅.png",
+    "hospital-direction-2f-儿童输液区 · 雾化.png",
+    "hospital-direction-2f-急诊手术室.png",
+    "hospital-direction-3f-急诊病房 · 护士站.png",
+    "hospital-direction-3f-急诊留观 · 护理单元.png",
+    "hospital-direction-3f-EICU · 急诊重症监护.png",
+    "hospital-direction-3f-EICU · 医护通道.png",
+    "hospital-gateway-view-1-急诊大厅左侧门导向.png",
+    "hospital-gateway-view-1-急诊大厅右侧门导向.png",
+    "hospital-gateway-view-2-输液区入口导向.png",
+    "hospital-gateway-view-3-病区入口导向.png",
+    "hospital-restroom-entrances.png",
+    "hospital-instrument-cabinet.png",
+    "hospital-pharmacy-window.png",
+    "hospital-pharmacy-waiting.png",
+    "hospital-pharmacy-interior.png",
+    "hospital-ophthalmology.png",
+    "hospital-ent.png",
+    "hospital-dentistry.png",
+    "hospital-gynecology.png",
+    "hospital-dentistry-spare-stool.png",
+    "hospital-ophthalmology-eye-chart.png",
+    "hospital-dentistry-staff-aisle.png",
+    "hospital-gynecology-door-privacy.png",
+    "hospital-gynecology-workstation.png",
+    "hospital-dentistry-staff-wardrobe.png",
+    "hospital-pediatrics-interior.png",
+    "hospital-pediatrics-staff-room.png",
+    "hospital-pediatrics-cad-wall.png",
+    "hospital-pediatrics-display-gap.png",
+    "hospital-pediatrics-door-glass.png",
+    "hospital-courtyard-sill-1f.png",
+    "hospital-courtyard-sill-2f.png",
+    "hospital-courtyard-sill-3f.png",
+    "hospital-courtyard-facade-2f.png",
+    "hospital-courtyard-crack-overlook.png",
+    "hospital-courtyard-corner-1f.png",
+    "hospital-courtyard-corner-3f.png",
+    "hospital-routes-hall-junctions.png",
+    "hospital-routes-resuscitation.png",
+    "hospital-routes-long-corridor.png",
+    "hospital-routes-imaging-turn.png",
+    "hospital-routes-inpatient.png",
+    "hospital-routes-lab-surgery-junction.png",
+    "hospital-routes-surgery.png",
+    "hospital-routes-dsa.png",
+    "hospital-routes-ward.png",
+    "hospital-routes-eicu.png",
+    "hospital-courtyard-facade-3f.png",
+    "hospital-courtyard-office-3f.png",
+    "hospital-courtyard-office-outside-3f.png",
+    "hospital-courtyard-rest-room-2f.png",
+    "hospital-courtyard-west-fire-2f.png",
+    "hospital-courtyard-north-fire-3f.png",
+    "hospital-courtyard-diagonal-fire-1f.png",
+    "hospital-resuscitation-diagonal-beds.png",
+    "hospital-green-entry-sign.png",
+    "hospital-centred-elevator-sign.png",
+    "hospital-pharmacy-gynaecology-signs.png",
+    "hospital-red-resuscitation-tags.png",
+    "hospital-green-eicu-direction.png",
+    "hospital-blue-eicu-identity-front.png",
+    "hospital-blue-eicu-identity-back.png",
+    "hospital-eicu-treatment-glass.png",
+    "hospital-eicu-treatment-north-glass.png",
+    "hospital-eicu-store-white-wall.png",
+    "hospital-mobile-glazing-north-fire-window.png",
+    "hospital-mobile-glazing-sampling-column.png",
+    "hospital-mobile-glazing-injection-glass-corner.png",
+    "hospital-mobile-glazing-ward-washing-glass.png",
+    "hospital-mobile-glazing-southeast-window.png",
+    "hospital-mobile-surgery-door.png",
+    "hospital-mobile-dsa-door.png",
+    "hospital-mobile-dsa-bed-front.png",
+    "hospital-mobile-surgery-gateway.png",
+    "hospital-mobile-pharmacy-gynaecology-signs.png",
+    "hospital-mobile-dentistry.png",
+    "hospital-mobile-hall-left-gateway.png",
+    "hospital-mobile-hall-right-gateway.png",
+    "hospital-mobile-infusion-gateway.png",
+    "hospital-mobile-ward-gateway.png",
+    "hospital-mobile-blue-eicu-identity.png",
+    "hospital-mobile-ophthalmology-eye-chart.png",
+    "hospital-mobile-dentistry-spare-stool.png",
+    "hospital-mobile-courtyard-return.png",
+    "hospital-mobile-routes-long.png",
+    "hospital-mobile-routes-junction.png",
+    "hospital-mobile-routes-eicu.png",
+    "hospital-mobile-eicu-treatment-glass.png",
+    "hospital-mobile-eicu-store-white-wall.png",
+    "hospital-mobile-lt2-stair-threshold.png",
+    "hospital-mobile-dynamic-blue-sky.png",
+    "hospital-mobile-tower-full.png",
+    "hospital-mobile-tower-east-chamfer.png",
+    "hospital-mobile-tower-courtyard.png",
+    "hospital-mobile-facade-setback-joint.png",
+    "hospital-mobile-facade-approach-edge.png",
+    "hospital-mobile-inpatient-high-canopy.png",
+    "hospital-mobile-entrance-link.png",
+    "hospital-mobile-stair-smooth-soffit.png",
+    "hospital-mobile-stair-half-landing.png",
+    "hospital-mobile-stair-lt1-1f.png",
+    "hospital-mobile-stair-lt2-1f.png",
+    "hospital-mobile-stair-lt3-1f.png",
+    "hospital-mobile-stair-lt1-2f.png",
+    "hospital-mobile-stair-lt2-2f.png",
+    "hospital-mobile-stair-lt3-2f.png",
+    "hospital-mobile-stair-lt1-3f.png",
+    "hospital-mobile-stair-lt2-3f.png",
+    "hospital-mobile-stair-lt3-3f.png",
+    "hospital-mobile-stair-lt2-header.png",
+    "hospital-mobile-stair-lt2-column.png",
+    "hospital-mobile-stair-lt1-platform.png",
+    "hospital-pharmacy-offline.png",
+    "hospital-eicu-offline.png",
+    "hospital-gateway-offline.png",
+    "hospital-pediatrics-offline.png",
+    "hospital-gynecology-privacy-offline.png",
+    "hospital-dentistry-offline.png",
+    "hospital-medical-door-offline.png",
+    "hospital-inpatient-canopy-offline.png",
+    "hospital-offline-急诊至住院入口平台.png",
+    "hospital-offline-住院楼15层外观.png",
+    "hospital-offline-天井侧外立面.png"
+  ]
+}
