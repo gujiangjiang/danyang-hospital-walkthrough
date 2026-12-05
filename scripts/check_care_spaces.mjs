@@ -12,8 +12,10 @@ export function checkCareSpaces(h, THREE) {
   });
   const dutyBeds = all.filter(o => o.name.startsWith('急诊值班室 · 值班木床')).sort((a, z) => a.position.z - z.position.z);
   assert(dutyBeds.length === 2, '南侧急诊值班室须有两张值班床');
-  const otherBeds = [[57.616, 14.271], [62.234, 13.268]].map(([x, z]) =>
-    all.find(o => Math.hypot(o.position.x - x, o.position.z - z) < 1.4));
+  const otherBeds = [all.find(o => Math.hypot(o.position.x - 57.616, o.position.z - 14.271) < 1.4),
+    ...all.filter(o => o.userData.reviewedDuty?.role === 'bed')];
+  assert(otherBeds.filter(o => o?.userData.reviewedDuty?.id === 'lab-duty').length === 2,
+    '检验科值班室须按原图保留南北两张普通床');
   for (const bed of [...dutyBeds, ...otherBeds]) {
     assert(bed?.userData.staffBed.domestic, '二层医护值班房必须使用普通床');
     const box = new THREE.Box3().setFromObject(bed);

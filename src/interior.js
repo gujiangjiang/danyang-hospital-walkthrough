@@ -18,6 +18,7 @@ import { furnishWardHandrails } from './ward-handrails.js';
 import { dressNurseStation } from './nurse-stations.js';
 import { eicuPendant } from './eicu-pendant.js';
 import { furnishServiceShafts } from './service-shafts.js';
+import dutyLayouts from './duty-room-layouts.json';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -218,6 +219,25 @@ function furnishResuscitationRestRoom(rig, floor) {
   const wardrobe = finishEquipment(prop.staffWardrobe(1.12, floor.ceiling - .02, .58, MAT.woodDark));
   wardrobe.name = `${name} · 西墙衣柜`;
   rig.place(wardrobe, 29.994, 11.04, W, [1.12, .58]);
+}
+
+function furnishReviewedDutyRoom(rig, floor, layout) {
+  const { name, id } = layout;
+  for (const [index, [x, z, degrees, width, length = 1.99]] of layout.beds.entries()) {
+    const bed = dutyBed(width, length);
+    bed.name = `${name} · 值班床 ${index + 1}`;
+    bed.userData.reviewedDuty = { id, role: 'bed' };
+    rig.place(bed, x, z, degrees * Math.PI / 180, [width, length]);
+  }
+  if (layout.desk) {
+    const [x, z, degrees, width] = layout.desk;
+    furnishDutyDesk(rig, name, x, z, degrees * Math.PI / 180, width);
+  }
+  const [x, z, degrees, width, depth, height = floor.ceiling - .02] = layout.wardrobe;
+  const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth, MAT.woodDark));
+  cabinet.name = `${name} · 实墙衣柜`;
+  cabinet.userData.reviewedDuty = { id, role: 'wardrobe' };
+  rig.place(cabinet, x, z, degrees * Math.PI / 180, [width, depth]);
 }
 
 function furnishEmergencyDutyRoom(rig, floor) {
@@ -704,6 +724,12 @@ function fitRooms(rig, floor, furnishedClinics) {
         put(prop.benchRow(2, { color: MAT.fabricGrey }), [[.22, .29], [0, 0]], [1.05, .50]);
         break;
       case 'duty': {
+        const layout = dutyLayouts.find(p => p.floor === floor.id && poly && inPolygon(poly, ...p.anchor));
+        if (layout) {
+          furnishReviewedDutyRoom(rig, floor, layout);
+          fitted = true;
+          break;
+        }
         if (floor.id === 1 && name === '医务人员休息室') {
           furnishResuscitationRestRoom(rig, floor);
           fitted = true;

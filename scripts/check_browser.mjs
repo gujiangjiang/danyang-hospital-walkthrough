@@ -26,6 +26,7 @@ import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
 import { checkDynamicSky } from './check_sky.mjs';
 import { checkStairEntries, checkStairEntryRendering } from './check_stair_entries.mjs';
 import { checkServiceShafts } from './check_service_shafts.mjs';
+import { checkDutyLayouts } from './check_duty_layouts.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -685,7 +686,9 @@ try {
       operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE),
       shell:(${checkClinicalShell.toString()})(h,THREE)};
     const {shaftAtDoor}=await import('/src/service-shafts.js');
+    const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
     const roomDirectory=(${checkRoomDirectory.toString()})(h);
@@ -1370,7 +1373,9 @@ try {
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
     const {shaftAtDoor}=await import('/src/service-shafts.js');
+    const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
   })()`, 180000);

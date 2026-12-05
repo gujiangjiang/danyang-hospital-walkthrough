@@ -4,6 +4,7 @@ import { inPolygon } from './geometry.js';
 import { RESTROOMS } from './restrooms.js';
 import { medicalDoorFitouts } from './medical-doors.js';
 import { outdoorSurfaces } from './outdoor-access.js';
+import dutyLayouts from './duty-room-layouts.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -29,6 +30,8 @@ export const DIRECTORY = {
       viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班室', 7.28, 34.36, 3.0, 34.36, 'clinic'),
       viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
       viewpoint('医务人员休息室', 'UPS北侧 · 东墙两张值班床、南床尾电脑桌与西墙衣柜', 30.58, 9.87, 33.35, 9.94, 'duty', -.25),
+      ...dutyLayouts.filter(p => p.floor === 1 && p.view).map(p => viewpoint(p.name,
+        '原图双床 · 床尾电脑桌与实墙衣柜', ...p.view, 'duty', -.24)),
       viewpoint('CT 检查室', '急诊医技 · 扫描机与防护观察窗', 26.45, 4.85, 23.66, 2.81, 'ct'),
       viewpoint('DR 检查室', '急诊医技 · 数字化摄影', 36.15, 4.35, 33.68, 2.46, 'dr'),
       viewpoint('心电图室', '转角电脑诊桌 · 心电图机与检查床', 4.77, 14.79, 3.27, 12.73, 'clinic', -.22),
@@ -89,7 +92,7 @@ const VIEW_GROUPS = {
     ['接诊与候诊', ['急救大厅', '挂号收费窗口', '急诊候诊区', '急诊四联玻璃入口']],
     ['诊室与治疗', ['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '急诊创伤科', '急诊综合科', '超声科', '清创室', '抢救室谈话间']],
     ['抢救与影像', ['抢救室', 'CT 检查室', 'DR 检查室', 'CT / DR 控制室双工位']],
-    ['医护值班', [...clinicDutyRooms[1].map(r => r.name), '医务人员休息室']],
+    ['医护值班', [...clinicDutyRooms[1].map(r => r.name), '医务人员休息室', '首席值班室（西）', '首席值班室（东）']],
     ['急诊药房', ['急诊药房取药窗口', '急诊摆药工作区']],
     ['住院入口与交通', ['探视门厅', '急诊电梯厅', '病员电梯厅', '住院部入口门廊', '急诊至住院入口平台', '药房北门平台', '住院楼15层外观', '天井侧外立面']],
   ],
