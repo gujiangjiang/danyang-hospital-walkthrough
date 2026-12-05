@@ -14,6 +14,7 @@ import { furnishOperatingRoom } from './operating-room.js';
 import { clinicalCollision, finishEquipment } from './clinical-models.js';
 import { furnishMeetingRoom } from './meeting-room.js';
 import { furnishInfusion } from './infusion-layout.js';
+import { furnishWardHandrails } from './ward-handrails.js';
 import { eicuPendant } from './eicu-pendant.js';
 
 const TURN = Math.PI / 2;
@@ -791,6 +792,7 @@ export function furnish(group, floor, collision, signs) {
   showcase(rig, floor);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
+  furnishWardHandrails(rig, floor);
   if (import.meta.env.DEV) {
     audit.attachments = [];
     for (const item of group.children.slice(firstChild)) {
