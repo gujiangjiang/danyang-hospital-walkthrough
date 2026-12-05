@@ -1,0 +1,87 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "check": {
+      "routes": 9,
+      "surfaceSamples": 19440,
+      "walkingSamples": 6480,
+      "joints": 30,
+      "junctions": 5,
+      "destinations": 9,
+      "origins": 4,
+      "arrows": 40
+    },
+    "rescueSamples": 135,
+    "points": [
+      [
+        27.6,
+        15.2
+      ],
+      [
+        14.52,
+        15.4
+      ],
+      [
+        11.4,
+        15.2
+      ],
+      [
+        7.35,
+        15.5
+      ],
+      [
+        7.35,
+        21.5495
+      ],
+      [
+        6.231,
+        21.5495
+      ]
+    ],
+    "rescueImage": "before-eicu-route-rescue-desktop.jpg",
+    "corridorImage": "before-eicu-route-corridor-desktop.jpg",
+    "entranceImage": "before-eicu-route-entrance-desktop.jpg"
+  },
+  "touch": {
+    "check": {
+      "routes": 9,
+      "surfaceSamples": 19440,
+      "walkingSamples": 6480,
+      "joints": 30,
+      "junctions": 5,
+      "destinations": 9,
+      "origins": 4,
+      "arrows": 40
+    },
+    "rescueSamples": 135,
+    "points": [
+      [
+        27.6,
+        15.2
+      ],
+      [
+        14.52,
+        15.4
+      ],
+      [
+        11.4,
+        15.2
+      ],
+      [
+        7.35,
+        15.5
+      ],
+      [
+        7.35,
+        21.5495
+      ],
+      [
+        6.231,
+        21.5495
+      ]
+    ],
+    "rescueImage": "before-eicu-route-rescue-touch.jpg",
+    "corridorImage": "before-eicu-route-corridor-touch.jpg",
+    "entranceImage": "before-eicu-route-entrance-touch.jpg"
+  }
+}

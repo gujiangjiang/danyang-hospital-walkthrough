@@ -1,7 +1,16 @@
 // Verify the installed geometry, including the floor depth buffer in long views.
 export function checkFloorRouteSurfaces(h, THREE, specifications) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const counts = { routes: 0, surfaceSamples: 0, walkingSamples: 0, joints: 0, junctions: 0, destinations: 0, origins: 0, arrows: 0 };
+  const counts = { routes: 0, surfaceSamples: 0, walkingSamples: 0, publicCirculationSamples: 0, joints: 0, junctions: 0, destinations: 0, origins: 0, arrows: 0 };
+  const inRing = (ring, x, z) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i], c = ring[j];
+      if ((a[1] > z) !== (c[1] > z) && x < (c[0] - a[0]) * (z - a[1]) / (c[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  };
+  const inRoom = (poly, x, z) => inRing(poly[0], x, z) && !poly.slice(1).some(ring => inRing(ring, x, z));
   const distance = (point, a, c) => {
     const dx = c[0] - a[0], dz = c[1] - a[1];
     const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / (dx * dx + dz * dz)));
@@ -18,6 +27,20 @@ export function checkFloorRouteSurfaces(h, THREE, specifications) {
       b.group.traverse(o => { if (o.userData.floorRoute === spec.name) lines.push(o); });
       assert(lines.length === 1, 'Route must have one continuous installed surface: ' + spec.name);
       const line = lines[0], points = route.points;
+      // Independently select the original 3F public circulation polygon, not
+      // an allowed region copied from the route's own waypoint declaration.
+      const publicCorridor = b.floor.id === 3 && spec.name === 'EICU 重症监护'
+        ? b.floor.rooms.find(poly => inRoom(poly, 7.35, 6.8)) : null;
+      const checkCirculation = (x, z, radius) => {
+        if (b.floor.id !== 3 || spec.name !== 'EICU 重症监护') return;
+        assert(publicCorridor && inRoom(publicCorridor, x, z), 'EICU route leaves public circulation: ' + [x, z]);
+        for (let k = 0; k < 8; k++) {
+          const angle = k * Math.PI / 4;
+          assert(inRoom(publicCorridor, x + Math.cos(angle) * radius, z + Math.sin(angle) * radius),
+            'EICU route clips a treatment room or its boundary: ' + [x, z]);
+          counts.publicCirculationSamples++;
+        }
+      };
       assert(points[0].every((v, i) => v === spec.points[0][i])
         && points.at(-1).every((v, i) => v === spec.points.at(-1)[i]), 'Rounded route endpoint: ' + spec.name);
       for (let i = 1; i < route.segments.length; i++) {
@@ -34,6 +57,7 @@ export function checkFloorRouteSurfaces(h, THREE, specifications) {
           const t = Math.max(.00001, Math.min(.99999, s / steps));
           const x = a[0] + (c[0] - a[0]) * t, z = a[1] + (c[1] - a[1]) * t;
           assert(b.collision.clear(x, z, .235, false), 'Route cuts a wall or furniture: ' + spec.name);
+          checkCirculation(x, z, .235);
           counts.walkingSamples++;
           for (const offset of [-.036, 0, .036]) {
             const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * offset, b.floor.y + .05, z + nz * offset),
@@ -50,6 +74,7 @@ export function checkFloorRouteSurfaces(h, THREE, specifications) {
         for (const x of [-.36, 0, .36]) for (const y of [-.59, 0, .59]) {
           const p = arrow.localToWorld(new THREE.Vector3(x, y, 0));
           assert(b.collision.clear(p.x, p.z, .025, false), 'Destination arrow clips an obstacle: ' + spec.name);
+          checkCirculation(p.x, p.z, .025);
         }
         counts.arrows++;
       }

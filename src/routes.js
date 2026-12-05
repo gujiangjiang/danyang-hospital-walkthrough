@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { canvasTex } from './materials.js';
-import { rectangle, span, surface } from './geometry.js';
+import { inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
 
 // Waypoints stay in public circulation. Local path searches only go 1.35 m
@@ -19,12 +19,31 @@ export const ROUTES = {
   ],
   3: [
     { name: '急诊病房', color: '#27776a', points: [[40.014, 14.82], [40.014, 15.2], [31.5, 15.2], [27.6, 15.2], [27.6, 16.35]] },
-    { name: 'EICU 重症监护', color: '#a24736', points: [[27.6, 15.2], [11.4, 15.2], [7.35, 15.5], [7.35, 21.5495], [6.231, 21.5495]] },
+    { name: 'EICU 重症监护', color: '#a24736', circulationAnchor: [7.35, 6.8],
+      points: [[27.6, 15.2], [22.65, 15.2], [22.65, 6.8], [7.35, 6.8], [7.35, 21.5495], [6.231, 21.5495]] },
   ],
 };
 
 const STEP = .22;
 const LINE_WIDTH = .09;
+
+function circulationCollision(floor, route, collision) {
+  if (!route.circulationAnchor) return collision;
+  const corridor = floor.rooms.find(poly => inPolygon(poly, ...route.circulationAnchor));
+  if (!corridor) throw new Error(`${floor.id}F ${route.name} 缺少原图公共通道`);
+  if (!route.points.every(point => inPolygon(corridor, ...point)))
+    throw new Error(`${floor.id}F ${route.name} 途经点不在原图公共通道`);
+  return { clear(x, z, radius, doors) {
+    if (!collision.clear(x, z, radius, doors) || !inPolygon(corridor, x, z)) return false;
+    // Doors may be passable, but treatment rooms are not public circulation.
+    // Constrain local searches and smoothing as well as the hand-set waypoints.
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      if (!inPolygon(corridor, x + Math.cos(angle) * radius, z + Math.sin(angle) * radius)) return false;
+    }
+    return true;
+  } };
+}
 
 function clearSegment(collision, from, to) {
   const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / .055));
@@ -172,7 +191,8 @@ export function floorRoutes(group, floor, collision) {
   const waiting = pharmacyWaitingArea(floor);
   const reserved = waiting ? [waiting.line, waiting.label, waiting.collection, waiting.turn] : [];
   for (const [index, route] of ROUTES[floor.id].entries()) {
-    const paths = route.points.slice(1).map((point, i) => pathBetween(collision, route.points[i], point));
+    const circulation = circulationCollision(floor, route, collision);
+    const paths = route.points.slice(1).map((point, i) => pathBetween(circulation, route.points[i], point));
     const missing = paths.findIndex(path => !path);
     if (missing >= 0) throw new Error(`${floor.id}F ${route.name} 地面路线不连续：${route.points[missing]} → ${route.points[missing + 1]}`);
     const points = paths.flatMap((path, i) => i ? path.slice(1) : path);
@@ -196,7 +216,7 @@ export function floorRoutes(group, floor, collision) {
         const x = points[i - 1][0] + edge.dx * distance, z = points[i - 1][1] + edge.dz * distance;
         const yaw = Math.atan2(-edge.dx, -edge.dz);
         const footprint = rectangle(x, z, .72, 1.18, yaw);
-        if (!footprint.every(([x, z]) => collision.clear(x, z, .025, false))
+        if (!footprint.every(([x, z]) => circulation.clear(x, z, .025, false))
           || reserved.some(p => footprintsOverlap(p, footprint))) continue;
         const decal = new THREE.Mesh(new THREE.PlaneGeometry(.72, 1.18), arrowMaterial(route.name, route.color));
         decal.name = `${route.name} · 地面箭头`;

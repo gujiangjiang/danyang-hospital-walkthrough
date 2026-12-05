@@ -1,0 +1,122 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "check": {
+      "routes": 9,
+      "surfaceSamples": 20727,
+      "walkingSamples": 6909,
+      "publicCirculationSamples": 9416,
+      "joints": 31,
+      "junctions": 5,
+      "destinations": 9,
+      "origins": 4,
+      "arrows": 42
+    },
+    "rendering": {
+      "frames": 54,
+      "visibleSamples": 720
+    },
+    "rescueSamples": 0,
+    "invalidWaypointRejected": true,
+    "points": [
+      [
+        27.6,
+        15.2
+      ],
+      [
+        22.65,
+        15.2
+      ],
+      [
+        22.65,
+        6.8
+      ],
+      [
+        9.24,
+        7.04
+      ],
+      [
+        8.14,
+        7.04
+      ],
+      [
+        7.35,
+        6.8
+      ],
+      [
+        7.35,
+        21.5495
+      ],
+      [
+        6.231,
+        21.5495
+      ]
+    ],
+    "rescueImage": "after-eicu-route-rescue-desktop.jpg",
+    "corridorImage": "after-eicu-route-corridor-desktop.jpg",
+    "entranceImage": "after-eicu-route-entrance-desktop.jpg"
+  },
+  "touch": {
+    "check": {
+      "routes": 9,
+      "surfaceSamples": 20727,
+      "walkingSamples": 6909,
+      "publicCirculationSamples": 9416,
+      "joints": 31,
+      "junctions": 5,
+      "destinations": 9,
+      "origins": 4,
+      "arrows": 42
+    },
+    "rendering": {
+      "frames": 54,
+      "visibleSamples": 720
+    },
+    "rescueSamples": 0,
+    "invalidWaypointRejected": true,
+    "points": [
+      [
+        27.6,
+        15.2
+      ],
+      [
+        22.65,
+        15.2
+      ],
+      [
+        22.65,
+        6.8
+      ],
+      [
+        9.24,
+        7.04
+      ],
+      [
+        8.14,
+        7.04
+      ],
+      [
+        7.35,
+        6.8
+      ],
+      [
+        7.35,
+        21.5495
+      ],
+      [
+        6.231,
+        21.5495
+      ]
+    ],
+    "rescueImage": "after-eicu-route-rescue-touch.jpg",
+    "corridorImage": "after-eicu-route-corridor-touch.jpg",
+    "entranceImage": "after-eicu-route-entrance-touch.jpg"
+  },
+  "date": "2026-12-06",
+  "workingTreeBase": "455da4416860ee0918c1d692fd894a4ee65d923b",
+  "testedFileSha256": {
+    "src/routes.js": "fd4e9f2609e4a401498ef8576a674f98af79ffc37bb107af832eaf680a511278",
+    "scripts/check_routes.mjs": "e2a9950593915394b4f89e4b33565d3f1201343ed04051ed156f4419ce1fa8e5",
+    "dist/index.html": "18d352d91c00c275723b04bf514f954e7ec68742dc5fa87e258037406e9876f7"
+  }
+}
