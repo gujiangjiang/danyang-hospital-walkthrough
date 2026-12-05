@@ -406,8 +406,10 @@ def reviewed_windows(number):
         # on all three drawings. The inner partition masks part of its symbol.
         screen = PEDIATRIC_DUTY_SCREEN
         # 儿科沿原图两段框轴；装修预览采用创伤科值班隔间的到顶玻璃做法。
-        return [{'a': (56.561, 18.982), 'b': (59.774, 15.769), 'depth': .162,
-                 'type': 'window', 'outside': True},
+        return [{'a': (56.5868, 19.0119), 'b': (59.8042, 15.7946), 'depth': .24,
+                 'frameDepth': .078, 'cutoutDepth': .252,
+                 'type': 'window', 'outside': True,
+                 'evidence': ['建筑15', 'WINDOW2320–2325四线框；斜外窗240mm完整总成']},
                 *[{'a': a, 'b': b, 'depth': .102, 'type': 'glass', 'outside': False,
                    'evidence': ['建筑15', '儿科圈注：玻璃隔断 1800 高，耐火极限不低于 0.75 h',
                                 'A-CURTWALL 17437–17442']}
@@ -433,7 +435,12 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
         # complete measured assembly for exterior sills and heads. Otherwise
         # picking the first 80 mm pair shifts the axis by 80 mm and leaves
         # the courtyard sill disconnected from the slab on every storey.
-        envelopes = list(paired_faces(runs, .231, .26, minimum, 2.25)) if kind == 'window' else []
+        # Some east bays have a measured 199mm envelope. Recover that full
+        # assembly too, instead of accepting an off-centre 72mm frame pair.
+        # The 1F 500mm north bay is still a full 237mm wall assembly;
+        # a frame-pair aspect ratio must not discard its outer faces.
+        envelopes = sorted(paired_faces(runs, .14, .27, minimum, 1.25),
+                           key=lambda v: v[4], reverse=True) if kind == 'window' else []
         candidates.sort(key=lambda v: v[3] - v[2], reverse=True)
         for k, off, a, b, thick in candidates:
             u = DIRECTIONS[k]
@@ -755,7 +762,7 @@ def build_floor(page, number):
     reviewed = reviewed_windows(number)
     service_windows = [w for w in reviewed if w['type'] == 'pharmacy']
     openings_override = [w for w in reviewed if w['type'] != 'pharmacy']
-    reviewed_cutouts = [span_box(w['a'], w['b'], w['depth'] + .065) for w in openings_override]
+    reviewed_cutouts = [span_box(w['a'], w['b'], w.get('cutoutDepth', w['depth'] + .065)) for w in openings_override]
     passages = union_all(door_patches + lift_patches + reviewed_cutouts)
     wall = wall.difference(passages.union(columns)).simplify(.005, preserve_topology=True)
     glass_region = wall.intersection(union_all([box(*bounds) for bounds in GLASS_BANDS.get(number, [])]))

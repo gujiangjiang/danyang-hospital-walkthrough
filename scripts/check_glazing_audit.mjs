@@ -1,4 +1,33 @@
 // Independent observations from the annotated CAD, checked in the built scene.
+export function checkExteriorGlazing(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const counts = { sightlines: 0, protectedWallFaces: 0 };
+  const samples = [
+    [1, 11.85, 0, 0, 1],
+    ...[2, 3].flatMap(id => [9.2, 11.2, 11.9].map(z => [id, 66, z, 1, 0])),
+    ...[.17, .57, .82].map(t => [2, 56.5868 + 3.2174 * t, 19.0119 - 3.2173 * t, Math.SQRT1_2, Math.SQRT1_2]),
+  ];
+  h.scene.updateMatrixWorld(true);
+  for (const [id, x, z, nx, nz] of samples) {
+    const b = h.built[id - 1];
+    for (const y of [1.4, 1.7, 2.1]) for (const side of [-1, 1]) {
+      const hits = new THREE.Raycaster(new THREE.Vector3(x + nx * .145 * side, b.floor.y + y, z + nz * .145 * side),
+        new THREE.Vector3(-nx * side, 0, -nz * side), 0, .29).intersectObject(b.group, true);
+      assert(hits.some(hit => hit.object.material.transparent), 'Corrected exterior pane missing: ' + [id, x, z]);
+      assert(!hits.some(hit => !hit.object.material.transparent), 'Opaque corrected exterior pane: ' + [id, x, z]);
+      counts.sightlines++;
+    }
+  }
+  const b = h.built[0];
+  for (const x of [22.2, 25.8, 33, 36.6]) for (const y of [1.4, 1.7, 2.1]) {
+    const hits = new THREE.Raycaster(new THREE.Vector3(x, b.floor.y + y, 1.0), new THREE.Vector3(0, 0, -1), 0, .35)
+      .intersectObject(b.group, true);
+    assert(hits.some(hit => !hit.object.material.transparent), 'CAD radiation-protection window closure must remain opaque');
+    counts.protectedWallFaces++;
+  }
+  return counts;
+}
+
 export function checkInteriorScreens(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const counts = { glassSightlines: 0, sillFaces: 0, collisions: 0, privacyPanes: 0, doorModes: 0, walkingSamples: 0 };
