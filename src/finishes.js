@@ -96,7 +96,7 @@ export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '', icons = [] } = options;
   const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560
-    : kind === 'multiway' ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
+    : ['multiway', 'station'].includes(kind) ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const maxWidth = kind === 'multiway' ? 3072 : 1536;
   const w = aspect ? Math.max(176, Math.min(maxWidth, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
   const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer, icons]);
@@ -106,6 +106,20 @@ export function signFace(title, sub, options = {}) {
     const darkInk = theme === 'light';
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, w, h);
+    if (kind === 'station') {
+      ctx.fillStyle = '#f7f4eb';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#36786c';
+      ctx.fillRect(0, h - 12, w, 12);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#174b42';
+      ctx.font = `700 ${h * .44}px ${font}`;
+      ctx.fillText(title, w / 2, h * .40);
+      ctx.font = `650 ${h * .14}px ${font}`;
+      ctx.fillText(sub, w / 2, h * .76);
+      return;
+    }
     if (kind === 'directory') {
       ctx.strokeStyle = '#e9d39b';
       ctx.lineWidth = 12;

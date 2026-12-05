@@ -11,10 +11,11 @@ import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishOperatingRoom } from './operating-room.js';
-import { clinicalCollision, finishEquipment } from './clinical-models.js';
+import { clinicalCollision, finishEquipment, rounded } from './clinical-models.js';
 import { furnishMeetingRoom } from './meeting-room.js';
 import { furnishInfusion } from './infusion-layout.js';
 import { furnishWardHandrails } from './ward-handrails.js';
+import { dressNurseStation } from './nurse-stations.js';
 import { eicuPendant } from './eicu-pendant.js';
 
 const TURN = Math.PI / 2;
@@ -141,17 +142,24 @@ function counter(width, name, theme, pods = 2) {
   return g;
 }
 
-function tracedWorktop(rig, runs, seats, plaque) {
-  const top = plaque ? 1.055 : .76;
+function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
+  const staffed = Boolean(plaque || nursing);
+  const top = staffed ? 1.055 : .76;
   for (const [left, north, right, south] of runs) {
     const x = (left + right) / 2, z = (north + south) / 2;
     const w = right - left, d = south - north;
     if (!rig.reserve(rectangle(x, z, w, d), '原图固定工作台')) continue;
-    block(rig.group, plaque ? MAT.corian : MAT.laminate, x, top - .025, z, w, .05, d);
-    if (plaque) {
+    if (nursing) {
+      rounded(rig.group, MAT.corian, x, top - .028, z, w, .056, d, .023);
+      rounded(rig.group, finish.quartz, x, .48, z, w - .018, .88, d - .018, .024);
+      block(rig.group, finish.teal, x, .963, z, w - .020, .075, d - .020);
+      block(rig.group, finish.skirting, x, .052, z, w - .066, .103, d - .066);
+    } else if (plaque) {
+      block(rig.group, MAT.corian, x, top - .025, z, w, .05, d);
       block(rig.group, finish.greige, x, .53, z, w - .016, .95, d - .016);
       block(rig.group, finish.skirting, x, .063, z, w - .060, .125, d - .060);
     } else {
+      block(rig.group, MAT.laminate, x, top - .025, z, w, .05, d);
       for (const [a, b] of rectangle(x, z, w - .15, d - .15)) {
         block(rig.group, finish.frame, a, (top - .05) / 2, b, .048, top - .05, .048);
       }
@@ -159,7 +167,7 @@ function tracedWorktop(rig, runs, seats, plaque) {
     rig.collision.add([rectangle(x, z, w, d)]);
   }
   for (const [x, z, yaw] of seats) {
-    onObject(rig.group, prop.computer({ scale: plaque ? .81 : .88 }), x, top, z, yaw);
+    onObject(rig.group, prop.computer({ scale: staffed ? .81 : .88 }), x, top, z, yaw);
     rig.place(prop.officeChair(), x + Math.sin(yaw) * .62, z + Math.cos(yaw) * .62,
       yaw + Math.PI, [.52, .53]);
   }
@@ -243,7 +251,8 @@ function cadWorkplaces(rig, floor) {
     // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
     tracedWorktop(rig, [[24.56, 19.62, 26.24, 20.37], [24.56, 20.37, 25.36, 24.63],
       [24.56, 24.63, 25.73, 24.93]], [[25.07, 21.07, W], [25.07, 23.22, W]],
-    [24.547, 22.16, E, '医护工作站', 'emergency']);
+    null, true);
+    dressNurseStation(rig.group, floor, 'resuscitation');
     tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
       [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
   } else if (floor.id === 2) {
@@ -251,14 +260,17 @@ function cadWorkplaces(rig, floor) {
     // 建筑15：护士站、穿刺共用 L 台，外侧 3600 / 6550 mm。
     tracedWorktop(rig, [[17.20, 16.637, 20.798, 17.437], [19.998, 17.437, 20.798, 22.288]],
       [[18.11, 17.06, 0], [19.16, 17.06, 0], [20.27, 19.24, E], [20.27, 21.34, E]],
-    [20.811, 19.69, W, '穿刺 · 护士站', 'inpatient']);
+    null, true);
+    dressNurseStation(rig.group, floor, 'infusion');
   } else {
     // 建筑16：急诊病房与 EICU 两处护士站各自按原图转角和工位朝向。
     tracedWorktop(rig, [[27.69, 8.009, 30.391, 8.759], [29.591, 8.759, 30.391, 14.491]],
       [[28.76, 8.44, 0], [29.85, 9.50, E], [29.85, 11.65, E], [29.85, 13.74, E]],
-    [30.404, 11.42, W, '护士站', 'inpatient']);
+    null, true);
+    dressNurseStation(rig.group, floor, 'ward');
     tracedWorktop(rig, [[3.49, 22.48, 5.95, 23.24], [3.49, 23.24, 4.24, 27.46]],
-      [[3.98, 24.06, W], [3.98, 26.20, W]], [3.478, 24.86, E, 'EICU 护士站', 'clinical']);
+      [[3.98, 24.06, W], [3.98, 26.20, W]], null, true);
+    dressNurseStation(rig.group, floor, 'eicu');
   }
 }
 

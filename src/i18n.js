@@ -106,7 +106,7 @@ const names = new Map(Object.entries({
   '急诊就诊指引': 'Emergency Visit Guide', '急诊科宣传栏': 'Emergency Department Information',
   '预检分诊': 'Triage', '挂号收费': 'Registration & Cashier', '卫生间': 'Restroom',
   'CT': 'CT', 'DR': 'DR', '急诊输液区': 'Emergency Infusion', '成人输液区': 'Adult Infusion',
-  '儿童输液区': 'Pediatric Infusion', '急诊检验': 'Emergency Laboratory', '急诊检验入口': 'Laboratory Entrance',
+  '儿童输液区': 'Pediatric Infusion', '护士站': 'Nurse Station', '急诊检验': 'Emergency Laboratory', '急诊检验入口': 'Laboratory Entrance',
   '急诊手术室': 'Emergency Operating Room', 'DSA': 'DSA', '男更衣室': 'Men’s Changing Room',
   '手术台 · 无影灯与麻醉设备': 'Operating table · surgical lights and anesthesia equipment',
   '急诊手术室 · 拉手开门': 'Emergency Operating Room · Pull handle to open',
