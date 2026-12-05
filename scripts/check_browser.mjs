@@ -30,6 +30,7 @@ import { checkDutyLayouts } from './check_duty_layouts.mjs';
 import { checkEquipmentRooms } from './check_equipment_rooms.mjs';
 import { checkUltrasoundRest } from './check_ultrasound_rest.mjs';
 import { checkRestroomSigns } from './check_restroom_signs.mjs';
+import { checkAccessibleIcon } from './check_accessible_icon.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -693,7 +694,9 @@ try {
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
+    const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
       ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
@@ -1386,7 +1389,9 @@ try {
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
+    const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
       ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
