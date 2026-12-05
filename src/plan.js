@@ -7,6 +7,7 @@ import { outdoorSurfaces } from './outdoor-access.js';
 import dutyLayouts from './duty-room-layouts.json';
 import privateRestrooms from './private-restrooms.json';
 import officeLayouts from './office-layouts.json';
+import imagingReadingLayouts from './imaging-reading-layouts.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -52,6 +53,8 @@ export const DIRECTORY = {
       viewpoint('急诊四联玻璃入口', '两侧固定玻璃 · 中间双扇可开启', 14.70, 46.30, 17.15, 43.799, 'hall'),
       viewpoint('急诊候诊区', '候诊座席与采光窗', 13.95, 41.35, 11.17, 43.6, 'hall'),
       viewpoint('CT / DR 控制室双工位', '面向观察窗的双操作台与外窗边独立报告工位', 29.70, 4.65, 29.72, 2.30, 'control'),
+      ...imagingReadingLayouts.map(p => viewpoint(p.name,
+        'CAD阅片工位、两张普通值班床与实墙衣柜', ...p.view, 'control', -.22)),
       viewpoint('急诊妇科', '诊疗工位与帘内检查区', 4.24, 11.53, 2.86, 9.95, 'clinic', -.24),
       viewpoint('抢救室谈话间', '医患沟通用房 · 工作台与墙体净空', 10.32, 31.50, 10.82, 30.56, 'clinic', -.12),
       viewpoint('清创室', '清创治疗床、器械柜与床旁围帘', 3.85, 31.20, 1.35, 32.29, 'treatment', -.12),
@@ -96,7 +99,7 @@ const VIEW_GROUPS = {
   1: [
     ['接诊与候诊', ['急救大厅', '挂号收费窗口', '急诊候诊区', '急诊四联玻璃入口']],
     ['诊室与治疗', ['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '急诊创伤科', '急诊综合科', '超声科', '清创室', '抢救室谈话间']],
-    ['抢救与影像', ['抢救室', 'CT 检查室', 'DR 检查室', 'CT / DR 控制室双工位']],
+    ['抢救与影像', ['抢救室', 'CT 检查室', 'DR 检查室', 'CT / DR 控制室双工位', ...imagingReadingLayouts.map(p => p.name)]],
     ['医护值班', [...clinicDutyRooms[1].map(r => r.name), '医务人员休息室', '首席值班室（西）', '首席值班室（东）']],
     ['急诊药房', ['急诊药房取药窗口', '急诊摆药工作区']],
     ['住院入口与交通', ['探视门厅', '急诊电梯厅', '病员电梯厅', '住院部入口门廊', '急诊至住院入口平台', '药房北门平台', '住院楼15层外观', '天井侧外立面']],
@@ -202,6 +205,8 @@ function enrich(floor) {
     if (duty) { place.name = duty.name; place.reviewedDuty = duty.id; }
     const office = place.kind === 'office' && poly && officeLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
     if (office) { place.name = office.name; place.reviewedOffice = office.id; }
+    const imaging = poly && imagingReadingLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
+    if (imaging) { place.name = imaging.name; place.imagingReading = imaging.id; }
     if (place.sourceLabel === '机房' && poly && floor.labels.some(([name, xy]) => name === '新风' && inPolygon(poly, ...xy)))
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }

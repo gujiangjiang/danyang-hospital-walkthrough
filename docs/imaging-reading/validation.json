@@ -1,0 +1,45 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "check": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 7352,
+      "accessSamples": 2333
+    },
+    "directory": {
+      "groups": 14,
+      "rooms": 61,
+      "jumps": 61
+    },
+    "images": [
+      "imaging-reading-west-desktop.jpg",
+      "imaging-reading-east-desktop.jpg"
+    ]
+  },
+  "touch": {
+    "check": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 7352,
+      "accessSamples": 2333
+    },
+    "directory": {
+      "groups": 14,
+      "rooms": 61,
+      "jumps": 61
+    },
+    "images": [
+      "imaging-reading-west-touch.jpg",
+      "imaging-reading-east-touch.jpg"
+    ]
+  },
+  "date": "2026-12-06",
+  "offlineSha256": "45aae6d3b5e48a629c1b0381d3263d86c24b3495795c1f394ae69eb62248f538"
+}

@@ -35,6 +35,7 @@ import { checkPrivateRestrooms } from './check_private_restrooms.mjs';
 import { checkOffices } from './check_offices.mjs';
 import { checkEicuRestroom } from './check_eicu_restroom.mjs';
 import { checkServiceRooms } from './check_service_rooms.mjs';
+import { checkImagingReading } from './check_imaging_reading.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -701,6 +702,7 @@ try {
     const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
@@ -1401,6 +1403,7 @@ try {
     const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
