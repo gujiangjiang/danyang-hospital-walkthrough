@@ -12,6 +12,7 @@ import { checkDentalUnit } from './check_dental_unit.mjs';
 import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
 import { checkDsaSuite } from './check_dsa_suite.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
+import { checkInteriorScreens } from './check_glazing_audit.mjs';
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -664,6 +665,7 @@ try {
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
     const northFireWindows=(${checkNorthFireWindows.toString()})(h,THREE);
+    const interiorScreens=(${checkInteriorScreens.toString()})(h,THREE);
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity);
@@ -864,7 +866,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,waitingClear:true,staffAisle:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {
@@ -1089,6 +1091,11 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkEicuGlazing.toString()})(window.__hospital,THREE);
   })()`);
+  const mobileGlazingAudit = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return {screens:(${checkInteriorScreens.toString()})(window.__hospital,THREE),
+      northFireWindows:(${checkNorthFireWindows.toString()})(window.__hospital,THREE)};
+  })()`);
   for (const [name,position] of [
     ['mobile-surgery-door',[2,4.45,23.05,2.70,24.691,4.5,-.12]],
     ['mobile-dsa-door',[2,17.3,33.2,15.949,35.399,4.5,-.10]],
@@ -1221,7 +1228,7 @@ try {
   assert.equal(offlineMedicalViews,6,'Offline map must include the operating room, entrances and three DSA inspection views');
   await frames(400);screenshots.push(await capture('medical-door-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, mobileEicuGlazing, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

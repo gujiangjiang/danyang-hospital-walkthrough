@@ -69,7 +69,7 @@ export function doorDesign(floor, item, edge, room) {
   if (['ct', 'dr'].includes(room?.kind)) return { kind: 'shielded', body: finish.imagingDoor,
     vision: [.25, .42], medicalSlide: item.medicalSlide };
   if (room?.kind === 'resus') return { kind: 'resus', body: finish.resusDoor, vision: [.27, .52] };
-  if (item.glazed) return { kind: 'glass', glazed: true };
+  if (item.glazed) return { kind: 'glass', glazed: true, privacy: item.privacy };
   if (['clinic', 'ecg', 'dental', 'ultrasound', 'treatment', 'lab'].includes(room?.kind)) {
     return { kind: 'clinic', body: finish.clinicDoor, vision: [.18, .57] };
   }
@@ -84,7 +84,7 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
   parent.add(g);
   const frame = finish.doorFrame;
   if (design.glazed) {
-    const glass = pane(g, finish.glass, 0, height / 2, 0, width - .072, height - .095);
+    const glass = pane(g, design.privacy ? finish.privacyGlass : finish.glass, 0, height / 2, 0, width - .072, height - .095);
     glass.name = '门扇玻璃';
     glass.userData.doorGlass = 'leaf';
     for (const y of [.044, height - .026]) block(g, frame, 0, y, 0, width, .05, .056);

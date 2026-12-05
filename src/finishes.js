@@ -57,6 +57,10 @@ export function finishMaterials() {
   finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .19,
     roughness: .10, metalness: .20, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 2.45, depthWrite: false,
     side: THREE.DoubleSide, forceSinglePass: true });
+  // Keep privacy door panes separate too, so their two faces sort correctly
+  // while opening and retain the same finish as the fixed side/transom glass.
+  finish.privacyGlass = new THREE.MeshPhysicalMaterial({ color: 0xe6eff0, metalness: 0, roughness: .35,
+    transparent: true, opacity: .55, envMapIntensity: 1.2, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true });
   finish.manifest = new THREE.MeshBasicMaterial({ color: 0xc0e0d7, transparent: true, opacity: .49, depthWrite: false });
 
   const shadow = canvasTex(64, 64, (g, w, h) => {

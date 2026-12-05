@@ -225,7 +225,7 @@ function glazing(group, floor, collision) {
       glass.name = `${w.evidence[1]} · 整块玻璃`;
       glass.userData.protectiveWindow = w.evidence[1];
     } else {
-      onSpan(group, w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
+      onSpan(group, w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
         edge, low + .04, high - .04, .014);
     }
     if (!singlePane && (feature || w.type === 'vision')) {
@@ -310,7 +310,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
     if (glazedOpening && glassHead > high + jambFace) {
-      const glass = pane(group, finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
+      const glass = pane(group, item.privacy ? finish.privacyGlass : finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
       glass.name = '门上固定玻璃';
       glass.userData.doorGlass = 'transom';

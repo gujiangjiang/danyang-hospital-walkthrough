@@ -19,7 +19,8 @@ from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
-from cad_review import (BASIN_BANKS, EICU_TREATMENT_GLASS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
+from cad_review import (BASIN_BANKS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
+                        GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
@@ -373,6 +374,10 @@ def determine_doors(records, lines, wall, columns, floor):
         evidence = door.get('evidence', [])
         if evidence[:2] == ['DOOR', 'leaf+jambs'] and evidence[2] in staff_doors:
             door.update(room=staff_doors[evidence[2]], height=2.30, glazed=True)
+        if floor == 3 and evidence[:2] == ['WINDOW', 'leaf+jambs'] and evidence[2] in (44337, 44391):
+            # 圈注31889双引线正落在两组M1023入口；M5厕位门和侧墙保留。
+            door.update(glazed=True, privacy=True, height=2.30,
+                        evidence=[*evidence, '建筑16：31889–32004玻璃隔墙详内装设计'])
     return doors, used_segments
 
 
@@ -873,11 +878,21 @@ def build_floor(page, number):
     # 建筑16治疗室：按原始四线框恢复完整玻璃总成，包括此前遗漏的转角。
     # 保留窗台/碰撞；只在最终结构完成后转换，避免将库房侧误作玻璃，
     # 或让玻璃开口被精度处理、墙垛恢复和接缝封闭重新填成白墙。
-    treatment_glass = [box(*bounds) for bounds in EICU_TREATMENT_GLASS] if number == 3 else []
-    if treatment_glass:
+    measured_glass = [box(*bounds) for bounds in EICU_TREATMENT_GLASS + EICU_ISOLATION_GLASS] if number == 3 else []
+    if measured_glass:
         # Masonry has been snapped to a 2 mm grid; clear that rounding margin
         # too, rather than retaining an opaque sliver beside the measured pane.
-        wall = wall.difference(union_all(treatment_glass).buffer(.004, join_style=2))
+        wall = wall.difference(union_all(measured_glass).buffer(.004, join_style=2))
+
+    screens = [dict(w, type='glass', outside=False) for w in FINAL_GLASS_SCREENS.get(number, [])]
+    if screens:
+        replace = union_all([span_box(w['a'], w['b'], w['depth'] + .15) for w in screens])
+        windows = [w for w in windows if not (w['type'] == 'glass'
+                   and replace.buffer(.07).covers(LineString([w['a'], w['b']])))]
+        # Clear the complete measured thickness, including rounding, only
+        # after wall joints/returns. Square ends retain the adjoining cross wall.
+        wall = wall.difference(union_all([span_box(w['a'], w['b'], w['depth'] + .008) for w in screens]))
+        windows += screens
 
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
@@ -891,8 +906,8 @@ def build_floor(page, number):
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
         'walls': encode(wall, .004), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
-        'glassPartitions': [*encode(glass_region, .015),
-                            *[p for panel in treatment_glass for p in encode(panel)]],
+        'glassPartitions': [*(encode(glass_region, .015) if number != 3 else []),
+                             *[p for panel in measured_glass for p in encode(panel)]],
         'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'washbasins': basins,
         'basinBanks': basin_banks,
