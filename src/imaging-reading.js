@@ -3,6 +3,7 @@ import * as prop from './props.js';
 import { dutyBed } from './staff-furniture.js';
 import { clinicalCollision, finishEquipment } from './clinical-models.js';
 import { inPolygon } from './geometry.js';
+import { placePrinter } from './office-devices.js';
 
 export const imagingReadingLayout = (floor, poly) => poly && layouts.find(p =>
   p.floor === floor.id && inPolygon(poly, ...p.anchor));
@@ -20,6 +21,8 @@ export function furnishImagingReading(rig, floor) {
       const [w, d] = layout.deskSize, desk = prop.desk({ w, d, drawers: false });
       const pc = prop.computer({ scale: .84 });
       pc.position.set(0, .7525, -.10); desk.add(pc);
+      if (i === layout.desks.length - 1)
+        placePrinter(desk, layout.id, -.50, .7525, 0, Math.PI / 2, .90, 'opposite-end');
       place(desk, '阅片工位', i, x, z, yaw, [w, d]);
       const angle = yaw * Math.PI / 180;
       place(prop.officeChair(), '工位椅', i, x + Math.sin(angle) * layout.chairOffset,

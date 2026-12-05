@@ -271,9 +271,10 @@ export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
   return finishEquipment(g);
 }
 
-export function multifunctionPrinter() {
+export function multifunctionPrinter({ id = 'shared-office', placement = 'cabinet' } = {}) {
   const g = new THREE.Group();
   g.name = '共用打印复印一体机';
+  g.userData.desktopPrinter = { id, placement };
   put(g, box(.52, .22, .34, MAT.plasticWhite), 0, .11, 0);
   put(g, box(.53, .045, .35, MAT.plasticGrey), 0, .245, 0);
   put(g, box(.48, .035, .30, MAT.plasticWhite), 0, .285, -.015);
@@ -282,7 +283,7 @@ export function multifunctionPrinter() {
   put(g, box(.40, .007, .012, MAT.plasticGrey), 0, .064, .174);
   put(g, box(.09, .012, .065, MAT.screen), .17, .276, .106);
   for (const x of [.14, .17, .20]) put(g, box(.012, .006, .012, MAT.plasticDark), x, .278, .151);
-  return g;
+  return finishEquipment(g);
 }
 
 export function desk({ w = 1.5, d = 0.72, h = 0.75, mat = MAT.laminate, drawers = true } = {}) {

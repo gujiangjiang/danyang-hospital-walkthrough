@@ -1,0 +1,49 @@
+export function checkOfficeDevices(h, THREE) {
+  const result = { printers: 0, supportRays: 0, separationChecks: 0, inventory: [] };
+  const required = new Set([
+    ...['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '清创室', '急诊创伤科', '急诊综合科', '超声科']
+      .map(name => `clinic-${name}-1`), 'clinic-急诊综合科-2', 'pediatrics-west', 'pediatrics-east',
+    'station-resuscitation', 'station-infusion', 'station-ward', 'station-eicu', 'cashier-accessible', 'cashier-main',
+    'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office',
+  ]);
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) {
+    const devices = [], computers = [];
+    b.group.traverse(o => {
+      if (o.userData.desktopPrinter) devices.push(o);
+      if (o.userData.desktopComputer) computers.push(o);
+    });
+    for (const item of devices) {
+      const { id, placement } = item.userData.desktopPrinter, pos = item.getWorldPosition(new THREE.Vector3());
+      required.delete(id);
+      const inverse = item.matrixWorld.clone().invert();
+      for (const x of [-.22, .22]) for (const z of [-.14, .14]) {
+        const from = item.localToWorld(new THREE.Vector3(x, .015, z));
+        const hits = new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0), 0, .10).intersectObject(b.group, true);
+        const support = hits.find(hit => {
+          for (let node = hit.object; node; node = node.parent) if (node === item) return false;
+          return !hit.object.material.transparent;
+        });
+        assert(support && Math.abs(support.point.y - pos.y) < .012, '打印机没有完整台面承托：' + id + ' / ' + [x, z]);
+        result.supportRays++;
+      }
+      const printerBox = new THREE.Box3(new THREE.Vector3(-.263, .005, -.173), new THREE.Vector3(.263, .300, .173));
+      for (const pc of computers) {
+        if (pc.getWorldPosition(new THREE.Vector3()).distanceTo(pos) > 1.5) continue;
+        pc.traverse(mesh => {
+          if (!mesh.isMesh) return;
+          const vertices = mesh.geometry.attributes.position, matrix = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+          const box = new THREE.Box3();
+          for (let i = 0; i < vertices.count; i++) box.expandByPoint(new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(matrix));
+          assert(!box.intersectsBox(printerBox), '打印机与电脑外设重叠：' + id + ' / ' + pc.name);
+          result.separationChecks++;
+        });
+      }
+      result.printers++;
+      result.inventory.push({ floor: b.floor.id, id, placement, at: pos.toArray().map(n => +n.toFixed(4)) });
+    }
+  }
+  assert(required.size === 0, '缺少要求区域的打印机：' + [...required].join(', '));
+  return result;
+}

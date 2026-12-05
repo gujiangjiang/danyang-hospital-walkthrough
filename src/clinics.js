@@ -1,7 +1,19 @@
 import * as prop from './props.js';
 import { dutyBed } from './staff-furniture.js';
+import { placePrinter } from './office-devices.js';
 
 const EAST = Math.PI / 2, WEST = -EAST, NORTH = Math.PI, SOUTH = 0;
+
+// Place output on the return, with the front facing the operator's clear side.
+// The dental return is too small for an A4 printer: use its opposite main-top end.
+const printerPositions = {
+  急诊妇科: [[3.68, 8.895, SOUTH]], 心电图室: [[1.726, 12.48, EAST]],
+  急诊口腔科: [[3.83, 15.60, SOUTH, 'main']], 胸痛卒中: [[2.15, 18.995, SOUTH]],
+  急诊眼科: [[3.005, 25.16, NORTH]], 急诊耳鼻喉科: [[3.005, 27.33, SOUTH]],
+  清创室: [[1.035, 30.269, SOUTH]], 急诊创伤科: [[2.475, 35.215, NORTH]],
+  急诊综合科: [[1.096, 35.803, SOUTH], [3.395, 35.803, SOUTH]],
+  超声科: [[14.41, 12.002, NORTH]],
+};
 
 // 建筑14 calibrated metres. Keep the drawn worktops, chairs, equipment side
 // and doorway relationships. Where the plan shows a straight workstation,
@@ -145,13 +157,18 @@ function onDesk(desk, item, x, z, yaw) {
   desk.model.add(item);
 }
 
-function installWorkstation(place, name, { top, turn, yaw, computer, seat, instrument }) {
+function installWorkstation(place, name, { top, turn, yaw, computer, seat, instrument }, index) {
   const desk = deskPart(top, yaw), wing = deskPart(turn, yaw);
   desk.model.name = `${name} · L形诊桌`;
   wing.model.name = `${name} · 诊桌回折`;
   const pc = prop.computer({ scale: .84 });
   pc.name = `${name} · 电脑`;
   onDesk(desk, pc, ...computer, yaw);
+  const [px, pz, printerYaw, surface] = printerPositions[name][index];
+  const support = surface === 'main' ? desk : wing;
+  const printer = placePrinter(support.model, `clinic-${name}-${index + 1}`, 0, .753, 0,
+    printerYaw - yaw, 1, surface === 'main' ? 'opposite-end' : 'return');
+  onDesk(support, printer, px, pz, yaw);
   if (instrument) {
     const [label, create, x, z] = instrument;
     const device = create();
@@ -172,7 +189,7 @@ export function furnishClinics({ group, place, signs }, floor) {
   const furnished = new Set();
   if (floor.id !== 1) return furnished;
   for (const [name, { desks, fixtures = [], wallItems = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
-    for (const desk of desks) installWorkstation(place, name, desk);
+    for (const [index, desk] of desks.entries()) installWorkstation(place, name, desk, index);
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
       item.name = `${name} · ${label}`;
