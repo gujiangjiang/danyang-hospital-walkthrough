@@ -31,3 +31,22 @@
 二楼污物库与污物暂存、三楼南北两间污物间及西北污物暂存共五间，以带完整闭合桶盖、脚踏板、提手及四轮的污物收集／周转桶替代普通货架。较宽的四间房补封闭门板、顶盖和推把的污物周转车；三楼北侧狭长污物间使用四轮封闭桶周转，并保留南北门之间的连续通路。
 
 二楼暂存间东南角、三楼北污物间西墙及三楼暂存间东南双池按原图保留清洗用途，补真实敞口深池、独立龙头、承脚与排水。三楼南污物间的周转车沿东墙原柜位摆放，避让南侧原柱；西北暂存间的低位器具沿南侧配置，保留西、北原窗、房内原柱及通往污洗晾晒的东侧门。各处按实际玩家半径检查入口、清洗和周转操作面；陈设仅作功能预览，不作具体设备选型或垃圾分类制度依据。
+
+## 验证范围及实际画面
+
+2026-12-06，Chrome桌面与触屏设备仿真分别通过12间房、32组组合器具的393,157个完整几何顶点、235,189个低位碰撞顶点及1,927个通路采样。两端数量与类型一致，检查项已接入`scripts/check_browser.mjs`。吊装衣架底部高于2米且实际接至吊顶；柜内与车上被服以射线核对层板承托。所有低位器具的完整外伸参与碰撞，原门扇开启范围由统一净空规则检查。触屏仿真不替代实体手机实测。
+
+逐间原始桌面／触屏截图及专项数值保存在[专项验证记录](support-rooms/validation.json)。代表画面如下：
+
+| 功能 | 桌面画面 | 触屏画面 |
+| --- | --- | --- |
+| 温热饮水 | [开水间](support-rooms/ward-hot-water-desktop.jpg) | [开水间](support-rooms/ward-hot-water-touch.jpg) |
+| 晾衣与衣架 | [晾衣间](support-rooms/ward-drying-desktop.jpg) | [晾衣间](support-rooms/ward-drying-touch.jpg) |
+| 污洗与晾晒 | [污洗晾晒](support-rooms/ward-wash-dry-desktop.jpg) | [污洗晾晒](support-rooms/ward-wash-dry-touch.jpg) |
+| 配餐 | [操作台](support-rooms/ward-pantry-desktop.jpg) | [操作台](support-rooms/ward-pantry-touch.jpg) |
+| 洁净被服 | [被服间](support-rooms/ward-linen-desktop.jpg) | [被服间](support-rooms/ward-linen-touch.jpg) |
+| 洁具清洗 | [二楼洁具](support-rooms/outpatient-janitor-desktop.jpg) | [三楼洁具](support-rooms/ward-janitor-touch.jpg) |
+| 封闭污物存放 | [二楼污物库](support-rooms/outpatient-soiled-store-desktop.jpg) | [二楼暂存](support-rooms/outpatient-soiled-hold-touch.jpg) |
+| 狭长污物间通路 | [三楼北污物间](support-rooms/ward-soiled-north-desktop.jpg) | [三楼北污物间](support-rooms/ward-soiled-north-touch.jpg) |
+| 避柱周转 | [三楼南污物间](support-rooms/ward-soiled-south-desktop.jpg) | [三楼南污物间](support-rooms/ward-soiled-south-touch.jpg) |
+| 污物暂存双池 | [三楼暂存](support-rooms/ward-soiled-hold-desktop.jpg) | [三楼暂存](support-rooms/ward-soiled-hold-touch.jpg) |

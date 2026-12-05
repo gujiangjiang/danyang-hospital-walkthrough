@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-06",
+  "applicationCommit": "455da4416860ee0918c1d692fd894a4ee65d923b",
+  "browser": "Chrome/158.0.8127.108",
+  "checkImplementation": "../../scripts/check_service_rooms.mjs",
+  "integratedRegression": "../../scripts/check_browser.mjs",
+  "playerRadiusMetres": 0.235,
+  "offlineSha256": "02887d6ee78d11f6201652a26a2e384bbf55fe6cccac528424ecfaa8bfb00132",
+  "note": "桌面与触屏设备仿真；新增清洗池不计入公共卫生间38件洁具。",
+  "desktop": {
+    "check": {
+      "rooms": 12,
+      "units": 32,
+      "geometryVertices": 393157,
+      "lowCollisionVertices": 235189,
+      "routeSamples": 1927,
+      "types": {
+        "hotWater": 1,
+        "cupCabinet": 1,
+        "ceilingRails": 2,
+        "dryingRack": 2,
+        "washTrough": 1,
+        "pantryCounter": 1,
+        "pantrySink": 1,
+        "mealCart": 1,
+        "linenCabinet": 2,
+        "cleanLinenCart": 1,
+        "janitorStation": 2,
+        "soiledCart": 4,
+        "soiledBin": 9,
+        "utilitySink": 4
+      }
+    },
+    "views": [
+      {
+        "id": "ward-hot-water",
+        "floor": 3,
+        "view": [
+          57.3,
+          2.13,
+          59.43,
+          2.13,
+          -0.17
+        ],
+        "image": "ward-hot-water-desktop.jpg"
+      },
+      {
+        "id": "ward-drying",
+        "floor": 3,
+        "view": [
+          57,
+          0.22,
+          58.7,
+          -0.13,
+          0.13
+        ],
+        "image": "ward-drying-desktop.jpg"
+      },
+      {
+        "id": "ward-wash-dry",
+        "floor": 3,
+        "view": [
+          6.83,
+          4.85,
+          8.1,
+          2.25,
+          0.05
+        ],
+        "image": "ward-wash-dry-desktop.jpg"
+      },
+      {
+        "id": "ward-pantry",
+        "floor": 3,
+        "view": [
+          39.45,
+          3,
+          41.43,
+          3.42,
+          -0.16
+        ],
+        "image": "ward-pantry-desktop.jpg",
+        "cartImage": "meal-cart-desktop.jpg"
+      },
+      {
+        "id": "ward-linen",
+        "floor": 3,
+        "view": [
+          20.48,
+          11.82,
+          18.63,
+          12.39,
+          -0.12
+        ],
+        "image": "ward-linen-desktop.jpg"
+      },
+      {
+        "id": "outpatient-janitor",
+        "floor": 2,
+        "view": [
+          2.9,
+          9.78,
+          2.9,
+          11.3,
+          -0.39
+        ],
+        "image": "outpatient-janitor-desktop.jpg"
+      },
+      {
+        "id": "ward-janitor",
+        "floor": 3,
+        "view": [
+          2.9,
+          9.78,
+          2.9,
+          11.3,
+          -0.39
+        ],
+        "image": "ward-janitor-desktop.jpg"
+      },
+      {
+        "id": "outpatient-soiled-store",
+        "floor": 2,
+        "view": [
+          6.85,
+          1,
+          8.45,
+          1.8,
+          -0.32
+        ],
+        "image": "outpatient-soiled-store-desktop.jpg"
+      },
+      {
+        "id": "outpatient-soiled-hold",
+        "floor": 2,
+        "view": [
+          4,
+          2.52,
+          5.3,
+          1.65,
+          -0.35
+        ],
+        "image": "outpatient-soiled-hold-desktop.jpg"
+      },
+      {
+        "id": "ward-soiled-north",
+        "floor": 3,
+        "view": [
+          16.21,
+          8.91,
+          15.62,
+          10.1,
+          -0.39
+        ],
+        "image": "ward-soiled-north-desktop.jpg"
+      },
+      {
+        "id": "ward-soiled-south",
+        "floor": 3,
+        "view": [
+          15.68,
+          11.98,
+          17.3,
+          12.83,
+          -0.35
+        ],
+        "image": "ward-soiled-south-desktop.jpg"
+      },
+      {
+        "id": "ward-soiled-hold",
+        "floor": 3,
+        "view": [
+          3.7,
+          4.2,
+          4.15,
+          5.83,
+          -0.34
+        ],
+        "image": "ward-soiled-hold-desktop.jpg"
+      }
+    ]
+  },
+  "touch": {
+    "check": {
+      "rooms": 12,
+      "units": 32,
+      "geometryVertices": 393157,
+      "lowCollisionVertices": 235189,
+      "routeSamples": 1927,
+      "types": {
+        "hotWater": 1,
+        "cupCabinet": 1,
+        "ceilingRails": 2,
+        "dryingRack": 2,
+        "washTrough": 1,
+        "pantryCounter": 1,
+        "pantrySink": 1,
+        "mealCart": 1,
+        "linenCabinet": 2,
+        "cleanLinenCart": 1,
+        "janitorStation": 2,
+        "soiledCart": 4,
+        "soiledBin": 9,
+        "utilitySink": 4
+      }
+    },
+    "views": [
+      {
+        "id": "ward-hot-water",
+        "floor": 3,
+        "view": [
+          57.3,
+          2.13,
+          59.43,
+          2.13,
+          -0.17
+        ],
+        "image": "ward-hot-water-touch.jpg"
+      },
+      {
+        "id": "ward-drying",
+        "floor": 3,
+        "view": [
+          57,
+          0.22,
+          58.7,
+          -0.13,
+          0.13
+        ],
+        "image": "ward-drying-touch.jpg"
+      },
+      {
+        "id": "ward-wash-dry",
+        "floor": 3,
+        "view": [
+          6.83,
+          4.85,
+          8.1,
+          2.25,
+          0.05
+        ],
+        "image": "ward-wash-dry-touch.jpg"
+      },
+      {
+        "id": "ward-pantry",
+        "floor": 3,
+        "view": [
+          39.45,
+          3,
+          41.43,
+          3.42,
+          -0.16
+        ],
+        "image": "ward-pantry-touch.jpg",
+        "cartImage": "meal-cart-touch.jpg"
+      },
+      {
+        "id": "ward-linen",
+        "floor": 3,
+        "view": [
+          20.48,
+          11.82,
+          18.63,
+          12.39,
+          -0.12
+        ],
+        "image": "ward-linen-touch.jpg"
+      },
+      {
+        "id": "outpatient-janitor",
+        "floor": 2,
+        "view": [
+          2.9,
+          9.78,
+          2.9,
+          11.3,
+          -0.39
+        ],
+        "image": "outpatient-janitor-touch.jpg"
+      },
+      {
+        "id": "ward-janitor",
+        "floor": 3,
+        "view": [
+          2.9,
+          9.78,
+          2.9,
+          11.3,
+          -0.39
+        ],
+        "image": "ward-janitor-touch.jpg"
+      },
+      {
+        "id": "outpatient-soiled-store",
+        "floor": 2,
+        "view": [
+          6.85,
+          1,
+          8.45,
+          1.8,
+          -0.32
+        ],
+        "image": "outpatient-soiled-store-touch.jpg"
+      },
+      {
+        "id": "outpatient-soiled-hold",
+        "floor": 2,
+        "view": [
+          4,
+          2.52,
+          5.3,
+          1.65,
+          -0.35
+        ],
+        "image": "outpatient-soiled-hold-touch.jpg"
+      },
+      {
+        "id": "ward-soiled-north",
+        "floor": 3,
+        "view": [
+          16.21,
+          8.91,
+          15.62,
+          10.1,
+          -0.39
+        ],
+        "image": "ward-soiled-north-touch.jpg"
+      },
+      {
+        "id": "ward-soiled-south",
+        "floor": 3,
+        "view": [
+          15.68,
+          11.98,
+          17.3,
+          12.83,
+          -0.35
+        ],
+        "image": "ward-soiled-south-touch.jpg"
+      },
+      {
+        "id": "ward-soiled-hold",
+        "floor": 3,
+        "view": [
+          3.7,
+          4.2,
+          4.15,
+          5.83,
+          -0.34
+        ],
+        "image": "ward-soiled-hold-touch.jpg"
+      }
+    ]
+  }
+}
