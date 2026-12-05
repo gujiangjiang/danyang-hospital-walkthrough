@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-06",
+  "checkedBaseCommit": "32cfabc3f7302cdeffae83517b624c38e993897a",
+  "checks": [
+    {
+      "script": "check_plans.py",
+      "exitCode": 0,
+      "seconds": 1.94,
+      "stdout": "1F: CAD 走道净空带、中线及8个结构柱位通过检查\n1F: 93 个门洞与 75 个平面单元通过检查\n2F: CAD 走道净空带、中线及8个结构柱位通过检查\n2F: 94 个门洞与 83 个平面单元通过检查\n3F: CAD 走道净空带、中线及8个结构柱位通过检查\n3F: 123 个门洞与 119 个平面单元通过检查\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_scene.py",
+      "exitCode": 0,
+      "seconds": 0.63,
+      "stdout": "1F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\n2F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\n3F: LT1–LT3 踏步、墙体、楼板及吊顶开洞通过检查\nB1 / 4F: 三组连续楼梯的端部楼梯间、锁定外门由同一楼梯配置生成\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_columns.py",
+      "exitCode": 0,
+      "seconds": 15.17,
+      "stdout": "1F: 全部 92 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n2F: 全部 85 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n3F: 全部 76 个柱填充与原始矢量逐一匹配，轮廓误差 < 3 mm\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_annotations.py",
+      "exitCode": 0,
+      "seconds": 12.73,
+      "stdout": "1F: 58组/4160条原图注记已复核；4处文字范围无假墙，原图实墙保留\n2F: 79组/3867条原图注记已复核；10处文字范围无假墙，原图实墙保留\n3F: 109组/2733条原图注记已复核；3处文字范围无假墙，原图实墙保留\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_walls.py",
+      "exitCode": 0,
+      "seconds": 19.24,
+      "stdout": "1F: 798条原图WALL线迹及119个短墙轮廓、采光井裂口通过独立核查\n2F: 833条原图WALL线迹及114个短墙轮廓、采光井裂口通过独立核查\n3F: 1365条原图WALL线迹及208个短墙轮廓、采光井裂口通过独立核查\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_courtyard.py",
+      "exitCode": 0,
+      "seconds": 14.21,
+      "stdout": "1F: 8 个原图短墙轮廓、1032 个10 mm面线采样及FC甲5整块端墙通过\n2F: 9 个原图短墙轮廓、887 个10 mm面线采样及FC甲5整块端墙通过\n3F: 12 个原图短墙轮廓、1013 个10 mm面线采样及FC甲5整块端墙通过\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_windows.py",
+      "exitCode": 0,
+      "seconds": 13.73,
+      "stdout": "1F FC甲2: original WINDOW [3006, 3007, 3008, 3009], inner fire-window WALL-增加 [16415, 16416, 16417, 16418]; both apertures clear\n1F FC甲5: original WINDOW [2975, 2976, 2977, 2978], inner fire-window WALL-增加 [34845, 34846, 34847, 34848]; both apertures clear\n1F FC甲4: original WINDOW [2969, 2970, 2971, 2972], inner fire-window WALL-增加 [34829, 34830, 34831, 34832]; both apertures clear\n1F FC甲1: original WINDOW [3460, 3461, 3462, 3463], inner fire-window WALL-增加 [16431, 16432, 16433, 16434]; both apertures clear\n1F FC甲3: original WINDOW [2990, 2991, 2992, 2993], inner fire-window WALL-增加 [34861, 34862, 34863, 34864]; both apertures clear\n1F FC甲3: original WINDOW [2981, 2982, 2983, 2984], inner fire-window WALL-增加 [34807, 34808, 34809, 34810]; both apertures clear\n2F FC甲2: original WINDOW [3756, 3757, 3758, 3759], inner fire-window WALL-增加 [15759, 15760, 15761, 15762]; both apertures clear\n2F FC甲5: original WINDOW [3718, 3719, 3720, 3721], inner fire-window WALL-增加 [32598, 32599, 32600, 32601]; both apertures clear\n2F FC甲4: original WINDOW [3712, 3713, 3714, 3715], inner fire-window WALL-增加 [32582, 32583, 32584, 32585]; both apertures clear\n2F FC甲1: original WINDOW [3740, 3741, 3742, 3743], inner fire-window WALL-增加 [15960, 15961, 15962, 15963]; both apertures clear\n2F FC甲3: original WINDOW [3724, 3725, 3726, 3727], inner fire-window WALL-增加 [32560, 32561, 32562, 32563]; both apertures clear\n2F FC甲3: original WINDOW [3734, 3735, 3736, 3737], inner fire-window WALL-增加 [32614, 32615, 32616, 32617]; both apertures clear\n3F FC甲2: original WINDOW [4025, 4026, 4027, 4028], inner fire-window WALL-增加 [32177, 32178, 32179, 32180]; both apertures clear\n3F FC甲5: original WINDOW [3987, 3988, 3989, 3990], inner fire-window WALL-增加 [43770, 43771, 43772, 43773]; both apertures clear\n3F FC甲4: original WINDOW [3981, 3982, 3983, 3984], inner fire-window WALL-增加 [43754, 43755, 43756, 43757]; both apertures clear\n3F FC乙1: original WINDOW [5147, 5148, 5149, 5150], inner fire-window WALL-增加 [46391, 46392, 46393, 46394]; both apertures clear\n3F FC乙1: original WINDOW [5141, 5142, 5143, 5144], inner fire-window WALL-增加 [46379, 46380, 46381, 46382]; both apertures clear\n3F FC甲1: original WINDOW [4009, 4010, 4011, 4012], inner fire-window WALL-增加 [32193, 32194, 32195, 32196]; both apertures clear\n3F FC甲3: original WINDOW [4003, 4004, 4005, 4006], inner fire-window WALL-增加 [43786, 43787, 43788, 43789]; both apertures clear\n3F FC甲3: original WINDOW [3993, 3994, 3995, 3996], inner fire-window WALL-增加 [43733, 43734, 43735, 43736]; both apertures clear\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_eicu_glazing.py",
+      "exitCode": 0,
+      "seconds": 4.44,
+      "stdout": "3F EICU：152处原图玻璃框线、9条全厚开口、库房/南隔墙/门垛实墙及3处原门洞核对通过\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_glass_screens.py",
+      "exitCode": 0,
+      "seconds": 12.56,
+      "stdout": "1F：19处原始玻璃框线、3条全厚截面及邻接实墙/门洞通过\n2F：45处原始玻璃框线、7条全厚截面及邻接实墙/门洞通过\n3F：110处原始玻璃框线、9条全厚截面及邻接实墙/门洞通过\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_sampling_column.py",
+      "exitCode": 0,
+      "seconds": 4.65,
+      "stdout": "2F采样：原COLUMN1951、完整实体柱包边及四段真实窗通过；取消两段假玻璃\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_window_envelopes.py",
+      "exitCode": 0,
+      "seconds": 12.6,
+      "stdout": "1F：39组原图四线窗的完整外框、轴线和内框厚度通过\n2F：42组原图四线窗的完整外框、轴线和内框厚度通过\n3F：48组原图四线窗的完整外框、轴线和内框厚度通过\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_glazing_junctions.py",
+      "exitCode": 0,
+      "seconds": 11.95,
+      "stdout": "20组合法墙柱交接、35条原始路径及4处射线封堵依据通过\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_exterior_cad.py",
+      "exitCode": 0,
+      "seconds": 4.8,
+      "stdout": "建筑14：药房平台、四级踏面及标高，住院门廊两原柱位通过独立PDF复核。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_stair_cad.py",
+      "exitCode": 0,
+      "seconds": 13.56,
+      "stdout": "建筑14: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n建筑15: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n建筑16: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核\n283处原始PDF墙线采样通过，1F LT2北侧原墙厚度完整。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_clearance.mjs",
+      "exitCode": 0,
+      "seconds": 0.13,
+      "stdout": "清创室推车、器械柜与床侧帘轨避让门口通过检查。\n清创室玻璃器械柜实墙固定与窗户避让通过检查。\n1F: 93 扇门与 2 处无扇门洞净空规则通过检查。\n2F: 94 扇门与 0 处无扇门洞净空规则通过检查。\n3F: 123 扇门与 0 处无扇门洞净空规则通过检查。\n整件家具、旋转占地、双向进出、门扇开启与清创室床尾回归检查通过。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_restrooms.mjs",
+      "exitCode": 0,
+      "seconds": 0.16,
+      "stdout": "1F: 4 组卫生间、12 件洁具及所有入口分区标识通过净空与防重叠检查。\n2F: 3 组卫生间、10 件洁具及所有入口分区标识通过净空与防重叠检查。\n3F: 5 组卫生间、16 件洁具及所有入口分区标识通过净空与防重叠检查。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_pharmacy.mjs",
+      "exitCode": 0,
+      "seconds": 0.11,
+      "stdout": "急诊药房原图双桌、2200窗洞、取药站位、候药标线及相邻门扇净空通过检查。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_input.mjs",
+      "exitCode": 0,
+      "seconds": 0.55,
+      "stdout": "八向输入、Shift释放顺序、漏松键超时、持续组合键、跨来源反向切换、失焦/隐藏/弹窗/乘梯释放、输入法与快捷键、Esc、触屏及鼠标拖拽检查通过。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_navigation.mjs",
+      "exitCode": 0,
+      "seconds": 0.52,
+      "stdout": "LT1–LT3: 6696 个移动采样通过，B1–4F 双向连续，端部门锁定，中间栏杆不可穿越。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_clinical_cad.py",
+      "exitCode": 0,
+      "seconds": 6.68,
+      "stdout": "急诊手术室：原R0.400m圆弧、四侧加厚围护及6处三面墙内嵌深度通过。\nDSA：原R0.298m圆弧、四侧加厚围护及7处三面墙内嵌深度通过。\n建筑15原图8条圆弧、328个曲线采样、6处原门洞、13处内嵌及至少60mm连续背层通过。\n",
+      "stderr": ""
+    },
+    {
+      "script": "check_wall_projections.py",
+      "exitCode": 0,
+      "seconds": 12.54,
+      "stdout": "{\"floor\": 1, \"windows\": 60, \"protectedBackingFaces\": 5, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n{\"floor\": 2, \"windows\": 52, \"protectedBackingFaces\": 3, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n{\"floor\": 3, \"windows\": 54, \"protectedBackingFaces\": 1, \"flushColumnFace\": 8.6106, \"clearWindowEndSections\": 4}\n",
+      "stderr": ""
+    }
+  ],
+  "protectedBaseline": "5a26c91",
+  "protectedFiles": [
+    {
+      "path": "src/plan-data.json",
+      "unchanged": true,
+      "sha256": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006"
+    },
+    {
+      "path": "src/stairs.json",
+      "unchanged": true,
+      "sha256": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238"
+    },
+    {
+      "path": "blueprints/建筑_14_一层平面图_A0(2).pdf",
+      "unchanged": true,
+      "sha256": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f"
+    },
+    {
+      "path": "blueprints/建筑_15_二层平面图_A0(2).pdf",
+      "unchanged": true,
+      "sha256": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2"
+    },
+    {
+      "path": "blueprints/建筑_16_三层平面图_A0(2).pdf",
+      "unchanged": true,
+      "sha256": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+    }
+  ],
+  "offlineSha256": "6fe0c4341076e099ad180bf27b9e4fc3b04ac8176f7d6ff570a83620e290463e",
+  "sceneSourceSha256": {
+    "src/assets/hospital-logo.jpg": "017909de7fe78de189776ce6c3226b8beea30f1d1a06d0ed64134eab355559d1",
+    "src/building.js": "8847f1391a093f40d81825109f4270a33cbe09037e41499d34faa6c50bdf456d",
+    "src/clearance.js": "256b254c4bed64cb7f63681cf5ae164e94d0873d68fe3d55a9f92d70a5c380ac",
+    "src/clinic-duty-rooms.json": "1d98ad182a2946e637b9e4f9ef7edde2ecd06cda1dfa127dbe9aa03d11270660",
+    "src/clinical-insets.js": "a712bccb7fa6cd79b42186383199fc2b3f99b7fc45bf10a34738f4e1b64c39ee",
+    "src/clinical-layout.js": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0",
+    "src/clinical-models.js": "c4e2bef038b8d6ec482eb3c249c5ff0fce314a6f7414743d8eaf3831aa6f9f03",
+    "src/clinical-shell.js": "ac5eab0370800259ad3799678815bb4e7207a7d03906e6ae8209bfc89b3c4f0d",
+    "src/clinical-wall.js": "57b93b3287d116295eb3113547ac7db21a41fd8bc6e37b5c2dd01d16c73eb99e",
+    "src/clinics.js": "2e64d7afd7bd3289081456a3bf28816824fed484e5d70d573cd539ca97e12ed9",
+    "src/critical-care-bed.js": "ef661d376024c1f546540ca3e39147b74fba62e9df88aba635aa549077883ee1",
+    "src/doors.js": "3d321258eb736d72bb0e8825860e53fc2b29fe7ad7e0113394df7943dfd03942",
+    "src/dsa-fittings.js": "a91009e37658390cad2cd6638070c7f06b53d8339e0c96c05f0a339f48d5cac2",
+    "src/dsa.js": "b2d929b00341981c4674a7ee130351db3c9f1ed5761b5a3df9d2adf0e8098901",
+    "src/duty-room-layouts.json": "0bf61ddbaa4c6b07b3a472283bf486102b16c17dcf5078eef12679ca4bf10136",
+    "src/eicu-pendant.js": "9ff9964760597390a967c0f8ad9505d74d905812dae3a18498313a3c6dcffba3",
+    "src/eicu-restroom.js": "dae2351339f1bcec0fa1a11a1fe89d3da89bd5535c0cba4d134b97c99dbb6087",
+    "src/elevators.js": "e90d678cc39093be3815826f831f1f3dd73b5789b3df37388d360234a9f4ec94",
+    "src/equipment-rooms.js": "2582d31f53ef81ac4ddcaad3ba1e2a67c6cee85db5cd47373427cdb14011795d",
+    "src/exterior.js": "fcb52e56f6bf713f3598436935c43f743e82905f7dd14715beb647a7cfc415d0",
+    "src/facade.js": "ff102f754ec615d451f5a0479231220321e467fdb22144422b7ec81e76f69176",
+    "src/finishes.js": "9ab6c4eb9494cc32f91826125d2ead30852328bc641315d7d8f3cd30c8ce8599",
+    "src/geometry.js": "a5c428b738e6c1428f13bad131010cc2b8fdaf23f13dceb22e3eb1af20fb2b5a",
+    "src/i18n.js": "ba67d39e8e55d2712ccef1305717ce66405cd67f5d274fc8981ff128605b6a00",
+    "src/icons.js": "f9c7015e9831609eaa62547225010e46636b12bc20674a84a29fb82cadbb69d8",
+    "src/imaging-reading-layouts.json": "8631d587229a5d4c08abb2823c65bc8819f29e70aadc721f5e34419469c755dd",
+    "src/imaging-reading.js": "c01746c071fedfe3ffc3b7b21d131ab30fd20953ba56013a5d3fa137d5c3be02",
+    "src/infusion-furniture.js": "cda0e4df282f73e82140717a7053396db84cf83b04e0fe01f17959dcdf4e6177",
+    "src/infusion-layout.js": "202d7a76df7ddff87cc608b7aaf8445f12343666b014f2edc80888e769b02177",
+    "src/interior.js": "06cab9b12bb6bec064a5cf77105209777f873e1d42adf72616ae589f06752ebd",
+    "src/main.js": "81563949f22c3c61083b0fe878d9ab6f7ffa648098b51ebb6764ce522b2d3412",
+    "src/materials.js": "58a3e92e0e2f822d71c1dc48f82bd7b112232c07cae244b41e8ba90f25052c0a",
+    "src/medical-doors.js": "6b687a9abce1087bc0c0441a47463680161c9417cfd26b5392cbd27a97328c9c",
+    "src/meeting-room.js": "474394e31f6d0b4ad0573edfec10f6f26bdfd08e7444c3c52bc03fd8101492ee",
+    "src/nurse-stations.js": "dd92eb1e262ce3a18840d15e585ac1edafdc7c5d07adbaa0cf1babb17f2d964e",
+    "src/office-devices.js": "98444d469b2b2f883d726a92946511af92eac658525ccc1f0b0d1c301a3a1b82",
+    "src/office-layouts.json": "852464e9a78023b72c568c19fdf5d321d0a1e94ffd52ccff0c14ac5b557db24c",
+    "src/offices.js": "c5d6b857959c849918606d1b7983a662e278561c5fb9bca6054a6869778cb5b8",
+    "src/operating-room.js": "404a55352aa1527ae02702c9a90181af103c9a685556abefbdfe0b5a812620de",
+    "src/outdoor-access.js": "7afc9f29ea46d3479828d2373fd821f95bd2a2d0195e116868a10e771ebe5917",
+    "src/pharmacy.js": "bca9e971edcbb677cabda82060a545f73fad57b3bbcb80d4d5f0d7d6fbd60fc9",
+    "src/plan-data.json": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006",
+    "src/plan.js": "b1d170b48859cc2c499c1e03272130885615f7a6c1e7294231c4097bc65cefb6",
+    "src/player.js": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e",
+    "src/private-restrooms.js": "a554ad761d37aa5a4e1e7ed8abc2e63ebce35d3840aefbd2fafd01a5ac2b880b",
+    "src/private-restrooms.json": "ce8be1c9617771840df867c437302c6389e6217386b27ad769e2b31073d06b53",
+    "src/props.js": "232c809b99dcde2992d39c47cff2d6880745cfb0c83b29ebd96d042cb48feb92",
+    "src/restrooms.js": "5d42e76d2e0b46fd5fa73d902917a95aa11bec55d903c9953d237c0c9b2c4113",
+    "src/routes.js": "fd4e9f2609e4a401498ef8576a674f98af79ffc37bb107af832eaf680a511278",
+    "src/scrub-stations.js": "ac0518f82c8d17a2a4e724f734671d528aeeaee3a0a45deaf2f463977d7e4de6",
+    "src/service-room-layouts.json": "d4e627ebb61ad7b1e7fbc94c9fdc7bddfcbec02d0f692dc3bcc632b755a537c0",
+    "src/service-rooms.js": "96055a5183d7464904871205cddcf21b1c280d96fb458581e1ad91c9e0c41726",
+    "src/service-shafts.js": "651f683c6ece1fff6590ec7c25c66e29bb095e25c360088b6e3803cbd9579671",
+    "src/sky.js": "af45d180317c82c07b93659f8f2e1ad123f12284d7455fbca228a0e30fd7221a",
+    "src/staff-furniture.js": "0f49260aeff486714b7799474a057788242302dd0857a88e1dd5544a1358a95f",
+    "src/stair-enclosure.js": "7081c9836a218aba4ca04ba2529fdfba0ed44cab880df47ba9a738335ce0afe9",
+    "src/stairs.js": "8d85fb0160152dc3184b8df4871e6fa2800a5d352495d0e1ba0e87896df828ab",
+    "src/stairs.json": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+    "src/styles.css": "1254cfb6046519e5b1da342865b4d7ac5e1ea3a6def4ec50639c5977e694ded1",
+    "src/support-room-props.js": "d7653b53028a9a8be2c73beba80d7185c6aaccb634afaac9b9b50916323445bb",
+    "src/surgical-equipment.js": "5f94cf3f54a2817a3bf12032710acdb1e9a49aec7b625a56df17e3083e74b5ff",
+    "src/surgical-light.js": "3ae4a760d2ff2866d6271ded1af155d454586bcbbb946a9d91eb142b17ab0693",
+    "src/ui.js": "d80ae17626149ef992695aa96d5f80fe7ea6eb476b68bec8e16c58e7338bdbe7",
+    "src/wall-fixtures.js": "131a1fc4b701e793f239226b03d9925f7aaa6d4907165893a6dbd337b6bcadc5",
+    "src/ward-handrails.js": "d39e5850d489c39f29e837fb8e68e6be12ad7d440c082d2541bde159a039ac63",
+    "src/wayfinding.js": "3c8be76cf03a06aed8b14ae0f4f3f192ed56d37898fb0a830cdd2f9aafde9f94",
+    "src/window-assemblies.js": "27f4dbfb426e57c029f33e8b95072151f08697ee132db382617dec6949b86415"
+  }
+}
