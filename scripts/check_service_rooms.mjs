@@ -37,6 +37,16 @@ export function checkServiceRooms(h, THREE, layouts, inPolygon) {
           && item.getObjectByName('饮水器温度示意屏'), '饮水器须有两龙头、沥水盘及温度示意屏');
       }
       if (unit.type === 'cupCabinet') assert(parts('cup').length === 4 && parts('tissueBox').length === 1, '水杯台备品不完整');
+      if (unit.type === 'ceilingRails') {
+        assert(parts('dryingRail').length === 2 && parts('hanger').length === 8 && parts('ceilingFixing').length === 4,
+          '吊装晾衣架须有双杆、真实衣架及四处顶面连接');
+        const box = new THREE.Box3().setFromObject(item).applyMatrix4(inverse);
+        assert(box.min.y > 2.0 && box.max.y <= world.floor.ceiling + .002, '吊装晾衣架须留出头部净高并接至吊顶');
+      }
+      if (unit.type === 'dryingRack') assert(parts('rackRail').length === 3 && parts('hanger').length === 3
+        && parts('dryingTowel').length === 2, '落地晾晒架横杆、挂钩衣架或毛巾缺失');
+      if (unit.type === 'washTrough') assert(parts('utilityBasin').length === 2 && parts('utilityTap').length === 2,
+        '污洗间须有两件真实深池及独立龙头');
       result.types[unit.type] = (result.types[unit.type] || 0) + 1; result.units++;
     }
     for (const path of layout.routes) for (let k = 1; k < path.length; k++) for (let i = 0; i <= 40; i++) {

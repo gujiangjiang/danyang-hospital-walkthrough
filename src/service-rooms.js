@@ -19,7 +19,10 @@ export function furnishServiceRooms(rig, floor) {
       item.name = `${layout.name} · ${unit.name}`;
       item.userData.serviceRoom = { id: layout.id, type: unit.type, index };
       const size = supportSizes[unit.type], yaw = unit.yaw * Math.PI / 180;
-      if (rig.place(item, ...unit.at, yaw, size)) {
+      // These rods and empty hangers are wholly above head height. Do not
+      // turn their ceiling projection into a solid obstacle on the floor.
+      const footprint = unit.type === 'ceilingRails' ? null : size;
+      if (rig.place(item, ...unit.at, yaw, footprint)) {
         clinicalCollision(rig.collision, item);
         finishEquipment(item);
         audit.units.push({ type: unit.type, at: unit.at, yaw, size });

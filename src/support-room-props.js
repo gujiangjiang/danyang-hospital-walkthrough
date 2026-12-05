@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block } from './geometry.js';
-import { cylinder, panelMaterial, rounded, screen, tube } from './clinical-models.js';
+import { cylinder, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
 import { sign } from './finishes.js';
 import * as prop from './props.js';
 
-export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56] };
+export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],
+  ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66] };
 
 function part(parent, name, type) {
   const group = new THREE.Group(); group.name = name;
@@ -71,4 +72,89 @@ export function cupCabinet() {
   return g;
 }
 
-export const supportFactories = { hotWater: hotWaterStation, cupCabinet };
+function hanger(parent, x, y, z) {
+  const g = part(parent, '带开口弯钩衣架', 'hanger');
+  // The hook curls over the rail with an actual side opening. Its triangle
+  // hangs in a plane perpendicular to the rail, as a real coat hanger does.
+  tube(g, [[0, -.092, 0], [.026, -.042, 0], [.027, -.004, 0], [.016, .020, 0],
+    [-.006, .024, 0], [-.025, .012, 0], [-.025, -.008, 0]], .004, MAT.chrome);
+  for (const [a, b] of [[[0, -.10, 0], [-.21, -.23, 0]], [[0, -.10, 0], [.21, -.23, 0]],
+    [[-.21, -.23, 0], [.21, -.23, 0]]]) link(g, a, b, .008, .008, MAT.aluminium);
+  g.position.set(x, y, z); g.rotation.y = Math.PI / 2;
+  return g;
+}
+
+export function ceilingDryingRails({ ceiling = 3.1 } = {}) {
+  const g = new THREE.Group(), height = 2.48;
+  g.userData.overheadDrying = { height, rails: 2, hangers: 8, ceiling };
+  for (const z of [-.245, .245]) {
+    const rail = part(g, '不锈钢吊装晾衣杆', 'dryingRail');
+    cylinder(rail, MAT.chrome, 0, height, z, .016, 2.20, 'x');
+    for (const x of [-.93, .93]) {
+      const fixing = part(g, '吊杆及顶面安装座', 'ceilingFixing');
+      cylinder(fixing, MAT.steel, x, (ceiling + height) / 2, z, .008, ceiling - height);
+      cylinder(fixing, MAT.steel, x, ceiling - .018, z, .047, .022);
+      cylinder(fixing, MAT.aluminium, x, height, z, .027, .045, 'x');
+    }
+    for (const x of [-.72, -.25, .25, .72]) hanger(g, x, height, z);
+  }
+  return g;
+}
+
+export function dryingRack() {
+  const g = new THREE.Group();
+  g.userData.floorDrying = { rails: 3, hangers: 3, towels: 2 };
+  for (const x of [-.54, .54]) {
+    for (const z of [-.29, .29]) {
+      link(g, [x, .055, z], [x, 1.59, 0], .025, .025, MAT.chrome);
+      cylinder(g, MAT.plasticGrey, x, .031, z, .026, .045);
+    }
+    cylinder(g, MAT.chrome, x, .075, 0, .018, .60, 'z');
+    cylinder(g, MAT.chrome, x, 1.02, 0, .012, .48, 'z');
+    cylinder(g, MAT.aluminium, x, 1.12, 0, .032, .065, 'x');
+  }
+  for (const [y, z] of [[1.59, 0], [1.02, -.18], [1.02, .18]]) {
+    const rail = part(g, '晾晒横杆', 'rackRail');
+    cylinder(rail, MAT.chrome, 0, y, z, .014, 1.24, 'x');
+  }
+  for (const x of [-.38, 0, .38]) hanger(g, x, 1.59, 0);
+  for (const [x, z, material] of [[-.29, -.18, MAT.bedSheet], [.27, .18, MAT.blanket]]) {
+    const towel = part(g, '搭杆晾晒毛巾', 'dryingTowel');
+    rounded(towel, material, x, .80, z - .016, .40, .45, .014, .006);
+    rounded(towel, material, x, .82, z + .016, .40, .41, .014, .006);
+    cylinder(towel, material, x, 1.025, z, .024, .40, 'x');
+  }
+  return g;
+}
+
+export function washTrough() {
+  const g = new THREE.Group(), width = 1.20, depth = .58;
+  g.userData.utilityTrough = { basins: 2, taps: 2 };
+  for (const x of [-.55, .55]) for (const z of [-.24, .24]) {
+    block(g, MAT.steel, x, .43, z, .035, .80, .035);
+    block(g, MAT.plasticDark, x, .035, z, .044, .045, .044);
+  }
+  block(g, MAT.steel, 0, .18, 0, 1.15, .025, .48);
+  for (const z of [-depth / 2, depth / 2]) block(g, MAT.steel, 0, .88, z, width, .05, .045);
+  for (const x of [-width / 2, 0, width / 2]) block(g, MAT.steel, x, .88, 0, .042, .05, depth);
+  for (const x of [-.30, .30]) {
+    const basin = part(g, '独立深清洗池', 'utilityBasin');
+    block(basin, MAT.steel, x, .65, 0, .55, .022, .52);
+    for (const s of [-1, 1]) {
+      block(basin, MAT.steel, x + s * .267, .76, 0, .020, .22, .52);
+      block(basin, MAT.steel, x, .76, s * .25, .55, .22, .020);
+    }
+    cylinder(basin, MAT.darkMetal, x, .664, .05, .025, .003);
+    tube(basin, [[x, .64, .05], [x, .39, .05], [x + .09, .32, -.10],
+      [x + .09, .30, -.22], [x + .09, .028, -.22]], .018, MAT.plasticGrey);
+    cylinder(basin, MAT.steel, x + .09, .014, -.22, .035, .018);
+    const tap = part(g, '清洗池鹅颈龙头', 'utilityTap');
+    tube(tap, [[x, .89, -.22], [x, 1.13, -.22], [x, 1.18, -.10], [x, 1.15, .015], [x, 1.08, .015]], .013, MAT.chrome);
+    block(tap, MAT.blueAccent, x + .045, .94, -.22, .065, .018, .023);
+  }
+  block(g, MAT.steel, 0, 1.00, -.30, width + .025, .26, .022);
+  return g;
+}
+
+export const supportFactories = { hotWater: hotWaterStation, cupCabinet,
+  ceilingRails: ceilingDryingRails, dryingRack, washTrough };
