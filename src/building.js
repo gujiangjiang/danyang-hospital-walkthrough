@@ -551,7 +551,8 @@ export function buildFloor(floor) {
   group.name = `${floor.id}F floor model`;
   const still = new THREE.Group();
   const moving = new THREE.Group();
-  group.add(still, moving);
+  const overhead = new THREE.Group();
+  group.add(still, moving, overhead);
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
   if (floor.id === 1) {
@@ -565,9 +566,9 @@ export function buildFloor(floor) {
     surface(still, poly, -.29, finish.cladding, 2, true);
   }
   for (const poly of floor.terraceRoofs ?? []) {
-    surface(still, poly, STOREY, MAT.concrete, 2);
-    sides(still, poly, STOREY - .29, STOREY, finish.cladding);
-    surface(still, poly, STOREY - .29, finish.cladding, 2, true);
+    surface(overhead, poly, STOREY, MAT.concrete, 2);
+    sides(overhead, poly, STOREY - .29, STOREY, finish.cladding);
+    surface(overhead, poly, STOREY - .29, finish.cladding, 2, true);
   }
   for (const ring of publicHalls[floor.id]) surface(still, [ring], .004, MAT.stone, 2.38);
   const finishes = new Set();
@@ -581,18 +582,40 @@ export function buildFloor(floor) {
     surface(still, room.poly, .003, material, 2.3);
     finishes.add(room.poly);
   }
-  for (const soffit of floor.soffit ?? floor.slab) surface(still, soffit, floor.ceiling, MAT.ceiling, .615, true);
-  if (floor.id === 1) surface(still, [floor.atrium], 7.54, MAT.ceiling, .72, true);
+  for (const soffit of floor.soffit ?? floor.slab) surface(overhead, soffit, floor.ceiling, MAT.ceiling, .615, true);
+  if (floor.id === 1) surface(overhead, [floor.atrium], 7.54, MAT.ceiling, .72, true);
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor)];
   walls(still, floor, collision, recesses);
   glazing(still, floor, collision);
   buildClinicalShell(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
-  const lights = fitOutCeiling(still, floor, collision);
+  const lights = fitOutCeiling(overhead, floor, collision);
   const exhibits = furnish(still, floor, collision, signs);
   floorRoutes(still, floor, collision);
   batch(still);
+  batch(overhead);
   group.position.y = floor.y;
-  return { group, collision, doors: liveDoors, doorControls, lights, exhibits, floor };
+  return { group, overhead, collision, doors: liveDoors, doorControls, lights, exhibits, floor };
+}
+
+// Walking walls are mostly vertical skins. In the orthographic view their
+// CAD footprints give rooms a readable cut edge without changing the model.
+const overviewWall = new THREE.MeshBasicMaterial({ color: 0x657e74, toneMapped: false });
+const overviewColumn = new THREE.MeshBasicMaterial({ color: 0x415e53, toneMapped: false });
+const overviewGlass = new THREE.MeshBasicMaterial({ color: 0x79aba2, toneMapped: false });
+export function buildOverviewWalls(floor) {
+  const group = new THREE.Group();
+  group.name = `${floor.id}F 俯视墙柱轮廓`;
+  const y = STOREY + .02;
+  for (const poly of [...floor.walls, ...floor.partitions]) surface(group, poly, y, overviewWall);
+  for (const poly of floor.columns) surface(group, poly, y + .002, overviewColumn);
+  for (const poly of floor.glassPartitions) surface(group, poly, y, overviewGlass);
+  for (const window of floor.windows) {
+    const edge = span(window.a, window.b);
+    surface(group, [rectangle(edge.x, edge.z, edge.length, window.depth, edge.yaw)], y + .001, overviewGlass);
+  }
+  batch(group);
+  group.position.y = floor.y;
+  return group;
 }

@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildFloor } from './building.js';
+import { buildFloor, buildOverviewWalls } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
 import { buildUpperFacade } from './facade.js';
 import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
-import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
+import { currentRoom, department, FLOORS, LEVELS, MAP_VIEW } from './plan.js';
 import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { updateOperatingRoom } from './operating-room.js';
@@ -142,6 +142,8 @@ function run() {
   scene.background = new THREE.Color(SKY_HORIZON);
   scene.fog = new THREE.Fog(SKY_HORIZON, 95, 235);
   const camera = new THREE.PerspectiveCamera(63, 1, .035, 260);
+  const overviewCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 80);
+  overviewCamera.up.set(0, 0, -1);
   const sky = createSky(scene, camera);
   initMaterials();
   finishMaterials();
@@ -172,12 +174,49 @@ function run() {
   for (const b of built) scene.add(b.group);
   const staircases = createStaircases(scene, built);
   let floor = 1, traveling = null, target = null, foot = 0;
+  let overview = false;
+  const hiddenForOverview = new Map();
+  const overviewWalls = new Map();
+  const walkthroughBackground = scene.background;
+  const overviewBackground = new THREE.Color(0xe0ebe3);
+  function setOverview(active) {
+    if (active === overview) return;
+    const p = player.position;
+    if (active && (traveling || (staircases.at(p.x, p.z) && (p.y < -.2 || p.y > 9.2)))) {
+      ui.toast('请在1–3F停稳后切换俯视');
+      return;
+    }
+    overview = active;
+    player.resetInput();
+    document.exitPointerLock?.();
+    target = null;
+    ui.prompt(null);
+    if (active) {
+      const world = built[floor - 1];
+      const hide = object => { hiddenForOverview.set(object, object.visible); object.visible = false; };
+      for (const child of scene.children) if (child !== world.group && !child.isLight) hide(child);
+      hide(world.overhead);
+      world.group.traverse(object => { if (object.userData.clinicalCeiling) hide(object); });
+      if (!overviewWalls.has(floor)) overviewWalls.set(floor, buildOverviewWalls(world.floor));
+      scene.add(overviewWalls.get(floor));
+      const [x, z, width, height] = MAP_VIEW;
+      const centreX = x + width / 2, centreZ = z + height / 2;
+      overviewCamera.position.set(centreX, world.floor.y + 40, centreZ);
+      overviewCamera.lookAt(centreX, world.floor.y, centreZ);
+    } else {
+      scene.remove(overviewWalls.get(floor));
+      for (const [object, visible] of hiddenForOverview) object.visible = visible;
+      hiddenForOverview.clear();
+    }
+    scene.background = active ? overviewBackground : walkthroughBackground;
+    ui.overview(active ? floor : null);
+  }
   let doorMode = 'auto';
   try {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, () => !traveling && !ui.modalOpen());
+  const player = new Player(camera, surface, () => !traveling && !overview && !ui.modalOpen());
   const lifts = createElevators(scene, built, text => ui.toast(text));
   const ui = addUI({
     doorMode,
@@ -195,12 +234,14 @@ function run() {
       const state = built[id - 1];
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
       if (!at) { ui.toast('该观察点暂不可站立'); return false; }
+      setOverview(false);
       flash();
       floor = id;
       player.moveTo(...at, outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
       start();
       return true;
     },
+    toggleOverview() { setOverview(!overview); },
     ride(car, id) {
       if (traveling || lifts.inside(floor, player.position) !== car) return false;
       if (!car.request(id, id !== floor)) return false;
@@ -220,7 +261,7 @@ function run() {
   }
 
   function activate(item) {
-    if (!item || traveling || ui.modalOpen()) return;
+    if (!item || traveling || overview || ui.modalOpen()) return;
     if (item.type === 'lift') {
       const car = item.car;
       if (car.request(floor)) {
@@ -243,6 +284,7 @@ function run() {
   document.addEventListener('keydown', event => {
     if (event.repeat || !player.playing) return;
     const code = keyCode(event);
+    if (code === 'Escape' && overview && !ui.modalOpen()) setOverview(false);
     if (code === 'KeyM') {
       if (document.getElementById('guide').open) ui.closeGuide();
       else if (!ui.modalOpen()) ui.guide(floor);
@@ -296,6 +338,13 @@ function run() {
       ? width < height ? 78 : camera.aspect > 1.75 ? 64 : 67
       : camera.aspect < .92 ? 73 : 63;
     camera.updateProjectionMatrix();
+    const overviewHeight = Math.max(MAP_VIEW[3] + 4, (MAP_VIEW[2] + 4) / camera.aspect);
+    const overviewWidth = overviewHeight * camera.aspect;
+    overviewCamera.left = -overviewWidth / 2;
+    overviewCamera.right = overviewWidth / 2;
+    overviewCamera.top = overviewHeight / 2;
+    overviewCamera.bottom = -overviewHeight / 2;
+    overviewCamera.updateProjectionMatrix();
     ui.resize();
   }
   window.addEventListener('resize', resize);
@@ -309,6 +358,11 @@ function run() {
   function render() {
     requestAnimationFrame(render);
     const dt = Math.min(.085, clock.getDelta());
+    if (overview) {
+      renderer.setRenderTarget(null);
+      renderer.render(scene, overviewCamera);
+      return;
+    }
     updateSignAnimations(dt);
     const p = player.position;
     lifts.update(dt, floor, p, arrive);
@@ -368,7 +422,7 @@ function run() {
   if (import.meta.env.DEV) window.__hospital = {
     built, player, scene, camera, renderer, lifts, staircases, ui, sky, facade,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
-      floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
+      setOverview(false); floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
     },
   };
 }

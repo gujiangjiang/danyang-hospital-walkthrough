@@ -3,6 +3,7 @@ export const LANGUAGE_KEY = 'danyang-walkthrough:language';
 const english = {
   brandSubtitle: 'Internal Medicine Building · Walkthrough',
   floorMap: 'Floor map', settings: 'Settings', help: 'Controls', about: 'About',
+  currentFloorOverview: 'Floor overview', returnToWalk: 'Return to walk',
   mapLocation: 'Map location', coverEyebrow: 'First-person · Design preview',
   coverSubtitle: 'Emergency Department', inpatient: 'Inpatient Building',
   coverIntro: 'Explore the emergency hall, imaging, infusion, laboratory and emergency care areas in a first-person 3D preview.',
@@ -35,6 +36,7 @@ const english = {
 
 const chinese = {
   brandSubtitle: '内科病房楼 · 空间漫游', floorMap: '楼层地图', settings: '漫游设置', help: '操作说明', about: '关于',
+  currentFloorOverview: '本层俯视', returnToWalk: '返回漫游',
   mapLocation: '平面定位', coverEyebrow: '第一人称 · 设计方案预览', coverSubtitle: '急诊部', inpatient: '内科住院部',
   coverIntro: '走进急救大厅、影像检查、输液检验和急诊护理单元，体验从图纸到空间的尺度与动线。',
   buildingScene: '正在构建 3D 场景', viewMapFirst: '先看楼层地图', openFloors: '开放漫游',

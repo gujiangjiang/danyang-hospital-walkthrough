@@ -25,6 +25,10 @@
   </header>
 
   <main id="hud" class="hud" hidden>
+    <div class="overviewControl">
+      <button id="overviewToggle" class="toolButton" type="button" aria-pressed="false"><span id="overviewAction">本层俯视</span></button>
+      <span id="overviewLevel" role="status" hidden></span>
+    </div>
     <button id="miniMap" class="mini" type="button" aria-label="打开楼层地图">
       <span class="mini-head"><span id="miniLevel">01 / 03</span><span data-i18n="mapLocation">平面定位</span></span>
       <canvas id="miniCanvas" aria-hidden="true"></canvas>

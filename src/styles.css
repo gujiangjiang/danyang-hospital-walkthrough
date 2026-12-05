@@ -189,6 +189,37 @@ kbd {
   z-index: 2;
   pointer-events: none;
 }
+.overviewControl {
+  position: absolute;
+  top: calc(86px + env(safe-area-inset-top, 0px));
+  left: calc(24px + env(safe-area-inset-left, 0px));
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+#overviewToggle {
+  pointer-events: auto;
+}
+#overviewToggle:hover,
+#overviewToggle[aria-pressed="true"] {
+  background: #385d4d;
+}
+#overviewLevel {
+  background: #1d322cf2;
+  border-radius: 6px;
+  color: #deefe1;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+.floor-overview :is(.vignette, .reticle, .keys, .touch, .mini, .floor-status) {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 480px) {
+  .overviewControl {
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+  }
+}
 .mini {
   position: absolute;
   top: 86px;
@@ -1004,10 +1035,10 @@ kbd {
   .cover-facts span {
     font-size: 8px;
   }
-  .toolButton span {
+  .tools .toolButton span {
     display: none;
   }
-  .toolButton {
+  .tools .toolButton {
     width: 36px;
     padding: 0;
   }

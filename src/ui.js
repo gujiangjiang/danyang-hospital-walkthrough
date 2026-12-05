@@ -162,6 +162,7 @@ export function addUI(actions) {
   const enter = $('enter');
   let displayed = 1, cad = false, car = null, selected = null;
   let currentFloor = 1, location, look = 0, toastTimer, lastLocation, isReady = false;
+  let overviewFloor = null;
   let language = 'zh-CN';
   try { language = initialLanguage(localStorage.getItem(LANGUAGE_KEY)); }
   catch { language = initialLanguage(); }
@@ -196,7 +197,18 @@ export function addUI(actions) {
         : `${GRID_SPAN.toFixed(3)} m 轴网校准 · 1–3F 可步行与乘梯`;
     }
     if (lastLocation) renderLocation(...lastLocation);
+    renderOverview();
     if ($('guide').open) drawGuide();
+  }
+  function renderOverview() {
+    const active = overviewFloor !== null;
+    document.body.classList.toggle('floor-overview', active);
+    $('overviewToggle').setAttribute('aria-pressed', String(active));
+    $('overviewAction').textContent = text(active ? 'returnToWalk' : 'currentFloorOverview', language);
+    $('overviewLevel').hidden = !active;
+    if (active) $('overviewLevel').textContent = `${overviewFloor}F · ${text('currentFloorOverview', language)}`;
+    $('scene').setAttribute('aria-label', active ? $('overviewLevel').textContent
+      : language === 'en' ? 'Danyang People’s Hospital walkthrough' : '丹阳市人民医院第一人称三维场景');
   }
   function modal(id) {
     selectDialog()?.close();
@@ -326,6 +338,7 @@ export function addUI(actions) {
 
   const buttons = [$('openGuide'), $('miniMap'), $('coverGuide')];
   buttons.forEach(btn => btn.addEventListener('click', () => guide()));
+  $('overviewToggle').addEventListener('click', actions.toggleOverview);
   $('showHelp').addEventListener('click', () => modal('help'));
   $('openAbout').addEventListener('click', () => modal('about'));
   const languageSelect = $('languageSelect');
@@ -367,6 +380,7 @@ export function addUI(actions) {
     },
     start() { $('cover').hidden = true; $('hud').hidden = false; },
     guide,
+    overview(floor) { overviewFloor = floor; renderOverview(); },
     closeGuide() { $('guide').close(); },
     elevator,
     examine,
