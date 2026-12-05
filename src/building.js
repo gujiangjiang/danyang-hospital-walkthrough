@@ -474,6 +474,7 @@ function walkDecks(group, floor) {
     if (deck.ground) { decks.push(deck.polygon); continue; }
     const mesh = surface(group, deck.polygon, deck.y, deck.grade ? MAT.paving : MAT.concrete, 1.5);
     if (deck.grade) {
+      const bottom = Math.min(-.31, ...deck.polygon.flat().map(([x, z]) => surfaceHeight(deck, x, z) - .12));
       const positions = mesh.geometry.getAttribute('position');
       for (let i = 0; i < positions.count; i++)
         positions.setY(i, surfaceHeight(deck, positions.getX(i), positions.getZ(i)));
@@ -482,8 +483,8 @@ function walkDecks(group, floor) {
         const side = new THREE.BufferGeometry();
         const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
         side.setAttribute('position', new THREE.Float32BufferAttribute([
-          a[0], -.31, a[1], b[0], -.31, b[1], b[0], hb, b[1],
-          a[0], -.31, a[1], b[0], hb, b[1], a[0], ha, a[1],
+          a[0], bottom, a[1], b[0], bottom, b[1], b[0], hb, b[1],
+          a[0], bottom, a[1], b[0], hb, b[1], a[0], ha, a[1],
         ], 3));
         side.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
         side.computeVertexNormals();

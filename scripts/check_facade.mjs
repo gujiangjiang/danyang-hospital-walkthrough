@@ -48,7 +48,7 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments) {
 export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const model = h.facade.userData.exteriorTower;
-  const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0, views: 0, walkingSamples: 0 };
+  const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0, views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   assert(model.firstFloor === 4 && model.lastFloor === 15 && model.roof === 53.1, '须补齐4–15F十二个标准层');
   h.scene.updateMatrixWorld(true);
   for (let floor = 4; floor <= 15; floor++) {
@@ -89,6 +89,20 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     .intersectObject(h.facade, true).length, '天井不得被高层或屋顶填平');
   assert(new THREE.Raycaster(new THREE.Vector3(13, 31.36, 23.5), new THREE.Vector3(1, 0, 0), 0, 4)
     .intersectObject(h.facade, true).length, '天井侧须有高层立面');
+  const approach = h.built[0].floor.exteriorPlazas.find(p => p.id === 'facade-approach');
+  for (const [a, b] of polygonEdges(approach.polygon)) {
+    if (Math.max(a[1], b[1]) <= approach.origin[1] + .1) continue;
+    const outward = new THREE.Vector3(a[1] - b[1], 0, b[0] - a[0]).normalize();
+    for (const t of [.05, .5, .95]) for (const offset of [.02, -.08]) {
+      const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+      const y = approach.y + (x - approach.origin[0]) * approach.grade[0]
+        + (z - approach.origin[1]) * approach.grade[1];
+      const at = new THREE.Vector3(x, y + offset, z), from = at.clone().addScaledVector(outward, .04);
+      const hits = new THREE.Raycaster(from, outward.clone().negate(), 0, .08).intersectObject(h.built[0].group, true);
+      assert(offset > 0 ? !hits.length : hits.length, '外观步道收边须低于路面并保持实体厚度');
+      result.approachEdgeRays++;
+    }
+  }
   for (const name of ['住院楼15层外观', '天井侧外立面']) {
     const f = h.built[0].floor, index = f.views.findIndex(v => v.name === name);
     assert(index >= 0 && h.built[0].collision.clear(f.views[index].x, f.views[index].z), '外观观察点不可站立');
