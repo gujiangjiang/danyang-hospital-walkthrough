@@ -25,6 +25,7 @@ import { checkWindowAssemblies } from './check_window_assemblies.mjs';
 import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
 import { checkDynamicSky } from './check_sky.mjs';
 import { checkStairEntries, checkStairEntryRendering } from './check_stair_entries.mjs';
+import { checkServiceShafts } from './check_service_shafts.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -683,7 +684,8 @@ try {
     const clinicalSuite={scrub:(${checkScrubStations.toString()})(h,THREE),
       operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE),
       shell:(${checkClinicalShell.toString()})(h,THREE)};
-    const careSuite={staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+    const {shaftAtDoor}=await import('/src/service-shafts.js');
+    const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
     const roomDirectory=(${checkRoomDirectory.toString()})(h);
@@ -1367,7 +1369,8 @@ try {
   scene.mobileCareSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
-    return {staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+    const {shaftAtDoor}=await import('/src/service-shafts.js');
+    return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
   })()`, 180000);

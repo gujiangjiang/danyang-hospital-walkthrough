@@ -17,6 +17,7 @@ import { furnishInfusion } from './infusion-layout.js';
 import { furnishWardHandrails } from './ward-handrails.js';
 import { dressNurseStation } from './nurse-stations.js';
 import { eicuPendant } from './eicu-pendant.js';
+import { furnishServiceShafts } from './service-shafts.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -869,6 +870,7 @@ export function furnish(group, floor, collision, signs) {
   showcase(rig, floor);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
+  furnishServiceShafts(rig, floor);
   furnishWardHandrails(rig, floor);
   if (import.meta.env.DEV) {
     audit.attachments = [];

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, inPolygon, pane } from './geometry.js';
+import { shaftAtDoor } from './service-shafts.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
@@ -29,6 +30,8 @@ function radiationMaterial() {
 }
 
 export function doorRoom(floor, item, edge) {
+  const shaft = shaftAtDoor(floor, item, edge);
+  if (shaft) return shaft;
   if (resusEntrance(floor, edge)) {
     const room = floor.districts.find(r => r.name === '抢救室');
     const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
@@ -59,6 +62,7 @@ function resusEntrance(floor, edge) {
 }
 
 export function doorDesign(floor, item, edge, room) {
+  if (room?.kind === 'shaft') return { kind: 'shaft', body: finish.fireDoorLeaf };
   if (item.type === 'entrance' || item.type === 'auto') return { kind: 'entrance', glazed: true };
   // 建筑14 抢救室面向急救大厅和急救平台的患者出入口。
   if (resusEntrance(floor, edge)) {
@@ -114,7 +118,17 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     glass.name = '透明观察窗';
     glass.userData.doorGlass = 'vision';
   } else block(g, design.body, 0, height / 2, 0, width, height, .052);
-  block(g, finish.doorGuard, 0, .15, 0, width - .016, .24, .056);
+  if (design.kind === 'shaft') {
+    g.userData.shaftDoor = true;
+    // Solid powder-coated steel inspection panel, recessed border and small
+    // lower ventilation louvres; never borrow a clinical vision window.
+    for (const face of [-1, 1]) {
+      for (const side of [-1, 1]) block(g, frame, side * (width / 2 - .045), height / 2, face * .029, .015, height - .09, .012);
+      for (const y of [.05, height - .05]) block(g, frame, 0, y, face * .029, width - .09, .015, .012);
+      for (let i = 0; i < 7; i++) block(g, MAT.darkMetal, 0, .27 + i * .031, face * .028,
+        Math.max(.10, width - .24), .010, .007);
+    }
+  } else block(g, finish.doorGuard, 0, .15, 0, width - .016, .24, .056);
   if (design.kind === 'clinic') block(g, finish.teal, 0, 1.03, 0, width - .025, .032, .055);
   if (['resus', 'passage'].includes(design.kind)) {
     for (const side of [-1, 1]) block(g, MAT.steel, 0, .96, side * .045, width * .68, .035, .028);

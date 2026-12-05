@@ -309,7 +309,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     }
     const side = [-1, 1];
     const jambFace = .037;
-    const glazedOpening = Boolean(item.glazed && item.type !== 'auto');
+    const glazedOpening = Boolean(item.glazed && item.type !== 'auto' && design.kind !== 'shaft');
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;

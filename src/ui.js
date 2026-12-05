@@ -99,6 +99,16 @@ function mapPainter(canvas, detailed = false) {
       edges(floor.windows.map(p => [p.a, p.b]),
       detailed ? '#359585' : '#97daca', detailed ? 1.7 : 1.1);
       edges(floor.doors.map(p => [p.a, p.b]), detailed ? '#ad7f5e' : '#c2b191', detailed ? 1.3 : .75);
+      for (const shaft of floor.districts.filter(r => r.kind === 'shaft' && r.poly)) {
+        polygon(shaft.poly, detailed ? '#b4b9ae' : '#758679');
+        if (detailed) {
+          g.save();
+          g.fillStyle = '#344d43'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = `${Math.max(8, Math.min(11, scale * .8))}px sans-serif`;
+          g.fillText(shaft.sourceLabel === '设井' ? '设井' : shaft.name, x(shaft.x), z(shaft.z));
+          g.restore();
+        }
+      }
       edges((floor.passages || []).map(p => [p.a, p.b]), detailed ? '#b7a389' : '#b5bb9c', 1);
       for (const lift of floor.lifts) {
         const [a, b, c, d] = lift.bounds;

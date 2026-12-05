@@ -132,7 +132,8 @@ const roomKinds = {
   卫生间: 'wc', 残厕: 'wc', 盥洗间: 'wash', 卫浴: 'wash', 洁具: 'store', 被服: 'store', 倒便: 'wash',
   污物间: 'store', 污物库: 'store', 污物暂存: 'store', 暂存: 'store', 库房: 'store', 材料库: 'store', 存放: 'store',
   设备间: 'plant', 配电室: 'plant', 新风机房: 'plant', 排烟机房: 'plant', 风机房: 'plant', 汇流排: 'plant',
-  器械室: 'store', 工具间: 'store', '器械/仪器': 'store', UPS: 'plant', 弱电间: 'plant', 电井: 'plant',
+  器械室: 'store', 工具间: 'store', '器械/仪器': 'store', UPS: 'plant', 弱电间: 'plant',
+  设井: 'shaft', 井: 'shaft', 电井: 'shaft', 弱电: 'shaft',
   开水: 'service', 晾衣: 'service', 晾晒: 'service', 污洗: 'wash', 阳台: 'balcony', 避难间: 'service',
   病员电梯厅: 'lift', 污物电梯厅: 'lift', 前室: 'corridor', 合用前室: 'corridor', 扩大前室: 'corridor',
   候诊: 'waiting', 等候: 'waiting',
@@ -159,6 +160,7 @@ function enrich(floor) {
   const displayNames = {
     眼科: '急诊眼科', 耳鼻喉科: '急诊耳鼻喉科', 急诊妇产科: '急诊妇科',
     心电: '心电图室', 口腔科: '急诊口腔科', B超: '超声科', 残厕: '卫生间', 预留急诊手术: '急诊手术室',
+    设井: '管道井', 井: '管道井', 弱电: '弱电井',
   };
   // 建筑16 has a two-line “EICU / 准备” label in the southern preparation
   // room. The reviewed manual label below names that cell once; do not turn
