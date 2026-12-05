@@ -179,6 +179,10 @@ VISION_SPANS = {
     3: [((57.552, 15.54), (59.127, 15.54), 'MLC1 阳台侧窗')],
 }
 
+# 建筑15：COLUMN1951外的WINDOW柱包边；不是采样玻璃。
+# 原框z=.432–1.130，左右外缘x=19.952–20.798。
+SAMPLING_COLUMN_CASE = (19.9516, .4318, 20.7983, 1.1303)
+
 # Measured outer rectangles on PM-洁具、配件, 建筑15/16. Unlike the round
 # symbols these are shared troughs/vanity tops, so keep their full footprint.
 BASIN_BANKS = {

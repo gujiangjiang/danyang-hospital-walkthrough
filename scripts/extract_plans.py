@@ -19,7 +19,7 @@ from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
-from cad_review import (BASIN_BANKS, EICU_TREATMENT_GLASS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN,
+from cad_review import (BASIN_BANKS, EICU_TREATMENT_GLASS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
@@ -480,6 +480,12 @@ def review_glazing(candidates, number, doors, columns):
     windows, masonry = [], []
     for window in candidates:
         axis = LineString([window['a'], window['b']])
+        # WINDOW includes the sampling column's closed casing rectangle.
+        # Keep the column and its measured finish solid, without false panes
+        # or metal window frames on either face. The four true panes beside
+        # it terminate at the original casing ends and remain unchanged.
+        if number == 2 and box(*SAMPLING_COLUMN_CASE).buffer(.003).covers(axis):
+            continue
         # WINDOW also carries the open leaf parallel to the threshold, 128 mm
         # behind the CT/DR/DSA jambs. It is neither a pane nor another wall.
         if any(axis.buffer(.16, cap_style=2).covers(LineString([d['a'], d['b']]))
@@ -502,6 +508,8 @@ def review_glazing(candidates, number, doors, columns):
             # Unannotated curtain-layer runs are solid walls, including the
             # emergency-hall facade and the comprehensive clinic south wall.
             masonry.append(span_box(window['a'], window['b'], .24 if window['outside'] else .18))
+    if number == 2:
+        masonry.append(box(*SAMPLING_COLUMN_CASE))
     cutouts = union_all([span_box(d['a'], d['b'], d['depth'] + .035) for d in doors])
     return windows, union_all(masonry).difference(cutouts.union(columns))
 
