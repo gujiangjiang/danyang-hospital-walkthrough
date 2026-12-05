@@ -14,6 +14,7 @@ import { furnishOperatingRoom } from './operating-room.js';
 import { clinicalCollision, finishEquipment } from './clinical-models.js';
 import { furnishMeetingRoom } from './meeting-room.js';
 import { furnishInfusion } from './infusion-layout.js';
+import { eicuPendant } from './eicu-pendant.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -737,14 +738,16 @@ export function furnish(group, floor, collision, signs) {
     return true;
   };
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
+  let intensiveBeds = 0;
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0) => {
     const item = prop.hospitalBed({ icu });
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
+    if (icu) clinicalCollision(collision, item);
     x = item.position.x; z = item.position.z;
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
-    onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
+    if (!icu || resusNumber !== null) onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
     if (resusNumber !== null) {
       const number = String(resusNumber).padStart(2, '0');
       const pendant = prop.resuscitationPendant(floor.ceiling, number);
@@ -753,11 +756,11 @@ export function furnish(group, floor, collision, signs) {
       pendant.rotation.y = pendantYaw;
       setup.add(pendant);
     } else {
-      onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
+      if (!icu) onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
     }
     if (icu && resusNumber === null) {
-      onObject(setup, prop.ceilingArm({ length: .98, monitor: false }), -.29, floor.ceiling - .067, -.69, TURN);
-      onObject(setup, prop.patientMonitor(), .66, 1.15, -.71, -.18);
+      const pendant = eicuPendant(floor.ceiling, ++intensiveBeds);
+      onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
       const pole = prop.ivPole();
       onObject(group, pole, x - .75 * Math.cos(yaw) - .43 * Math.sin(yaw), 0,
         z + .75 * Math.sin(yaw) - .43 * Math.cos(yaw), yaw);

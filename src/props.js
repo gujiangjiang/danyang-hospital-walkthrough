@@ -4,6 +4,7 @@ import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 export { infusionChair, ivPole } from './infusion-furniture.js';
 import { scrubStation } from './scrub-stations.js';
+import { criticalCareBed } from './critical-care-bed.js';
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -473,6 +474,7 @@ export function lockers(n = 4, { h = 1.9 } = {}) {
 /* ------------------------------------------------------------------ */
 
 export function hospitalBed({ icu = false, blanket = true } = {}) {
+  if (icu) return criticalCareBed();
   const g = new THREE.Group();
   // frame
   put(g, box(0.95, 0.12, 2.05, MAT.plasticGrey), 0, 0.45, 0);
@@ -507,9 +509,6 @@ export function hospitalBed({ icu = false, blanket = true } = {}) {
     const wheel = cyl(0.06, 0.04, MAT.rubber, 10);
     wheel.rotation.z = Math.PI / 2;
     put(g, wheel, sx * 0.42, 0.06, sz * 0.7);
-  }
-  if (icu) {
-    put(g, box(0.5, 0.05, 0.36, MAT.plasticGrey), 0, 0.75, 1.0);
   }
   return g;
 }
