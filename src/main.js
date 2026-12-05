@@ -14,6 +14,7 @@ import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
 import { outdoorHeight } from './outdoor-access.js';
+import { createSky, SKY_HORIZON } from './sky.js';
 import './styles.css';
 
 initializeIcons();
@@ -135,9 +136,10 @@ function run() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xc9dde1);
-  scene.fog = new THREE.Fog(0xc9dde1, 48, 126);
+  scene.background = new THREE.Color(SKY_HORIZON);
+  scene.fog = new THREE.Fog(SKY_HORIZON, 48, 126);
   const camera = new THREE.PerspectiveCamera(63, 1, .035, 135);
+  const sky = createSky(scene, camera);
   initMaterials();
   finishMaterials();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -343,6 +345,7 @@ function run() {
       // stacked during the walkthrough so daylight and the light well read correctly.
       built.forEach((entry, i) => { entry.group.visible = !traveling || i === floor - 1 || i === traveling.stop - 1; });
     }
+    sky.update(dt);
     lightingRenderer.draw();
   }
 
@@ -353,7 +356,7 @@ function run() {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, player, scene, camera, renderer, lifts, staircases, ui,
+    built, player, scene, camera, renderer, lifts, staircases, ui, sky,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
       floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
     },

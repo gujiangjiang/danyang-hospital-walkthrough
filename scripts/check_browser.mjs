@@ -14,6 +14,7 @@ import { checkDsaSuite } from './check_dsa_suite.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
 import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
 import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
+import { checkDynamicSky } from './check_sky.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -890,6 +891,11 @@ try {
   })()`);
   await evaluate('window.__hospital.go(1,42,33.1,42,36,0,.64)');
   await frames(400); screenshots.push(await capture('inpatient-canopy-ceiling'));
+  scene.sky = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return await (${checkDynamicSky.toString()})(window.__hospital,THREE);
+  })()`);
+  await frames(400); screenshots.push(await capture('dynamic-blue-sky'));
   const glazingViews = [
     ['north-fire-window', [3,36.6,.85,36.6,-1.3,9,-.08]],
     ['sampling-column', [2,18.8,.78,20.4,.78,4.5,-.08]],
@@ -1185,6 +1191,13 @@ try {
   ]){
     await evaluate('window.__hospital.go('+position.join(',')+')');await frames();screenshots.push(await capture(name));
   }
+  scene.mobileOutdoor = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return {pharmacy:(${checkPharmacyAccess.toString()})(window.__hospital,THREE),
+      canopy:(${checkInpatientCanopy.toString()})(window.__hospital,THREE),
+      sky:await (${checkDynamicSky.toString()})(window.__hospital,THREE)};
+  })()`);
+  await frames(400); screenshots.push(await capture('mobile-dynamic-blue-sky'));
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await command('Emulation.setTouchEmulationEnabled', { enabled: false });
   const offlineLoad = loaded();
@@ -1260,6 +1273,15 @@ try {
   })()`);
   assert.equal(offlineMedicalViews,6,'Offline map must include the operating room, entrances and three DSA inspection views');
   await frames(400);screenshots.push(await capture('medical-door-offline'));
+  scene.offlineOutdoor = await evaluate(`(()=>{
+    for(const name of ['药房北门平台','住院部入口门廊']){
+      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
+      if(!button)return false;button.click();if(document.getElementById('guide').open)return false;
+    }return true;
+  })()`);
+  assert.equal(scene.offlineOutdoor,true,'离线地图须包含平台及门廊观察点');
+  await frames(400);screenshots.push(await capture('inpatient-canopy-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
   console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {

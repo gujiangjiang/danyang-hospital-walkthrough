@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "browser": "Chrome/158.0.8127.108",
+  "desktopViewport": [1440, 1000],
+  "touchEmulationViewport": [390, 844],
+  "pharmacyPerDevice": { "doorModes": 2, "walkingSamples": 1138, "supports": 7, "edges": 4 },
+  "canopyPerDevice": { "doorModes": 2, "walkingSamples": 1058, "ceilingSamples": 30, "originalColumns": 2, "atriumPreserved": true },
+  "skyDesktop": { "pixels": 12288, "blue": 9000, "white": 3897, "changing": 7058, "occludedChanges": 0, "continuous": true, "medianFrameMs": 16.7, "drawCalls": 1 },
+  "skyTouchEmulation": { "pixels": 12288, "blue": 9621, "white": 3132, "changing": 6299, "occludedChanges": 0, "continuous": true, "medianFrameMs": 16.7, "drawCalls": 1 },
+  "offline": { "initialized": true, "movement": true, "bothOutdoorMapViews": true, "skyFramesObserved": 24, "skyTimeAdvanced": true },
+  "regression": { "cadMap": true, "elevatorTravel": true, "reservedFloorsLocked": 12, "glazingSightlinesPerDevice": 7272, "originalStairNavigationSamples": 6696, "uncaughtExceptions": 0, "screenshots": 160 },
+  "cad": { "independentExteriorPdfCheck": true, "plans": true, "stairSlabAndCeilingVoids": true, "originalInteriorFieldsUnchanged": true, "originalPdfsUnchanged": true, "repeatExtractByteIdentical": true }
+}
