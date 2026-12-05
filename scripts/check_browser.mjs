@@ -34,7 +34,7 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
     [1, 'direction', ['急诊方向指引', '急诊电梯 · 影像检查', '急诊药房 · 取药',
       'CT · DR · 控制室', '内科住院部 · 病员电梯', '探视门厅 · 导医']],
     [1, 'reminder', ['胸痛', '心肺', '卒中']],
-    [2, 'direction', ['急诊检验 · 检验大厅', '儿童输液区 · 雾化', '急诊手术室']],
+    [2, 'direction', ['急诊检验 · 检验大厅', '儿童输液区 · 雾化', '输液分区指引', '急诊手术室']],
     [3, 'direction', ['急诊病房 · 护士站', '急诊留观 · 护理单元', 'EICU · 急诊重症监护', 'EICU · 医护通道']],
     [3, 'identity', ['EICU  急诊重症监护']],
   ]) for (const title of titles) expected.set(floor + ':' + title, category);
@@ -85,7 +85,7 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
     });
   }
   assert(expected.size === 0, 'Missing hanging signs: ' + [...expected.keys()].join(', '));
-  assert(counts.green === 32 && counts.red === 3 && counts.blue === 1 && counts.centered === 12 && counts.faces === 72,
+  assert(counts.green === 33 && counts.red === 3 && counts.blue === 1 && counts.centered === 12 && counts.faces === 74,
     'Wrong hanging-sign totals, back faces or corridor centring');
   return { ...counts, inventory, ...(includeTextures ? { textures } : {}) };
 }

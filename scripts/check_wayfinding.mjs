@@ -132,6 +132,6 @@ export function checkDirectionPlacement(h, THREE, inPolygon) {
       signs++;
     }
   }
-  assert(signs === 32 && transverse === 12, '指路牌及横跨走道牌数量不符');
+  assert(signs === 33 && transverse === 12, '指路牌及横跨走道牌数量不符');
   return { signs, transverse, sightRays, viewpoints };
 }
