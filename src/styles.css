@@ -1121,6 +1121,10 @@ kbd {
     pointer-events: auto;
     touch-action: none;
   }
+  .touch > div {
+    display: flex;
+    gap: 3px;
+  }
   .touch button {
     display: grid;
     place-items: center;
