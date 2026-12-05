@@ -1,4 +1,5 @@
 import * as prop from './props.js';
+import { dutyBed } from './staff-furniture.js';
 
 const EAST = Math.PI / 2, WEST = -EAST, NORTH = Math.PI, SOUTH = 0;
 
@@ -117,9 +118,16 @@ const clinics = {
     fixtures: [
       ['超声诊断仪', prop.ultrasound, 13.53, 10.584, EAST, .55, .68],
       ['超声检查床', () => prop.examBed({ width: .60, length: 1.80 }), 14.049, 9.891, EAST, .60, 1.80],
-      ['检查准备床', () => prop.examBed({ width: .72, length: 1.53 }), 15.897, 11.936, EAST, .72, 1.53],
+      ['值班床', () => dutyBed(.82, 1.99), 16.02, 11.87, WEST, .82, 1.99],
     ],
-    curtain: [14.287, 9.331, SOUTH, 2.24],
+    curtains: [
+      [14.287, 9.331, SOUTH, 2.24],
+      [16.0, 10.89, SOUTH, 2.14, 0, true, '值班区北侧围帘'],
+      [16.0, 12.30, NORTH, 2.14, 0, true, '值班区南侧围帘'],
+      // The west return stops below z=11.71, leaving an 0.82 m opening
+      // from the workstation aisle to the long side of the rest bed.
+      [14.97, 12.005, WEST, .59, 0, true, '值班区床尾围帘'],
+    ],
   },
 };
 
@@ -175,9 +183,10 @@ export function furnishClinics({ group, place, signs }, floor) {
       item.name = `${name} · ${label}`;
       signs.mounted(item, x, y, z, yaw, width);
     }
-    for (const [x, z, yaw, length, retracted = .76] of curtains) {
-      const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque: opaqueCurtains });
-      rail.name = `${name} · 床旁隐私帘`;
+    for (const [x, z, yaw, length, retracted = .76, opaque = opaqueCurtains, label = '床旁隐私帘'] of curtains) {
+      const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque });
+      rail.name = `${name} · ${label}`;
+      if (label.startsWith('值班区')) rail.userData.restCurtain = { opaque, length, bottom: .12, retracted };
       rail.position.set(x, 0, z);
       rail.rotation.y = yaw;
       group.add(rail);

@@ -28,6 +28,7 @@ import { checkStairEntries, checkStairEntryRendering } from './check_stair_entri
 import { checkServiceShafts } from './check_service_shafts.mjs';
 import { checkDutyLayouts } from './check_duty_layouts.mjs';
 import { checkEquipmentRooms } from './check_equipment_rooms.mjs';
+import { checkUltrasoundRest } from './check_ultrasound_rest.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -106,7 +107,7 @@ function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOve
     ['清创室', 1, ['诊疗床', '清创小推车', '玻璃器械操作柜']],
     ['急诊创伤科', 1, ['就诊圆凳']],
     ['急诊综合科', 2, ['检查床']],
-    ['超声科', 1, ['超声诊断仪', '超声检查床', '检查准备床'], '超声科'],
+    ['超声科', 1, ['超声诊断仪', '超声检查床', '值班床'], '超声科'],
     ['急诊儿科', 2, ['检查床'], '急诊儿科'],
   ];
   let computers = 0, devices = 0, entries = 0, views = 0, screenSightlines = 0;
@@ -689,7 +690,9 @@ try {
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
+    const {MAT}=await import('/src/materials.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
@@ -1378,7 +1381,9 @@ try {
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
+    const {MAT}=await import('/src/materials.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),

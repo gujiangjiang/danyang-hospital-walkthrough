@@ -149,6 +149,7 @@ const names = new Map(Object.entries({
   '转角电脑诊桌 · 电子喉镜与检查椅': 'L-shaped workstation · video laryngoscope and examination chair',
   '转角电脑诊桌 · 床旁隐私帘': 'L-shaped workstation · examination couch and privacy curtain',
   '转角电脑诊桌 · 超声诊断仪与检查床': 'L-shaped workstation · ultrasound cart and examination couch',
+  '转角电脑诊桌 · 超声检查区与围帘值班床': 'L-shaped workstation · ultrasound examination and curtained staff rest bed',
   '内科住院部入口 · 导医及病员电梯': 'Inpatient entrance · reception and passenger elevators',
   '急诊交通核 · JZ1 / JZ2': 'Emergency stairs and elevators · JZ1 / JZ2',
   '内科住院部 · 病员梯组': 'Inpatient building · passenger elevators',

@@ -20,6 +20,7 @@ import { eicuPendant } from './eicu-pendant.js';
 import { furnishServiceShafts } from './service-shafts.js';
 import dutyLayouts from './duty-room-layouts.json';
 import { furnishEquipmentRooms } from './equipment-rooms.js';
+import { dutyBed } from './staff-furniture.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -178,18 +179,6 @@ function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
     const [x, z, yaw, title, theme] = plaque;
     sign(rig.group, x, .62, z, yaw, title.length > 4 ? 1.48 : 1.06, .23, title, '', { theme, kind: 'room' });
   }
-}
-
-function dutyBed(width = .884, length = 2.02) {
-  const rest = new THREE.Group();
-  rest.userData.staffBed = { width, length, domestic: true };
-  block(rest, finish.greige, 0, .22, 0, .87, .39, 1.99);
-  block(rest, MAT.bedSheet, 0, .443, 0, .86, .13, 1.94);
-  block(rest, MAT.laminate, 0, .42, -.98, .882, .72, .065);
-  block(rest, MAT.bedSheet, 0, .526, -.72, .71, .09, .33);
-  block(rest, MAT.blanket, 0, .521, .21, .842, .046, 1.29);
-  rest.scale.set(width / .884, 1, length / 2.02);
-  return finishEquipment(rest);
 }
 
 function furnishDutyDesk(rig, name, x, z, yaw, width) {
