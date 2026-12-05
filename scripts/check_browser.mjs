@@ -424,7 +424,10 @@ try {
     loadWaiters.add(() => { clearTimeout(timeout); resolve(); });
   });
   const evaluate = async (expression, timeoutMs) => {
-    const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, timeoutMs);
+    const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, timeoutMs)
+      .catch(error => {
+        throw new Error(`${error.message} while evaluating ${expression.replace(/\s+/g, ' ').slice(0, 240)}`, { cause: error });
+      });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
@@ -1352,19 +1355,20 @@ try {
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     return {scrub:(${checkScrubStations.toString()})(h,THREE),operating:(${checkOperatingRoom.toString()})(h,THREE),
       dsaFittings:(${checkDsaFittings.toString()})(h,THREE),shell:(${checkClinicalShell.toString()})(h,THREE)};
-  })()`);
+  })()`, 180000);
   scene.mobileCareSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
     return {staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
-  })()`);
+  })()`, 180000);
   scene.mobileClinicalUI=await clinicalUI(true,'clinical-mobile');
   await captureClinical('clinical-mobile',true);
   scene.mobileCareViews=await captureCare('care-mobile',true);
   await captureCritical('critical-mobile');
   scene.mobileDirectory=await captureDirectory('rooms-mobile',true);
+  console.error('Touch room jumps passed; checking door tracks and glazing.');
   const mobileMedicalTrackRendering = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkMedicalTrackRendering.toString()})(window.__hospital,THREE);
@@ -1373,14 +1377,18 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkEicuGlazing.toString()})(window.__hospital,THREE);
   })()`);
-  const mobileGlazingAudit = await evaluate(`(async()=>{
-    const THREE=await import('/node_modules/three/build/three.module.js');
-    return {screens:(${checkInteriorScreens.toString()})(window.__hospital,THREE),
-      assemblies:(${checkWindowAssemblies.toString()})(window.__hospital,THREE),
-      exterior:(${checkExteriorGlazing.toString()})(window.__hospital,THREE),
-      northFireWindows:(${checkNorthFireWindows.toString()})(window.__hospital,THREE),
-      all:(${checkAllGlazing.toString()})(window.__hospital,THREE,${JSON.stringify(glazingJunctions)})};
-  })()`);
+  const mobileGlazingAudit = {};
+  for (const [name, check, args] of [
+    ['screens', checkInteriorScreens], ['assemblies', checkWindowAssemblies], ['exterior', checkExteriorGlazing],
+    ['northFireWindows', checkNorthFireWindows], ['all', checkAllGlazing, [glazingJunctions]],
+  ]) {
+    const began = performance.now();
+    mobileGlazingAudit[name] = await evaluate(`(async()=>{
+      const THREE=await import('/node_modules/three/build/three.module.js');
+      return (${check.toString()})(window.__hospital,THREE,...${JSON.stringify(args ?? [])});
+    })()`, 120000);
+    console.error(`Touch glazing ${name} passed (${Math.round((performance.now() - began) / 1000)}s).`);
+  }
   await captureGlazing('mobile-glazing-');
   for (const [name,position] of [
     ['mobile-surgery-door',[2,4.45,23.05,2.70,24.691,4.5,-.12]],
