@@ -1,0 +1,120 @@
+import * as THREE from 'three';
+import { MAT, canvasTex } from './materials.js';
+import { finish, sign } from './finishes.js';
+import { block } from './geometry.js';
+import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
+import { computer, hospitalLogo } from './props.js';
+
+export const MEETING = {
+  bounds: [34.93, 16.708, 43.868, 22.61],
+  // 建筑15 FF-活动家具12716–13301: rounded central table, six seats per side.
+  table: [39.443, 19.575, 4.00, 1.55],
+  chairs: Array.from({ length: 6 }, (_, i) => 37.833 + i * .66)
+    .flatMap(x => [[x, 18.49, 0], [x, 20.67, Math.PI]]),
+  stage: [35.59, 21.10, 1.28, 2.45],
+  lectern: [35.60, 21.47, Math.PI / 2 - .24],
+  screen: [34.97, 1.98, 21.08, 2.80, 1.575],
+};
+
+function chair() {
+  const g = new THREE.Group();
+  rounded(g, MAT.fabricGrey, 0, .455, .015, .49, .10, .48, .045);
+  const back = rounded(g, MAT.fabricGrey, 0, .78, -.255, .48, .55, .085, .04);
+  back.rotation.x = -.10;
+  for (const x of [-.25, .25]) {
+    for (const z of [-.23, .23]) link(g, [x, .035, z], [x * .89, .425, z * .86], .025, .025, MAT.aluminium);
+    link(g, [x, .40, -.21], [x, .65, -.21], .024, .024, MAT.aluminium);
+    link(g, [x, .64, -.20], [x, .64, .20], .025, .025, MAT.aluminium);
+    rounded(g, MAT.plasticDark, x, .66, -.005, .06, .035, .42, .015);
+  }
+  g.userData.meetingFurniture = 'chair';
+  return finishEquipment(g);
+}
+
+let presentation;
+function presentationMaterial() {
+  if (presentation) return presentation;
+  const map = canvasTex(1280, 720, (c, w, h) => {
+    const gradient = c.createLinearGradient(0, 0, w, h);
+    gradient.addColorStop(0, '#103f49'); gradient.addColorStop(1, '#1d6e69');
+    c.fillStyle = gradient; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#72b6ac'; c.lineWidth = 2;
+    for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(w + 50, h + 30, 150 + i * 65, Math.PI, Math.PI * 1.5); c.stroke(); }
+    c.fillStyle = '#d5eae4'; c.font = '500 32px "PingFang SC",sans-serif';
+    c.fillText('丹阳市人民医院 · 急诊医学科', 82, 102);
+    c.fillStyle = '#ffffff'; c.font = '600 77px "PingFang SC",sans-serif';
+    c.fillText('临床示教与病例讨论', 82, 298);
+    c.fillStyle = '#badfd5'; c.font = '400 30px "PingFang SC",sans-serif';
+    c.fillText('急救技能培训  /  多学科协作  /  教学研讨', 86, 383);
+    c.fillStyle = '#85c5b8'; c.fillRect(86, 455, 130, 5);
+    c.fillStyle = '#c2dfd8'; c.font = '400 24px sans-serif';
+    c.fillText('EMERGENCY MEDICINE · TEACHING & CONFERENCE', 86, 542);
+  });
+  presentation = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  return presentation;
+}
+
+export function furnishMeetingRoom(rig, floor) {
+  if (floor.id !== 2) return;
+  const root = new THREE.Group(); root.name = '急诊示教会议室'; root.userData.meetingRoom = true;
+  rig.group.add(root);
+  const install = (g, name, x, z, yaw = 0, y = 0) => {
+    g.name = '示教会议 · ' + name; g.position.set(x, y, z); g.rotation.y = yaw;
+    root.add(g); finishEquipment(g); clinicalCollision(rig.collision, g); return g;
+  };
+  const [tx, tz, tw, td] = MEETING.table, table = new THREE.Group();
+  rounded(table, MAT.wood, 0, .755, 0, tw, .075, td, .09);
+  rounded(table, MAT.darkMetal, 0, .711, 0, tw - .035, .018, td - .035, .06);
+  for (const x of [-1.35, 1.35]) {
+    rounded(table, MAT.woodDark, x, .36, 0, .085, .69, 1.08, .018);
+    rounded(table, MAT.darkMetal, x, .027, 0, .35, .054, 1.12, .022);
+  }
+  block(table, MAT.darkMetal, 0, .45, 0, 2.80, .12, .06);
+  for (const x of [-1.23, 0, 1.23]) {
+    rounded(table, MAT.plasticDark, x, .799, 0, .24, .014, .12, .018);
+    for (const dx of [-.06, .06]) block(table, MAT.steel, x + dx, .807, 0, .043, .002, .032);
+  }
+  for (const side of [-1, 1]) {
+    rounded(table, MAT.plasticDark, side * 1.30, .81, side * .38, .11, .025, .08, .014);
+    tube(table, [[side * 1.30, .82, side * .38], [side * 1.30, .94, side * .38],
+      [side * 1.28, 1.02, side * .25]], .006, MAT.plasticDark);
+  }
+  table.userData.meetingFurniture = 'table'; install(table, '中央长桌', tx, tz);
+  for (const [x, z, yaw] of MEETING.chairs) install(chair(), '软包会议椅', x, z, yaw);
+
+  const [sx, sz, sw, sd] = MEETING.stage, stage = new THREE.Group();
+  rounded(stage, MAT.wood, 0, .09, 0, sw, .18, sd, .018);
+  // One shallow approach step, away from the original west doorway.
+  rounded(stage, MAT.wood, sw / 2 + .13, .045, .30, .28, .09, 1.36, .015);
+  stage.userData.meetingFurniture = 'stage'; install(stage, '靠墙低讲台', sx, sz);
+  const lectern = new THREE.Group();
+  rounded(lectern, MAT.darkMetal, 0, .038, 0, .74, .075, .62, .025);
+  rounded(lectern, MAT.laminate, 0, .47, .11, .71, .88, .095, .025);
+  for (const side of [-1, 1]) rounded(lectern, MAT.woodDark, side * .335, .49, 0, .055, .87, .47, .02);
+  const top = rounded(lectern, MAT.wood, 0, .96, -.015, .82, .055, .64, .03);
+  top.rotation.x = -.08;
+  const pc = computer({ scale: .59 }); pc.position.set(.025, .983, -.05); pc.rotation.y = Math.PI;
+  pc.children[0].material = presentationMaterial();
+  component(pc, '讲话桌电脑', 'meetingComputer'); lectern.add(pc);
+  const emblem = hospitalLogo(); emblem.position.set(0, .53, .171); emblem.scale.setScalar(.63);
+  emblem.name = '讲话桌正面医院院徽'; component(emblem, emblem.name, 'meetingEmblem'); lectern.add(emblem);
+  tube(lectern, [[-.28, .99, .05], [-.28, 1.15, .05], [-.23, 1.20, -.08]], .008, MAT.plasticDark);
+  lectern.userData.meetingFurniture = 'lectern';
+  install(lectern, '斜置讲话桌与电脑', ...MEETING.lectern, .18);
+
+  const [wx, wy, wz, ww, wh] = MEETING.screen, display = new THREE.Group();
+  rounded(display, MAT.plasticDark, 0, 0, -.018, ww + .075, wh + .075, .065, .025);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), presentationMaterial());
+  screen.position.z = .018; display.add(screen); screen.userData.meetingScreen = true;
+  display.userData.meetingFurniture = 'screen';
+  display.position.set(wx, wy, wz); display.rotation.y = Math.PI / 2; root.add(display); finishEquipment(display);
+  // Wall panels stay on solid wall south of the west door; north glazing is retained.
+  for (const z of [19.94, 20.28, 20.62, 20.96, 21.30, 21.64, 21.98, 22.32])
+    block(root, z % 1 < .5 ? finish.greige : MAT.wood, 34.945, 1.48, z, .018, 2.70, .28);
+  sign(root, 34.985, 2.88, 21.08, Math.PI / 2, 2.84, .22, '急诊示教会议室', 'TEACHING & CONFERENCE', { theme: 'clinical' });
+  rig.exhibit('急诊示教会议室', '二层 / 医护教学', '原图中央长桌与两侧12席，配靠墙低讲台、斜置讲话桌、院徽及示教大屏。', 42.05, 20.00);
+  root.userData.layout = MEETING;
+  root.userData.originalDoorAxes = floor.doors.filter(d => [d.a, d.b].some(([x, z]) =>
+    x >= 34.75 && x <= 44.0 && z >= 16.55 && z <= 22.75)).map(d => [d.a, d.b]);
+  return root;
+}

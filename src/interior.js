@@ -12,6 +12,7 @@ import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishOperatingRoom } from './operating-room.js';
 import { finishEquipment } from './clinical-models.js';
+import { furnishMeetingRoom } from './meeting-room.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -550,6 +551,7 @@ function fitRooms(rig, floor, furnishedClinics) {
   for (const room of floor.districts) {
     const { name, kind, poly, x, z } = room;
     if (room.clinicDuty || furnishedClinics.has(name)) continue;
+    if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
@@ -777,6 +779,7 @@ export function furnish(group, floor, collision, signs) {
   const furnishedClinics = furnishClinics(rig, floor);
   cadWorkplaces(rig, floor);
   furnishPharmacy(rig, floor);
+  furnishMeetingRoom(rig, floor);
   showcase(rig, floor);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
