@@ -10,7 +10,9 @@ import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
 import { checkDentalUnit } from './check_dental_unit.mjs';
 import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
-import { checkDsaSuite } from './check_dsa_suite.mjs';
+import { checkDsaSuite, checkDsaFittings } from './check_dsa_suite.mjs';
+import { checkScrubStations } from './check_scrub_stations.mjs';
+import { checkOperatingRoom } from './check_operating_room.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
 import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
 import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
@@ -661,6 +663,8 @@ try {
     const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
     medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
     const dsaSuite=(${checkDsaSuite.toString()})(h,THREE);
+    const clinicalSuite={scrub:(${checkScrubStations.toString()})(h,THREE),
+      operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE)};
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
     const {ROUTES}=await import('/src/routes.js');
     const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
@@ -873,7 +877,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,clinicalSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,courtyardUpperFaces,cadCourtyardSeams,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {
@@ -1031,6 +1035,48 @@ try {
     return { pedals, handles, swings, touch: mobile };
   };
   const medicalDoorUI = await checkMedicalDoorUI(false);
+  const clinicalView = async name => {
+    assert.equal(await evaluate(`(()=>{
+      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[1].click();
+      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
+      if(!button)return false;button.click();return !document.getElementById('guide').open;
+    })()`),true,'手术区地图观察点不可用：'+name);
+    await frames(220);
+  };
+  const clinicalUI = async (mobile, prefix) => {
+    let actions=0;
+    for(const [name,prompt,id,messages] of [
+      ['手术室内嵌设备','无影灯亮度','or-light',['无影灯亮度 65%','无影灯亮度 35%','无影灯亮度 100%']],
+      ['手术室计时控制','手术／麻醉计时','or-timer',['手术／麻醉计时已暂停','手术／麻醉计时已继续']],
+      ['DSA灯光控制','DSA术野照明','dsa-light',['DSA术野照明亮度 65%','DSA术野照明亮度 35%','DSA术野照明亮度 100%']],
+      ['DSA计时控制','DSA手术／麻醉计时','dsa-timer',['DSA手术／麻醉计时已暂停','DSA手术／麻醉计时已继续']],
+    ]) {
+      await clinicalView(name);
+      assert.ok(await evaluate(`!document.getElementById('interact').hidden&&document.getElementById('interactText').textContent.includes(${JSON.stringify(prompt)})`),
+        '手术中控观察点须提供对应交互：'+name);
+      for(const [i,message] of messages.entries()) {
+        if(mobile) {
+          const p=await buttonCenter('#interact');
+          await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...p,id:1}]});
+          await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        } else if(i%2===0) { await key('keyDown','KeyE');await key('keyUp','KeyE'); }
+        else await evaluate(`document.getElementById('interact').click()`);
+        await frames(150);
+        assert.equal(await evaluate(`document.getElementById('toast').textContent`),message,'中控操作须联动状态并提供反馈：'+name);
+        if(i===0||i===messages.length-1&&messages.length===3) screenshots.push(await capture(prefix+'-'+id+'-'+i));
+        actions++;
+      }
+    }
+    return {controls:4,actions,touch:mobile};
+  };
+  const captureClinical = async prefix => {
+    for(const [id,name] of [['or-overview','急诊手术室'],['or-lights','手术室灯床细节'],['or-wall','手术室内嵌设备'],
+      ['scrub-prep','刷手准备'],['dsa-service-wall','DSA护理与导管储物'],['dsa-anesthesia','DSA麻醉与辅助设备']]) {
+      await clinicalView(name);screenshots.push(await capture(prefix+'-'+id));
+    }
+  };
+  scene.clinicalUI=await clinicalUI(false,'clinical-desktop');
+  await captureClinical('clinical-desktop');
   for (const [name,position,open] of [
     ['surgery-entrance',[2,4.45,23.05,2.70,24.691,4.5,-.12],false],
     ['surgery-foot-switch',[2,1.85,23.65,1.483,24.60,4.5,-.67],false],
@@ -1174,6 +1220,13 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkDsaSuite.toString()})(window.__hospital,THREE);
   })()`);
+  const mobileClinicalSuite = await evaluate(`(async()=>{
+    const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
+    return {scrub:(${checkScrubStations.toString()})(h,THREE),operating:(${checkOperatingRoom.toString()})(h,THREE),
+      dsaFittings:(${checkDsaFittings.toString()})(h,THREE)};
+  })()`);
+  scene.mobileClinicalUI=await clinicalUI(true,'clinical-mobile');
+  await captureClinical('clinical-mobile');
   const mobileMedicalTrackRendering = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkMedicalTrackRendering.toString()})(window.__hospital,THREE);
@@ -1336,6 +1389,8 @@ try {
   })()`);
   assert.equal(offlineMedicalViews,6,'Offline map must include the operating room, entrances and three DSA inspection views');
   await frames(400);screenshots.push(await capture('medical-door-offline'));
+  scene.offlineClinicalUI=await clinicalUI(false,'clinical-offline');
+  await captureClinical('clinical-offline');
   scene.offlineOutdoor = await evaluate(`(()=>{
     for(const name of ['药房北门平台','住院部入口门廊']){
       document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
@@ -1356,7 +1411,7 @@ try {
     await frames(400);screenshots.push(await capture('offline-'+name));scene.offlineFacade.push(name);
   }
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileClinicalSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');
