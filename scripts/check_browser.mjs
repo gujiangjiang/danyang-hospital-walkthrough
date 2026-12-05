@@ -13,6 +13,7 @@ import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_d
 import { checkDsaSuite, checkDsaFittings } from './check_dsa_suite.mjs';
 import { checkScrubStations } from './check_scrub_stations.mjs';
 import { checkOperatingRoom } from './check_operating_room.mjs';
+import { checkClinicalShell } from './check_clinical_shell.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
 import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
 import { checkInpatientCanopy, checkPharmacyAccess } from './check_outdoor.mjs';
@@ -664,7 +665,8 @@ try {
     medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
     const dsaSuite=(${checkDsaSuite.toString()})(h,THREE);
     const clinicalSuite={scrub:(${checkScrubStations.toString()})(h,THREE),
-      operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE)};
+      operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE),
+      shell:(${checkClinicalShell.toString()})(h,THREE)};
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
     const {ROUTES}=await import('/src/routes.js');
     const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
@@ -1071,7 +1073,9 @@ try {
   };
   const captureClinical = async prefix => {
     for(const [id,name] of [['or-overview','急诊手术室'],['or-lights','手术室灯床细节'],['or-wall','手术室内嵌设备'],
-      ['scrub-prep','刷手准备'],['dsa-service-wall','DSA护理与导管储物'],['dsa-anesthesia','DSA麻醉与辅助设备']]) {
+      ['scrub-prep','刷手准备'],['dsa-service-wall','DSA护理与导管储物'],['dsa-anesthesia','DSA麻醉与辅助设备'],
+      ['or-north','手术室北墙储物'],['or-south','手术室南墙护理与保温'],['or-corner','手术室圆弧墙角'],
+      ['dsa-north','DSA北墙护理与储物'],['dsa-south','DSA南墙储物与保温'],['dsa-corner','DSA圆弧墙角']]) {
       await clinicalView(name);screenshots.push(await capture(prefix+'-'+id));
     }
   };
@@ -1223,7 +1227,7 @@ try {
   const mobileClinicalSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     return {scrub:(${checkScrubStations.toString()})(h,THREE),operating:(${checkOperatingRoom.toString()})(h,THREE),
-      dsaFittings:(${checkDsaFittings.toString()})(h,THREE)};
+      dsaFittings:(${checkDsaFittings.toString()})(h,THREE),shell:(${checkClinicalShell.toString()})(h,THREE)};
   })()`);
   scene.mobileClinicalUI=await clinicalUI(true,'clinical-mobile');
   await captureClinical('clinical-mobile');

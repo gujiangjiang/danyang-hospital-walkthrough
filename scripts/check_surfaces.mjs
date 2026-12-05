@@ -349,7 +349,8 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
   const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, stairFaces: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
+  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, stairFaces: 0, clinicalFaces: 0,
+    flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const envelope = b.floor.facade;
@@ -358,7 +359,7 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
     const meshes = [];
     b.group.children[0].traverse(o => {
       if (o.isMesh && !o.material.transparent &&
-        (o.material.name === '外立面大理石' || [0xaeb8b8, 0xe4dfd2, 0x7a827d, 0xe0e8de, 0xf3f1ea]
+        (o.material.name === '外立面大理石' || [0xaeb8b8, 0xe4dfd2, 0x7a827d, 0xe0e8de, 0xf3f1ea, 0xe8f0ed]
           .includes(o.material.color?.getHex()))) meshes.push(o);
     });
     for (const [index, polygon] of b.floor.columns.entries()) {
@@ -379,6 +380,8 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
           const px = x + normal.x * .01, pz = z + normal.z * .01;
           const exterior = !inside(envelope[0], px, pz) || inside(envelope[1], px, pz);
           const stair = stairs.some(s => inside(s.enclosures[b.floor.id - 1], x + normal.x * .4, z + normal.z * .4));
+          const clinical = (b.floor.clinicalRooms ?? []).some(room => inside(room.inner[0], px, pz)
+            && !inside(room.inner[0], x - normal.x * .008, z - normal.z * .008));
           for (const [band, y] of [.06, .55, 1.5].entries()) {
             const at = new THREE.Vector3(x, b.floor.y + y, z);
             const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, .012),
@@ -395,6 +398,10 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
               assert(hits.every(hit => hit.object.material.metalness === 0 && hit.object.material.map),
                 'Exterior column must use nonmetallic marble tiling');
               counts.exterior++;
+            } else if (clinical) {
+              assert(hits.every(hit => hit.object.material.color.getHex() === 0xe8f0ed && !hit.object.material.map),
+                '原柱在洁净完成面上须连续使用手术区墙面：' + b.floor.id + 'F / ' + x + ',' + z);
+              counts.clinicalFaces++;
             } else {
               const expected = (flush ? wallColors : guardColors)[band];
               assert(hits.some(hit => hit.object.material.color.getHex() === expected),
