@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-05",
+  "version": "1.9.0",
+  "checkedApplicationCommit": "987cd3b0335fa9f9c8e9eaa715e5ca229c6470c5",
+  "browser": "Chrome/158.0.8127.108",
+  "desktopViewport": [
+    1440,
+    1000
+  ],
+  "touchEmulationViewport": [
+    390,
+    844
+  ],
+  "desktop": {
+    "joints": {
+      "junctionRays": 3384,
+      "slabTopRays": 889,
+      "setbackRays": 60,
+      "slabUndersides": 3
+    },
+    "tower": {
+      "floors": 12,
+      "windows": 564,
+      "solidBands": 1128,
+      "cornerRays": 1224,
+      "roofSamples": 3,
+      "views": 2,
+      "walkingSamples": 1577,
+      "approachEdgeRays": 18
+    },
+    "entrances": {
+      "doorPairs": 12,
+      "walkingSamples": 21282,
+      "supportSamples": 27,
+      "columnSamples": 12
+    },
+    "handrails": {
+      "junctions": 36,
+      "railSamples": 515,
+      "posts": 316
+    },
+    "soffits": {
+      "flights": 24,
+      "treads": 336,
+      "soffitSamples": 192,
+      "landingEdges": 12
+    }
+  },
+  "touchEmulation": {
+    "joints": {
+      "junctionRays": 3384,
+      "slabTopRays": 889,
+      "setbackRays": 60,
+      "slabUndersides": 3
+    },
+    "tower": {
+      "floors": 12,
+      "windows": 564,
+      "solidBands": 1128,
+      "cornerRays": 1224,
+      "roofSamples": 3,
+      "views": 2,
+      "walkingSamples": 1577,
+      "approachEdgeRays": 18
+    },
+    "entrances": {
+      "doorPairs": 12,
+      "walkingSamples": 21282,
+      "supportSamples": 27,
+      "columnSamples": 12
+    },
+    "handrails": {
+      "junctions": 36,
+      "railSamples": 515,
+      "posts": 316
+    },
+    "soffits": {
+      "flights": 24,
+      "treads": 336,
+      "soffitSamples": 192,
+      "landingEdges": 12
+    }
+  },
+  "negativeControls": {
+    "oldApproachSideAboveGroundDetected": true,
+    "oldNominalLightwellCutDetectedByUpwardObliqueRays": true,
+    "lightwellBeforeScreenshot": "courtyard-joint-before.jpg",
+    "lightwellAfterScreenshot": "courtyard-joint-after.jpg"
+  },
+  "offline": {
+    "initialized": true,
+    "movement": true,
+    "exteriorViews": [
+      "急诊至住院入口平台",
+      "住院楼15层外观",
+      "天井侧外立面"
+    ],
+    "developmentInterfaceAbsent": true
+  },
+  "regression": {
+    "desktopStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "touchStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloorsLocked": 12,
+    "desktopGlazingSightlines": 7272,
+    "touchGlazingSightlines": 7272,
+    "doorGlassSightlines": 2214,
+    "ordinaryDoorsAutoAndManualModes": true,
+    "stairFlightNavigationSamples": 6696,
+    "uncaughtExceptions": 0,
+    "screenshots": 183
+  },
+  "standaloneChecksPassed": [
+    "check_plans.py",
+    "check_scene.py",
+    "check_columns.py",
+    "check_annotations.py",
+    "check_walls.py",
+    "check_courtyard.py",
+    "check_windows.py",
+    "check_eicu_glazing.py",
+    "check_glass_screens.py",
+    "check_sampling_column.py",
+    "check_window_envelopes.py",
+    "check_glazing_junctions.py",
+    "check_exterior_cad.py",
+    "check_clearance.mjs",
+    "check_restrooms.mjs",
+    "check_pharmacy.mjs",
+    "check_input.mjs",
+    "check_navigation.mjs"
+  ],
+  "cad": {
+    "originalDataPreservedFrom": "6e414db70e2bd699f7bb65ae15d183d59c0a15d2",
+    "originalFloorFieldsPreservedExceptUpdatedCanopy": true,
+    "originalStairAndAtriumOpeningsPreserved": true,
+    "originalPdfsUnchanged": true,
+    "stairsJsonUnchanged": true,
+    "reextractedPlanDataByteIdentical": true,
+    "planDataSha256": "680726d400abb7d45add6699239752f62612574f99986d1ee73336674b8e3bce",
+    "stairsSha256": "3697e00feba98ff1db539845598a902af7e5134334d941051c943573ed9c5e8d",
+    "pdfSha256": {
+      "建筑_14_一层平面图_A0(2).pdf": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f",
+      "建筑_15_二层平面图_A0(2).pdf": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2",
+      "建筑_16_三层平面图_A0(2).pdf": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+    }
+  },
+  "artifact": {
+    "path": "dist/index.html",
+    "bytes": 1479366,
+    "sha256": "e1e45085c5b835e0a5a9c91b79b683af2e525060a0daf67038814c3b01ff6606",
+    "productionBuild": true,
+    "cloudflareSingleFileCheck": true
+  }
+}

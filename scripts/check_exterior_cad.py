@@ -3,7 +3,7 @@
 import json
 
 import fitz
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from extract_plans import ROOT, metres
@@ -37,6 +37,11 @@ with fitz.open(next((ROOT / 'blueprints').glob('建筑_14_*.pdf'))) as doc:
         original = Polygon([metres(p) for p in [q.ul, q.ur, q.lr, q.ll]])
         assert Polygon(column[0]).symmetric_difference(original).area < .003
     assert sum(len(f['columns']) for f in floors) == 253, '门廊柱独立保存，避免改动原楼内柱'
-    assert canopy['ceiling'] < canopy['underside'] < canopy['top'] < 4.5
+    assert 6.6 <= canopy['ceiling'] < canopy['underside'] < canopy['top'] < 7.2
+    assert [len(f['canopyColumnIndices']) for f in floors] == [2, 2, 0]
+    link = floor['exteriorPlazas'][0]
+    assert link['y'] == -.015 and abs(link['grade'][1] * 11.920 + .035) < 1e-9
+    platform = Polygon(link['polygon'][0], link['polygon'][1:])
+    assert all(platform.covers(Point(x, 34.4)) for x in (28, 32.5, 33, 34, 38, 42))
     assert floor['atrium'] and canopy['preview']
 print('建筑14：药房平台、四级踏面及标高，住院门廊两原柱位通过独立PDF复核。')
