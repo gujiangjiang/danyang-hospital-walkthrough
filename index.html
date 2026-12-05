@@ -126,7 +126,13 @@
     <h2 id="exhibitTitle"></h2><p id="exhibitDetail"></p>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <div id="entryFade" class="entryFade" aria-hidden="true"></div>
+  <div id="entryFade" class="entryFade" aria-hidden="true">
+    <div class="loadingCard">
+      <span class="loadingSpinner" aria-hidden="true"></span>
+      <p id="loadMessage" role="status"></p>
+      <button id="retryLoad" class="primary" type="button" hidden>重试加载</button>
+    </div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

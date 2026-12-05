@@ -13,6 +13,9 @@ for (const mobile of [false, true]) {
     const result = await browser.evaluate(`(async()=>{
       const h=window.__hospital,assert=(ok,message)=>{if(!ok)throw new Error(message)};
       assert(h.stream,'Default application must stream');
+      const THREE=await import('/node_modules/three/build/three.module.js');
+      const {checkStreamVisibility}=await import('/scripts/check_stream_visibility.mjs');
+      const visibility=await checkStreamVisibility(h,THREE);
       const initial=h.stream.stats(),visits=[];
       for(let round=0;round<2;round++)for(const world of h.built)for(const view of world.floor.views){
         await h.go(world.floor.id,view.x,view.z,view.lookX,view.lookZ);
@@ -20,6 +23,8 @@ for (const mobile of [false, true]) {
         assert(world.collision.clear(h.player.position.x,h.player.position.z),'Blocked viewpoint: '+view.name);
         assert(h.built.filter(b=>b!==world).every(b=>b.detailGroups.size===0&&!b.detailRoot),'Inactive floor retained');
         assert(world.doors.length===world.floor.doors.length,'Active floor door count changed');
+        const visible=new Set();h.scene.traverseVisible(o=>visible.add(o));
+        assert([...world.detailGroups].every(g=>visible.has(g)),'Loaded furniture has a hidden parent: '+view.name);
         visits.push({floor:world.floor.id,name:view.name,round,...h.stream.stats()});
       }
       await h.go(2,2.8,28.72,2.7,28.05);
@@ -38,7 +43,7 @@ for (const mobile of [false, true]) {
       assert(final.canvasBytes<=initial.canvasBytes*1.02,'Resident canvases grew after revisiting');
       assert(final.geometryBytes<50*1024*1024,'Initial area geometry exceeded budget');
       assert(h.built[0].doors.length===h.built[0].floor.doors.length,'Door count changed');
-      return {initial,final,visits,controlStateRetained:true};
+      return {initial,final,visits,visibility,controlStateRetained:true};
     })()`);
     result.navigation = await browser.evaluate(`(async()=>{
       const {checkStreamNavigation}=await import('/scripts/check_stream_navigation.mjs');
@@ -63,7 +68,7 @@ for (const mobile of [false, true]) {
         document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[floor].click();
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
         if(!button)throw new Error('Missing offline viewpoint: '+name);button.click();
-        await new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open)return resolve();if(performance.now()>end)return reject(new Error('Offline jump timeout: '+name));requestAnimationFrame(tick);}tick();});
+         await new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();if(performance.now()>end)return reject(new Error('Offline jump timeout: '+name));requestAnimationFrame(tick);}tick();});
         visited++;
       }
       return visited;
@@ -76,5 +81,5 @@ for (const mobile of [false, true]) {
 const file = path.join(process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode'), 'streaming-validation.json');
 fs.writeFileSync(file, JSON.stringify(results, null, 2));
 console.log(JSON.stringify({ file, results: results.map(r => ({ mobile: r.mobile, initial: r.initial, final: r.final,
-  visits: r.visits.length, offlineViewpoints: r.offlineViewpoints, controlStateRetained: r.controlStateRetained,
+  visits: r.visits.length, visibility: r.visibility, offlineViewpoints: r.offlineViewpoints, controlStateRetained: r.controlStateRetained,
   navigation: r.navigation })) }, null, 2));

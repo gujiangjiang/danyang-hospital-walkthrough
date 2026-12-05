@@ -283,20 +283,40 @@ async function run() {
     transition = true;
     player.resetInput();
     fade.classList.add('loading');
-    fade.textContent = document.documentElement.lang === 'en' ? 'Preparing destination…' : '正在准备目的地区域…';
+    fade.classList.remove('failed');
+    const english = document.documentElement.lang === 'en';
+    const message = document.getElementById('loadMessage'), retry = document.getElementById('retryLoad');
+    message.textContent = english ? 'Loading rooms and furnishings…' : '正在加载房间与室内陈设…';
+    retry.hidden = true;
+    retry.onclick = () => withTransition(action);
     fade.setAttribute('aria-hidden', 'false');
     surface.setAttribute('aria-busy', 'true');
-    await nextFrame();
-    try { return await action(); }
-    catch (error) { console.error(error); ui.toast('该区域未能载入，请重试'); return false; }
-    finally {
+    // Give the opaque loading screen a paint before constructing the room.
+    await nextFrame(); await nextFrame();
+    try {
+      const result = await action();
+      if (result === false) throw new Error('目的地暂不可用');
+      // Submit a frame with the new visible scene before revealing it.
+      sky.update(0);
+      if (overview) renderer.render(scene, overviewCamera);
+      else lightingRenderer.draw();
+      await nextFrame();
       transition = false;
       fade.classList.remove('loading');
-      fade.textContent = '';
       fade.setAttribute('aria-hidden', 'true');
       surface.removeAttribute('aria-busy');
-      clock.getDelta();
-    }
+      retry.onclick = null;
+      return result;
+    } catch (error) {
+      console.error(error);
+      fade.classList.add('failed');
+      message.textContent = english ? 'This area could not load. Please retry.' : '该区域加载未完成，请重试。';
+      retry.textContent = english ? 'Retry loading' : '重试加载';
+      retry.hidden = false;
+      // Keep the incomplete scene covered and movement paused until a retry
+      // succeeds; a failed load must never reveal an empty room.
+      return false;
+    } finally { clock.getDelta(); }
   }
 
   async function visit(id, viewpoint) {
@@ -305,7 +325,7 @@ async function run() {
       await stream.prepare(id, viewpoint);
       const state = built[id - 1];
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
-      if (!at) { ui.toast('该观察点暂不可站立'); return false; }
+      if (!at) throw new Error('该观察点暂不可站立');
       floor = id; target = null;
       player.moveTo(...at, viewpoint.y ?? outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
       start();
@@ -439,7 +459,10 @@ async function run() {
           : floor === lower ? upper : lower : null;
         stream.select(traveling?.stop || floor, p, { adjacent });
       }
-      stream.step();
+      const prepareCurrent = () => stream.prepare(floor, { x: p.x, z: p.z }, { adjacent: stream.selection?.adjacent });
+      try { stream.step(); }
+      catch (error) { console.error(error); void withTransition(prepareCurrent); }
+      if (!transition && player.playing && !traveling && !stream.nearReady(floor, p)) void withTransition(prepareCurrent);
     }
     lifts.update(dt, floor, p, arrive);
     const world = built[floor - 1];

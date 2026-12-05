@@ -254,7 +254,12 @@ export function addUI(actions) {
         toast(`${f.id}F · ${displayName(view.name, language)}`);
       };
       const result = actions.jump(f.id, view);
-      if (result?.then) result.then(complete);
+      if (result?.then) {
+        // A modal dialog is above the loading overlay. Close it immediately
+        // so preparation and any retry state remain visible during the jump.
+        $('guide').close();
+        result.then(complete);
+      }
       else complete(result);
     };
     $('guideLevel').textContent = `${displayed}F  ${floorTitle(displayed, language)}`;

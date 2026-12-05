@@ -70,6 +70,8 @@ export class DetailStream {
   load(task) {
     if (task.group) return;
     const world = task.world, group = new THREE.Group();
+    const host = world.detailRoot || world.group;
+    if (world.envelope && !world.detailRoot) throw new Error('楼层建筑尚未准备完成');
     group.name = `${world.floor.id}F · ${task.name} · ${task.order}`;
     // Most tasks have no signs. Build their independent mounting-clearance
     // map only on demand; old reservations must not accumulate across visits.
@@ -89,7 +91,9 @@ export class DetailStream {
       const dsa = group.userData.dsaSuite;
       if (dsa) group.userData.dsaRoomLighting?.setBrightness?.(dsa.control.state.brightness);
       this.resources.retain(group);
-      world.group.children[0].add(group);
+      // The first child of a streamed floor is its hidden distant envelope.
+      // Furniture belongs to the active shell, at the floor's local height.
+      host.add(group);
       world.detailGroups.add(group);
       task.group = group;
       task.exhibits = rig.exhibits;
@@ -128,7 +132,10 @@ export class DetailStream {
       const near = distance(task, position.x, position.z);
       const required = onFloor && (overview || near <= this.radius)
         || world.floor.id === adjacent && near <= 7;
-      if (required && !task.group) wanted.push(task);
+      if (required && !this.taskReady(task)) {
+        if (task.group) this.unload(task);
+        wanted.push(task);
+      }
       if (task.group && !required && (!onFloor || !overview && near > this.keepRadius)) this.unload(task);
     }
     // Keep the original placement order for neighbours with shared clearances.
@@ -139,26 +146,56 @@ export class DetailStream {
     const end = performance.now() + budget;
     while (performance.now() < end) {
       const shell = this.worlds.find(world => world.shellBuild);
-      if (shell) this.advanceShell(shell);
-      else if (this.queue?.length) this.load(this.queue.shift());
-      else break;
+      if (shell) {
+        try { this.advanceShell(shell); }
+        catch (error) {
+          // A failed generator cannot resume. Dispose its partial shell so
+          // the next preparation can rebuild it without keeping stale tasks.
+          this.releaseShell(shell);
+          this.queue = (this.queue || []).filter(task => task.world !== shell);
+          throw error;
+        }
+      } else if (this.queue?.length) {
+        // Keep failed work queued: an exception is never a completed load.
+        this.load(this.queue[0]);
+        this.queue.shift();
+      } else break;
     }
   }
 
-  nearReady(floor, position) {
+  taskReady(task) {
+    let object = task.group;
+    while (object && object !== task.world.group) {
+      if (!object.visible) return false;
+      object = object.parent;
+    }
+    return object === task.world.group;
+  }
+
+  nearReady(floor, position, radius = 4, overview = false) {
     const world = this.worlds[floor - 1];
-    return (!world.envelope || !!world.detailRoot)
-      && world.tasks.every(task => task.group || distance(task, position.x, position.z) > 4);
+    return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
+      && world.tasks.every(task => !overview && distance(task, position.x, position.z) > radius || this.taskReady(task));
   }
 
   async prepare(floor, position, options) {
-    this.select(floor, position, options);
-    while (this.queue.length || this.worlds.some(world => world.shellBuild)) { this.step(6); await nextFrame(); }
+    for (let attempt = 0; ; attempt++) {
+      this.select(floor, position, options);
+      try {
+        while (this.queue.length || this.worlds.some(world => world.shellBuild)) { this.step(6); await nextFrame(); }
+        if (!this.nearReady(floor, position, this.radius, options?.overview)) throw new Error('目的地区域尚未可见');
+        return;
+      } catch (error) {
+        if (attempt >= 1) throw error;
+        await nextFrame();
+      }
+    }
   }
 
   stats() {
     return { ...this.resources.stats(), loaded: this.worlds.map(world => ({ floor: world.floor.id,
       loaded: world.tasks.filter(task => task.group).length, total: world.tasks.length,
+      visible: world.tasks.filter(task => this.taskReady(task)).length,
       detailedShell: !!world.detailRoot || !world.envelope })),
     queued: this.queue?.length || 0, loads: this.loads, unloads: this.unloads };
   }
