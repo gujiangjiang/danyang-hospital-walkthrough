@@ -1,14 +1,18 @@
 export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
-  const result = { rooms: 0, beds: 0, desks: 0, wardrobes: 0, reachableBeds: 0 };
+  const result = { rooms: 0, beds: 0, desks: 0, wardrobes: 0, bedside: 0, reachableBeds: 0 };
   for (const layout of layouts) {
     const world = h.built[layout.floor - 1], root = world.group;
     const room = world.floor.districts.find(r => r.kind === 'duty' && r.poly && inPolygon(r.poly, ...layout.anchor));
     assert(room, '缺少原图值班房：' + layout.name);
-    const items = layout.beds.map((_, i) => root.getObjectByName(`${layout.name} · 值班床 ${i + 1}`));
-    const cabinet = root.getObjectByName(`${layout.name} · 实墙衣柜`);
-    assert(items.every(Boolean) && cabinet, '值班床/衣柜缺失：' + layout.name);
-    for (const item of [...items, cabinet]) {
+    const installed = [];
+    root.traverse(o => { if (o.userData.reviewedDuty?.id === layout.id) installed.push(o); });
+    const items = installed.filter(o => o.userData.reviewedDuty.role === 'bed');
+    const cabinet = installed.find(o => o.userData.reviewedDuty.role === 'wardrobe');
+    assert(items.length === layout.beds.length && cabinet, '值班床/衣柜缺失：' + layout.id);
+    const bedside = installed.filter(o => o.userData.reviewedDuty.role === 'bedside');
+    assert(bedside.length === (layout.bedside ? 1 : 0), '床边柜缺失或重复：' + layout.id);
+    for (const item of [...items, cabinet, ...bedside]) {
       const bounds = new THREE.Box3().setFromObject(item);
       for (const x of [bounds.min.x, bounds.max.x]) for (const z of [bounds.min.z, bounds.max.z])
         assert(inPolygon(room.poly, x, z), '整件床柜越过原房间边界：' + item.name);
@@ -18,6 +22,13 @@ export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
         '电脑桌缺失：' + layout.name);
       assert(root.getObjectByName(`${layout.name} · 电脑椅`), '电脑椅缺失：' + layout.name);
       result.desks++;
+    }
+    if (layout.id.startsWith('ward-duty-')) {
+      assert(room.name === '值班室', '病房值班室显示名称错误');
+      const computers = [];
+      root.traverse(o => { if (o.userData.desktopComputer && inPolygon(room.poly, o.getWorldPosition(new THREE.Vector3()).x,
+        o.getWorldPosition(new THREE.Vector3()).z)) computers.push(o); });
+      assert(!computers.length, '病房值班房不应保留图外电脑桌');
     }
     for (const [i, bed] of items.entries()) {
       const [x, z, degrees] = layout.beds[i];
@@ -57,7 +68,7 @@ export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
       });
       assert(reachable, '入口到床边的行走路径受阻：' + layout.name); result.reachableBeds++;
     }
-    result.rooms++; result.beds += items.length; result.wardrobes++;
+    result.rooms++; result.beds += items.length; result.wardrobes++; result.bedside += bedside.length;
   }
   return result;
 }

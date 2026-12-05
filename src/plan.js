@@ -195,6 +195,8 @@ function enrich(floor) {
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
+    const duty = place.kind === 'duty' && poly && dutyLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
+    if (duty) { place.name = duty.name; place.reviewedDuty = duty.id; }
     if (place.sourceLabel === '机房' && poly && floor.labels.some(([name, xy]) => name === '新风' && inPolygon(poly, ...xy)))
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }

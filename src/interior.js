@@ -226,6 +226,13 @@ function furnishReviewedDutyRoom(rig, floor, layout) {
     const [x, z, degrees, width] = layout.desk;
     furnishDutyDesk(rig, name, x, z, degrees * Math.PI / 180, width);
   }
+  if (layout.bedside) {
+    const [x, z, degrees, width, depth] = layout.bedside;
+    const item = finishEquipment(prop.cabinet({ w: width, d: depth, h: .58, doors: 1 }));
+    item.name = `${name} · 床边小柜`;
+    item.userData.reviewedDuty = { id, role: 'bedside' };
+    rig.place(item, x, z, degrees * Math.PI / 180, [width, depth]);
+  }
   const [x, z, degrees, width, depth, height = floor.ceiling - .02] = layout.wardrobe;
   const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth, MAT.woodDark));
   cabinet.name = `${name} · 实墙衣柜`;
