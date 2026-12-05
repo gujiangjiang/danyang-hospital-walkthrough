@@ -123,7 +123,7 @@ export function polygonEdges(polygon) {
   });
 }
 
-export function wallContinuity(walls) {
+export function wallContinuity(walls, { tolerance = .006 } = {}) {
   const faces = walls.flatMap(polygonEdges).map(([a, b]) => ({ a, ...span(a, b) }))
     .filter(edge => edge.length >= .03);
   return (a, b) => {
@@ -136,9 +136,9 @@ export function wallContinuity(walls) {
       const x = a[0] - wall.a[0], z = a[1] - wall.a[1];
       const start = x * wall.dx + z * wall.dz;
       const end = start + edge.length * alignment;
-      return (start >= .03 && start <= wall.length + .012 && Math.abs(x * wall.dz - z * wall.dx) <= .006)
+      return (start >= .03 && start <= wall.length + .012 && Math.abs(x * wall.dz - z * wall.dx) <= tolerance)
         || (end >= -.012 && end <= wall.length - .03
-          && Math.abs((b[0] - wall.a[0]) * wall.dz - (b[1] - wall.a[1]) * wall.dx) <= .006);
+          && Math.abs((b[0] - wall.a[0]) * wall.dz - (b[1] - wall.a[1]) * wall.dx) <= tolerance);
     });
   };
 }

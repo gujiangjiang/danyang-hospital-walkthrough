@@ -120,6 +120,21 @@ def review(floor):
     pdf = next((ROOT / 'blueprints').glob(f'建筑_{floor["id"] + 13}_*.pdf'))
     with fitz.open(pdf) as document:
         original, fills, walls = source_geometry(document[0], floor)
+        if floor['id'] == 3:
+            paths = document[0].get_drawings()
+            column = paths[2246]
+            assert column['layer'] == 'COLUMN' and column['fill'] is not None
+            east = calibrated(column['rect'].br)[0]
+            for index in (4368, 2612):
+                wall = paths[index]
+                assert wall['layer'] == 'WALL'
+                wall_east = calibrated(wall['rect'].br)[0]
+                assert .0210 < east - wall_east < .0213, '值班室对面柱仅应保留原图约21mm的浅错台'
+            source = Polygon([calibrated(column['rect'].tl), calibrated(column['rect'].tr),
+                              calibrated(column['rect'].br), calibrated(column['rect'].bl)])
+            model = min((Polygon(p[0], p[1:]) for p in floor['columns']), key=source.hausdorff_distance)
+            assert abs(model.bounds[2] - east) < .001, '不得为消除视觉错台移动原承重柱'
+            print(f'3F值班室对面：COLUMN2246东面相对WALL4368/2612凸出 {(east - wall_east) * 1000:.2f} mm，原柱保留')
     measured = [Polygon(p[0], p[1:]) for p in floor['columns']]
     assert len(original) == len(measured), (floor['id'], '原图与模型柱数量不一致', len(original), len(measured))
     rows, matched = [], set()

@@ -363,7 +363,15 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const envelope = b.floor.facade;
-    const continuesWall = wallContinuity(b.floor.walls);
+    // Independent source footprints, not the builder's assembled face list.
+    const openingPlanes = [...b.floor.windows, ...b.floor.doors, ...b.floor.passages || []].map(opening => {
+      const { a, b: c } = opening, depth = opening.depth || .18;
+      const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      const nx = -(c[1] - a[1]) / length * depth / 2, nz = (c[0] - a[0]) / length * depth / 2;
+      return [[[a[0] + nx, a[1] + nz], [c[0] + nx, c[1] + nz],
+        [c[0] - nx, c[1] - nz], [a[0] - nx, a[1] - nz]]];
+    });
+    const continuesWall = wallContinuity([...b.floor.walls, ...openingPlanes, ...b.floor.glassPartitions || []], { tolerance: .025 });
     assert(envelope?.length === 2, 'Missing actual facade material envelope');
     const meshes = [];
     b.group.children[0].traverse(o => {
@@ -427,7 +435,10 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
     // Independent source checks: the same 400 mm west-corridor column is
     // flush east and projects into the clinic west on 建筑14–16. On 建筑15
     // the south pillar at the staff-room glass is flush; the north one projects.
-    const joints = [[6.092, 18.68, 1, 0, wallColors], [5.69, 18.85, -1, 0, guardColors]];
+    const joints = [[6.092, 18.68, 1, 0, wallColors], [5.69, 18.85, -1, 0, guardColors],
+      [8.61, 22.80, -1, 0, wallColors]];
+    if (b.floor.id === 3) joints.push([21.412, 29.60, 1, 0, wallColors],
+      [20.35, 5.792, 0, 1, wallColors], [38.40, 5.792, 0, 1, wallColors]);
     if (b.floor.id === 2) joints.push([.24, 22.602, 0, -1, wallColors], [.23, 18.902, 0, 1, guardColors]);
     for (const [x, z, nx, nz, colors] of joints) for (const [i, y] of [.06, .55, 1.5].entries()) {
       const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * .016, b.floor.y + y, z + nz * .016),

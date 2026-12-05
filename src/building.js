@@ -128,7 +128,22 @@ function walls(group, floor, collision, recesses) {
   const facade = [floor.slab[0][0], floor.court];
   const materialEnvelope = floor.facade ?? facade;
   const structureTop = skinTop;
-  const continuesWall = wallContinuity(floor.walls);
+  // Openings are absent from floor.walls, but their measured sill/head planes
+  // still continue the adjoining pier. Ignoring them leaves a metal stripe on
+  // a flush window-side column. These footprints classify finishes only: no
+  // glass or doorway is filled in and no collision/structural edge is moved.
+  const openingPlanes = floor.windows.map(window => {
+    const { body, depth } = windowProfile(floor, window);
+    return [rectangle(body.x, body.z, body.length, depth, body.yaw)];
+  });
+  for (const opening of [...floor.doors, ...floor.passages || []]) {
+    const edge = span(opening.a, opening.b);
+    openingPlanes.push([rectangle(edge.x, edge.z, edge.length, opening.depth || .18, edge.yaw)]);
+  }
+  // 建筑16 COLUMN2246 projects 21.17 mm past WALL4368/2612 opposite the
+  // duty rooms. Keep that real offset; shallow (<=25 mm) returns use the wall
+  // finish rather than exaggerating it with a full-height contrasting wrap.
+  const continuesWall = wallContinuity([...floor.walls, ...openingPlanes, ...floor.glassPartitions || []], { tolerance: .025 });
   for (const poly of floor.walls) {
     const exterior = onExterior(poly, materialEnvelope);
     const faces = enclosureFaces(poly, materialEnvelope).map(face =>
