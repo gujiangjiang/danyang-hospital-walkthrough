@@ -203,27 +203,35 @@ export function addUI(actions) {
       button.addEventListener('click', () => { displayed = v.id; drawGuide(); });
       return button;
     }));
-    $('viewList').replaceChildren(...f.views.map((view, i) => {
-      const item = document.createElement('button');
-      const index = document.createElement('span');
-      const label = document.createElement('span');
-      const name = document.createElement('strong');
-      const description = document.createElement('small');
-      const arrow = document.createElement('b');
-      index.className = 'view-number';
-      index.textContent = String(i + 1).padStart(2, '0');
-      name.textContent = displayName(view.name, language);
-      description.textContent = language === 'en' ? displayName(view.detail, language) : view.detail;
-      arrow.append(createIcon('arrow-up-right'));
-      arrow.setAttribute('aria-hidden', 'true');
-      label.append(name, description);
-      item.append(index, label, arrow);
-      item.addEventListener('click', () => {
-        if (!actions.jump(f.id, view)) return;
-        $('guide').close();
-        toast(`${f.id}F · ${displayName(view.name, language)}`);
-      });
-      return item;
+    $('viewList').replaceChildren(...f.viewGroups.map(group => {
+      const section = document.createElement('section'); section.className = 'view-group';
+      const heading = document.createElement('h4');
+      heading.textContent = displayName(group.name, language);
+      section.append(heading);
+      for (const view of group.views) {
+        const i = f.views.indexOf(view);
+        const item = document.createElement('button');
+        const index = document.createElement('span');
+        const label = document.createElement('span');
+        const name = document.createElement('strong');
+        const description = document.createElement('small');
+        const arrow = document.createElement('b');
+        index.className = 'view-number';
+        index.textContent = String(i + 1).padStart(2, '0');
+        name.textContent = displayName(view.name, language);
+        description.textContent = displayName(view.detail, language);
+        arrow.append(createIcon('arrow-up-right'));
+        arrow.setAttribute('aria-hidden', 'true');
+        label.append(name, description);
+        item.append(index, label, arrow);
+        item.addEventListener('click', () => {
+          if (!actions.jump(f.id, view)) return;
+          $('guide').close();
+          toast(`${f.id}F · ${displayName(view.name, language)}`);
+        });
+        section.append(item);
+      }
+      return section;
     }));
     map(f, displayed === currentFloor ? location : null, look, cad);
   }

@@ -649,6 +649,19 @@ kbd {
   display: grid;
   gap: 6px;
 }
+.view-group {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+.view-group h4 {
+  margin: 7px 0 2px;
+  padding: 4px 2px;
+  color: #385d4d;
+  font-size: 12px;
+  font-weight: 650;
+  border-bottom: 1px solid #d4ded0;
+}
 .views button {
   display: grid;
   grid-template-columns: auto 1fr auto;
