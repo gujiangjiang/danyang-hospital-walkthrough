@@ -1014,6 +1014,23 @@ def facade_envelope(floor):
     return encode(set_precision(boundary, .001))[0]
 
 
+def exterior_structure(floors):
+    """Close the measured skin at slabs and setbacks without filling CAD voids."""
+    for floor in floors:
+        original = union_all([Polygon(p[0], p[1:]) for p in floor['slab']])
+        skin = Polygon(floor['facade'][0], floor['facade'][1:])
+        plate = original.union(skin)
+        # Keep the original lightwell, lobby and stair openings at every level.
+        voids = union_all([Polygon(hole) for p in floor['slab'] for hole in p[1:]])
+        floor['structureSlab'] = encode(plate.difference(voids))
+    for i, floor in enumerate(floors):
+        plate = union_all([Polygon(p[0], p[1:]) for p in floor['structureSlab']])
+        if i + 1 < len(floors):
+            above = union_all([Polygon(p[0]) for p in floors[i + 1]['structureSlab']])
+            plate = plate.difference(above)
+        floor['terraceRoofs'] = encode(plate)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     default_pdf_dir = ROOT / 'blueprints'
@@ -1036,6 +1053,7 @@ def main():
         floors.append(floor)
         print(f'{i}F: {len(floor["walls"])} wall polygons, {len(floor["windows"])} glazed spans, '
               f'{len(floor["doors"])} doors, {len(floor["lifts"])} lift symbols, {len(floor["rooms"])} cells', flush=True)
+    exterior_structure(floors)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'gridSpan': 65.1, 'scale': METRES_PER_POINT, 'floors': floors},
                                       ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

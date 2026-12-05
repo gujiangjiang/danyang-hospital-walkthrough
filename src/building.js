@@ -96,22 +96,26 @@ function ceilingHeight(floor, x, z) {
   return floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
 }
 
+const skinTop = STOREY - .29 + .012;
+const onExterior = (poly, facade) => polygonEdges(poly)
+  .some(([a, b]) => facadeSegments(a, b, facade).some(face => face.outside));
+
 function walls(group, floor, collision, recesses) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
   const facade = [floor.slab[0][0], floor.court];
   const materialEnvelope = floor.facade ?? facade;
-  const structureTop = floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
+  const structureTop = skinTop;
   const continuesWall = wallContinuity(floor.walls);
   for (const poly of floor.walls) {
-    const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
+    const exterior = onExterior(poly, materialEnvelope);
     const stairWall = stairwells.some(({ bounds: [a, b, c, d] }) => poly[0].some(([x, z]) => x > a - .22 && x < c + .22 && z > b - .22 && z < d + .22));
     const top = exterior || stairWall ? structureTop : floor.ceiling + .09;
     wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top, recesses);
     collision.add(poly);
   }
   for (const poly of floor.columns) {
-    const exterior = poly[0].some(([x, z]) => boundaryDistanceSq(facade, x, z) < .22 ** 2);
+    const exterior = onExterior(poly, materialEnvelope);
     const top = exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
     for (const [a, b] of polygonEdges(poly)) {
@@ -214,7 +218,7 @@ function glazing(group, floor, collision) {
     } else {
       cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
     }
-    const windowTop = w.outside && floor.id < 3 ? STOREY - .29 : Math.min(ceil, floor.ceiling);
+    const windowTop = w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
     cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
@@ -307,7 +311,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
-    const wallTop = exterior && floor.id < 3 ? STOREY - .29 : floor.ceiling + .09;
+    const wallTop = exterior ? skinTop : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
     if (glazedOpening && glassHead > high + jambFace) {
@@ -525,10 +529,15 @@ export function buildFloor(floor) {
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
   for (const canopy of floor.exteriorCanopies ?? []) for (const column of canopy.columns) collision.add(column);
-  for (const poly of floor.slab) {
+  for (const poly of floor.structureSlab ?? floor.slab) {
     surface(still, poly, 0, MAT.terrazzo, 2.65);
     sides(still, poly, -.29, 0, finish.cladding);
-    surface(still, poly, -.285, finish.cladding, 2, true);
+    surface(still, poly, -.29, finish.cladding, 2, true);
+  }
+  for (const poly of floor.terraceRoofs ?? []) {
+    surface(still, poly, STOREY, MAT.concrete, 2);
+    sides(still, poly, STOREY - .29, STOREY, finish.cladding);
+    surface(still, poly, STOREY - .29, finish.cladding, 2, true);
   }
   for (const ring of publicHalls[floor.id]) surface(still, [ring], .004, MAT.stone, 2.38);
   const finishes = new Set();
