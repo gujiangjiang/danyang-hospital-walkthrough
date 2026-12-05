@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block, component, cylinder, finishEquipment, link, rounded, tube } from './clinical-models.js';
 
-const upholstery = new THREE.MeshStandardMaterial({ color: 0x427e88, roughness: .78 });
-const softBlue = new THREE.MeshStandardMaterial({ color: 0x85b6c5, roughness: .79 });
-const softApricot = new THREE.MeshStandardMaterial({ color: 0xdca879, roughness: .79 });
+const upholstery = new THREE.MeshStandardMaterial({ color: 0x315f79, roughness: .72 });
+const softBlue = new THREE.MeshStandardMaterial({ color: 0x6d9eaf, roughness: .74 });
+const softApricot = new THREE.MeshStandardMaterial({ color: 0xcaa57c, roughness: .74 });
+const brushed = new THREE.MeshStandardMaterial({ color: 0x96a9b1, metalness: .68, roughness: .33 });
+const rearShell = new THREE.MeshStandardMaterial({ color: 0xcdd7d9, roughness: .52 });
 const paleMint = new THREE.MeshStandardMaterial({ color: 0xc4ddd6, roughness: .65 });
 const fluid = new THREE.MeshStandardMaterial({ color: 0xcee7e8, transparent: true, opacity: .56, roughness: .22 });
 const bagShell = new THREE.MeshStandardMaterial({ color: 0xe7f1ec, transparent: true, opacity: .48, roughness: .25, depthWrite: false });
@@ -31,16 +33,18 @@ function badgeMaterial() {
 
 function hook(g, angle, height, reach) {
   const p = (r, y) => [Math.cos(angle) * r, y, Math.sin(angle) * r];
-  const points = [p(.015, height), p(reach - .045, height), p(reach, height - .018),
-    p(reach + .012, height - .067), p(reach - .014, height - .098), p(reach - .052, height - .083),
-    p(reach - .055, height - .046)];
-  const mesh = tube(g, points, .0075, MAT.chrome);
+  const points = [p(.012, height), p(.11, height), p(reach - .018, height), p(reach + .016, height - .025),
+    p(reach + .021, height - .060), p(reach, height - .090), p(reach - .032, height - .097),
+    p(reach - .058, height - .077), p(reach - .059, height - .047)];
+  const mesh = tube(g, points, .0095, brushed);
   mesh.name = '回弯防脱挂钩'; mesh.userData.ivHook = { angle, height, reach };
+  cylinder(g, rearShell, Math.cos(angle) * (reach - .059), height - .046,
+    Math.sin(angle) * (reach - .059), .012, .020);
   return points;
 }
 
 export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) {
-  const g = new THREE.Group(), height = pediatric ? 1.72 : 1.99;
+  const g = new THREE.Group(), height = pediatric ? 1.64 : 1.93;
   g.name = pediatric ? '儿童输液架 · 四钩' : '可调输液架 · 四钩';
   g.userData.ivStand = { pediatric, mounted, hooks: 4, height };
   const foot = pediatric ? paleMint : MAT.plasticGrey;
@@ -48,7 +52,7 @@ export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) 
     cylinder(g, foot, 0, .14, 0, .072, .17);
     for (let j = 0; j < 5; j++) {
       const a = j * Math.PI * 2 / 5, x = Math.cos(a) * .245, z = Math.sin(a) * .245;
-      link(g, [0, .14, 0], [x, .09, z], .045, .044, foot);
+      tube(g, [[0,.135,0],[x*.42,.105,z*.42],[x,.075,z]], .021, brushed);
       link(g, [x, .055, z], [x, .105, z], .02, .02, MAT.chrome);
       component(cylinder(g, MAT.rubber, x, .038, z, .038, .028, 'x', 12), '输液架脚轮', 'ivCaster');
       rounded(g, MAT.plasticGrey, x, .068, z, .065, .038, .05, .012);
@@ -60,8 +64,8 @@ export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) 
       link(g, [0, y, 0], [0, y, .19], .025, .035, MAT.steel);
     }
   }
-  cylinder(g, MAT.chrome, 0, .68, 0, .016, 1.12);
-  cylinder(g, MAT.chrome, 0, (1.12 + height) / 2, 0, .011, height - 1.12);
+  cylinder(g, brushed, 0, .68, 0, .017, 1.12);
+  cylinder(g, brushed, 0, (1.12 + height) / 2, 0, .012, height - 1.12);
   cylinder(g, foot, 0, 1.11, 0, .028, .075);
   rounded(g, foot, .034, 1.11, 0, .038, .028, .028, .009);
   // Four separate return hooks are modelled as bent metal tubes.
@@ -102,44 +106,45 @@ export function infusionChair({ pediatric = false, warm = false } = {}) {
   const g = new THREE.Group(), seat = pediatric ? .365 : .465;
   const fabric = pediatric ? warm ? softApricot : softBlue : upholstery;
   const width = pediatric ? .46 : .535, arm = pediatric ? .275 : .315;
-  g.name = pediatric ? '儿童输液座椅' : '成人输液躺椅';
+  g.name = pediatric ? '儿童低位软包输液椅' : '成人医疗软包输液椅';
   g.userData.infusionChair = { pediatric, seatHeight: seat, armHeight: seat + .18 };
   const frame = new THREE.Group();
   for (const x of [-arm + .025, arm - .025]) {
-    link(frame, [x, .035, -.30], [x, seat - .07, -.23], .04, .04, MAT.steel);
-    link(frame, [x, .035, .33], [x, seat - .07, .23], .04, .04, MAT.steel);
-    link(frame, [x, .035, -.32], [x, .035, .35], .045, .04, MAT.steel);
-    rounded(frame, MAT.rubber, x, .019, -.28, .074, .038, .13, .016);
-    rounded(frame, MAT.rubber, x, .019, .29, .074, .038, .13, .016);
+    tube(frame, [[x,.04,-.32],[x,.045,-.27],[x,seat-.13,-.19],[x,seat-.10,.16],[x,.045,.31],[x,.04,.35]], .018, brushed);
+    rounded(frame, MAT.rubber, x, .018, -.28, .058, .036, .12, .015);
+    rounded(frame, MAT.rubber, x, .018, .29, .058, .036, .12, .015);
   }
-  link(frame, [-arm, seat - .11, -.24], [arm, seat - .11, -.24], .04, .04, MAT.steel);
-  link(frame, [-arm, seat - .11, .24], [arm, seat - .11, .24], .04, .04, MAT.steel);
+  link(frame, [-arm+.025, seat - .11, -.19], [arm-.025, seat - .11, -.19], .028, .028, brushed);
+  link(frame, [-arm+.025, seat - .11, .18], [arm-.025, seat - .11, .18], .028, .028, brushed);
   g.add(frame);
-  rounded(g, MAT.plasticWhite, 0, seat - .066, 0, width + .08, .10, .57, .04);
-  rounded(g, fabric, 0, seat, .025, width, .115, .53, .045);
-  const back = new THREE.Group(); back.position.set(0, seat + .025, -.255); back.rotation.x = -.14;
-  rounded(back, MAT.plasticWhite, 0, .315, -.04, width + .07, .68, .11, .055);
-  rounded(back, fabric, 0, .31, .025, width, .64, .13, .055);
-  rounded(back, fabric, 0, .51, .11, width - .12, .16, .065, .035);
-  rounded(back, fabric, 0, .15, .105, width - .07, .15, .04, .023);
+  rounded(g, rearShell, 0, seat - .069, .015, width + .035, .055, .53, .025);
+  rounded(g, fabric, 0, seat, .025, width + .015, .13, .55, .055);
+  const back = new THREE.Group(); back.position.set(0, seat + .025, -.255); back.rotation.x = -.16;
+  rounded(back, rearShell, 0, .315, -.037, width + .035, .70, .075, .033);
+  rounded(back, fabric, 0, .315, .017, width, .68, .12, .052);
+  // A broad centre pad and softly rolled side bolsters follow real medical
+  // upholstery, with a slim rear shell instead of a large white box.
+  rounded(back, fabric, 0, .32, .082, width - .14, .51, .045, .02);
+  rounded(back, fabric, 0, .54, .09, width - .11, .155, .055, .026);
+  for (const x of [-width/2+.035,width/2-.035]) rounded(back,fabric,x,.30,.07,.07,.58,.07,.029);
   g.add(back);
   if (pediatric) {
     const patch = new THREE.Mesh(new THREE.PlaneGeometry(.16, .16), badgeMaterial());
-    patch.position.set(0, .36, .098); back.add(patch);
+    patch.position.set(0, .39, .109); back.add(patch);
   }
   for (const x of [-arm, arm]) {
     const side = new THREE.Group();
-    rounded(side, MAT.plasticWhite, x, seat + .045, 0, .065, .29, .48, .026);
-    rounded(side, fabric, x, seat + .18, .035, .11, .065, .49, .027);
-    rounded(side, pediatric ? paleMint : MAT.plasticGrey, x, seat + .15, -.19, .115, .06, .07, .023);
+    tube(side, [[x,seat-.085,-.20],[x,seat+.10,-.19],[x,seat+.15,-.12],[x,seat+.15,.22]], .016, brushed);
+    rounded(side, fabric, x, seat + .18, .035, .105, .073, .48, .033);
+    rounded(side, rearShell, x, seat + .135, .035, .085, .028, .45, .011);
     g.add(side);
   }
   // Compact supported leg pad retains the row aisle; the child version is
   // a lower textured foot step with rounded edges and enclosed side supports.
   const stepY = pediatric ? .155 : .255, stepZ = pediatric ? .465 : .31, depth = pediatric ? .29 : .17;
-  rounded(g, pediatric ? paleMint : MAT.plasticWhite, 0, stepY, stepZ, width - .01, .075, depth, .035);
-  rounded(g, pediatric ? MAT.plasticGrey : fabric, 0, stepY + .044, stepZ, width - .045, .025, depth - .035, .015);
+  rounded(g, pediatric ? paleMint : rearShell, 0, stepY, stepZ, width - .01, .055, depth, .025);
+  rounded(g, pediatric ? rearShell : fabric, 0, stepY + .033, stepZ, width - .045, .025, depth - .035, .012);
   for (const x of [-.17, .17]) link(g, [x, seat - .10, .23], [x, stepY - .02, stepZ + .02], .035, .035, MAT.steel);
-  for (const z of [-.05, 0, .05]) block(g, MAT.plasticGrey, 0, stepY + .059, stepZ + z, width - .10, .003, .005);
+  for (const z of [-.05, 0, .05]) block(g, brushed, 0, stepY + .048, stepZ + z, width - .10, .003, .005);
   return finishEquipment(g);
 }
