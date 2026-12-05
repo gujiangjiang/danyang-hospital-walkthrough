@@ -35,6 +35,6 @@ export function checkEquipmentRooms(h, THREE, inPolygon, updateEquipmentRooms) {
     result.lamps += lamps.length; result.changedLamps += changed;
   }
   assert(result.network === 3 && result.server === 3 && result.ups === 4 && result.battery === 4
-    && result.fresh >= 3 && result.exhaust >= 2 && result.hvac >= 2, '机房设备类型覆盖不足');
+    && result.fresh >= 5 && result.exhaust >= 2 && result.hvac >= 1, '机房设备类型覆盖不足');
   return result;
 }

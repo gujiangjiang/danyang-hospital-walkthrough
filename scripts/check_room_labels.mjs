@@ -28,6 +28,14 @@ export function checkRoomLabels(h, currentRoom) {
         assert(!generated.length && currentRoom(floor, x, z).name === 'EICU 准备',
           '南侧EICU／准备必须合并为准备用房，不能当成独立重症区');
         role = '合并为EICU 准备'; compounds++;
+      } else if (['设井', '井', '弱电', '电井'].includes(text)) {
+        assert(generated.length === 1 && generated[0].kind === 'shaft' && generated[0].poly,
+          '井室必须独立识别，不能当作普通房间或说明：' + text);
+        role = generated[0].name + ' / shaft'; rooms++;
+      } else if (text === '机房') {
+        assert(generated.length === 1 && generated[0].kind === 'plant' && generated[0].poly,
+          '原图机房必须有独立设备用途');
+        role = generated[0].name + ' / plant'; rooms++;
       } else if (approved.has(text)) {
         assert(generated.length === 1, `房间名称丢失或重复：${floor.id}F ${text} ${x},${z}`);
         assert(generated[0].kind !== 'locker' || ['更衣室', '男更衣室', '女更衣室', '更值'].includes(text),

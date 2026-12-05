@@ -170,7 +170,9 @@ export function furnishEquipmentRooms(rig, floor) {
     const left = Math.min(...xs), right = Math.max(...xs), north = Math.min(...zs), south = Math.max(...zs);
     const audit = { names: labels.map(r => r.name), anchor: [labels[0].x, labels[0].z], units: [], missing: [] };
     const bays = [];
-    for (const [index, type] of typesFor(audit.names).entries()) {
+    const types = labels.some(r => r.sourceLabel === '机房' && r.name === '新风机房')
+      ? ['fresh', 'electrical'] : typesFor(audit.names);
+    for (const [index, type] of types.entries()) {
       const [w, d] = sizes[type], item = ['network', 'server'].includes(type) ? rack(type)
         : ['ups', 'battery', 'electrical'].includes(type) ? power(type)
         : ['fresh', 'exhaust', 'hvac'].includes(type) ? air(type, floor.ceiling) : auxiliary(type);
