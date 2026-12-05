@@ -106,7 +106,10 @@ export function medicalDoorTrack(node, width, height, depth, fitout, warningTitl
     screen.name = `${warningTitle} · 轨道内嵌滚动屏`;
   } else block(track, finish.doorFrame, 0, 0, 0, bodyLength, .21, .18);
   block(track, MAT.steel, 0, -.111, 0, bodyLength - .005, .012, .055);
-  for (const end of [-1, 1]) block(track, finish.frame, end * (length - cap) / 2, 0, 0, cap, .21, .18);
+  for (const end of [-1, 1]) {
+    const panel = block(track, finish.frame, end * (length - cap) / 2, 0, 0, cap, .21, .18);
+    panel.userData.medicalTrackCap = true;
+  }
   node.add(track);
   return track;
 }

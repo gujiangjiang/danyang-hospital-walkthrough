@@ -9,7 +9,7 @@ import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_route
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
 import { checkDentalUnit } from './check_dental_unit.mjs';
-import { checkMedicalDoors } from './check_medical_doors.mjs';
+import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
 import { checkDsaSuite } from './check_dsa_suite.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
 
@@ -653,6 +653,7 @@ try {
     const {doorRoom}=await import('/src/doors.js');
     const {currentRoom}=await import('/src/plan.js');
     const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
+    medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
     const dsaSuite=(${checkDsaSuite.toString()})(h,THREE);
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
     const {ROUTES}=await import('/src/routes.js');
@@ -944,6 +945,8 @@ try {
     ['dsa-foot-switch',[2,15.65,34.45,14.988,35.31,4.5,-.70],false],
     ['dsa-open',[2,17.3,33.2,15.949,35.399,4.5,-.10],true],
     ['surgery-embedded-display',[2,2.4425,23.40,2.4425,24.691,4.5,.45],false],
+    ['surgery-track-cap-left',[2,1.15,23.60,1.64,24.691,4.5,.57],false],
+    ['surgery-track-cap-right',[2,4.45,23.45,4.66,24.51,4.5,.56],false],
     ['ct-exterior-track',[1,22.6,7.2,22.0495,5.689,0,.23],false],
     ['dr-exterior-track',[1,33.8,7.2,33.2695,5.689,0,.23],false],
     ['ct-open',[1,22.6,7.2,22.0495,5.689,0,.10],true],
@@ -951,6 +954,8 @@ try {
     ['surgery-wash-swing',[2,1.5,26.65,-.030,26.3315,4.5,-.10],true],
     ['dsa-clear-entry',[2,15.949,36.3,17.90,39.00,4.5,-.06],false],
     ['dsa-suite',[2,19.85,41.65,17.90,39.00,4.5,-.08],false],
+    ['dsa-trolley-support',[2,19.25,41.80,20.56,41.05,4.5,-.52],false],
+    ['dsa-interior-without-direction-board',[2,15.95,37.10,15.95,35.399,4.5,.20],false],
     ['dsa-bed-front',[2,17.90,42.80,17.90,39.00,4.5,-.13],false],
     ['dsa-carm-support',[2,15.45,40.65,17.30,39.00,4.5,.12],false],
     ['dsa-observation-glass',[2,16.20,37.20,14.46,37.20,4.5,-.02],false],
@@ -971,6 +976,12 @@ try {
     const pitch=Math.atan2(lookY-y,Math.hypot(lookX-x,lookZ-z));
     await evaluate('window.__hospital.go('+[v.floor,x,z,lookX,lookZ,y-1.67,pitch].join(',')+')');
     await frames();screenshots.push(await capture('gateway-'+v.floor+'f-'+v.id+'-'+v.side));
+  }
+  for (const v of scene.directionPlacement.viewpoints.filter(v => !v.title.startsWith('区域导向'))) {
+    const [x,y,z]=v.position,[lookX,lookY,lookZ]=v.lookAt;
+    const pitch=Math.atan2(lookY-y,Math.hypot(lookX-x,lookZ-z));
+    await evaluate('window.__hospital.go('+[v.floor,x,z,lookX,lookZ,y-1.67,pitch].join(',')+')');
+    await frames();screenshots.push(await capture('direction-'+v.floor+'f-'+v.title));
   }
   for(const [floor,name] of [[1,'急诊大厅左侧门导向'],[1,'急诊大厅右侧门导向'],[2,'输液区入口导向'],[3,'病区入口导向']]){
     await evaluate('(()=>{const h=window.__hospital,v=h.built['+(floor-1)+'].floor.views.find(v=>v.name==='+JSON.stringify(name)+');h.go('+floor+',v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch)})()');
@@ -1064,6 +1075,10 @@ try {
   const mobileDsaSuite = await evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');
     return (${checkDsaSuite.toString()})(window.__hospital,THREE);
+  })()`);
+  const mobileMedicalTrackRendering = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return (${checkMedicalTrackRendering.toString()})(window.__hospital,THREE);
   })()`);
   for (const [name,position] of [
     ['mobile-surgery-door',[2,4.45,23.05,2.70,24.691,4.5,-.12]],
@@ -1195,7 +1210,7 @@ try {
   assert.equal(offlineMedicalViews,6,'Offline map must include the operating room, entrances and three DSA inspection views');
   await frames(400);screenshots.push(await capture('medical-door-offline'));
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
-  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
+  console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileMedicalTrackRendering, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlineGateways, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
   socket?.close();
   child.kill('SIGTERM');

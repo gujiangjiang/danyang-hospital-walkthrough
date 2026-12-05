@@ -252,3 +252,41 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
   return { ...counts, washSwingModes: 2, dsaSwingModes: 2, greenDisplays: warnings.length, displayRays };
 }
+
+export function checkMedicalTrackRendering(h, THREE) {
+  const tracks = [];
+  for (const b of h.built) b.group.traverse(o => { if (o.userData.medicalTrack) tracks.push(o); });
+  const cap = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+  const body = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(35, 1, .02, 10);
+  const target = new THREE.WebGLRenderTarget(256, 256), previous = h.renderer.getRenderTarget();
+  const counts = { tracks: tracks.length, frames: 0, capPixels: 0, conflictingPixels: 0 };
+  try {
+    h.renderer.setRenderTarget(target);
+    for (const source of tracks) {
+      const root = source.clone(true), length = source.userData.medicalTrack.length;
+      root.position.set(0, 0, 0); root.rotation.set(0, 0, 0);
+      root.traverse(o => { if (o.isMesh) o.material = o.userData.medicalTrackCap ? cap : body; });
+      scene.add(root);
+      for (const end of [-1, 1]) for (let step = 0; step < 9; step++) {
+        const at = new THREE.Vector3(end * length / 2, .013, -.011);
+        camera.position.set(at.x + end * (.25 + step * .025), -.20 + step * .018, .30);
+        camera.lookAt(at); camera.updateMatrixWorld(true);
+        h.renderer.render(scene, camera);
+        const pixels = new Uint8Array(36);
+        h.renderer.readRenderTargetPixels(target, 127, 127, 3, 3, pixels);
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 1] > 150 && pixels[i] < 50) counts.capPixels++;
+          else counts.conflictingPixels++;
+        }
+        counts.frames++;
+      }
+      scene.remove(root);
+    }
+  } finally {
+    h.renderer.setRenderTarget(previous); target.dispose(); cap.dispose(); body.dispose();
+  }
+  if (tracks.length !== 5 || counts.conflictingPixels) throw new Error('移动斜视下轨道端盖存在争用或缺面：' + JSON.stringify(counts));
+  return counts;
+}
