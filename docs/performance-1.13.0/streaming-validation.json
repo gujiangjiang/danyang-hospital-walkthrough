@@ -1,0 +1,6552 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "initial": {
+      "geometries": 1800,
+      "textures": 205,
+      "geometryBytes": 24971846,
+      "canvasBytes": 161894656,
+      "resources": 2397,
+      "loaded": [
+        {
+          "floor": 1,
+          "loaded": 45,
+          "total": 160,
+          "detailedShell": true
+        },
+        {
+          "floor": 2,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        },
+        {
+          "floor": 3,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        }
+      ],
+      "queued": 0,
+      "loads": 45,
+      "unloads": 0
+    },
+    "final": {
+      "geometries": 1800,
+      "textures": 205,
+      "geometryBytes": 24972686,
+      "canvasBytes": 161894656,
+      "resources": 2397,
+      "loaded": [
+        {
+          "floor": 1,
+          "loaded": 45,
+          "total": 160,
+          "detailedShell": true
+        },
+        {
+          "floor": 2,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        },
+        {
+          "floor": 3,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        }
+      ],
+      "queued": 0,
+      "loads": 2474,
+      "unloads": 2429
+    },
+    "visits": [
+      {
+        "floor": 1,
+        "name": "急救大厅",
+        "round": 0,
+        "geometryBytes": 24971846,
+        "canvasBytes": 161894656,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 45,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "挂号收费窗口",
+        "round": 0,
+        "geometryBytes": 27652238,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 57,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊候诊区",
+        "round": 0,
+        "geometryBytes": 27652238,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 57,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊综合科",
+        "round": 0,
+        "geometryBytes": 28084142,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 61,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 61,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊创伤科",
+        "round": 0,
+        "geometryBytes": 29604762,
+        "canvasBytes": 166926592,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 64,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 64,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊妇科",
+        "round": 0,
+        "geometryBytes": 30910654,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 69,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 88,
+        "unloads": 19
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中",
+        "round": 0,
+        "geometryBytes": 30979770,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 91,
+        "unloads": 19
+      },
+      {
+        "floor": 1,
+        "name": "急诊口腔科",
+        "round": 0,
+        "geometryBytes": 30979770,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 91,
+        "unloads": 19
+      },
+      {
+        "floor": 1,
+        "name": "急诊眼科",
+        "round": 0,
+        "geometryBytes": 31053206,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 75,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 94,
+        "unloads": 19
+      },
+      {
+        "floor": 1,
+        "name": "急诊耳鼻喉科",
+        "round": 0,
+        "geometryBytes": 30994534,
+        "canvasBytes": 168839168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 95,
+        "unloads": 23
+      },
+      {
+        "floor": 1,
+        "name": "抢救室",
+        "round": 0,
+        "geometryBytes": 34073002,
+        "canvasBytes": 174598656,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 103,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 126,
+        "unloads": 23
+      },
+      {
+        "floor": 1,
+        "name": "清创室",
+        "round": 0,
+        "geometryBytes": 32975598,
+        "canvasBytes": 173048832,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 126,
+        "unloads": 40
+      },
+      {
+        "floor": 1,
+        "name": "抢救室谈话间",
+        "round": 0,
+        "geometryBytes": 32975598,
+        "canvasBytes": 173048832,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 126,
+        "unloads": 40
+      },
+      {
+        "floor": 1,
+        "name": "心电图室",
+        "round": 0,
+        "geometryBytes": 32278750,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 78,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 128,
+        "unloads": 50
+      },
+      {
+        "floor": 1,
+        "name": "超声科",
+        "round": 0,
+        "geometryBytes": 35823830,
+        "canvasBytes": 172788224,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 99,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 154,
+        "unloads": 55
+      },
+      {
+        "floor": 1,
+        "name": "CT 检查室",
+        "round": 0,
+        "geometryBytes": 32902298,
+        "canvasBytes": 169494016,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 92,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 173,
+        "unloads": 81
+      },
+      {
+        "floor": 1,
+        "name": "DR 检查室",
+        "round": 0,
+        "geometryBytes": 31864414,
+        "canvasBytes": 164037376,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 94,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 188,
+        "unloads": 94
+      },
+      {
+        "floor": 1,
+        "name": "CT / DR 控制室",
+        "round": 0,
+        "geometryBytes": 31864414,
+        "canvasBytes": 164037376,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 94,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 188,
+        "unloads": 94
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（西）",
+        "round": 0,
+        "geometryBytes": 27713970,
+        "canvasBytes": 161671168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 199,
+        "unloads": 132
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（东）",
+        "round": 0,
+        "geometryBytes": 24829046,
+        "canvasBytes": 161671168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 63,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 200,
+        "unloads": 137
+      },
+      {
+        "floor": 1,
+        "name": "急诊药房取药窗口",
+        "round": 0,
+        "geometryBytes": 31475450,
+        "canvasBytes": 171870720,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 248,
+        "unloads": 183
+      },
+      {
+        "floor": 1,
+        "name": "急诊摆药工作区",
+        "round": 0,
+        "geometryBytes": 28803602,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 50,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 248,
+        "unloads": 198
+      },
+      {
+        "floor": 1,
+        "name": "妇产科值班室",
+        "round": 0,
+        "geometryBytes": 29199010,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 54,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 252,
+        "unloads": 198
+      },
+      {
+        "floor": 1,
+        "name": "心电科值班室",
+        "round": 0,
+        "geometryBytes": 30484322,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 63,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 261,
+        "unloads": 198
+      },
+      {
+        "floor": 1,
+        "name": "口腔科值班室",
+        "round": 0,
+        "geometryBytes": 32932302,
+        "canvasBytes": 169665536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 266,
+        "unloads": 199
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中科值班室",
+        "round": 0,
+        "geometryBytes": 33012898,
+        "canvasBytes": 169665536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 271,
+        "unloads": 199
+      },
+      {
+        "floor": 1,
+        "name": "眼科值班室",
+        "round": 0,
+        "geometryBytes": 32955950,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 274,
+        "unloads": 200
+      },
+      {
+        "floor": 1,
+        "name": "耳鼻喉科值班室",
+        "round": 0,
+        "geometryBytes": 32956294,
+        "canvasBytes": 168839168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 278,
+        "unloads": 206
+      },
+      {
+        "floor": 1,
+        "name": "创伤科值班室",
+        "round": 0,
+        "geometryBytes": 31993698,
+        "canvasBytes": 167518208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 68,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 280,
+        "unloads": 212
+      },
+      {
+        "floor": 1,
+        "name": "医务人员休息室",
+        "round": 0,
+        "geometryBytes": 34593314,
+        "canvasBytes": 169756160,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 108,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 352,
+        "unloads": 244
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（西）",
+        "round": 0,
+        "geometryBytes": 28082630,
+        "canvasBytes": 163409920,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 75,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 360,
+        "unloads": 285
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（东）",
+        "round": 0,
+        "geometryBytes": 27623630,
+        "canvasBytes": 163409920,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 70,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 360,
+        "unloads": 290
+      },
+      {
+        "floor": 1,
+        "name": "探视门厅",
+        "round": 0,
+        "geometryBytes": 28663690,
+        "canvasBytes": 162981888,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 78,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 373,
+        "unloads": 295
+      },
+      {
+        "floor": 1,
+        "name": "急诊电梯厅",
+        "round": 0,
+        "geometryBytes": 32778026,
+        "canvasBytes": 172526080,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 417,
+        "unloads": 343
+      },
+      {
+        "floor": 1,
+        "name": "病员电梯厅",
+        "round": 0,
+        "geometryBytes": 32097582,
+        "canvasBytes": 164730880,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 101,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 465,
+        "unloads": 364
+      },
+      {
+        "floor": 2,
+        "name": "成人输液区",
+        "round": 0,
+        "geometryBytes": 38612366,
+        "canvasBytes": 119119872,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 106,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 571,
+        "unloads": 465
+      },
+      {
+        "floor": 2,
+        "name": "儿童输液区",
+        "round": 0,
+        "geometryBytes": 41460454,
+        "canvasBytes": 122163712,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 139,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 607,
+        "unloads": 468
+      },
+      {
+        "floor": 2,
+        "name": "急诊儿科",
+        "round": 0,
+        "geometryBytes": 47240786,
+        "canvasBytes": 127230208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 150,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 638,
+        "unloads": 488
+      },
+      {
+        "floor": 2,
+        "name": "儿科值班室",
+        "round": 0,
+        "geometryBytes": 47199278,
+        "canvasBytes": 127230208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 144,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 639,
+        "unloads": 495
+      },
+      {
+        "floor": 2,
+        "name": "急诊检验",
+        "round": 0,
+        "geometryBytes": 33619094,
+        "canvasBytes": 106304000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 135,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 694,
+        "unloads": 559
+      },
+      {
+        "floor": 2,
+        "name": "急诊手术室",
+        "round": 0,
+        "geometryBytes": 43138958,
+        "canvasBytes": 127290624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 91,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 736,
+        "unloads": 645
+      },
+      {
+        "floor": 2,
+        "name": "刷手准备",
+        "round": 0,
+        "geometryBytes": 43830110,
+        "canvasBytes": 127290624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 102,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 749,
+        "unloads": 647
+      },
+      {
+        "floor": 2,
+        "name": "DSA",
+        "round": 0,
+        "geometryBytes": 40891366,
+        "canvasBytes": 124060928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 80,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 759,
+        "unloads": 679
+      },
+      {
+        "floor": 2,
+        "name": "DSA 控制室",
+        "round": 0,
+        "geometryBytes": 40891366,
+        "canvasBytes": 124060928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 80,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 759,
+        "unloads": 679
+      },
+      {
+        "floor": 2,
+        "name": "男更衣室",
+        "round": 0,
+        "geometryBytes": 27267346,
+        "canvasBytes": 102812928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 53,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 810,
+        "unloads": 757
+      },
+      {
+        "floor": 2,
+        "name": "急诊值班室",
+        "round": 0,
+        "geometryBytes": 29239534,
+        "canvasBytes": 102944000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 69,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 826,
+        "unloads": 757
+      },
+      {
+        "floor": 2,
+        "name": "东侧急诊值班室",
+        "round": 0,
+        "geometryBytes": 29239254,
+        "canvasBytes": 102944000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 66,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 826,
+        "unloads": 760
+      },
+      {
+        "floor": 2,
+        "name": "急诊示教会议室",
+        "round": 0,
+        "geometryBytes": 42249590,
+        "canvasBytes": 119956480,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 133,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 901,
+        "unloads": 768
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房走廊",
+        "round": 0,
+        "geometryBytes": 43306750,
+        "canvasBytes": 90447616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 108,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1009,
+        "unloads": 901
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房 · 五人间",
+        "round": 0,
+        "geometryBytes": 43537450,
+        "canvasBytes": 91592448,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 115,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1016,
+        "unloads": 901
+      },
+      {
+        "floor": 3,
+        "name": "急诊留观",
+        "round": 0,
+        "geometryBytes": 43673882,
+        "canvasBytes": 90447616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 113,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1019,
+        "unloads": 906
+      },
+      {
+        "floor": 3,
+        "name": "EICU",
+        "round": 0,
+        "geometryBytes": 50744498,
+        "canvasBytes": 101506560,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 111,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1081,
+        "unloads": 970
+      },
+      {
+        "floor": 3,
+        "name": "EICU办公室",
+        "round": 0,
+        "geometryBytes": 46009726,
+        "canvasBytes": 102310144,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 84,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1090,
+        "unloads": 1006
+      },
+      {
+        "floor": 3,
+        "name": "EICU值班室",
+        "round": 0,
+        "geometryBytes": 45986062,
+        "canvasBytes": 102310144,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 82,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1090,
+        "unloads": 1008
+      },
+      {
+        "floor": 3,
+        "name": "医生办公室",
+        "round": 0,
+        "geometryBytes": 52495450,
+        "canvasBytes": 103631104,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 132,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1140,
+        "unloads": 1008
+      },
+      {
+        "floor": 1,
+        "name": "急救大厅",
+        "round": 1,
+        "geometryBytes": 24968486,
+        "canvasBytes": 161894656,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1185,
+        "unloads": 1140
+      },
+      {
+        "floor": 1,
+        "name": "挂号收费窗口",
+        "round": 1,
+        "geometryBytes": 27648878,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1197,
+        "unloads": 1140
+      },
+      {
+        "floor": 1,
+        "name": "急诊候诊区",
+        "round": 1,
+        "geometryBytes": 27648878,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1197,
+        "unloads": 1140
+      },
+      {
+        "floor": 1,
+        "name": "急诊综合科",
+        "round": 1,
+        "geometryBytes": 28080782,
+        "canvasBytes": 166271232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 61,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1201,
+        "unloads": 1140
+      },
+      {
+        "floor": 1,
+        "name": "急诊创伤科",
+        "round": 1,
+        "geometryBytes": 29601402,
+        "canvasBytes": 166926592,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 64,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1204,
+        "unloads": 1140
+      },
+      {
+        "floor": 1,
+        "name": "急诊妇科",
+        "round": 1,
+        "geometryBytes": 30907294,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 69,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1228,
+        "unloads": 1159
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中",
+        "round": 1,
+        "geometryBytes": 30976410,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1231,
+        "unloads": 1159
+      },
+      {
+        "floor": 1,
+        "name": "急诊口腔科",
+        "round": 1,
+        "geometryBytes": 30976410,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1231,
+        "unloads": 1159
+      },
+      {
+        "floor": 1,
+        "name": "急诊眼科",
+        "round": 1,
+        "geometryBytes": 31049846,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 75,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1234,
+        "unloads": 1159
+      },
+      {
+        "floor": 1,
+        "name": "急诊耳鼻喉科",
+        "round": 1,
+        "geometryBytes": 30991174,
+        "canvasBytes": 168839168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1235,
+        "unloads": 1163
+      },
+      {
+        "floor": 1,
+        "name": "抢救室",
+        "round": 1,
+        "geometryBytes": 34075522,
+        "canvasBytes": 174598656,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 103,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1266,
+        "unloads": 1163
+      },
+      {
+        "floor": 1,
+        "name": "清创室",
+        "round": 1,
+        "geometryBytes": 32972238,
+        "canvasBytes": 173048832,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1266,
+        "unloads": 1180
+      },
+      {
+        "floor": 1,
+        "name": "抢救室谈话间",
+        "round": 1,
+        "geometryBytes": 32972238,
+        "canvasBytes": 173048832,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1266,
+        "unloads": 1180
+      },
+      {
+        "floor": 1,
+        "name": "心电图室",
+        "round": 1,
+        "geometryBytes": 32275390,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 78,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1268,
+        "unloads": 1190
+      },
+      {
+        "floor": 1,
+        "name": "超声科",
+        "round": 1,
+        "geometryBytes": 35821310,
+        "canvasBytes": 172788224,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 99,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1294,
+        "unloads": 1195
+      },
+      {
+        "floor": 1,
+        "name": "CT 检查室",
+        "round": 1,
+        "geometryBytes": 32899778,
+        "canvasBytes": 169494016,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 92,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1313,
+        "unloads": 1221
+      },
+      {
+        "floor": 1,
+        "name": "DR 检查室",
+        "round": 1,
+        "geometryBytes": 31861894,
+        "canvasBytes": 164037376,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 94,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1328,
+        "unloads": 1234
+      },
+      {
+        "floor": 1,
+        "name": "CT / DR 控制室",
+        "round": 1,
+        "geometryBytes": 31861894,
+        "canvasBytes": 164037376,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 94,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1328,
+        "unloads": 1234
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（西）",
+        "round": 1,
+        "geometryBytes": 27711450,
+        "canvasBytes": 161671168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1339,
+        "unloads": 1272
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（东）",
+        "round": 1,
+        "geometryBytes": 24826526,
+        "canvasBytes": 161671168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 63,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1340,
+        "unloads": 1277
+      },
+      {
+        "floor": 1,
+        "name": "急诊药房取药窗口",
+        "round": 1,
+        "geometryBytes": 31472930,
+        "canvasBytes": 171870720,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1388,
+        "unloads": 1323
+      },
+      {
+        "floor": 1,
+        "name": "急诊摆药工作区",
+        "round": 1,
+        "geometryBytes": 28800242,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 50,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1388,
+        "unloads": 1338
+      },
+      {
+        "floor": 1,
+        "name": "妇产科值班室",
+        "round": 1,
+        "geometryBytes": 29195650,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 54,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1392,
+        "unloads": 1338
+      },
+      {
+        "floor": 1,
+        "name": "心电科值班室",
+        "round": 1,
+        "geometryBytes": 30480962,
+        "canvasBytes": 170320896,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 63,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1401,
+        "unloads": 1338
+      },
+      {
+        "floor": 1,
+        "name": "口腔科值班室",
+        "round": 1,
+        "geometryBytes": 31244246,
+        "canvasBytes": 169665536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1406,
+        "unloads": 1339
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中科值班室",
+        "round": 1,
+        "geometryBytes": 31324842,
+        "canvasBytes": 169665536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1411,
+        "unloads": 1339
+      },
+      {
+        "floor": 1,
+        "name": "眼科值班室",
+        "round": 1,
+        "geometryBytes": 31267894,
+        "canvasBytes": 169499648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1414,
+        "unloads": 1340
+      },
+      {
+        "floor": 1,
+        "name": "耳鼻喉科值班室",
+        "round": 1,
+        "geometryBytes": 31268238,
+        "canvasBytes": 168839168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1418,
+        "unloads": 1346
+      },
+      {
+        "floor": 1,
+        "name": "创伤科值班室",
+        "round": 1,
+        "geometryBytes": 30305642,
+        "canvasBytes": 167518208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 68,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1420,
+        "unloads": 1352
+      },
+      {
+        "floor": 1,
+        "name": "医务人员休息室",
+        "round": 1,
+        "geometryBytes": 32906098,
+        "canvasBytes": 169756160,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 108,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1492,
+        "unloads": 1384
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（西）",
+        "round": 1,
+        "geometryBytes": 26395414,
+        "canvasBytes": 163409920,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 75,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1500,
+        "unloads": 1425
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（东）",
+        "round": 1,
+        "geometryBytes": 25936414,
+        "canvasBytes": 163409920,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 70,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1500,
+        "unloads": 1430
+      },
+      {
+        "floor": 1,
+        "name": "探视门厅",
+        "round": 1,
+        "geometryBytes": 28661170,
+        "canvasBytes": 162981888,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 78,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1513,
+        "unloads": 1435
+      },
+      {
+        "floor": 1,
+        "name": "急诊电梯厅",
+        "round": 1,
+        "geometryBytes": 32775506,
+        "canvasBytes": 172526080,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1557,
+        "unloads": 1483
+      },
+      {
+        "floor": 1,
+        "name": "病员电梯厅",
+        "round": 1,
+        "geometryBytes": 32095062,
+        "canvasBytes": 164730880,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 101,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1605,
+        "unloads": 1504
+      },
+      {
+        "floor": 2,
+        "name": "成人输液区",
+        "round": 1,
+        "geometryBytes": 38615726,
+        "canvasBytes": 119119872,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 106,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1711,
+        "unloads": 1605
+      },
+      {
+        "floor": 2,
+        "name": "儿童输液区",
+        "round": 1,
+        "geometryBytes": 41458774,
+        "canvasBytes": 122163712,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 139,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1747,
+        "unloads": 1608
+      },
+      {
+        "floor": 2,
+        "name": "急诊儿科",
+        "round": 1,
+        "geometryBytes": 47239106,
+        "canvasBytes": 127230208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 150,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1778,
+        "unloads": 1628
+      },
+      {
+        "floor": 2,
+        "name": "儿科值班室",
+        "round": 1,
+        "geometryBytes": 47197598,
+        "canvasBytes": 127230208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 144,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1779,
+        "unloads": 1635
+      },
+      {
+        "floor": 2,
+        "name": "急诊检验",
+        "round": 1,
+        "geometryBytes": 33622454,
+        "canvasBytes": 106304000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 135,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1834,
+        "unloads": 1699
+      },
+      {
+        "floor": 2,
+        "name": "急诊手术室",
+        "round": 1,
+        "geometryBytes": 43138958,
+        "canvasBytes": 127290624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 91,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1876,
+        "unloads": 1785
+      },
+      {
+        "floor": 2,
+        "name": "刷手准备",
+        "round": 1,
+        "geometryBytes": 43830110,
+        "canvasBytes": 127290624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 102,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1889,
+        "unloads": 1787
+      },
+      {
+        "floor": 2,
+        "name": "DSA",
+        "round": 1,
+        "geometryBytes": 40904806,
+        "canvasBytes": 124060928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 80,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1899,
+        "unloads": 1819
+      },
+      {
+        "floor": 2,
+        "name": "DSA 控制室",
+        "round": 1,
+        "geometryBytes": 40904806,
+        "canvasBytes": 124060928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 80,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1899,
+        "unloads": 1819
+      },
+      {
+        "floor": 2,
+        "name": "男更衣室",
+        "round": 1,
+        "geometryBytes": 27260626,
+        "canvasBytes": 102812928,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 53,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1950,
+        "unloads": 1897
+      },
+      {
+        "floor": 2,
+        "name": "急诊值班室",
+        "round": 1,
+        "geometryBytes": 29232814,
+        "canvasBytes": 102944000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 69,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1966,
+        "unloads": 1897
+      },
+      {
+        "floor": 2,
+        "name": "东侧急诊值班室",
+        "round": 1,
+        "geometryBytes": 29232534,
+        "canvasBytes": 102944000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 66,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1966,
+        "unloads": 1900
+      },
+      {
+        "floor": 2,
+        "name": "急诊示教会议室",
+        "round": 1,
+        "geometryBytes": 41184246,
+        "canvasBytes": 119956480,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 133,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 2041,
+        "unloads": 1908
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房走廊",
+        "round": 1,
+        "geometryBytes": 43310950,
+        "canvasBytes": 90447616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 108,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2149,
+        "unloads": 2041
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房 · 五人间",
+        "round": 1,
+        "geometryBytes": 43534930,
+        "canvasBytes": 91592448,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 115,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2156,
+        "unloads": 2041
+      },
+      {
+        "floor": 3,
+        "name": "急诊留观",
+        "round": 1,
+        "geometryBytes": 43671362,
+        "canvasBytes": 90447616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 113,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2159,
+        "unloads": 2046
+      },
+      {
+        "floor": 3,
+        "name": "EICU",
+        "round": 1,
+        "geometryBytes": 52420794,
+        "canvasBytes": 101506560,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 111,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2221,
+        "unloads": 2110
+      },
+      {
+        "floor": 3,
+        "name": "EICU办公室",
+        "round": 1,
+        "geometryBytes": 47686022,
+        "canvasBytes": 102310144,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 84,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2230,
+        "unloads": 2146
+      },
+      {
+        "floor": 3,
+        "name": "EICU值班室",
+        "round": 1,
+        "geometryBytes": 47662358,
+        "canvasBytes": 102310144,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 82,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2230,
+        "unloads": 2148
+      },
+      {
+        "floor": 3,
+        "name": "医生办公室",
+        "round": 1,
+        "geometryBytes": 54171746,
+        "canvasBytes": 103631104,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 132,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2280,
+        "unloads": 2148
+      }
+    ],
+    "controlStateRetained": true,
+    "navigation": {
+      "stairRoutes": 6,
+      "stairSteps": 7416,
+      "doorModes": 6,
+      "doorwaySteps": 1458,
+      "elevatorTrips": 2
+    },
+    "heap": {
+      "usedSize": 175772496,
+      "totalSize": 244482048,
+      "embedderHeapUsedSize": 33613848,
+      "backingStorageSize": 68452645
+    },
+    "offlineViewpoints": 55,
+    "screenshotsCaptured": [
+      "stream-desktop-overview.png",
+      "stream-desktop-start.png"
+    ]
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "initial": {
+      "geometries": 1560,
+      "textures": 204,
+      "geometryBytes": 22027022,
+      "canvasBytes": 39715648,
+      "resources": 2139,
+      "loaded": [
+        {
+          "floor": 1,
+          "loaded": 32,
+          "total": 160,
+          "detailedShell": true
+        },
+        {
+          "floor": 2,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        },
+        {
+          "floor": 3,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        }
+      ],
+      "queued": 0,
+      "loads": 32,
+      "unloads": 0
+    },
+    "final": {
+      "geometries": 1560,
+      "textures": 204,
+      "geometryBytes": 22023662,
+      "canvasBytes": 39715648,
+      "resources": 2139,
+      "loaded": [
+        {
+          "floor": 1,
+          "loaded": 32,
+          "total": 160,
+          "detailedShell": true
+        },
+        {
+          "floor": 2,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        },
+        {
+          "floor": 3,
+          "loaded": 0,
+          "total": 0,
+          "detailedShell": false
+        }
+      ],
+      "queued": 0,
+      "loads": 2210,
+      "unloads": 2178
+    },
+    "visits": [
+      {
+        "floor": 1,
+        "name": "急救大厅",
+        "round": 0,
+        "geometryBytes": 22027022,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 32,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "挂号收费窗口",
+        "round": 0,
+        "geometryBytes": 24042634,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 42,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 42,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊候诊区",
+        "round": 0,
+        "geometryBytes": 24094390,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 43,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊综合科",
+        "round": 0,
+        "geometryBytes": 25043482,
+        "canvasBytes": 40473664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 48,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 48,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊创伤科",
+        "round": 0,
+        "geometryBytes": 25475386,
+        "canvasBytes": 40473664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 52,
+        "unloads": 0
+      },
+      {
+        "floor": 1,
+        "name": "急诊妇科",
+        "round": 0,
+        "geometryBytes": 27247770,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 48,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 74,
+        "unloads": 26
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中",
+        "round": 0,
+        "geometryBytes": 28182350,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 77,
+        "unloads": 26
+      },
+      {
+        "floor": 1,
+        "name": "急诊口腔科",
+        "round": 0,
+        "geometryBytes": 28182350,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 77,
+        "unloads": 26
+      },
+      {
+        "floor": 1,
+        "name": "急诊眼科",
+        "round": 0,
+        "geometryBytes": 28493198,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 55,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 81,
+        "unloads": 26
+      },
+      {
+        "floor": 1,
+        "name": "急诊耳鼻喉科",
+        "round": 0,
+        "geometryBytes": 28252870,
+        "canvasBytes": 40785408,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 56,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 85,
+        "unloads": 29
+      },
+      {
+        "floor": 1,
+        "name": "抢救室",
+        "round": 0,
+        "geometryBytes": 33063746,
+        "canvasBytes": 42062592,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 116,
+        "unloads": 30
+      },
+      {
+        "floor": 1,
+        "name": "清创室",
+        "round": 0,
+        "geometryBytes": 30745982,
+        "canvasBytes": 40862272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 117,
+        "unloads": 52
+      },
+      {
+        "floor": 1,
+        "name": "抢救室谈话间",
+        "round": 0,
+        "geometryBytes": 30751862,
+        "canvasBytes": 40862272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 119,
+        "unloads": 52
+      },
+      {
+        "floor": 1,
+        "name": "心电图室",
+        "round": 0,
+        "geometryBytes": 30066154,
+        "canvasBytes": 42144256,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 126,
+        "unloads": 69
+      },
+      {
+        "floor": 1,
+        "name": "超声科",
+        "round": 0,
+        "geometryBytes": 31408510,
+        "canvasBytes": 43057792,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 150,
+        "unloads": 76
+      },
+      {
+        "floor": 1,
+        "name": "CT 检查室",
+        "round": 0,
+        "geometryBytes": 27446166,
+        "canvasBytes": 42209664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 164,
+        "unloads": 99
+      },
+      {
+        "floor": 1,
+        "name": "DR 检查室",
+        "round": 0,
+        "geometryBytes": 26477722,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 183,
+        "unloads": 111
+      },
+      {
+        "floor": 1,
+        "name": "CT / DR 控制室",
+        "round": 0,
+        "geometryBytes": 26477722,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 183,
+        "unloads": 111
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（西）",
+        "round": 0,
+        "geometryBytes": 22090546,
+        "canvasBytes": 39695616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 194,
+        "unloads": 149
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（东）",
+        "round": 0,
+        "geometryBytes": 22142634,
+        "canvasBytes": 39860736,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 47,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 197,
+        "unloads": 150
+      },
+      {
+        "floor": 1,
+        "name": "急诊药房取药窗口",
+        "round": 0,
+        "geometryBytes": 25804670,
+        "canvasBytes": 41972096,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 40,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 232,
+        "unloads": 192
+      },
+      {
+        "floor": 1,
+        "name": "急诊摆药工作区",
+        "round": 0,
+        "geometryBytes": 24227110,
+        "canvasBytes": 40564224,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 35,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 232,
+        "unloads": 197
+      },
+      {
+        "floor": 1,
+        "name": "妇产科值班室",
+        "round": 0,
+        "geometryBytes": 25734842,
+        "canvasBytes": 41322240,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 41,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 238,
+        "unloads": 197
+      },
+      {
+        "floor": 1,
+        "name": "心电科值班室",
+        "round": 0,
+        "geometryBytes": 26069814,
+        "canvasBytes": 41322240,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 240,
+        "unloads": 197
+      },
+      {
+        "floor": 1,
+        "name": "口腔科值班室",
+        "round": 0,
+        "geometryBytes": 27329634,
+        "canvasBytes": 41215232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 250,
+        "unloads": 198
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中科值班室",
+        "round": 0,
+        "geometryBytes": 28196494,
+        "canvasBytes": 41215232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 253,
+        "unloads": 201
+      },
+      {
+        "floor": 1,
+        "name": "眼科值班室",
+        "round": 0,
+        "geometryBytes": 28150286,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 254,
+        "unloads": 203
+      },
+      {
+        "floor": 1,
+        "name": "耳鼻喉科值班室",
+        "round": 0,
+        "geometryBytes": 27921438,
+        "canvasBytes": 40719872,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 53,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 259,
+        "unloads": 206
+      },
+      {
+        "floor": 1,
+        "name": "创伤科值班室",
+        "round": 0,
+        "geometryBytes": 27420842,
+        "canvasBytes": 39585088,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 50,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 263,
+        "unloads": 213
+      },
+      {
+        "floor": 1,
+        "name": "医务人员休息室",
+        "round": 0,
+        "geometryBytes": 27126506,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 324,
+        "unloads": 252
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（西）",
+        "round": 0,
+        "geometryBytes": 25484930,
+        "canvasBytes": 40852480,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 345,
+        "unloads": 280
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（东）",
+        "round": 0,
+        "geometryBytes": 23064954,
+        "canvasBytes": 40188416,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 58,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 345,
+        "unloads": 287
+      },
+      {
+        "floor": 1,
+        "name": "探视门厅",
+        "round": 0,
+        "geometryBytes": 23540274,
+        "canvasBytes": 40252672,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 360,
+        "unloads": 317
+      },
+      {
+        "floor": 1,
+        "name": "急诊电梯厅",
+        "round": 0,
+        "geometryBytes": 25789538,
+        "canvasBytes": 41865088,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 41,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 395,
+        "unloads": 354
+      },
+      {
+        "floor": 1,
+        "name": "病员电梯厅",
+        "round": 0,
+        "geometryBytes": 27173202,
+        "canvasBytes": 40902336,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 77,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 453,
+        "unloads": 376
+      },
+      {
+        "floor": 2,
+        "name": "成人输液区",
+        "round": 0,
+        "geometryBytes": 38669554,
+        "canvasBytes": 29376000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 89,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 542,
+        "unloads": 453
+      },
+      {
+        "floor": 2,
+        "name": "儿童输液区",
+        "round": 0,
+        "geometryBytes": 34923962,
+        "canvasBytes": 26874624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 110,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 569,
+        "unloads": 459
+      },
+      {
+        "floor": 2,
+        "name": "急诊儿科",
+        "round": 0,
+        "geometryBytes": 38887782,
+        "canvasBytes": 29758208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 111,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 602,
+        "unloads": 491
+      },
+      {
+        "floor": 2,
+        "name": "儿科值班室",
+        "round": 0,
+        "geometryBytes": 38423122,
+        "canvasBytes": 29575168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 85,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 604,
+        "unloads": 519
+      },
+      {
+        "floor": 2,
+        "name": "急诊检验",
+        "round": 0,
+        "geometryBytes": 31733182,
+        "canvasBytes": 25675776,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 76,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 656,
+        "unloads": 580
+      },
+      {
+        "floor": 2,
+        "name": "急诊手术室",
+        "round": 0,
+        "geometryBytes": 37886158,
+        "canvasBytes": 30822272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 36,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 688,
+        "unloads": 652
+      },
+      {
+        "floor": 2,
+        "name": "刷手准备",
+        "round": 0,
+        "geometryBytes": 38758790,
+        "canvasBytes": 30968128,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 50,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 702,
+        "unloads": 652
+      },
+      {
+        "floor": 2,
+        "name": "DSA",
+        "round": 0,
+        "geometryBytes": 38753398,
+        "canvasBytes": 31015232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 40,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 713,
+        "unloads": 673
+      },
+      {
+        "floor": 2,
+        "name": "DSA 控制室",
+        "round": 0,
+        "geometryBytes": 39821542,
+        "canvasBytes": 31015232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 45,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 718,
+        "unloads": 673
+      },
+      {
+        "floor": 2,
+        "name": "男更衣室",
+        "round": 0,
+        "geometryBytes": 26829846,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 42,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 759,
+        "unloads": 717
+      },
+      {
+        "floor": 2,
+        "name": "急诊值班室",
+        "round": 0,
+        "geometryBytes": 27076266,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 49,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 766,
+        "unloads": 717
+      },
+      {
+        "floor": 2,
+        "name": "东侧急诊值班室",
+        "round": 0,
+        "geometryBytes": 27143502,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 50,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 768,
+        "unloads": 718
+      },
+      {
+        "floor": 2,
+        "name": "急诊示教会议室",
+        "round": 0,
+        "geometryBytes": 32613922,
+        "canvasBytes": 25345536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 100,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 834,
+        "unloads": 734
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房走廊",
+        "round": 0,
+        "geometryBytes": 39123026,
+        "canvasBytes": 22144064,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 74,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 908,
+        "unloads": 834
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房 · 五人间",
+        "round": 0,
+        "geometryBytes": 41156178,
+        "canvasBytes": 22611904,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 92,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 926,
+        "unloads": 834
+      },
+      {
+        "floor": 3,
+        "name": "急诊留观",
+        "round": 0,
+        "geometryBytes": 42177210,
+        "canvasBytes": 22298176,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 96,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 937,
+        "unloads": 841
+      },
+      {
+        "floor": 3,
+        "name": "EICU",
+        "round": 0,
+        "geometryBytes": 44901342,
+        "canvasBytes": 25062912,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 73,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 981,
+        "unloads": 908
+      },
+      {
+        "floor": 3,
+        "name": "EICU办公室",
+        "round": 0,
+        "geometryBytes": 41795102,
+        "canvasBytes": 24798848,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 69,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1004,
+        "unloads": 935
+      },
+      {
+        "floor": 3,
+        "name": "EICU值班室",
+        "round": 0,
+        "geometryBytes": 40857950,
+        "canvasBytes": 24496128,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 67,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1004,
+        "unloads": 937
+      },
+      {
+        "floor": 3,
+        "name": "医生办公室",
+        "round": 0,
+        "geometryBytes": 44033382,
+        "canvasBytes": 24656000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 95,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1036,
+        "unloads": 941
+      },
+      {
+        "floor": 1,
+        "name": "急救大厅",
+        "round": 1,
+        "geometryBytes": 22026182,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1068,
+        "unloads": 1036
+      },
+      {
+        "floor": 1,
+        "name": "挂号收费窗口",
+        "round": 1,
+        "geometryBytes": 24041794,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 42,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1078,
+        "unloads": 1036
+      },
+      {
+        "floor": 1,
+        "name": "急诊候诊区",
+        "round": 1,
+        "geometryBytes": 24093550,
+        "canvasBytes": 39715648,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1079,
+        "unloads": 1036
+      },
+      {
+        "floor": 1,
+        "name": "急诊综合科",
+        "round": 1,
+        "geometryBytes": 25042642,
+        "canvasBytes": 40473664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 48,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1084,
+        "unloads": 1036
+      },
+      {
+        "floor": 1,
+        "name": "急诊创伤科",
+        "round": 1,
+        "geometryBytes": 25474546,
+        "canvasBytes": 40473664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1088,
+        "unloads": 1036
+      },
+      {
+        "floor": 1,
+        "name": "急诊妇科",
+        "round": 1,
+        "geometryBytes": 27246930,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 48,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1110,
+        "unloads": 1062
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中",
+        "round": 1,
+        "geometryBytes": 29866206,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1113,
+        "unloads": 1062
+      },
+      {
+        "floor": 1,
+        "name": "急诊口腔科",
+        "round": 1,
+        "geometryBytes": 29866206,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1113,
+        "unloads": 1062
+      },
+      {
+        "floor": 1,
+        "name": "急诊眼科",
+        "round": 1,
+        "geometryBytes": 30177054,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 55,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1117,
+        "unloads": 1062
+      },
+      {
+        "floor": 1,
+        "name": "急诊耳鼻喉科",
+        "round": 1,
+        "geometryBytes": 29936726,
+        "canvasBytes": 40785408,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 56,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1121,
+        "unloads": 1065
+      },
+      {
+        "floor": 1,
+        "name": "抢救室",
+        "round": 1,
+        "geometryBytes": 34745922,
+        "canvasBytes": 42062592,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 86,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1152,
+        "unloads": 1066
+      },
+      {
+        "floor": 1,
+        "name": "清创室",
+        "round": 1,
+        "geometryBytes": 32429838,
+        "canvasBytes": 40862272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1153,
+        "unloads": 1088
+      },
+      {
+        "floor": 1,
+        "name": "抢救室谈话间",
+        "round": 1,
+        "geometryBytes": 32435718,
+        "canvasBytes": 40862272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 67,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1155,
+        "unloads": 1088
+      },
+      {
+        "floor": 1,
+        "name": "心电图室",
+        "round": 1,
+        "geometryBytes": 31750010,
+        "canvasBytes": 42144256,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 57,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1162,
+        "unloads": 1105
+      },
+      {
+        "floor": 1,
+        "name": "超声科",
+        "round": 1,
+        "geometryBytes": 33095726,
+        "canvasBytes": 43057792,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 74,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1186,
+        "unloads": 1112
+      },
+      {
+        "floor": 1,
+        "name": "CT 检查室",
+        "round": 1,
+        "geometryBytes": 29133382,
+        "canvasBytes": 42209664,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1200,
+        "unloads": 1135
+      },
+      {
+        "floor": 1,
+        "name": "DR 检查室",
+        "round": 1,
+        "geometryBytes": 28164938,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1219,
+        "unloads": 1147
+      },
+      {
+        "floor": 1,
+        "name": "CT / DR 控制室",
+        "round": 1,
+        "geometryBytes": 28164938,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1219,
+        "unloads": 1147
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（西）",
+        "round": 1,
+        "geometryBytes": 22093066,
+        "canvasBytes": 39695616,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1230,
+        "unloads": 1185
+      },
+      {
+        "floor": 1,
+        "name": "影像阅片/值班室（东）",
+        "round": 1,
+        "geometryBytes": 22145994,
+        "canvasBytes": 39860736,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 47,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1233,
+        "unloads": 1186
+      },
+      {
+        "floor": 1,
+        "name": "急诊药房取药窗口",
+        "round": 1,
+        "geometryBytes": 25807190,
+        "canvasBytes": 41972096,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 40,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1268,
+        "unloads": 1228
+      },
+      {
+        "floor": 1,
+        "name": "急诊摆药工作区",
+        "round": 1,
+        "geometryBytes": 24226270,
+        "canvasBytes": 40564224,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 35,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1268,
+        "unloads": 1233
+      },
+      {
+        "floor": 1,
+        "name": "妇产科值班室",
+        "round": 1,
+        "geometryBytes": 25734002,
+        "canvasBytes": 41322240,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 41,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1274,
+        "unloads": 1233
+      },
+      {
+        "floor": 1,
+        "name": "心电科值班室",
+        "round": 1,
+        "geometryBytes": 26068974,
+        "canvasBytes": 41322240,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1276,
+        "unloads": 1233
+      },
+      {
+        "floor": 1,
+        "name": "口腔科值班室",
+        "round": 1,
+        "geometryBytes": 27328794,
+        "canvasBytes": 41215232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1286,
+        "unloads": 1234
+      },
+      {
+        "floor": 1,
+        "name": "胸痛卒中科值班室",
+        "round": 1,
+        "geometryBytes": 28195654,
+        "canvasBytes": 41215232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 52,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1289,
+        "unloads": 1237
+      },
+      {
+        "floor": 1,
+        "name": "眼科值班室",
+        "round": 1,
+        "geometryBytes": 28149446,
+        "canvasBytes": 41050112,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 51,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1290,
+        "unloads": 1239
+      },
+      {
+        "floor": 1,
+        "name": "耳鼻喉科值班室",
+        "round": 1,
+        "geometryBytes": 27920598,
+        "canvasBytes": 40719872,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 53,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1295,
+        "unloads": 1242
+      },
+      {
+        "floor": 1,
+        "name": "创伤科值班室",
+        "round": 1,
+        "geometryBytes": 27420002,
+        "canvasBytes": 39585088,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 50,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1299,
+        "unloads": 1249
+      },
+      {
+        "floor": 1,
+        "name": "医务人员休息室",
+        "round": 1,
+        "geometryBytes": 27123146,
+        "canvasBytes": 41009344,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 72,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1360,
+        "unloads": 1288
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（西）",
+        "round": 1,
+        "geometryBytes": 25481570,
+        "canvasBytes": 40852480,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 65,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1381,
+        "unloads": 1316
+      },
+      {
+        "floor": 1,
+        "name": "首席值班室（东）",
+        "round": 1,
+        "geometryBytes": 23061594,
+        "canvasBytes": 40188416,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 58,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1381,
+        "unloads": 1323
+      },
+      {
+        "floor": 1,
+        "name": "探视门厅",
+        "round": 1,
+        "geometryBytes": 23536914,
+        "canvasBytes": 40252672,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 43,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1396,
+        "unloads": 1353
+      },
+      {
+        "floor": 1,
+        "name": "急诊电梯厅",
+        "round": 1,
+        "geometryBytes": 25786178,
+        "canvasBytes": 41865088,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 41,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1431,
+        "unloads": 1390
+      },
+      {
+        "floor": 1,
+        "name": "病员电梯厅",
+        "round": 1,
+        "geometryBytes": 27169842,
+        "canvasBytes": 40902336,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 77,
+            "total": 160,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1489,
+        "unloads": 1412
+      },
+      {
+        "floor": 2,
+        "name": "成人输液区",
+        "round": 1,
+        "geometryBytes": 38295646,
+        "canvasBytes": 29376000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 89,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1578,
+        "unloads": 1489
+      },
+      {
+        "floor": 2,
+        "name": "儿童输液区",
+        "round": 1,
+        "geometryBytes": 34551734,
+        "canvasBytes": 26874624,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 110,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1605,
+        "unloads": 1495
+      },
+      {
+        "floor": 2,
+        "name": "急诊儿科",
+        "round": 1,
+        "geometryBytes": 38518914,
+        "canvasBytes": 29758208,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 111,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1638,
+        "unloads": 1527
+      },
+      {
+        "floor": 2,
+        "name": "儿科值班室",
+        "round": 1,
+        "geometryBytes": 38054254,
+        "canvasBytes": 29575168,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 85,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1640,
+        "unloads": 1555
+      },
+      {
+        "floor": 2,
+        "name": "急诊检验",
+        "round": 1,
+        "geometryBytes": 32425458,
+        "canvasBytes": 25675776,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 76,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1692,
+        "unloads": 1616
+      },
+      {
+        "floor": 2,
+        "name": "急诊手术室",
+        "round": 1,
+        "geometryBytes": 37887838,
+        "canvasBytes": 30822272,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 36,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1724,
+        "unloads": 1688
+      },
+      {
+        "floor": 2,
+        "name": "刷手准备",
+        "round": 1,
+        "geometryBytes": 38760470,
+        "canvasBytes": 30968128,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 50,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1738,
+        "unloads": 1688
+      },
+      {
+        "floor": 2,
+        "name": "DSA",
+        "round": 1,
+        "geometryBytes": 38753398,
+        "canvasBytes": 31015232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 40,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1749,
+        "unloads": 1709
+      },
+      {
+        "floor": 2,
+        "name": "DSA 控制室",
+        "round": 1,
+        "geometryBytes": 39821542,
+        "canvasBytes": 31015232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 45,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1754,
+        "unloads": 1709
+      },
+      {
+        "floor": 2,
+        "name": "男更衣室",
+        "round": 1,
+        "geometryBytes": 26830686,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 42,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1795,
+        "unloads": 1753
+      },
+      {
+        "floor": 2,
+        "name": "急诊值班室",
+        "round": 1,
+        "geometryBytes": 27077106,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 49,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1802,
+        "unloads": 1753
+      },
+      {
+        "floor": 2,
+        "name": "东侧急诊值班室",
+        "round": 1,
+        "geometryBytes": 27140982,
+        "canvasBytes": 25703232,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 50,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1804,
+        "unloads": 1754
+      },
+      {
+        "floor": 2,
+        "name": "急诊示教会议室",
+        "round": 1,
+        "geometryBytes": 32613922,
+        "canvasBytes": 25345536,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 100,
+            "total": 218,
+            "detailedShell": true
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          }
+        ],
+        "loads": 1870,
+        "unloads": 1770
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房走廊",
+        "round": 1,
+        "geometryBytes": 39122186,
+        "canvasBytes": 22144064,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 74,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1944,
+        "unloads": 1870
+      },
+      {
+        "floor": 3,
+        "name": "急诊病房 · 五人间",
+        "round": 1,
+        "geometryBytes": 41153658,
+        "canvasBytes": 22611904,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 92,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1962,
+        "unloads": 1870
+      },
+      {
+        "floor": 3,
+        "name": "急诊留观",
+        "round": 1,
+        "geometryBytes": 42174690,
+        "canvasBytes": 22298176,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 96,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 1973,
+        "unloads": 1877
+      },
+      {
+        "floor": 3,
+        "name": "EICU",
+        "round": 1,
+        "geometryBytes": 44896302,
+        "canvasBytes": 25062912,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 73,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2017,
+        "unloads": 1944
+      },
+      {
+        "floor": 3,
+        "name": "EICU办公室",
+        "round": 1,
+        "geometryBytes": 41791742,
+        "canvasBytes": 24798848,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 69,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2040,
+        "unloads": 1971
+      },
+      {
+        "floor": 3,
+        "name": "EICU值班室",
+        "round": 1,
+        "geometryBytes": 40854590,
+        "canvasBytes": 24496128,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 67,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2040,
+        "unloads": 1973
+      },
+      {
+        "floor": 3,
+        "name": "医生办公室",
+        "round": 1,
+        "geometryBytes": 44034222,
+        "canvasBytes": 24656000,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 95,
+            "total": 217,
+            "detailedShell": true
+          }
+        ],
+        "loads": 2072,
+        "unloads": 1977
+      }
+    ],
+    "controlStateRetained": true,
+    "navigation": {
+      "stairRoutes": 6,
+      "stairSteps": 7416,
+      "doorModes": 6,
+      "doorwaySteps": 1458,
+      "elevatorTrips": 2
+    },
+    "heap": {
+      "usedSize": 168740300,
+      "totalSize": 236388352,
+      "embedderHeapUsedSize": 27131608,
+      "backingStorageSize": 58857405
+    },
+    "offlineViewpoints": 55,
+    "screenshotsCaptured": [
+      "stream-mobile-overview.png",
+      "stream-mobile-start.png"
+    ]
+  }
+]

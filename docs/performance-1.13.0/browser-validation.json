@@ -1,0 +1,5916 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "desktop": {
+    "firstEntryDirections": true,
+    "shiftReleaseOrders": true,
+    "sustainedSprint": true,
+    "missingRelease": true,
+    "immediateReverse": true,
+    "crossSourceReverse": true,
+    "escapeStop": true,
+    "moveButtonDirections": true,
+    "moveButtonRelease": true,
+    "hover": true,
+    "leftDrag": true,
+    "mouseRelease": true,
+    "pointerLock": false
+  },
+  "scene": {
+    "fixtures": 38,
+    "boards": 367,
+    "departmentDisplays": 13,
+    "medicalDoors": {
+      "doors": 5,
+      "handles": 10,
+      "handleVertices": 1320,
+      "recesses": 6,
+      "recessRays": 54,
+      "walkingSamples": 330,
+      "footModes": 12,
+      "footApproaches": 6,
+      "parkingSamples": 375,
+      "trackSamples": 75,
+      "closedCoverRays": 90,
+      "casingSurfaceRays": 200,
+      "washSwingModes": 2,
+      "dsaSwingModes": 2,
+      "greenDisplays": 5,
+      "displayRays": 45,
+      "rendering": {
+        "tracks": 5,
+        "frames": 90,
+        "capPixels": 810,
+        "conflictingPixels": 0
+      }
+    },
+    "dsaSuite": {
+      "equipment": 15,
+      "walkingSamples": 593,
+      "entrySamples": 110,
+      "screenRays": 9,
+      "originalDoors": 3,
+      "noteArtifactsClear": true,
+      "beamAligned": true,
+      "bedInOrbitCentre": true,
+      "frontalView": true,
+      "connectedJoints": 9,
+      "tableSupportJoints": 2,
+      "equipmentVertices": 38886,
+      "observationRays": 30,
+      "singleObservationPane": true,
+      "consoleDisplays": 2,
+      "consoleFacesWindow": true,
+      "trolleySupportSamples": 140
+    },
+    "clinicalSuite": {
+      "scrub": {
+        "stations": 4,
+        "taps": 8,
+        "accessorySightlines": 12,
+        "basinDepthRays": 8,
+        "approachSamples": 4
+      },
+      "operating": {
+        "equipment": 13,
+        "clearanceSamples": 726,
+        "playerSteps": 4520,
+        "doorModes": 2,
+        "equipmentVertices": 170602,
+        "screenRays": 99,
+        "recessRays": 4,
+        "warmingRays": 2,
+        "supportSamples": 558,
+        "controls": 2
+      },
+      "dsaFittings": {
+        "equipmentVertices": 126586,
+        "screenRays": 90,
+        "catheterPackages": 3,
+        "cavityRays": 7,
+        "playerSteps": 5714,
+        "doorModes": 2,
+        "controls": 2,
+        "insetApproachSamples": 279
+      },
+      "shell": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 86032,
+        "portableVertices": 220710,
+        "heightAwarePedals": 6
+      }
+    },
+    "careSuite": {
+      "shafts": {
+        "shafts": 17,
+        "pipeShafts": 11,
+        "electricShafts": 6,
+        "doors": 17,
+        "trunks": 62,
+        "branches": 62,
+        "doorModes": 34
+      },
+      "staffMeeting": {
+        "staffBeds": 6,
+        "meetingChairs": 14,
+        "furnitureVertices": 174207,
+        "screenRays": 3,
+        "logoRays": 1,
+        "computerSupport": 2,
+        "dutyWardrobes": 3,
+        "routeSamples": 698,
+        "playerSteps": 4420,
+        "doorModes": 2,
+        "dutyTravel": {
+          "routeSamples": 243,
+          "playerSteps": 1504,
+          "doorModes": 2
+        },
+        "resusRestBeds": 2,
+        "resusRestTravel": {
+          "routeSamples": 152,
+          "playerSteps": 936,
+          "doorModes": 2
+        }
+      },
+      "serviceRooms": {
+        "rooms": 12,
+        "units": 32,
+        "geometryVertices": 328854,
+        "lowCollisionVertices": 192336,
+        "routeSamples": 1927,
+        "types": {
+          "hotWater": 1,
+          "cupCabinet": 1,
+          "ceilingRails": 2,
+          "dryingRack": 2,
+          "washTrough": 1,
+          "pantryCounter": 1,
+          "pantrySink": 1,
+          "mealCart": 1,
+          "linenCabinet": 2,
+          "cleanLinenCart": 1,
+          "janitorStation": 2,
+          "soiledCart": 4,
+          "soiledBin": 9,
+          "utilitySink": 4
+        }
+      },
+      "computerPeripherals": {
+        "computers": 70,
+        "hosts": 70,
+        "keyboards": 70,
+        "mice": 70,
+        "mousepads": 70,
+        "supportRays": 840,
+        "perFloor": [
+          33,
+          18,
+          19
+        ]
+      },
+      "officeDevices": {
+        "printers": 28,
+        "supportRays": 112,
+        "separationChecks": 660,
+        "inventory": [
+          {
+            "floor": 1,
+            "id": "cashier-accessible",
+            "placement": "opposite-end",
+            "at": [
+              15.6397,
+              0.776,
+              35.179
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "cashier-main",
+            "placement": "opposite-end",
+            "at": [
+              17.0412,
+              0.966,
+              35.179
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊妇科-1",
+            "placement": "return",
+            "at": [
+              3.68,
+              0.753,
+              8.895
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-心电图室-1",
+            "placement": "return",
+            "at": [
+              1.726,
+              0.753,
+              12.48
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊口腔科-1",
+            "placement": "opposite-end",
+            "at": [
+              3.83,
+              0.753,
+              15.6
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-胸痛卒中-1",
+            "placement": "return",
+            "at": [
+              2.15,
+              0.753,
+              18.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊眼科-1",
+            "placement": "return",
+            "at": [
+              3.005,
+              0.753,
+              25.16
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊耳鼻喉科-1",
+            "placement": "return",
+            "at": [
+              3.005,
+              0.753,
+              27.33
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-清创室-1",
+            "placement": "return",
+            "at": [
+              1.035,
+              0.753,
+              30.269
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊创伤科-1",
+            "placement": "return",
+            "at": [
+              2.475,
+              0.753,
+              35.215
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-1",
+            "placement": "return",
+            "at": [
+              1.096,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-2",
+            "placement": "return",
+            "at": [
+              3.395,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-超声科-1",
+            "placement": "return",
+            "at": [
+              14.41,
+              0.753,
+              12.002
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "station-resuscitation",
+            "placement": "return",
+            "at": [
+              25.82,
+              1.055,
+              19.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-west",
+            "placement": "opposite-end",
+            "at": [
+              49.68,
+              0.7525,
+              24.319
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-east",
+            "placement": "opposite-end",
+            "at": [
+              55.9164,
+              0.7525,
+              15.6164
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "ct-dr-window-report",
+            "placement": "opposite-end",
+            "at": [
+              29.02,
+              0.7525,
+              1.2
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "workpod-谈话间",
+            "placement": "opposite-end",
+            "at": [
+              11.245,
+              0.7525,
+              30.361
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-west",
+            "placement": "return",
+            "at": [
+              1.048,
+              5.253,
+              22.4
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-east",
+            "placement": "return",
+            "at": [
+              3.347,
+              5.253,
+              22.4
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "station-infusion",
+            "placement": "return",
+            "at": [
+              20.4,
+              5.555,
+              17.04
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "placement": "opposite-end",
+            "at": [
+              64.923,
+              5.2525,
+              6.904
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "placement": "opposite-end",
+            "at": [
+              64.244,
+              5.2525,
+              11.925
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-谈话",
+            "placement": "opposite-end",
+            "at": [
+              0.786,
+              5.2525,
+              33.973
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-ward",
+            "placement": "return",
+            "at": [
+              30.04,
+              10.055,
+              8.38
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-eicu",
+            "placement": "return",
+            "at": [
+              5.25,
+              10.055,
+              22.86
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "shared-office",
+            "placement": "cabinet",
+            "at": [
+              20.94,
+              9.86,
+              20.15
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "workpod-主任",
+            "placement": "opposite-end",
+            "at": [
+              20.19,
+              9.7525,
+              24.163
+            ]
+          }
+        ],
+        "phones": 43,
+        "phoneSupportRays": 172,
+        "phoneSeparationChecks": 1844,
+        "phoneInventory": [
+          {
+            "floor": 1,
+            "id": "cashier-accessible",
+            "at": [
+              15.4797,
+              0.776,
+              35.459
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "cashier-main",
+            "at": [
+              16.8812,
+              0.966,
+              35.459
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊妇科-1",
+            "at": [
+              4.055,
+              0.753,
+              8.895
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-心电图室-1",
+            "at": [
+              2.13,
+              0.753,
+              12.3
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊口腔科-1",
+            "at": [
+              4.3,
+              0.753,
+              15.61
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-胸痛卒中-1",
+            "at": [
+              2.51,
+              0.753,
+              18.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊眼科-1",
+            "at": [
+              2.48,
+              0.753,
+              25.93
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊耳鼻喉科-1",
+            "at": [
+              2.52,
+              0.753,
+              26.56
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-清创室-1",
+            "at": [
+              0.34,
+              0.753,
+              31.29
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊创伤科-1",
+            "at": [
+              3.2,
+              0.753,
+              35.18
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-1",
+            "at": [
+              1.45,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-2",
+            "at": [
+              3.04,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-超声科-1",
+            "at": [
+              14.82,
+              0.753,
+              12.002
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "station-resuscitation",
+            "at": [
+              24.95,
+              1.055,
+              19.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-west",
+            "at": [
+              49.72,
+              0.7525,
+              23.319
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-east",
+            "at": [
+              56.5953,
+              0.7525,
+              16.3518
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "counter-预检分诊-1",
+            "at": [
+              24.7059,
+              1.096,
+              40.9499
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "counter-预检分诊-2",
+            "at": [
+              23.6843,
+              1.096,
+              42.0483
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "ct-dr-window-report",
+            "at": [
+              30.27,
+              0.7525,
+              1.24
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "workpod-谈话间",
+            "at": [
+              11.125,
+              0.7525,
+              30.671
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-west",
+            "at": [
+              1.948,
+              5.255,
+              21.251
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-east",
+            "at": [
+              2.447,
+              5.255,
+              21.251
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "station-infusion",
+            "at": [
+              20.42,
+              5.555,
+              18.2
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-采样-1",
+            "at": [
+              20.79,
+              5.596,
+              1.5575
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-采样-2",
+            "at": [
+              20.79,
+              5.596,
+              2.7425
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "at": [
+              64.803,
+              5.2525,
+              7.214
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "at": [
+              64.124,
+              5.2525,
+              12.235
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-谈话",
+            "at": [
+              0.666,
+              5.2525,
+              34.283
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-护士站-1",
+            "at": [
+              7.801,
+              5.596,
+              38.641
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-ward",
+            "at": [
+              29.99,
+              10.055,
+              10.5
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-eicu",
+            "at": [
+              4.55,
+              10.055,
+              22.86
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-1",
+            "at": [
+              15.1294,
+              9.7525,
+              19.1289
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-2",
+            "at": [
+              15.9794,
+              9.7525,
+              18.2789
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-3",
+            "at": [
+              16.8294,
+              9.7525,
+              17.4289
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-4",
+            "at": [
+              18.137,
+              9.7525,
+              20.429
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-5",
+            "at": [
+              18.137,
+              9.7525,
+              21.629
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-6",
+            "at": [
+              18.137,
+              9.7525,
+              22.809
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-7",
+            "at": [
+              18.776,
+              9.7525,
+              19.509
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-8",
+            "at": [
+              18.776,
+              9.7525,
+              20.709
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-9",
+            "at": [
+              18.776,
+              9.7525,
+              21.889
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-eicu-office-1",
+            "at": [
+              15.79,
+              9.7525,
+              37.6
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-eicu-office-2",
+            "at": [
+              16.71,
+              9.7525,
+              38.28
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "workpod-主任",
+            "at": [
+              20.07,
+              9.7525,
+              24.473
+            ]
+          }
+        ]
+      },
+      "imagingReading": {
+        "rooms": 2,
+        "desks": 5,
+        "chairs": 5,
+        "beds": 4,
+        "cabinets": 2,
+        "geometryVertices": 40321,
+        "accessSamples": 2333
+      },
+      "eicuRestroom": {
+        "seated": 1,
+        "basins": 1,
+        "partitions": 4,
+        "openLeaves": 2,
+        "shower": 1,
+        "routeSamples": 205
+      },
+      "offices": {
+        "rooms": 2,
+        "desks": 11,
+        "chairs": 11,
+        "computers": 11,
+        "cabinets": 2,
+        "printers": 1
+      },
+      "privateRestrooms": {
+        "rooms": 4,
+        "seated": 1,
+        "squat": 3,
+        "boundSamples": 16,
+        "retainedWardBasins": 3
+      },
+      "accessibleIcon": {
+        "silhouettes": 3,
+        "minimumPixels": 24,
+        "largeHollowWheel": true
+      },
+      "restroomSigns": {
+        "entries": 18,
+        "headers": 18,
+        "badges": 18,
+        "readableFaces": 36,
+        "womenPublicEntries": 2
+      },
+      "ultrasoundRest": {
+        "beds": 1,
+        "opaqueCurtains": 3,
+        "entranceWidth": 0.82,
+        "routeSamples": 123,
+        "privacyRays": 7
+      },
+      "equipment": {
+        "rooms": 17,
+        "units": 29,
+        "network": 3,
+        "server": 3,
+        "ups": 4,
+        "battery": 4,
+        "fresh": 5,
+        "exhaust": 2,
+        "hvac": 1,
+        "lamps": 192,
+        "changedLamps": 174
+      },
+      "dutyLayouts": {
+        "rooms": 8,
+        "beds": 11,
+        "desks": 4,
+        "wardrobes": 8,
+        "bedside": 4,
+        "reachableBeds": 11
+      },
+      "infusion": {
+        "adultSeats": 42,
+        "childSeats": 10,
+        "stands": 52,
+        "hooks": 208,
+        "casters": 50,
+        "bagSupports": 52,
+        "lowVertices": 1608788,
+        "roomVertices": 1608788,
+        "separationPairs": 1891,
+        "aisleSamples": 5021,
+        "seatApproaches": 52,
+        "playerSteps": 31588,
+        "doorModes": 2,
+        "wardStands": 7,
+        "wardLowVertices": 130494
+      },
+      "critical": {
+        "beds": 26,
+        "rails": 104,
+        "railOpenings": 104,
+        "controls": 104,
+        "mattressSegments": 104,
+        "casterSets": 104,
+        "lowVertices": 1542158,
+        "eicuBridges": 7,
+        "suspensionPoints": 14,
+        "terminals": 14,
+        "aisleSamples": 789,
+        "playerSteps": 2488,
+        "resuscitationBeamsRetained": 16
+      }
+    },
+    "roomDirectory": {
+      "groups": 16,
+      "rooms": 55,
+      "jumps": 55,
+      "mapNumberChecks": 55,
+      "perFloor": [
+        {
+          "floor": 1,
+          "groups": 8,
+          "rooms": 35
+        },
+        {
+          "floor": 2,
+          "groups": 5,
+          "rooms": 13
+        },
+        {
+          "floor": 3,
+          "groups": 3,
+          "rooms": 7
+        }
+      ]
+    },
+    "gatewayReviewViews": 4,
+    "roomLabels": {
+      "total": 315,
+      "floors": [
+        {
+          "floor": 1,
+          "labels": 103,
+          "rooms": 58,
+          "notes": 45,
+          "compounds": 0
+        },
+        {
+          "floor": 2,
+          "labels": 106,
+          "rooms": 69,
+          "notes": 37,
+          "compounds": 0
+        },
+        {
+          "floor": 3,
+          "labels": 106,
+          "rooms": 76,
+          "notes": 28,
+          "compounds": 2
+        }
+      ],
+      "rows": [
+        {
+          "floor": 1,
+          "text": "控制室",
+          "x": 29.705,
+          "z": 1.948,
+          "role": "控制室 / control"
+        },
+        {
+          "floor": 1,
+          "text": "DR",
+          "x": 35.501,
+          "z": 4.569,
+          "role": "DR / dr"
+        },
+        {
+          "floor": 1,
+          "text": "更衣室",
+          "x": 58.149,
+          "z": 1.804,
+          "role": "更衣室 / locker"
+        },
+        {
+          "floor": 1,
+          "text": "配电室",
+          "x": 61.138,
+          "z": 11.321,
+          "role": "配电室 / plant"
+        },
+        {
+          "floor": 1,
+          "text": "0.020",
+          "x": 1.755,
+          "z": 1.785,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "DT1",
+          "x": 36.573,
+          "z": 10.741,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "DT2",
+          "x": 36.573,
+          "z": 12.854,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "DT4",
+          "x": 44.269,
+          "z": 13.32,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "DT3",
+          "x": 44.269,
+          "z": 11.041,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "DT5",
+          "x": 15.004,
+          "z": 3.795,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "探视大厅",
+          "x": 52.392,
+          "z": 28.75,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "抢救室",
+          "x": 22.585,
+          "z": 25.862,
+          "role": "抢救室 / resus"
+        },
+        {
+          "floor": 1,
+          "text": "抢救观察",
+          "x": 21.459,
+          "z": 18.327,
+          "role": "抢救观察 / resus"
+        },
+        {
+          "floor": 1,
+          "text": "眼科",
+          "x": 3.315,
+          "z": 23.885,
+          "role": "急诊眼科 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "卫生间",
+          "x": 18.28,
+          "z": 13.26,
+          "role": "卫生间 / wc"
+        },
+        {
+          "floor": 1,
+          "text": "卫生间",
+          "x": 39.438,
+          "z": 1.804,
+          "role": "女卫生间 / wc"
+        },
+        {
+          "floor": 1,
+          "text": "卫生间",
+          "x": 44.412,
+          "z": 1.804,
+          "role": "男卫生间 / wc"
+        },
+        {
+          "floor": 1,
+          "text": "洗胃",
+          "x": 32.851,
+          "z": 27.953,
+          "role": "洗胃 / treatment"
+        },
+        {
+          "floor": 1,
+          "text": "处置",
+          "x": 33.126,
+          "z": 24.355,
+          "role": "处置 / treatment"
+        },
+        {
+          "floor": 1,
+          "text": "医护",
+          "x": 26.331,
+          "z": 21.819,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急救平台",
+          "x": 30.235,
+          "z": 34.109,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "候诊",
+          "x": 10.901,
+          "z": 42.601,
+          "role": "候诊 / waiting"
+        },
+        {
+          "floor": 1,
+          "text": "CT",
+          "x": 21.277,
+          "z": 3.967,
+          "role": "CT / ct"
+        },
+        {
+          "floor": 1,
+          "text": "耳鼻喉科",
+          "x": 3.743,
+          "z": 27.683,
+          "role": "急诊耳鼻喉科 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "口腔科",
+          "x": 3.302,
+          "z": 17.722,
+          "role": "急诊口腔科 / dental"
+        },
+        {
+          "floor": 1,
+          "text": "急诊妇产科",
+          "x": 3.336,
+          "z": 10.212,
+          "role": "急诊妇科 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "器械/仪器",
+          "x": 31.589,
+          "z": 18.522,
+          "role": "器械/仪器 / store"
+        },
+        {
+          "floor": 1,
+          "text": "创伤复苏单元",
+          "x": 18.576,
+          "z": 24.419,
+          "role": "创伤复苏单元 / resus"
+        },
+        {
+          "floor": 1,
+          "text": "胸痛",
+          "x": 18.233,
+          "z": 27.958,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "库房",
+          "x": 31.581,
+          "z": 17.738,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 1,
+          "text": "处置",
+          "x": 25.32,
+          "z": 9.026,
+          "role": "处置 / treatment"
+        },
+        {
+          "floor": 1,
+          "text": "医务人员休息室",
+          "x": 31.674,
+          "z": 9.924,
+          "role": "医务人员休息室 / duty"
+        },
+        {
+          "floor": 1,
+          "text": "应急",
+          "x": 26.175,
+          "z": 33.224,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急诊",
+          "x": 7.447,
+          "z": 43.693,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "首席值班",
+          "x": 47.426,
+          "z": 3.231,
+          "role": "首席值班室（西） / duty"
+        },
+        {
+          "floor": 1,
+          "text": "治疗室",
+          "x": 32.093,
+          "z": 20.867,
+          "role": "治疗室 / treatment"
+        },
+        {
+          "floor": 1,
+          "text": "挂号收费",
+          "x": 18.013,
+          "z": 33.694,
+          "role": "挂号收费 / reception"
+        },
+        {
+          "floor": 1,
+          "text": "心肺",
+          "x": 20.989,
+          "z": 27.987,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "谈话间",
+          "x": 10.825,
+          "z": 31.281,
+          "role": "谈话间 / office"
+        },
+        {
+          "floor": 1,
+          "text": "病员电梯厅",
+          "x": 40.92,
+          "z": 10.415,
+          "role": "病员电梯厅 / lift"
+        },
+        {
+          "floor": 1,
+          "text": "污物电梯厅",
+          "x": 11.646,
+          "z": 4.073,
+          "role": "污物电梯厅 / lift"
+        },
+        {
+          "floor": 1,
+          "text": "设备",
+          "x": 21.188,
+          "z": 23.521,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急诊创伤科",
+          "x": 3.036,
+          "z": 34.007,
+          "role": "急诊创伤科 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "急诊综合科",
+          "x": 2.892,
+          "z": 37.986,
+          "role": "急诊综合科 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "清创室",
+          "x": 3.62,
+          "z": 30.735,
+          "role": "清创室 / treatment"
+        },
+        {
+          "floor": 1,
+          "text": "胸痛卒中",
+          "x": 3.81,
+          "z": 20.363,
+          "role": "胸痛卒中 / clinic"
+        },
+        {
+          "floor": 1,
+          "text": "首席值班",
+          "x": 51.012,
+          "z": 3.163,
+          "role": "首席值班室（东） / duty"
+        },
+        {
+          "floor": 1,
+          "text": "卒中",
+          "x": 25.95,
+          "z": 28.33,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "住院部入口",
+          "x": 42.126,
+          "z": 33.029,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "电井",
+          "x": 49.517,
+          "z": 12.798,
+          "role": "电井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "UPS",
+          "x": 31.731,
+          "z": 12.972,
+          "role": "UPS / plant"
+        },
+        {
+          "floor": 1,
+          "text": "(供门诊楼)",
+          "x": 61.163,
+          "z": 12.028,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "新风机房",
+          "x": 54.559,
+          "z": 3.184,
+          "role": "新风机房 / plant"
+        },
+        {
+          "floor": 1,
+          "text": "新风机房",
+          "x": 18.5,
+          "z": 2.998,
+          "role": "新风机房 / plant"
+        },
+        {
+          "floor": 1,
+          "text": "工作站",
+          "x": 26.293,
+          "z": 22.484,
+          "role": "工作站 / nurse"
+        },
+        {
+          "floor": 1,
+          "text": "存放区",
+          "x": 21.188,
+          "z": 24.173,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "设备",
+          "x": 18.877,
+          "z": 11.528,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "存放",
+          "x": 20.925,
+          "z": 12.938,
+          "role": "存放 / store"
+        },
+        {
+          "floor": 1,
+          "text": "阅片/值班",
+          "x": 52.021,
+          "z": 20.037,
+          "role": "影像阅片/值班室（西） / control"
+        },
+        {
+          "floor": 1,
+          "text": "弱电间",
+          "x": 18.851,
+          "z": 9.318,
+          "role": "弱电间 / plant"
+        },
+        {
+          "floor": 1,
+          "text": "阅片/值班",
+          "x": 54.908,
+          "z": 16.316,
+          "role": "影像阅片/值班室（东） / control"
+        },
+        {
+          "floor": 1,
+          "text": "扩大前室",
+          "x": 49.255,
+          "z": 6.804,
+          "role": "扩大前室 / corridor"
+        },
+        {
+          "floor": 1,
+          "text": "自助",
+          "x": 19.909,
+          "z": 43.073,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "大屏",
+          "x": 25.044,
+          "z": 35.648,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "探视门厅",
+          "x": 41.859,
+          "z": 20.74,
+          "role": "探视门厅 / inpatient"
+        },
+        {
+          "floor": 1,
+          "text": "残厕",
+          "x": 42.071,
+          "z": 4.103,
+          "role": "无障碍卫生间 / wc"
+        },
+        {
+          "floor": 1,
+          "text": "敞开式坡道",
+          "x": 48.082,
+          "z": -0.901,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "设井",
+          "x": 9.297,
+          "z": 32.077,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "PY",
+          "x": 5.409,
+          "z": 19.553,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "PY",
+          "x": 30.394,
+          "z": 8.543,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "PF",
+          "x": 34.073,
+          "z": 19.93,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "设",
+          "x": 34.286,
+          "z": 10.957,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "井",
+          "x": 34.282,
+          "z": 11.651,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "SF",
+          "x": 57.365,
+          "z": 17.052,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急诊急救无障碍平台",
+          "x": 46.851,
+          "z": 40.747,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "(范围详总平面图)",
+          "x": 46.869,
+          "z": 41.525,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "预检分诊",
+          "x": 22.678,
+          "z": 41.974,
+          "role": "预检分诊 / triage"
+        },
+        {
+          "floor": 1,
+          "text": "设井",
+          "x": 46.33,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "B超",
+          "x": 15.526,
+          "z": 10.364,
+          "role": "超声科 / ultrasound"
+        },
+        {
+          "floor": 1,
+          "text": "心电",
+          "x": 3.251,
+          "z": 13.827,
+          "role": "心电图室 / ecg"
+        },
+        {
+          "floor": 1,
+          "text": "缓冲",
+          "x": 14.144,
+          "z": 13.378,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "设备",
+          "x": 21.023,
+          "z": 10.677,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "现状内庭院",
+          "x": 12.696,
+          "z": 22.556,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急救大厅",
+          "x": 18.352,
+          "z": 39.172,
+          "role": "急救大厅 / hall"
+        },
+        {
+          "floor": 1,
+          "text": "W1",
+          "x": 43.699,
+          "z": 3.986,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "急诊摆药",
+          "x": 2.951,
+          "z": 5.665,
+          "role": "急诊摆药 / pharmacy"
+        },
+        {
+          "floor": 1,
+          "text": "JZ1",
+          "x": 11.554,
+          "z": 9.465,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "JZ2",
+          "x": 11.55,
+          "z": 12.306,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "导医",
+          "x": 48.019,
+          "z": 18.725,
+          "role": "导医 / desk"
+        },
+        {
+          "floor": 1,
+          "text": "（自地下一层至室外）",
+          "x": 51.431,
+          "z": -0.901,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "扩大前室",
+          "x": 7.777,
+          "z": 2.228,
+          "role": "扩大前室 / corridor"
+        },
+        {
+          "floor": 1,
+          "text": "（修缮维护）",
+          "x": 12.709,
+          "z": 23.411,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "W2",
+          "x": 18.283,
+          "z": 13.66,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "自助",
+          "x": 43.768,
+          "z": 14.832,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "自助",
+          "x": 35.728,
+          "z": 22.364,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "自助",
+          "x": 18.639,
+          "z": 35.995,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "花坛",
+          "x": 1.554,
+          "z": 40.844,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "LT2",
+          "x": 15.932,
+          "z": 1.399,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "LT3",
+          "x": 15.376,
+          "z": 31.272,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 1,
+          "text": "弱电",
+          "x": 35.704,
+          "z": 8.929,
+          "role": "弱电井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "设井",
+          "x": 47.591,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 1,
+          "text": "扩大前室",
+          "x": 8.315,
+          "z": 34.185,
+          "role": "扩大前室 / corridor"
+        },
+        {
+          "floor": 1,
+          "text": "无障碍平坡入口",
+          "x": 42.08,
+          "z": 34.998,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DT1",
+          "x": 36.573,
+          "z": 10.741,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DT2",
+          "x": 36.573,
+          "z": 12.854,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DT4",
+          "x": 44.269,
+          "z": 13.32,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DT3",
+          "x": 44.269,
+          "z": 11.041,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DT5",
+          "x": 15.004,
+          "z": 3.795,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "自助",
+          "x": 17.2,
+          "z": -0.632,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "PY",
+          "x": 30.411,
+          "z": 8.627,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "PY",
+          "x": 5.409,
+          "z": 19.553,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "JZ1",
+          "x": 11.554,
+          "z": 9.465,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "JZ2",
+          "x": 11.55,
+          "z": 12.306,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "PY",
+          "x": 32.392,
+          "z": 26.89,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "急诊儿科",
+          "x": 2.286,
+          "z": 20.41,
+          "role": "急诊儿科 / clinic"
+        },
+        {
+          "floor": 2,
+          "text": "弱电间",
+          "x": 18.851,
+          "z": 9.318,
+          "role": "弱电间 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "女更衣室",
+          "x": 49.966,
+          "z": 17.92,
+          "role": "女更衣室 / locker"
+        },
+        {
+          "floor": 2,
+          "text": "急诊值班",
+          "x": 57.616,
+          "z": 14.271,
+          "role": "急诊值班 / duty"
+        },
+        {
+          "floor": 2,
+          "text": "库房",
+          "x": 60.926,
+          "z": 9.522,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 2,
+          "text": "清洗",
+          "x": 58.627,
+          "z": 3.747,
+          "role": "清洗 / scrub"
+        },
+        {
+          "floor": 2,
+          "text": "新风",
+          "x": 61.383,
+          "z": 1.614,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "急诊示教会议",
+          "x": 39.51,
+          "z": 19.33,
+          "role": "急诊示教会议 / meeting"
+        },
+        {
+          "floor": 2,
+          "text": "办公",
+          "x": 63.923,
+          "z": 7.794,
+          "role": "办公 / office"
+        },
+        {
+          "floor": 2,
+          "text": "值班",
+          "x": 62.234,
+          "z": 13.268,
+          "role": "检验科值班室 / duty"
+        },
+        {
+          "floor": 2,
+          "text": "办公",
+          "x": 64.474,
+          "z": 12.675,
+          "role": "办公 / office"
+        },
+        {
+          "floor": 2,
+          "text": "机房",
+          "x": 61.388,
+          "z": 2.566,
+          "role": "新风机房 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "男更衣室",
+          "x": 53.962,
+          "z": 15.812,
+          "role": "男更衣室 / locker"
+        },
+        {
+          "floor": 2,
+          "text": "急诊值班",
+          "x": 45.851,
+          "z": 19.212,
+          "role": "急诊值班 / duty"
+        },
+        {
+          "floor": 2,
+          "text": "合用",
+          "x": 49.924,
+          "z": 18.496,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "合用",
+          "x": 53.882,
+          "z": 16.447,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "治疗室",
+          "x": 16.362,
+          "z": 19.897,
+          "role": "治疗室 / treatment"
+        },
+        {
+          "floor": 2,
+          "text": "成人",
+          "x": 29.468,
+          "z": 10.741,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "儿童输液区",
+          "x": 21.4,
+          "z": 11.063,
+          "role": "儿童输液区 / infusion"
+        },
+        {
+          "floor": 2,
+          "text": "成人输液区",
+          "x": 25.904,
+          "z": 21.553,
+          "role": "成人输液区 / infusion"
+        },
+        {
+          "floor": 2,
+          "text": "抢救室",
+          "x": 19.736,
+          "z": 28.089,
+          "role": "抢救室 / resus"
+        },
+        {
+          "floor": 2,
+          "text": "雾化",
+          "x": 27.551,
+          "z": 12.125,
+          "role": "雾化 / infusion"
+        },
+        {
+          "floor": 2,
+          "text": "卫浴",
+          "x": 25.311,
+          "z": 35.188,
+          "role": "卫浴 / wash"
+        },
+        {
+          "floor": 2,
+          "text": "预留急诊手术",
+          "x": 2.938,
+          "z": 27.877,
+          "role": "急诊手术室 / or"
+        },
+        {
+          "floor": 2,
+          "text": "控制室",
+          "x": 11.6,
+          "z": 37.783,
+          "role": "控制室 / control"
+        },
+        {
+          "floor": 2,
+          "text": "更值",
+          "x": 25.29,
+          "z": 30.709,
+          "role": "更值 / locker"
+        },
+        {
+          "floor": 2,
+          "text": "设备间",
+          "x": 11.655,
+          "z": 42.22,
+          "role": "设备间 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "谈话",
+          "x": 1.016,
+          "z": 34.723,
+          "role": "谈话 / office"
+        },
+        {
+          "floor": 2,
+          "text": "刷手准备",
+          "x": 1.05,
+          "z": 23.513,
+          "role": "刷手准备 / scrub"
+        },
+        {
+          "floor": 2,
+          "text": "恢复区",
+          "x": 2.02,
+          "z": 37.36,
+          "role": "恢复区 / prep"
+        },
+        {
+          "floor": 2,
+          "text": "病员准备",
+          "x": 1.029,
+          "z": 32.022,
+          "role": "病员准备 / prep"
+        },
+        {
+          "floor": 2,
+          "text": "洗消",
+          "x": -0.855,
+          "z": 27.814,
+          "role": "洗消 / scrub"
+        },
+        {
+          "floor": 2,
+          "text": "刷手",
+          "x": 17.7,
+          "z": 33.795,
+          "role": "刷手 / scrub"
+        },
+        {
+          "floor": 2,
+          "text": "等候",
+          "x": 5.626,
+          "z": 33.084,
+          "role": "等候 / waiting"
+        },
+        {
+          "floor": 2,
+          "text": "护士站",
+          "x": 7.421,
+          "z": 37.851,
+          "role": "护士站 / nurse"
+        },
+        {
+          "floor": 2,
+          "text": "隔离",
+          "x": 29.456,
+          "z": 11.672,
+          "role": "隔离 / resus"
+        },
+        {
+          "floor": 2,
+          "text": "盥洗间",
+          "x": 3.967,
+          "z": 7.693,
+          "role": "盥洗间 / wash"
+        },
+        {
+          "floor": 2,
+          "text": "卫生间",
+          "x": 0.187,
+          "z": 7.955,
+          "role": "男卫生间 / wc"
+        },
+        {
+          "floor": 2,
+          "text": "盥洗间",
+          "x": 3.967,
+          "z": 12.849,
+          "role": "盥洗间 / wash"
+        },
+        {
+          "floor": 2,
+          "text": "卫生间",
+          "x": 0.187,
+          "z": 13.027,
+          "role": "女卫生间 / wc"
+        },
+        {
+          "floor": 2,
+          "text": "洁具",
+          "x": 2.883,
+          "z": 10.474,
+          "role": "洁具 / store"
+        },
+        {
+          "floor": 2,
+          "text": "处置间",
+          "x": 2.274,
+          "z": 4.988,
+          "role": "处置间 / treatment"
+        },
+        {
+          "floor": 2,
+          "text": "污物库",
+          "x": 7.773,
+          "z": 1.305,
+          "role": "污物库 / store"
+        },
+        {
+          "floor": 2,
+          "text": "污物暂存",
+          "x": 4.534,
+          "z": 1.504,
+          "role": "污物暂存 / store"
+        },
+        {
+          "floor": 2,
+          "text": "电井",
+          "x": 49.517,
+          "z": 12.756,
+          "role": "电井 / shaft"
+        },
+        {
+          "floor": 2,
+          "text": "UPS",
+          "x": 6.843,
+          "z": 42.355,
+          "role": "UPS / plant"
+        },
+        {
+          "floor": 2,
+          "text": "新风机房",
+          "x": 2.252,
+          "z": 16.083,
+          "role": "新风机房 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "排烟机房",
+          "x": 2.252,
+          "z": 17.095,
+          "role": "排烟机房 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "检验科",
+          "x": 62.319,
+          "z": 12.608,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "检验科",
+          "x": 64.448,
+          "z": 12.07,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "检验科",
+          "x": 63.847,
+          "z": 7.147,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "UPS",
+          "x": 58.155,
+          "z": 10.546,
+          "role": "UPS / plant"
+        },
+        {
+          "floor": 2,
+          "text": "水处理",
+          "x": 56.413,
+          "z": 3.769,
+          "role": "水处理 / plant"
+        },
+        {
+          "floor": 2,
+          "text": "试剂库",
+          "x": 56.574,
+          "z": 0.102,
+          "role": "试剂库 / store"
+        },
+        {
+          "floor": 2,
+          "text": "缓冲",
+          "x": 54.102,
+          "z": 3.172,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "人员入口",
+          "x": 54.322,
+          "z": 6.668,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "耗材入口",
+          "x": 54.348,
+          "z": 7.32,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "暂存",
+          "x": 21.061,
+          "z": 4.56,
+          "role": "暂存 / store"
+        },
+        {
+          "floor": 2,
+          "text": "污物出口",
+          "x": 21.438,
+          "z": 6.897,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "相关设备仅为示意，以院方采购设备为准",
+          "x": 40.654,
+          "z": -0.312,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "检验大厅",
+          "x": 39.645,
+          "z": 3.887,
+          "role": "检验大厅 / lab"
+        },
+        {
+          "floor": 2,
+          "text": "急诊检验",
+          "x": 43.032,
+          "z": 3.925,
+          "role": "急诊检验 / lab"
+        },
+        {
+          "floor": 2,
+          "text": "铅防护",
+          "x": 15.977,
+          "z": 36.755,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "穿刺",
+          "x": 20.367,
+          "z": 17.12,
+          "role": "穿刺 / treatment"
+        },
+        {
+          "floor": 2,
+          "text": "休息室",
+          "x": 17.454,
+          "z": 28.576,
+          "role": "手术区小休息室 / duty"
+        },
+        {
+          "floor": 2,
+          "text": "护士站",
+          "x": 18.877,
+          "z": 18.412,
+          "role": "护士站 / nurse"
+        },
+        {
+          "floor": 2,
+          "text": "儿童",
+          "x": 14.52,
+          "z": 9.246,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "隔离",
+          "x": 15.837,
+          "z": 9.251,
+          "role": "隔离 / resus"
+        },
+        {
+          "floor": 2,
+          "text": "库房",
+          "x": 57.624,
+          "z": 8.971,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 2,
+          "text": "内庭院上空",
+          "x": 12.62,
+          "z": 23.424,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "大型",
+          "x": 17.695,
+          "z": 22.823,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "输液",
+          "x": 17.687,
+          "z": 23.619,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "注射",
+          "x": 13.551,
+          "z": 17.916,
+          "role": "注射 / treatment"
+        },
+        {
+          "floor": 2,
+          "text": "库房",
+          "x": 24.541,
+          "z": 39.117,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 2,
+          "text": "病员电梯厅",
+          "x": 40.911,
+          "z": 10.212,
+          "role": "病员电梯厅 / lift"
+        },
+        {
+          "floor": 2,
+          "text": "合用前室",
+          "x": 40.877,
+          "z": 10.766,
+          "role": "合用前室 / corridor"
+        },
+        {
+          "floor": 2,
+          "text": "更值",
+          "x": 25.29,
+          "z": 33.152,
+          "role": "更值 / locker"
+        },
+        {
+          "floor": 2,
+          "text": "工具间",
+          "x": 10.787,
+          "z": 31.006,
+          "role": "工具间 / store"
+        },
+        {
+          "floor": 2,
+          "text": "材料库",
+          "x": 23.952,
+          "z": 42.042,
+          "role": "材料库 / store"
+        },
+        {
+          "floor": 2,
+          "text": "门厅上空",
+          "x": 41.961,
+          "z": 26.396,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "W4",
+          "x": 51.853,
+          "z": 20.937,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "W3",
+          "x": 2.72,
+          "z": 12.245,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "W5",
+          "x": 24.354,
+          "z": 35.982,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "DSA",
+          "x": 17.744,
+          "z": 39.066,
+          "role": "DSA / dsa"
+        },
+        {
+          "floor": 2,
+          "text": "采样",
+          "x": 22.56,
+          "z": 1.461,
+          "role": "采样 / sampling"
+        },
+        {
+          "floor": 2,
+          "text": "设",
+          "x": 9.601,
+          "z": 30.697,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "井",
+          "x": 9.597,
+          "z": 31.425,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 2,
+          "text": "LT1",
+          "x": 51.415,
+          "z": 9.967,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "LT2",
+          "x": 15.932,
+          "z": 1.399,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "LT3",
+          "x": 15.376,
+          "z": 31.272,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "弱电",
+          "x": 35.636,
+          "z": 8.925,
+          "role": "弱电井 / shaft"
+        },
+        {
+          "floor": 2,
+          "text": "设井",
+          "x": 46.33,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 2,
+          "text": "设井",
+          "x": 47.591,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 2,
+          "text": "雨棚",
+          "x": 1.418,
+          "z": 2.215,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 2,
+          "text": "前室",
+          "x": 12.903,
+          "z": 31.006,
+          "role": "前室 / corridor"
+        },
+        {
+          "floor": 3,
+          "text": "DT1",
+          "x": 36.573,
+          "z": 10.741,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "DT2",
+          "x": 36.573,
+          "z": 12.854,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "DT4",
+          "x": 44.269,
+          "z": 13.32,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "DT3",
+          "x": 44.269,
+          "z": 11.041,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "DT5",
+          "x": 15.004,
+          "z": 3.795,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "屋面",
+          "x": 10.596,
+          "z": 41.695,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "屋面",
+          "x": 4.394,
+          "z": 1.787,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "EICU",
+          "x": 2.168,
+          "z": 26.391,
+          "role": "EICU / resus"
+        },
+        {
+          "floor": 3,
+          "text": "值班",
+          "x": 25.849,
+          "z": 25.524,
+          "role": "值班室 / duty"
+        },
+        {
+          "floor": 3,
+          "text": "值班",
+          "x": 25.84,
+          "z": 30.498,
+          "role": "值班室 / duty"
+        },
+        {
+          "floor": 3,
+          "text": "库房",
+          "x": 10.829,
+          "z": 31.056,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 3,
+          "text": "晾衣",
+          "x": 58.378,
+          "z": -0.105,
+          "role": "晾衣 / service"
+        },
+        {
+          "floor": 3,
+          "text": "开水",
+          "x": 58.289,
+          "z": 2.033,
+          "role": "开水 / service"
+        },
+        {
+          "floor": 3,
+          "text": "新风",
+          "x": 61.484,
+          "z": 1.549,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "治疗室",
+          "x": 26.006,
+          "z": 10.732,
+          "role": "治疗室 / treatment"
+        },
+        {
+          "floor": 3,
+          "text": "护士站",
+          "x": 28.66,
+          "z": 10.745,
+          "role": "护士站 / nurse"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 62.922,
+          "z": 7.295,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "4人间",
+          "x": 62.952,
+          "z": 12.498,
+          "role": "4人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 57.08,
+          "z": 12.9,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 53.626,
+          "z": 17.163,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "3人间",
+          "x": 51.729,
+          "z": 19.571,
+          "role": "3人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 46.404,
+          "z": 19.627,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "3人间",
+          "x": 44.875,
+          "z": 19.571,
+          "role": "3人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "3人间",
+          "x": 39.156,
+          "z": 19.571,
+          "role": "3人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "3人间",
+          "x": 37.78,
+          "z": 19.571,
+          "role": "3人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "3人间",
+          "x": 34.089,
+          "z": 19.571,
+          "role": "3人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "5人间",
+          "x": 27.637,
+          "z": 19.571,
+          "role": "5人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "医办",
+          "x": 18.652,
+          "z": 18.822,
+          "role": "医生办公室 / office"
+        },
+        {
+          "floor": 3,
+          "text": "抢救",
+          "x": 12.878,
+          "z": 15.952,
+          "role": "抢救 / resus"
+        },
+        {
+          "floor": 3,
+          "text": "污物间",
+          "x": 16.277,
+          "z": 12.595,
+          "role": "污物间 / store"
+        },
+        {
+          "floor": 3,
+          "text": "污物间",
+          "x": 16.172,
+          "z": 9.776,
+          "role": "污物间 / store"
+        },
+        {
+          "floor": 3,
+          "text": "被服",
+          "x": 19.749,
+          "z": 12.557,
+          "role": "被服 / store"
+        },
+        {
+          "floor": 3,
+          "text": "盥洗间",
+          "x": 4.001,
+          "z": 7.993,
+          "role": "盥洗间 / wash"
+        },
+        {
+          "floor": 3,
+          "text": "污物暂存",
+          "x": 2.223,
+          "z": 4.649,
+          "role": "污物暂存 / store"
+        },
+        {
+          "floor": 3,
+          "text": "卫生间",
+          "x": 0.339,
+          "z": 7.904,
+          "role": "男卫生间 / wc"
+        },
+        {
+          "floor": 3,
+          "text": "盥洗间",
+          "x": 4.077,
+          "z": 12.824,
+          "role": "盥洗间 / wash"
+        },
+        {
+          "floor": 3,
+          "text": "卫生间",
+          "x": 0.432,
+          "z": 12.989,
+          "role": "女卫生间 / wc"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 19.721,
+          "z": 3.189,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "主任",
+          "x": 18.97,
+          "z": 24.033,
+          "role": "主任 / office"
+        },
+        {
+          "floor": 3,
+          "text": "抢救室",
+          "x": 33.046,
+          "z": 3.299,
+          "role": "抢救室 / resus"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 43.984,
+          "z": 2.88,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 46.692,
+          "z": 2.88,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 50.832,
+          "z": 2.88,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "值班",
+          "x": 25.917,
+          "z": 34.367,
+          "role": "值班室 / duty"
+        },
+        {
+          "floor": 3,
+          "text": "值班",
+          "x": 10.317,
+          "z": 37.093,
+          "role": "EICU值班室 / duty"
+        },
+        {
+          "floor": 3,
+          "text": "办公",
+          "x": 15.037,
+          "z": 37.605,
+          "role": "EICU办公室 / office"
+        },
+        {
+          "floor": 3,
+          "text": "处置",
+          "x": 4.919,
+          "z": 17.362,
+          "role": "处置 / treatment"
+        },
+        {
+          "floor": 3,
+          "text": "护士站",
+          "x": 5.008,
+          "z": 25.341,
+          "role": "护士站 / nurse"
+        },
+        {
+          "floor": 3,
+          "text": "治疗室",
+          "x": 4.67,
+          "z": 29.274,
+          "role": "治疗室 / treatment"
+        },
+        {
+          "floor": 3,
+          "text": "EICU",
+          "x": 6.172,
+          "z": 37.521,
+          "role": "合并为EICU 准备"
+        },
+        {
+          "floor": 3,
+          "text": "卫生间",
+          "x": 13.179,
+          "z": 37.068,
+          "role": "卫生间 / wc"
+        },
+        {
+          "floor": 3,
+          "text": "库房",
+          "x": 4.792,
+          "z": 33.99,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 3,
+          "text": "倒便",
+          "x": 4.898,
+          "z": 15.55,
+          "role": "倒便 / wash"
+        },
+        {
+          "floor": 3,
+          "text": "隔离",
+          "x": 1.969,
+          "z": 16.519,
+          "role": "隔离 / resus"
+        },
+        {
+          "floor": 3,
+          "text": "洁具",
+          "x": 3.044,
+          "z": 10.356,
+          "role": "洁具 / store"
+        },
+        {
+          "floor": 3,
+          "text": "机房",
+          "x": 61.488,
+          "z": 2.705,
+          "role": "新风机房 / plant"
+        },
+        {
+          "floor": 3,
+          "text": "【急诊交通核】",
+          "x": 7.527,
+          "z": 9.513,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "电井",
+          "x": 49.517,
+          "z": 12.887,
+          "role": "电井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "UPS",
+          "x": 18.807,
+          "z": 27.937,
+          "role": "UPS / plant"
+        },
+        {
+          "floor": 3,
+          "text": "风机房",
+          "x": 24.189,
+          "z": 39.925,
+          "role": "风机房 / plant"
+        },
+        {
+          "floor": 3,
+          "text": "弱电间",
+          "x": 18.851,
+          "z": 9.318,
+          "role": "弱电间 / plant"
+        },
+        {
+          "floor": 3,
+          "text": "器械室",
+          "x": 36.538,
+          "z": 3.176,
+          "role": "器械室 / store"
+        },
+        {
+          "floor": 3,
+          "text": "避难间",
+          "x": 40.149,
+          "z": 1.635,
+          "role": "避难间 / service"
+        },
+        {
+          "floor": 3,
+          "text": "避难间",
+          "x": 36.538,
+          "z": 2.49,
+          "role": "避难间 / service"
+        },
+        {
+          "floor": 3,
+          "text": "污洗",
+          "x": 7.688,
+          "z": 2.431,
+          "role": "污洗 / wash"
+        },
+        {
+          "floor": 3,
+          "text": "晾晒",
+          "x": 7.688,
+          "z": 3.426,
+          "role": "晾晒 / service"
+        },
+        {
+          "floor": 3,
+          "text": "设井",
+          "x": 9.275,
+          "z": 31.861,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "PY",
+          "x": 24.768,
+          "z": 17.348,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "PY",
+          "x": 26.859,
+          "z": 8.483,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "设",
+          "x": 34.282,
+          "z": 10.999,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "井",
+          "x": 34.277,
+          "z": 11.698,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "PY",
+          "x": 5.532,
+          "z": 19.511,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "PY",
+          "x": 48.449,
+          "z": 17.348,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "配餐",
+          "x": 40.132,
+          "z": 2.431,
+          "role": "配餐 / service"
+        },
+        {
+          "floor": 3,
+          "text": "库房",
+          "x": 14.194,
+          "z": 11.075,
+          "role": "库房 / store"
+        },
+        {
+          "floor": 3,
+          "text": "内庭院上空",
+          "x": 12.76,
+          "z": 24.135,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "汇流排",
+          "x": 19.236,
+          "z": 37.461,
+          "role": "汇流排 / plant"
+        },
+        {
+          "floor": 3,
+          "text": "JZ1",
+          "x": 11.554,
+          "z": 9.465,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "JZ2",
+          "x": 11.55,
+          "z": 12.306,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "合计净避难面积25㎡",
+          "x": 36.787,
+          "z": 1.429,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "卫生间",
+          "x": 54.026,
+          "z": 0.826,
+          "role": "卫生间 / wc"
+        },
+        {
+          "floor": 3,
+          "text": "阳台",
+          "x": 57.594,
+          "z": 16.731,
+          "role": "阳台 / balcony"
+        },
+        {
+          "floor": 3,
+          "text": "阳台",
+          "x": 53.983,
+          "z": 20.363,
+          "role": "阳台 / balcony"
+        },
+        {
+          "floor": 3,
+          "text": "病员电梯厅",
+          "x": 40.911,
+          "z": 10.512,
+          "role": "病员电梯厅 / lift"
+        },
+        {
+          "floor": 3,
+          "text": "合用前室",
+          "x": 40.877,
+          "z": 11.067,
+          "role": "合用前室 / corridor"
+        },
+        {
+          "floor": 3,
+          "text": "弱电",
+          "x": 35.649,
+          "z": 8.882,
+          "role": "弱电井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 21.207,
+          "z": 3.189,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 26.916,
+          "z": 3.189,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "2人间",
+          "x": 30.482,
+          "z": 3.189,
+          "role": "2人间 / ward"
+        },
+        {
+          "floor": 3,
+          "text": "残厕",
+          "x": 4.945,
+          "z": 10.428,
+          "role": "无障碍卫生间 / wc"
+        },
+        {
+          "floor": 3,
+          "text": "现状采光天窗",
+          "x": 41.932,
+          "z": 27.153,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "污物电梯厅",
+          "x": 11.46,
+          "z": 3.819,
+          "role": "污物电梯厅 / lift"
+        },
+        {
+          "floor": 3,
+          "text": "合用前室",
+          "x": 11.46,
+          "z": 4.374,
+          "role": "合用前室 / corridor"
+        },
+        {
+          "floor": 3,
+          "text": "W6",
+          "x": 31.989,
+          "z": 23.807,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "W7",
+          "x": 28.595,
+          "z": -0.759,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "W8",
+          "x": 48.665,
+          "z": -0.171,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "W9",
+          "x": 25.093,
+          "z": 28.7,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "W3",
+          "x": 2.765,
+          "z": 12.51,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "本护理单元床位数：55床,含EICU7床",
+          "x": 34.148,
+          "z": 15.482,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "LT1",
+          "x": 51.415,
+          "z": 9.967,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "LT2",
+          "x": 15.932,
+          "z": 1.399,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "LT3",
+          "x": 15.376,
+          "z": 31.272,
+          "role": "说明、图号、分行文字或区域注记；不自动布置"
+        },
+        {
+          "floor": 3,
+          "text": "设井",
+          "x": 46.33,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "设井",
+          "x": 47.591,
+          "z": 12.836,
+          "role": "管道井 / shaft"
+        },
+        {
+          "floor": 3,
+          "text": "前室",
+          "x": 12.903,
+          "z": 31.006,
+          "role": "前室 / corridor"
+        },
+        {
+          "floor": 3,
+          "text": "准备",
+          "x": 6.181,
+          "z": 38.071,
+          "role": "合并为EICU 准备"
+        }
+      ]
+    },
+    "doorGlass": {
+      "leaf": 27,
+      "vision": 296,
+      "transom": 21,
+      "raySamples": 2064,
+      "openStates": 6
+    },
+    "doorReveals": {
+      "windows": 296,
+      "shaftLeaves": 25,
+      "sideSamples": 7104,
+      "states": 9
+    },
+    "doorRevealRendering": {
+      "frames": 36,
+      "framePixels": 324,
+      "panelPixels": 0,
+      "otherPixels": 0
+    },
+    "courtyardWindows": {
+      "bays": 29,
+      "throughSamples": 522,
+      "solidSamples": 189,
+      "innerFireWindows": 18,
+      "collisionSamples": 195
+    },
+    "northFireWindows": {
+      "addedPanes": 20,
+      "northBays": 2,
+      "sightlines": 60,
+      "sillHeads": 20,
+      "collisions": 30
+    },
+    "interiorScreens": {
+      "glassSightlines": 114,
+      "sillFaces": 24,
+      "collisions": 19,
+      "privacyPanes": 4,
+      "doorModes": 4,
+      "walkingSamples": 84
+    },
+    "exteriorGlazing": {
+      "sightlines": 60,
+      "protectedWallFaces": 12
+    },
+    "glazingAudit": {
+      "windows": 166,
+      "serviceWindows": 2,
+      "glassPartitions": 4,
+      "addedFireWindows": 20,
+      "sightlines": 7272,
+      "clearSightlines": 6848,
+      "retainedJunctionHits": 156,
+      "radiationClosureHits": 144,
+      "furnitureHits": 140,
+      "clinicalEquipmentHits": 10,
+      "retainedJunctions": [
+        "1F 东南斜窗内SLF送风井围墙",
+        "1F 天井南窗端横墙",
+        "1F 西侧创伤科横墙",
+        "1F 西侧妇科横墙端部",
+        "1F 西侧真实结构柱",
+        "1F 西侧耳鼻喉科横墙",
+        "2F 东南斜窗内真实横墙",
+        "2F 南侧排烟长窗内真实结构柱",
+        "2F 南外窗内横墙回折",
+        "2F 天井南侧600×102mm短墙",
+        "2F 天井南窗端横墙",
+        "2F 西侧洗消及手术横墙",
+        "2F 西侧窗边102mm短墙",
+        "3F 东侧病房分隔墙",
+        "3F 东南斜窗内横墙及端部回折",
+        "3F 北侧病房卫生间侧墙",
+        "3F 南侧病房分隔墙",
+        "3F 天井南侧600×102mm短墙",
+        "3F 天井南窗端横墙",
+        "3F 西侧病房横墙"
+      ],
+      "furnishings": [
+        "1F 创伤科值班室 · 床尾衣柜",
+        "1F 口腔科值班室 · 床尾衣柜",
+        "1F 女卫生间 · 蹲式厕位",
+        "1F 妇产科值班室 · 床尾衣柜",
+        "1F 心电科值班室 · 床尾衣柜",
+        "1F 抢救床 15",
+        "1F 更衣室 · 室内陈设",
+        "1F 男卫生间 · 蹲式厕位",
+        "1F 眼科值班室 · 床尾衣柜",
+        "1F 耳鼻喉科值班室 · 床尾衣柜",
+        "1F 胸痛卒中科值班室 · 床尾衣柜",
+        "2F 儿科值班室 · 床尾衣柜",
+        "2F 室内家具",
+        "2F 工具间 · 室内陈设",
+        "3F EICU 1 · 双端悬吊桥式吊梁",
+        "3F EICU 2 · 双端悬吊桥式吊梁",
+        "3F EICU 4 · 双端悬吊桥式吊梁",
+        "3F EICU 6 · 双端悬吊桥式吊梁",
+        "3F EICU 7 · 双端悬吊桥式吊梁",
+        "3F 卫生间 · 蹲式厕位",
+        "3F 库房 · 室内陈设",
+        "3F 病房床位",
+        "3F 风机房 · hvac 2"
+      ]
+    },
+    "windowAssemblies": {
+      "windows": 164,
+      "partitions": 4,
+      "fireRatings": 20,
+      "opticalRays": 1008,
+      "frameEdgeRays": 6048,
+      "wallSections": 180,
+      "revealRays": 834,
+      "jointRays": 600,
+      "collisionSamples": 164,
+      "flushJambRays": 36,
+      "clearWindowEndRays": 594
+    },
+    "courtyardReturns": {
+      "faces": 1258,
+      "collision": 131
+    },
+    "eicuGlazing": {
+      "glassSightlines": 54,
+      "sillFaces": 36,
+      "storeWallFaces": 24,
+      "collisions": 9,
+      "doorModes": 6,
+      "walkingSamples": 126
+    },
+    "columnCladding": {
+      "columns": 253,
+      "sharedCanopyRecords": 4,
+      "exterior": 1155,
+      "stairFaces": 81,
+      "clinicalFaces": 18,
+      "flush": 1758,
+      "exposed": 5997,
+      "boundarySamples": 9009,
+      "courtyardViews": 18,
+      "cadJoints": 24
+    },
+    "cadNoteSamples": 51,
+    "cadCorridorFaces": 18,
+    "courtyardUpperFaces": 90,
+    "cadCourtyardSeams": 36,
+    "diagonalBeds": [
+      {
+        "number": 6,
+        "yaw": 2.356194490192345,
+        "pendantPositionPreserved": true,
+        "pendantDirectionPreserved": true,
+        "pendantPerpendicular": true,
+        "towerBesideHead": true
+      },
+      {
+        "number": 7,
+        "yaw": 2.356194490192345,
+        "pendantPositionPreserved": true,
+        "pendantDirectionPreserved": true,
+        "pendantPerpendicular": true,
+        "towerBesideHead": true
+      }
+    ],
+    "sideDoorWalkingSamples": 102,
+    "areaGates": {
+      "thresholds": 14,
+      "signs": 19,
+      "doorStates": 38,
+      "raySamples": 342,
+      "viewpoints": [
+        {
+          "floor": 1,
+          "id": "hall-clinics",
+          "side": 1,
+          "title": "急诊诊室 · 医技 · 药房",
+          "position": [
+            10.479000000000001,
+            1.67,
+            37.560500000000005
+          ],
+          "lookAt": [
+            9.179,
+            2.91,
+            37.560500000000005
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "hall-clinics",
+          "side": -1,
+          "title": "急救大厅 · 挂号收费",
+          "position": [
+            6.919,
+            1.67,
+            37.560500000000005
+          ],
+          "lookAt": [
+            8.219,
+            2.91,
+            37.560500000000005
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "hall-inpatient",
+          "side": 1,
+          "title": "内科住院部 · 病员电梯",
+          "position": [
+            25.819,
+            1.67,
+            37.5135
+          ],
+          "lookAt": [
+            27.119,
+            2.91,
+            37.5135
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "hall-resuscitation",
+          "side": 1,
+          "title": "抢救大厅 · 抢救观察",
+          "position": [
+            22.4725,
+            1.67,
+            37.178999999999995
+          ],
+          "lookAt": [
+            22.4725,
+            2.91,
+            35.879
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "inpatient-entry",
+          "side": 1,
+          "title": "急救平台 · 急诊大厅",
+          "position": [
+            41.9985,
+            1.67,
+            28.156
+          ],
+          "lookAt": [
+            41.9985,
+            2.91,
+            29.456
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "north-inpatient",
+          "side": 1,
+          "title": "住院部 · 病员电梯",
+          "position": [
+            33.01800000000001,
+            1.67,
+            15.439499999999999
+          ],
+          "lookAt": [
+            34.318000000000005,
+            2.91,
+            15.439499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "north-inpatient",
+          "side": -1,
+          "title": "急诊医技 · 急诊电梯",
+          "position": [
+            36.577999999999996,
+            1.67,
+            15.439499999999999
+          ],
+          "lookAt": [
+            35.278,
+            2.91,
+            15.439499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-east",
+          "side": 1,
+          "title": "急诊医技 · CT / DR",
+          "position": [
+            39.84799999999999,
+            1.67,
+            6.900499999999999
+          ],
+          "lookAt": [
+            38.547999999999995,
+            2.91,
+            6.900499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-east",
+          "side": -1,
+          "title": "病员电梯 · 住院部",
+          "position": [
+            36.288000000000004,
+            1.67,
+            6.900499999999999
+          ],
+          "lookAt": [
+            37.588,
+            2.91,
+            6.900499999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "lift-infusion",
+          "side": 1,
+          "title": "输液区 · 急诊手术",
+          "position": [
+            40.044,
+            6.17,
+            12.249999999999998
+          ],
+          "lookAt": [
+            40.044,
+            7.25,
+            13.549999999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "lift-infusion",
+          "side": -1,
+          "title": "病员电梯厅",
+          "position": [
+            40.044,
+            6.17,
+            16.15
+          ],
+          "lookAt": [
+            40.044,
+            7.25,
+            14.85
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "west-infusion",
+          "side": 1,
+          "title": "输液区 · 护士站",
+          "position": [
+            9.262999999999998,
+            6.17,
+            15.583
+          ],
+          "lookAt": [
+            10.562999999999999,
+            7.25,
+            15.583
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "surgery",
+          "side": 1,
+          "title": "急诊手术室",
+          "position": [
+            6.581,
+            6.17,
+            23.749000000000002
+          ],
+          "lookAt": [
+            5.281000000000001,
+            7.25,
+            23.749000000000002
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "lab",
+          "side": 1,
+          "title": "急诊检验 · 检验大厅",
+          "position": [
+            46.9985,
+            6.17,
+            7.278999999999999
+          ],
+          "lookAt": [
+            46.9985,
+            7.25,
+            5.978999999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "dsa",
+          "side": 1,
+          "title": "DSA · 介入检查",
+          "position": [
+            15.949,
+            6.17,
+            33.61900000000001
+          ],
+          "lookAt": [
+            15.949,
+            7.25,
+            34.919000000000004
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "lift-ward",
+          "side": 1,
+          "title": "急诊病房 · 护士站",
+          "position": [
+            40.014,
+            10.67,
+            12.249999999999998
+          ],
+          "lookAt": [
+            40.014,
+            11.73,
+            13.549999999999999
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "lift-ward",
+          "side": -1,
+          "title": "病员电梯厅",
+          "position": [
+            40.014,
+            10.67,
+            16.15
+          ],
+          "lookAt": [
+            40.014,
+            11.73,
+            14.85
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "eicu",
+          "side": 1,
+          "title": "EICU · 急诊重症监护",
+          "position": [
+            7.560999999999999,
+            10.67,
+            21.5495
+          ],
+          "lookAt": [
+            6.260999999999999,
+            11.73,
+            21.5495
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "eicu-preparation",
+          "side": 1,
+          "title": "EICU · 医护准备",
+          "position": [
+            7.404,
+            10.67,
+            33.61900000000001
+          ],
+          "lookAt": [
+            7.404,
+            11.73,
+            34.919000000000004
+          ]
+        }
+      ]
+    },
+    "directionPlacement": {
+      "signs": 33,
+      "transverse": 12,
+      "sightRays": 198,
+      "viewpoints": [
+        {
+          "floor": 1,
+          "title": "急诊方向指引",
+          "side": 1,
+          "position": [
+            17.157,
+            1.67,
+            40.1
+          ],
+          "lookAt": [
+            17.157,
+            2.6500000000000004,
+            37.7
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "急诊电梯 · 影像检查",
+          "side": 1,
+          "position": [
+            8.097001953124998,
+            1.67,
+            17.36
+          ],
+          "lookAt": [
+            8.397001953124999,
+            2.6500000000000004,
+            14.96
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "急诊药房 · 取药",
+          "side": 1,
+          "position": [
+            8.039990234375,
+            1.67,
+            12.5
+          ],
+          "lookAt": [
+            8.039990234375,
+            2.6500000000000004,
+            10.1
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "CT · DR · 控制室",
+          "side": 1,
+          "position": [
+            37.16,
+            1.67,
+            6.9004980468750015
+          ],
+          "lookAt": [
+            34.76,
+            2.6500000000000004,
+            6.900498046875001
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "内科住院部 · 病员电梯",
+          "side": 1,
+          "position": [
+            41.998994140625,
+            1.67,
+            19.049999999999997
+          ],
+          "lookAt": [
+            41.998994140625,
+            2.6500000000000004,
+            16.65
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "探视门厅 · 导医",
+          "side": 1,
+          "position": [
+            41.998994140625,
+            1.67,
+            24.779999999999998
+          ],
+          "lookAt": [
+            41.998994140625,
+            2.6500000000000004,
+            22.38
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-clinics · 去向",
+          "side": 1,
+          "position": [
+            11.579,
+            1.67,
+            37.560500000000005
+          ],
+          "lookAt": [
+            9.179,
+            2.91,
+            37.560500000000005
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-clinics · 返回",
+          "side": 1,
+          "position": [
+            6.419,
+            1.67,
+            37.560500000000005
+          ],
+          "lookAt": [
+            8.219,
+            2.91,
+            37.560500000000005
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-inpatient · 去向",
+          "side": 1,
+          "position": [
+            24.719,
+            1.67,
+            37.5135
+          ],
+          "lookAt": [
+            27.119,
+            2.91,
+            37.5135
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-resuscitation · 去向",
+          "side": 1,
+          "position": [
+            22.4725,
+            1.67,
+            38.278999999999996
+          ],
+          "lookAt": [
+            22.4725,
+            2.91,
+            35.879
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · inpatient-entry · 去向",
+          "side": 1,
+          "position": [
+            41.9985,
+            1.67,
+            27.056
+          ],
+          "lookAt": [
+            41.9985,
+            2.91,
+            29.456
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · north-inpatient · 去向",
+          "side": 1,
+          "position": [
+            31.918000000000006,
+            1.67,
+            15.439499999999999
+          ],
+          "lookAt": [
+            34.318000000000005,
+            2.91,
+            15.439499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · north-inpatient · 返回",
+          "side": 1,
+          "position": [
+            37.678,
+            1.67,
+            15.439499999999999
+          ],
+          "lookAt": [
+            35.278,
+            2.91,
+            15.439499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · imaging-east · 去向",
+          "side": 1,
+          "position": [
+            40.94799999999999,
+            1.67,
+            6.9005
+          ],
+          "lookAt": [
+            38.547999999999995,
+            2.91,
+            6.900499999999999
+          ]
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · imaging-east · 返回",
+          "side": 1,
+          "position": [
+            35.188,
+            1.67,
+            6.9005
+          ],
+          "lookAt": [
+            37.588,
+            2.91,
+            6.900499999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "急诊检验 · 检验大厅",
+          "side": 1,
+          "position": [
+            38.36,
+            6.17,
+            6.899746093750001
+          ],
+          "lookAt": [
+            40.76,
+            6.99,
+            6.89974609375
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "儿童输液区 · 雾化",
+          "side": 1,
+          "position": [
+            23.13,
+            6.17,
+            6.900996093750001
+          ],
+          "lookAt": [
+            20.73,
+            6.99,
+            6.90099609375
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "输液分区指引",
+          "side": 1,
+          "position": [
+            13.049999999999999,
+            6.17,
+            15.52
+          ],
+          "lookAt": [
+            15.45,
+            6.99,
+            15.52
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "急诊手术室",
+          "side": 1,
+          "position": [
+            7.349990234375001,
+            6.17,
+            31.74
+          ],
+          "lookAt": [
+            7.349990234375001,
+            6.99,
+            29.34
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lift-infusion · 去向",
+          "side": 1,
+          "position": [
+            40.044,
+            6.17,
+            11.149999999999999
+          ],
+          "lookAt": [
+            40.044,
+            7.25,
+            13.549999999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lift-infusion · 返回",
+          "side": 1,
+          "position": [
+            40.044,
+            6.17,
+            16.15
+          ],
+          "lookAt": [
+            40.044,
+            7.25,
+            14.85
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · west-infusion · 去向",
+          "side": 1,
+          "position": [
+            8.162999999999998,
+            6.17,
+            15.583
+          ],
+          "lookAt": [
+            10.562999999999999,
+            7.25,
+            15.583
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · surgery · 去向",
+          "side": 1,
+          "position": [
+            7.681000000000001,
+            6.17,
+            23.749000000000002
+          ],
+          "lookAt": [
+            5.281000000000001,
+            7.25,
+            23.749000000000002
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lab · 去向",
+          "side": 1,
+          "position": [
+            46.9985,
+            6.17,
+            7.278999999999999
+          ],
+          "lookAt": [
+            46.9985,
+            7.25,
+            5.978999999999999
+          ]
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · dsa · 去向",
+          "side": 1,
+          "position": [
+            15.949,
+            6.17,
+            33.11900000000001
+          ],
+          "lookAt": [
+            15.949,
+            7.25,
+            34.919000000000004
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "急诊病房 · 护士站",
+          "side": 1,
+          "position": [
+            38,
+            10.67,
+            15.599990234375
+          ],
+          "lookAt": [
+            35.6,
+            11.469999999999999,
+            15.599990234375
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "急诊留观 · 护理单元",
+          "side": 1,
+          "position": [
+            41.79,
+            10.67,
+            6.9002539062500015
+          ],
+          "lookAt": [
+            39.39,
+            11.469999999999999,
+            6.900253906250001
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "EICU · 急诊重症监护",
+          "side": 1,
+          "position": [
+            8.3005078125,
+            10.67,
+            12.799999999999999
+          ],
+          "lookAt": [
+            8.3005078125,
+            11.469999999999999,
+            15.2
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "EICU · 医护通道",
+          "side": 1,
+          "position": [
+            7.35,
+            10.67,
+            28.709999999999997
+          ],
+          "lookAt": [
+            7.35,
+            11.469999999999999,
+            26.31
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · lift-ward · 去向",
+          "side": 1,
+          "position": [
+            40.014,
+            10.67,
+            11.149999999999999
+          ],
+          "lookAt": [
+            40.014,
+            11.73,
+            13.549999999999999
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · lift-ward · 返回",
+          "side": 1,
+          "position": [
+            39.714000000000006,
+            10.67,
+            16.65
+          ],
+          "lookAt": [
+            40.014,
+            11.73,
+            14.85
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · eicu · 去向",
+          "side": 1,
+          "position": [
+            8.061,
+            10.67,
+            21.5495
+          ],
+          "lookAt": [
+            6.260999999999999,
+            11.73,
+            21.5495
+          ]
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · eicu-preparation · 去向",
+          "side": 1,
+          "position": [
+            7.404,
+            10.67,
+            32.519000000000005
+          ],
+          "lookAt": [
+            7.404,
+            11.73,
+            34.919000000000004
+          ]
+        }
+      ]
+    },
+    "hanging": {
+      "green": 33,
+      "red": 3,
+      "blue": 1,
+      "centered": 12,
+      "faces": 74,
+      "inventory": [
+        {
+          "floor": 1,
+          "title": "急诊方向指引",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "急诊电梯 · 影像检查",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "急诊药房 · 取药",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "CT · DR · 控制室",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "内科住院部 · 病员电梯",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "探视门厅 · 导医",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "胸痛",
+          "category": "reminder",
+          "color": "red"
+        },
+        {
+          "floor": 1,
+          "title": "心肺",
+          "category": "reminder",
+          "color": "red"
+        },
+        {
+          "floor": 1,
+          "title": "卒中",
+          "category": "reminder",
+          "color": "red"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-clinics · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-clinics · 返回",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-inpatient · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · hall-resuscitation · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · inpatient-entry · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · north-inpatient · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · north-inpatient · 返回",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · imaging-east · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 1,
+          "title": "区域导向 · imaging-east · 返回",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "急诊检验 · 检验大厅",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "儿童输液区 · 雾化",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "输液分区指引",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "急诊手术室",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lift-infusion · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lift-infusion · 返回",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · west-infusion · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · surgery · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · lab · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 2,
+          "title": "区域导向 · dsa · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "急诊病房 · 护士站",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "急诊留观 · 护理单元",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "EICU · 急诊重症监护",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "EICU · 医护通道",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "EICU  急诊重症监护",
+          "category": "identity",
+          "color": "blue"
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · lift-ward · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · lift-ward · 返回",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · eicu · 去向",
+          "category": "direction",
+          "color": "green"
+        },
+        {
+          "floor": 3,
+          "title": "区域导向 · eicu-preparation · 去向",
+          "category": "direction",
+          "color": "green"
+        }
+      ],
+      "clearColumnSight": true,
+      "gynaecologyVisible": true
+    },
+    "floorRoutes": {
+      "routes": 9,
+      "surfaceSamples": 20727,
+      "walkingSamples": 6909,
+      "publicCirculationSamples": 9416,
+      "joints": 31,
+      "junctions": 5,
+      "destinations": 9,
+      "origins": 4,
+      "arrows": 42,
+      "rendering": {
+        "frames": 54,
+        "visibleSamples": 720
+      }
+    },
+    "pharmacy": {
+      "cadDesks": 2,
+      "computers": 2,
+      "glass": true,
+      "openSlot": true,
+      "staffAisle": true,
+      "waitingClear": true,
+      "routeClear": true,
+      "signs": true,
+      "doorModes": true,
+      "viewpoints": true
+    },
+    "clinicWorkstations": {
+      "rooms": 11,
+      "computers": 13,
+      "screenSightlines": 13,
+      "devices": 23,
+      "entries": 11,
+      "views": 8
+    },
+    "clinicRoutes": {
+      "clinics": 11,
+      "staffRooms": 8,
+      "workstations": 13,
+      "bedSides": 8,
+      "wardrobeFronts": 8,
+      "fixtureApproaches": 30,
+      "wideAisles": 2,
+      "doorModes": 22,
+      "walkingSamples": 13676,
+      "routes": [
+        {
+          "name": "急诊妇科",
+          "target": "妇产科值班室",
+          "points": 161
+        },
+        {
+          "name": "心电图室",
+          "target": "心电科值班室",
+          "points": 191
+        },
+        {
+          "name": "急诊口腔科",
+          "target": "口腔科值班室",
+          "points": 175
+        },
+        {
+          "name": "胸痛卒中",
+          "target": "胸痛卒中科值班室",
+          "points": 155
+        },
+        {
+          "name": "急诊眼科",
+          "target": "眼科值班室",
+          "points": 158
+        },
+        {
+          "name": "急诊耳鼻喉科",
+          "target": "耳鼻喉科值班室",
+          "points": 161
+        },
+        {
+          "name": "清创室",
+          "target": "诊室内部",
+          "points": 81
+        },
+        {
+          "name": "急诊创伤科",
+          "target": "创伤科值班室",
+          "points": 172
+        },
+        {
+          "name": "急诊综合科",
+          "target": "诊室内部",
+          "points": 63
+        },
+        {
+          "name": "超声科",
+          "target": "诊室内部",
+          "points": 141
+        },
+        {
+          "name": "急诊儿科",
+          "target": "儿科值班室",
+          "points": 271
+        }
+      ]
+    },
+    "dentalUnit": {
+      "vertices": 24540,
+      "collisionSamples": 2147,
+      "renderedParts": 4,
+      "screenSightlines": 15,
+      "fullFootprint": true
+    },
+    "gynecologyPrivacy": {
+      "sightlines": 1032,
+      "aisleSamples": 11456,
+      "opaque": true,
+      "doorFullyOpen": true
+    },
+    "staffRooms": {
+      "rooms": 8,
+      "wardrobeSections": 8,
+      "signSightlines": 24
+    },
+    "pediatrics": {
+      "desks": 2,
+      "computers": 2,
+      "glassPanels": 2,
+      "transom": true,
+      "doorSign": true,
+      "doorModes": 2,
+      "viewpoints": 2,
+      "windowSightlines": 9
+    },
+    "doorModes": 3,
+    "connectedLobby": true,
+    "upperDoorsPreserved": true,
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloors": 12,
+    "nativeEventsPrevented": true,
+    "computerScreens": {
+      "perFloor": [
+        33,
+        18,
+        19
+      ],
+      "computers": 70,
+      "rays": 980
+    },
+    "facadeAndStairs": {
+      "joints": {
+        "junctionRays": 3384,
+        "slabTopRays": 889,
+        "setbackRays": 60,
+        "slabUndersides": 3
+      },
+      "tower": {
+        "floors": 12,
+        "windows": 564,
+        "solidBands": 1128,
+        "cornerRays": 1224,
+        "roofSamples": 3,
+        "views": 2,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "entrances": {
+        "doorPairs": 12,
+        "walkingSamples": 21282,
+        "supportSamples": 27,
+        "columnSamples": 12
+      },
+      "handrails": {
+        "junctions": 36,
+        "railSamples": 315,
+        "posts": 162
+      },
+      "soffits": {
+        "flights": 24,
+        "treads": 336,
+        "soffitSamples": 192,
+        "landingEdges": 12
+      },
+      "wallRails": {
+        "landings": 12,
+        "clearRays": 672
+      },
+      "enclosures": {
+        "floors": 3,
+        "wallRays": 3023,
+        "columnRays": 100,
+        "headerRays": 521,
+        "windowRays": 33,
+        "openLandingBoundaries": 22
+      },
+      "landingJoints": {
+        "platforms": 9,
+        "edgeRays": 262,
+        "reservedWallRays": 324
+      },
+      "travel": {
+        "routes": 6,
+        "walkingSamples": 7416,
+        "supportRays": 972,
+        "headroomRays": 972,
+        "minimumHeadroom": 2.25
+      }
+    },
+    "stairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "pharmacyAccess": {
+      "modes": 2,
+      "walkingSamples": 1138,
+      "supports": 7,
+      "edges": 4
+    },
+    "inpatientCanopy": {
+      "ceilingSamples": 30,
+      "columns": 2,
+      "modes": 2,
+      "walkingSamples": 1058,
+      "atrium": true
+    },
+    "sky": {
+      "pixels": 12288,
+      "blue": 9000,
+      "white": 3897,
+      "changing": 7058,
+      "occludedChanges": 0,
+      "continuous": true,
+      "medianFrameMs": 16.7,
+      "drawCalls": 1
+    },
+    "clinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": false
+    },
+    "careViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": false
+    },
+    "desktopDirectory": {
+      "groups": 16,
+      "rooms": 55,
+      "jumps": 55,
+      "touch": false
+    },
+    "mobileComputerScreens": {
+      "perFloor": [
+        33,
+        18,
+        19
+      ],
+      "computers": 70,
+      "rays": 980
+    },
+    "mobileCareSuite": {
+      "shafts": {
+        "shafts": 17,
+        "pipeShafts": 11,
+        "electricShafts": 6,
+        "doors": 17,
+        "trunks": 62,
+        "branches": 62,
+        "doorModes": 34
+      },
+      "staffMeeting": {
+        "staffBeds": 6,
+        "meetingChairs": 14,
+        "furnitureVertices": 174207,
+        "screenRays": 3,
+        "logoRays": 1,
+        "computerSupport": 2,
+        "dutyWardrobes": 3,
+        "routeSamples": 698,
+        "playerSteps": 4420,
+        "doorModes": 2,
+        "dutyTravel": {
+          "routeSamples": 243,
+          "playerSteps": 1504,
+          "doorModes": 2
+        },
+        "resusRestBeds": 2,
+        "resusRestTravel": {
+          "routeSamples": 152,
+          "playerSteps": 936,
+          "doorModes": 2
+        }
+      },
+      "serviceRooms": {
+        "rooms": 12,
+        "units": 32,
+        "geometryVertices": 328854,
+        "lowCollisionVertices": 192336,
+        "routeSamples": 1927,
+        "types": {
+          "hotWater": 1,
+          "cupCabinet": 1,
+          "ceilingRails": 2,
+          "dryingRack": 2,
+          "washTrough": 1,
+          "pantryCounter": 1,
+          "pantrySink": 1,
+          "mealCart": 1,
+          "linenCabinet": 2,
+          "cleanLinenCart": 1,
+          "janitorStation": 2,
+          "soiledCart": 4,
+          "soiledBin": 9,
+          "utilitySink": 4
+        }
+      },
+      "computerPeripherals": {
+        "computers": 70,
+        "hosts": 70,
+        "keyboards": 70,
+        "mice": 70,
+        "mousepads": 70,
+        "supportRays": 840,
+        "perFloor": [
+          33,
+          18,
+          19
+        ]
+      },
+      "officeDevices": {
+        "printers": 28,
+        "supportRays": 112,
+        "separationChecks": 660,
+        "inventory": [
+          {
+            "floor": 1,
+            "id": "cashier-accessible",
+            "placement": "opposite-end",
+            "at": [
+              15.6397,
+              0.776,
+              35.179
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "cashier-main",
+            "placement": "opposite-end",
+            "at": [
+              17.0412,
+              0.966,
+              35.179
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊妇科-1",
+            "placement": "return",
+            "at": [
+              3.68,
+              0.753,
+              8.895
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-心电图室-1",
+            "placement": "return",
+            "at": [
+              1.726,
+              0.753,
+              12.48
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊口腔科-1",
+            "placement": "opposite-end",
+            "at": [
+              3.83,
+              0.753,
+              15.6
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-胸痛卒中-1",
+            "placement": "return",
+            "at": [
+              2.15,
+              0.753,
+              18.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊眼科-1",
+            "placement": "return",
+            "at": [
+              3.005,
+              0.753,
+              25.16
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊耳鼻喉科-1",
+            "placement": "return",
+            "at": [
+              3.005,
+              0.753,
+              27.33
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-清创室-1",
+            "placement": "return",
+            "at": [
+              1.035,
+              0.753,
+              30.269
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊创伤科-1",
+            "placement": "return",
+            "at": [
+              2.475,
+              0.753,
+              35.215
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-1",
+            "placement": "return",
+            "at": [
+              1.096,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-2",
+            "placement": "return",
+            "at": [
+              3.395,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-超声科-1",
+            "placement": "return",
+            "at": [
+              14.41,
+              0.753,
+              12.002
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "station-resuscitation",
+            "placement": "return",
+            "at": [
+              25.82,
+              1.055,
+              19.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-west",
+            "placement": "opposite-end",
+            "at": [
+              49.68,
+              0.7525,
+              24.319
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-east",
+            "placement": "opposite-end",
+            "at": [
+              55.9164,
+              0.7525,
+              15.6164
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "ct-dr-window-report",
+            "placement": "opposite-end",
+            "at": [
+              29.02,
+              0.7525,
+              1.2
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "workpod-谈话间",
+            "placement": "opposite-end",
+            "at": [
+              11.245,
+              0.7525,
+              30.361
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-west",
+            "placement": "return",
+            "at": [
+              1.048,
+              5.253,
+              22.4
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-east",
+            "placement": "return",
+            "at": [
+              3.347,
+              5.253,
+              22.4
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "station-infusion",
+            "placement": "return",
+            "at": [
+              20.4,
+              5.555,
+              17.04
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "placement": "opposite-end",
+            "at": [
+              64.923,
+              5.2525,
+              6.904
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "placement": "opposite-end",
+            "at": [
+              64.244,
+              5.2525,
+              11.925
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-谈话",
+            "placement": "opposite-end",
+            "at": [
+              0.786,
+              5.2525,
+              33.973
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-ward",
+            "placement": "return",
+            "at": [
+              30.04,
+              10.055,
+              8.38
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-eicu",
+            "placement": "return",
+            "at": [
+              5.25,
+              10.055,
+              22.86
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "shared-office",
+            "placement": "cabinet",
+            "at": [
+              20.94,
+              9.86,
+              20.15
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "workpod-主任",
+            "placement": "opposite-end",
+            "at": [
+              20.19,
+              9.7525,
+              24.163
+            ]
+          }
+        ],
+        "phones": 43,
+        "phoneSupportRays": 172,
+        "phoneSeparationChecks": 1844,
+        "phoneInventory": [
+          {
+            "floor": 1,
+            "id": "cashier-accessible",
+            "at": [
+              15.4797,
+              0.776,
+              35.459
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "cashier-main",
+            "at": [
+              16.8812,
+              0.966,
+              35.459
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊妇科-1",
+            "at": [
+              4.055,
+              0.753,
+              8.895
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-心电图室-1",
+            "at": [
+              2.13,
+              0.753,
+              12.3
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊口腔科-1",
+            "at": [
+              4.3,
+              0.753,
+              15.61
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-胸痛卒中-1",
+            "at": [
+              2.51,
+              0.753,
+              18.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊眼科-1",
+            "at": [
+              2.48,
+              0.753,
+              25.93
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊耳鼻喉科-1",
+            "at": [
+              2.52,
+              0.753,
+              26.56
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-清创室-1",
+            "at": [
+              0.34,
+              0.753,
+              31.29
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊创伤科-1",
+            "at": [
+              3.2,
+              0.753,
+              35.18
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-1",
+            "at": [
+              1.45,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-急诊综合科-2",
+            "at": [
+              3.04,
+              0.753,
+              35.803
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "clinic-超声科-1",
+            "at": [
+              14.82,
+              0.753,
+              12.002
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "station-resuscitation",
+            "at": [
+              24.95,
+              1.055,
+              19.995
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-west",
+            "at": [
+              49.72,
+              0.7525,
+              23.319
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "imaging-reading-east",
+            "at": [
+              56.5953,
+              0.7525,
+              16.3518
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "counter-预检分诊-1",
+            "at": [
+              24.7059,
+              1.096,
+              40.9499
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "counter-预检分诊-2",
+            "at": [
+              23.6843,
+              1.096,
+              42.0483
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "ct-dr-window-report",
+            "at": [
+              30.27,
+              0.7525,
+              1.24
+            ]
+          },
+          {
+            "floor": 1,
+            "id": "workpod-谈话间",
+            "at": [
+              11.125,
+              0.7525,
+              30.671
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-west",
+            "at": [
+              1.948,
+              5.255,
+              21.251
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "pediatrics-east",
+            "at": [
+              2.447,
+              5.255,
+              21.251
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "station-infusion",
+            "at": [
+              20.42,
+              5.555,
+              18.2
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-采样-1",
+            "at": [
+              20.79,
+              5.596,
+              1.5575
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-采样-2",
+            "at": [
+              20.79,
+              5.596,
+              2.7425
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "at": [
+              64.803,
+              5.2525,
+              7.214
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-办公",
+            "at": [
+              64.124,
+              5.2525,
+              12.235
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "workpod-谈话",
+            "at": [
+              0.666,
+              5.2525,
+              34.283
+            ]
+          },
+          {
+            "floor": 2,
+            "id": "counter-护士站-1",
+            "at": [
+              7.801,
+              5.596,
+              38.641
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-ward",
+            "at": [
+              29.99,
+              10.055,
+              10.5
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "station-eicu",
+            "at": [
+              4.55,
+              10.055,
+              22.86
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-1",
+            "at": [
+              15.1294,
+              9.7525,
+              19.1289
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-2",
+            "at": [
+              15.9794,
+              9.7525,
+              18.2789
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-3",
+            "at": [
+              16.8294,
+              9.7525,
+              17.4289
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-4",
+            "at": [
+              18.137,
+              9.7525,
+              20.429
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-5",
+            "at": [
+              18.137,
+              9.7525,
+              21.629
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-6",
+            "at": [
+              18.137,
+              9.7525,
+              22.809
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-7",
+            "at": [
+              18.776,
+              9.7525,
+              19.509
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-8",
+            "at": [
+              18.776,
+              9.7525,
+              20.709
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-physicians-9",
+            "at": [
+              18.776,
+              9.7525,
+              21.889
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-eicu-office-1",
+            "at": [
+              15.79,
+              9.7525,
+              37.6
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "office-eicu-office-2",
+            "at": [
+              16.71,
+              9.7525,
+              38.28
+            ]
+          },
+          {
+            "floor": 3,
+            "id": "workpod-主任",
+            "at": [
+              20.07,
+              9.7525,
+              24.473
+            ]
+          }
+        ]
+      },
+      "imagingReading": {
+        "rooms": 2,
+        "desks": 5,
+        "chairs": 5,
+        "beds": 4,
+        "cabinets": 2,
+        "geometryVertices": 40321,
+        "accessSamples": 2333
+      },
+      "eicuRestroom": {
+        "seated": 1,
+        "basins": 1,
+        "partitions": 4,
+        "openLeaves": 2,
+        "shower": 1,
+        "routeSamples": 205
+      },
+      "offices": {
+        "rooms": 2,
+        "desks": 11,
+        "chairs": 11,
+        "computers": 11,
+        "cabinets": 2,
+        "printers": 1
+      },
+      "privateRestrooms": {
+        "rooms": 4,
+        "seated": 1,
+        "squat": 3,
+        "boundSamples": 16,
+        "retainedWardBasins": 3
+      },
+      "accessibleIcon": {
+        "silhouettes": 3,
+        "minimumPixels": 24,
+        "largeHollowWheel": true
+      },
+      "restroomSigns": {
+        "entries": 18,
+        "headers": 18,
+        "badges": 18,
+        "readableFaces": 36,
+        "womenPublicEntries": 2
+      },
+      "ultrasoundRest": {
+        "beds": 1,
+        "opaqueCurtains": 3,
+        "entranceWidth": 0.82,
+        "routeSamples": 123,
+        "privacyRays": 7
+      },
+      "equipment": {
+        "rooms": 17,
+        "units": 29,
+        "network": 3,
+        "server": 3,
+        "ups": 4,
+        "battery": 4,
+        "fresh": 5,
+        "exhaust": 2,
+        "hvac": 1,
+        "lamps": 192,
+        "changedLamps": 174
+      },
+      "dutyLayouts": {
+        "rooms": 8,
+        "beds": 11,
+        "desks": 4,
+        "wardrobes": 8,
+        "bedside": 4,
+        "reachableBeds": 11
+      },
+      "infusion": {
+        "adultSeats": 42,
+        "childSeats": 10,
+        "stands": 52,
+        "hooks": 208,
+        "casters": 50,
+        "bagSupports": 52,
+        "lowVertices": 1608788,
+        "roomVertices": 1608788,
+        "separationPairs": 1891,
+        "aisleSamples": 5021,
+        "seatApproaches": 52,
+        "playerSteps": 31588,
+        "doorModes": 2,
+        "wardStands": 7,
+        "wardLowVertices": 130494
+      },
+      "critical": {
+        "beds": 26,
+        "rails": 104,
+        "railOpenings": 104,
+        "controls": 104,
+        "mattressSegments": 104,
+        "casterSets": 104,
+        "lowVertices": 1542158,
+        "eicuBridges": 7,
+        "suspensionPoints": 14,
+        "terminals": 14,
+        "aisleSamples": 789,
+        "playerSteps": 2488,
+        "resuscitationBeamsRetained": 16
+      }
+    },
+    "mobileClinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": true
+    },
+    "mobileCareViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": true
+    },
+    "mobileDirectory": {
+      "groups": 16,
+      "rooms": 55,
+      "jumps": 55,
+      "touch": true
+    },
+    "mobileStairEntries": {
+      "navigation": {
+        "entries": 7,
+        "modes": 14,
+        "walkingSamples": 4422,
+        "floorSamples": 90,
+        "basementWalls": 19
+      },
+      "rendering": {
+        "floors": 3,
+        "frames": 72,
+        "floorPixels": 648,
+        "conflictingPixels": 0
+      }
+    },
+    "mobileOutdoor": {
+      "pharmacy": {
+        "modes": 2,
+        "walkingSamples": 1138,
+        "supports": 7,
+        "edges": 4
+      },
+      "canopy": {
+        "ceilingSamples": 30,
+        "columns": 2,
+        "modes": 2,
+        "walkingSamples": 1058,
+        "atrium": true
+      },
+      "sky": {
+        "pixels": 12288,
+        "blue": 9621,
+        "white": 3132,
+        "changing": 6299,
+        "occludedChanges": 0,
+        "continuous": true,
+        "medianFrameMs": 16.7,
+        "drawCalls": 1
+      }
+    },
+    "mobileFacadeAndStairs": {
+      "joints": {
+        "junctionRays": 3384,
+        "slabTopRays": 889,
+        "setbackRays": 60,
+        "slabUndersides": 3
+      },
+      "tower": {
+        "floors": 12,
+        "windows": 564,
+        "solidBands": 1128,
+        "cornerRays": 1224,
+        "roofSamples": 3,
+        "views": 2,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "entrances": {
+        "doorPairs": 12,
+        "walkingSamples": 21282,
+        "supportSamples": 27,
+        "columnSamples": 12
+      },
+      "handrails": {
+        "junctions": 36,
+        "railSamples": 315,
+        "posts": 162
+      },
+      "soffits": {
+        "flights": 24,
+        "treads": 336,
+        "soffitSamples": 192,
+        "landingEdges": 12
+      },
+      "wallRails": {
+        "landings": 12,
+        "clearRays": 672
+      },
+      "enclosures": {
+        "floors": 3,
+        "wallRays": 3023,
+        "columnRays": 100,
+        "headerRays": 521,
+        "windowRays": 33,
+        "openLandingBoundaries": 22
+      },
+      "landingJoints": {
+        "platforms": 9,
+        "edgeRays": 262,
+        "reservedWallRays": 324
+      },
+      "travel": {
+        "routes": 6,
+        "walkingSamples": 7416,
+        "supportRays": 972,
+        "headroomRays": 972,
+        "minimumHeadroom": 2.25
+      }
+    },
+    "offlineDirectory": {
+      "groups": 16,
+      "rooms": 55,
+      "jumps": 55,
+      "touch": false
+    },
+    "offlineGlazingViews": [
+      {
+        "floor": 1,
+        "room": "心电图室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 1,
+        "room": "CT / DR 控制室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 2,
+        "room": "DSA 控制室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 2,
+        "room": "男更衣室",
+        "source": "public-room-map-and-real-mouse-input"
+      },
+      {
+        "floor": 3,
+        "room": "急诊病房 · 五人间",
+        "source": "public-room-map-and-real-mouse-input"
+      }
+    ],
+    "offlineClinicalUI": {
+      "controls": 4,
+      "actions": 10,
+      "touch": false
+    },
+    "offlineCareViews": {
+      "views": 8,
+      "roomViews": 5,
+      "inspectionViews": 3,
+      "touch": false
+    },
+    "offlineReviewNavigation": {
+      "source": "room-map-and-real-keyboard-input",
+      "segments": 33,
+      "developmentInterfaceAbsent": true
+    },
+    "offlineInspectionViewsExcluded": true
+  },
+  "medicalDoorUI": {
+    "pedals": 6,
+    "handles": 5,
+    "swings": 1,
+    "touch": false
+  },
+  "desktopMobileSignTextures": true,
+  "mobileTouch": true,
+  "mobileDentalUnit": {
+    "vertices": 24540,
+    "collisionSamples": 2147,
+    "renderedParts": 4,
+    "screenSightlines": 15,
+    "fullFootprint": true
+  },
+  "mobileMedicalDoorUI": {
+    "pedals": 6,
+    "handles": 5,
+    "swings": 1,
+    "touch": true
+  },
+  "mobileDsaSuite": {
+    "equipment": 15,
+    "walkingSamples": 593,
+    "entrySamples": 110,
+    "screenRays": 9,
+    "originalDoors": 3,
+    "noteArtifactsClear": true,
+    "beamAligned": true,
+    "bedInOrbitCentre": true,
+    "frontalView": true,
+    "connectedJoints": 9,
+    "tableSupportJoints": 2,
+    "equipmentVertices": 38886,
+    "observationRays": 30,
+    "singleObservationPane": true,
+    "consoleDisplays": 2,
+    "consoleFacesWindow": true,
+    "trolleySupportSamples": 140
+  },
+  "mobileClinicalSuite": {
+    "scrub": {
+      "stations": 4,
+      "taps": 8,
+      "accessorySightlines": 12,
+      "basinDepthRays": 8,
+      "approachSamples": 4
+    },
+    "operating": {
+      "equipment": 13,
+      "clearanceSamples": 726,
+      "playerSteps": 4520,
+      "doorModes": 2,
+      "equipmentVertices": 170602,
+      "screenRays": 99,
+      "recessRays": 4,
+      "warmingRays": 2,
+      "supportSamples": 558,
+      "controls": 2
+    },
+    "dsaFittings": {
+      "equipmentVertices": 126586,
+      "screenRays": 90,
+      "catheterPackages": 3,
+      "cavityRays": 7,
+      "playerSteps": 5714,
+      "doorModes": 2,
+      "controls": 2,
+      "insetApproachSamples": 279
+    },
+    "shell": {
+      "rooms": 2,
+      "wallSections": 8,
+      "cornerRays": 56,
+      "coveRays": 150,
+      "insets": 13,
+      "insetVertices": 86032,
+      "portableVertices": 220710,
+      "heightAwarePedals": 6
+    }
+  },
+  "mobileMedicalTrackRendering": {
+    "tracks": 5,
+    "frames": 90,
+    "capPixels": 810,
+    "conflictingPixels": 0
+  },
+  "mobileEicuGlazing": {
+    "glassSightlines": 54,
+    "sillFaces": 36,
+    "storeWallFaces": 24,
+    "collisions": 9,
+    "doorModes": 6,
+    "walkingSamples": 126
+  },
+  "mobileGlazingAudit": {
+    "screens": {
+      "glassSightlines": 114,
+      "sillFaces": 24,
+      "collisions": 19,
+      "privacyPanes": 4,
+      "doorModes": 4,
+      "walkingSamples": 84
+    },
+    "assemblies": {
+      "windows": 164,
+      "partitions": 4,
+      "fireRatings": 20,
+      "opticalRays": 1008,
+      "frameEdgeRays": 6048,
+      "wallSections": 180,
+      "revealRays": 834,
+      "jointRays": 600,
+      "collisionSamples": 164,
+      "flushJambRays": 36,
+      "clearWindowEndRays": 594
+    },
+    "exterior": {
+      "sightlines": 60,
+      "protectedWallFaces": 12
+    },
+    "northFireWindows": {
+      "addedPanes": 20,
+      "northBays": 2,
+      "sightlines": 60,
+      "sillHeads": 20,
+      "collisions": 30
+    },
+    "all": {
+      "windows": 166,
+      "serviceWindows": 2,
+      "glassPartitions": 4,
+      "addedFireWindows": 20,
+      "sightlines": 7272,
+      "clearSightlines": 6848,
+      "retainedJunctionHits": 156,
+      "radiationClosureHits": 144,
+      "furnitureHits": 139,
+      "clinicalEquipmentHits": 10,
+      "retainedJunctions": [
+        "1F 东南斜窗内SLF送风井围墙",
+        "1F 天井南窗端横墙",
+        "1F 西侧创伤科横墙",
+        "1F 西侧妇科横墙端部",
+        "1F 西侧真实结构柱",
+        "1F 西侧耳鼻喉科横墙",
+        "2F 东南斜窗内真实横墙",
+        "2F 南侧排烟长窗内真实结构柱",
+        "2F 南外窗内横墙回折",
+        "2F 天井南侧600×102mm短墙",
+        "2F 天井南窗端横墙",
+        "2F 西侧洗消及手术横墙",
+        "2F 西侧窗边102mm短墙",
+        "3F 东侧病房分隔墙",
+        "3F 东南斜窗内横墙及端部回折",
+        "3F 北侧病房卫生间侧墙",
+        "3F 南侧病房分隔墙",
+        "3F 天井南侧600×102mm短墙",
+        "3F 天井南窗端横墙",
+        "3F 西侧病房横墙"
+      ],
+      "furnishings": [
+        "1F 创伤科值班室 · 床尾衣柜",
+        "1F 口腔科值班室 · 床尾衣柜",
+        "1F 女卫生间 · 蹲式厕位",
+        "1F 妇产科值班室 · 床尾衣柜",
+        "1F 心电科值班室 · 床尾衣柜",
+        "1F 抢救床 15",
+        "1F 更衣室 · 室内陈设",
+        "1F 男卫生间 · 蹲式厕位",
+        "1F 眼科值班室 · 床尾衣柜",
+        "1F 耳鼻喉科值班室 · 床尾衣柜",
+        "1F 胸痛卒中科值班室 · 床尾衣柜",
+        "2F 儿科值班室 · 床尾衣柜",
+        "2F 室内家具",
+        "2F 工具间 · 室内陈设",
+        "3F EICU 1 · 双端悬吊桥式吊梁",
+        "3F EICU 2 · 双端悬吊桥式吊梁",
+        "3F EICU 4 · 双端悬吊桥式吊梁",
+        "3F EICU 6 · 双端悬吊桥式吊梁",
+        "3F EICU 7 · 双端悬吊桥式吊梁",
+        "3F 卫生间 · 蹲式厕位",
+        "3F 库房 · 室内陈设",
+        "3F 病房床位",
+        "3F 风机房 · hvac 2"
+      ]
+    }
+  },
+  "offline": true,
+  "offlineMovement": true,
+  "offlinePharmacy": true,
+  "offlineEicu": true,
+  "offlinePediatrics": true,
+  "offlineClinicViews": 9,
+  "offlineDentistry": true,
+  "offlineMedicalViews": 4,
+  "screenshotCount": 317,
+  "developmentMode": "full reference model (?scene=full), not the streaming memory measurement",
+  "productionMode": "offline streaming artifact with no development scene interface"
+}

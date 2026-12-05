@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-06",
+  "version": "1.13.0",
+  "result": "passed",
+  "checkedApplicationCommit": "7d7c928ec254d2d51bfbc211a4098583425d5286",
+  "baselineCommit": "b526f6f7e278cb8fb4c1fac9a09c7fa5a8abbff2",
+  "offlineBytes": 1636988,
+  "offlineSHA256": "d5a1360320dc552dbe07394aedf9134786a7d7c07a593517d9a39aa36913c944",
+  "releaseArtifactMatchesTestedApplication": true,
+  "standardChecks": [
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/check_resources.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/check_navigation.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/check_clearance.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 scripts/check_plans.py",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 scripts/check_scene.py",
+      "exitCode": 0
+    }
+  ],
+  "browserChecks": [
+    {
+      "command": "node scripts/check_streaming.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/check_browser.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/check_memory.mjs",
+      "exitCode": 0
+    }
+  ],
+  "protectedCADUnchanged": true,
+  "sourceSHA256": {
+    "src/assets/hospital-logo.jpg": "017909de7fe78de189776ce6c3226b8beea30f1d1a06d0ed64134eab355559d1",
+    "src/building.js": "9bfb5b3af98e891dc83c3f28098215662638e5471d7edcce91eda0388b1b345c",
+    "src/clearance.js": "256b254c4bed64cb7f63681cf5ae164e94d0873d68fe3d55a9f92d70a5c380ac",
+    "src/clinic-duty-rooms.json": "1d98ad182a2946e637b9e4f9ef7edde2ecd06cda1dfa127dbe9aa03d11270660",
+    "src/clinical-insets.js": "a712bccb7fa6cd79b42186383199fc2b3f99b7fc45bf10a34738f4e1b64c39ee",
+    "src/clinical-layout.js": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0",
+    "src/clinical-models.js": "2dd97d54d7f513ad5bd8045ca008894cf59ff66f954377889bbc328d142ee22c",
+    "src/clinical-shell.js": "ac5eab0370800259ad3799678815bb4e7207a7d03906e6ae8209bfc89b3c4f0d",
+    "src/clinical-wall.js": "57b93b3287d116295eb3113547ac7db21a41fd8bc6e37b5c2dd01d16c73eb99e",
+    "src/clinics.js": "bd31844166062a84af43c53f064b424ec37ea2537d55b39021543df7de9fc834",
+    "src/critical-care-bed.js": "2c783537c7984752456d3d191932fdd9609d6e1927614a3e4c5258cb7ac8da3f",
+    "src/doors.js": "3d321258eb736d72bb0e8825860e53fc2b29fe7ad7e0113394df7943dfd03942",
+    "src/dsa-fittings.js": "a91009e37658390cad2cd6638070c7f06b53d8339e0c96c05f0a339f48d5cac2",
+    "src/dsa.js": "a230658b57ce84b321665c468bf7fdc919b7b458e5496281f03ab0f8d8f5405c",
+    "src/duty-room-layouts.json": "0bf61ddbaa4c6b07b3a472283bf486102b16c17dcf5078eef12679ca4bf10136",
+    "src/eicu-pendant.js": "9ff9964760597390a967c0f8ad9505d74d905812dae3a18498313a3c6dcffba3",
+    "src/eicu-restroom.js": "dae2351339f1bcec0fa1a11a1fe89d3da89bd5535c0cba4d134b97c99dbb6087",
+    "src/elevators.js": "e90d678cc39093be3815826f831f1f3dd73b5789b3df37388d360234a9f4ec94",
+    "src/equipment-rooms.js": "a46a4237e6aa54fdc37358a34fbb4f88aef09e2053329f4007d44fa7125ffb6a",
+    "src/exterior.js": "fcb52e56f6bf713f3598436935c43f743e82905f7dd14715beb647a7cfc415d0",
+    "src/facade.js": "ff102f754ec615d451f5a0479231220321e467fdb22144422b7ec81e76f69176",
+    "src/finishes.js": "8cabb6d80a57b14830256774a07cdd0cc18283caebf2bea11eb49730ff7eb9b5",
+    "src/geometry.js": "b572366351361ec8508778f0ec1f5fc336b74bd9b260f1ca3de31f2257f028b5",
+    "src/i18n.js": "ba67d39e8e55d2712ccef1305717ce66405cd67f5d274fc8981ff128605b6a00",
+    "src/icons.js": "f9c7015e9831609eaa62547225010e46636b12bc20674a84a29fb82cadbb69d8",
+    "src/imaging-reading-layouts.json": "8631d587229a5d4c08abb2823c65bc8819f29e70aadc721f5e34419469c755dd",
+    "src/imaging-reading.js": "9c5d31f6fa5d7431ade729567488d0d1434b84dacfc86640548781c6d673edae",
+    "src/infusion-furniture.js": "31ad4f815b023c83d6cf306c6f6e224fe59861126aefde285db6a8aef810e63f",
+    "src/infusion-layout.js": "913591ae9b99711d6cc13e09bd4b018adaa9655a60b043b6fbe8a04d5d1555cc",
+    "src/interior.js": "189ff5fd304bcaeb78322631b8bf637ed03ea9d24846141872ad5a2a8049e048",
+    "src/main.js": "8746f1a54da0d8eed1bec0fb278ddd01435309f3ef4a2da2df991d7999a34872",
+    "src/materials.js": "4211ce10e1002cfc4581dfc956289549949270040cb7ed9e46fc2319afd20886",
+    "src/medical-doors.js": "6b687a9abce1087bc0c0441a47463680161c9417cfd26b5392cbd27a97328c9c",
+    "src/meeting-room.js": "474394e31f6d0b4ad0573edfec10f6f26bdfd08e7444c3c52bc03fd8101492ee",
+    "src/nurse-stations.js": "dd92eb1e262ce3a18840d15e585ac1edafdc7c5d07adbaa0cf1babb17f2d964e",
+    "src/office-devices.js": "98444d469b2b2f883d726a92946511af92eac658525ccc1f0b0d1c301a3a1b82",
+    "src/office-layouts.json": "852464e9a78023b72c568c19fdf5d321d0a1e94ffd52ccff0c14ac5b557db24c",
+    "src/offices.js": "d1dd269fa8bf775de60309130f90ca7a5ccd11b8c3da4d6f2a6e96b5b9dbcdaa",
+    "src/operating-room.js": "8c51e2d497f7497ec000db18cf5777d0c30aa783c3dfd686451a4cf1a53e3fe0",
+    "src/outdoor-access.js": "7afc9f29ea46d3479828d2373fd821f95bd2a2d0195e116868a10e771ebe5917",
+    "src/pharmacy.js": "bca9e971edcbb677cabda82060a545f73fad57b3bbcb80d4d5f0d7d6fbd60fc9",
+    "src/plan-data.json": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006",
+    "src/plan.js": "b1d170b48859cc2c499c1e03272130885615f7a6c1e7294231c4097bc65cefb6",
+    "src/player.js": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e",
+    "src/private-restrooms.js": "386084f2afd44bb080587a6a2a7d4b67274379696d9ab2fee2fc29b724e44cab",
+    "src/private-restrooms.json": "ce8be1c9617771840df867c437302c6389e6217386b27ad769e2b31073d06b53",
+    "src/props.js": "efbffb0acfdd131e16cea7b6026c43b18dbcdfdcf4a3aca58dffaef5d83548c1",
+    "src/resources.js": "c4720a743ac3a085dbcdd2a98982f568fbfd2ce137fe1b669c603b5ec776147f",
+    "src/restrooms.js": "5d42e76d2e0b46fd5fa73d902917a95aa11bec55d903c9953d237c0c9b2c4113",
+    "src/routes.js": "fd4e9f2609e4a401498ef8576a674f98af79ffc37bb107af832eaf680a511278",
+    "src/scrub-stations.js": "ac0518f82c8d17a2a4e724f734671d528aeeaee3a0a45deaf2f463977d7e4de6",
+    "src/service-room-layouts.json": "d4e627ebb61ad7b1e7fbc94c9fdc7bddfcbec02d0f692dc3bcc632b755a537c0",
+    "src/service-rooms.js": "9cb733eb60810512db0974a408faeb52a3be07ad11a508fd22e6c4c5affb9e8d",
+    "src/service-shafts.js": "fadebdd6563590d7eb05f0aaf6a1b116ee2d9a824361a596f4c6c88161a09948",
+    "src/sky.js": "af45d180317c82c07b93659f8f2e1ad123f12284d7455fbca228a0e30fd7221a",
+    "src/staff-furniture.js": "0f49260aeff486714b7799474a057788242302dd0857a88e1dd5544a1358a95f",
+    "src/stair-enclosure.js": "7081c9836a218aba4ca04ba2529fdfba0ed44cab880df47ba9a738335ce0afe9",
+    "src/stairs.js": "8d85fb0160152dc3184b8df4871e6fa2800a5d352495d0e1ba0e87896df828ab",
+    "src/stairs.json": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+    "src/streaming.js": "bd964c8d56b94393984aaafa3b04a3c45871de24dd62ceb22a75b4ce76ea8410",
+    "src/styles.css": "224cd0ee68b3065eca0af36bda567b18cdb66b3d815c2312dd55aa8c118e1a9d",
+    "src/support-room-props.js": "d7653b53028a9a8be2c73beba80d7185c6aaccb634afaac9b9b50916323445bb",
+    "src/surgical-equipment.js": "5f94cf3f54a2817a3bf12032710acdb1e9a49aec7b625a56df17e3083e74b5ff",
+    "src/surgical-light.js": "3ae4a760d2ff2866d6271ded1af155d454586bcbbb946a9d91eb142b17ab0693",
+    "src/ui.js": "d23bb156391e52c83a63f113e80c483c695f4d21dc02a6c5353b48e4fdad35f4",
+    "src/wall-fixtures.js": "131a1fc4b701e793f239226b03d9925f7aaa6d4907165893a6dbd337b6bcadc5",
+    "src/ward-handrails.js": "d39e5850d489c39f29e837fb8e68e6be12ad7d440c082d2541bde159a039ac63",
+    "src/wayfinding.js": "3c8be76cf03a06aed8b14ae0f4f3f192ed56d37898fb0a830cdd2f9aafde9f94",
+    "src/window-assemblies.js": "27f4dbfb426e57c029f33e8b95072151f08697ee132db382617dec6949b86415"
+  },
+  "checkScriptSHA256": {
+    "scripts/browser-session.mjs": "de669d6c1002b616fa464b1b0ca0ba9448b99fc7d03445ffeda3137070a7b7ea",
+    "scripts/check_accessible_icon.mjs": "076041ae9683b02dd51a5f08fdd11c72391cc82560c7e9fa188b75abfa83ed94",
+    "scripts/check_browser.mjs": "4ce66c354483390bf44de1f8e3cdffc7b7e106cdf2244372b4615abb5c481f07",
+    "scripts/check_care_spaces.mjs": "481aca79c592228a2726f5d8f4ff173f1f5bcd0315056a4f3a3c0c735e228029",
+    "scripts/check_clearance.mjs": "c87455ba482d8b1ff272ef79a398d02c141dec1941875d7671b4f77e68bc14b9",
+    "scripts/check_clinic_privacy.mjs": "afcda86c653010d0342a9be459a02d681db17fc22ae73940d610bd8d79a57063",
+    "scripts/check_clinic_routes.mjs": "744b98383f9ab123b70bba76026d28ead8f2c77fbe4cdc91b56e0190cc5d5d6d",
+    "scripts/check_clinical_shell.mjs": "4bd1c1d28fe7fcf16ed595a39f98e6646eae431927f10e3c5e1cb15d63553e0e",
+    "scripts/check_computer_peripherals.mjs": "52ebb5557d10a51fb37808ded5719d1ffbbac2944493a97a9917eaf34e6f5595",
+    "scripts/check_computer_screens.mjs": "fbc5bd8489f1e86ad111ad140005c50850c97363a25d0183055b51b28f5fb3c8",
+    "scripts/check_critical_care.mjs": "a843ff157b7c8852e6d37bc4529d2a0ca82e2021ae41c9ca9808b6584e49f5b7",
+    "scripts/check_dental_unit.mjs": "24e283d502049e520e87f41ba5779032cc9eec7e593f7f53171848e90cd3f4cf",
+    "scripts/check_dsa_suite.mjs": "225f47065c34499cd69f92be9fb8e53f13131f9c0dce1bd310e9714249eaaee0",
+    "scripts/check_duty_layouts.mjs": "80285aa99c892e17f28307bdc20279203a9726a013187dd00470ed67a401b7ef",
+    "scripts/check_eicu_restroom.mjs": "baccc338732f78b3e4613e7f93010d1ae44bd7069c091c1d51b9c8d8d7a88799",
+    "scripts/check_equipment_rooms.mjs": "217aa4d00db596dabfc1a41fe7afb5d16dfed3462878c20131adb81fafb1f0af",
+    "scripts/check_facade.mjs": "61ab82f473673700d30a5700f7802c01d639d977eb4fb5b076dac71d5a7c6724",
+    "scripts/check_glazing_audit.mjs": "c44306f1f8f3e1fabfdda30f9bade7a64c25e650f19200bbe4cb4bacf08c207b",
+    "scripts/check_imaging_reading.mjs": "85a61490a67ec5616e25d47950bdf8e59a3699ee3701bfba99b57edc3f4cdd52",
+    "scripts/check_infusion_suite.mjs": "aa2de8beb095f56cbaad14f58df5225cf0240cb70b6c2ffdf75dbf2dc2461c0c",
+    "scripts/check_input.mjs": "376f2f87525d91bd8da1bd373022e20e87bb223d2e85e8238c1a5896511cd96f",
+    "scripts/check_medical_doors.mjs": "bf0b04ae56d766a223a17445015323eafc517faac12596c99e9d70e092d870f4",
+    "scripts/check_memory.mjs": "76b463cde3065a2fe4eb80717b32979807b4cc97ca2ae7074d754b244f940509",
+    "scripts/check_navigation.mjs": "fce8dab3fb0d5db3969d5120cb02f131b580c00ff292d6d3c63f2be7fa94e81a",
+    "scripts/check_office_devices.mjs": "798789672f675e05223085ff8bc998d9906569dd8b2222e01fc6d9ece52b4739",
+    "scripts/check_offices.mjs": "51f16b290929a0b836e8c9458aadce01d60061834dbdef6f00438aa79f057517",
+    "scripts/check_operating_room.mjs": "99ebb9ad061be8fb2e4a81de850701a8842fc2a0bb7d9874e6ddcaa34689c3c1",
+    "scripts/check_outdoor.mjs": "e30429ea35b0483b6935be7935745f277c4ad07ddfd675e0a34c1d74be09e796",
+    "scripts/check_pharmacy.mjs": "e6c26806da1f5145453e9ede8352d80556fd902d48637d208a96f001da1c075b",
+    "scripts/check_private_restrooms.mjs": "9bb78662a566ce7d67ce6fc70e57dd065e1cf8d15cc188c49299bcae157002ef",
+    "scripts/check_resources.mjs": "5d310fa50c663bda392a11436c399f6d4d7a005d501e31b52358e746279f6e5f",
+    "scripts/check_restroom_signs.mjs": "6ce0f46c0cbfae3b9e232032f3aad29c6fbb6e99ea439c495f494e39a9c69744",
+    "scripts/check_restrooms.mjs": "0c9c5e0ab92e29da58ccc9304aeb2cb8cc32691351211b1e7ee0f8ec40133229",
+    "scripts/check_room_labels.mjs": "64d920d90c8411a59678b7c81df392c43f6a7baad484497dd0d72636c6e3b001",
+    "scripts/check_routes.mjs": "e2a9950593915394b4f89e4b33565d3f1201343ed04051ed156f4419ce1fa8e5",
+    "scripts/check_scrub_stations.mjs": "3141de7b6470caed997be67731be0b40ab0a7b2fe8f58f8356ca8c936f9d69f8",
+    "scripts/check_service_rooms.mjs": "e7dc108e44b0ffb3074b3b281d81faf7243e80f17b4776e729e99f2677317fe6",
+    "scripts/check_service_shafts.mjs": "7aae02e11ca5ec05ec26e409430126cd3cec178a940f9d0740305f9a0587fc59",
+    "scripts/check_sky.mjs": "08673595010800306f1371af41891cff922aafb274b3a7bfe337eab44fb18983",
+    "scripts/check_stair_details.mjs": "76e00cb2c599f252c37e249ab025cd521643f30571d9a1cd7b94866e92f4b909",
+    "scripts/check_stair_enclosures.mjs": "1df78fec691848151a8a57d0440a5ab4a5d40ed2986fc5cc5c44a9109eeb743d",
+    "scripts/check_stair_entries.mjs": "9d34573b47428d44923fa6677ce7ae31cbcb7eddc172dc1a8e2a07a612cc126b",
+    "scripts/check_stair_travel.mjs": "5b1134367c47645ec0b0a1eb2973840d382716daf6c410dcc2669c12a5e7e2fd",
+    "scripts/check_stream_navigation.mjs": "d5b520697fd6e8ccb2c08e7ee43a8037435966738a27bb43dcbda9edee2f4737",
+    "scripts/check_streaming.mjs": "b139b3c1fbe62b7d3641545961091dc2662f6bec02213c2acc49f1851b3f6921",
+    "scripts/check_surfaces.mjs": "e56a1a00035a3df4414cb5edec7d9db8093291a7f320d1836218da9f8b127dfc",
+    "scripts/check_ultrasound_rest.mjs": "915cd20e0533a2112ad93a642aab1ca363bd208412454d4c83b4d7bb7b4658bb",
+    "scripts/check_wayfinding.mjs": "ed40a5bafc64337de00c96a0a37ade5c4119aa3f3d45b8082ab739dd7477f888",
+    "scripts/check_window_assemblies.mjs": "0cd23e3d085ad6e510341ce2df296fc475fbf2982d271509ea6ca8af26b4e948",
+    "scripts/review-viewpoints.mjs": "7135a3233474dca67208146ebe4085d9c13e53319fea2823b6d11e115a983104"
+  },
+  "limitations": [
+    "Chrome touch emulation is not an iPhone/Safari measurement.",
+    "RSS and buffer/canvas estimates overlap and must not be added.",
+    "Memory measurements are ready-state samples, not all-session peaks.",
+    "Full reference geometry and streaming runtime are verified by separate suites."
+  ],
+  "supersededAttempts": [
+    {
+      "result": "not accepted",
+      "reason": "Screenshot command timeout during an earlier full run."
+    },
+    {
+      "result": "not accepted",
+      "reason": "Development hot reload interrupted an earlier full run; final full run used stable source."
+    },
+    {
+      "result": "not accepted",
+      "reason": "Legacy sign pixel sampling assumed desktop texture size; final full run validates normalized palette sampling and touch dimensions."
+    }
+  ]
+}

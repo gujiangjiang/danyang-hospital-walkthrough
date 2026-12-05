@@ -1,0 +1,90 @@
+[
+  {
+    "label": "baseline",
+    "url": "1.12.0/dist/index.html",
+    "browser": "Chrome/158.0.8127.108",
+    "device": {
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "touch": true
+    },
+    "readyAtMs": 5200.79999999702,
+    "coarse": true,
+    "canvasCount": 403,
+    "canvasRGBABytes": 331366656,
+    "gpuBufferBytes": 131782100,
+    "gpuBufferCount": 14973,
+    "longestTaskMs": 4874,
+    "longTasks": [
+      {
+        "start": 93,
+        "duration": 4874
+      },
+      {
+        "start": 4967,
+        "duration": 72
+      }
+    ],
+    "heap": {
+      "usedSize": 70560912,
+      "totalSize": 111476736,
+      "embedderHeapUsedSize": 32606768,
+      "backingStorageSize": 268448183
+    },
+    "largestRendererRSSBytes": 889536512,
+    "gpuProcessRSSBytes": 429686784,
+    "note": "Mac Chrome touch emulation, not an iPhone measurement. RSS values include engine/driver overhead and must not be added to the buffer/canvas estimates.",
+    "artifactSHA256": "6fe0c4341076e099ad180bf27b9e4fc3b04ac8176f7d6ff570a83620e290463e"
+  },
+  {
+    "label": "current",
+    "url": "dist/index.html",
+    "browser": "Chrome/158.0.8127.108",
+    "device": {
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "touch": true
+    },
+    "readyAtMs": 826.7000000029802,
+    "coarse": true,
+    "canvasCount": 206,
+    "canvasRGBABytes": 40256320,
+    "gpuBufferBytes": 10330950,
+    "gpuBufferCount": 2144,
+    "longestTaskMs": 199,
+    "longTasks": [
+      {
+        "start": 83.5,
+        "duration": 199
+      },
+      {
+        "start": 338.5,
+        "duration": 59
+      },
+      {
+        "start": 401.40000000596046,
+        "duration": 57
+      },
+      {
+        "start": 470.59999999403954,
+        "duration": 66
+      },
+      {
+        "start": 701.7000000029802,
+        "duration": 68
+      }
+    ],
+    "heap": {
+      "usedSize": 23681356,
+      "totalSize": 26017792,
+      "embedderHeapUsedSize": 16457072,
+      "backingStorageSize": 23579464
+    },
+    "largestRendererRSSBytes": 356859904,
+    "gpuProcessRSSBytes": 187039744,
+    "note": "Mac Chrome touch emulation, not an iPhone measurement. RSS values include engine/driver overhead and must not be added to the buffer/canvas estimates.",
+    "artifactSHA256": "d5a1360320dc552dbe07394aedf9134786a7d7c07a593517d9a39aa36913c944"
+  }
+]
