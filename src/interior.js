@@ -19,6 +19,7 @@ import { dressNurseStation } from './nurse-stations.js';
 import { eicuPendant } from './eicu-pendant.js';
 import { furnishServiceShafts } from './service-shafts.js';
 import dutyLayouts from './duty-room-layouts.json';
+import { furnishEquipmentRooms } from './equipment-rooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -758,14 +759,7 @@ function fitRooms(rig, floor, furnishedClinics) {
         fitted = put(prop.waterDispenser(), tall, [.45, .42]);
         put(prop.cabinet({ w: .76, h: .86, d: .46 }), service, [.76, .48]);
         break;
-      case 'plant': {
-        const unit = new THREE.Group();
-        block(unit, finish.frame, 0, .92, 0, .63, 1.8, .43);
-        block(unit, MAT.plasticGrey, 0, 1.38, .23, .42, .31, .035);
-        block(unit, MAT.ledGreen, .14, 1.46, .25, .044, .048, .014);
-        fitted = put(unit, narrow, [.68, .5], TURN);
-        break;
-      }
+      case 'plant': break; // Room-specific plant is fitted once after generic rooms.
       default: break;
     }
     if (poly && fitted) set.add(poly);
@@ -897,6 +891,7 @@ export function furnish(group, floor, collision, signs) {
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
   furnishServiceShafts(rig, floor);
+  furnishEquipmentRooms(rig, floor);
   furnishWardHandrails(rig, floor);
   if (import.meta.env.DEV) {
     audit.attachments = [];

@@ -135,6 +135,7 @@ const roomKinds = {
   卫生间: 'wc', 残厕: 'wc', 盥洗间: 'wash', 卫浴: 'wash', 洁具: 'store', 被服: 'store', 倒便: 'wash',
   污物间: 'store', 污物库: 'store', 污物暂存: 'store', 暂存: 'store', 库房: 'store', 材料库: 'store', 存放: 'store',
   设备间: 'plant', 配电室: 'plant', 新风机房: 'plant', 排烟机房: 'plant', 风机房: 'plant', 汇流排: 'plant',
+  机房: 'plant', 空调机房: 'plant', 弱电机房: 'plant',
   器械室: 'store', 工具间: 'store', '器械/仪器': 'store', UPS: 'plant', 弱电间: 'plant',
   设井: 'shaft', 井: 'shaft', 电井: 'shaft', 弱电: 'shaft',
   开水: 'service', 晾衣: 'service', 晾晒: 'service', 污洗: 'wash', 阳台: 'balcony', 避难间: 'service',

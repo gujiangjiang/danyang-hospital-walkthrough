@@ -27,6 +27,7 @@ import { checkDynamicSky } from './check_sky.mjs';
 import { checkStairEntries, checkStairEntryRendering } from './check_stair_entries.mjs';
 import { checkServiceShafts } from './check_service_shafts.mjs';
 import { checkDutyLayouts } from './check_duty_layouts.mjs';
+import { checkEquipmentRooms } from './check_equipment_rooms.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -687,7 +688,9 @@ try {
       shell:(${checkClinicalShell.toString()})(h,THREE)};
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
+    const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
@@ -1374,7 +1377,9 @@ try {
     const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
+    const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};

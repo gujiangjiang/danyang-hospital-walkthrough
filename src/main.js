@@ -13,6 +13,7 @@ import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { updateOperatingRoom } from './operating-room.js';
 import { updateDsa } from './dsa.js';
+import { updateEquipmentRooms } from './equipment-rooms.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
@@ -367,6 +368,7 @@ function run() {
     const p = player.position;
     lifts.update(dt, floor, p, arrive);
     const world = built[floor - 1];
+    updateEquipmentRooms(world, clock.elapsedTime);
     if (traveling) p.y = traveling.y;
     for (const entry of built) {
       const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
