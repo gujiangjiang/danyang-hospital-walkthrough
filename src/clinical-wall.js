@@ -85,44 +85,35 @@ function controlPanel(group, width, low, high, title, lightLabel) {
   };
 }
 
-// A service lining sits in front of the untouched CAD wall. Its front skin
-// is built around real openings: shelves/computers sit inside this cavity,
-// with a solid back, reveals and flush doors rather than a decal on masonry.
-export function clinicalWall({ width = 4.10, height = 3.02, depth = .47, title = '手术间 01 · 综合控制',
-  roomLabel = '手术间 01', lightLabel = '无影灯', modules } = {}) {
-  const g = new THREE.Group(); g.name = '洁净墙板 · 内嵌设备带';
-  const finish = new THREE.MeshStandardMaterial({ color: 0xe2efea, roughness: .40 });
-  const back = -depth + .022;
-  block(g, MAT.plasticWhite, 0, height / 2, -depth + .009, width, height, .018);
-  const openings = modules ?? [
-    { x: -1.43, width: .98, low: .65, high: 2.31, kind: 'storage' },
-    { x: -.24, width: .99, low: .90, high: 2.22, kind: 'nursing' },
-    { x: 1.12, width: 1.45, low: 1.14, high: 2.12, kind: 'control' },
-  ];
-  let previous = -width / 2;
-  for (const module of openings) {
-    const left = module.x - module.width / 2, right = module.x + module.width / 2;
-    if (left > previous) block(g, finish, (previous + left) / 2, height / 2, -.012, left - previous, height, .024);
-    block(g, finish, module.x, module.low / 2, -.012, module.width, module.low, .024);
-    block(g, finish, module.x, (module.high + height) / 2, -.012, module.width, height - module.high, .024);
-    const recess = new THREE.Group(); recess.position.x = module.x; g.add(recess);
-    for (const side of [-1, 1]) block(recess, MAT.plasticWhite, side * (module.width / 2 - .008), (module.low + module.high) / 2,
-      back / 2, .016, module.high - module.low, -back);
-    for (const y of [module.low, module.high]) block(recess, MAT.plasticWhite, 0, y, back / 2, module.width, .016, -back);
-    if (module.kind === 'storage' || module.kind === 'catheter') glassStorage(recess, module.width, module.low, module.high, back, module.kind === 'catheter');
-    if (module.kind === 'nursing') nursing(recess, module.width, module.low, module.high, back, roomLabel);
-    if (module.kind === 'control') g.userData.control = controlPanel(recess, module.width, module.low, module.high, title, lightLabel);
-    recess.userData.clinicalRecess = { ...module, depth }; component(recess, '内嵌设备空间 · ' + module.kind);
-    previous = right;
+// Only the insert is modelled here. building.js cuts its aperture in the
+// measured thick wall, so the back/reveals occupy the existing wall depth.
+export function clinicalInset(spec, { title = '手术间 01 · 综合控制',
+  roomLabel = '手术间 01', lightLabel = '无影灯' } = {}) {
+  const { width, low, high, depth, kind } = spec;
+  const g = new THREE.Group(), back = -depth + .022;
+  block(g, MAT.plasticWhite, 0, (low + high) / 2, -depth + .009, width, high - low, .018);
+  for (const side of [-1, 1]) block(g, MAT.plasticWhite, side * (width / 2 - .008), (low + high) / 2,
+    back / 2, .016, high - low, -back);
+  for (const y of [low, high]) block(g, MAT.plasticWhite, 0, y, back / 2, width, .016, -back);
+  if (kind === 'storage' || kind === 'catheter') glassStorage(g, width, low, high, back, kind === 'catheter');
+  if (kind === 'nursing') nursing(g, width, low, high, back, roomLabel);
+  if (kind === 'control') g.userData.control = controlPanel(g, width, low, high, title, lightLabel);
+  if (kind === 'supplies' || kind === 'anesthesia') for (let i = 0; i < 3; i++) {
+    const height = ((kind === 'anesthesia' ? 1.02 : high) - low) / 3, y = low + (i + .5) * height;
+    rounded(g, MAT.plasticWhite, 0, y, -.014, width - .035, height - .008, .028, .006);
+    block(g, MAT.steel, 0, y + .035, .014, width * .24, .018, .028);
   }
-  if (previous < width / 2) block(g, finish, (previous + width / 2) / 2, height / 2, -.012, width / 2 - previous, height, .024);
-  for (const x of [-width / 2, width / 2]) block(g, finish, x, height / 2, -depth / 2, .024, height, depth);
-  block(g, MAT.plasticGrey, 0, .065, .012, width, .13, .024);
-  g.userData.clinicalWall = { width, height, depth, openings };
+  if (kind === 'anesthesia') {
+    block(g, MAT.corian, 0, 1.04, back / 2, width, .035, -back);
+    for (let i = 0; i < 6; i++) rounded(g, i === 2 ? MAT.fabricTeal : MAT.plasticWhite,
+      (i - 2.5) * width * .14, 1.105, back / 2, width * .10, .095, .14, .01);
+  }
+  g.userData.clinicalRecess = spec;
+  component(g, '原厚墙内嵌 · ' + kind);
   return finishEquipment(g);
 }
 
-export function warmingCabinet() {
+export function warmingCabinet({ depth = .54, inset = false } = {}) {
   const g = new THREE.Group(); g.name = '医用双区保温柜';
   // Separate back, sides and partitions form two hollow chambers. The door
   // glass closes their front; no solid box hides the shelves behind it.
@@ -146,6 +137,9 @@ export function warmingCabinet() {
     block(g, MAT.steel, .24, (low + high) / 2, .303, .018, .22, .035);
   }
   screen(g, 0, 1.775, .276, .40, .105, panelMaterial('保温柜', ['上区 37°C   下区 40°C']), '保温柜 · 温度显示');
-  g.userData.warmingCabinet = { zones, depth: .54 };
-  return g;
+  const root = new THREE.Group(); root.add(g);
+  g.scale.z = depth / .54;
+  if (inset) g.position.z = -.274 * g.scale.z;
+  root.userData.warmingCabinet = { zones, depth, inset };
+  return root;
 }

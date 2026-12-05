@@ -8,24 +8,27 @@ export function checkOperatingRoom(h, THREE) {
   b.group.traverse(o => {
     if (o.userData.operatingEquipment) equipment.set(o.userData.operatingEquipment, o);
   });
-  for (const name of ['分段电动手术床', '双头无影灯与屏幕吊臂', '内嵌储物护理中控设备带', '麻醉工作台',
+  for (const name of ['分段电动手术床', '双头无影灯与屏幕吊臂', '三面墙内嵌储物护理中控', '麻醉工作台',
     '麻醉工作站与呼吸模块', '备用呼吸机', '麻醉供气监护吊塔', '外科双臂吊塔', '无菌器械托盘车',
     '抢救车与除颤监护', '双通道气囊止血器', '双区保温柜', '备用双瓶吸引器'])
     assert(equipment.has(name), '手术室缺少实际设备：' + name);
   result.equipment = equipment.size;
   for (const object of equipment.values()) object.traverse(o => {
     if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.map && !o.material.transparent) screens.push(o);
-    if (o.userData.clinicalRecess) recesses.push(o);
+    if (o.userData.clinicalRecess && !['anesthesia', 'supplies'].includes(o.userData.clinicalRecess.kind)) recesses.push(o);
     if (o.userData.surgicalLightHead) heads.push(o);
   });
   const doors = b.doors.filter(d => [[2.4425, 24.691], [-.030, 26.3315], [1.1475, 31.001]]
     .some(p => Math.hypot(d.x - p[0], d.z - p[1]) < .002));
   assert(doors.length === 3, '手术室三个原门洞均须保留');
   const routes = [
-    [[2.44, 23.5], [2.44, 25.4], [1.45, 25.4], [1.45, 30.1], [1.148, 30.1], [1.148, 31.7]],
+    [[2.44, 23.5], [2.44, 25.55], [1.45, 25.55], [1.45, 30.1], [1.148, 30.1], [1.148, 31.7]],
     [[-.8, 26.3315], [1.45, 26.3315]],
     [[1.45, 30.1], [3.78, 30.1], [3.78, 26.5], [1.45, 26.5], [1.45, 30.1]],
     [[3.78, 28.1], [3.78, 27.75], [4.9, 27.75]],
+    [[3.78, 26.5], [3.78, 25.80], [4.20, 25.80]],
+    [[3.78, 30.1], [2.76, 30.1]],
+    [[3.78, 30.1], [4.60, 30.1]],
   ];
   const close = d => { d.hold = 0; d.update(10, null, 'manual'); };
   try {
@@ -82,17 +85,18 @@ export function checkOperatingRoom(h, THREE) {
         .intersectObject(b.group, true)[0];
       assert(hit?.object === face, '设备屏幕被外壳或设备遮住：' + face.name); result.screenRays++;
     }
-    const wall = equipment.get('内嵌储物护理中控设备带');
-    assert(recesses.length === 3, '须有玻璃储物、护理电脑和中控三个实际内嵌空间');
+    const wall = equipment.get('三面墙内嵌储物护理中控');
+    assert(recesses.length === 4 && new Set(recesses.map(o => o.userData.clinicalRecess.wall)).size === 3,
+      '玻璃储物、护理电脑和中控须分散在三面真实加厚墙中');
     for (const recess of recesses) {
       const spec = recess.userData.clinicalRecess;
-      const y = spec.kind === 'storage' ? spec.high - .10 : spec.kind === 'nursing' ? spec.high - .37 : (spec.low + spec.high) / 2;
+      const y = spec.kind === 'storage' ? spec.low + .20 : spec.kind === 'nursing' ? spec.high - .37 : (spec.low + spec.high) / 2;
       const target = recess.localToWorld(new THREE.Vector3(.12, y, .08));
       const direction = new THREE.Vector3(0, 0, -1).transformDirection(recess.matrixWorld);
-      const hit = new THREE.Raycaster(target, direction, 0, .60).intersectObject(wall, true)
+      const hit = new THREE.Raycaster(target, direction, 0, .60).intersectObject(b.group, true)
         .find(hit => !hit.object.material.transparent);
       const local = hit && recess.worldToLocal(hit.point.clone());
-      assert(local && (spec.kind === 'storage' ? local.z < -.43 : spec.kind === 'nursing' ? local.z < -.10 : local.z < -.01),
+      assert(local && (spec.kind === 'storage' ? local.z < -spec.depth + .04 : spec.kind === 'nursing' ? local.z < -.10 : local.z < -.01),
         '内嵌开口被实心墙皮覆盖或没有真实深度：' + spec.kind);
       result.recessRays++;
     }
@@ -100,9 +104,9 @@ export function checkOperatingRoom(h, THREE) {
     warmer.traverse(o => { if (o.userData.warmingGlass) panes.push(o); });
     assert(panes.length === 2, '保温柜须有两个独立玻璃门空腔');
     for (const [low] of warmer.userData.warmingCabinet.zones) {
-      const from = warmer.localToWorld(new THREE.Vector3(.08, low + .26, .40));
+      const from = warmer.localToWorld(new THREE.Vector3(.08, low + .26, .10));
       const direction = new THREE.Vector3(0, 0, -1).transformDirection(warmer.matrixWorld);
-      const hits = new THREE.Raycaster(from, direction, 0, .70).intersectObject(warmer, true);
+      const hits = new THREE.Raycaster(from, direction, 0, .65).intersectObject(b.group, true);
       assert(hits[0]?.object.userData.warmingGlass, '保温柜玻璃门前不得有实心面板');
       const back = hits.find(hit => !hit.object.material.transparent);
       assert(back && warmer.worldToLocal(back.point.clone()).z < -.23, '保温柜须有可见空腔和背板');

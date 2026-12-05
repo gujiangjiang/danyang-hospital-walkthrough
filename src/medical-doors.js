@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, polygonEdges, span } from './geometry.js';
+import { clinicalOpening } from './clinical-layout.js';
 
 // User-requested fit-out on 建筑14/15's existing jambs. Keep the extracted CAD
 // doors and reference strokes intact; the walkthrough uses corridor-side tracks.
@@ -61,14 +62,20 @@ export function footSwitchRecesses(floor) {
     if (!item.medicalSlide?.footSwitch) return [];
     const edge = span(item.a, item.b);
     const along = -item.medicalSlide.direction * (edge.length / 2 + item.medicalSlide.switchGap);
-    const x = edge.x + edge.dx * along, z = edge.z + edge.dz * along;
+    const clinical = clinicalOpening(floor, item);
     return [-1, 1].map(side => {
-      const wall = faces.find(face => {
+      const target = clinical ? side < 0 ? clinical.near : clinical.far : side * item.depth / 2;
+      let wall, x, z;
+      for (const at of [along, -along]) {
+        x = edge.x + edge.dx * at; z = edge.z + edge.dz * at;
+        wall = faces.find(face => {
         const normal = -(face.x - edge.x) * edge.dz + (face.z - edge.z) * edge.dx;
         const t = (x - face.a[0]) * face.dx + (z - face.a[1]) * face.dz;
         return Math.abs(face.dx * edge.dx + face.dz * edge.dz) > .999
-          && Math.abs(normal - side * item.depth / 2) < .015 && t > .15 && t < face.length - .15;
-      });
+          && Math.abs(normal - target) < .015 && t > .15 && t < face.length - .15;
+        });
+        if (wall) break;
+      }
       if (!wall) throw new Error(`脚踏槽缺少门边实墙：${item.room} / ${edge.x},${edge.z} / ${side}`);
       const offset = -(wall.x - edge.x) * edge.dz + (wall.z - edge.z) * edge.dx;
       return { item, side, x: x - edge.dz * offset, z: z + edge.dx * offset,
@@ -168,7 +175,7 @@ export function footSwitch(group, recess, door) {
       if ((pos.x - recess.x) * nx + (pos.z - recess.z) * nz < .02) return false;
       for (const t of [.25, .5, .75, .93]) {
         if (!door.collision.clear(THREE.MathUtils.lerp(pos.x, this.x, t),
-          THREE.MathUtils.lerp(pos.z, this.z, t), .025, false)) return false;
+          THREE.MathUtils.lerp(pos.z, this.z, t), .025, false, root.position.y)) return false;
       }
       return true;
     },

@@ -19,6 +19,7 @@ from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
+from cad_clinical import restore_clinical_rooms
 from cad_review import (BASIN_BANKS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
@@ -971,6 +972,13 @@ def build_floor(page, number):
         wall = wall.difference(union_all([span_box(w['a'], w['b'], w['depth'] + .008) for w in screens]))
         windows += screens
 
+    # 建筑15's clean-room inner contours are on 0 / PM-完成面. They
+    # form the real thick walls, including the measured 400/300 mm corners.
+    # Recover them after generic precision/room passes to keep other rooms
+    # and all original opening axes/column polygons unchanged.
+    wall, rooms, soffit, clinical = restore_clinical_rooms(
+        page, number, wall, columns, doors, windows, rooms, soffit, metres, encode)
+
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
                 for i in items]
@@ -979,6 +987,15 @@ def build_floor(page, number):
     for name, layers in [('walls', WALL_LAYERS), ('glass', GLAZING_LAYERS), ('doors', {'DOOR', 'DOOR_FIRE'})]:
         reference[name] = [points([a, b]) for layer in sorted(layers) for a, b in lines[layer]
                            if math.dist(a, b) > .17]
+    for room in clinical:
+        for path in room['source']:
+            for kind, *control in path['items']:
+                if kind == 'l':
+                    reference['walls'].append(points(control))
+                elif kind == 'c':
+                    curve = [tuple(sum(math.comb(3, i) * (1 - t) ** (3 - i) * t ** i * control[i][axis]
+                                       for i in range(4)) for axis in (0, 1)) for t in [j / 24 for j in range(25)]]
+                    reference['walls'].extend(points([a, b]) for a, b in zip(curve, curve[1:]))
     return {
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
@@ -991,6 +1008,7 @@ def build_floor(page, number):
         'exteriorAccess': exterior_access(page, number),
         'exteriorCanopies': exterior_canopies(page, number),
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
+        **({'clinicalRooms': clinical} if clinical else {}),
     }
 
 

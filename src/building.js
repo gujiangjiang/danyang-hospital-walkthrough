@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
 import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
-  rectangle, span, surface, wallContinuity } from './geometry.js';
+  prism, rectangle, span, surface, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
@@ -13,6 +13,8 @@ import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
+import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 
 const publicHalls = {
   1: [
@@ -25,25 +27,30 @@ const publicHalls = {
 
 function drawSides(group, faces, low, high, material) {
   const bins = new Map();
-  for (const { a: [a, b], b: [c, d], outside, stair } of faces) {
+  for (const { a: [a, b], b: [c, d], outside, stair, clinical } of faces) {
     const len = Math.hypot(c - a, d - b);
     if (len < 1e-6) continue;
     // A stairwell is open vertically: per-floor skirting, metal column guards
     // and misclassified exterior stone would appear to float in mid-air.
-    const mat = stair ? MAT.wall : outside ? finish.facadeStone : material;
-    if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [] });
+    const mat = clinical ? clinicalFinish : stair ? MAT.wall : outside ? finish.facadeStone : material;
+    if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [], normals: [] });
     const bin = bins.get(mat);
     bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
+    const na = clinical ? [clinical.a[0], 0, clinical.a[1]] : [-(d - b) / len, 0, (c - a) / len];
+    const nb = clinical ? [clinical.b[0], 0, clinical.b[1]] : na;
+    for (const normal of [na, nb, nb, na, nb, na]) bin.normals.push(...normal);
     const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
     bin.uv.push(start, low, start + len, low, start + len, high,
       start, low, start + len, high, start, high);
   }
-  for (const [mat, { positions, uv }] of bins) {
+  for (const [mat, { positions, uv, normals }] of bins) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geometry.computeVertexNormals();
-    group.add(new THREE.Mesh(geometry, mat));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    const mesh = new THREE.Mesh(geometry, mat);
+    if (mat === clinicalFinish) mesh.userData.clinicalWallSurface = true;
+    group.add(mesh);
   }
 }
 
@@ -65,11 +72,12 @@ function wallFinish(group, faces, top, recesses = []) {
   for (const [low, high, material] of [[0, .105, finish.skirting], [.105, .96, finish.panel], [.96, top, MAT.wall]]) {
     const bands = new Map();
     for (const face of faces) {
+      if (face.clinical && low !== 0) continue;
       const edge = span(face.a, face.b);
-      let pieces = [{ start: 0, end: edge.length, low, high }];
+      let pieces = [{ start: 0, end: edge.length, low, high: face.clinical ? top : high }];
       for (const recess of recesses) {
         const dx = recess.x - face.a[0], dz = recess.z - face.a[1];
-        if (Math.abs(-dx * edge.dz + dz * edge.dx) > .001) continue;
+        if (Math.abs(-dx * edge.dz + dz * edge.dx) > .006) continue;
         const at = dx * edge.dx + dz * edge.dz;
         const left = at - recess.width / 2, right = at + recess.width / 2;
         pieces = pieces.flatMap(piece => {
@@ -122,7 +130,8 @@ function walls(group, floor, collision, recesses) {
   const continuesWall = wallContinuity(floor.walls);
   for (const poly of floor.walls) {
     const exterior = onExterior(poly, materialEnvelope);
-    const faces = enclosureFaces(poly, materialEnvelope);
+    const faces = enclosureFaces(poly, materialEnvelope).map(face =>
+      ({ ...face, clinical: clinicalWallFace(floor, face.a, face.b) }));
     // There is no suspended ceiling inside a shaft. Continue to the next
     // floor, including the slab-height band at the edge of the stair opening.
     const top = faces.some(face => face.stair) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
@@ -137,14 +146,16 @@ function walls(group, floor, collision, recesses) {
     for (const [a, b] of polygonEdges(poly)) {
       const flat = continuesWall(a, b);
       for (const face of enclosureEdge(a, b, materialEnvelope)) {
+        face.clinical = clinicalWallFace(floor, face.a, face.b);
         const faces = flat && !face.outside ? flush : other;
         faces.push(face);
       }
     }
-    wallFinish(group, flush, top);
-    drawSides(group, other, 0, .12, finish.skirting);
-    drawSides(group, other, .12, 1.02, finish.columnGuard);
-    drawSides(group, other, 1.02, top, finish.cladding);
+    wallFinish(group, [...flush, ...other.filter(face => face.clinical)], top, recesses);
+    const ordinary = other.filter(face => !face.clinical);
+    drawSides(group, ordinary, 0, .12, finish.skirting);
+    drawSides(group, ordinary, .12, 1.02, finish.columnGuard);
+    drawSides(group, ordinary, 1.02, top, finish.cladding);
     if (top !== STOREY) surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }
@@ -223,8 +234,9 @@ function glazing(group, floor, collision) {
     // north FC甲3 has an 80 mm space between its outer and inner assemblies:
     // close that space below/above the aperture, never across the glazing.
     const offset = fire ? -(fire.x - edge.x) * edge.dz + (fire.z - edge.z) * edge.dx : 0;
-    const near = Math.min(-depth / 2, offset - (inner?.depth ?? depth) / 2);
-    const far = Math.max(depth / 2, offset + (inner?.depth ?? depth) / 2);
+    const clinical = clinicalOpening(floor, w);
+    const near = Math.min(-depth / 2, offset - (inner?.depth ?? depth) / 2, clinical?.near ?? Infinity);
+    const far = Math.max(depth / 2, offset + (inner?.depth ?? depth) / 2, clinical?.far ?? -Infinity);
     const body = { ...edge, x: edge.x - edge.dz * (near + far) / 2,
       z: edge.z + edge.dx * (near + far) / 2 };
     const bodyDepth = far - near;
@@ -239,8 +251,8 @@ function glazing(group, floor, collision) {
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
     cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
-    onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
-    onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
+    onSpan(group, finish.frame, clinical ? body : edge, low, low + .046, clinical ? bodyDepth : frameDepth);
+    onSpan(group, finish.frame, clinical ? body : edge, high - .045, high, clinical ? bodyDepth : frameDepth);
     if (singlePane) {
       const glass = pane(group, finish.glass, edge.x, (low + high) / 2, edge.z,
         edge.length - .043, high - low - .08, edge.yaw);
@@ -258,8 +270,9 @@ function glazing(group, floor, collision) {
     const count = singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30)));
     for (let i = 0; i <= count; i++) {
       const s = (i / count - .5) * edge.length;
-      block(group, finish.frame, edge.x + edge.dx * s, (low + high) / 2, edge.z + edge.dz * s,
-        .043, high - low, w.frameDepth ?? depth * .68, edge.yaw);
+      block(group, finish.frame, (clinical ? body.x : edge.x) + edge.dx * s, (low + high) / 2,
+        (clinical ? body.z : edge.z) + edge.dz * s,
+        .043, high - low, clinical ? bodyDepth : w.frameDepth ?? depth * .68, edge.yaw);
     }
     collision.add([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)]);
     if (inner) {
@@ -302,6 +315,10 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const edge = span(item.a, item.b);
     const depth = item.depth || .18;
     edge.depth = depth;
+    const clinical = clinicalOpening(floor, item);
+    const liningOffset = clinical ? (clinical.near + clinical.far) / 2 : 0;
+    const liningDepth = clinical ? clinical.far - clinical.near : depth;
+    const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
     const { room: nearest, outward } = doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     const design = doorDesign(floor, item, edge, nearest);
@@ -332,7 +349,14 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const wallTop = bordersStair([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)])
       ? STOREY : exterior ? skinTop : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
-    cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, edge, top, wallTop, depth, facade);
+    if (clinical?.polygons) {
+      for (const polygon of clinical.polygons) {
+        const faces = enclosureFaces(polygon, facade).map(face => ({ ...face,
+          clinical: clinicalWallFace(floor, face.a, face.b) }));
+        drawSides(group, faces, top, wallTop, MAT.wall);
+        prism(group, polygon, high, high + jambFace, frame);
+      }
+    } else cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, lining, top, wallTop, liningDepth, facade);
     if (glazedOpening && glassHead > high + jambFace) {
       const glass = pane(group, item.privacy ? finish.privacyGlass : finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
@@ -351,16 +375,19 @@ function doors(group, moving, floor, collision, signs, recesses) {
       signs.header(edge, 2.92, 1, width - .13, .31, emergency ? '急 诊 急 救' : '内科住院部入口',
         emergency ? 'EMERGENCY DEPARTMENT' : 'INPATIENT ENTRANCE', { theme: emergency ? 'emergency' : 'inpatient' });
     }
-    onSpan(group, frame, edge, high, high + jambFace, depth + .011);
+    if (!clinical?.polygons) onSpan(group, frame, lining, high, high + jambFace, liningDepth + .011);
     side.forEach((s, index) => {
       const key = String(index ? item.b : item.a);
       if (jambs.has(key)) return;
       jambs.add(key);
       const l = width / 2 * s;
-      const x = edge.x + edge.dx * l;
-      const z = edge.z + edge.dz * l;
-      block(group, frame, x, high / 2, z, jambFace, high, depth + .011, edge.yaw);
-      collision.add([rectangle(x, z, jambFace, depth, edge.yaw)]);
+      const jamb = clinical?.jambs[index];
+      const offset = jamb ? (jamb.near + jamb.far) / 2 : liningOffset;
+      const bodyDepth = jamb ? jamb.far - jamb.near : liningDepth;
+      const x = edge.x - edge.dz * offset + edge.dx * l;
+      const z = edge.z + edge.dx * offset + edge.dz * l;
+      block(group, frame, x, high / 2, z, jambFace, high, bodyDepth + .011, edge.yaw);
+      collision.add([rectangle(x, z, jambFace, bodyDepth, edge.yaw)]);
     });
 
     const leaves = [];
@@ -589,9 +616,10 @@ export function buildFloor(floor) {
   }
   for (const soffit of floor.soffit ?? floor.slab) surface(still, soffit, floor.ceiling, MAT.ceiling, .615, true);
   if (floor.id === 1) surface(still, [floor.atrium], 7.54, MAT.ceiling, .72, true);
-  const recesses = footSwitchRecesses(floor);
+  const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor)];
   walls(still, floor, collision, recesses);
   glazing(still, floor, collision);
+  buildClinicalShell(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
   const lights = fitOutCeiling(still, floor, collision);

@@ -180,11 +180,11 @@ export class CollisionMap {
     this.cells = new Map();
   }
 
-  add(polygon, blocks = null) {
+  add(polygon, blocks = null, maxHeight = Infinity) {
     const xs = polygon[0].map(p => p[0]);
     const zs = polygon[0].map(p => p[1]);
     const bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-    const entry = { polygon, bounds, blocks };
+    const entry = { polygon, bounds, blocks, maxHeight };
     for (let ix = Math.floor((bounds[0] - .5) / CELL); ix <= Math.floor((bounds[2] + .5) / CELL); ix++) {
       for (let iz = Math.floor((bounds[1] - .5) / CELL); iz <= Math.floor((bounds[3] + .5) / CELL); iz++) {
         const key = `${ix},${iz}`;
@@ -194,10 +194,11 @@ export class CollisionMap {
     }
   }
 
-  clear(x, z, r = .235, includeClosed = true) {
+  clear(x, z, r = .235, includeClosed = true, height = 0) {
     if (!this.slab.some(p => inPolygon(p, x, z))) return false;
     const candidates = this.cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) || [];
-    for (const { bounds: [a, b, c, d], polygon, blocks } of candidates) {
+    for (const { bounds: [a, b, c, d], polygon, blocks, maxHeight } of candidates) {
+      if (height > maxHeight) continue;
       if (x + r < a || x - r > c || z + r < b || z - r > d) continue;
       if (blocks && (!includeClosed || !blocks())) continue;
       if (inPolygon(polygon, x, z) || boundaryDistanceSq(polygon, x, z) < r * r) return false;

@@ -347,11 +347,9 @@ export function furnishDsa(rig, floor) {
   shield.name = 'DSA · 悬吊辐射防护'; shield.userData.dsaEquipment = '悬吊辐射防护';
   shield.position.set(18.40, 0, 39.72); group.add(shield);
   collision.add([rectangle(18.40, 39.72, .16, .68)]);
-  put(injector(), '双筒高压注射器', 20.52, 38.25, [.50, .92]);
+  put(injector(), '双筒高压注射器', 19.65, 37.70, [.50, .92]);
   put(anesthesia(floor.ceiling), '床头麻醉监护', 16.96, 37.70, [.80, 1.12], -.10);
-  put(prop.supplyTrolley(), '无菌器械推车', 20.56, 41.05, [.72, .54], -Math.PI / 2);
-  put(prop.cabinet({ w: 2.0, h: .90, d: .48, mat: MAT.plasticWhite }),
-    '靠墙耗材低柜', 19.45, 42.82, [2.0, .50], Math.PI);
+  put(prop.supplyTrolley(), '无菌器械推车', 20.44, 41.05, [.72, .54], -Math.PI / 2);
   roomDetails(rig, floor);
   furnishDsaFittings(rig, floor);
 

@@ -7,7 +7,7 @@ import json
 
 import fitz
 from shapely import union_all
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 
 from cad_annotations import ANNOTATIONS, OPENING_CODES, annotation_paths, reviewed_annotations
 from extract_plans import ROOT, metres
@@ -44,7 +44,19 @@ def main():
         assert len(excluded) == sum(hi - lo + 1 for lo, hi, _, _ in reviewed), '注记清单存在重叠路径'
         walls = union_all([Polygon(p[0], p[1:]) for p in floor['walls']])
         for bounds in NOTE_CLEARANCES[number]:
-            assert walls.intersection(box(*bounds)).area < .00001, (number, '描述文字仍被误读为实体墙', bounds)
+            patch = box(*bounds)
+            if number == 2 and bounds == (14.55, 39.15, 14.89, 39.44):
+                # M10-Q4 text overlaps the newly recovered west clean wall
+                # below the control-room door. Permit only the measured
+                # PM-完成面 body, whose source curves are checked separately.
+                room = next(r for r in floor['clinicalRooms'] if r['id'] == 'dsa')
+                allowed = union_all([Polygon(p[0], p[1:]) for p in room['addedWalls']])
+                assert walls.intersection(patch).difference(allowed).area < .00001
+                door = next(o for o in room['openings'] if o['wall'] == 'west' and o['kind'] == 'door')
+                opening = LineString([door['a'], door['b']]).buffer(.65, cap_style=2)
+                assert walls.intersection(patch).intersection(opening).area < .00001
+                continue
+            assert walls.intersection(patch).area < .00001, (number, '描述文字仍被误读为实体墙', bounds)
         rows = []
         for lo, hi, text, layer in reviewed:
             rects = [drawings[i]['rect'] for i in range(lo, hi + 1)]
@@ -59,7 +71,7 @@ def main():
                         f'{len(rows)}组、{len(excluded)}条注记路径；原PDF SHA-256：`{digest}`。\n\n'
                         '| 原图路径号 | 图层 | 已读说明 / 编号 | 注记及引线范围 x₀, z₀, x₁, z₁（m） |\n'
                         '| --- | --- | --- | --- |\n' + '\n'.join(rows))
-        print(f'{number}F: {len(rows)}组/{len(excluded)}条原图注记已复核；{len(NOTE_CLEARANCES[number])}处假墙范围保持空净')
+        print(f'{number}F: {len(rows)}组/{len(excluded)}条原图注记已复核；{len(NOTE_CLEARANCES[number])}处文字范围无假墙，原图实墙保留')
     if args.write_report:
         text = ('# CAD 描述文字与实体构件复核\n\n'
                 '复核日期：2026-12-05。检查三张未经改写的建筑14–16主平面，并分别隔离墙体图层、'

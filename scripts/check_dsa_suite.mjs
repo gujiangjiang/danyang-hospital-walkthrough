@@ -38,7 +38,9 @@ export function checkDsaSuite(h, THREE) {
     assert(b.collision.clear(x, z, .035, false), '主门内不得出现座椅、柜子或图纸说明形成的障碍');
     entrySamples++;
   }
-  for (const [x, z] of [[21.75, 37.10], [14.72, 39.30], [.34, 26.72]])
+  // The recovered deep control-room jamb reaches the clean face. Sample
+  // 60 mm inside its original end, rather than inside that real door frame.
+  for (const [x, z] of [[21.75, 37.10], [14.72, 39.26], [.34, 26.72]])
     assert(b.collision.clear(x, z, .03, false), 'M10-Q4/M1023编号不能变成墙块');
   const source = beams.source?.getWorldPosition(new THREE.Vector3());
   const detector = beams.detector?.getWorldPosition(new THREE.Vector3());
@@ -181,10 +183,10 @@ export function checkDsaFittings(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const b = h.built[1], equipment = new Map();
   const result = { equipmentVertices: 0, screenRays: 0, catheterPackages: 0, cavityRays: 0,
-    playerSteps: 0, doorModes: 0, controls: 0 };
+    playerSteps: 0, doorModes: 0, controls: 0, insetApproachSamples: 0 };
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => { if (o.userData.dsaEquipment) equipment.set(o.userData.dsaEquipment, o); });
-  for (const name of ['内嵌导管护理中控设备带', '双区保温柜', '抢救车与除颤监护', '备用呼吸机', '移动双瓶负压吸引'])
+  for (const name of ['三面墙内嵌导管护理中控', '双区保温柜', '抢救车与除颤监护', '备用呼吸机', '移动双瓶负压吸引'])
     assert(equipment.has(name), 'DSA介入辅助设备缺失：' + name);
   for (const [name, object] of equipment) object.traverse(mesh => {
     if (mesh.userData.catheterPackage) {
@@ -209,24 +211,27 @@ export function checkDsaFittings(h, THREE) {
     }
   });
   assert(result.catheterPackages === 3, 'DSA玻璃柜须保留三列悬挂长导管包装');
-  const wall = equipment.get('内嵌导管护理中控设备带');
+  const wall = equipment.get('三面墙内嵌导管护理中控');
   const recesses = []; wall.traverse(o => { if (o.userData.clinicalRecess) recesses.push(o); });
-  assert(recesses.length === 3, 'DSA须有导管、护理和中控三个真实内嵌开口');
+  assert(recesses.length === 5 && new Set(recesses.map(o => o.userData.clinicalRecess.wall)).size === 3,
+    'DSA导管、护理、中控及补充储物须分散在三面原厚墙中');
   for (const recess of recesses) {
     const s = recess.userData.clinicalRecess;
-    const y = s.kind === 'catheter' ? s.low + .08 : s.kind === 'nursing' ? s.high - .37 : (s.low + s.high) / 2;
+    const y = s.kind === 'catheter' ? s.low + .08 : s.kind === 'storage' ? s.low + .20
+      : s.kind === 'nursing' ? s.high - .37 : (s.low + s.high) / 2;
     const p = recess.localToWorld(new THREE.Vector3(.12, y, .08));
     const n = new THREE.Vector3(0, 0, -1).transformDirection(recess.matrixWorld);
-    const hit = new THREE.Raycaster(p, n, 0, .60).intersectObject(wall, true).find(hit => !hit.object.material.transparent);
+    const hit = new THREE.Raycaster(p, n, 0, .60).intersectObject(b.group, true).find(hit => !hit.object.material.transparent);
     const local = hit && recess.worldToLocal(hit.point.clone());
-    assert(local && local.z < (s.kind === 'catheter' ? -.43 : s.kind === 'nursing' ? -.10 : -.01), 'DSA内嵌设备没有真实空腔：' + s.kind);
+    assert(local && local.z < (s.kind === 'catheter' || s.kind === 'storage' ? -s.depth + .04 : s.kind === 'nursing' ? -.10 : -.01),
+      'DSA内嵌设备没有真实空腔：' + s.kind);
     result.cavityRays++;
   }
   const warmer = equipment.get('双区保温柜');
   for (const [low] of warmer.userData.warmingCabinet.zones) {
-    const p = warmer.localToWorld(new THREE.Vector3(.08, low + .26, .4));
+    const p = warmer.localToWorld(new THREE.Vector3(.08, low + .26, .1));
     const n = new THREE.Vector3(0, 0, -1).transformDirection(warmer.matrixWorld);
-    const hits = new THREE.Raycaster(p, n, 0, .70).intersectObject(warmer, true);
+    const hits = new THREE.Raycaster(p, n, 0, .65).intersectObject(b.group, true);
     const back = hits.find(hit => !hit.object.material.transparent);
     assert(hits[0]?.object.userData.warmingGlass && back && warmer.worldToLocal(back.point.clone()).z < -.23,
       'DSA保温柜须有透明门、真实空腔与背板'); result.cavityRays++;
@@ -256,8 +261,21 @@ export function checkDsaFittings(h, THREE) {
     [[15.949, 36.65], [15.35, 37], [15.35, 41.65], [18.9, 41.65], [18.9, 37.1]],
     [[13.7, 38.8205], [15.35, 38.8205]],
     [[18.9, 41.65], [17.7, 42.15], [17.7, 42.4]],
+    [[15.949, 36.65], [17.73, 36.65], [19.38, 36.65]],
+    [[20.35, 36.65], [20.35, 38.35]],
+    [[18.9, 41.65], [18.9, 42.55], [20.12, 42.65]],
+    [[18.9, 41.65], [16.3, 41.65], [16.3, 42.55]],
   ];
   try {
+    for (const door of doors) { door.activate(); door.update(.5, null, 'manual'); }
+    for (const route of routes.slice(4)) for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1], b = route[i], count = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .04);
+      for (let j = 0; j <= count; j++) {
+        const x = a[0] + (b[0] - a[0]) * j / count, z = a[1] + (b[1] - a[1]) * j / count;
+        assert(h.built[1].collision.clear(x, z, .40), `DSA内嵌工位0.80m操作来向受阻：${x},${z}`);
+        result.insetApproachSamples++;
+      }
+    }
     for (const mode of ['manual', 'auto']) {
       for (const route of routes) {
         h.go(2, ...route[0], ...route[1]); const player = h.player, p = player.position;
