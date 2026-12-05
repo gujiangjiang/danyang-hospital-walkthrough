@@ -8,13 +8,18 @@ export function outdoorSurfaces(floor) {
       ...access.platform.map(polygon => ({ polygon, y: access.y })),
       ...access.steps,
       access.landing,
-    ]));
+    ]).concat(floor.exteriorPlazas ?? []));
   return surfaces.get(floor);
+}
+
+export function surfaceHeight(surface, x, z) {
+  return surface.y + (surface.grade ? (x - surface.origin[0]) * surface.grade[0]
+    + (z - surface.origin[1]) * surface.grade[1] : 0);
 }
 
 export function outdoorHeight(floor, x, z) {
   const surface = outdoorSurfaces(floor).find(p => inPolygon(p.polygon, x, z));
-  return surface ? surface.y + floor.y : null;
+  return surface ? surfaceHeight(surface, x, z) + floor.y : null;
 }
 
 export function outdoorClear(floor, x, z, currentY, radius = .235) {

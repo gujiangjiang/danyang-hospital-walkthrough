@@ -63,7 +63,7 @@ export function checkInpatientCanopy(h, THREE) {
   assert(canopy?.columns.length === 2, '须使用原图两根门廊柱');
   h.scene.updateMatrixWorld(true);
   for (const x of [35.7, 38.6, 42, 45.1, 47.5]) for (const z of [30.7, 31.4, 33.1, 34, 35, 35.8]) {
-    const hit = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, 1, 0), 0, 3)
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, 1, 0), 0, canopy.ceiling)
       .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
     assert(hit && Math.abs(hit.point.y - canopy.ceiling) < .003, `门廊缺连续天花：${x},${z}`);
     result.ceilingSamples++;
@@ -102,6 +102,60 @@ export function checkInpatientCanopy(h, THREE) {
       assert(Math.hypot(p.x - next[0], p.z - next[1]) < .001, `住院门廊无法实际往返：${mode}`);
     }
     h.player.resetInput(); result.modes++;
+  }
+  return result;
+}
+
+export function checkEntranceLink(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const world = h.built[0], canopy = world.floor.exteriorCanopies[0];
+  const result = { doorPairs: 0, walkingSamples: 0, supportSamples: 0, columnSamples: 0 };
+  assert(Math.abs(canopy.ceiling - 6.70) < .001, '住院门廊天花应在约1.5层高度');
+  h.scene.updateMatrixWorld(true);
+  for (const x of [28.1, 30, 32.5, 33, 33.8, 34.2, 38, 42, 47]) for (const z of [33.8, 34.4, 38.3]) {
+    const expected = -.015 - (z - 29.936) * .035 / 11.920;
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, .3, z), new THREE.Vector3(0, -1, 0), 0, .5)
+      .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+    assert(hit && Math.abs(hit.point.y - expected) < .001, `急诊到住院平台缺承托或高程错误：${x},${z}`);
+    result.supportSamples++;
+  }
+  for (const [ring] of canopy.columns) {
+    const x = ring.reduce((sum, p) => sum + p[0], 0) / ring.length;
+    const z = Math.min(...ring.map(p => p[1]));
+    for (const y of [.2, 3.96, 4.5, 5.9, 6.68, 7.15]) {
+      const hits = new THREE.Raycaster(new THREE.Vector3(x, y, z - .06), new THREE.Vector3(0, 0, 1), 0, .12)
+        .intersectObject(h.scene, true).filter(hit => !hit.object.material.transparent);
+      assert(y < 7 ? hits.length > 0 : !hits.length, '门廊柱须贯通至雨篷，雨篷上方不得残留分层柱段');
+      result.columnSamples++;
+    }
+  }
+  const exits = world.doors.filter(d => Math.abs(d.x - 27.599) < .005 && d.z > 33 && d.z < 39);
+  const entries = world.doors.filter(d => Math.abs(d.z - 29.936) < .005 && d.x > 39 && d.x < 45);
+  assert(exits.length === 2 && entries.length === 3, '须保留两处急诊东门与三处住院玻璃门');
+  for (const exit of exits) for (const entry of entries) for (const mode of ['manual', 'auto']) {
+    h.go(1, 26.7, exit.z, 30.4, exit.z);
+    const p = h.player.position;
+    for (const d of [...exits, ...entries]) { d.hold = 0; d.update(1, null, 'manual'); }
+    const route = [[26.7, exit.z], [30.4, exit.z], [30.4, 33.8], [entry.x, 33.8], [entry.x, 28.9]];
+    for (const next of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
+      const distance = Math.hypot(p.x - next[0], p.z - next[1]), count = Math.ceil(distance / .025);
+      h.player.yaw = Math.atan2(p.x - next[0], p.z - next[1]);
+      h.player.keys.add('KeyW'); h.player.keyDeadline = Infinity;
+      for (let i = 0; i < count; i++) {
+        const dt = distance / count / 1.72, y = p.y;
+        for (const d of [exit, entry]) {
+          if (mode === 'manual' && Math.hypot(p.x - d.x, p.z - d.z) < d.range) d.activate();
+          d.update(dt, p, mode);
+        }
+        h.player.speed = 1.72;
+        h.player.update(dt, h.staircases.navigation(world, p), false);
+        assert(Math.abs(p.y - y) < .04, '无障碍入口不应出现台阶或标高跳跃');
+        result.walkingSamples++;
+      }
+      assert(Math.hypot(p.x - next[0], p.z - next[1]) < .001,
+        `急诊东门与住院入口实际往返被阻挡：${mode} / ${exit.z}→${entry.x} / ${next} / ${p.x},${p.z}`);
+    }
+    h.player.resetInput(); result.doorPairs++;
   }
   return result;
 }

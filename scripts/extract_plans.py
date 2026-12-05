@@ -787,11 +787,11 @@ def exterior_canopies(page, number):
     return [{
         'id': 'inpatient-entry', 'name': '住院部入口门廊',
         'polygon': canopy, 'deck': canopy, 'columns': columns,
-        'underside': 3.955, 'top': 4.135, 'ceiling': 3.925,
+        'underside': 6.73, 'top': 7.03, 'ceiling': 6.70,
         'reference': [points([a, b]), *[[p, ring[(i + 1) % len(ring)]]
                       for column in columns for ring in column for i, p in enumerate(ring)]],
         'evidence': ['建筑14', 'COLUMN1345/1347；0:1010入口右外缘', '建筑15：室内门厅上空'],
-        'preview': '按原门廊柱位补齐顶板/平台范围；雨篷厚度、标高、天花和灯具为设计预览',
+        'preview': '原门廊柱位；按用户实景约1.5层恢复6.70m天花，雨篷厚度、标高和灯具为外观预览',
     }]
 
 
@@ -1031,6 +1031,25 @@ def exterior_structure(floors):
         floor['terraceRoofs'] = encode(plate)
 
 
+def inpatient_plaza(floors):
+    floor = floors[0]
+    canopy = floor['exteriorCanopies'][0]
+    # 建筑14: 急救平台与住院入口连成整片无障碍平台，入口-.015，
+    # 11920长方向落至-.050（图中约0.3%）。总平场地边界未提供，南缘为预览。
+    apron = box(27.135, 29.675, 48.980, 29.936 + 11.920)
+    indoor = union_all([Polygon(p[0], p[1:]) for p in floor['slab']])
+    floor['exteriorPlazas'] = [{
+        'id': 'emergency-inpatient', 'name': '急救与住院入口无障碍平台', 'kind': 'inpatient',
+        'polygon': p, 'y': -.015, 'origin': [27.599, 29.936], 'grade': [0, -.035 / 11.920],
+        'evidence': ['建筑14', '急救平台、住院部入口、无障碍平坡入口；-.015/-.050、11920、约0.3%'],
+        'preview': '补齐两处原入口之间的连续平台；南侧场地边界为预览',
+    } for p in encode(apron.difference(indoor))]
+    columns = [Polygon(p[0]) for p in canopy['columns']]
+    for f in floors:
+        f['canopyColumnIndices'] = [i for i, p in enumerate(f['columns'])
+                                    if any(c.buffer(.003).covers(Polygon(p[0]).centroid) for c in columns)]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     default_pdf_dir = ROOT / 'blueprints'
@@ -1054,6 +1073,7 @@ def main():
         print(f'{i}F: {len(floor["walls"])} wall polygons, {len(floor["windows"])} glazed spans, '
               f'{len(floor["doors"])} doors, {len(floor["lifts"])} lift symbols, {len(floor["rooms"])} cells', flush=True)
     exterior_structure(floors)
+    inpatient_plaza(floors)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'gridSpan': 65.1, 'scale': METRES_PER_POINT, 'floors': floors},
                                       ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

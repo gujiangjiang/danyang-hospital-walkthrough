@@ -349,7 +349,7 @@ export function checkColumnCladding(h, THREE, wallContinuity) {
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
   const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, exterior: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
+  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const envelope = b.floor.facade;
@@ -361,8 +361,9 @@ export function checkColumnCladding(h, THREE, wallContinuity) {
         (o.material.name === '外立面大理石' || [0xaeb8b8, 0xe4dfd2, 0x7a827d, 0xe0e8de, 0xf3f1ea]
           .includes(o.material.color?.getHex()))) meshes.push(o);
     });
-    for (const polygon of b.floor.columns) {
+    for (const [index, polygon] of b.floor.columns.entries()) {
       counts.columns++;
+      if (b.floor.canopyColumnIndices?.includes(index)) { counts.sharedCanopyRecords++; continue; }
       const ring = [...polygon[0]];
       if (ring.reduce((sum, a, i) => {
         const c = ring[(i + 1) % ring.length]; return sum + a[0] * c[1] - a[1] * c[0];
@@ -430,7 +431,7 @@ export function checkColumnCladding(h, THREE, wallContinuity) {
       }
     }
   }
-  assert(counts.columns === 253 && counts.exterior > 0 && counts.flush > 0 && counts.exposed > 0,
+  assert(counts.columns === 253 && counts.sharedCanopyRecords === 4 && counts.exterior > 0 && counts.flush > 0 && counts.exposed > 0,
     'Column coverage is incomplete');
   return counts;
 }

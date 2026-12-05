@@ -57,8 +57,8 @@ export function buildExterior(scene, floors) {
     for (const [ring] of canopy.columns) {
       const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
       block(shell, finish.cladding, (Math.min(...cx) + Math.max(...cx)) / 2,
-        (canopy.underside - .021) / 2, (Math.min(...cz) + Math.max(...cz)) / 2,
-        Math.max(...cx) - Math.min(...cx), canopy.underside + .021, Math.max(...cz) - Math.min(...cz));
+        (canopy.ceiling - .04) / 2, (Math.min(...cz) + Math.max(...cz)) / 2,
+        Math.max(...cx) - Math.min(...cx), canopy.ceiling + .04, Math.max(...cz) - Math.min(...cz));
     }
     for (const lx of [37.2, 40.4, 43.6, 46.8]) for (const lz of [32.0, 34.4])
       lamp(shell, lx, lz, canopy.ceiling - .015, 1.3, .18);

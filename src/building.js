@@ -12,7 +12,7 @@ import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
-import { outdoorSurfaces } from './outdoor-access.js';
+import { outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 
 const publicHalls = {
   1: [
@@ -114,7 +114,8 @@ function walls(group, floor, collision, recesses) {
     wallFinish(group, polygonEdges(poly).flatMap(([a, b]) => facadeSegments(a, b, materialEnvelope)), top, recesses);
     collision.add(poly);
   }
-  for (const poly of floor.columns) {
+  for (const [index, poly] of floor.columns.entries()) {
+    if (floor.canopyColumnIndices?.includes(index)) continue;
     const exterior = onExterior(poly, materialEnvelope);
     const top = exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
@@ -458,7 +459,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
 }
 
 const skyCourts = {
-  1: [[17.35, 45.1, 13.2, 3.6], [29.86, 35.2, 5.45, 9.25], [6.5, 40.85, 5.65, 3.2]],
+  1: [[17.35, 45.1, 13.2, 3.6], [6.5, 40.85, 5.65, 3.2]],
   2: [], 3: [],
 };
 
@@ -469,15 +470,26 @@ function walkDecks(group, floor) {
     sides(group, p, -.31, -.022, finish.cladding);
     return p;
   });
-  for (const { polygon, y } of outdoorSurfaces(floor)) {
-    surface(group, polygon, y, MAT.concrete, 1.5);
-    sides(group, polygon, -.91, y - .001, MAT.concrete);
-    decks.push(polygon);
-  }
-  for (const canopy of floor.exteriorCanopies ?? []) {
-    surface(group, canopy.deck, -.021, MAT.paving, 2.3);
-    sides(group, canopy.deck, -.31, -.022, finish.cladding);
-    decks.push(canopy.deck);
+  for (const deck of outdoorSurfaces(floor)) {
+    const mesh = surface(group, deck.polygon, deck.y, deck.grade ? MAT.paving : MAT.concrete, 1.5);
+    if (deck.grade) {
+      const positions = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < positions.count; i++)
+        positions.setY(i, surfaceHeight(deck, positions.getX(i), positions.getZ(i)));
+      mesh.geometry.computeVertexNormals();
+      for (const [a, b] of polygonEdges(deck.polygon)) {
+        const side = new THREE.BufferGeometry();
+        const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
+        side.setAttribute('position', new THREE.Float32BufferAttribute([
+          a[0], -.31, a[1], b[0], -.31, b[1], b[0], hb, b[1],
+          a[0], -.31, a[1], b[0], hb, b[1], a[0], ha, a[1],
+        ], 3));
+        side.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+        side.computeVertexNormals();
+        group.add(new THREE.Mesh(side, finish.cladding));
+      }
+    } else sides(group, deck.polygon, -.91, deck.y - .001, MAT.concrete);
+    decks.push(deck.polygon);
   }
   for (const access of floor.exteriorAccess ?? []) for (const step of access.steps) {
     const ring = step.polygon[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);

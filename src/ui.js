@@ -63,7 +63,9 @@ function mapPainter(canvas, detailed = false) {
         edges(floor.reference.doors, '#a4714c8a', .85);
       }
       floor.walls.forEach(p => polygon(p, source ? '#4b81598c' : detailed ? '#516a5c' : '#c5d3b9'));
-      floor.columns.forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
+      floor.columns.forEach((p, i) => {
+        if (source || !floor.canopyColumnIndices?.includes(i)) polygon(p, detailed ? '#3a5e51' : '#dde4d1');
+      });
       (floor.exteriorCanopies ?? []).flatMap(canopy => canopy.columns)
         .forEach(p => polygon(p, detailed ? '#3a5e51' : '#dde4d1'));
       (floor.partitions || []).forEach(p => polygon(p, detailed ? '#6c8375' : '#bac9b2'));

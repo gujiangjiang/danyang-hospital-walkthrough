@@ -5,7 +5,7 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments) {
   h.scene.updateMatrixWorld(true);
   const result = { junctionRays: 0, setbackRays: 0, slabUndersides: 0 };
   for (const b of h.built) {
-    for (const poly of [...b.floor.walls, ...b.floor.columns]) {
+    for (const poly of [...b.floor.walls, ...b.floor.columns.filter((p, i) => !b.floor.canopyColumnIndices?.includes(i))]) {
       const faces = polygonEdges(poly).flatMap(([a, c]) => facadeSegments(a, c, b.floor.facade)).filter(f => f.outside);
       for (const { a, b: c } of faces) {
         const dx = c[0] - a[0], dz = c[1] - a[1], length = Math.hypot(dx, dz);
