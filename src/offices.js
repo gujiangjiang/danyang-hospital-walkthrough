@@ -11,12 +11,14 @@ export function furnishOffices(rig, floor) {
     };
     for (const [index, [x, z, degrees]] of layout.desks.entries()) {
       const yaw = degrees * Math.PI / 180;
-      const desk = prop.desk({ w: 1.18, d: .58 });
+      const [w, d] = layout.deskSize || [1.18, .58];
+      const desk = prop.desk({ w, d });
       const pc = prop.computer({ scale: .78 });
       pc.position.set(0, .752, -.12); desk.add(pc);
-      rig.place(tag(desk, '办公桌', index), x, z, yaw, [1.18, .58]);
-      rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * .61,
-        z + Math.cos(yaw) * .61, yaw + Math.PI, [.65, .65]);
+      rig.place(tag(desk, '办公桌', index), x, z, yaw, [w, d]);
+      const offset = layout.chairOffset || .61;
+      rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * offset,
+        z + Math.cos(yaw) * offset, yaw + Math.PI, [.65, .65]);
     }
     for (const [index, [x, z, degrees, w, d, h]] of layout.cabinets.entries())
       rig.place(tag(prop.cabinet({ w, d, h, doors: Math.ceil(w / .65) }), '储物柜', index),

@@ -6,6 +6,7 @@ import { medicalDoorFitouts } from './medical-doors.js';
 import { outdoorSurfaces } from './outdoor-access.js';
 import dutyLayouts from './duty-room-layouts.json';
 import privateRestrooms from './private-restrooms.json';
+import officeLayouts from './office-layouts.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -85,6 +86,8 @@ export const DIRECTORY = {
       viewpoint('EICU', '电动重症病床 · 双端悬吊桥式吊梁与床旁监护', 3.12, 22.5, .58, 25.81, 'resus', -.08),
       viewpoint('急诊留观', '急诊部 · 北侧留观病房', 33.4, 6.82, 29.3, 6.88, 'ward'),
       viewpoint('医生办公室', '原图九个电脑工位 · 东墙储物柜与共用打印复印一体机', 19.91, 18.48, 17.80, 21.10, 'office', -.24),
+      viewpoint('EICU办公室', '原图相对双工位 · 东北储物柜及原洗手盆', 15.35, 36.85, 16.25, 38.0, 'office', -.22),
+      viewpoint('EICU值班室', '东侧普通床 · 西墙衣柜、电脑桌及床边小柜', 10.25, 36.8, 10.2, 38.8, 'duty', -.32),
     ],
   },
 };
@@ -108,7 +111,7 @@ const VIEW_GROUPS = {
     ['急诊重症监护', ['EICU']],
     ['急诊病房', ['急诊病房走廊', '急诊病房 · 五人间']],
     ['急诊留观', ['急诊留观']],
-    ['医护办公', ['医生办公室']],
+    ['医护办公与值班', ['医生办公室', 'EICU办公室', 'EICU值班室']],
   ],
 };
 
@@ -197,6 +200,8 @@ function enrich(floor) {
     if (poly && area(poly) < 280) place.poly = poly;
     const duty = place.kind === 'duty' && poly && dutyLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
     if (duty) { place.name = duty.name; place.reviewedDuty = duty.id; }
+    const office = place.kind === 'office' && poly && officeLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
+    if (office) { place.name = office.name; place.reviewedOffice = office.id; }
     if (place.sourceLabel === '机房' && poly && floor.labels.some(([name, xy]) => name === '新风' && inPolygon(poly, ...xy)))
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }
