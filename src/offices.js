@@ -1,0 +1,31 @@
+import layouts from './office-layouts.json';
+import * as prop from './props.js';
+import { finishEquipment } from './clinical-models.js';
+
+export function furnishOffices(rig, floor) {
+  for (const layout of layouts.filter(r => r.floor === floor.id)) {
+    const tag = (item, role, index) => {
+      item.name = `${layout.name} · ${role} ${index + 1}`;
+      item.userData.reviewedOffice = { id: layout.id, role, index };
+      return finishEquipment(item);
+    };
+    for (const [index, [x, z, degrees]] of layout.desks.entries()) {
+      const yaw = degrees * Math.PI / 180;
+      const desk = prop.desk({ w: 1.18, d: .58 });
+      const pc = prop.computer({ scale: .78 });
+      pc.position.set(0, .752, -.12); desk.add(pc);
+      rig.place(tag(desk, '办公桌', index), x, z, yaw, [1.18, .58]);
+      rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * .61,
+        z + Math.cos(yaw) * .61, yaw + Math.PI, [.65, .65]);
+    }
+    for (const [index, [x, z, degrees, w, d, h]] of layout.cabinets.entries())
+      rig.place(tag(prop.cabinet({ w, d, h, doors: Math.ceil(w / .65) }), '储物柜', index),
+        x, z, degrees * Math.PI / 180, [w, d]);
+    if (layout.printer) {
+      const [x, z, degrees, height] = layout.printer;
+      const printer = tag(prop.multifunctionPrinter(), '打印复印一体机', 0);
+      printer.position.set(x, height, z); printer.rotation.y = degrees * Math.PI / 180;
+      rig.group.add(printer);
+    }
+  }
+}
