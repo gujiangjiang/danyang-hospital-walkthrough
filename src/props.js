@@ -215,10 +215,21 @@ function scrMat(tex, glow = 1) {
 
 export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
   const g = new THREE.Group();
+  g.userData.desktopComputer = true;
   if (modality) g.name = `${modality} 影像控制电脑`;
   const m = scrMat(pharmacy ? pharmacyTexture() : modality ? imagingTexture(modality) : emrTexture(), 0.8);
-  put(g, box(0.52, 0.32, 0.03, m), 0, 0.32, 0);
-  put(g, box(0.55, 0.35, 0.035, MAT.plasticDark), 0, 0.32, -0.018);
+  const panelWidth = .52, panelHeight = .32, panelY = .32;
+  const bezel = .015, rearZ = -.0355, frontZ = .015;
+  const panelZ = frontZ - .0025, backplateZ = panelZ - .001;
+  const caseWidth = panelWidth + 2 * bezel, caseHeight = panelHeight + 2 * bezel;
+  // Keep the replaceable image on one front surface, seated inside the bezel.
+  put(g, new THREE.Mesh(new THREE.PlaneGeometry(panelWidth, panelHeight), m), 0, panelY, panelZ);
+  put(g, box(caseWidth, caseHeight, backplateZ - rearZ, MAT.plasticDark), 0, panelY, (rearZ + backplateZ) / 2);
+  const rimDepth = frontZ - backplateZ, rimZ = (frontZ + backplateZ) / 2;
+  for (const side of [-1, 1]) {
+    put(g, box(bezel, caseHeight, rimDepth, MAT.plasticDark), side * (panelWidth + bezel) / 2, panelY, rimZ);
+    put(g, box(panelWidth, bezel, rimDepth, MAT.plasticDark), 0, panelY + side * (panelHeight + bezel) / 2, rimZ);
+  }
   const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
   put(g, neck, 0, 0.12, -0.04);
   put(g, box(0.26, 0.02, 0.16, MAT.plasticDark), 0, 0.04, -0.02);

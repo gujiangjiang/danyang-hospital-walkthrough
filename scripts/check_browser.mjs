@@ -15,6 +15,7 @@ import { checkScrubStations } from './check_scrub_stations.mjs';
 import { checkOperatingRoom } from './check_operating_room.mjs';
 import { checkClinicalShell } from './check_clinical_shell.mjs';
 import { checkCareSpaces } from './check_care_spaces.mjs';
+import { checkComputerScreens } from './check_computer_screens.mjs';
 import { checkInfusionSuite } from './check_infusion_suite.mjs';
 import { checkCriticalCare, checkRoomDirectory } from './check_critical_care.mjs';
 import { REVIEW_VIEWS, installReviewMapProbe } from './review-viewpoints.mjs';
@@ -899,6 +900,11 @@ try {
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
     return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,clinicalSuite,careSuite,roomDirectory,gatewayReviewViews,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,windowAssemblies,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,courtyardUpperFaces,cadCourtyardSeams,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 180000);
+  const computerScreens = () => evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return (${checkComputerScreens.toString()})(window.__hospital,THREE);
+  })()`);
+  scene.computerScreens = await computerScreens();
   await frames();
   const capture = async name => {
     const { data } = await command('Page.captureScreenshot', { format: 'png' });
@@ -1337,6 +1343,8 @@ try {
   await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const mobileLoad = loaded();
   await command('Page.reload'); await mobileLoad; await ready();
+  scene.mobileComputerScreens = await computerScreens();
+  assert.deepEqual(scene.mobileComputerScreens, scene.computerScreens, 'Desktop and touch must use the same monitor geometry');
   assert.deepEqual(await signTextures(),desktopSignTextures,'Desktop and mobile must produce identical hanging-sign textures');
   const touch = (type, point) => command('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ ...point, id: 1 }] : [] });
   await touch('touchStart', await buttonCenter('#enter')); await touch('touchEnd');
