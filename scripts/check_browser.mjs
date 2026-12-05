@@ -12,7 +12,9 @@ import { checkDentalUnit } from './check_dental_unit.mjs';
 import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
 import { checkDsaSuite } from './check_dsa_suite.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
-import { checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
+import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
+
+const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -667,6 +669,7 @@ try {
     const northFireWindows=(${checkNorthFireWindows.toString()})(h,THREE);
     const interiorScreens=(${checkInteriorScreens.toString()})(h,THREE);
     const exteriorGlazing=(${checkExteriorGlazing.toString()})(h,THREE);
+    const glazingAudit=(${checkAllGlazing.toString()})(h,THREE,${JSON.stringify(glazingJunctions)});
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity);
@@ -867,7 +870,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {
@@ -875,6 +878,20 @@ try {
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
+  const glazingViews = [
+    ['north-fire-window', [3,36.6,.85,36.6,-1.3,9,-.08]],
+    ['sampling-column', [2,18.8,.78,20.4,.78,4.5,-.08]],
+    ['injection-glass-corner', [2,14,15.2,15.65,17.1,4.5,-.06]],
+    ['ward-washing-glass', [3,28.9,21.4,28.9,23,9,-.08]],
+    ['southeast-window', [2,58.5,16.2,59,17.1,4.5,0]],
+  ];
+  const captureGlazing = async prefix => {
+    for (const [name, position] of glazingViews) {
+      await evaluate('window.__hospital.go('+position.join(',')+')');
+      await frames(400); screenshots.push(await capture(prefix+name));
+    }
+  };
+  await captureGlazing('glazing-');
   const checkMedicalDoorUI = async mobile => {
     let pedals = 0, handles = 0, swings = 0;
     const pedalCount = await evaluate('window.__hospital.built[1].doorControls.length');
@@ -1096,8 +1113,10 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     return {screens:(${checkInteriorScreens.toString()})(window.__hospital,THREE),
       exterior:(${checkExteriorGlazing.toString()})(window.__hospital,THREE),
-      northFireWindows:(${checkNorthFireWindows.toString()})(window.__hospital,THREE)};
+      northFireWindows:(${checkNorthFireWindows.toString()})(window.__hospital,THREE),
+      all:(${checkAllGlazing.toString()})(window.__hospital,THREE,${JSON.stringify(glazingJunctions)})};
   })()`);
+  await captureGlazing('mobile-glazing-');
   for (const [name,position] of [
     ['mobile-surgery-door',[2,4.45,23.05,2.70,24.691,4.5,-.12]],
     ['mobile-dsa-door',[2,17.3,33.2,15.949,35.399,4.5,-.10]],

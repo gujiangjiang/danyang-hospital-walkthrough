@@ -1,4 +1,90 @@
 // Independent observations from the annotated CAD, checked in the built scene.
+export function checkAllGlazing(h, THREE, source) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const distance = (p, a, b) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t);
+  };
+  const inside = (p, polygon, margin = .003) => {
+    let contained = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const a = polygon[i], b = polygon[j];
+      if (distance(p, a, b) <= margin) return true;
+      if ((a[1] > p[1]) !== (b[1] > p[1])
+        && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) contained = !contained;
+    }
+    return contained;
+  };
+  const counts = { windows: 0, serviceWindows: 0, glassPartitions: 0, addedFireWindows: 0,
+    sightlines: 0, clearSightlines: 0, retainedJunctionHits: 0, radiationClosureHits: 0, furnitureHits: 0 };
+  const junctions = new Set(), furnishings = new Set();
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) {
+    const furniture = b.group.children.find(o => o.userData.furnitureClearance).userData.furnitureClearance.placed;
+    const allowed = source.junctions.filter(r => r.floor === b.floor.id);
+    const closures = source.radiationClosures.filter(r => r.floor === b.floor.id);
+    const scan = (a, end, type, label, partition = false, single = false) => {
+      const length = Math.hypot(end[0] - a[0], end[1] - a[1]);
+      const dx = (end[0] - a[0]) / length, dz = (end[1] - a[1]) / length, nx = -dz, nz = dx;
+      const panes = single ? 1 : Math.max(1, Math.ceil(length / (type === 'glass' ? 1.38 : 1.30)));
+      for (let i = 0; i < panes; i++) for (const fraction of [.2, .5, .8]) {
+        const t = (i + fraction) / panes, x = a[0] + dx * length * t, z = a[1] + dz * length * t;
+        for (const y of [1.4, 1.7, 2.1]) for (const side of [-1, 1]) {
+          // Cover the whole outer/inner assembly and nearby backing, including
+          // the 330mm-offset north fire windows. Stay above sill/manifest bands.
+          const hits = new THREE.Raycaster(new THREE.Vector3(x + nx * .43 * side, b.floor.y + y, z + nz * .43 * side),
+            new THREE.Vector3(-nx * side, 0, -nz * side), 0, .86).intersectObject(b.group, true);
+          const context = [b.floor.id, label, t.toFixed(3), y, side].join('/');
+          assert(hits.some(hit => hit.object.material.transparent), 'Missing glass surface: ' + context);
+          let opaque = false;
+          for (const hit of hits.filter(hit => !hit.object.material.transparent)) {
+            const p = [hit.point.x, hit.point.z], color = hit.object.material.color?.getHexString();
+            const closure = closures.find(r => p[0] >= r.bounds[0] - .003 && p[0] <= r.bounds[2] + .003
+              && p[1] >= r.bounds[1] - .003 && p[1] <= r.bounds[3] + .003);
+            const junction = allowed.find(r => r.edges.some(([a, b]) => distance(p, a, b) < .035));
+            if (['f3f1ea', 'e4dfd2'].includes(color)) {
+              assert(closure || junction, 'Unreviewed opaque wall behind glass: ' + context + ' at ' + p);
+              if (closure) counts.radiationClosureHits++;
+              else { counts.retainedJunctionHits++; junctions.add(b.floor.id + 'F ' + junction.label); }
+            } else {
+              // Cabinet and bed projections are checked against their placed
+              // furniture footprints, not mistaken for architectural walls.
+              const item = furniture.find(item => inside(p, item.polygon, .16));
+              assert(item, 'Unidentified opaque object behind glass: ' + context + ' at ' + p + ' color ' + color);
+              counts.furnitureHits++; furnishings.add(b.floor.id + 'F ' + item.name);
+            }
+            opaque = true;
+          }
+          if (!opaque) counts.clearSightlines++;
+          counts.sightlines++;
+        }
+      }
+      if (partition) counts.glassPartitions++;
+    };
+    for (const [index, w] of b.floor.windows.entries()) {
+      counts.windows++;
+      if (['cashier', 'pharmacy'].includes(w.type)) { counts.serviceWindows++; continue; }
+      const single = w.type === 'vision' && w.evidence?.some(s => /^(CT|DR|DSA) 防护观察窗$/.test(s));
+      scan(w.a, w.b, w.type, 'window ' + index, false, single);
+      if (w.innerFireWindow) counts.addedFireWindows++;
+    }
+    for (const [index, polygon] of b.floor.glassPartitions.entries()) {
+      const ring = polygon[0];
+      const edges = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
+      const [a, end] = edges.sort(([a, b], [c, d]) => Math.hypot(d[0] - c[0], d[1] - c[1])
+        - Math.hypot(b[0] - a[0], b[1] - a[1]))[0];
+      const center = ring.reduce((p, q) => [p[0] + q[0] / ring.length, p[1] + q[1] / ring.length], [0, 0]);
+      const shift = [center[0] - (a[0] + end[0]) / 2, center[1] - (a[1] + end[1]) / 2];
+      scan([a[0] + shift[0], a[1] + shift[1]], [end[0] + shift[0], end[1] + shift[1]],
+        'window', 'partition ' + index, true);
+    }
+  }
+  assert(counts.windows === 166 && counts.serviceWindows === 2 && counts.glassPartitions === 4
+    && counts.addedFireWindows === 20, 'Full glazing inventory changed without review');
+  return { ...counts, retainedJunctions: [...junctions].sort(), furnishings: [...furnishings].sort() };
+}
+
 export function checkExteriorGlazing(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const counts = { sightlines: 0, protectedWallFaces: 0 };
