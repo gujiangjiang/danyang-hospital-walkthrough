@@ -31,6 +31,7 @@ import { checkEquipmentRooms } from './check_equipment_rooms.mjs';
 import { checkUltrasoundRest } from './check_ultrasound_rest.mjs';
 import { checkRestroomSigns } from './check_restroom_signs.mjs';
 import { checkAccessibleIcon } from './check_accessible_icon.mjs';
+import { checkPrivateRestrooms } from './check_private_restrooms.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -691,11 +692,13 @@ try {
       shell:(${checkClinicalShell.toString()})(h,THREE)};
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
+    const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
       ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
@@ -1386,11 +1389,13 @@ try {
     const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
+    const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
       ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),

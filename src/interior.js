@@ -21,6 +21,7 @@ import { furnishServiceShafts } from './service-shafts.js';
 import dutyLayouts from './duty-room-layouts.json';
 import { furnishEquipmentRooms } from './equipment-rooms.js';
 import { dutyBed } from './staff-furniture.js';
+import { furnishPrivateRestrooms } from './private-restrooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -871,6 +872,7 @@ export function furnish(group, floor, collision, signs) {
   };
   const rig = { group, place, exhibit, exhibits, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
   cadWashbasins(rig, floor);
+  furnishPrivateRestrooms(rig, floor);
   furnishClinicDutyRooms(rig, floor);
   const furnishedClinics = furnishClinics(rig, floor);
   cadWorkplaces(rig, floor);

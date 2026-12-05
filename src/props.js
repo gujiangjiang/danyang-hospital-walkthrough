@@ -1274,6 +1274,25 @@ export function urinal() {
   return g;
 }
 
+export function seatedToilet() {
+  const g = new THREE.Group();
+  g.name = '坐式便器';
+  put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
+  const seat = new THREE.Shape();
+  seat.absellipse(0, 0, .205, .285, 0, Math.PI * 2, false);
+  const opening = new THREE.Path();
+  opening.absellipse(0, .015, .132, .203, 0, Math.PI * 2, true);
+  seat.holes.push(opening);
+  const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(seat, { depth: .035, bevelEnabled: false, curveSegments: 32 }), MAT.plasticWhite);
+  rim.rotation.x = -Math.PI / 2;
+  put(g, rim, 0, .43, .035);
+  put(g, cushion(.245, .025, .38, .07, MAT.plasticGrey), 0, .405, .02);
+  put(g, box(.37, .42, .14, MAT.plasticWhite), 0, .59, -.31);
+  put(g, box(.08, .014, .035, MAT.chrome), .10, .806, -.31);
+  for (const child of g.children) child.position.z += .03;
+  return g;
+}
+
 export function accessibleToilet() {
   const g = new THREE.Group();
   g.name = '无障碍坐便器与双侧扶手';

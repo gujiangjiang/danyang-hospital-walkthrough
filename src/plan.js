@@ -5,6 +5,7 @@ import { RESTROOMS } from './restrooms.js';
 import { medicalDoorFitouts } from './medical-doors.js';
 import { outdoorSurfaces } from './outdoor-access.js';
 import dutyLayouts from './duty-room-layouts.json';
+import privateRestrooms from './private-restrooms.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
@@ -176,6 +177,10 @@ function enrich(floor) {
     return kind ? [{ name: displayNames[name] ?? name, sourceLabel: name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
+  for (const restroom of privateRestrooms.filter(r => r.floor === floor.id)) {
+    const [x, z] = restroom.anchor;
+    districts.push({ name: restroom.name, kind: 'wc', x, z, privateRestroom: restroom.id });
+  }
   const staffRooms = clinicDutyRooms[floor.id] ?? [];
   for (const { name, anchor: [x, z] } of staffRooms) districts.push({ name, kind: 'duty', x, z, clinicDuty: true });
   for (const restroom of RESTROOMS[floor.id]) {
