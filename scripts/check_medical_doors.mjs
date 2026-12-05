@@ -8,7 +8,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
-    walkingSamples: 0, footModes: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0 };
+    walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
@@ -182,6 +182,10 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
         if (b.collision.clear(p.x, p.z) && control.canReach(p)) { stand = p; break; }
       }
       assert(stand, '脚踏槽前须有可站立且可触发的空间：' + door.label);
+      const approach = [0, -.16, .16].map(along => ({ x: origin.x + n.x * .80 + n.z * along,
+        z: origin.z + n.z * .80 - n.x * along })).find(p => b.collision.clear(p.x, p.z) && control.canReach(p));
+      assert(approach, '脚踏槽前0.80m交互来向被设备或墙柱阻挡：' + door.label);
+      counts.footApproaches++;
       const wrongSide = { x: origin.x - n.x * .36, z: origin.z - n.z * .36 };
       assert(!control.canReach(wrongSide), '脚踏开关不能隔墙触发');
       for (const mode of ['manual', 'auto']) {

@@ -234,6 +234,7 @@ export function checkDsaFittings(h, THREE) {
   const control = wall.userData.control, lighting = b.group.children[0].userData.dsaRoomLighting;
   const targets = b.exhibits.filter(item => item.type === 'roomControl' && item.x > 10), saved = { ...control.state };
   assert(targets.length === 2, 'DSA中控缺少灯光或计时交互');
+  assert(targets.every(t => t.canReach({ x: 17.7, z: 42.3 }) && !t.canReach({ x: 17.7, z: 43.9 })), 'DSA中控不能从南墙背面触发');
   try {
     control.setBrightness(1); lighting.setBrightness(1);
     for (const value of [.65, .35, 1]) {

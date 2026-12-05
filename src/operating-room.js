@@ -33,7 +33,7 @@ export function furnishOperatingRoom(rig, floor) {
   const suction = new THREE.Group(); suction.add(bottles);
   block(suction, MAT.plasticGrey, 0, .10, 0, .40, .12, .28);
   for (const x of [-.16, .16]) for (const z of [-.10, .10]) cylinder(suction, MAT.rubber, x, .02, z, .020, .04);
-  put(suction, '备用双瓶吸引器', .40, 29.80, Math.PI / 2);
+  put(suction, '备用双瓶吸引器', .60, 29.60, Math.PI / 2);
   // Flush laminar canopy and clean-room luminaires remain above walking height.
   block(group, MAT.aluminium, 2.70, floor.ceiling - .018, 28.05, 2.18, .030, 2.62);
   for (const x of [2.00, 2.70, 3.40]) for (const z of [27.18, 28.05, 28.92]) {
@@ -44,12 +44,14 @@ export function furnishOperatingRoom(rig, floor) {
   const control = wall.userData.control;
   const controls = [
     { type: 'roomControl', label: '无影灯亮度 · 切换', x: 5.38, z: 28.10, range: 1.60, targetHeight: 1.67,
+      canReach(p) { return p.x < 5.38; },
       activate() {
         const values = [1, .65, .35], next = values[(values.indexOf(control.state.brightness) + 1) % values.length];
         control.setBrightness(next); lights.userData.setBrightness(next);
         return '无影灯亮度 ' + Math.round(next * 100) + '%';
       } },
     { type: 'roomControl', label: '手术／麻醉计时 · 暂停或继续', x: 5.38, z: 28.75, range: 1.45, targetHeight: 1.67,
+      canReach(p) { return p.x < 5.38; },
       activate() { control.toggleTimer(); return '手术／麻醉计时已' + (control.state.running ? '继续' : '暂停'); } },
   ];
   rig.exhibits.push(...controls);

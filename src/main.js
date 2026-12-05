@@ -271,7 +271,7 @@ function run() {
       if (d >= item.range) continue;
       const alignment = (dx * frontX + dz * frontZ) / Math.max(d, .001);
       if (alignment < (d > .85 ? .49 : -.12)) continue;
-      if ((item.type === 'door' || item.type === 'footSwitch') && !item.canReach(p)) continue;
+      if (item.canReach && !item.canReach(p)) continue;
       const rank = d + (1 - alignment) * .64 + (item.type === 'door' ? .08 : 0);
       if (rank < score) { score = rank; best = item; }
     }

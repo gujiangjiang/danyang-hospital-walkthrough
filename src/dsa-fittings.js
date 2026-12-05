@@ -31,12 +31,14 @@ export function furnishDsaFittings(rig, floor) {
   const control = wall.userData.control;
   rig.exhibits.push(
     { type: 'roomControl', label: 'DSA术野照明 · 切换亮度', x: 17.45, z: 43.04, range: 1.55, targetHeight: 1.67,
+      canReach(p) { return p.z < 43.04; },
       activate() {
         const values = [1, .65, .35], value = values[(values.indexOf(control.state.brightness) + 1) % values.length];
         control.setBrightness(value); group.userData.dsaRoomLighting.setBrightness(value);
         return 'DSA术野照明亮度 ' + Math.round(value * 100) + '%';
       } },
     { type: 'roomControl', label: 'DSA手术／麻醉计时 · 暂停或继续', x: 18.02, z: 43.04, range: 1.55, targetHeight: 1.67,
+      canReach(p) { return p.z < 43.04; },
       activate() { control.toggleTimer(); return 'DSA手术／麻醉计时已' + (control.state.running ? '继续' : '暂停'); } },
   );
   group.userData.dsaSuite = { control, wall };

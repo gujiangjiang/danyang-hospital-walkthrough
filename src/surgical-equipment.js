@@ -31,7 +31,7 @@ export function segmentedOperatingTable() {
   component(rounded(g, MAT.plasticWhite, 0, .48, .18, .36, .57, .46, .045), '手术床 · 升降柱');
   for (const y of [.28, .41, .54, .67]) rounded(g, MAT.aluminium, 0, y, .18, .39, .025, .49, .015);
   component(rounded(g, MAT.plasticGrey, 0, .782, .12, .42, .11, .70), '手术床 · 台面承托');
-  const pad = new THREE.MeshStandardMaterial({ color: 0x263b3b, roughness: .69 });
+  const pad = new THREE.MeshStandardMaterial({ color: 0x20282b, roughness: .69 });
   const sections = [[-.955, .25], [-.63, .37], [-.17, .51], [.34, .47], [.82, .45]];
   for (const [i, [z, length]] of sections.entries()) {
     rounded(g, MAT.aluminium, 0, .845, z, .59, .058, length - .015, .018);
