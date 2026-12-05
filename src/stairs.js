@@ -68,6 +68,13 @@ function rod(group, from, to, radius = RAIL_RADIUS) {
   group.add(mesh);
 }
 
+function railPost(group, foot, top) {
+  const audit = group.userData.handrails;
+  if (audit.posts.some(post => post.foot.every((v, i) => Math.abs(v - foot[i]) < 1e-6)
+    && post.top.every((v, i) => Math.abs(v - top[i]) < 1e-6))) return;
+  rod(group, foot, top, .014); audit.posts.push({ foot, top });
+}
+
 function railPath(group, points, feet = null) {
   const audit = group.userData.handrails ??= { paths: [], posts: [] };
   audit.paths.push(points);
@@ -84,21 +91,20 @@ function railPath(group, points, feet = null) {
       const y = feet(top[0], top[2]);
       if (y === null) continue;
       const foot = [top[0], y, top[2]];
-      rod(group, foot, top, .014); audit.posts.push({ foot, top });
+      railPost(group, foot, top);
     }
   }
 }
 
 function rail(group, s, nearY, farY, z, ascending) {
   railPath(group, [[s.start, nearY + RAIL_HEIGHT, z], [s.end, farY + RAIL_HEIGHT, z]]);
-  const audit = group.userData.handrails;
   for (let i = 0; i <= 5; i++) {
     const x = s.start + .04 + (s.end - s.start - .08) * i / 5;
     const t = (x - s.start) / (s.end - s.start);
     const y = ascending ? nearY + Math.ceil(t * STEPS - 1e-7) * HALF / STEPS
       : farY + Math.ceil((1 - t) * STEPS - 1e-7) * HALF / STEPS;
     const foot = [x, y, z], top = [x, nearY + (farY - nearY) * t + RAIL_HEIGHT, z];
-    rod(group, foot, top, .014); audit.posts.push({ foot, top });
+    railPost(group, foot, top);
   }
 }
 
@@ -196,11 +202,8 @@ export function createStaircases(scene, built) {
         rail(assembly, s, nearY, farY, inner, ascending);
       }
       prism(assembly, [s.turn], base + HALF - .22, base + HALF, MAT.stone);
-      // Guard the open perimeter of the half landing, leaving both flights open.
-      const [a, b, c, d] = s.bounds;
-      const perimeter = s.turn.map(([x, z]) => [x === c ? x - .06 : x <= s.end + .011 ? s.end + .055 : x,
-        base + HALF + RAIL_HEIGHT, z === b ? z + .06 : z === d ? z - .06 : z]);
-      railPath(assembly, perimeter, () => base + HALF);
+      // 建筑14–16：all three half landings terminate against enclosure walls.
+      // Their only open edge is between the flights, guarded by the return below.
       // The two flight ends meet at one height on the half landing.
       railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
         [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + .035]]);

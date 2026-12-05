@@ -33,7 +33,34 @@ export function checkHandrailJoints(h, THREE) {
     assert(hit && Math.abs(hit.point.y - foot[1]) < .006, '扶手立杆必须落在真实踏步或平台上：' + foot);
     assert(top[1] - foot[1] > .76, '扶手立杆过短'); result.posts++;
   }
-  assert(result.junctions >= 30 && result.posts >= 200, '楼梯扶手连接检查覆盖不足');
+  const unique = new Set(posts.map(({ foot, top }) => [...foot, ...top].map(v => v.toFixed(5)).join(',')));
+  assert(unique.size === posts.length, '扶手交接处存在重叠立杆');
+  // 24 flights × 6 posts, plus 9 interior landing returns × 2 corner posts.
+  assert(result.junctions === 36 && result.posts === 162 && result.railSamples === 315,
+    '楼梯扶手连接、临空防护或立杆检查覆盖不足：' + JSON.stringify(result));
+  return result;
+}
+
+export function checkWallSideRails(h, THREE, stairs) {
+  const result = { landings: 0, clearRays: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9]) {
+    for (let i = 0; i < s.turn.length - 1; i++) {
+      const p = s.turn[i], q = s.turn[i + 1], dx = q[0] - p[0], dz = q[1] - p[1];
+      const length = Math.hypot(dx, dz), nx = dz / length, nz = -dx / length;
+      const count = Math.ceil(length / .18);
+      for (let j = 1; j < count; j++) for (const height of [.48, .98]) {
+        const t = j / count, x = p[0] + dx * t - nx * .18, z = p[1] + dz * t - nz * .18;
+        const hit = new THREE.Raycaster(new THREE.Vector3(x, base + 2.25 + height, z),
+          new THREE.Vector3(nx, 0, nz), 0, .25).intersectObject(h.staircases.group, true)
+          .find(hit => hit.object.material.metalness > .5);
+        if (hit) throw new Error(`${s.id} ${base}m 半平台靠墙仍有栏杆：${hit.point.toArray()}`);
+        result.clearRays++;
+      }
+    }
+    result.landings++;
+  }
+  if (result.landings !== 12 || result.clearRays < 400) throw new Error('靠墙栏杆检查覆盖不足');
   return result;
 }
 
