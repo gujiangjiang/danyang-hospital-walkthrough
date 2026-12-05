@@ -600,13 +600,36 @@ kbd {
   color: #56816b;
   margin-top: 2px;
 }
+.mapPlot {
+  position: relative;
+  margin-top: 8px;
+}
 .mapPane canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 1.44;
   display: block;
-  margin-top: 8px;
   border-radius: 7px;
+}
+#mapPoints button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f3f5eb;
+  border-radius: 50%;
+  color: #fff8ee;
+  background: #a65e43;
+  font: 700 11px/1 system-ui, sans-serif;
+}
+#mapPoints button:hover,
+#mapPoints button:focus-visible {
+  z-index: 1;
+  background: #743922;
+  outline: 2px solid #743922;
 }
 .legend {
   display: flex;
@@ -1259,6 +1282,8 @@ kbd {
   }
   .mapPane canvas {
     aspect-ratio: 1.65;
+  }
+  .mapPlot {
     margin-top: 5px;
   }
   .guide .viewPane {

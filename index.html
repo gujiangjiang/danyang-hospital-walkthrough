@@ -61,8 +61,8 @@
     <div class="guide-layout">
       <section class="mapPane" aria-label="楼层平面">
         <div class="mapTitle"><div><strong id="guideLevel"></strong><small id="guideSource"></small></div><button id="cadMode" class="chip" type="button" aria-pressed="false" data-i18n="cadCompare">CAD 对照</button></div>
-        <canvas id="planCanvas" aria-label="楼层平面与观察点"></canvas>
-        <div class="legend"><span><i class="legWall"></i><span data-i18n="mapWall">墙体／柱</span></span><span><i class="legGlass"></i><span data-i18n="mapGlass">玻璃</span></span><span><i class="legLift"></i><span data-i18n="mapLift">电梯</span></span><span><i class="legPoint"></i><span data-i18n="mapViewpoint">观察点</span></span></div>
+        <div class="mapPlot"><canvas id="planCanvas" aria-label="楼层平面"></canvas><div id="mapPoints" aria-label="地图观察点" role="group" data-i18n-attr="aria-label:viewpoints"></div></div>
+        <div class="legend"><span><i class="legWall"></i><span data-i18n="mapWall">墙体／柱</span></span><span><i class="legGlass"></i><span data-i18n="mapGlass">玻璃</span></span><span><i class="legLift"></i><span data-i18n="mapLift">电梯</span></span><span><i class="legPoint"></i><span data-i18n="mapViewpoint">点击编号跳转</span></span></div>
       </section>
       <section class="viewPane" aria-label="可选观察点" data-i18n-attr="aria-label:viewpoints">
         <h3 data-i18n="viewpoints">观察点</h3><p data-i18n="viewpointsHint">选择位置可直接查看；也可在场景中步行、乘梯前往。</p>

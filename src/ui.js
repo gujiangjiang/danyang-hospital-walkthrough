@@ -7,15 +7,41 @@ const $ = id => document.getElementById(id);
 const selectDialog = () => document.querySelector('dialog[open]');
 const levels = ['一层', '二层', '三层'];
 
+function placeMapPoints(anchors, width, height) {
+  const radius = 12, spacing = 2 * radius;
+  const slots = [], points = [];
+  for (let y = radius; y <= height - radius; y += spacing) {
+    for (let x = radius; x <= width - radius; x += spacing) slots.push([x, y]);
+  }
+  const available = ([x, y]) => points.every(p => Math.hypot(p.x - x, p.y - y) >= spacing);
+  for (const [anchorX, anchorY] of anchors) {
+    const anchor = [Math.max(radius, Math.min(width - radius, anchorX)), Math.max(radius, Math.min(height - radius, anchorY))];
+    let position = anchor;
+    if (!available(anchor)) {
+      let best = Infinity;
+      for (const slot of slots) {
+        const distance = Math.hypot(slot[0] - anchorX, slot[1] - anchorY);
+        if (distance >= best || !available(slot)) continue;
+        best = distance;
+        position = slot;
+      }
+    }
+    points.push({ x: position[0], y: position[1], anchorX, anchorY });
+  }
+  return points;
+}
+
 function mapPainter(canvas, detailed = false) {
   let cached;
   const buffer = document.createElement('canvas');
   const draw = (floor, position, yaw, source = false) => {
-    const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
-    const h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2));
+    const cssWidth = canvas.clientWidth, cssHeight = canvas.clientHeight;
+    const w = Math.round(cssWidth * Math.min(devicePixelRatio, 2));
+    const h = Math.round(cssHeight * Math.min(devicePixelRatio, 2));
     if (!w || !h) return;
     const key = `${floor.id}/${w}/${h}/${source}`;
-    const [x0, z0, width, height] = MAP_VIEW;
+    const [x0, z0, width, baseHeight] = MAP_VIEW;
+    const height = detailed ? Math.max(baseHeight, ...floor.views.map(view => view.z - z0 + 2.1)) : baseHeight;
     const pad = detailed ? 12 : 6;
     const scale = Math.min((w - 2 * pad) / width, (h - 2 * pad) / height);
     const x = a => (a - x0 - width / 2) * scale + w / 2;
@@ -80,17 +106,7 @@ function mapPainter(canvas, detailed = false) {
       }
       if (detailed) {
         const fontSize = Math.max(11, Math.min(17, w * .022));
-        g.font = `700 ${fontSize}px system-ui, sans-serif`;
         g.textBaseline = 'middle';
-        g.textAlign = 'center';
-        floor.views.forEach((p, i) => {
-          g.beginPath();
-          g.arc(x(p.x), z(p.z), fontSize * .66, 0, Math.PI * 2);
-          g.fillStyle = '#a65e43';
-          g.fill();
-          g.fillStyle = '#fff8ee';
-          g.fillText(String(i + 1), x(p.x), z(p.z));
-        });
         g.textAlign = 'left';
         g.font = `${fontSize * .85}px ui-monospace, monospace`;
         g.fillStyle = '#416455';
@@ -117,6 +133,24 @@ function mapPainter(canvas, detailed = false) {
       screen.stroke();
       screen.fill();
       screen.restore();
+    }
+    if (detailed) {
+      const scaleX = w / cssWidth, scaleY = h / cssHeight;
+      const anchors = floor.views.map(p => [x(p.x) / scaleX, z(p.z) / scaleY]);
+      const points = placeMapPoints(anchors, cssWidth, cssHeight);
+      screen.save();
+      screen.scale(scaleX, scaleY);
+      screen.strokeStyle = '#a65e43';
+      screen.lineWidth = .8;
+      for (const point of points) {
+        if (Math.hypot(point.x - point.anchorX, point.y - point.anchorY) <= 12) continue;
+        screen.beginPath();
+        screen.moveTo(point.anchorX, point.anchorY);
+        screen.lineTo(point.x, point.y);
+        screen.stroke();
+      }
+      screen.restore();
+      return points;
     }
   };
   return draw;
@@ -186,6 +220,11 @@ export function addUI(actions) {
 
   function drawGuide() {
     const f = FLOORS[displayed - 1];
+    const jumpToView = view => {
+      if (!actions.jump(f.id, view)) return;
+      $('guide').close();
+      toast(`${f.id}F · ${displayName(view.name, language)}`);
+    };
     $('guideLevel').textContent = `${displayed}F  ${floorTitle(displayed, language)}`;
     $('guideSource').textContent = language === 'en'
       ? `Building ${13 + displayed} · ${['First', 'Second', 'Third'][displayed - 1]}-floor plan / 1:100`
@@ -223,16 +262,24 @@ export function addUI(actions) {
         arrow.setAttribute('aria-hidden', 'true');
         label.append(name, description);
         item.append(index, label, arrow);
-        item.addEventListener('click', () => {
-          if (!actions.jump(f.id, view)) return;
-          $('guide').close();
-          toast(`${f.id}F · ${displayName(view.name, language)}`);
-        });
+        item.addEventListener('click', () => jumpToView(view));
         section.append(item);
       }
       return section;
     }));
-    map(f, displayed === currentFloor ? location : null, look, cad);
+    const points = map(f, displayed === currentFloor ? location : null, look, cad) ?? [];
+    $('mapPoints').replaceChildren(...points.map(({ x, y }, i) => {
+      const view = f.views[i], button = document.createElement('button');
+      const label = `${i + 1} · ${displayName(view.name, language)}`;
+      button.type = 'button';
+      button.textContent = i + 1;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.style.left = `${x}px`;
+      button.style.top = `${y}px`;
+      button.addEventListener('click', () => jumpToView(view));
+      return button;
+    }));
   }
 
   function elevator(activeCar) {
