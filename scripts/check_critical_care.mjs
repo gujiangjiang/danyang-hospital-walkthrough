@@ -94,23 +94,42 @@ export function checkCriticalCare(h, THREE, inPolygon) {
 
 export function checkRoomDirectory(h) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
-  const result = { groups: 0, rooms: 0, jumps: 0 };
+  const result = { groups: 0, rooms: 0, jumps: 0, mapNumberChecks: 0, perFloor: [] };
+  const expectedGroups = {
+    1: ['接诊与候诊', '急诊诊室', '抢救与治疗', '医技检查', '影像阅片与值班', '急诊药房', '医护值班', '住院入口与交通'],
+    2: ['输液护理', '儿科诊疗与值班', '检验采样', '手术与介入', '医护生活与教学'],
+    3: ['急诊病房与留观', 'EICU重症监护', '病区办公'],
+  };
+  const removed = ['急诊四联玻璃入口', '药房北门平台', '住院部入口门廊', '急诊至住院入口平台', '住院楼15层外观', '天井侧外立面'];
   for (const b of h.built) {
     const views = b.floor.views, groups = b.floor.viewGroups;
     assert(groups.flatMap(g => g.views).every((v,i) => v === views[i]), '房间列表须按功能区稳定排列');
     assert(new Set(views.map(v=>v.name)).size===views.length, '房间观察点不可重复');
+    assert(JSON.stringify(groups.map(group => group.name)) === JSON.stringify(expectedGroups[b.floor.id]), '功能区分类及顺序错误');
+    assert(groups.every(group => group.views.length > 0), '不得显示空分区');
+    assert(!views.some(view => removed.includes(view.name)), '建筑调试观察点不得出现在公开目录');
     assert(views.every(v=>!/(细节|圆弧|北墙|南墙|导向|吊牌|消火栓|资质牌|计时控制|灯光控制)/.test(v.name)),
       '用户目录不得显示调试及表面检查机位');
     h.ui.guide(b.floor.id);
     const headings=[...document.querySelectorAll('#viewList .view-group h4')];
     assert(headings.length===groups.length,'地图须显示功能区分组标题');
+    assert(document.querySelectorAll('#viewList details > summary').length === groups.length, '功能区须支持原生展开与收起');
     for(const [i,view]of views.entries()) {
       assert(b.collision.clear(view.x,view.z,.235,false),'房间观察点必须可站立：'+view.name);
-      h.ui.guide(b.floor.id);document.querySelectorAll('#viewList button')[i].click();
+      h.ui.guide(b.floor.id);
+      const button = document.querySelectorAll('#viewList button')[i];
+      const marker = document.querySelectorAll('#mapPoints button')[i];
+      assert(button.querySelector('strong').textContent === view.name && button.querySelector('.view-number').textContent === String(i + 1).padStart(2, '0'), '房间列表编号或名称错误');
+      assert(marker.textContent === String(i + 1) && marker.getAttribute('aria-label') === `${i + 1} · ${view.name}`, '地图编号须与房间列表一一对应');
+      result.mapNumberChecks++;
+      button.closest('details').open = true;
+      button.click();
       assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x-view.x,h.player.position.z-view.z)<.01,
         '地图房间观察点须准确跳转：'+view.name); result.jumps++;
     }
     result.groups+=groups.length; result.rooms+=views.length;
+    result.perFloor.push({ floor: b.floor.id, groups: groups.length, rooms: views.length });
   }
+  assert(result.groups === 16 && result.rooms === 55, '房间目录须保留16个功能区、55处有效房间观察点');
   return result;
 }

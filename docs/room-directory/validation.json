@@ -1,0 +1,1640 @@
+{
+  "date": "2026-12-06",
+  "version": "1.12.0",
+  "result": "passed",
+  "process": {
+    "date": "2026-12-06",
+    "exitCode": 0,
+    "seconds": 295.28,
+    "command": "node /private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/gpt3d-followups/chrome.mjs /private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/gpt3d-followups/room-directory-review.mjs",
+    "testUrl": "http://127.0.0.1:5197/",
+    "log": "room-directory-verified-result.json",
+    "sourceSha256": {
+      "src/assets/hospital-logo.jpg": "017909de7fe78de189776ce6c3226b8beea30f1d1a06d0ed64134eab355559d1",
+      "src/building.js": "8847f1391a093f40d81825109f4270a33cbe09037e41499d34faa6c50bdf456d",
+      "src/clearance.js": "256b254c4bed64cb7f63681cf5ae164e94d0873d68fe3d55a9f92d70a5c380ac",
+      "src/clinic-duty-rooms.json": "1d98ad182a2946e637b9e4f9ef7edde2ecd06cda1dfa127dbe9aa03d11270660",
+      "src/clinical-insets.js": "a712bccb7fa6cd79b42186383199fc2b3f99b7fc45bf10a34738f4e1b64c39ee",
+      "src/clinical-layout.js": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0",
+      "src/clinical-models.js": "c4e2bef038b8d6ec482eb3c249c5ff0fce314a6f7414743d8eaf3831aa6f9f03",
+      "src/clinical-shell.js": "ac5eab0370800259ad3799678815bb4e7207a7d03906e6ae8209bfc89b3c4f0d",
+      "src/clinical-wall.js": "57b93b3287d116295eb3113547ac7db21a41fd8bc6e37b5c2dd01d16c73eb99e",
+      "src/clinics.js": "2e64d7afd7bd3289081456a3bf28816824fed484e5d70d573cd539ca97e12ed9",
+      "src/critical-care-bed.js": "ef661d376024c1f546540ca3e39147b74fba62e9df88aba635aa549077883ee1",
+      "src/doors.js": "3d321258eb736d72bb0e8825860e53fc2b29fe7ad7e0113394df7943dfd03942",
+      "src/dsa-fittings.js": "a91009e37658390cad2cd6638070c7f06b53d8339e0c96c05f0a339f48d5cac2",
+      "src/dsa.js": "b2d929b00341981c4674a7ee130351db3c9f1ed5761b5a3df9d2adf0e8098901",
+      "src/duty-room-layouts.json": "0bf61ddbaa4c6b07b3a472283bf486102b16c17dcf5078eef12679ca4bf10136",
+      "src/eicu-pendant.js": "9ff9964760597390a967c0f8ad9505d74d905812dae3a18498313a3c6dcffba3",
+      "src/eicu-restroom.js": "dae2351339f1bcec0fa1a11a1fe89d3da89bd5535c0cba4d134b97c99dbb6087",
+      "src/elevators.js": "e90d678cc39093be3815826f831f1f3dd73b5789b3df37388d360234a9f4ec94",
+      "src/equipment-rooms.js": "2582d31f53ef81ac4ddcaad3ba1e2a67c6cee85db5cd47373427cdb14011795d",
+      "src/exterior.js": "fcb52e56f6bf713f3598436935c43f743e82905f7dd14715beb647a7cfc415d0",
+      "src/facade.js": "ff102f754ec615d451f5a0479231220321e467fdb22144422b7ec81e76f69176",
+      "src/finishes.js": "9ab6c4eb9494cc32f91826125d2ead30852328bc641315d7d8f3cd30c8ce8599",
+      "src/geometry.js": "a5c428b738e6c1428f13bad131010cc2b8fdaf23f13dceb22e3eb1af20fb2b5a",
+      "src/i18n.js": "ba67d39e8e55d2712ccef1305717ce66405cd67f5d274fc8981ff128605b6a00",
+      "src/icons.js": "f9c7015e9831609eaa62547225010e46636b12bc20674a84a29fb82cadbb69d8",
+      "src/imaging-reading-layouts.json": "8631d587229a5d4c08abb2823c65bc8819f29e70aadc721f5e34419469c755dd",
+      "src/imaging-reading.js": "c01746c071fedfe3ffc3b7b21d131ab30fd20953ba56013a5d3fa137d5c3be02",
+      "src/infusion-furniture.js": "cda0e4df282f73e82140717a7053396db84cf83b04e0fe01f17959dcdf4e6177",
+      "src/infusion-layout.js": "202d7a76df7ddff87cc608b7aaf8445f12343666b014f2edc80888e769b02177",
+      "src/interior.js": "06cab9b12bb6bec064a5cf77105209777f873e1d42adf72616ae589f06752ebd",
+      "src/main.js": "81563949f22c3c61083b0fe878d9ab6f7ffa648098b51ebb6764ce522b2d3412",
+      "src/materials.js": "58a3e92e0e2f822d71c1dc48f82bd7b112232c07cae244b41e8ba90f25052c0a",
+      "src/medical-doors.js": "6b687a9abce1087bc0c0441a47463680161c9417cfd26b5392cbd27a97328c9c",
+      "src/meeting-room.js": "474394e31f6d0b4ad0573edfec10f6f26bdfd08e7444c3c52bc03fd8101492ee",
+      "src/nurse-stations.js": "dd92eb1e262ce3a18840d15e585ac1edafdc7c5d07adbaa0cf1babb17f2d964e",
+      "src/office-devices.js": "98444d469b2b2f883d726a92946511af92eac658525ccc1f0b0d1c301a3a1b82",
+      "src/office-layouts.json": "852464e9a78023b72c568c19fdf5d321d0a1e94ffd52ccff0c14ac5b557db24c",
+      "src/offices.js": "c5d6b857959c849918606d1b7983a662e278561c5fb9bca6054a6869778cb5b8",
+      "src/operating-room.js": "404a55352aa1527ae02702c9a90181af103c9a685556abefbdfe0b5a812620de",
+      "src/outdoor-access.js": "7afc9f29ea46d3479828d2373fd821f95bd2a2d0195e116868a10e771ebe5917",
+      "src/pharmacy.js": "bca9e971edcbb677cabda82060a545f73fad57b3bbcb80d4d5f0d7d6fbd60fc9",
+      "src/plan-data.json": "068b89769b0aefd1626b4904ace91724b585c88d89691faa8751e1f24f2f0006",
+      "src/plan.js": "b1d170b48859cc2c499c1e03272130885615f7a6c1e7294231c4097bc65cefb6",
+      "src/player.js": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e",
+      "src/private-restrooms.js": "a554ad761d37aa5a4e1e7ed8abc2e63ebce35d3840aefbd2fafd01a5ac2b880b",
+      "src/private-restrooms.json": "ce8be1c9617771840df867c437302c6389e6217386b27ad769e2b31073d06b53",
+      "src/props.js": "232c809b99dcde2992d39c47cff2d6880745cfb0c83b29ebd96d042cb48feb92",
+      "src/restrooms.js": "5d42e76d2e0b46fd5fa73d902917a95aa11bec55d903c9953d237c0c9b2c4113",
+      "src/routes.js": "fd4e9f2609e4a401498ef8576a674f98af79ffc37bb107af832eaf680a511278",
+      "src/scrub-stations.js": "ac0518f82c8d17a2a4e724f734671d528aeeaee3a0a45deaf2f463977d7e4de6",
+      "src/service-room-layouts.json": "d4e627ebb61ad7b1e7fbc94c9fdc7bddfcbec02d0f692dc3bcc632b755a537c0",
+      "src/service-rooms.js": "96055a5183d7464904871205cddcf21b1c280d96fb458581e1ad91c9e0c41726",
+      "src/service-shafts.js": "651f683c6ece1fff6590ec7c25c66e29bb095e25c360088b6e3803cbd9579671",
+      "src/sky.js": "af45d180317c82c07b93659f8f2e1ad123f12284d7455fbca228a0e30fd7221a",
+      "src/staff-furniture.js": "0f49260aeff486714b7799474a057788242302dd0857a88e1dd5544a1358a95f",
+      "src/stair-enclosure.js": "7081c9836a218aba4ca04ba2529fdfba0ed44cab880df47ba9a738335ce0afe9",
+      "src/stairs.js": "8d85fb0160152dc3184b8df4871e6fa2800a5d352495d0e1ba0e87896df828ab",
+      "src/stairs.json": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+      "src/styles.css": "1254cfb6046519e5b1da342865b4d7ac5e1ea3a6def4ec50639c5977e694ded1",
+      "src/support-room-props.js": "d7653b53028a9a8be2c73beba80d7185c6aaccb634afaac9b9b50916323445bb",
+      "src/surgical-equipment.js": "5f94cf3f54a2817a3bf12032710acdb1e9a49aec7b625a56df17e3083e74b5ff",
+      "src/surgical-light.js": "3ae4a760d2ff2866d6271ded1af155d454586bcbbb946a9d91eb142b17ab0693",
+      "src/ui.js": "d80ae17626149ef992695aa96d5f80fe7ea6eb476b68bec8e16c58e7338bdbe7",
+      "src/wall-fixtures.js": "131a1fc4b701e793f239226b03d9925f7aaa6d4907165893a6dbd337b6bcadc5",
+      "src/ward-handrails.js": "d39e5850d489c39f29e837fb8e68e6be12ad7d440c082d2541bde159a039ac63",
+      "src/wayfinding.js": "3c8be76cf03a06aed8b14ae0f4f3f192ed56d37898fb0a830cdd2f9aafde9f94",
+      "src/window-assemblies.js": "27f4dbfb426e57c029f33e8b95072151f08697ee132db382617dec6949b86415"
+    },
+    "offlineSha256": "6fe0c4341076e099ad180bf27b9e4fc3b04ac8176f7d6ff570a83620e290463e",
+    "driverSha256": "5005abc62ff09bd6caa3c4b7a9d2c674adbff6bfea2c765e2e54baf7ab81a6b0",
+    "testScriptSha256": "e6457a5876d4aa75b6304092a32786b8b76ec633e960731a84c8367ec3002c47"
+  },
+  "offlineSha256": "6fe0c4341076e099ad180bf27b9e4fc3b04ac8176f7d6ff570a83620e290463e",
+  "browser": {
+    "product": "Chrome/158.0.8127.108",
+    "removedInspectionViews": [
+      "急诊四联玻璃入口",
+      "药房北门平台",
+      "住院部入口门廊",
+      "急诊至住院入口平台",
+      "住院楼15层外观",
+      "天井侧外立面"
+    ],
+    "modes": {
+      "desktop": {
+        "groups": 16,
+        "rooms": 55,
+        "listJumps": 55,
+        "mapJumps": 16,
+        "summaryClicks": 45,
+        "images": [
+          "directory-1f-desktop.jpg",
+          "directory-2f-desktop.jpg",
+          "directory-3f-desktop.jpg",
+          "directory-english-desktop.jpg"
+        ],
+        "floors": [
+          {
+            "floor": 1,
+            "groups": 8,
+            "rooms": 35
+          },
+          {
+            "floor": 2,
+            "groups": 5,
+            "rooms": 13
+          },
+          {
+            "floor": 3,
+            "groups": 3,
+            "rooms": 7
+          }
+        ],
+        "keyboardToggle": true,
+        "cadPreservesExpansion": true,
+        "floorSwitchPreservesExpansion": true,
+        "englishTranslated": true,
+        "installedDirectory": {
+          "groups": 16,
+          "rooms": 55,
+          "jumps": 55,
+          "mapNumberChecks": 55,
+          "perFloor": [
+            {
+              "floor": 1,
+              "groups": 8,
+              "rooms": 35
+            },
+            {
+              "floor": 2,
+              "groups": 5,
+              "rooms": 13
+            },
+            {
+              "floor": 3,
+              "groups": 3,
+              "rooms": 7
+            }
+          ]
+        }
+      },
+      "touch": {
+        "groups": 16,
+        "rooms": 55,
+        "listJumps": 55,
+        "mapJumps": 16,
+        "summaryClicks": 45,
+        "images": [
+          "directory-1f-touch.jpg",
+          "directory-2f-touch.jpg",
+          "directory-3f-touch.jpg",
+          "directory-english-touch.jpg"
+        ],
+        "floors": [
+          {
+            "floor": 1,
+            "groups": 8,
+            "rooms": 35
+          },
+          {
+            "floor": 2,
+            "groups": 5,
+            "rooms": 13
+          },
+          {
+            "floor": 3,
+            "groups": 3,
+            "rooms": 7
+          }
+        ],
+        "keyboardToggle": true,
+        "cadPreservesExpansion": true,
+        "floorSwitchPreservesExpansion": true,
+        "englishTranslated": true,
+        "installedDirectory": {
+          "groups": 16,
+          "rooms": 55,
+          "jumps": 55,
+          "mapNumberChecks": 55,
+          "perFloor": [
+            {
+              "floor": 1,
+              "groups": 8,
+              "rooms": 35
+            },
+            {
+              "floor": 2,
+              "groups": 5,
+              "rooms": 13
+            },
+            {
+              "floor": 3,
+              "groups": 3,
+              "rooms": 7
+            }
+          ]
+        }
+      },
+      "offline": {
+        "groups": 16,
+        "rooms": 55,
+        "listJumps": 55,
+        "mapJumps": 16,
+        "summaryClicks": 45,
+        "images": [
+          "directory-1f-offline.jpg",
+          "directory-2f-offline.jpg",
+          "directory-3f-offline.jpg",
+          "directory-english-offline.jpg"
+        ],
+        "floors": [
+          {
+            "floor": 1,
+            "groups": 8,
+            "rooms": 35
+          },
+          {
+            "floor": 2,
+            "groups": 5,
+            "rooms": 13
+          },
+          {
+            "floor": 3,
+            "groups": 3,
+            "rooms": 7
+          }
+        ],
+        "keyboardToggle": true,
+        "cadPreservesExpansion": true,
+        "floorSwitchPreservesExpansion": true,
+        "englishTranslated": true
+      }
+    },
+    "catalog": [
+      {
+        "floor": 1,
+        "groups": [
+          {
+            "name": "接诊与候诊",
+            "views": [
+              {
+                "name": "急救大厅",
+                "detail": "急诊部 · 预检分诊与挂号候诊",
+                "x": 17.157,
+                "z": 43,
+                "lookX": 17.157,
+                "lookZ": 37.7,
+                "kind": "hall",
+                "pitch": 0.018,
+                "group": "接诊与候诊"
+              },
+              {
+                "name": "挂号收费窗口",
+                "detail": "急救大厅 · 挂号、缴费与无障碍服务",
+                "x": 16.72,
+                "z": 38.18,
+                "lookX": 16.7,
+                "lookZ": 35.4,
+                "kind": "reception",
+                "pitch": 0.018,
+                "group": "接诊与候诊"
+              },
+              {
+                "name": "急诊候诊区",
+                "detail": "候诊座席与采光窗",
+                "x": 13.95,
+                "z": 41.35,
+                "lookX": 11.17,
+                "lookZ": 43.6,
+                "kind": "hall",
+                "pitch": 0.018,
+                "group": "接诊与候诊"
+              }
+            ]
+          },
+          {
+            "name": "急诊诊室",
+            "views": [
+              {
+                "name": "急诊综合科",
+                "detail": "综合诊疗 · 双诊疗工位",
+                "x": 7.28,
+                "z": 38.36,
+                "lookX": 4,
+                "lookZ": 38.36,
+                "kind": "clinic",
+                "pitch": 0.018,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "急诊创伤科",
+                "detail": "创伤诊疗 · 检查床与后侧值班室",
+                "x": 7.28,
+                "z": 34.36,
+                "lookX": 3,
+                "lookZ": 34.36,
+                "kind": "clinic",
+                "pitch": 0.018,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "急诊妇科",
+                "detail": "诊疗工位与帘内检查区",
+                "x": 4.24,
+                "z": 11.53,
+                "lookX": 2.86,
+                "lookZ": 9.95,
+                "kind": "clinic",
+                "pitch": -0.24,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "胸痛卒中",
+                "detail": "转角电脑诊桌 · 床旁隐私帘",
+                "x": 4.36,
+                "z": 21.89,
+                "lookX": 3.16,
+                "lookZ": 19.35,
+                "kind": "clinic",
+                "pitch": -0.22,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "急诊口腔科",
+                "detail": "转角电脑诊桌 · 口腔综合治疗椅",
+                "x": 2.65,
+                "z": 18.3,
+                "lookX": 3.65,
+                "lookZ": 16.7,
+                "kind": "dental",
+                "pitch": -0.23,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "急诊眼科",
+                "detail": "转角电脑诊桌 · 测光、验光与裂隙灯",
+                "x": 5.35,
+                "z": 23.39,
+                "lookX": 4.24,
+                "lookZ": 25.72,
+                "kind": "clinic",
+                "pitch": -0.229,
+                "group": "急诊诊室"
+              },
+              {
+                "name": "急诊耳鼻喉科",
+                "detail": "转角电脑诊桌 · 电子喉镜与检查椅",
+                "x": 3.96,
+                "z": 29.255,
+                "lookX": 3.55,
+                "lookZ": 27.02,
+                "kind": "clinic",
+                "pitch": -0.24,
+                "group": "急诊诊室"
+              }
+            ]
+          },
+          {
+            "name": "抢救与治疗",
+            "views": [
+              {
+                "name": "抢救室",
+                "detail": "急诊部 · 创伤复苏床、独立吊塔与心电监护",
+                "x": 19.73,
+                "z": 26.28,
+                "lookX": 18.73,
+                "lookZ": 23.87,
+                "kind": "resus",
+                "pitch": 0.018,
+                "group": "抢救与治疗"
+              },
+              {
+                "name": "清创室",
+                "detail": "清创治疗床、器械柜与床旁围帘",
+                "x": 3.85,
+                "z": 31.2,
+                "lookX": 1.35,
+                "lookZ": 32.29,
+                "kind": "treatment",
+                "pitch": -0.12,
+                "group": "抢救与治疗"
+              },
+              {
+                "name": "抢救室谈话间",
+                "detail": "医患沟通 · 病情说明与家属谈话",
+                "x": 10.32,
+                "z": 31.5,
+                "lookX": 10.82,
+                "lookZ": 30.56,
+                "kind": "clinic",
+                "pitch": -0.12,
+                "group": "抢救与治疗"
+              }
+            ]
+          },
+          {
+            "name": "医技检查",
+            "views": [
+              {
+                "name": "心电图室",
+                "detail": "转角电脑诊桌 · 心电图机与检查床",
+                "x": 4.77,
+                "z": 14.79,
+                "lookX": 3.27,
+                "lookZ": 12.73,
+                "kind": "clinic",
+                "pitch": -0.22,
+                "group": "医技检查"
+              },
+              {
+                "name": "超声科",
+                "detail": "转角电脑诊桌 · 超声检查区与围帘值班床",
+                "x": 16.24,
+                "z": 10.57,
+                "lookX": 13.8,
+                "lookZ": 10.57,
+                "kind": "clinic",
+                "pitch": -0.22,
+                "group": "医技检查"
+              },
+              {
+                "name": "CT 检查室",
+                "detail": "急诊医技 · 扫描机与防护观察窗",
+                "x": 26.45,
+                "z": 4.85,
+                "lookX": 23.66,
+                "lookZ": 2.81,
+                "kind": "ct",
+                "pitch": 0.018,
+                "group": "医技检查"
+              },
+              {
+                "name": "DR 检查室",
+                "detail": "急诊医技 · 数字化摄影",
+                "x": 36.15,
+                "z": 4.35,
+                "lookX": 33.68,
+                "lookZ": 2.46,
+                "kind": "dr",
+                "pitch": 0.018,
+                "group": "医技检查"
+              },
+              {
+                "name": "CT / DR 控制室",
+                "detail": "影像操作 · 双操作台与独立报告工位",
+                "x": 29.7,
+                "z": 4.65,
+                "lookX": 29.72,
+                "lookZ": 2.3,
+                "kind": "control",
+                "pitch": 0.018,
+                "group": "医技检查"
+              }
+            ]
+          },
+          {
+            "name": "影像阅片与值班",
+            "views": [
+              {
+                "name": "影像阅片/值班室（西）",
+                "detail": "影像阅片 · 电脑工位与双床值班区",
+                "x": 51.42,
+                "z": 23.2,
+                "lookX": 52.6,
+                "lookZ": 18.9,
+                "kind": "control",
+                "pitch": -0.22,
+                "group": "影像阅片与值班"
+              },
+              {
+                "name": "影像阅片/值班室（东）",
+                "detail": "影像阅片 · 电脑工位与双床值班区",
+                "x": 54.43,
+                "z": 15.67,
+                "lookX": 55.2,
+                "lookZ": 18.5,
+                "kind": "control",
+                "pitch": -0.22,
+                "group": "影像阅片与值班"
+              }
+            ]
+          },
+          {
+            "name": "急诊药房",
+            "views": [
+              {
+                "name": "急诊药房取药窗口",
+                "detail": "门诊取药 · 发药窗口与用药服务",
+                "x": 9.15,
+                "z": 6.92,
+                "lookX": 4.25,
+                "lookZ": 6.9,
+                "kind": "pharmacy",
+                "pitch": -0.18,
+                "group": "急诊药房"
+              },
+              {
+                "name": "急诊摆药工作区",
+                "detail": "药师工作区 · 摆药、核对与药品储存",
+                "x": 3.85,
+                "z": 4.82,
+                "lookX": 4,
+                "lookZ": 7.1,
+                "kind": "pharmacy",
+                "pitch": -0.12,
+                "group": "急诊药房"
+              }
+            ]
+          },
+          {
+            "name": "医护值班",
+            "views": [
+              {
+                "name": "妇产科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.05,
+                "z": 11.49,
+                "lookX": 0.33,
+                "lookZ": 10.93,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "心电科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.75,
+                "z": 14.4,
+                "lookX": 0.33,
+                "lookZ": 13.6,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "口腔科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.57,
+                "z": 18.245,
+                "lookX": 0.33,
+                "lookZ": 17.65,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "胸痛卒中科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.15,
+                "z": 21.7,
+                "lookX": 0.33,
+                "lookZ": 21.69,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "眼科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.15,
+                "z": 23.75,
+                "lookX": 0.33,
+                "lookZ": 23.43,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "耳鼻喉科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.63,
+                "z": 28.8,
+                "lookX": 0.33,
+                "lookZ": 28.72,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "创伤科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.88,
+                "z": 33.65,
+                "lookX": 0.33,
+                "lookZ": 33.95,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "医护值班"
+              },
+              {
+                "name": "医务人员休息室",
+                "detail": "医护休息 · 双床、电脑桌与衣柜",
+                "x": 30.58,
+                "z": 9.87,
+                "lookX": 33.35,
+                "lookZ": 9.94,
+                "kind": "duty",
+                "pitch": -0.25,
+                "group": "医护值班"
+              },
+              {
+                "name": "首席值班室（西）",
+                "detail": "双床休息 · 电脑桌与衣柜",
+                "x": 47.33,
+                "z": 4.18,
+                "lookX": 47.35,
+                "lookZ": 1.9,
+                "kind": "duty",
+                "pitch": -0.24,
+                "group": "医护值班"
+              },
+              {
+                "name": "首席值班室（东）",
+                "detail": "双床休息 · 电脑桌与衣柜",
+                "x": 50.97,
+                "z": 4.18,
+                "lookX": 50.98,
+                "lookZ": 1.9,
+                "kind": "duty",
+                "pitch": -0.24,
+                "group": "医护值班"
+              }
+            ]
+          },
+          {
+            "name": "住院入口与交通",
+            "views": [
+              {
+                "name": "探视门厅",
+                "detail": "内科住院部入口 · 导医及病员电梯",
+                "x": 43.7,
+                "z": 27.6,
+                "lookX": 46.7,
+                "lookZ": 18.8,
+                "kind": "inpatient",
+                "pitch": 0.018,
+                "group": "住院入口与交通"
+              },
+              {
+                "name": "急诊电梯厅",
+                "detail": "急诊交通核 · JZ1 / JZ2",
+                "x": 8,
+                "z": 9.469,
+                "lookX": 10.11,
+                "lookZ": 9.469,
+                "kind": "lift",
+                "pitch": 0.1,
+                "group": "住院入口与交通"
+              },
+              {
+                "name": "病员电梯厅",
+                "detail": "内科住院部 · 病员梯组",
+                "x": 40.2,
+                "z": 10.742,
+                "lookX": 38.11,
+                "lookZ": 10.742,
+                "kind": "lift",
+                "pitch": 0.1,
+                "group": "住院入口与交通"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "急救大厅",
+            "detail": "急诊部 · 预检分诊与挂号候诊",
+            "x": 17.157,
+            "z": 43,
+            "lookX": 17.157,
+            "lookZ": 37.7,
+            "kind": "hall",
+            "pitch": 0.018,
+            "group": "接诊与候诊"
+          },
+          {
+            "name": "挂号收费窗口",
+            "detail": "急救大厅 · 挂号、缴费与无障碍服务",
+            "x": 16.72,
+            "z": 38.18,
+            "lookX": 16.7,
+            "lookZ": 35.4,
+            "kind": "reception",
+            "pitch": 0.018,
+            "group": "接诊与候诊"
+          },
+          {
+            "name": "急诊候诊区",
+            "detail": "候诊座席与采光窗",
+            "x": 13.95,
+            "z": 41.35,
+            "lookX": 11.17,
+            "lookZ": 43.6,
+            "kind": "hall",
+            "pitch": 0.018,
+            "group": "接诊与候诊"
+          },
+          {
+            "name": "急诊综合科",
+            "detail": "综合诊疗 · 双诊疗工位",
+            "x": 7.28,
+            "z": 38.36,
+            "lookX": 4,
+            "lookZ": 38.36,
+            "kind": "clinic",
+            "pitch": 0.018,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "急诊创伤科",
+            "detail": "创伤诊疗 · 检查床与后侧值班室",
+            "x": 7.28,
+            "z": 34.36,
+            "lookX": 3,
+            "lookZ": 34.36,
+            "kind": "clinic",
+            "pitch": 0.018,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "急诊妇科",
+            "detail": "诊疗工位与帘内检查区",
+            "x": 4.24,
+            "z": 11.53,
+            "lookX": 2.86,
+            "lookZ": 9.95,
+            "kind": "clinic",
+            "pitch": -0.24,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "胸痛卒中",
+            "detail": "转角电脑诊桌 · 床旁隐私帘",
+            "x": 4.36,
+            "z": 21.89,
+            "lookX": 3.16,
+            "lookZ": 19.35,
+            "kind": "clinic",
+            "pitch": -0.22,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "急诊口腔科",
+            "detail": "转角电脑诊桌 · 口腔综合治疗椅",
+            "x": 2.65,
+            "z": 18.3,
+            "lookX": 3.65,
+            "lookZ": 16.7,
+            "kind": "dental",
+            "pitch": -0.23,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "急诊眼科",
+            "detail": "转角电脑诊桌 · 测光、验光与裂隙灯",
+            "x": 5.35,
+            "z": 23.39,
+            "lookX": 4.24,
+            "lookZ": 25.72,
+            "kind": "clinic",
+            "pitch": -0.229,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "急诊耳鼻喉科",
+            "detail": "转角电脑诊桌 · 电子喉镜与检查椅",
+            "x": 3.96,
+            "z": 29.255,
+            "lookX": 3.55,
+            "lookZ": 27.02,
+            "kind": "clinic",
+            "pitch": -0.24,
+            "group": "急诊诊室"
+          },
+          {
+            "name": "抢救室",
+            "detail": "急诊部 · 创伤复苏床、独立吊塔与心电监护",
+            "x": 19.73,
+            "z": 26.28,
+            "lookX": 18.73,
+            "lookZ": 23.87,
+            "kind": "resus",
+            "pitch": 0.018,
+            "group": "抢救与治疗"
+          },
+          {
+            "name": "清创室",
+            "detail": "清创治疗床、器械柜与床旁围帘",
+            "x": 3.85,
+            "z": 31.2,
+            "lookX": 1.35,
+            "lookZ": 32.29,
+            "kind": "treatment",
+            "pitch": -0.12,
+            "group": "抢救与治疗"
+          },
+          {
+            "name": "抢救室谈话间",
+            "detail": "医患沟通 · 病情说明与家属谈话",
+            "x": 10.32,
+            "z": 31.5,
+            "lookX": 10.82,
+            "lookZ": 30.56,
+            "kind": "clinic",
+            "pitch": -0.12,
+            "group": "抢救与治疗"
+          },
+          {
+            "name": "心电图室",
+            "detail": "转角电脑诊桌 · 心电图机与检查床",
+            "x": 4.77,
+            "z": 14.79,
+            "lookX": 3.27,
+            "lookZ": 12.73,
+            "kind": "clinic",
+            "pitch": -0.22,
+            "group": "医技检查"
+          },
+          {
+            "name": "超声科",
+            "detail": "转角电脑诊桌 · 超声检查区与围帘值班床",
+            "x": 16.24,
+            "z": 10.57,
+            "lookX": 13.8,
+            "lookZ": 10.57,
+            "kind": "clinic",
+            "pitch": -0.22,
+            "group": "医技检查"
+          },
+          {
+            "name": "CT 检查室",
+            "detail": "急诊医技 · 扫描机与防护观察窗",
+            "x": 26.45,
+            "z": 4.85,
+            "lookX": 23.66,
+            "lookZ": 2.81,
+            "kind": "ct",
+            "pitch": 0.018,
+            "group": "医技检查"
+          },
+          {
+            "name": "DR 检查室",
+            "detail": "急诊医技 · 数字化摄影",
+            "x": 36.15,
+            "z": 4.35,
+            "lookX": 33.68,
+            "lookZ": 2.46,
+            "kind": "dr",
+            "pitch": 0.018,
+            "group": "医技检查"
+          },
+          {
+            "name": "CT / DR 控制室",
+            "detail": "影像操作 · 双操作台与独立报告工位",
+            "x": 29.7,
+            "z": 4.65,
+            "lookX": 29.72,
+            "lookZ": 2.3,
+            "kind": "control",
+            "pitch": 0.018,
+            "group": "医技检查"
+          },
+          {
+            "name": "影像阅片/值班室（西）",
+            "detail": "影像阅片 · 电脑工位与双床值班区",
+            "x": 51.42,
+            "z": 23.2,
+            "lookX": 52.6,
+            "lookZ": 18.9,
+            "kind": "control",
+            "pitch": -0.22,
+            "group": "影像阅片与值班"
+          },
+          {
+            "name": "影像阅片/值班室（东）",
+            "detail": "影像阅片 · 电脑工位与双床值班区",
+            "x": 54.43,
+            "z": 15.67,
+            "lookX": 55.2,
+            "lookZ": 18.5,
+            "kind": "control",
+            "pitch": -0.22,
+            "group": "影像阅片与值班"
+          },
+          {
+            "name": "急诊药房取药窗口",
+            "detail": "门诊取药 · 发药窗口与用药服务",
+            "x": 9.15,
+            "z": 6.92,
+            "lookX": 4.25,
+            "lookZ": 6.9,
+            "kind": "pharmacy",
+            "pitch": -0.18,
+            "group": "急诊药房"
+          },
+          {
+            "name": "急诊摆药工作区",
+            "detail": "药师工作区 · 摆药、核对与药品储存",
+            "x": 3.85,
+            "z": 4.82,
+            "lookX": 4,
+            "lookZ": 7.1,
+            "kind": "pharmacy",
+            "pitch": -0.12,
+            "group": "急诊药房"
+          },
+          {
+            "name": "妇产科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.05,
+            "z": 11.49,
+            "lookX": 0.33,
+            "lookZ": 10.93,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "心电科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.75,
+            "z": 14.4,
+            "lookX": 0.33,
+            "lookZ": 13.6,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "口腔科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.57,
+            "z": 18.245,
+            "lookX": 0.33,
+            "lookZ": 17.65,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "胸痛卒中科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.15,
+            "z": 21.7,
+            "lookX": 0.33,
+            "lookZ": 21.69,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "眼科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.15,
+            "z": 23.75,
+            "lookX": 0.33,
+            "lookZ": 23.43,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "耳鼻喉科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.63,
+            "z": 28.8,
+            "lookX": 0.33,
+            "lookZ": 28.72,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "创伤科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.88,
+            "z": 33.65,
+            "lookX": 0.33,
+            "lookZ": 33.95,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "医护值班"
+          },
+          {
+            "name": "医务人员休息室",
+            "detail": "医护休息 · 双床、电脑桌与衣柜",
+            "x": 30.58,
+            "z": 9.87,
+            "lookX": 33.35,
+            "lookZ": 9.94,
+            "kind": "duty",
+            "pitch": -0.25,
+            "group": "医护值班"
+          },
+          {
+            "name": "首席值班室（西）",
+            "detail": "双床休息 · 电脑桌与衣柜",
+            "x": 47.33,
+            "z": 4.18,
+            "lookX": 47.35,
+            "lookZ": 1.9,
+            "kind": "duty",
+            "pitch": -0.24,
+            "group": "医护值班"
+          },
+          {
+            "name": "首席值班室（东）",
+            "detail": "双床休息 · 电脑桌与衣柜",
+            "x": 50.97,
+            "z": 4.18,
+            "lookX": 50.98,
+            "lookZ": 1.9,
+            "kind": "duty",
+            "pitch": -0.24,
+            "group": "医护值班"
+          },
+          {
+            "name": "探视门厅",
+            "detail": "内科住院部入口 · 导医及病员电梯",
+            "x": 43.7,
+            "z": 27.6,
+            "lookX": 46.7,
+            "lookZ": 18.8,
+            "kind": "inpatient",
+            "pitch": 0.018,
+            "group": "住院入口与交通"
+          },
+          {
+            "name": "急诊电梯厅",
+            "detail": "急诊交通核 · JZ1 / JZ2",
+            "x": 8,
+            "z": 9.469,
+            "lookX": 10.11,
+            "lookZ": 9.469,
+            "kind": "lift",
+            "pitch": 0.1,
+            "group": "住院入口与交通"
+          },
+          {
+            "name": "病员电梯厅",
+            "detail": "内科住院部 · 病员梯组",
+            "x": 40.2,
+            "z": 10.742,
+            "lookX": 38.11,
+            "lookZ": 10.742,
+            "kind": "lift",
+            "pitch": 0.1,
+            "group": "住院入口与交通"
+          }
+        ]
+      },
+      {
+        "floor": 2,
+        "groups": [
+          {
+            "name": "输液护理",
+            "views": [
+              {
+                "name": "成人输液区",
+                "detail": "高靠背软包座椅 · 承托扶手与背置四钩输液架",
+                "x": 25.38,
+                "z": 23.7,
+                "lookX": 27.4,
+                "lookZ": 20.92,
+                "kind": "infusion",
+                "pitch": -0.17,
+                "group": "输液护理"
+              },
+              {
+                "name": "儿童输液区",
+                "detail": "低坐面、圆角扶手与脚踏 · 五轮四钩输液架",
+                "x": 23.3,
+                "z": 10.55,
+                "lookX": 25,
+                "lookZ": 12.11,
+                "kind": "infusion",
+                "pitch": -0.18,
+                "group": "输液护理"
+              }
+            ]
+          },
+          {
+            "name": "儿科诊疗与值班",
+            "views": [
+              {
+                "name": "急诊儿科",
+                "detail": "检查床 · 双 L 形诊桌与电脑",
+                "x": 5.6,
+                "z": 20.78,
+                "lookX": 2.1,
+                "lookZ": 20.65,
+                "kind": "clinic",
+                "pitch": -0.22,
+                "group": "儿科诊疗与值班"
+              },
+              {
+                "name": "儿科值班室",
+                "detail": "诊室后侧 · 医护休息与值班",
+                "x": 3.05,
+                "z": 20.12,
+                "lookX": -1.05,
+                "lookZ": 20.18,
+                "kind": "duty",
+                "pitch": 0.085,
+                "group": "儿科诊疗与值班"
+              }
+            ]
+          },
+          {
+            "name": "检验采样",
+            "views": [
+              {
+                "name": "急诊检验",
+                "detail": "检验大厅 · 采样窗口、分析仪与工作台",
+                "x": 39.1,
+                "z": 4.12,
+                "lookX": 44,
+                "lookZ": 1.4,
+                "kind": "lab",
+                "pitch": 0.018,
+                "group": "检验采样"
+              }
+            ]
+          },
+          {
+            "name": "手术与介入",
+            "views": [
+              {
+                "name": "急诊手术室",
+                "detail": "分段电动床 · 双花瓣LED灯与双回转臂吊塔",
+                "x": 1.45,
+                "z": 30.1,
+                "lookX": 3.4,
+                "lookZ": 27.4,
+                "kind": "or",
+                "pitch": 0.04,
+                "group": "手术与介入"
+              },
+              {
+                "name": "刷手准备",
+                "detail": "原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾",
+                "x": 0.3,
+                "z": 23.45,
+                "lookX": 0.3,
+                "lookZ": 24.3,
+                "kind": "scrub",
+                "pitch": -0.12,
+                "group": "手术与介入"
+              },
+              {
+                "name": "DSA",
+                "detail": "床尾正面 · 检查床居中、完整吊装C臂与影像屏",
+                "x": 17.9,
+                "z": 42.8,
+                "lookX": 17.9,
+                "lookZ": 39,
+                "kind": "dsa",
+                "pitch": -0.13,
+                "group": "手术与介入"
+              },
+              {
+                "name": "DSA 控制室",
+                "detail": "双屏操作台 · FHC1814整块防护观察玻璃",
+                "x": 12.55,
+                "z": 37.2,
+                "lookX": 17.9,
+                "lookZ": 39,
+                "kind": "control",
+                "pitch": -0.1,
+                "group": "手术与介入"
+              }
+            ]
+          },
+          {
+            "name": "医护生活与教学",
+            "views": [
+              {
+                "name": "男更衣室",
+                "detail": "医护换装与储物柜",
+                "x": 54,
+                "z": 16.6,
+                "lookX": 54.9,
+                "lookZ": 16.8,
+                "kind": "staff",
+                "pitch": -0.1,
+                "group": "医护生活与教学"
+              },
+              {
+                "name": "急诊值班室",
+                "detail": "两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌",
+                "x": 47.23,
+                "z": 17.46,
+                "lookX": 44.92,
+                "lookZ": 20,
+                "kind": "duty",
+                "pitch": -0.26,
+                "group": "医护生活与教学"
+              },
+              {
+                "name": "东侧急诊值班室",
+                "detail": "医护休息 · 普通值班床与原斜角围护",
+                "x": 55.4,
+                "z": 13.4,
+                "lookX": 58.6,
+                "lookZ": 14.3,
+                "kind": "duty",
+                "pitch": -0.16,
+                "group": "医护生活与教学"
+              },
+              {
+                "name": "急诊示教会议室",
+                "detail": "中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏",
+                "x": 35.94,
+                "z": 21.77,
+                "lookX": 43.6,
+                "lookZ": 20,
+                "kind": "meeting",
+                "pitch": -0.06,
+                "group": "医护生活与教学"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "成人输液区",
+            "detail": "高靠背软包座椅 · 承托扶手与背置四钩输液架",
+            "x": 25.38,
+            "z": 23.7,
+            "lookX": 27.4,
+            "lookZ": 20.92,
+            "kind": "infusion",
+            "pitch": -0.17,
+            "group": "输液护理"
+          },
+          {
+            "name": "儿童输液区",
+            "detail": "低坐面、圆角扶手与脚踏 · 五轮四钩输液架",
+            "x": 23.3,
+            "z": 10.55,
+            "lookX": 25,
+            "lookZ": 12.11,
+            "kind": "infusion",
+            "pitch": -0.18,
+            "group": "输液护理"
+          },
+          {
+            "name": "急诊儿科",
+            "detail": "检查床 · 双 L 形诊桌与电脑",
+            "x": 5.6,
+            "z": 20.78,
+            "lookX": 2.1,
+            "lookZ": 20.65,
+            "kind": "clinic",
+            "pitch": -0.22,
+            "group": "儿科诊疗与值班"
+          },
+          {
+            "name": "儿科值班室",
+            "detail": "诊室后侧 · 医护休息与值班",
+            "x": 3.05,
+            "z": 20.12,
+            "lookX": -1.05,
+            "lookZ": 20.18,
+            "kind": "duty",
+            "pitch": 0.085,
+            "group": "儿科诊疗与值班"
+          },
+          {
+            "name": "急诊检验",
+            "detail": "检验大厅 · 采样窗口、分析仪与工作台",
+            "x": 39.1,
+            "z": 4.12,
+            "lookX": 44,
+            "lookZ": 1.4,
+            "kind": "lab",
+            "pitch": 0.018,
+            "group": "检验采样"
+          },
+          {
+            "name": "急诊手术室",
+            "detail": "分段电动床 · 双花瓣LED灯与双回转臂吊塔",
+            "x": 1.45,
+            "z": 30.1,
+            "lookX": 3.4,
+            "lookZ": 27.4,
+            "kind": "or",
+            "pitch": 0.04,
+            "group": "手术与介入"
+          },
+          {
+            "name": "刷手准备",
+            "detail": "原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾",
+            "x": 0.3,
+            "z": 23.45,
+            "lookX": 0.3,
+            "lookZ": 24.3,
+            "kind": "scrub",
+            "pitch": -0.12,
+            "group": "手术与介入"
+          },
+          {
+            "name": "DSA",
+            "detail": "床尾正面 · 检查床居中、完整吊装C臂与影像屏",
+            "x": 17.9,
+            "z": 42.8,
+            "lookX": 17.9,
+            "lookZ": 39,
+            "kind": "dsa",
+            "pitch": -0.13,
+            "group": "手术与介入"
+          },
+          {
+            "name": "DSA 控制室",
+            "detail": "双屏操作台 · FHC1814整块防护观察玻璃",
+            "x": 12.55,
+            "z": 37.2,
+            "lookX": 17.9,
+            "lookZ": 39,
+            "kind": "control",
+            "pitch": -0.1,
+            "group": "手术与介入"
+          },
+          {
+            "name": "男更衣室",
+            "detail": "医护换装与储物柜",
+            "x": 54,
+            "z": 16.6,
+            "lookX": 54.9,
+            "lookZ": 16.8,
+            "kind": "staff",
+            "pitch": -0.1,
+            "group": "医护生活与教学"
+          },
+          {
+            "name": "急诊值班室",
+            "detail": "两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌",
+            "x": 47.23,
+            "z": 17.46,
+            "lookX": 44.92,
+            "lookZ": 20,
+            "kind": "duty",
+            "pitch": -0.26,
+            "group": "医护生活与教学"
+          },
+          {
+            "name": "东侧急诊值班室",
+            "detail": "医护休息 · 普通值班床与原斜角围护",
+            "x": 55.4,
+            "z": 13.4,
+            "lookX": 58.6,
+            "lookZ": 14.3,
+            "kind": "duty",
+            "pitch": -0.16,
+            "group": "医护生活与教学"
+          },
+          {
+            "name": "急诊示教会议室",
+            "detail": "中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏",
+            "x": 35.94,
+            "z": 21.77,
+            "lookX": 43.6,
+            "lookZ": 20,
+            "kind": "meeting",
+            "pitch": -0.06,
+            "group": "医护生活与教学"
+          }
+        ]
+      },
+      {
+        "floor": 3,
+        "groups": [
+          {
+            "name": "急诊病房与留观",
+            "views": [
+              {
+                "name": "急诊病房走廊",
+                "detail": "急诊部 · 护士站与病房",
+                "x": 33.2,
+                "z": 14.85,
+                "lookX": 30,
+                "lookZ": 13.7,
+                "kind": "ward",
+                "pitch": 0.018,
+                "group": "急诊病房与留观"
+              },
+              {
+                "name": "急诊病房 · 五人间",
+                "detail": "急诊部 · 住床、床头设备带与围帘",
+                "x": 28.15,
+                "z": 18,
+                "lookX": 29.1,
+                "lookZ": 21,
+                "kind": "ward",
+                "pitch": 0.018,
+                "group": "急诊病房与留观"
+              },
+              {
+                "name": "急诊留观",
+                "detail": "急诊部 · 北侧留观病房",
+                "x": 33.4,
+                "z": 6.82,
+                "lookX": 29.3,
+                "lookZ": 6.88,
+                "kind": "ward",
+                "pitch": 0.018,
+                "group": "急诊病房与留观"
+              }
+            ]
+          },
+          {
+            "name": "EICU重症监护",
+            "views": [
+              {
+                "name": "EICU",
+                "detail": "电动重症病床 · 双端悬吊桥式吊梁与床旁监护",
+                "x": 3.12,
+                "z": 22.5,
+                "lookX": 0.58,
+                "lookZ": 25.81,
+                "kind": "resus",
+                "pitch": -0.08,
+                "group": "EICU重症监护"
+              },
+              {
+                "name": "EICU办公室",
+                "detail": "原图相对双工位 · 东北储物柜及原洗手盆",
+                "x": 15.35,
+                "z": 36.85,
+                "lookX": 16.25,
+                "lookZ": 38,
+                "kind": "office",
+                "pitch": -0.22,
+                "group": "EICU重症监护"
+              },
+              {
+                "name": "EICU值班室",
+                "detail": "东侧普通床 · 西墙衣柜、电脑桌及床边小柜",
+                "x": 10.25,
+                "z": 36.8,
+                "lookX": 10.2,
+                "lookZ": 38.8,
+                "kind": "duty",
+                "pitch": -0.32,
+                "group": "EICU重症监护"
+              }
+            ]
+          },
+          {
+            "name": "病区办公",
+            "views": [
+              {
+                "name": "医生办公室",
+                "detail": "医生办公 · 九个电脑工位与共用打印区",
+                "x": 19.91,
+                "z": 18.48,
+                "lookX": 17.8,
+                "lookZ": 21.1,
+                "kind": "office",
+                "pitch": -0.24,
+                "group": "病区办公"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "急诊病房走廊",
+            "detail": "急诊部 · 护士站与病房",
+            "x": 33.2,
+            "z": 14.85,
+            "lookX": 30,
+            "lookZ": 13.7,
+            "kind": "ward",
+            "pitch": 0.018,
+            "group": "急诊病房与留观"
+          },
+          {
+            "name": "急诊病房 · 五人间",
+            "detail": "急诊部 · 住床、床头设备带与围帘",
+            "x": 28.15,
+            "z": 18,
+            "lookX": 29.1,
+            "lookZ": 21,
+            "kind": "ward",
+            "pitch": 0.018,
+            "group": "急诊病房与留观"
+          },
+          {
+            "name": "急诊留观",
+            "detail": "急诊部 · 北侧留观病房",
+            "x": 33.4,
+            "z": 6.82,
+            "lookX": 29.3,
+            "lookZ": 6.88,
+            "kind": "ward",
+            "pitch": 0.018,
+            "group": "急诊病房与留观"
+          },
+          {
+            "name": "EICU",
+            "detail": "电动重症病床 · 双端悬吊桥式吊梁与床旁监护",
+            "x": 3.12,
+            "z": 22.5,
+            "lookX": 0.58,
+            "lookZ": 25.81,
+            "kind": "resus",
+            "pitch": -0.08,
+            "group": "EICU重症监护"
+          },
+          {
+            "name": "EICU办公室",
+            "detail": "原图相对双工位 · 东北储物柜及原洗手盆",
+            "x": 15.35,
+            "z": 36.85,
+            "lookX": 16.25,
+            "lookZ": 38,
+            "kind": "office",
+            "pitch": -0.22,
+            "group": "EICU重症监护"
+          },
+          {
+            "name": "EICU值班室",
+            "detail": "东侧普通床 · 西墙衣柜、电脑桌及床边小柜",
+            "x": 10.25,
+            "z": 36.8,
+            "lookX": 10.2,
+            "lookZ": 38.8,
+            "kind": "duty",
+            "pitch": -0.32,
+            "group": "EICU重症监护"
+          },
+          {
+            "name": "医生办公室",
+            "detail": "医生办公 · 九个电脑工位与共用打印区",
+            "x": 19.91,
+            "z": 18.48,
+            "lookX": 17.8,
+            "lookZ": 21.1,
+            "kind": "office",
+            "pitch": -0.24,
+            "group": "病区办公"
+          }
+        ]
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "directory-1f-desktop.jpg",
+      "bytes": 132278,
+      "sha256": "8a174cf5c21ede2f220d579c4d7542941c73376a0df9b171ef95602de443c119"
+    },
+    {
+      "path": "directory-2f-desktop.jpg",
+      "bytes": 121582,
+      "sha256": "d555a5d178a9df6134fe7a59ac136a4b846f0fadb19ac8ea2a1c0620f7991512"
+    },
+    {
+      "path": "directory-3f-desktop.jpg",
+      "bytes": 114982,
+      "sha256": "cb58052ccf5e8b4fb66a5f6104d504526eb8b68cc8d4757bbbc24e5510e6deeb"
+    },
+    {
+      "path": "directory-english-desktop.jpg",
+      "bytes": 156347,
+      "sha256": "ef70f2597d8671748ab2ee5219710e03ffd067f4a4f4aa4d5bd3f8df62ea2710"
+    },
+    {
+      "path": "directory-1f-touch.jpg",
+      "bytes": 171651,
+      "sha256": "9906208ecf0075c47d7f515cc8765c6a4bf301b8b2d814172c26835175a03b96"
+    },
+    {
+      "path": "directory-2f-touch.jpg",
+      "bytes": 140587,
+      "sha256": "319e42c6e079ad8933a1b74bf21163fd97f8f2bac7f2bbbe1c520e2ad82e1226"
+    },
+    {
+      "path": "directory-3f-touch.jpg",
+      "bytes": 139967,
+      "sha256": "9918021150bac9c3653d560cf4efbefc595c4b4f378acc1ca090644a36624ca5"
+    },
+    {
+      "path": "directory-english-touch.jpg",
+      "bytes": 171738,
+      "sha256": "f374a178d6dd3a2faea4811caf7dbf6b96d7326dc6e35e3392d861c8c5b10e6d"
+    },
+    {
+      "path": "directory-1f-offline.jpg",
+      "bytes": 132330,
+      "sha256": "e3a6da7274d2382d8700fd904ca66ddfbd40cfbf7c19b5313c251708d3b83b34"
+    },
+    {
+      "path": "directory-2f-offline.jpg",
+      "bytes": 121543,
+      "sha256": "23a764dd90508046e68b48b543f0b21a38b180277cab9b2f479cb7a1548b6677"
+    },
+    {
+      "path": "directory-3f-offline.jpg",
+      "bytes": 114975,
+      "sha256": "1c7aea4f0f8faa15907750bd60e72fd028316842a988ca2271fab7c58300b32a"
+    },
+    {
+      "path": "directory-english-offline.jpg",
+      "bytes": 156371,
+      "sha256": "c633f9887c6f7d3a296ef4b4e94795c54badc8eb89922df73dd183a9d84ec9f8"
+    }
+  ],
+  "standardChecks": "standard-validation.json",
+  "cameraPreservation": "camera-preservation.json",
+  "outdoorChecks": "outdoor-validation.json",
+  "applicationChanges": {
+    "baselineCommit": "32cfabc3f7302cdeffae83517b624c38e993897a",
+    "changedFiles": [
+      "src/i18n.js",
+      "src/plan.js",
+      "src/styles.css",
+      "src/ui.js"
+    ],
+    "otherSourceFilesUnchanged": 63
+  },
+  "notes": [
+    "触屏为Chrome设备仿真，不代替实体设备实测。",
+    "首次专项在输出完整JSON后清理卡住，已终止退出143；此记录使用修正驱动重新运行并实际退出0的结果。",
+    "离线专项覆盖公开目录和房间跳转；室外几何、通路与锁定检查由开发场景专项及完整回归覆盖。"
+  ]
+}

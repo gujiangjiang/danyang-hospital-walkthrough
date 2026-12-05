@@ -704,17 +704,50 @@ kbd {
   gap: 6px;
 }
 .view-group {
-  display: grid;
-  gap: 6px;
+  display: block;
   margin: 2px 0 8px;
 }
+.view-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 2px;
+  border-bottom: 1px solid #d4ded0;
+  cursor: pointer;
+  list-style: none;
+}
+.view-group > summary::-webkit-details-marker {
+  display: none;
+}
+.view-group > summary::before {
+  content: '›';
+  color: #477460;
+  font-size: 20px;
+}
+.view-group[open] > summary::before {
+  transform: rotate(90deg);
+}
+.view-group > summary:focus-visible {
+  outline: 2px solid #477460;
+  outline-offset: 2px;
+}
 .view-group h4 {
-  margin: 7px 0 2px;
-  padding: 4px 2px;
+  margin: 0;
   color: #385d4d;
   font-size: 12px;
   font-weight: 650;
-  border-bottom: 1px solid #d4ded0;
+}
+.view-group-count {
+  margin-left: auto;
+  color: #577063;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.view-group-items {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
 }
 .views button {
   display: grid;

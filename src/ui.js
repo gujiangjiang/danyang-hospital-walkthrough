@@ -240,10 +240,15 @@ export function addUI(actions) {
     drawGuide();
   }
 
+  const expandedViewGroups = new Map();
+
   function drawGuide() {
     const f = FLOORS[displayed - 1];
+    if (!expandedViewGroups.has(f.id)) expandedViewGroups.set(f.id, new Set([f.viewGroups[0].name]));
+    const expanded = expandedViewGroups.get(f.id);
     const jumpToView = view => {
       if (!actions.jump(f.id, view)) return;
+      expanded.add(view.group);
       $('guide').close();
       toast(`${f.id}F · ${displayName(view.name, language)}`);
     };
@@ -264,13 +269,25 @@ export function addUI(actions) {
       return button;
     }));
     $('viewList').replaceChildren(...f.viewGroups.map(group => {
-      const section = document.createElement('section'); section.className = 'view-group';
+      const section = document.createElement('details'); section.className = 'view-group';
+      section.open = expanded.has(group.name);
+      const summary = document.createElement('summary');
       const heading = document.createElement('h4');
       heading.textContent = displayName(group.name, language);
-      section.append(heading);
+      const count = document.createElement('span'); count.className = 'view-group-count';
+      count.textContent = language === 'en' ? `${group.views.length} locations` : `${group.views.length}处`;
+      summary.append(heading, count);
+      const items = document.createElement('div'); items.className = 'view-group-items';
+      section.append(summary, items);
+      section.addEventListener('toggle', () => {
+        if (!section.isConnected) return;
+        if (section.open) expanded.add(group.name);
+        else expanded.delete(group.name);
+      });
       for (const view of group.views) {
         const i = f.views.indexOf(view);
         const item = document.createElement('button');
+        item.type = 'button';
         const index = document.createElement('span');
         const label = document.createElement('span');
         const name = document.createElement('strong');
@@ -285,7 +302,7 @@ export function addUI(actions) {
         label.append(name, description);
         item.append(index, label, arrow);
         item.addEventListener('click', () => jumpToView(view));
-        section.append(item);
+        items.append(item);
       }
       return section;
     }));
@@ -295,7 +312,7 @@ export function addUI(actions) {
       const label = `${i + 1} · ${displayName(view.name, language)}`;
       button.type = 'button';
       button.textContent = i + 1;
-      button.title = label;
+      button.title = `${displayName(view.group, language)} · ${label}`;
       button.setAttribute('aria-label', label);
       button.style.left = `${x}px`;
       button.style.top = `${y}px`;

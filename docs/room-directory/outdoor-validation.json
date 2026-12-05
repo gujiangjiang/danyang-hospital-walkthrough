@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-06",
+  "scope": "开发场景室外及4–15F锁定专项",
+  "result": "passed",
+  "product": "Chrome/158.0.8127.108",
+  "installed": {
+    "pharmacy": {
+      "modes": 2,
+      "walkingSamples": 1138,
+      "supports": 7,
+      "edges": 4
+    },
+    "canopy": {
+      "ceilingSamples": 30,
+      "columns": 2,
+      "modes": 2,
+      "walkingSamples": 1058,
+      "atrium": true
+    },
+    "tower": {
+      "floors": 12,
+      "windows": 564,
+      "solidBands": 1128,
+      "cornerRays": 1224,
+      "roofSamples": 3,
+      "views": 2,
+      "walkingSamples": 1577,
+      "approachEdgeRays": 18
+    },
+    "upperFloorsLocked": true
+  }
+}

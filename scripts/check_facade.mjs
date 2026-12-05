@@ -1,3 +1,5 @@
+import { REVIEW_VIEWS } from './review-viewpoints.mjs';
+
 // Probe the installed triangles from oblique directions, across both sides of
 // a wall/slab junction. Checking only the plan cannot see an open roof return.
 export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments, inPolygon) {
@@ -114,11 +116,12 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     }
   }
   for (const name of ['住院楼15层外观', '天井侧外立面']) {
-    const f = h.built[0].floor, index = f.views.findIndex(v => v.name === name);
-    assert(index >= 0 && h.built[0].collision.clear(f.views[index].x, f.views[index].z), '外观观察点不可站立');
-    h.ui.guide(1); document.querySelectorAll('#viewList button')[index].click();
-    assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - f.views[index].x,
-      h.player.position.z - f.views[index].z) < .001, '外观地图观察点无法跳转'); result.views++;
+    const pose = REVIEW_VIEWS[name], f = h.built[0].floor;
+    assert(!f.views.some(view => view.name === name), '外观检查机位不得混入房间目录');
+    assert(h.built[0].collision.clear(pose[1], pose[2]), '外观检查机位不可站立');
+    h.go(...pose);
+    assert(Math.hypot(h.player.position.x - pose[1], h.player.position.z - pose[2]) < .001,
+      '外观独立检查机位无法到达'); result.views++;
   }
   h.go(1, 42, 51.7, 42, 32, -.35);
   for (const next of [[42, 32], [42, 51.7]]) {

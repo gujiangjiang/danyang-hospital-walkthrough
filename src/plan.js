@@ -17,115 +17,117 @@ export const MAP_VIEW = [-3.1, -2.75, 70.4, 49.9];
 
 const viewpoint = (name, detail, x, z, lookX, lookZ, kind, pitch = .018) => ({ name, detail, x, z, lookX, lookZ, kind, pitch });
 const dutyViews = floor => clinicDutyRooms[floor].map(({ name, view }) =>
-  viewpoint(name, '诊室后侧 · 到顶玻璃、值班床与床尾衣柜', ...view, 'duty', .085));
+  viewpoint(name, '诊室后侧 · 医护休息与值班', ...view, 'duty', .085));
+const viewGroup = (name, views) => ({ name, views: views.map(view => ({ ...view, group: name })) });
 
 export const DIRECTORY = {
   1: {
     title: '急诊急救 · 急诊医技', caption: '急救大厅 / 影像检查 / 住院部入口',
     source: '建筑 14 · 一层平面图', ceiling: 3.18,
-    views: [
-      viewpoint('急救大厅', '急诊部 · 预检分诊与挂号候诊', 17.157, 43.0, 17.157, 37.70, 'hall'),
-      viewpoint('挂号收费窗口', '一层急救大厅 · C2815 半幅玻璃窗、无障碍低台', 16.72, 38.18, 16.70, 35.40, 'reception'),
-      viewpoint('急诊药房取药窗口', '急诊妇科北侧 · 原图2200发药窗、半幅玻璃与双电脑工位', 9.15, 6.92, 4.25, 6.90, 'pharmacy', -.18),
-      viewpoint('急诊摆药工作区', '原图双发药桌 · 分类药架、摆药核对台与冷藏柜', 3.85, 4.82, 4.00, 7.10, 'pharmacy', -.12),
-      viewpoint('药房北门平台', '北门外水泥平台 · 四级台阶通向室外', 2.5, 2.35, 2.5, -.9, 'pharmacy', -.38),
-      viewpoint('急诊综合科', '扩大前室 · FMZ1523 门、封堵墙和走廊', 7.28, 38.36, 4.0, 38.36, 'clinic'),
-      viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班室', 7.28, 34.36, 3.0, 34.36, 'clinic'),
-      viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
-      viewpoint('医务人员休息室', 'UPS北侧 · 东墙两张值班床、南床尾电脑桌与西墙衣柜', 30.58, 9.87, 33.35, 9.94, 'duty', -.25),
-      ...dutyLayouts.filter(p => p.floor === 1 && p.view).map(p => viewpoint(p.name,
-        '原图双床 · 床尾电脑桌与实墙衣柜', ...p.view, 'duty', -.24)),
-      viewpoint('CT 检查室', '急诊医技 · 扫描机与防护观察窗', 26.45, 4.85, 23.66, 2.81, 'ct'),
-      viewpoint('DR 检查室', '急诊医技 · 数字化摄影', 36.15, 4.35, 33.68, 2.46, 'dr'),
-      viewpoint('心电图室', '转角电脑诊桌 · 心电图机与检查床', 4.77, 14.79, 3.27, 12.73, 'clinic', -.22),
+    viewGroups: [
+      viewGroup('接诊与候诊', [
+       viewpoint('急救大厅', '急诊部 · 预检分诊与挂号候诊', 17.157, 43.0, 17.157, 37.70, 'hall'),
+      viewpoint('挂号收费窗口', '急救大厅 · 挂号、缴费与无障碍服务', 16.72, 38.18, 16.70, 35.40, 'reception'),
+      viewpoint('急诊候诊区', '候诊座席与采光窗', 13.95, 41.35, 11.17, 43.6, 'hall'),
+      ]),
+      viewGroup('急诊诊室', [
+      viewpoint('急诊综合科', '综合诊疗 · 双诊疗工位', 7.28, 38.36, 4.0, 38.36, 'clinic'),
+      viewpoint('急诊创伤科', '创伤诊疗 · 检查床与后侧值班室', 7.28, 34.36, 3.0, 34.36, 'clinic'),
+      viewpoint('急诊妇科', '诊疗工位与帘内检查区', 4.24, 11.53, 2.86, 9.95, 'clinic', -.24),
+      viewpoint('胸痛卒中', '转角电脑诊桌 · 床旁隐私帘', 4.36, 21.89, 3.16, 19.35, 'clinic', -.22),
       viewpoint('急诊口腔科', '转角电脑诊桌 · 口腔综合治疗椅', 2.65, 18.30, 3.65, 16.70, 'dental', -.23),
       viewpoint('急诊眼科', '转角电脑诊桌 · 测光、验光与裂隙灯', 5.35, 23.39, 4.24, 25.72, 'clinic', -.229),
       viewpoint('急诊耳鼻喉科', '转角电脑诊桌 · 电子喉镜与检查椅', 3.96, 29.255, 3.55, 27.02, 'clinic', -.24),
-      viewpoint('胸痛卒中', '转角电脑诊桌 · 床旁隐私帘', 4.36, 21.89, 3.16, 19.35, 'clinic', -.22),
+      ]),
+      viewGroup('抢救与治疗', [
+       viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
+      viewpoint('清创室', '清创治疗床、器械柜与床旁围帘', 3.85, 31.20, 1.35, 32.29, 'treatment', -.12),
+      viewpoint('抢救室谈话间', '医患沟通 · 病情说明与家属谈话', 10.32, 31.50, 10.82, 30.56, 'clinic', -.12),
+      ]),
+      viewGroup('医技检查', [
+      viewpoint('心电图室', '转角电脑诊桌 · 心电图机与检查床', 4.77, 14.79, 3.27, 12.73, 'clinic', -.22),
       viewpoint('超声科', '转角电脑诊桌 · 超声检查区与围帘值班床', 16.24, 10.57, 13.80, 10.57, 'clinic', -.22),
+       viewpoint('CT 检查室', '急诊医技 · 扫描机与防护观察窗', 26.45, 4.85, 23.66, 2.81, 'ct'),
+       viewpoint('DR 检查室', '急诊医技 · 数字化摄影', 36.15, 4.35, 33.68, 2.46, 'dr'),
+      viewpoint('CT / DR 控制室', '影像操作 · 双操作台与独立报告工位', 29.70, 4.65, 29.72, 2.30, 'control'),
+      ]),
+      viewGroup('影像阅片与值班', [
+       ...imagingReadingLayouts.map(p => viewpoint(p.name,
+        '影像阅片 · 电脑工位与双床值班区', ...p.view, 'control', -.22)),
+      ]),
+      viewGroup('急诊药房', [
+      viewpoint('急诊药房取药窗口', '门诊取药 · 发药窗口与用药服务', 9.15, 6.92, 4.25, 6.90, 'pharmacy', -.18),
+      viewpoint('急诊摆药工作区', '药师工作区 · 摆药、核对与药品储存', 3.85, 4.82, 4.00, 7.10, 'pharmacy', -.12),
+      ]),
+      viewGroup('医护值班', [
+       ...dutyViews(1),
+      viewpoint('医务人员休息室', '医护休息 · 双床、电脑桌与衣柜', 30.58, 9.87, 33.35, 9.94, 'duty', -.25),
+      ...dutyLayouts.filter(p => p.floor === 1 && p.view).map(p => viewpoint(p.name,
+        '双床休息 · 电脑桌与衣柜', ...p.view, 'duty', -.24)),
+      ]),
+      viewGroup('住院入口与交通', [
       viewpoint('探视门厅', '内科住院部入口 · 导医及病员电梯', 43.7, 27.6, 46.7, 18.8, 'inpatient'),
-      viewpoint('住院部入口门廊', '约1.5层高雨篷 · 原图两根连续门廊柱', 42, 35.05, 42, 29.94, 'inpatient', .53),
-      viewpoint('急诊至住院入口平台', '急诊东门外 · 连续无障碍平台通向住院入口', 30.4, 37.51, 42, 32.6, 'inpatient', .12),
-      viewpoint('住院楼15层外观', '白色塔楼、窗列与折角 · 沿步道可返回住院入口', 42, 51.7, 39, 13, 'inpatient', .66),
-      viewpoint('天井侧外立面', '天井返边、塔楼西侧窗列与裙房交接', 12.6, 24, 16.45, 23.5, 'inpatient', 1.04),
       viewpoint('急诊电梯厅', '急诊交通核 · JZ1 / JZ2', 8.0, 9.469, 10.11, 9.469, 'lift', .10),
       viewpoint('病员电梯厅', '内科住院部 · 病员梯组', 40.2, 10.742, 38.11, 10.742, 'lift', .10),
-      viewpoint('急诊四联玻璃入口', '两侧固定玻璃 · 中间双扇可开启', 14.70, 46.30, 17.15, 43.799, 'hall'),
-      viewpoint('急诊候诊区', '候诊座席与采光窗', 13.95, 41.35, 11.17, 43.6, 'hall'),
-      viewpoint('CT / DR 控制室双工位', '面向观察窗的双操作台与外窗边独立报告工位', 29.70, 4.65, 29.72, 2.30, 'control'),
-      ...imagingReadingLayouts.map(p => viewpoint(p.name,
-        'CAD阅片工位、两张普通值班床与实墙衣柜', ...p.view, 'control', -.22)),
-      viewpoint('急诊妇科', '诊疗工位与帘内检查区', 4.24, 11.53, 2.86, 9.95, 'clinic', -.24),
-      viewpoint('抢救室谈话间', '医患沟通用房 · 工作台与墙体净空', 10.32, 31.50, 10.82, 30.56, 'clinic', -.12),
-      viewpoint('清创室', '清创治疗床、器械柜与床旁围帘', 3.85, 31.20, 1.35, 32.29, 'treatment', -.12),
-      ...dutyViews(1),
+      ]),
     ],
   },
   2: {
     title: '急诊输液 · 检验 · 手术', caption: '成人及儿童输液 / 采样 / DSA',
     source: '建筑 15 · 二层平面图', ceiling: 3.02,
-    views: [
-      viewpoint('成人输液区', '高靠背软包座椅 · 承托扶手与背置四钩输液架', 25.38, 23.70, 27.40, 20.92, 'infusion', -.17),
-      viewpoint('儿童输液区', '低坐面、圆角扶手与脚踏 · 五轮四钩输液架', 23.30, 10.55, 25.00, 12.11, 'infusion', -.18),
-      viewpoint('急诊儿科', '检查床 · 双 L 形诊桌与电脑', 5.60, 20.78, 2.10, 20.65, 'clinic', -.22),
-      ...dutyViews(2),
-      viewpoint('急诊检验', '检验大厅 · 采样窗口、分析仪与工作台', 39.1, 4.12, 44.0, 1.4, 'lab'),
-      viewpoint('急诊手术室', '分段电动床 · 双花瓣LED灯与双回转臂吊塔', 1.45, 30.10, 3.40, 27.40, 'or', .04),
+    viewGroups: [
+      viewGroup('输液护理', [
+       viewpoint('成人输液区', '高靠背软包座椅 · 承托扶手与背置四钩输液架', 25.38, 23.70, 27.40, 20.92, 'infusion', -.17),
+       viewpoint('儿童输液区', '低坐面、圆角扶手与脚踏 · 五轮四钩输液架', 23.30, 10.55, 25.00, 12.11, 'infusion', -.18),
+      ]),
+      viewGroup('儿科诊疗与值班', [
+       viewpoint('急诊儿科', '检查床 · 双 L 形诊桌与电脑', 5.60, 20.78, 2.10, 20.65, 'clinic', -.22),
+       ...dutyViews(2),
+      ]),
+      viewGroup('检验采样', [
+       viewpoint('急诊检验', '检验大厅 · 采样窗口、分析仪与工作台', 39.1, 4.12, 44.0, 1.4, 'lab'),
+      ]),
+      viewGroup('手术与介入', [
+       viewpoint('急诊手术室', '分段电动床 · 双花瓣LED灯与双回转臂吊塔', 1.45, 30.10, 3.40, 27.40, 'or', .04),
       viewpoint('刷手准备', '原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾', .30, 23.45, .30, 24.30, 'scrub', -.12),
       viewpoint('DSA', '床尾正面 · 检查床居中、完整吊装C臂与影像屏', 17.90, 42.80, 17.90, 39.00, 'dsa', -.13),
-      viewpoint('DSA 控制室', '双屏操作台 · FHC1814整块防护观察玻璃', 12.55, 37.20, 17.90, 39.00, 'control', -.10),
+       viewpoint('DSA 控制室', '双屏操作台 · FHC1814整块防护观察玻璃', 12.55, 37.20, 17.90, 39.00, 'control', -.10),
+      ]),
+      viewGroup('医护生活与教学', [
       viewpoint('男更衣室', '医护换装与储物柜', 54.0, 16.60, 54.9, 16.8, 'staff', -.10),
       viewpoint('急诊值班室', '两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌', 47.23, 17.46, 44.92, 20.00, 'duty', -.26),
       viewpoint('东侧急诊值班室', '医护休息 · 普通值班床与原斜角围护', 55.40, 13.40, 58.60, 14.30, 'duty', -.16),
-      viewpoint('急诊示教会议室', '中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏', 35.94, 21.77, 43.60, 20.00, 'meeting', -.06),
+       viewpoint('急诊示教会议室', '中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏', 35.94, 21.77, 43.60, 20.00, 'meeting', -.06),
+      ]),
     ],
   },
   3: {
     title: '急诊病房 · 留观 · EICU', caption: '急诊护理单元 / 病房 / 急诊重症监护',
     source: '建筑 16 · 三层平面图', ceiling: 3.0,
-    views: [
+    viewGroups: [
+      viewGroup('急诊病房与留观', [
       viewpoint('急诊病房走廊', '急诊部 · 护士站与病房', 33.2, 14.85, 30.0, 13.7, 'ward'),
       viewpoint('急诊病房 · 五人间', '急诊部 · 住床、床头设备带与围帘', 28.15, 18.0, 29.1, 21.0, 'ward'),
+       viewpoint('急诊留观', '急诊部 · 北侧留观病房', 33.4, 6.82, 29.3, 6.88, 'ward'),
+      ]),
+      viewGroup('EICU重症监护', [
       viewpoint('EICU', '电动重症病床 · 双端悬吊桥式吊梁与床旁监护', 3.12, 22.5, .58, 25.81, 'resus', -.08),
-      viewpoint('急诊留观', '急诊部 · 北侧留观病房', 33.4, 6.82, 29.3, 6.88, 'ward'),
-      viewpoint('医生办公室', '原图九个电脑工位 · 东墙储物柜与共用打印复印一体机', 19.91, 18.48, 17.80, 21.10, 'office', -.24),
       viewpoint('EICU办公室', '原图相对双工位 · 东北储物柜及原洗手盆', 15.35, 36.85, 16.25, 38.0, 'office', -.22),
-      viewpoint('EICU值班室', '东侧普通床 · 西墙衣柜、电脑桌及床边小柜', 10.25, 36.8, 10.2, 38.8, 'duty', -.32),
+       viewpoint('EICU值班室', '东侧普通床 · 西墙衣柜、电脑桌及床边小柜', 10.25, 36.8, 10.2, 38.8, 'duty', -.32),
+      ]),
+      viewGroup('病区办公', [
+      viewpoint('医生办公室', '医生办公 · 九个电脑工位与共用打印区', 19.91, 18.48, 17.80, 21.10, 'office', -.24),
+      ]),
     ],
   },
 };
 
-const VIEW_GROUPS = {
-  1: [
-    ['接诊与候诊', ['急救大厅', '挂号收费窗口', '急诊候诊区', '急诊四联玻璃入口']],
-    ['诊室与治疗', ['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '急诊创伤科', '急诊综合科', '超声科', '清创室', '抢救室谈话间']],
-    ['抢救与影像', ['抢救室', 'CT 检查室', 'DR 检查室', 'CT / DR 控制室双工位', ...imagingReadingLayouts.map(p => p.name)]],
-    ['医护值班', [...clinicDutyRooms[1].map(r => r.name), '医务人员休息室', '首席值班室（西）', '首席值班室（东）']],
-    ['急诊药房', ['急诊药房取药窗口', '急诊摆药工作区']],
-    ['住院入口与交通', ['探视门厅', '急诊电梯厅', '病员电梯厅', '住院部入口门廊', '急诊至住院入口平台', '药房北门平台', '住院楼15层外观', '天井侧外立面']],
-  ],
-  2: [
-    ['输液护理', ['成人输液区', '儿童输液区']],
-    ['诊室与检验', ['急诊儿科', '急诊检验']],
-    ['手术与介入', ['急诊手术室', '刷手准备', 'DSA', 'DSA 控制室']],
-    ['医护值班与教学', [...clinicDutyRooms[2].map(r => r.name), '急诊值班室', '东侧急诊值班室', '男更衣室', '急诊示教会议室']],
-  ],
-  3: [
-    ['急诊重症监护', ['EICU']],
-    ['急诊病房', ['急诊病房走廊', '急诊病房 · 五人间']],
-    ['急诊留观', ['急诊留观']],
-    ['医护办公与值班', ['医生办公室', 'EICU办公室', 'EICU值班室']],
-  ],
-};
-
-for (const [id, groups] of Object.entries(VIEW_GROUPS)) {
-  const byName = new Map(DIRECTORY[id].views.map(view => [view.name, view]));
-  DIRECTORY[id].viewGroups = groups.map(([name, names]) => ({ name, views: names.map(title => {
-    const view = byName.get(title);
-    if (!view) throw new Error('Missing room viewpoint: ' + title);
-    return { ...view, group: name };
-  }) }));
-  DIRECTORY[id].views = DIRECTORY[id].viewGroups.flatMap(group => group.views);
+// One ordered source drives both the room list and its numbered map markers.
+// Fixed construction and surface inspection poses live in scripts/review-viewpoints.mjs.
+for (const directory of Object.values(DIRECTORY)) {
+  directory.views = directory.viewGroups.flatMap(group => group.views);
+  if (new Set(directory.views.map(view => view.name)).size !== directory.views.length)
+    throw new Error('Duplicate room viewpoint');
 }
 
 const roomKinds = {

@@ -1122,7 +1122,7 @@ try {
       await tap(await buttonCenter(`#guideTabs button:nth-child(${floor})`)); await frames(50);
       const point = await evaluate(`(()=>{
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
-        if(!button)return null;button.scrollIntoView({block:'center'});const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
+        if(!button)return null;button.closest('details').open=true;button.scrollIntoView({block:'center'});const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
       })()`);
       assert.ok(point,'触屏房间目录缺少：'+name); await frames(50); await tap(point);
       assert.equal(await evaluate('document.getElementById("guide").open'),false,'触屏房间跳转失败：'+name);
@@ -1157,16 +1157,22 @@ try {
   };
   let offlineWalkSegments = 0;
   const walkReview = async target => {
+    const recent = [];
     for(let attempt=0;attempt<60;attempt++) {
       const at=await mapPose(),distance=Math.hypot(at.x-target[0],at.z-target[1]);
+      recent.push({at,distance});if(recent.length>6)recent.shift();
       if(distance<.045){offlineWalkSegments++;return;}
       await turnReview(Math.atan2(at.x-target[0],at.z-target[1]));
-      await key('keyDown','KeyW'); await frames(Math.min(450,Math.max(45,distance/1.72*1000+35)));
-      await key('keyUp','KeyW'); await frames(180);
+      // CDP dispatch and frame waits add travel time. Shorten the pulse near
+      // the target so repeated corrections do not overshoot in both directions.
+      await key('keyDown','KeyW');
+      try { await frames(Math.min(450,Math.max(1,distance/1.72*700-35))); }
+      finally { await key('keyUp','KeyW'); }
+      await frames(180);
       const next=await mapPose();
       assert.ok(Math.hypot(next.x-at.x,next.z-at.z)>.002,'离线检查路径受阻：'+JSON.stringify({target,at,next}));
     }
-    throw new Error('离线检查路径无法到达：'+target);
+    throw new Error('离线检查路径无法到达：'+JSON.stringify({target,recent}));
   };
   const clinicalView = async (name, mobile = false) => {
     const fixed=REVIEW_VIEWS[name];
@@ -1568,7 +1574,7 @@ try {
   scene.offlineGlazingViews=[];
   for (const [floor, room, name, target] of [
     [1,'心电图室','clinic-screen-joint',[1.4055,14.54]],
-    [1,'CT / DR 控制室双工位','ct-observation',[28.0987,3.4]],
+    [1,'CT / DR 控制室','ct-observation',[28.0987,3.4]],
     [2,'DSA 控制室','dsa-observation',[14.3996,37.2]],
     [2,'男更衣室','diagonal-window',[58.3,17.4]],
     [3,'急诊病房 · 五人间','washing-screen',[28.3,22.724]],
@@ -1621,30 +1627,28 @@ try {
   await captureClinical('clinical-offline');
   scene.offlineCareViews=await captureCare('care-offline');
   scene.offlineReviewNavigation={source:'room-map-and-real-keyboard-input',segments:offlineWalkSegments,developmentInterfaceAbsent:true};
-  scene.offlineOutdoor = await evaluate(`(()=>{
-    for(const name of ['药房北门平台','住院部入口门廊']){
-      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
-      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
-      if(!button)return false;button.click();if(document.getElementById('guide').open)return false;
-    }return true;
+  // Removed construction shortcuts must also stay out of the shipped HTML.
+  // Their geometry and actual walking access remain covered by the installed
+  // exterior, entrance-link and pharmacy checks above.
+  await evaluate(`document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click()`);
+  scene.offlineInspectionViewsExcluded = await evaluate(`(() => {
+    const names=[...document.querySelectorAll('#viewList strong')].map(node=>node.textContent);
+    return ['急诊四联玻璃入口','药房北门平台','住院部入口门廊','急诊至住院入口平台','住院楼15层外观','天井侧外立面'].every(name=>!names.includes(name));
   })()`);
-  assert.equal(scene.offlineOutdoor,true,'离线地图须包含平台及门廊观察点');
-  await frames(400);screenshots.push(await capture('inpatient-canopy-offline'));
-  scene.offlineFacade = [];
-  for (const name of ['急诊至住院入口平台','住院楼15层外观','天井侧外立面']) {
-    const jumped=await evaluate(`(()=>{
-      document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[0].click();
-      const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
-      if(!button)return false;button.click();return !document.getElementById('guide').open;
-    })()`);
-    assert.equal(jumped,true,'离线版须能查看新外观观察点：'+name);
-    await frames(400);screenshots.push(await capture('offline-'+name));scene.offlineFacade.push(name);
-  }
+  assert.equal(scene.offlineInspectionViewsExcluded,true,'离线目录不得显示建筑检查机位');
+  await evaluate(`document.getElementById('guide').close()`);
   assert.deepEqual(errors, [], 'Chrome runtime must have no uncaught exceptions');
   console.log(JSON.stringify({ browser: version.product, desktop: { firstEntryDirections: true, shiftReleaseOrders: true, sustainedSprint: true, missingRelease: true, immediateReverse: true, crossSourceReverse: true, escapeStop: true, moveButtonDirections: true, moveButtonRelease: true, hover: true, leftDrag: true, mouseRelease: true, pointerLock: false }, scene, medicalDoorUI, desktopMobileSignTextures: true, mobileTouch: true, mobileDentalUnit, mobileMedicalDoorUI, mobileDsaSuite, mobileClinicalSuite, mobileMedicalTrackRendering, mobileEicuGlazing, mobileGlazingAudit, offline, offlineMovement: true, offlinePharmacy, offlineEicu, offlinePediatrics, offlineClinicViews, offlineDentistry, offlineMedicalViews, screenshots }, null, 2));
 } finally {
   socket?.close();
-  child.kill('SIGTERM');
-  await new Promise(resolve => { if(child.exitCode!==null)resolve();else child.once('exit',resolve); });
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill('SIGTERM');
+    const forceExit = setTimeout(() => child.kill('SIGKILL'), 3000);
+    try { await exited; } finally { clearTimeout(forceExit); }
+  }
+  // Chrome helpers can keep the inherited stderr pipe open after the browser
+  // exits. No diagnostics are needed once shutdown has completed.
+  child.stderr?.destroy();
   fs.rmSync(profile, { recursive: true, force: true });
 }

@@ -48,11 +48,9 @@ export function checkPharmacyAccess(h, THREE) {
     const nav = h.staircases.navigation(world, { x, z, y });
     assert(!nav.clear(x, z), '平台、台阶或落地边缘不能悬空站立'); result.edges++;
   }
-  const index = world.floor.views.findIndex(v => v.name === '药房北门平台');
-  assert(index >= 0, '缺少地图平台观察点');
-  h.ui.guide(1); document.querySelectorAll('#viewList button')[index].click();
-  assert(!document.getElementById('guide').open && Math.abs(h.player.position.y - .02) < .001,
-    '地图跳转须使用平台真实标高');
+  assert(!world.floor.views.some(v => v.name === '药房北门平台'), '平台检查机位不得混入房间目录');
+  h.go(1, 2.5, 2.35, 2.5, -.9, .02, -.38);
+  assert(Math.abs(h.player.position.y - .02) < .001, '平台检查须使用真实标高');
   return result;
 }
 
