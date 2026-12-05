@@ -54,5 +54,9 @@ export function furnishOperatingRoom(rig, floor) {
 }
 
 export function updateOperatingRoom(world, seconds) {
+  if (world.detailGroups) {
+    for (const group of world.detailGroups) group.userData.operatingRoom?.control.update(seconds);
+    return;
+  }
   world.group.children[0].userData.operatingRoom?.control.update(seconds);
 }

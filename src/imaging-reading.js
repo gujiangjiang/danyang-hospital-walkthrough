@@ -10,6 +10,8 @@ export const imagingReadingLayout = (floor, poly) => poly && layouts.find(p =>
 
 export function furnishImagingReading(rig, floor) {
   for (const layout of layouts.filter(p => p.floor === floor.id)) {
+    rig.defer(layout.name, [layout.anchor[0] - 5, layout.anchor[1] - 4,
+      layout.anchor[0] + 5, layout.anchor[1] + 4], rig => {
     const place = (item, role, index, x, z, degrees, size) => {
       item.name = `${layout.name} · ${role} ${index + 1}`;
       item.userData.imagingReading = { id: layout.id, role, index };
@@ -35,5 +37,6 @@ export function furnishImagingReading(rig, floor) {
       place(dutyBed(.884, 1.99), '值班床', i, x, z, yaw, [.884, 1.99]);
     const [x, z, yaw, w, d, h] = layout.cabinet;
     place(prop.staffWardrobe(w, h, d), '衣物柜', 0, x, z, yaw, [w, d]);
+    });
   }
 }

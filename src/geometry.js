@@ -184,13 +184,27 @@ export class CollisionMap {
     const xs = polygon[0].map(p => p[0]);
     const zs = polygon[0].map(p => p[1]);
     const bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-    const entry = { polygon, bounds, blocks, maxHeight };
+    const entry = { polygon, bounds, blocks, maxHeight, owner: this.owner };
     for (let ix = Math.floor((bounds[0] - .5) / CELL); ix <= Math.floor((bounds[2] + .5) / CELL); ix++) {
       for (let iz = Math.floor((bounds[1] - .5) / CELL); iz <= Math.floor((bounds[3] + .5) / CELL); iz++) {
         const key = `${ix},${iz}`;
         if (!this.cells.has(key)) this.cells.set(key, []);
         this.cells.get(key).push(entry);
       }
+    }
+  }
+
+  withOwner(owner, build) {
+    const previous = this.owner;
+    this.owner = owner;
+    try { return build(); } finally { this.owner = previous; }
+  }
+
+  removeOwner(owner) {
+    for (const [key, entries] of this.cells) {
+      const kept = entries.filter(entry => entry.owner !== owner);
+      if (kept.length) this.cells.set(key, kept);
+      else this.cells.delete(key);
     }
   }
 

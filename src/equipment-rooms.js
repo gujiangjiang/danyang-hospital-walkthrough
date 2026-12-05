@@ -168,6 +168,7 @@ export function furnishEquipmentRooms(rig, floor) {
   for (const [poly, labels] of rooms) {
     const ring = poly[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), north = Math.min(...zs), south = Math.max(...zs);
+    rig.defer(labels.map(r => r.name).join('/'), [left, north, right, south], rig => {
     const audit = { names: labels.map(r => r.name), anchor: [labels[0].x, labels[0].z], units: [], missing: [] };
     const bays = [];
     const types = labels.some(r => r.sourceLabel === '机房' && r.name === '新风机房')
@@ -204,11 +205,16 @@ export function furnishEquipmentRooms(rig, floor) {
       finishEquipment(item);
     }
     audits.push(audit);
+    });
   }
   rig.group.userData.equipmentRooms = audits;
 }
 
 export function updateEquipmentRooms(world, seconds) {
+  if (world.detailGroups) {
+    for (const group of world.detailGroups) updateEquipmentRooms({ group }, seconds);
+    return;
+  }
   let lamps = ledCache.get(world.group);
   if (!lamps) {
     lamps = [];

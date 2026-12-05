@@ -9,9 +9,10 @@ export class WeakCache {
   }
   has(key) { return this.get(key) !== undefined; }
   set(key, value) {
-    this.entries.set(key, new WeakRef(value));
+    const reference = new WeakRef(value);
+    this.entries.set(key, reference);
     const forget = () => {
-      if (this.entries.get(key)?.deref() === value) this.entries.delete(key);
+      if (this.entries.get(key) === reference) this.entries.delete(key);
     };
     if (value.isObject3D) {
       const geometries = new Set();
@@ -55,7 +56,10 @@ export class SceneResources {
     if (this.groups.has(root)) throw new Error('Scene group already retained');
     const owned = resources(root);
     this.groups.set(root, owned);
-    for (const resource of owned) this.references.set(resource, (this.references.get(resource) || 0) + 1);
+    for (const resource of owned) {
+      resource.userData?.restoreCanvas?.();
+      this.references.set(resource, (this.references.get(resource) || 0) + 1);
+    }
   }
   release(root) {
     const owned = this.groups.get(root);
@@ -65,7 +69,10 @@ export class SceneResources {
     for (const resource of owned) {
       const count = this.references.get(resource) - 1;
       if (count > 0) this.references.set(resource, count);
-      else { this.references.delete(resource); resource.dispose(); }
+      else {
+        this.references.delete(resource); resource.dispose();
+        resource.userData?.releaseCanvas?.();
+      }
     }
     root.clear();
     root.userData = {};

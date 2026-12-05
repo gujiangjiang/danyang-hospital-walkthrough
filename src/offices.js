@@ -5,6 +5,9 @@ import { placePhone } from './office-devices.js';
 
 export function furnishOffices(rig, floor) {
   for (const layout of layouts.filter(r => r.floor === floor.id)) {
+    const positions = [...layout.desks, ...layout.cabinets];
+    rig.defer(layout.name, [Math.min(...positions.map(p => p[0])) - 2, Math.min(...positions.map(p => p[1])) - 2,
+      Math.max(...positions.map(p => p[0])) + 2, Math.max(...positions.map(p => p[1])) + 2], rig => {
     const tag = (item, role, index) => {
       item.name = `${layout.name} · ${role} ${index + 1}`;
       item.userData.reviewedOffice = { id: layout.id, role, index };
@@ -31,5 +34,6 @@ export function furnishOffices(rig, floor) {
       printer.position.set(x, height, z); printer.rotation.y = degrees * Math.PI / 180;
       rig.group.add(printer);
     }
+    });
   }
 }

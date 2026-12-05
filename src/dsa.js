@@ -368,5 +368,9 @@ export function furnishDsa(rig, floor) {
 }
 
 export function updateDsa(world, seconds) {
+  if (world.detailGroups) {
+    for (const group of world.detailGroups) group.userData.dsaSuite?.control.update(seconds);
+    return;
+  }
   world.group.children[0].userData.dsaSuite?.control.update(seconds);
 }

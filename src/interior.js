@@ -271,6 +271,7 @@ function furnishEmergencyDutyRoom(rig, floor) {
 
 function furnishClinicDutyRooms(rig, floor) {
   for (const { name, bed: [x, z, heading], bedSize = [.884, 2.02], wardrobe } of floor.staffRooms) {
+    rig.defer(name, [x - 3, z - 3, x + 3, z + 3], rig => {
     const yaw = heading * Math.PI / 180;
     const rest = dutyBed(...bedSize);
     rest.name = `${name} · 值班床`;
@@ -287,6 +288,7 @@ function furnishClinicDutyRooms(rig, floor) {
       const cz = back - Math.cos(yaw) * depth / 2;
       rig.place(cabinet, cx, cz, yaw + Math.PI, [width, depth], false);
     }
+    });
   }
 }
 
@@ -366,6 +368,7 @@ function cadWorkplaces(rig, floor) {
 
 function cadWashbasins(rig, floor) {
   for (const basin of floor.washbasins || []) {
+    rig.defer('图纸洗手池', [basin.at[0] - 1, basin.at[1] - 1, basin.at[0] + 1, basin.at[1] + 1], rig => {
     // One 建筑14 symbol sits beside the east face of a structural column
     // rather than a wall. Rotate it onto that column so its backsplash and
     // the floor-reaching drain both have a real fixing point. The remaining
@@ -381,8 +384,10 @@ function cadWashbasins(rig, floor) {
     item.userData.fixtureMount = columnMount ? 'column' : 'wall';
     rig.place(item, x, z, yaw, [.56, .45], false);
     rig.basinAudit?.push({ original: basin.at, at: [x, z], yaw, mount: item.userData.fixtureMount });
+    });
   }
   for (const bank of floor.basinBanks || []) {
+    rig.defer(bank.name, [bank.at[0] - 3, bank.at[1] - 3, bank.at[0] + 3, bank.at[1] + 3], rig => {
     const item = bank.kind === 'trough' ? prop.scrubSink(bank) : prop.vanityBank(bank.width, bank.depth, bank.taps);
     item.name = bank.name;
     // Keep all three scrub positions and the original CAD reference. The
@@ -392,6 +397,7 @@ function cadWashbasins(rig, floor) {
     const x = bank.at[0] + shift;
     item.userData.basinBank = { original: bank.at, at: [x, bank.at[1]], width: bank.width, taps: bank.taps };
     rig.place(item, x, bank.at[1], bank.yaw, [bank.width, bank.depth], false);
+    });
   }
 }
 
@@ -452,15 +458,19 @@ function ct() {
 }
 
 function showcase(rig, floor) {
-  const { group, place, exhibit, bed, signs } = rig;
-  const fixed = (item, x, z, yaw, size) => place(item, x, z, yaw, size, false);
+  const { exhibit, signs } = rig;
+  const place = (create, x, z, yaw, size, check = true) => rig.defer('室内陈设',
+    [x - 2, z - 2, x + 2, z + 2], r => r.place(create(), x, z, yaw, size, check));
+  const fixed = (create, x, z, yaw, size) => place(create, x, z, yaw, size, false);
+  const bed = (x, z, ...options) => rig.defer('病床与床旁设备',
+    [x - 2, z - 2, x + 2, z + 2], r => r.bed(x, z, ...options));
   const banner = (x, z, yaw, w, title, sub, arrow, centered = true, back) => signs.hanging(x, z, yaw, w, title, sub, {
     category: 'direction', arrow, centered,
     back: back || { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: 'arrow-up' },
   });
   if (floor.id === 1) {
-    fixed(counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
-    fixed(triageBackdrop(), 25.40, 42.10, -2.32, [3.23, .16]);
+    fixed(() => counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
+    fixed(triageBackdrop, 25.40, 42.10, -2.32, [3.23, .16]);
     // Centre the board on the M2421 entrance axis (x = 17.157), so its
     // complete single-line message is visible immediately after entering.
     signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
@@ -480,21 +490,21 @@ function showcase(rig, floor) {
     // Continue the reception aisle axis through its wider lift-lobby junction.
     banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 42, z: 22.38 });
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
-    for (const z of [38.73, 40.47, 42.40]) fixed(prop.benchRow(7, { color: MAT.fabricTeal }), 11.17, z, Math.PI, [3.64, .50]);
-    fixed(prop.selfKiosk(), 18.82, 35.95, 0, [.63, .53]);
-    fixed(prop.selfKiosk(), 19.62, 35.95, 0, [.63, .53]);
-    fixed(prop.selfKiosk(), 19.58, 43.41, Math.PI, [.61, .55]);
-    fixed(prop.selfKiosk(), 20.40, 43.41, Math.PI, [.61, .55]);
-    fixed(prop.wheelchair(), 25.94, 38.9, -1.15, [.68, .87]);
-    fixed(prop.plant(), 23.9, 43.04, 0, [.48, .53]);
-    fixed(prop.plant(), 9.22, 36.36, 0, [.51, .52]);
-    fixed(prop.binPair(), 14.37, 43.35, 0, [.72, .34]);
-    fixed(prop.sanitizerStand(), 16.36, 40.65, 0, [.32, .34]);
-    fixed(prop.benchRow(3), 34.02, 17.83, TURN, [1.60, .52]);
-    for (const z of [24.05, 27.08]) fixed(prop.benchRow(4, { color: MAT.fabricGrey }), 35.13, z, TURN, [2.10, .55]);
-    for (const x of [35.67, 47.73]) fixed(prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
-    fixed(prop.wheelchair(), 47.9, 24.62, TURN, [.68, .82]);
-    fixed(prop.waterDispenser(), 35.10, 23.08, TURN, [.45, .42]);
+    for (const z of [38.73, 40.47, 42.40]) fixed(() => prop.benchRow(7, { color: MAT.fabricTeal }), 11.17, z, Math.PI, [3.64, .50]);
+    fixed(prop.selfKiosk, 18.82, 35.95, 0, [.63, .53]);
+    fixed(prop.selfKiosk, 19.62, 35.95, 0, [.63, .53]);
+    fixed(prop.selfKiosk, 19.58, 43.41, Math.PI, [.61, .55]);
+    fixed(prop.selfKiosk, 20.40, 43.41, Math.PI, [.61, .55]);
+    fixed(prop.wheelchair, 25.94, 38.9, -1.15, [.68, .87]);
+    fixed(prop.plant, 23.9, 43.04, 0, [.48, .53]);
+    fixed(prop.plant, 9.22, 36.36, 0, [.51, .52]);
+    fixed(prop.binPair, 14.37, 43.35, 0, [.72, .34]);
+    fixed(prop.sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
+    fixed(() => prop.benchRow(3), 34.02, 17.83, TURN, [1.60, .52]);
+    for (const z of [24.05, 27.08]) fixed(() => prop.benchRow(4, { color: MAT.fabricGrey }), 35.13, z, TURN, [2.10, .55]);
+    for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
+    fixed(prop.wheelchair, 47.9, 24.62, TURN, [.68, .82]);
+    fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
       theme: 'light', kind: 'guide', items: ['预检分诊', '挂号缴费', '诊室就诊', '检查治疗 · 药房取药'],
@@ -516,9 +526,9 @@ function showcase(rig, floor) {
     ]);
 
     const ctYaw = 1.28;
-    fixed(ct(), 23.57, 2.84, ctYaw, [2.26, 1.08]);
+    fixed(ct, 23.57, 2.84, ctYaw, [2.26, 1.08]);
     rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
-    fixed(prop.drSystem(), 34.12, 2.56, .20, [2.75, 2.67]);
+    fixed(prop.drSystem, 34.12, 2.56, .20, [2.75, 2.67]);
     // 建筑14 FHC1512：台面长边平行于两侧观察窗，显示器背面朝玻璃，
     // 座椅在控制室内侧面向屏幕及机房；外窗边另设独立报告工位。
     // Apply one shared yaw to each desk/computer; chairs have separate collisions.
@@ -527,16 +537,14 @@ function showcase(rig, floor) {
       ['DR', 30.93, 2.87, -TURN, 1.30],
       ['', 29.42, 1.00, 0, 1.65],
     ]) {
-      fixed(imagingWorkstation(modality, width), x, z, yaw, [width, .64]);
-      const chair = prop.officeChair();
-      chair.name = `${modality || '影像报告'} 工位座椅`;
-      fixed(chair, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
+      fixed(() => imagingWorkstation(modality, width), x, z, yaw, [width, .64]);
+      fixed(() => { const chair = prop.officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
         yaw + Math.PI, [.62, .62]);
     }
     signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
     signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
-    place(prop.medCart(), 21.25, 1.58, .18, [.60, .48]);
-    fixed(prop.stretcher(), 28.87, 33.15, TURN, [.85, 2.08]);
+    place(prop.medCart, 21.25, 1.58, .18, [.60, .48]);
+    fixed(prop.stretcher, 28.87, 33.15, TURN, [.85, 2.08]);
     // Rotate only the two preview beds a quarter-turn around their CAD centres.
     // Their pendants keep the released world yaw (3π/4) and position: the head
     // now sits beside the tower and the bed axis is perpendicular to its beam.
@@ -548,9 +556,9 @@ function showcase(rig, floor) {
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
       [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
     resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, true, true, i + 1, pendantYaw));
-    fixed(prop.medCart(), 22.1, 24.67, Math.PI, [.63, .55]);
-    fixed(prop.medCart(), 22.2, 18.53, .08, [.64, .58]);
-    fixed(prop.linenTrolley(), 29.9, 22.9, TURN, [.66, .58]);
+    fixed(prop.medCart, 22.1, 24.67, Math.PI, [.63, .55]);
+    fixed(prop.medCart, 22.2, 18.53, .08, [.64, .58]);
+    fixed(prop.linenTrolley, 29.9, 22.9, TURN, [.66, .58]);
      // Keep the three clinical sub-zone tags readable from the aisle. They
      // used to sit above the bed heads, where the horizontal pendant beams
      // hid them. Put each tag just beyond the corresponding bed foot instead;
@@ -591,22 +599,22 @@ function showcase(rig, floor) {
     furnishInfusion(rig, floor);
     signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
     posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
-    place(prop.waterDispenser(), 28.12, 23.03, -TURN, [.42, .46]);
-    place(prop.supplyTrolley(), 21.15, 20.76, 0, [.69, .50]);
-    place(prop.binPair(), 21.0, 25.66, 0, [.70, .42]);
-    place(prop.plant(), 30.35, 24.95, 0, [.53, .55]);
+    place(prop.waterDispenser, 28.12, 23.03, -TURN, [.42, .46]);
+    place(prop.supplyTrolley, 21.15, 20.76, 0, [.69, .50]);
+    place(prop.binPair, 21.0, 25.66, 0, [.70, .42]);
+    place(prop.plant, 30.35, 24.95, 0, [.53, .55]);
     for (const [x, z, yaw] of [[29.92, 9.07, E], [29.89, 11.09, E], [29.92, 13.02, E], [15.33, 10.19, Math.PI]]) bed(x, z, yaw, false, false);
     for (const z of [.85, 2.66, 5.02]) {
       const stations = z > 4 ? [27.65, 30.92, 34.2, 37.5, 40.74, 43.92, 49.72, 51.9] : [26.0, 30.3, 34.7, 39.0, 43.5, 47.75, 51.2];
       for (const x of stations)
-        place(prop.labBench({ w: 2.65, d: .77 }), x, z, z > 4 ? Math.PI : 0, [2.65, .80]);
+        place(() => prop.labBench({ w: 2.65, d: .77 }), x, z, z > 4 ? Math.PI : 0, [2.65, .80]);
     }
     for (const [x, z] of [[31.5, 2.66], [38.4, .81], [41.18, 4.95], [47.1, 2.67], [23.76, .04]])
-      place(prop.analyzer(), x, z, 0, [.93, .63]);
-    fixed(counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
-    for (const z of [1.57, 3.07]) place(prop.sideChair(), 18.55, z, TURN, [.59, .55]);
-    furnishOperatingRoom(rig, floor);
-    furnishDsa(rig, floor);
+      place(prop.analyzer, x, z, 0, [.93, .63]);
+    fixed(() => counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
+    for (const z of [1.57, 3.07]) place(prop.sideChair, 18.55, z, TURN, [.59, .55]);
+    rig.defer('急诊手术室设备', [0, 23, 6, 32], r => furnishOperatingRoom(r, floor));
+    rig.defer('DSA设备', [14, 34, 23, 45], r => furnishDsa(r, floor));
     precautions(signs, 19.05, 35.0, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
@@ -642,27 +650,37 @@ function showcase(rig, floor) {
     for (const [x, yaw, row] of wardBeds) for (const z of row) bed(x, z, yaw);
     bed(33.64, 2.35, E, true, true, 1);
     bed(14.51, 17.02, .81, true, true, 2);
-    for (const z of [16.62, 20.22, 24.74, 27.55, 31.10, 33.91, 37.20]) bed(-.53, z, W, true);
-    fixed(prop.linenTrolley(), 8.87, 6.45, 0, [.56, .71]);
-    fixed(prop.medCart(), 4.52, 27.95, TURN, [.59, .55]);
-    fixed(prop.wheelchair(), 42.88, 14.99, TURN, [.68, .83]);
+    for (const [i, z] of [16.62, 20.22, 24.74, 27.55, 31.10, 33.91, 37.20].entries())
+      rig.defer('EICU重症床与吊梁', [-3, z - 2, 2, z + 2], r => { r.intensiveBedNumber = i + 1; r.bed(-.53, z, W, true); });
+    fixed(prop.linenTrolley, 8.87, 6.45, 0, [.56, .71]);
+    fixed(prop.medCart, 4.52, 27.95, TURN, [.59, .55]);
+    fixed(prop.wheelchair, 42.88, 14.99, TURN, [.68, .83]);
     posterBank(signs, 37.0, 14.16, 0, ['病区探视', '安静护理']);
     exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、监护屏、床旁吊臂、隐私围帘和护士站的布置。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
   }
 }
 
 function fitRooms(rig, floor, furnishedClinics) {
-  const { group, place, collision, signs } = rig;
-  const set = new Set();
+  const rooms = new Map();
   for (const room of floor.districts) {
-    const { name, kind, poly, x, z } = room;
+    const { name, poly } = room;
     if (room.clinicDuty || furnishedClinics.has(name)) continue;
     if (poly && officeLayouts.some(p => p.floor === floor.id && inPolygon(poly, ...p.anchor))) continue;
     if (serviceRoomLayout(floor, poly)) continue;
     if (imagingReadingLayout(floor, poly)) continue;
     if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
+    const key = poly || room;
+    if (!rooms.has(key)) rooms.set(key, []);
+    rooms.get(key).push(room);
+  }
+  for (const labels of rooms.values()) {
+    const first = labels[0];
+    rig.defer(first.name, roomBounds(first.poly, first.x, first.z), rig => {
+    const set = new Set();
+    for (const { name, kind, poly, x, z } of labels) {
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
+    const { group, place } = rig;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
     const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]
       .some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
@@ -779,10 +797,14 @@ function fitRooms(rig, floor, furnishedClinics) {
       default: break;
     }
     if (poly && fitted) set.add(poly);
+    }
+    });
   }
 
   for (const restroom of RESTROOMS[floor.id]) {
     for (const fixture of restroom.fixtures) {
+      rig.defer(restroom.name, [fixture.x - 1, fixture.z - 1, fixture.x + 1, fixture.z + 1], rig => {
+      const { place } = rig;
       const item = fixture.kind === 'basin' ? prop.handWashBasin()
         : fixture.kind === 'accessible' ? prop.accessibleToilet()
         : fixture.kind === 'seated' ? prop.seatedToilet()
@@ -791,6 +813,7 @@ function fitRooms(rig, floor, furnishedClinics) {
       item.userData.restroomFixture = { id: restroom.id, kind: fixture.kind };
       const placed = place(item, fixture.x, fixture.z, fixture.yaw, fixtureSize(fixture));
       if (import.meta.env.DEV) rig.restroomAudit.push({ room: restroom.id, kind: fixture.kind, placed });
+      });
     }
   }
 
@@ -798,14 +821,20 @@ function fitRooms(rig, floor, furnishedClinics) {
   // Mount cabinets into clear wall runs, facing the corridor, instead of
   // placing freestanding boxes in the walking path.
   for (const { x, z, yaw } of fireCabinetMounts(floor.id)) {
-    if (!collision.slab.some(p => inPolygon(p, x, z))) continue;
-    onObject(group, prop.fireCabinet(), x, 0, z, yaw);
+    if (!rig.collision.slab.some(p => inPolygon(p, x, z))) continue;
+    rig.defer('消火栓', [x - 1, z - 1, x + 1, z + 1], rig => onObject(rig.group, prop.fireCabinet(), x, 0, z, yaw));
   }
 }
 
-export function furnish(group, floor, collision, signs) {
+export function roomBounds(poly, x, z) {
+  if (!poly) return [x - 3, z - 3, x + 3, z + 3];
+  const points = poly[0];
+  return [Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])),
+    Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))];
+}
+
+export function furnishingRig(group, floor, collision, signs, defer = null) {
   const exhibits = [];
-  const firstChild = group.children.length;
   const placedObjects = new Set();
   const clearances = openingClearances(floor);
   const audit = { placed: [], relocated: [], rejected: [], basins: [], restrooms: [] };
@@ -887,7 +916,7 @@ export function furnish(group, floor, collision, signs) {
       if (!icu) onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
     }
     if (icu && resusNumber === null) {
-      const pendant = eicuPendant(floor.ceiling, ++intensiveBeds);
+      const pendant = eicuPendant(floor.ceiling, rig.intensiveBedNumber ?? ++intensiveBeds);
       onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
       const pole = prop.ivPole();
       onObject(group, pole, x - .75 * Math.cos(yaw) - .43 * Math.sin(yaw), 0,
@@ -898,25 +927,35 @@ export function furnish(group, floor, collision, signs) {
     onObject(group, setup, x, 0, z, yaw);
     return true;
   };
-  const rig = { group, place, exhibit, exhibits, bed, collision, signs, reserve, basinAudit: audit.basins, restroomAudit: audit.restrooms };
+  const rig = { group, place, exhibit, exhibits, bed, collision, signs, reserve, placedObjects, basinAudit: audit.basins, restroomAudit: audit.restrooms,
+    defer: defer || ((name, bounds, build) => build(rig)) };
+  return rig;
+}
+
+export function furnish(group, floor, collision, signs, defer = null) {
+  const rig = furnishingRig(group, floor, collision, signs, defer);
+  const firstChild = group.children.length;
   cadWashbasins(rig, floor);
   furnishPrivateRestrooms(rig, floor);
   furnishClinicDutyRooms(rig, floor);
   const furnishedClinics = furnishClinics(rig, floor);
-  cadWorkplaces(rig, floor);
-  furnishPharmacy(rig, floor);
-  furnishMeetingRoom(rig, floor);
+  rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
+  if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
+  if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);
   showcase(rig, floor);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
-  furnishEicuRestroom(rig, floor);
+  if (floor.id === 3) rig.defer('EICU卫生间', [12, 36, 15, 40], r => furnishEicuRestroom(r, floor));
   furnishServiceRooms(rig, floor);
   furnishServiceShafts(rig, floor);
   furnishEquipmentRooms(rig, floor);
-  furnishWardHandrails(rig, floor);
-  if (import.meta.env.DEV) {
+  if (floor.id === 3) rig.defer('病员扶手', [6, 5, 54, 17], r => furnishWardHandrails(r, floor));
+  if (import.meta.env.DEV && !defer) {
+    const audit = group.userData.furnitureClearance;
+    const placedObjects = rig.placedObjects;
+    const clearances = openingClearances(floor);
     audit.attachments = [];
     for (const item of group.children.slice(firstChild)) {
       if (!item.isGroup || placedObjects.has(item)) continue;
@@ -930,5 +969,5 @@ export function furnish(group, floor, collision, signs) {
       });
     }
   }
-  return exhibits;
+  return rig.exhibits;
 }

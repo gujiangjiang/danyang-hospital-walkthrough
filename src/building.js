@@ -550,7 +550,7 @@ function fitOutCeiling(group, floor, collision) {
   return lights;
 }
 
-export function buildFloor(floor) {
+export function buildFloor(floor, { streaming = false } = {}) {
   const group = new THREE.Group();
   group.name = `${floor.id}F floor model`;
   const still = new THREE.Group();
@@ -595,12 +595,15 @@ export function buildFloor(floor) {
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
   const lights = fitOutCeiling(overhead, floor, collision);
-  const exhibits = furnish(still, floor, collision, signs);
+  const tasks = [];
+  const exhibits = furnish(still, floor, collision, signs, streaming
+    ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null);
   floorRoutes(still, floor, collision);
   batch(still);
   batch(overhead);
   group.position.y = floor.y;
-  return { group, overhead, collision, doors: liveDoors, doorControls, lights, exhibits, floor };
+  return { group, overhead, collision, doors: liveDoors, doorControls, lights, exhibits, floor, tasks, decks,
+    ...(streaming ? { detailGroups: new Set() } : {}) };
 }
 
 // Walking walls are mostly vertical skins. In the orthographic view their

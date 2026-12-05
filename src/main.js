@@ -19,6 +19,7 @@ import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
 import { outdoorHeight } from './outdoor-access.js';
 import { createSky, SKY_HORIZON } from './sky.js';
+import { DetailStream, nextFrame } from './streaming.js';
 import './styles.css';
 
 initializeIcons();
@@ -128,7 +129,7 @@ function audioSetup() {
   };
 }
 
-function run() {
+async function run() {
   const renderer = new THREE.WebGLRenderer({ canvas: surface, antialias: true, powerPreference: 'high-performance', alpha: false });
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
   // The old 1.15 cap made a high-DPR iPhone render visibly soft. Mobile now
@@ -171,11 +172,18 @@ function run() {
 
   buildExterior(scene, FLOORS);
   const facade = buildUpperFacade(scene, FLOORS[2].exteriorTower);
-  const built = FLOORS.map(f => buildFloor(f));
-  for (const b of built) scene.add(b.group);
+  // Full construction is a development-only reference used by CAD/geometry
+  // regression. Published and offline builds always stream room details.
+  const streaming = !(import.meta.env.DEV && new URLSearchParams(location.search).get('scene') === 'full');
+  const built = [];
+  for (const f of FLOORS) {
+    const world = buildFloor(f, { streaming });
+    built.push(world); scene.add(world.group);
+    await nextFrame();
+  }
   const staircases = createStaircases(scene, built);
   let floor = 1, traveling = null, target = null, foot = 0;
-  let overview = false;
+  let overview = false, transition = false;
   const hiddenForOverview = new Map();
   const overviewWalls = new Map();
   const walkthroughBackground = scene.background;
@@ -211,14 +219,16 @@ function run() {
     }
     scene.background = active ? overviewBackground : walkthroughBackground;
     ui.overview(active ? floor : null);
+    if (!active && stream) stream.select(floor, player.position);
   }
   let doorMode = 'auto';
   try {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, () => !traveling && !overview && !ui.modalOpen());
+  const player = new Player(camera, surface, () => !traveling && !overview && !transition && !ui.modalOpen());
   const lifts = createElevators(scene, built, text => ui.toast(text));
+  const stream = streaming ? new DetailStream(built, { mobile: coarsePointer, scene }) : null;
   const ui = addUI({
     doorMode,
     setDoorMode(mode) {
@@ -231,7 +241,8 @@ function run() {
       start();
     },
     jump(id, viewpoint) {
-      if (traveling) { ui.toast('电梯运行中，请稍候'); return false; }
+      if (traveling || transition) { ui.toast('正在前往目的地，请稍候'); return false; }
+      if (stream) return visit(id, viewpoint);
       const state = built[id - 1];
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
       if (!at) { ui.toast('该观察点暂不可站立'); return false; }
@@ -242,7 +253,14 @@ function run() {
       start();
       return true;
     },
-    toggleOverview() { setOverview(!overview); },
+    toggleOverview() {
+      if (transition) return;
+      if (!stream || overview) { setOverview(!overview); return; }
+      return withTransition(async () => {
+        await stream.prepare(floor, player.position, { overview: true });
+        setOverview(true);
+      });
+    },
     ride(car, id) {
       if (traveling || lifts.inside(floor, player.position) !== car) return false;
       if (!car.request(id, id !== floor)) return false;
@@ -255,6 +273,40 @@ function run() {
     modal() { player.resetInput(); document.exitPointerLock?.(); },
     activate,
   });
+
+  async function withTransition(action) {
+    transition = true;
+    player.resetInput();
+    fade.classList.add('loading');
+    fade.textContent = document.documentElement.lang === 'en' ? 'Preparing destination…' : '正在准备目的地区域…';
+    fade.setAttribute('aria-hidden', 'false');
+    surface.setAttribute('aria-busy', 'true');
+    await nextFrame();
+    try { return await action(); }
+    catch (error) { console.error(error); ui.toast('该区域未能载入，请重试'); return false; }
+    finally {
+      transition = false;
+      fade.classList.remove('loading');
+      fade.textContent = '';
+      fade.setAttribute('aria-hidden', 'true');
+      surface.removeAttribute('aria-busy');
+      clock.getDelta();
+    }
+  }
+
+  async function visit(id, viewpoint) {
+    return withTransition(async () => {
+      setOverview(false);
+      await stream.prepare(id, viewpoint);
+      const state = built[id - 1];
+      const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
+      if (!at) { ui.toast('该观察点暂不可站立'); return false; }
+      floor = id; target = null;
+      player.moveTo(...at, viewpoint.y ?? outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
+      start();
+      return true;
+    });
+  }
 
   function flash() {
     fade.classList.add('flash');
@@ -351,13 +403,18 @@ function run() {
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
   const first = FLOORS[0].views[0];
+  if (stream) {
+    document.getElementById('coverHint').textContent = '正在准备急救大厅及附近房间';
+    await stream.prepare(1, first);
+  }
   const at = built[0].collision.closest(first.x, first.z) || [first.x, first.z];
   player.moveTo(...at, 0, first.lookX, first.lookZ);
   resize();
-  let statusTime = 0;
+  let statusTime = 0, streamTime = 0;
 
   function render() {
     requestAnimationFrame(render);
+    if (document.hidden) { clock.getDelta(); return; }
     const dt = Math.min(.085, clock.getDelta());
     if (overview) {
       renderer.setRenderTarget(null);
@@ -366,6 +423,17 @@ function run() {
     }
     updateSignAnimations(dt);
     const p = player.position;
+    if (stream && !transition) {
+      streamTime -= dt;
+      if (streamTime <= 0) {
+        streamTime = .2;
+        const lower = THREE.MathUtils.clamp(Math.floor(p.y / 4.5) + 1, 1, 3);
+        const upper = THREE.MathUtils.clamp(Math.ceil(p.y / 4.5) + 1, 1, 3);
+        const adjacent = staircases.at(p.x, p.z) ? floor === lower ? upper : lower : null;
+        stream.select(traveling?.stop || floor, p, { adjacent });
+      }
+      stream.step();
+    }
     lifts.update(dt, floor, p, arrive);
     const world = built[floor - 1];
     updateEquipmentRooms(world, clock.elapsedTime);
@@ -374,7 +442,8 @@ function run() {
       const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
-    foot += player.update(dt, staircases.navigation(world, p), traveling);
+    if (!transition && (!stream || traveling || stream.nearReady(floor, p)))
+      foot += player.update(dt, staircases.navigation(world, p), traveling);
     if (!traveling && staircases.at(p.x, p.z)) floor = THREE.MathUtils.clamp(Math.round(p.y / 4.5) + 1, 1, 3);
     if (foot > .74) { sound('step'); foot %= .74; }
     if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);
@@ -422,18 +491,18 @@ function run() {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, player, scene, camera, renderer, lifts, staircases, ui, sky, facade,
+    built, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
+      if (stream) return visit(id, { x, z, lookX, lookZ, pitch, y });
       setOverview(false); floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
     },
   };
 }
 
 requestAnimationFrame(() => window.setTimeout(() => {
-  try { run(); }
-  catch (error) {
+  run().catch(error => {
     console.error(error);
     document.getElementById('coverHint').textContent = '场景未能初始化；请使用带硬件加速的 Chrome、Edge 或 Safari 打开。';
     document.getElementById('enter').textContent = '三维场景暂不可用';
-  }
+  });
 }, 35));

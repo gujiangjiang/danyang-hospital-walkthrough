@@ -198,10 +198,12 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
   place(chair, ...seat, yaw + Math.PI, [.54, .55]);
 }
 
-export function furnishClinics({ group, place, signs }, floor) {
+export function furnishClinics(rig, floor) {
   const furnished = new Set();
   if (floor.id !== 1) return furnished;
   for (const [name, { desks, fixtures = [], wallItems = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
+    rig.defer(name, [0, Math.min(...desks.map(d => d.top[1])) - 2, name === '超声科' ? 18 : 6,
+      Math.max(...desks.map(d => d.top[3])) + 3], ({ group, place, signs }) => {
     for (const [index, desk] of desks.entries()) installWorkstation(place, name, desk, index);
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
@@ -221,6 +223,7 @@ export function furnishClinics({ group, place, signs }, floor) {
       rail.rotation.y = yaw;
       group.add(rail);
     }
+    });
     if (name !== '清创室') furnished.add(name);
   }
   return furnished;

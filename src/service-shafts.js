@@ -25,11 +25,12 @@ function pipe(group, a, b, radius, material) {
   group.add(mesh);
 }
 
-export function furnishServiceShafts({ group, collision }, floor) {
+export function furnishServiceShafts(rig, floor) {
   const handled = new Set();
   for (const room of floor.districts.filter(r => r.kind === 'shaft' && r.poly)) {
     if (handled.has(room.poly)) continue;
     handled.add(room.poly);
+    rig.defer(room.name, [room.x - 2, room.z - 2, room.x + 2, room.z + 2], ({ group, collision }) => {
     const electric = /电/.test(room.sourceLabel || room.name);
     const doors = floor.doors.filter(d => shaftAtDoor(floor, d)?.room === room).map(d => span(d.a, d.b));
     const ring = room.poly[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
@@ -86,5 +87,6 @@ export function furnishServiceShafts({ group, collision }, floor) {
     }
     node.userData.serviceShaft = audit;
     group.add(finishEquipment(node));
+    });
   }
 }

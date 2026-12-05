@@ -13,6 +13,7 @@ export function furnishServiceRooms(rig, floor) {
     const audit = { id: layout.id, name: layout.name, anchor: layout.anchor, units: [], missing: [] };
     if (!room) { audit.missing.push('原图房间'); audits.push(audit); continue; }
     for (const [index, unit] of layout.units.entries()) {
+      rig.defer(layout.name + ' · ' + unit.name, [unit.at[0] - 2, unit.at[1] - 2, unit.at[0] + 2, unit.at[1] + 2], rig => {
       const factory = supportFactories[unit.type];
       if (!factory) throw new Error('未知配套用房家具：' + unit.type);
       const item = factory({ ceiling: floor.ceiling, ...unit.options });
@@ -27,6 +28,7 @@ export function furnishServiceRooms(rig, floor) {
         finishEquipment(item);
         audit.units.push({ type: unit.type, at: unit.at, yaw, size });
       } else audit.missing.push(unit.name);
+      });
     }
     audits.push(audit);
   }

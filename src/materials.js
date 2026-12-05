@@ -21,6 +21,13 @@ export function canvasTex(w, h, draw, { repeat = [1, 1], srgb = true, aniso = 8 
   t.repeat.set(repeat[0], repeat[1]);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = aniso;
+  const width = c.width, height = c.height;
+  t.userData.releaseCanvas = () => { c.width = c.height = 1; };
+  t.userData.restoreCanvas = () => {
+    if (c.width === width && c.height === height) return;
+    c.width = width; c.height = height;
+    g.scale(width / w, height / h); draw(g, w, h); t.needsUpdate = true;
+  };
   return t;
 }
 

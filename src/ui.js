@@ -247,10 +247,15 @@ export function addUI(actions) {
     if (!expandedViewGroups.has(f.id)) expandedViewGroups.set(f.id, new Set([f.viewGroups[0].name]));
     const expanded = expandedViewGroups.get(f.id);
     const jumpToView = view => {
-      if (!actions.jump(f.id, view)) return;
-      expanded.add(view.group);
-      $('guide').close();
-      toast(`${f.id}F · ${displayName(view.name, language)}`);
+      const complete = accepted => {
+        if (!accepted) return;
+        expanded.add(view.group);
+        $('guide').close();
+        toast(`${f.id}F · ${displayName(view.name, language)}`);
+      };
+      const result = actions.jump(f.id, view);
+      if (result?.then) result.then(complete);
+      else complete(result);
     };
     $('guideLevel').textContent = `${displayed}F  ${floorTitle(displayed, language)}`;
     $('guideSource').textContent = language === 'en'

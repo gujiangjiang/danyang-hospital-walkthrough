@@ -399,7 +399,7 @@ function checkPediatrics(h, THREE, currentRoom) {
 // Exercise the installed Google Chrome through CDP without an extra browser
 // dependency or the user's existing browser profile. Start npm run dev first.
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
+const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/?scene=full';
 assert.ok(fs.existsSync(chrome), 'Set CHROME_PATH to an installed Chrome executable.');
 const output = process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode');
 fs.mkdirSync(output, { recursive: true });
