@@ -5,6 +5,7 @@ const HALF = Math.PI / 2;
 const squat = (x, z, yaw, cubicle = false) => ({ kind: 'squat', x, z, yaw, cubicle });
 const urinal = (x, z, yaw) => ({ kind: 'urinal', x, z, yaw });
 const accessible = (x, z, yaw) => ({ kind: 'accessible', x, z, yaw });
+const seated = (x, z, yaw) => ({ kind: 'seated', x, z, yaw });
 const west = floor => [
   { id: `${floor}-men`, type: 'men', anchor: [.3, 7.95], name: '男卫生间', icons: ['male'],
     entries: [[6.001, 8.509], [2.1, 7.392]],
@@ -42,7 +43,8 @@ export const RESTROOMS = {
       entries: [[54.221, 3.3]],
       fixtures: [-.55, .47, 1.49, 2.51].map(z => squat(55.58, z, -HALF, true)) },
     { id: '3-eicu', type: 'common', anchor: [13.179, 37.068], name: '卫生间', icons: ['male', 'female'],
-      entries: [[11.999, 36.153]], fixtures: [squat(13.72, 38.60, -HALF)] },
+      entries: [[11.999, 36.153]], fixtures: [seated(13.90, 38.72, -HALF),
+        { kind: 'basin', x: 14.00, z: 36.20, yaw: -HALF }] },
   ],
 };
 
@@ -54,6 +56,7 @@ export function restroomAtDoor(floor, item) {
 export function fixtureSize(fixture) {
   return fixture.kind === 'basin' ? [.56, .45]
     : fixture.kind === 'accessible' ? [.86, .82]
+    : fixture.kind === 'seated' ? [.43, .70]
     : fixture.kind === 'urinal' ? [.46, .38]
     : fixture.cubicle ? [.96, 1.24] : [.58, .76];
 }

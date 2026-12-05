@@ -24,6 +24,7 @@ import { dutyBed } from './staff-furniture.js';
 import { furnishPrivateRestrooms } from './private-restrooms.js';
 import officeLayouts from './office-layouts.json';
 import { furnishOffices } from './offices.js';
+import { furnishEicuRestroom } from './eicu-restroom.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -769,8 +770,10 @@ function fitRooms(rig, floor, furnishedClinics) {
     for (const fixture of restroom.fixtures) {
       const item = fixture.kind === 'basin' ? prop.handWashBasin()
         : fixture.kind === 'accessible' ? prop.accessibleToilet()
+        : fixture.kind === 'seated' ? prop.seatedToilet()
         : fixture.kind === 'urinal' ? prop.urinal() : prop.squatToilet({ cubicle: fixture.cubicle });
       item.name = `${restroom.name} · ${item.name}`;
+      item.userData.restroomFixture = { id: restroom.id, kind: fixture.kind };
       const placed = place(item, fixture.x, fixture.z, fixture.yaw, fixtureSize(fixture));
       if (import.meta.env.DEV) rig.restroomAudit.push({ room: restroom.id, kind: fixture.kind, placed });
     }
@@ -892,6 +895,7 @@ export function furnish(group, floor, collision, signs) {
   showcase(rig, floor);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
+  furnishEicuRestroom(rig, floor);
   furnishServiceShafts(rig, floor);
   furnishEquipmentRooms(rig, floor);
   furnishWardHandrails(rig, floor);

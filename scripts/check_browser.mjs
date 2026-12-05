@@ -33,6 +33,7 @@ import { checkRestroomSigns } from './check_restroom_signs.mjs';
 import { checkAccessibleIcon } from './check_accessible_icon.mjs';
 import { checkPrivateRestrooms } from './check_private_restrooms.mjs';
 import { checkOffices } from './check_offices.mjs';
+import { checkEicuRestroom } from './check_eicu_restroom.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -699,6 +700,7 @@ try {
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
@@ -1398,6 +1400,7 @@ try {
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
+      eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
       offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
