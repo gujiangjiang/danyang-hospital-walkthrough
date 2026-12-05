@@ -507,7 +507,7 @@ def review_glazing(candidates, number, doors, columns):
 
 
 def courtyard_fire_windows(windows, lines, number):
-    """建筑14–16 FC甲1–5: all six inner bays are on WALL-增加.
+    """建筑14–16 FC甲1–5 and 建筑16 FC乙1: drawn on WALL-增加.
 
     Require four complete, parallel source strokes at each reviewed bay.
     Read their actual offsets and jambs, including the 1F west 9 mm shift and
@@ -516,8 +516,12 @@ def courtyard_fire_windows(windows, lines, number):
     window; the other five are about 170 mm behind theirs.
     """
     bays = [((9.45, 16.8), 'FC甲3'), ((8.73, 20.75), 'FC甲2'),
-            ((12.296, 18.337), 'FC甲4'), ((15.009, 21.051), 'FC甲5'),
-            ((16.521, 24.0), 'FC甲3'), ((16.521, 27.89), 'FC甲1')]
+             ((12.296, 18.337), 'FC甲4'), ((15.009, 21.051), 'FC甲5'),
+             ((16.521, 24.0), 'FC甲3'), ((16.521, 27.89), 'FC甲1')]
+    if number == 3:
+        # 建筑16 46379–46384 / 46391–46396，圈注33927–34121。
+        # 北侧两组FC乙1比天井窗内退更深，最内框面距外窗轴379mm。
+        bays += [((36.599, -1.2), 'FC乙1'), ((40.197, -1.2), 'FC乙1')]
     for at, code in bays:
         window, = [w for w in windows if math.dist(LineString([w['a'], w['b']]).centroid.coords[0], at) < .25]
         axis = LineString([window['a'], window['b']])
@@ -530,7 +534,7 @@ def courtyard_fire_windows(windows, lines, number):
             c, d = sorted((dot(a, u), dot(b, u)))
             p, q = dot(a, normal(u)), dot(b, normal(u))
             offset = (p + q) / 2
-            if (abs(p - q) < .008 and .10 < abs(offset - outside) < .32
+            if (abs(p - q) < .008 and .10 < abs(offset - outside) < (.40 if code == 'FC乙1' else .32)
                     and abs(start - c) < .02 and abs(end - d) < .02
                     and abs(math.dist(a, b) - axis.length) < .02):
                 strokes.append((offset, c, d))
@@ -544,7 +548,7 @@ def courtyard_fire_windows(windows, lines, number):
         window['innerFireWindow'] = {
             'a': points([unproject(c, centre, u)])[0], 'b': points([unproject(d, centre, u)])[0],
             'depth': round(depth, 3), 'frameDepth': round(frame_depth, 3),
-            'evidence': [f'建筑{number + 13}', code, '内侧增加甲级防火窗；钢附框固定，详装修',
+            'evidence': [f'建筑{number + 13}', code, f'内侧增加{code[2]}级防火窗；钢附框固定，详装修',
                          'WALL-增加四条连续窗总成线；不是实体墙'],
         }
 
@@ -808,7 +812,7 @@ def build_floor(page, number):
         wall = wall.difference(service_cutouts)
         windows += service_windows
 
-    # Recut only the six verified FC甲1–5 double-window assemblies after precision,
+    # Recut the verified FC甲1–5 / FC乙1 double-window assemblies after precision,
     # room-cell extraction and simplification. This avoids changing unrelated
     # CAD polygons through GEOS ring reordering. The added frame/glass and its
     # sill/head are rendered explicitly, rather than as storey-high masonry.

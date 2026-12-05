@@ -199,6 +199,45 @@ export function checkDoorRevealRendering(h, THREE) {
   return counts;
 }
 
+export function checkNorthFireWindows(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const counts = { addedPanes: 0, northBays: 0, sightlines: 0, sillHeads: 0, collisions: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const b of h.built) b.group.traverse(o => { if (o.userData.addedFireWindow) counts.addedPanes++; });
+  assert(counts.addedPanes === 20, 'All 18 courtyard and two north fire-window panes must exist');
+  const b = h.built[2];
+  for (const x0 of [35.399, 38.997]) {
+    const w = b.floor.windows.find(w => Math.abs(w.a[0] - x0) < .003 && Math.abs(w.a[1] + 1.2) < .003);
+    assert(w?.innerFireWindow?.evidence[1] === 'FC乙1', 'Missing north FC乙1 added pane');
+    counts.northBays++;
+    for (const t of [.13, .33, .53, .73, .90]) {
+      const x = w.a[0] + (w.b[0] - w.a[0]) * t;
+      for (const y of [1.3, 1.75, 2.2]) for (const side of [-1, 1]) {
+        const hits = new THREE.Raycaster(new THREE.Vector3(x, b.floor.y + y, -1.2 + side * .46),
+          new THREE.Vector3(0, 0, -side), 0, .92).intersectObject(b.group, true);
+        assert(!hits.some(hit => !hit.object.material.transparent), 'Opaque backing behind north FC乙1');
+        assert(new Set(hits.filter(hit => hit.object.material.color?.getHex() === 0xb5dcd2)
+          .map(hit => hit.object)).size === 2, 'North FC乙1 must preserve both physical glass layers');
+        counts.sightlines++;
+      }
+      for (const y of [.3, 2.8]) {
+        const hits = new THREE.Raycaster(new THREE.Vector3(x, b.floor.y + y, -.73),
+          new THREE.Vector3(0, 0, -1), 0, .94).intersectObject(b.group, true);
+        assert(hits.some(hit => !hit.object.material.transparent), 'North FC乙1 sill/head missing');
+        counts.sillHeads++;
+      }
+      for (const z of [-1.2, -.87]) {
+        assert(!b.collision.clear(x, z, .02, false), 'North double window must still block walking');
+        counts.collisions++;
+      }
+    }
+  }
+  const pier = new THREE.Raycaster(new THREE.Vector3(38.5, b.floor.y + 1.7, -.7),
+    new THREE.Vector3(0, 0, -1), 0, 1);
+  assert(pier.intersectObject(b.group, true).some(hit => !hit.object.material.transparent), 'Preserve the north masonry pier');
+  return counts;
+}
+
 export function checkCourtyardWindows(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const counts = { bays: 0, throughSamples: 0, solidSamples: 0, innerFireWindows: 0, collisionSamples: 0 };

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering, checkEicuGlazing } from './check_surfaces.mjs';
+import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering, checkEicuGlazing, checkNorthFireWindows } from './check_surfaces.mjs';
 import { checkAreaGateSigns, checkDirectionPlacement } from './check_wayfinding.mjs';
 import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_routes.mjs';
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
@@ -663,6 +663,7 @@ try {
     const doorReveals=(${checkDoorReveals.toString()})(h,THREE);
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
+    const northFireWindows=(${checkNorthFireWindows.toString()})(h,THREE);
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity);
@@ -863,7 +864,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,courtyardReturns,eicuGlazing,columnCladding,cadNoteSamples,cadCorridorFaces,cadCourtyardSeams,courtyardUpperFaces,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 90000);
   await frames();
   const capture = async name => {

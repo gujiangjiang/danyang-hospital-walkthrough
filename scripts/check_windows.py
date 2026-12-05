@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify all 18 added courtyard fire windows against original PDF strokes."""
+"""Verify all 20 added fire windows against original PDF strokes."""
 
 import json
 import math
@@ -16,15 +16,19 @@ def check(floor, page):
     masonry = union_all([Polygon(p[0], p[1:]) for p in floor['walls']])
     drawings = page.get_drawings()
     windows = [w for w in floor['windows'] if 'innerFireWindow' in w]
-    assert Counter(w['innerFireWindow']['evidence'][1] for w in windows) == {
+    expected = {
         'FC甲1': 1, 'FC甲2': 1, 'FC甲3': 2, 'FC甲4': 1, 'FC甲5': 1,
-    }, (floor['id'], 'All six diagonal/straight fire-window bays must exist')
+    }
+    if floor['id'] == 3:
+        expected['FC乙1'] = 2
+    assert Counter(w['innerFireWindow']['evidence'][1] for w in windows) == expected, \
+        (floor['id'], 'All drawn inner fire-window bays must exist')
     for w in windows:
         a, b = w['a'], w['b']
         length = math.dist(a, b)
         dx, dz = [(b[i] - a[i]) / length for i in (0, 1)]
         nx, nz = -dz, dx
-        region = LineString([a, b]).buffer(.36, cap_style=2).buffer(.02)
+        region = LineString([a, b]).buffer(.44, cap_style=2).buffer(.02)
         source = {'WINDOW': [], 'WALL-增加': []}
         ids = {key: [] for key in source}
         for index, path in enumerate(drawings):
@@ -54,7 +58,7 @@ def check(floor, page):
             assert abs(assembly['frameDepth'] - (offsets[2] - offsets[1])) < .006
         for t in (.13, .33, .53, .73, .90):
             x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            through = LineString([(x + nx * .40, z + nz * .40), (x - nx * .40, z - nz * .40)])
+            through = LineString([(x + nx * .45, z + nz * .45), (x - nx * .45, z - nz * .45)])
             assert masonry.intersection(through).length < .002, (floor['id'], 'Masonry blocks the complete double-window assembly')
         print(f'{floor["id"]}F {w["innerFireWindow"]["evidence"][1]}: original WINDOW {ids["WINDOW"]}, '
               f'inner fire-window WALL-增加 {ids["WALL-增加"]}; both apertures clear')

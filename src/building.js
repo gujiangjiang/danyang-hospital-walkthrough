@@ -241,13 +241,14 @@ function glazing(group, floor, collision) {
     }
     collision.add([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)]);
     if (inner) {
-      // 建筑14–16 FC甲1–5: preserve both original physical window layers.
+      // 建筑14–16 FC甲1–5、建筑16北侧FC乙1：保留原窗与新增内窗。
       onSpan(group, finish.frame, fire, low, low + .046, inner.frameDepth);
       onSpan(group, finish.frame, fire, high - .045, high, inner.frameDepth);
       const glass = pane(group, finish.glass, fire.x, (low + high) / 2, fire.z,
         fire.length, high - low - .08, fire.yaw);
-      glass.name = `${inner.evidence[1]} · 内侧甲级防火窗`;
-      glass.userData.courtyardFireWindow = { code: inner.evidence[1], low, high };
+      glass.name = `${inner.evidence[1]} · 内侧${inner.evidence[1][2]}级防火窗`;
+      glass.userData.addedFireWindow = { code: inner.evidence[1], low, high };
+      if (courtyard) glass.userData.courtyardFireWindow = glass.userData.addedFireWindow;
       for (let i = 0; i <= count; i++) {
         const shift = (i / count - .5) * fire.length;
         block(group, finish.frame, fire.x + fire.dx * shift, (low + high) / 2,
