@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { drawIcon } from './icons.js';
+import { WeakCache } from './resources.js';
 
 /* ------------------------------------------------------------------ */
 /* canvas texture helpers                                              */
@@ -7,9 +8,13 @@ import { drawIcon } from './icons.js';
 
 export function canvasTex(w, h, draw, { repeat = [1, 1], srgb = true, aniso = 8 } = {}) {
   const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+  // Keep the drawing coordinate system unchanged, including animated displays.
+  // Touch screens need fewer texels on small in-world signs, not missing signs.
+  const scale = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? .5 : 1;
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
   const g = c.getContext('2d');
+  g.scale(c.width / w, c.height / h);
   draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -20,7 +25,7 @@ export function canvasTex(w, h, draw, { repeat = [1, 1], srgb = true, aniso = 8 
 }
 
 function noise(g, w, h, amount, alpha) {
-  const img = g.getImageData(0, 0, w, h);
+  const img = g.getImageData(0, 0, g.canvas.width, g.canvas.height);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const n = (Math.random() - 0.5) * amount;
@@ -360,7 +365,7 @@ export function scaledPlane(w, d, mat, tile = 2, y = 0) {
 /* text / signage textures                                             */
 /* ------------------------------------------------------------------ */
 
-const signCache = new Map();
+const signCache = new WeakCache();
 
 export function signTexture(title, sub = '', {
   w = 1024, h = 256, bg = '#ffffff', fg = '#0d3b52', accent = '#0f7f9e',

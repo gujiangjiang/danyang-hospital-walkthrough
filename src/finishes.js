@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block } from './geometry.js';
 import { drawIcon } from './icons.js';
+import { WeakCache } from './resources.js';
 
 const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -88,7 +89,7 @@ export function finishMaterials() {
   finish.glow.userData.order = 1;
 }
 
-const signMaterials = new Map();
+const signMaterials = new WeakCache();
 const scrollingSigns = new Set();
 const colors = { wayfinding: '#2d6848', emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
@@ -352,6 +353,7 @@ export function signFace(title, sub, options = {}) {
     face.map.repeat.x = .40;
   }
   signMaterials.set(key, face);
+  face.addEventListener('dispose', () => scrollingSigns.delete(face));
   return face;
 }
 

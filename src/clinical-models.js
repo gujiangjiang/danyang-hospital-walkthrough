@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT, canvasTex } from './materials.js';
 import { batch, block } from './geometry.js';
+import { WeakCache } from './resources.js';
 
 export { block };
 export const rounded = (group, material, x, y, z, w, h, d, radius = .025) => {
@@ -88,7 +89,7 @@ export function wheels(group, width, depth, radius = .045) {
     rounded(group, MAT.plasticGrey, x, radius + .014, z, .065, .065, .07, .012);
   }
 }
-const panelMaps = new Map();
+const panelMaps = new WeakCache();
 export function panelMaterial(title, lines, { color = '#75ddc3', dark = true } = {}) {
   const key = JSON.stringify([title, lines, color, dark]);
   if (panelMaps.has(key)) return panelMaps.get(key);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block, component, cylinder, finishEquipment, link, rounded, tube } from './clinical-models.js';
+import { reusableModel } from './resources.js';
 
 const upholstery = new THREE.MeshStandardMaterial({ color: 0x315f79, roughness: .72 });
 const softBlue = new THREE.MeshStandardMaterial({ color: 0x6d9eaf, roughness: .74 });
@@ -44,6 +45,10 @@ function hook(g, angle, height, reach) {
 }
 
 export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) {
+  return reusableModel(`iv-pole:${pediatric}:${mounted}:${bag}`, () => buildIvPole({ pediatric, mounted, bag }));
+}
+
+function buildIvPole({ pediatric, mounted, bag }) {
   const g = new THREE.Group(), height = pediatric ? 1.64 : 1.93;
   g.name = pediatric ? '儿童输液架 · 四钩' : '可调输液架 · 四钩';
   g.userData.ivStand = { pediatric, mounted, hooks: 4, height };
@@ -103,6 +108,10 @@ export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) 
 }
 
 export function infusionChair({ pediatric = false, warm = false } = {}) {
+  return reusableModel(`infusion-chair:${pediatric}:${warm}`, () => buildInfusionChair({ pediatric, warm }));
+}
+
+function buildInfusionChair({ pediatric, warm }) {
   const g = new THREE.Group(), seat = pediatric ? .365 : .465;
   const fabric = pediatric ? warm ? softApricot : softBlue : upholstery;
   const width = pediatric ? .46 : .535, arm = pediatric ? .275 : .315;

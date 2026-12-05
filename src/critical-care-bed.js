@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block, component, cylinder, finishEquipment, link, rounded, tube } from './clinical-models.js';
+import { reusableModel } from './resources.js';
 
 const mattress = new THREE.MeshStandardMaterial({ color: 0x235b8e, roughness: .66 });
 const trim = new THREE.MeshStandardMaterial({ color: 0x258cba, roughness: .45 });
@@ -45,6 +46,10 @@ function openPanel(width, height, depth, holeWidth, holeHeight, material) {
 }
 
 export function criticalCareBed() {
+  return reusableModel('critical-care-bed', buildCriticalCareBed);
+}
+
+function buildCriticalCareBed() {
   const g = new THREE.Group(); g.name = '电动重症监护床';
   g.userData.criticalCareBed = { splitRails: 4, mattressSegments: 4, reference: 'user-icu-bed-photo' };
   // Compact footprint retains the CAD bed centres, curtain and treatment aisle.

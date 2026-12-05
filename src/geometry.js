@@ -238,8 +238,11 @@ export function batch(group) {
   });
   for (const { mat, meshes } of bins.values()) {
     if (meshes.length < 2) continue;
+    // Preserve shared vertices instead of expanding every indexed box/cylinder
+    // into independent triangle vertices. Mixed inputs need a trivial index.
     const geometries = meshes.map(({ mesh, local }) => {
-      const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      const geo = mesh.geometry.clone();
+      if (!geo.index) geo.setIndex(Array.from({ length: geo.attributes.position.count }, (_, i) => i));
       geo.applyMatrix4(local);
       for (const attr of Object.keys(geo.attributes)) {
         if (!['position', 'normal', 'uv'].includes(attr)) geo.deleteAttribute(attr);
