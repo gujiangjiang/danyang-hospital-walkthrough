@@ -19,7 +19,7 @@ from shapely.ops import nearest_points, polygonize
 
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
-from cad_review import (BASIN_BANKS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN,
+from cad_review import (BASIN_BANKS, EICU_TREATMENT_GLASS, GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
@@ -858,6 +858,15 @@ def build_floor(page, number):
     wall = union_all([piece for piece in polies(wall)
                       if piece.area >= .015 or piece.intersection(short_returns).area >= .004])
 
+    # 建筑16治疗室：按原始四线框恢复完整玻璃总成，包括此前遗漏的转角。
+    # 保留窗台/碰撞；只在最终结构完成后转换，避免将库房侧误作玻璃，
+    # 或让玻璃开口被精度处理、墙垛恢复和接缝封闭重新填成白墙。
+    treatment_glass = [box(*bounds) for bounds in EICU_TREATMENT_GLASS] if number == 3 else []
+    if treatment_glass:
+        # Masonry has been snapped to a 2 mm grid; clear that rounding margin
+        # too, rather than retaining an opaque sliver beside the measured pane.
+        wall = wall.difference(union_all(treatment_glass).buffer(.004, join_style=2))
+
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
                 for i in items]
@@ -870,7 +879,8 @@ def build_floor(page, number):
         'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
         'walls': encode(wall, .004), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
-        'glassPartitions': encode(glass_region, .015),
+        'glassPartitions': [*encode(glass_region, .015),
+                            *[p for panel in treatment_glass for p in encode(panel)]],
         'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'washbasins': basins,
         'basinBanks': basin_banks,

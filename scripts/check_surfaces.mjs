@@ -1,4 +1,65 @@
 // Run against the actual constructed scene, including batched surfaces.
+export function checkEicuGlazing(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const b = h.built[2], counts = { glassSightlines: 0, sillFaces: 0, storeWallFaces: 0, collisions: 0, doorModes: 0, walkingSamples: 0 };
+  b.group.updateMatrixWorld(true);
+  const sweep = (x, z, y, nx, nz, side) => new THREE.Raycaster(
+    new THREE.Vector3(x + nx * .25 * side, b.floor.y + y, z + nz * .25 * side),
+    new THREE.Vector3(-nx * side, 0, -nz * side), 0, .50).intersectObject(b.group, true)
+    // Inspect the complete wall/frame thickness, allowing 30 mm at either
+    // face, without treating nearby room countertops as opaque pane backing.
+    .filter(hit => Math.abs((hit.point.x - x) * nx + (hit.point.z - z) * nz) < .125);
+  // Sample both directions across the full 182 mm frame, including its old
+  // opaque room-side backing. Avoid the CAD end posts and intermediate posts.
+  const apertures = [
+    ...[27.65, 28.0, 28.8, 29.6, 30.4, 31.4].map(z => [3.60, z, 1, 0]),
+    ...[3.9, 4.2, 4.6].map(x => [x, 27.30, 0, 1]),
+  ];
+  for (const [x, z, nx, nz] of apertures) {
+    for (const side of [-1, 1]) {
+      for (const y of [.94, 1.60, 2.92]) {
+        const hits = sweep(x, z, y, nx, nz, side);
+        assert(hits.some(hit => hit.object.material.transparent && hit.object.material.opacity < .3),
+          'EICU治疗室缺少通透玻璃：' + [x, z, y, side]);
+        assert(!hits.some(hit => !hit.object.material.transparent),
+          'EICU治疗室玻璃被墙体或偏移竖框遮住：' + [x, z, y, side]);
+        counts.glassSightlines++;
+      }
+      for (const [y, color] of [[.45, 0xe0e8de], [.88, 0x657978]]) {
+        const hit = sweep(x, z, y, nx, nz, side).find(hit => !hit.object.material.transparent);
+        assert(hit?.object.material.color.getHex() === color, 'EICU治疗室须保留900mm实心窗台及顶框');
+        counts.sillFaces++;
+      }
+    }
+    assert(!b.collision.clear(x, z), '玻璃隔断必须保留实际行走碰撞');
+    counts.collisions++;
+  }
+  for (const z of [33.3, 33.8, 34.3, 34.9]) for (const side of [-1, 1]) for (const y of [1.30, 2.10, 2.85]) {
+    const hits = sweep(3.60, z, y, 1, 0, side);
+    assert(hits.length > 0 && hits.every(hit => !hit.object.material.transparent
+      && hit.object.material.color?.getHex() === 0xf3f1ea), '库房侧须为连续白墙，不能保留玻璃或金属窗框');
+    counts.storeWallFaces++;
+  }
+  for (const [x, z, nx, nz] of [[5.2685, 27.301, 0, 1], [3.60, 32.5265, -1, 0], [6.001, 32.5265, 1, 0]]) {
+    const door = b.doors.find(d => Math.hypot(d.x - x, d.z - z) < .003);
+    assert(door, '治疗室/库房原门缺失');
+    for (const mode of ['manual', 'auto']) {
+      door.hold = 0; door.update(10, null, 'manual');
+      if (mode === 'manual') { door.activate(); door.update(.5, null, mode); }
+      else door.update(.5, { x: x + nx * .65, z: z + nz * .65 }, mode);
+      assert(door.open > .99, '治疗室/库房门无法开启：' + mode);
+      for (let i = 0; i <= 20; i++) {
+        const offset = -.55 + i * .055;
+        assert(b.collision.clear(x + nx * offset, z + nz * offset), '隔断或家具阻挡原门通行');
+        counts.walkingSamples++;
+      }
+      counts.doorModes++;
+    }
+    door.hold = 0; door.update(10, null, 'manual');
+  }
+  return counts;
+}
+
 export function checkDoorGlass(h, THREE) {
   const assert = (test, message) => { if (!test) throw new Error(message); };
   const counts = { leaf: 0, vision: 0, transom: 0, raySamples: 0, openStates: 0 };
