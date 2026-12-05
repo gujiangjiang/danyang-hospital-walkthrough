@@ -1,6 +1,7 @@
 import { FLOORS, GRID_SPAN, MAP_VIEW } from './plan.js';
 import { displayName, floorTitle, initialLanguage, LANGUAGE_KEY, text } from './i18n.js';
 import { createIcon } from './icons.js';
+import { outdoorSurfaces } from './outdoor-access.js';
 
 const $ = id => document.getElementById(id);
 const selectDialog = () => document.querySelector('dialog[open]');
@@ -50,7 +51,10 @@ function mapPainter(canvas, detailed = false) {
       edges(grid, detailed ? '#e2e9dd' : '#455e51', .7);
       g.lineWidth = .8;
       floor.slab.forEach(p => polygon(p, detailed ? '#e4ebdd' : '#48695b', detailed ? '#a6bca8' : '#7caa92'));
+      outdoorSurfaces(floor).forEach(({ polygon: p }) => polygon(p,
+        detailed ? '#d4d4c2' : '#677c65', detailed ? '#9d9e8c' : '#9bac84'));
       if (source) {
+        edges((floor.exteriorAccess ?? []).flatMap(access => access.reference), '#a4714c8a', .85);
         edges(floor.reference.walls, '#687a6a80', .8);
         edges(floor.reference.glass, '#3b8a997f', .9);
         edges(floor.reference.doors, '#a4714c8a', .85);

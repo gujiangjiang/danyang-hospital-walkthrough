@@ -13,6 +13,7 @@ import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_d
 import { checkDsaSuite } from './check_dsa_suite.mjs';
 import { checkRoomLabels } from './check_room_labels.mjs';
 import { checkAllGlazing, checkExteriorGlazing, checkInteriorScreens } from './check_glazing_audit.mjs';
+import { checkPharmacyAccess } from './check_outdoor.mjs';
 
 const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
@@ -878,6 +879,11 @@ try {
     const file = path.join(output, `hospital-${name}.png`); fs.writeFileSync(file, Buffer.from(data, 'base64')); return file;
   };
   const screenshots = [await capture('ward-fire-clearance')];
+  scene.pharmacyAccess = await evaluate(`(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    return (${checkPharmacyAccess.toString()})(window.__hospital,THREE);
+  })()`);
+  await frames(400); screenshots.push(await capture('pharmacy-north-platform'));
   const glazingViews = [
     ['north-fire-window', [3,36.6,.85,36.6,-1.3,9,-.08]],
     ['sampling-column', [2,18.8,.78,20.4,.78,4.5,-.08]],

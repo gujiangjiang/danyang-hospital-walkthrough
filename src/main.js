@@ -13,6 +13,7 @@ import { updateBedsideDisplay } from './props.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
+import { outdoorHeight } from './outdoor-access.js';
 import './styles.css';
 
 initializeIcons();
@@ -190,7 +191,7 @@ function run() {
       if (!at) { ui.toast('该观察点暂不可站立'); return false; }
       flash();
       floor = id;
-      player.moveTo(...at, LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
+      player.moveTo(...at, outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
       start();
       return true;
     },

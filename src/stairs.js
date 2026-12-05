@@ -3,6 +3,7 @@ import stairwells from './stairs.json';
 import { block, distanceToSegmentSq, inPolygon, surface } from './geometry.js';
 import { finish, sign } from './finishes.js';
 import { MAT } from './materials.js';
+import { outdoorClear, outdoorHeight } from './outdoor-access.js';
 
 const STOREY = 4.5, HALF = STOREY / 2, STEPS = 14;
 const LEVELS = [-STOREY, 0, STOREY, STOREY * 2, STOREY * 3];
@@ -132,6 +133,10 @@ export function createStaircases(scene, built) {
       return {
         clear(x, z) {
           const s = stairAt(x, z), current = stairAt(pos.x, pos.z);
+          const outdoor = outdoorHeight(world.floor, x, z);
+          const fromOutdoor = outdoorHeight(world.floor, pos.x, pos.z);
+          if (!s && (outdoor !== null || fromOutdoor !== null))
+            return outdoorClear(world.floor, x, z, pos.y) && world.collision.clear(x, z);
           if (!s) return (!current || Math.abs(pos.y / STOREY - Math.round(pos.y / STOREY)) < .025 && pos.y >= 0 && pos.y <= 9)
             && world.collision.clear(x, z);
           const hit = stairSurface(x, z, pos.y);
@@ -139,7 +144,7 @@ export function createStaircases(scene, built) {
           const onMainLanding = x <= s.start && hit.y >= 0 && hit.y <= 9;
           return !onMainLanding || world.collision.clear(x, z);
         },
-        height(x, z) { return stairSurface(x, z, pos.y)?.y ?? pos.y; },
+        height(x, z) { return stairSurface(x, z, pos.y)?.y ?? outdoorHeight(world.floor, x, z) ?? world.floor.y; },
       };
     },
   };

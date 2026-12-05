@@ -12,6 +12,7 @@ import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
+import { outdoorSurfaces } from './outdoor-access.js';
 
 const publicHalls = {
   1: [
@@ -458,12 +459,23 @@ const skyCourts = {
 };
 
 function walkDecks(group, floor) {
-  return skyCourts[floor.id].map(([x, z, w, d]) => {
+  const decks = skyCourts[floor.id].map(([x, z, w, d]) => {
     const p = [rectangle(x, z, w, d)];
     surface(group, p, -.021, MAT.paving, 2.3);
     sides(group, p, -.31, -.022, finish.cladding);
     return p;
   });
+  for (const { polygon, y } of outdoorSurfaces(floor)) {
+    surface(group, polygon, y, MAT.concrete, 1.5);
+    sides(group, polygon, -.91, y - .001, MAT.concrete);
+    decks.push(polygon);
+  }
+  for (const access of floor.exteriorAccess ?? []) for (const step of access.steps) {
+    const ring = step.polygon[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
+    surface(group, [rectangle((Math.min(...xs) + Math.max(...xs)) / 2,
+      Math.min(...zs) + .035, Math.max(...xs) - Math.min(...xs) - .08, .025)], step.y + .002, finish.frame);
+  }
+  return decks;
 }
 
 function fitOutCeiling(group, floor, collision) {

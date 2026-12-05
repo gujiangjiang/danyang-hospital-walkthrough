@@ -731,6 +731,43 @@ def washbasins(page, number, shell, solids):
     return result
 
 
+def exterior_access(page, number):
+    """建筑14药房北平台；尺寸和踏面线直接取原始矢量路径。"""
+    if number != 1:
+        return []
+    drawings = page.get_drawings()
+    edges = []
+    for index in range(1929, 1934):
+        path = drawings[index]
+        assert path['layer'] == '0'
+        op, a, b = max(path['items'], key=lambda item: math.dist(item[1], item[2]))
+        assert op == 'l'
+        edges.append(sorted([metres(a), metres(b)]))
+    left, right = edges[0][0][0], edges[0][1][0]
+    levels = [edge[0][1] for edge in edges]
+    side = drawings[1934]
+    assert side['layer'] == '0'
+    east = metres(side['items'][0][1])[0]
+    bypass = metres(side['items'][3][1])[0]
+    south = metres(drawings[1946]['items'][0][1])[1]
+    terrace = union_all([box(left, levels[-1], east, south), box(bypass, 0, east, levels[-1])])
+    top, ground = .020, -.750  # 原图平台 +.020、室外 -.750；四等分踢面。
+    steps = [{'polygon': encode(box(left, low, right, high))[0],
+              'y': round(ground + (i + 1) * (top - ground) / 4, 4)}
+             for i, (low, high) in enumerate(zip(levels, levels[1:]))]
+    # 原图未限定场地边界：只补北侧2m可回转落地，明确为场景预览。
+    landing = box(left, levels[0] - 2, right, levels[0])
+    return [{
+        'id': 'pharmacy-north', 'name': '急诊药房北门平台',
+        'platform': encode(terrace), 'y': top, 'steps': steps,
+        'landing': {'polygon': encode(landing)[0], 'y': ground, 'preview': True},
+        'groundCut': encode(box(left, levels[0] - 2, right, levels[-1]))[0][0],
+        'reference': [points(edge) for edge in edges],
+        'evidence': ['建筑14', '0:1929–1934、1973；WALL1946；COLUMN1257',
+                     '平台 +.020，室外 -.750；四级台阶，踢面192.5mm'],
+    }]
+
+
 def build_floor(page, number):
     shell = Polygon(list(map(metres, OUTLINE[number])))
     lines, door_records, fills = read_paths(page, shell, number)
@@ -918,6 +955,7 @@ def build_floor(page, number):
         'windows': openings(windows), 'doors': openings(doors), 'passages': openings(open_passages), 'lifts': lifts,
         'washbasins': basins,
         'basinBanks': basin_banks,
+        'exteriorAccess': exterior_access(page, number),
         'rooms': [encode(room)[0] for room in rooms], 'labels': labels, 'reference': reference,
     }
 

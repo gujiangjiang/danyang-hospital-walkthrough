@@ -3,12 +3,13 @@ import clinicDutyRooms from './clinic-duty-rooms.json';
 import { inPolygon } from './geometry.js';
 import { RESTROOMS } from './restrooms.js';
 import { medicalDoorFitouts } from './medical-doors.js';
+import { outdoorSurfaces } from './outdoor-access.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const LEVELS = [0, 0, 4.5, 9];
 export const STOREY = 4.5;
 export const EYE = 1.67;
-export const MAP_VIEW = [-3.1, -2.45, 70.4, 49.6];
+export const MAP_VIEW = [-3.1, -2.75, 70.4, 49.9];
 
 const viewpoint = (name, detail, x, z, lookX, lookZ, kind, pitch = .018) => ({ name, detail, x, z, lookX, lookZ, kind, pitch });
 const dutyViews = floor => clinicDutyRooms[floor].map(({ name, view }) =>
@@ -23,6 +24,7 @@ export const DIRECTORY = {
       viewpoint('挂号收费窗口', '一层急救大厅 · C2815 半幅玻璃窗、无障碍低台', 16.72, 38.18, 16.70, 35.40, 'reception'),
       viewpoint('急诊药房取药窗口', '急诊妇科北侧 · 原图2200发药窗、半幅玻璃与双电脑工位', 9.15, 6.92, 4.25, 6.90, 'pharmacy', -.18),
       viewpoint('急诊摆药工作区', '原图双发药桌 · 分类药架、摆药核对台与冷藏柜', 3.85, 4.82, 4.00, 7.10, 'pharmacy', -.12),
+      viewpoint('药房北门平台', '北门外水泥平台 · 四级台阶通向室外', 2.5, 2.35, 2.5, -.9, 'pharmacy', -.38),
       viewpoint('急诊综合科', '扩大前室 · FMZ1523 门、封堵墙和走廊', 7.28, 38.36, 4.0, 38.36, 'clinic'),
       viewpoint('急诊创伤科', '扩大前室 · FMZ1523 门、诊桌与后侧值班室', 7.28, 34.36, 3.0, 34.36, 'clinic'),
       viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
@@ -162,6 +164,8 @@ function enrich(floor) {
 export const FLOORS = source.floors.map(enrich);
 
 export function currentRoom(floor, x, z) {
+  if (outdoorSurfaces(floor).some(p => inPolygon(p.polygon, x, z)))
+    return { name: '急诊药房 · 北门外平台与台阶', kind: 'pharmacy' };
   const pharmacy = floor.windows.find(w => w.type === 'pharmacy');
   if (pharmacy && x > pharmacy.a[0] + .12 && x < pharmacy.a[0] + 1.4
     && z > pharmacy.a[1] && z < pharmacy.b[1]) {
