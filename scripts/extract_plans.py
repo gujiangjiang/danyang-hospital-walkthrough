@@ -1050,6 +1050,60 @@ def inpatient_plaza(floors):
                                     if any(c.buffer(.003).covers(Polygon(p[0]).centroid) for c in columns)]
 
 
+def upper_facade(floors):
+    """Photo-based exterior preview on the inpatient part of the CAD podium."""
+    floor = floors[2]
+    outline = Polygon(floor['outline'][0][0])
+    footprint = outline.intersection(box(15.567, -2, 68, 24.699)).difference(Polygon(floor['court']))
+    wall = footprint.difference(footprint.buffer(-.26, join_style=2))
+    windows, cuts = [], []
+    # Traverse with the solid on the right: the left normal faces outside.
+    for p in polies(footprint):
+        for hole, source in enumerate([p.exterior, *p.interiors]):
+            ring = list(source.coords)[:-1]
+            area = sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(ring, ring[1:] + ring[:1]))
+            if (area > 0) != bool(hole):
+                ring.reverse()
+            for a, b in zip(ring, ring[1:] + ring[:1]):
+                length = math.dist(a, b)
+                if length < 2.1:
+                    continue
+                count = max(1, int(length / 2.75))
+                pitch = length / count
+                width = min(1.65, pitch - .70)
+                for i in range(count):
+                    t = (i + .5) / count
+                    x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+                    dx, dz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+                    left, right = (x - dx * width / 2, z - dz * width / 2), (x + dx * width / 2, z + dz * width / 2)
+                    windows.append({'a': points([left])[0], 'b': points([right])[0]})
+                    cuts.append(span_box(left, right, .80))
+    floor['exteriorTower'] = {
+        'firstFloor': 4, 'lastFloor': 15, 'base': 13.5, 'storey': 3.3, 'roof': 53.1,
+        'sill': .90, 'head': 2.52, 'parapet': 1.05,
+        'footprint': encode(footprint), 'wallRing': encode(wall),
+        'piers': encode(wall.difference(union_all(cuts))), 'windows': windows,
+        'podiumParapet': encode(Polygon(floor['structureSlab'][0][0], [floor['court']])
+                               .difference(Polygon(floor['structureSlab'][0][0], [floor['court']])
+                                           .buffer(-.20, join_style=2)).difference(footprint.buffer(.003))),
+        'evidence': ['建筑16住院主体平面、东侧折面与斜角、原天井', '用户提供的现实外观照片：白色塔楼、灰色基座、规则窗列'],
+        'preview': '4–15F层高、塔楼范围、窗格与屋顶为照片参照的外观预览，无高层施工立面图；内部不开放',
+    }
+    # A short preview forecourt joins the CAD apron to the existing site, so
+    # the exterior can be viewed at walking height rather than by a debug camera.
+    floors[0]['exteriorPlazas'] += [
+        {'id': 'facade-approach', 'name': '住院楼外观步道', 'kind': 'inpatient',
+         'polygon': encode(box(38, 41.856, 46, 47.856))[0], 'y': -.050,
+         'origin': [38, 41.856], 'grade': [0, -.3 / 6], 'preview': '室外场地与缓坡为外观预览'},
+        {'id': 'facade-view', 'name': '住院楼外观观察区', 'kind': 'inpatient',
+         'polygon': encode(box(30, 47.856, 49, 52.5))[0], 'y': -.350,
+         'ground': True, 'preview': '复用现有场地地面，外观观察区为场地预览'},
+        {'id': 'courtyard-view', 'name': '内庭院 · 天井侧外观', 'kind': 'inpatient',
+         'polygon': [floors[0]['court']], 'y': -.023, 'ground': True,
+         'preview': '复用现有天井地面，供外立面观察'},
+    ]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     default_pdf_dir = ROOT / 'blueprints'
@@ -1074,6 +1128,7 @@ def main():
               f'{len(floor["doors"])} doors, {len(floor["lifts"])} lift symbols, {len(floor["rooms"])} cells', flush=True)
     exterior_structure(floors)
     inpatient_plaza(floors)
+    upper_facade(floors)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'gridSpan': 65.1, 'scale': METRES_PER_POINT, 'floors': floors},
                                       ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

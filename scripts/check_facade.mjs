@@ -44,3 +44,71 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments) {
   }
   return result;
 }
+
+export function checkUpperFacade(h, THREE, polygonEdges) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const model = h.facade.userData.exteriorTower;
+  const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0, views: 0, walkingSamples: 0 };
+  assert(model.firstFloor === 4 && model.lastFloor === 15 && model.roof === 53.1, '须补齐4–15F十二个标准层');
+  h.scene.updateMatrixWorld(true);
+  for (let floor = 4; floor <= 15; floor++) {
+    const y = model.base + (floor - 4) * model.storey;
+    for (const w of model.windows) {
+      const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], length = Math.hypot(dx, dz);
+      const normal = new THREE.Vector3(-dz / length, 0, dx / length);
+      for (const [height, material] of [[1.36, '塔楼外观反射窗'], [.70, '塔楼白色外墙'], [2.90, '塔楼白色外墙']]) {
+        const at = new THREE.Vector3(w.a[0] + dx * .27, y + height, w.a[1] + dz * .27);
+        const hit = new THREE.Raycaster(at.addScaledVector(normal, .35), normal.clone().negate(), 0, .75)
+          .intersectObject(h.facade, true)[0];
+        assert(hit?.object.material.name === material || floor === 4 && height === .70
+          && hit?.object.material.name === '塔楼与裙房收边', `塔楼窗洞或上下墙带缺失：${floor}F / ${w.a} / ${height}`);
+        if (height === 1.36) result.windows++; else result.solidBands++;
+      }
+    }
+    for (const poly of model.footprint) for (const [a, b] of polygonEdges(poly)) {
+      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+      if (length < .08) continue;
+      const normal = new THREE.Vector3(-dz / length, 0, dx / length);
+      const tangent = new THREE.Vector3(dx / length, 0, dz / length);
+      for (const fraction of [.02 / length, 1 - .02 / length]) for (const skew of [-.5, 0, .5]) {
+        const at = new THREE.Vector3(a[0] + dx * fraction, y + 1.36, a[1] + dz * fraction);
+        const from = at.clone().addScaledVector(normal, .12).addScaledVector(tangent, skew * .12);
+        const hit = new THREE.Raycaster(from, at.clone().sub(from).normalize(), 0, .3).intersectObject(h.facade, true)[0];
+        assert(hit && hit.point.distanceTo(at) < .015, `塔楼转角或天井返边透缝：${floor}F / ${at.toArray()}`);
+        result.cornerRays++;
+      }
+    }
+    result.floors++;
+  }
+  for (const [x, z] of [[21, 15], [45, 18], [58, 5]]) {
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, 52.7, z), new THREE.Vector3(0, 1, 0), 0, .5)
+      .intersectObject(h.facade, true)[0];
+    assert(hit && Math.abs(hit.point.y - 52.88) < .002, '塔楼须有连续封闭屋顶'); result.roofSamples++;
+  }
+  assert(!new THREE.Raycaster(new THREE.Vector3(12.6, 15, 24), new THREE.Vector3(0, 1, 0), 0, 45)
+    .intersectObject(h.facade, true).length, '天井不得被高层或屋顶填平');
+  assert(new THREE.Raycaster(new THREE.Vector3(13, 31.36, 23.5), new THREE.Vector3(1, 0, 0), 0, 4)
+    .intersectObject(h.facade, true).length, '天井侧须有高层立面');
+  for (const name of ['住院楼15层外观', '天井侧外立面']) {
+    const f = h.built[0].floor, index = f.views.findIndex(v => v.name === name);
+    assert(index >= 0 && h.built[0].collision.clear(f.views[index].x, f.views[index].z), '外观观察点不可站立');
+    h.ui.guide(1); document.querySelectorAll('#viewList button')[index].click();
+    assert(!document.getElementById('guide').open && Math.hypot(h.player.position.x - f.views[index].x,
+      h.player.position.z - f.views[index].z) < .001, '外观地图观察点无法跳转'); result.views++;
+  }
+  h.go(1, 42, 51.7, 42, 32, -.35);
+  for (const next of [[42, 32], [42, 51.7]]) {
+    const p = h.player.position, distance = Math.abs(p.z - next[1]), count = Math.ceil(distance / .025);
+    h.player.yaw = p.z > next[1] ? 0 : Math.PI;
+    h.player.keys.add('KeyW'); h.player.keyDeadline = Infinity;
+    for (let i = 0; i < count; i++) {
+      h.player.speed = 1.72;
+      h.player.update(distance / count / 1.72, h.staircases.navigation(h.built[0], p), false);
+      result.walkingSamples++;
+    }
+    assert(Math.abs(p.z - next[1]) < .001, '外观步道必须可实际往返住院平台');
+  }
+  h.player.resetInput();
+  assert(h.camera.far > 250 && h.scene.fog.far > 200, '高层与天空不得被近裁远裁截断');
+  return result;
+}

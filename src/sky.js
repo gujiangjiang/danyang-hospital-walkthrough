@@ -62,7 +62,7 @@ export function createSky(scene, camera) {
       }
     `,
   });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(130, 32, 20), material);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(250, 32, 20), material);
   mesh.name = '动态蓝天白云';
   // Opaque surfaces fill depth first so the sky shader can skip covered pixels.
   // Transparent windows are drawn afterwards and keep the sky visible through them.

@@ -16,7 +16,7 @@ export function finishMaterials() {
   finish.skirting = paint(0x7a827d, .55);
   finish.cladding = paint(0xe4dfd2);
   const marble = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#e5e0d6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c4cac7'; g.fillRect(0, 0, w, h);
     for (let i = -2; i < 7; i++) {
       g.beginPath();
       for (let y = 0; y <= h; y += 4) {

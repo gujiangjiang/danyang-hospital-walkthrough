@@ -47,6 +47,18 @@ export function surface(group, polygon, y, mat, scale = 1, underside = false) {
   return mesh;
 }
 
+export function prism(group, polygon, low, high, material) {
+  const vectors = ring => ring.map(([x, z]) => new THREE.Vector2(x, -z));
+  const shape = new THREE.Shape(vectors(polygon[0]));
+  shape.holes = polygon.slice(1).map(ring => new THREE.Path(vectors(ring)));
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: high - low, bevelEnabled: false, steps: 1 });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, low, 0);
+  const mesh = new THREE.Mesh(geometry, material);
+  group.add(mesh);
+  return mesh;
+}
+
 export function span(a, b) {
   const x = (a[0] + b[0]) / 2;
   const z = (a[1] + b[1]) / 2;

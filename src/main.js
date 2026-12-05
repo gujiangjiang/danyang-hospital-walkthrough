@@ -5,6 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFloor } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
+import { buildUpperFacade } from './facade.js';
 import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
 import { currentRoom, department, FLOORS, LEVELS } from './plan.js';
@@ -137,8 +138,8 @@ function run() {
   renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY_HORIZON);
-  scene.fog = new THREE.Fog(SKY_HORIZON, 48, 126);
-  const camera = new THREE.PerspectiveCamera(63, 1, .035, 135);
+  scene.fog = new THREE.Fog(SKY_HORIZON, 95, 235);
+  const camera = new THREE.PerspectiveCamera(63, 1, .035, 260);
   const sky = createSky(scene, camera);
   initMaterials();
   finishMaterials();
@@ -164,6 +165,7 @@ function run() {
   });
 
   buildExterior(scene, FLOORS);
+  const facade = buildUpperFacade(scene, FLOORS[2].exteriorTower);
   const built = FLOORS.map(f => buildFloor(f));
   for (const b of built) scene.add(b.group);
   const staircases = createStaircases(scene, built);
@@ -356,7 +358,7 @@ function run() {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, player, scene, camera, renderer, lifts, staircases, ui, sky,
+    built, player, scene, camera, renderer, lifts, staircases, ui, sky, facade,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
       floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
     },

@@ -12,7 +12,7 @@ import stairwells from './stairs.json';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
-import { outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 
 const publicHalls = {
   1: [
@@ -471,6 +471,7 @@ function walkDecks(group, floor) {
     return p;
   });
   for (const deck of outdoorSurfaces(floor)) {
+    if (deck.ground) { decks.push(deck.polygon); continue; }
     const mesh = surface(group, deck.polygon, deck.y, deck.grade ? MAT.paving : MAT.concrete, 1.5);
     if (deck.grade) {
       const positions = mesh.geometry.getAttribute('position');
@@ -540,6 +541,10 @@ export function buildFloor(floor) {
   group.add(still, moving);
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
+  if (floor.id === 1) {
+    for (const [x, z, w, d] of COURT_PLANTERS) collision.add([rectangle(x, z, w, d)]);
+    for (const z of COURT_BENCHES) collision.add([rectangle(11.1, z, .45, 1.31)]);
+  }
   for (const canopy of floor.exteriorCanopies ?? []) for (const column of canopy.columns) collision.add(column);
   for (const poly of floor.structureSlab ?? floor.slab) {
     surface(still, poly, 0, MAT.terrazzo, 2.65);

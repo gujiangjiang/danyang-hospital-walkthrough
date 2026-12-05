@@ -3,6 +3,7 @@ import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
 import { batch, block, onSpan, polygonEdges, rectangle, span, surface } from './geometry.js';
 import stairwells from './stairs.json';
+import { COURT_BENCHES, COURT_PLANTERS } from './outdoor-access.js';
 
 function landscaping(group, x, z, y = 0, scale = 1) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
@@ -66,12 +67,12 @@ export function buildExterior(scene, floors) {
 
   const court = floors[0].court;
   surface(shell, [court], -.023, sidewalk, 1.92);
-  for (const [x, z, w, d] of [[10.03, 23.75, 1.53, 4.68], [13.25, 26.62, 3.40, 1.55], [10.10, 19.50, 1.39, 3.08]]) {
+  for (const [x, z, w, d] of COURT_PLANTERS) {
     block(shell, finish.cladding, x, .183, z, w, .39, d);
     block(shell, MAT.grass, x, .386, z, w - .126, .075, d - .12);
     landscaping(shell, x, z, .38, .75);
   }
-  for (const z of [22.01, 25.1]) {
+  for (const z of COURT_BENCHES) {
     block(shell, MAT.wood, 11.10, .48, z, .45, .065, 1.31);
     block(shell, MAT.steel, 11.10, .22, z, .23, .46, .49);
   }

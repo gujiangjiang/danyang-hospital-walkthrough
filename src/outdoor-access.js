@@ -1,6 +1,8 @@
 import { inPolygon } from './geometry.js';
 
 const surfaces = new WeakMap();
+export const COURT_PLANTERS = [[10.03, 23.75, 1.53, 4.68], [13.25, 26.62, 3.40, 1.55], [10.10, 19.50, 1.39, 3.08]];
+export const COURT_BENCHES = [22.01, 25.1];
 
 // The model, map and navigation all use the extracted outdoor surfaces.
 export function outdoorSurfaces(floor) {
