@@ -668,7 +668,7 @@ try {
       const observer=points.find(p=>{d.update(.001,p,'auto');return d.target===1;});assert(observer,'Auto door unreachable');
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
-    assert(fixtures===37,'Wrong restroom fixture count');
+    assert(fixtures===38,'Wrong restroom fixture count: includes the reviewed EICU washbasin');
     assert(departmentDisplays===13,'All 13 department queue displays must retain a separated side plaque');
     const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorRoutes||[]));
     assert(routes.length===9&&routes.every(r=>r.complete&&r.arrows>0),'All nine floor routes must stay complete');
@@ -696,7 +696,6 @@ try {
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
-    const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
@@ -705,7 +704,7 @@ try {
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
-      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
+      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
@@ -1396,7 +1395,6 @@ try {
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
-    const {MAT}=await import('/src/materials.js');
     const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
     const {drawIcon}=await import('/src/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
@@ -1405,7 +1403,7 @@ try {
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
-      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE,MAT.privacyCurtain),
+      ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
