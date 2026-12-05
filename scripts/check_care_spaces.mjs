@@ -99,20 +99,20 @@ export function checkCareSpaces(h, THREE) {
   const hit = new THREE.Raycaster(centre.clone().addScaledVector(normal, 1), normal.clone().negate(), 0, 1.1)
     .intersectObject(b.group, true)[0];
   assert(hit && hit.point.distanceTo(centre) < .06, '院徽须位于讲话桌外表面'); result.logoRays++;
-  const verifyTravel = (name, paths, doors) => {
+  const verifyTravel = (world, name, paths, doors) => {
     const travel = { routeSamples: 0, playerSteps: 0, doorModes: 0 };
     for (const path of paths) for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], z = path[i], n = Math.ceil(Math.hypot(z[0] - a[0], z[1] - a[1]) / .04);
       for (let j = 0; j <= n; j++) {
         const x = a[0] + (z[0] - a[0]) * j / n, pz = a[1] + (z[1] - a[1]) * j / n;
-        assert(b.collision.clear(x, pz, .40, false), `${name}0.80米通路受阻：${x},${pz}`);
+        assert(world.collision.clear(x, pz, .40, false), `${name}0.80米通路受阻：${x},${pz}`);
         travel.routeSamples++;
       }
     }
     try {
       for (const mode of ['manual', 'auto']) {
         for (const route of paths) {
-          h.go(2, ...route[0], ...route[1]);
+          h.go(world.floor.id, ...route[0], ...route[1]);
           const player = h.player, p = player.position;
           for (const d of doors) { d.hold = 0; d.update(10, null, 'manual'); }
           for (const target of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
@@ -127,7 +127,7 @@ export function checkCareSpaces(h, THREE) {
                 if (mode === 'manual' && Math.hypot(p.x - d.x, p.z - d.z) < d.range) d.activate();
                 d.update(dt, p, mode);
               }
-              player.speed = 1.72; player.update(dt, b.collision, false); travel.playerSteps++;
+              player.speed = 1.72; player.update(dt, world.collision, false); travel.playerSteps++;
             }
             assert(Math.hypot(p.x - target[0], p.z - target[1]) < .001, `${name}实际往返受阻：${mode} / ${target}`);
           }
@@ -142,15 +142,43 @@ export function checkCareSpaces(h, THREE) {
   const meetingDoors = b.doors.filter(d => Math.hypot(d.x - 42.94, d.z - 16.578) < 1
     || Math.hypot(d.x - 34.80, d.z - 18.828) < 1);
   assert(meetingDoors.length === 2, '会议室两处原门须保留');
-  Object.assign(result, verifyTravel('会议室', [
+  Object.assign(result, verifyTravel(b, '会议室', [
     [[42.93, 15.95], [42.93, 17.55], [41.855, 17.55], [41.855, 21.82], [36, 21.82], [36, 18.83], [34.20, 18.83]],
     [[42.93, 15.95], [42.93, 17.68], [36, 17.68], [36, 18.83]],
   ], meetingDoors));
   const dutyDoor = b.doors.find(d => Math.hypot(d.x - 46.173, d.z - 16.58) < .01);
   assert(dutyDoor, '急诊值班室原双扇门须保留');
-  result.dutyTravel = verifyTravel('急诊值班室', [
+  result.dutyTravel = verifyTravel(b, '急诊值班室', [
     [[46.173, 16], [46.173, 17.093], [46.814, 17.093], [46.814, 18.25], [46.447, 18.745],
       [45.95, 19.29], [46.431, 19.86], [46.891, 20.29], [46.876, 21.545], [44.56, 21.545]],
   ], [dutyDoor]);
+
+  const ground = h.built[0], name = '医务人员休息室';
+  const beds = ['北床', '南床'].map(side => ground.group.getObjectByName(`${name} · ${side}`));
+  assert(beds.every(bed => bed?.userData.staffBed.domestic && bed.getWorldDirection(new THREE.Vector3()).x < -.999),
+    '一层医务人员休息室须用两张床头朝东的普通值班床');
+  const [north, south] = beds.map(o => new THREE.Box3().setFromObject(o));
+  assert(north.min.z < 8.25 && north.max.z < 9.326 && south.min.z > 10.524 && south.max.z > 11.58
+    && [north, south].every(box => box.max.x > 33.79 && box.max.x < 33.84),
+    '床位须沿东墙分列设备井双扇门南北两侧');
+  const restDesk = ground.group.getObjectByName(`${name} · 床尾电脑桌`);
+  assert(restDesk?.children.some(o => o.userData.desktopComputer), '南床尾须有电脑桌');
+  const desktop = new THREE.Box3().setFromObject(restDesk);
+  assert(desktop.max.x <= south.min.x + .01 && desktop.max.x > south.min.x - .10
+    && desktop.min.z > 10.9 && desktop.max.z < 11.658, '电脑桌应与原图一样接近南床床尾');
+  const cabinet = ground.group.getObjectByName(`${name} · 西墙衣柜`);
+  assert(cabinet, '西墙门后须有衣柜');
+  const wardrobe = new THREE.Box3().setFromObject(cabinet);
+  assert(wardrobe.min.x >= 29.688 && wardrobe.min.x < 29.73 && wardrobe.max.x - wardrobe.min.x >= .57
+    && wardrobe.min.z > 10.244 && wardrobe.max.z < 11.658, '衣柜须贴西墙实墙段并避开入口');
+  const restDoors = [[29.599, 9.7455], [33.93, 9.925]].map(([x, z]) =>
+    ground.doors.find(d => Math.hypot(d.x - x, d.z - z) < .01));
+  assert(restDoors.every(Boolean), '原M1023入口和设备井双扇门须保留');
+  result.resusRestBeds = beds.length;
+  result.resusRestTravel = verifyTravel(ground, name, [
+    [[28.86, 9.7455], [30.70, 9.7455], [31.72, 9.928], [33.36, 9.925]],
+    [[30.70, 9.7455], [30.723, 10.59]],
+    [[31.72, 9.928], [31.54, 10.31]],
+  ], restDoors);
   return result;
 }

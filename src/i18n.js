@@ -67,6 +67,8 @@ const names = new Map(Object.entries({
   '急诊重症监护': 'Emergency Intensive Care', '急诊病房': 'Emergency Wards',
   '急诊候诊区': 'Emergency Waiting Area', '清创室': 'Debridement Room',
   '急诊值班室': 'Emergency Staff Rest Room', '东侧急诊值班室': 'East Emergency Staff Rest Room',
+  '医务人员休息室': 'Medical Staff Rest Room',
+  'UPS北侧 · 东墙两张值班床、南床尾电脑桌与西墙衣柜': 'North of UPS · two east-wall beds, desk at the south bed end and west-wall wardrobe',
   '急诊示教会议室': 'Emergency Teaching & Conference Room',
   'CT / DR 控制室双工位': 'CT / DR Control Workstations',
   '候诊座席与采光窗': 'Waiting seats and daylight windows',

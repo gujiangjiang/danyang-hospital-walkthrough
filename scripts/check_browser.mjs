@@ -1339,7 +1339,7 @@ try {
   const desktopSignTextures=await signTextures();
 
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  console.error('Checking touch emulation, clinical/care suites and all 53 room jumps.');
+  console.error(`Checking touch emulation, clinical/care suites and all ${roomCatalog.reduce((count, floor) => count + floor.views.length, 0)} room jumps.`);
   await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const mobileLoad = loaded();
   await command('Page.reload'); await mobileLoad; await ready();

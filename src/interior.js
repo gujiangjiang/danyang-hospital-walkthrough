@@ -189,6 +189,36 @@ function dutyBed(width = .884, length = 2.02) {
   return finishEquipment(rest);
 }
 
+function furnishDutyDesk(rig, name, x, z, yaw, width) {
+  const desk = prop.desk({ w: width, d: .56, drawers: false });
+  desk.name = `${name} · 床尾电脑桌`;
+  onObject(desk, prop.computer({ scale: .84 }), 0, .7525, -.09);
+  rig.place(finishEquipment(desk), x, z, yaw, [width, .56]);
+  const chair = finishEquipment(prop.sideChair());
+  chair.name = `${name} · 电脑椅`;
+  // The seat tucks under the leg-free centre of the desk; its back stays outside the worktop.
+  rig.place(chair, x + Math.sin(yaw) * .325, z + Math.cos(yaw) * .325,
+    yaw + Math.PI, [.46, .46], false);
+}
+
+function furnishResuscitationRestRoom(rig, floor) {
+  const name = '医务人员休息室';
+  // 建筑14 FF-活动家具11638–11652 / 11694–11708: both beds have their heads
+  // at the east wall. The original FM乙1221 door stays between them.
+  for (const [side, z] of [['北床', 8.66], ['南床', 11.196]]) {
+    const bed = dutyBed(.884, 1.99);
+    bed.name = `${name} · ${side}`;
+    rig.place(bed, 32.82, z, E, [.884, 1.99]);
+  }
+
+  // The south bed's CAD workstation abuts its foot. A compact desk leaves
+  // room for a hanging wardrobe on the solid wall south of the M1023 entrance.
+  furnishDutyDesk(rig, name, 31.34, 11.334, Math.PI, .94);
+  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, floor.ceiling - .02, .58, MAT.woodDark));
+  wardrobe.name = `${name} · 西墙衣柜`;
+  rig.place(wardrobe, 29.994, 11.04, W, [1.12, .58]);
+}
+
 function furnishEmergencyDutyRoom(rig, floor) {
   const name = '急诊值班室';
   // 建筑15: the south wall is at z=22.650; the original column face is at
@@ -211,15 +241,7 @@ function furnishEmergencyDutyRoom(rig, floor) {
     bed.name = `${name} · 值班木床 ${index + 1}`;
     rig.place(bed, 45.143, z, W, [.90, 2.02]);
   }
-  const deskZ = (rows[0] + rows[1]) / 2;
-  const desk = prop.desk({ w: 1.04, d: .56, drawers: false });
-  desk.name = `${name} · 床尾电脑桌`;
-  onObject(desk, prop.computer({ scale: .84 }), 0, .7525, -.09);
-  rig.place(finishEquipment(desk), 47.31, deskZ, E, [1.04, .56]);
-  const chair = finishEquipment(prop.sideChair());
-  chair.name = `${name} · 电脑椅`;
-  // The seat tucks under the leg-free centre of the desk; its back stays outside the worktop.
-  rig.place(chair, 46.985, deskZ, W, [.46, .46], false);
+  furnishDutyDesk(rig, name, 47.31, (rows[0] + rows[1]) / 2, E, 1.04);
 }
 
 function furnishClinicDutyRooms(rig, floor) {
@@ -681,6 +703,11 @@ function fitRooms(rig, floor, furnishedClinics) {
         put(prop.benchRow(2, { color: MAT.fabricGrey }), [[.22, .29], [0, 0]], [1.05, .50]);
         break;
       case 'duty': {
+        if (floor.id === 1 && name === '医务人员休息室') {
+          furnishResuscitationRestRoom(rig, floor);
+          fitted = true;
+          break;
+        }
         if (floor.id === 2 && name === '急诊值班' && poly && inPolygon(poly, 45.851, 19.212)) {
           furnishEmergencyDutyRoom(rig, floor);
           fitted = true;
