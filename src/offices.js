@@ -1,6 +1,7 @@
 import layouts from './office-layouts.json';
 import * as prop from './props.js';
 import { finishEquipment } from './clinical-models.js';
+import { placePhone } from './office-devices.js';
 
 export function furnishOffices(rig, floor) {
   for (const layout of layouts.filter(r => r.floor === floor.id)) {
@@ -15,6 +16,7 @@ export function furnishOffices(rig, floor) {
       const desk = prop.desk({ w, d });
       const pc = prop.computer({ scale: .78 });
       pc.position.set(0, .752, -.12); desk.add(pc);
+      placePhone(desk, `office-${layout.id}-${index + 1}`, .46, .7525, .02);
       rig.place(tag(desk, '办公桌', index), x, z, yaw, [w, d]);
       const offset = layout.chairOffset || .61;
       rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * offset,

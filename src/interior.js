@@ -27,7 +27,7 @@ import { furnishOffices } from './offices.js';
 import { furnishEicuRestroom } from './eicu-restroom.js';
 import { furnishServiceRooms, serviceRoomLayout } from './service-rooms.js';
 import { furnishImagingReading, imagingReadingLayout } from './imaging-reading.js';
-import { placePrinter } from './office-devices.js';
+import { placePhone, placePrinter } from './office-devices.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -52,7 +52,9 @@ function workPod(name, width = 1.4) {
   onObject(g, prop.computer({ scale: .92 }), -.18, .757, -.06, .1);
   onObject(g, prop.officeChair(), -.22, 0, .58, Math.PI);
   if (width >= 1.30) placePrinter(g, `workpod-${name}`, width / 2 - .25, .7525, -.17, 0, .86, 'opposite-end');
-  for (let i = 0; i < 3; i++) block(g, [MAT.blueAccent, MAT.laminate, MAT.blanket][i], width * .35, .774 + .012 * i, .18, .22, .013, .31, -.10 * i);
+  if (width >= 1.30) placePhone(g, `workpod-${name}`, .30, .7525, .14);
+  if (width < 1.30) for (let i = 0; i < 3; i++) block(g, [MAT.blueAccent, MAT.laminate, MAT.blanket][i],
+    width * .35, .774 + .012 * i, .18, .22, .013, .31, -.10 * i);
   if (name === '控制室') onObject(g, prop.computer({ scale: .79 }), .37, .757, -.18, -.24);
   return g;
 }
@@ -64,13 +66,8 @@ function imagingWorkstation(modality, width = 1.30) {
   if (!modality) computer.name = '影像报告电脑';
   onObject(g, computer, 0, .75, -.07);
   if (!modality) placePrinter(g, 'ct-dr-window-report', -.60, .7525, 0, TURN, .90, 'opposite-end');
+  if (!modality) placePhone(g, 'ct-dr-window-report', .65, .7525, .04);
   return g;
-}
-
-function phone(group, x, y, z) {
-  block(group, MAT.plasticDark, x, y + .019, z, .16, .038, .18);
-  block(group, MAT.plasticDark, x - .047, y + .042, z, .042, .048, .19);
-  block(group, MAT.screen, x + .021, y + .039, z - .045, .068, .013, .043);
 }
 
 export function buildCashierWindow(group, floor, window, collision) {
@@ -128,7 +125,7 @@ export function buildCashierWindow(group, floor, window, collision) {
 
     onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.21, Math.PI);
     onObject(g, prop.officeChair(), x + .11, 0, -.86);
-    phone(g, x - .52, sill + .006, .06);
+    placePhone(g, side < 0 ? 'cashier-accessible' : 'cashier-main', x - .52, sill + .006, .06, Math.PI);
     placePrinter(g, side < 0 ? 'cashier-accessible' : 'cashier-main', x - .36, sill + .006, -.22,
       Math.PI, .86, 'opposite-end');
   }
@@ -151,7 +148,7 @@ function counter(width, name, theme, pods = 2) {
     const x = (i - (pods - 1) / 2) * Math.min(width / pods, 1.5);
     onObject(g, prop.computer({ scale: .82 }), x, 1.096, .063, Math.PI);
     onObject(g, prop.officeChair(), x, 0, -.70);
-    phone(g, x + .38, 1.096, -.06);
+    placePhone(g, `counter-${name}-${i + 1}`, x + .38, 1.096, -.06, Math.PI);
   }
   return g;
 }
@@ -311,6 +308,7 @@ function furnishPediatrics({ group, place }, floor) {
     const computer = prop.computer({ scale: .84 });
     computer.name = '急诊儿科 · 电脑';
     onObject(desk, computer, side * (deskZ - chairZ), .755, -.145);
+    placePhone(desk, `pediatrics-${side < 0 ? 'west' : 'east'}`, side * .60, .755, -.10);
     place(desk, x, deskZ, yaw, [1.50, .695]);
 
     const returnTop = prop.desk({ w: .902, d: .400, drawers: false });
@@ -338,6 +336,7 @@ function cadWorkplaces(rig, floor) {
     null, true);
     dressNurseStation(rig.group, floor, 'resuscitation');
     placePrinter(rig.group, 'station-resuscitation', 25.82, 1.055, 19.995);
+    placePhone(rig.group, 'station-resuscitation', 24.95, 1.055, 19.995);
     tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
       [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
   } else if (floor.id === 2) {
@@ -348,6 +347,7 @@ function cadWorkplaces(rig, floor) {
     null, true);
     dressNurseStation(rig.group, floor, 'infusion');
     placePrinter(rig.group, 'station-infusion', 20.40, 1.055, 17.04);
+    placePhone(rig.group, 'station-infusion', 20.42, 1.055, 18.20, E);
   } else {
     // 建筑16：急诊病房与 EICU 两处护士站各自按原图转角和工位朝向。
     tracedWorktop(rig, [[27.69, 8.009, 30.391, 8.759], [29.591, 8.759, 30.391, 14.491]],
@@ -355,10 +355,12 @@ function cadWorkplaces(rig, floor) {
     null, true);
     dressNurseStation(rig.group, floor, 'ward');
     placePrinter(rig.group, 'station-ward', 30.04, 1.055, 8.38);
+    placePhone(rig.group, 'station-ward', 29.99, 1.055, 10.50, E);
     tracedWorktop(rig, [[3.49, 22.48, 5.95, 23.24], [3.49, 23.24, 4.24, 27.46]],
       [[3.98, 24.06, W], [3.98, 26.20, W]], null, true);
     dressNurseStation(rig.group, floor, 'eicu');
     placePrinter(rig.group, 'station-eicu', 5.25, 1.055, 22.86);
+    placePhone(rig.group, 'station-eicu', 4.55, 1.055, 22.86);
   }
 }
 

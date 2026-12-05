@@ -1,6 +1,6 @@
 import * as prop from './props.js';
 import { dutyBed } from './staff-furniture.js';
-import { placePrinter } from './office-devices.js';
+import { placePhone, placePrinter } from './office-devices.js';
 
 const EAST = Math.PI / 2, WEST = -EAST, NORTH = Math.PI, SOUTH = 0;
 
@@ -13,6 +13,15 @@ const printerPositions = {
   清创室: [[1.035, 30.269, SOUTH]], 急诊创伤科: [[2.475, 35.215, NORTH]],
   急诊综合科: [[1.096, 35.803, SOUTH], [3.395, 35.803, SOUTH]],
   超声科: [[14.41, 12.002, NORTH]],
+};
+
+const phonePositions = {
+  急诊妇科: [[4.055, 8.895, SOUTH, 'return']], 心电图室: [[2.13, 12.30, SOUTH]],
+  急诊口腔科: [[4.30, 15.61, SOUTH]], 胸痛卒中: [[2.51, 18.995, SOUTH, 'return']],
+  急诊眼科: [[2.48, 25.93, NORTH]], 急诊耳鼻喉科: [[2.52, 26.56, SOUTH]],
+  清创室: [[.34, 31.29, EAST]], 急诊创伤科: [[3.20, 35.18, WEST]],
+  急诊综合科: [[1.45, 35.803, SOUTH, 'return'], [3.04, 35.803, SOUTH, 'return']],
+  超声科: [[14.82, 12.002, NORTH, 'return']],
 };
 
 // 建筑14 calibrated metres. Keep the drawn worktops, chairs, equipment side
@@ -169,6 +178,10 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
   const printer = placePrinter(support.model, `clinic-${name}-${index + 1}`, 0, .753, 0,
     printerYaw - yaw, 1, surface === 'main' ? 'opposite-end' : 'return');
   onDesk(support, printer, px, pz, yaw);
+  const [tx, tz, phoneYaw, phoneSurface] = phonePositions[name][index];
+  const phoneSupport = phoneSurface === 'return' ? wing : desk;
+  const phone = placePhone(phoneSupport.model, `clinic-${name}-${index + 1}`, 0, .753, 0, phoneYaw - yaw);
+  onDesk(phoneSupport, phone, tx, tz, yaw);
   if (instrument) {
     const [label, create, x, z] = instrument;
     const device = create();

@@ -1,18 +1,23 @@
 export function checkOfficeDevices(h, THREE) {
-  const result = { printers: 0, supportRays: 0, separationChecks: 0, inventory: [] };
+  const result = { printers: 0, supportRays: 0, separationChecks: 0, inventory: [], phones: 0,
+    phoneSupportRays: 0, phoneSeparationChecks: 0, phoneInventory: [] };
   const required = new Set([
     ...['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '清创室', '急诊创伤科', '急诊综合科', '超声科']
       .map(name => `clinic-${name}-1`), 'clinic-急诊综合科-2', 'pediatrics-west', 'pediatrics-east',
     'station-resuscitation', 'station-infusion', 'station-ward', 'station-eicu', 'cashier-accessible', 'cashier-main',
     'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office',
   ]);
+  const requiredPhones = new Set([...required].filter(id => id !== 'shared-office'));
+  for (let i = 1; i <= 9; i++) requiredPhones.add('office-physicians-' + i);
+  for (let i = 1; i <= 2; i++) requiredPhones.add('office-eicu-office-' + i);
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
-    const devices = [], computers = [];
+    const devices = [], computers = [], phones = [];
     b.group.traverse(o => {
       if (o.userData.desktopPrinter) devices.push(o);
       if (o.userData.desktopComputer) computers.push(o);
+      if (o.userData.deskPhone) phones.push(o);
     });
     for (const item of devices) {
       const { id, placement } = item.userData.desktopPrinter, pos = item.getWorldPosition(new THREE.Vector3());
@@ -43,7 +48,37 @@ export function checkOfficeDevices(h, THREE) {
       result.printers++;
       result.inventory.push({ floor: b.floor.id, id, placement, at: pos.toArray().map(n => +n.toFixed(4)) });
     }
+    for (const phone of phones) {
+      const { id } = phone.userData.deskPhone, pos = phone.getWorldPosition(new THREE.Vector3());
+      requiredPhones.delete(id);
+      const inverse = phone.matrixWorld.clone().invert();
+      const phoneBox = new THREE.Box3(new THREE.Vector3(-.079, .001, -.094), new THREE.Vector3(.079, .066, .094));
+      for (const x of [-.065, .065]) for (const z of [-.075, .075]) {
+        const from = phone.localToWorld(new THREE.Vector3(x, .010, z));
+        const hits = new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0), 0, .10).intersectObject(b.group, true);
+        const support = hits.find(hit => {
+          for (let node = hit.object; node; node = node.parent) if (node === phone) return false;
+          return !hit.object.material.transparent;
+        });
+        assert(support && Math.abs(support.point.y - pos.y) < .012, '电话机没有台面承托：' + id);
+        result.phoneSupportRays++;
+      }
+      for (const other of [...computers, ...devices, ...phones]) {
+        if (other === phone || other.getWorldPosition(new THREE.Vector3()).distanceTo(pos) > 1.5) continue;
+        other.traverse(mesh => {
+          if (!mesh.isMesh) return;
+          const vertices = mesh.geometry.attributes.position, matrix = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+          const box = new THREE.Box3();
+          for (let i = 0; i < vertices.count; i++) box.expandByPoint(new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(matrix));
+          assert(!box.intersectsBox(phoneBox), '电话机与电脑、打印机或相邻电话重叠：' + id + ' / ' + other.name);
+          result.phoneSeparationChecks++;
+        });
+      }
+      result.phones++;
+      result.phoneInventory.push({ floor: b.floor.id, id, at: pos.toArray().map(n => +n.toFixed(4)) });
+    }
   }
   assert(required.size === 0, '缺少要求区域的打印机：' + [...required].join(', '));
+  assert(requiredPhones.size === 0, '缺少要求区域的固定电话：' + [...requiredPhones].join(', '));
   return result;
 }

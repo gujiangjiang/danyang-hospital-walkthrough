@@ -1,4 +1,10 @@
-import { multifunctionPrinter } from './props.js';
+import { deskPhone, multifunctionPrinter } from './props.js';
+
+export function placePhone(parent, id, x, y, z, yaw = 0) {
+  const item = deskPhone({ id }); item.name = `固定电话机 · ${id}`;
+  item.position.set(x, y, z); item.rotation.y = yaw; parent.add(item);
+  return item;
+}
 
 export function placePrinter(parent, id, x, y, z, yaw = 0, scale = 1, placement = 'return') {
   const item = multifunctionPrinter({ id, placement });

@@ -1,0 +1,1443 @@
+{
+  "product": "Chrome/158.0.8127.108",
+  "desktop": {
+    "devices": {
+      "printers": 28,
+      "supportRays": 112,
+      "separationChecks": 660,
+      "inventory": [
+        {
+          "floor": 1,
+          "id": "cashier-accessible",
+          "placement": "opposite-end",
+          "at": [
+            15.6397,
+            0.776,
+            35.179
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "cashier-main",
+          "placement": "opposite-end",
+          "at": [
+            17.0412,
+            0.966,
+            35.179
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊妇科-1",
+          "placement": "return",
+          "at": [
+            3.68,
+            0.753,
+            8.895
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-心电图室-1",
+          "placement": "return",
+          "at": [
+            1.726,
+            0.753,
+            12.48
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊口腔科-1",
+          "placement": "opposite-end",
+          "at": [
+            3.83,
+            0.753,
+            15.6
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-胸痛卒中-1",
+          "placement": "return",
+          "at": [
+            2.15,
+            0.753,
+            18.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊眼科-1",
+          "placement": "return",
+          "at": [
+            3.005,
+            0.753,
+            25.16
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊耳鼻喉科-1",
+          "placement": "return",
+          "at": [
+            3.005,
+            0.753,
+            27.33
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-清创室-1",
+          "placement": "return",
+          "at": [
+            1.035,
+            0.753,
+            30.269
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊创伤科-1",
+          "placement": "return",
+          "at": [
+            2.475,
+            0.753,
+            35.215
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-1",
+          "placement": "return",
+          "at": [
+            1.096,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-2",
+          "placement": "return",
+          "at": [
+            3.395,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-超声科-1",
+          "placement": "return",
+          "at": [
+            14.41,
+            0.753,
+            12.002
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "station-resuscitation",
+          "placement": "return",
+          "at": [
+            25.82,
+            1.055,
+            19.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-west",
+          "placement": "opposite-end",
+          "at": [
+            49.68,
+            0.7525,
+            24.319
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-east",
+          "placement": "opposite-end",
+          "at": [
+            55.9164,
+            0.7525,
+            15.6164
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "ct-dr-window-report",
+          "placement": "opposite-end",
+          "at": [
+            29.02,
+            0.7525,
+            1.2
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "workpod-谈话间",
+          "placement": "opposite-end",
+          "at": [
+            11.245,
+            0.7525,
+            30.361
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-west",
+          "placement": "return",
+          "at": [
+            1.048,
+            5.253,
+            22.4
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-east",
+          "placement": "return",
+          "at": [
+            3.347,
+            5.253,
+            22.4
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "station-infusion",
+          "placement": "return",
+          "at": [
+            20.4,
+            5.555,
+            17.04
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "placement": "opposite-end",
+          "at": [
+            64.923,
+            5.2525,
+            6.904
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "placement": "opposite-end",
+          "at": [
+            64.244,
+            5.2525,
+            11.925
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-谈话",
+          "placement": "opposite-end",
+          "at": [
+            0.786,
+            5.2525,
+            33.973
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-ward",
+          "placement": "return",
+          "at": [
+            30.04,
+            10.055,
+            8.38
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-eicu",
+          "placement": "return",
+          "at": [
+            5.25,
+            10.055,
+            22.86
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "shared-office",
+          "placement": "cabinet",
+          "at": [
+            20.94,
+            9.86,
+            20.15
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "workpod-主任",
+          "placement": "opposite-end",
+          "at": [
+            20.19,
+            9.7525,
+            24.163
+          ]
+        }
+      ],
+      "phones": 43,
+      "phoneSupportRays": 172,
+      "phoneSeparationChecks": 1844,
+      "phoneInventory": [
+        {
+          "floor": 1,
+          "id": "cashier-accessible",
+          "at": [
+            15.4797,
+            0.776,
+            35.459
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "cashier-main",
+          "at": [
+            16.8812,
+            0.966,
+            35.459
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊妇科-1",
+          "at": [
+            4.055,
+            0.753,
+            8.895
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-心电图室-1",
+          "at": [
+            2.13,
+            0.753,
+            12.3
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊口腔科-1",
+          "at": [
+            4.3,
+            0.753,
+            15.61
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-胸痛卒中-1",
+          "at": [
+            2.51,
+            0.753,
+            18.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊眼科-1",
+          "at": [
+            2.48,
+            0.753,
+            25.93
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊耳鼻喉科-1",
+          "at": [
+            2.52,
+            0.753,
+            26.56
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-清创室-1",
+          "at": [
+            0.34,
+            0.753,
+            31.29
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊创伤科-1",
+          "at": [
+            3.2,
+            0.753,
+            35.18
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-1",
+          "at": [
+            1.45,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-2",
+          "at": [
+            3.04,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-超声科-1",
+          "at": [
+            14.82,
+            0.753,
+            12.002
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "station-resuscitation",
+          "at": [
+            24.95,
+            1.055,
+            19.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-west",
+          "at": [
+            49.72,
+            0.7525,
+            23.319
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-east",
+          "at": [
+            56.5953,
+            0.7525,
+            16.3518
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "counter-预检分诊-1",
+          "at": [
+            24.7059,
+            1.096,
+            40.9499
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "counter-预检分诊-2",
+          "at": [
+            23.6843,
+            1.096,
+            42.0483
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "ct-dr-window-report",
+          "at": [
+            30.27,
+            0.7525,
+            1.24
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "workpod-谈话间",
+          "at": [
+            11.125,
+            0.7525,
+            30.671
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-west",
+          "at": [
+            1.948,
+            5.255,
+            21.251
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-east",
+          "at": [
+            2.447,
+            5.255,
+            21.251
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "station-infusion",
+          "at": [
+            20.42,
+            5.555,
+            18.2
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-采样-1",
+          "at": [
+            20.79,
+            5.596,
+            1.5575
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-采样-2",
+          "at": [
+            20.79,
+            5.596,
+            2.7425
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "at": [
+            64.803,
+            5.2525,
+            7.214
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "at": [
+            64.124,
+            5.2525,
+            12.235
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-谈话",
+          "at": [
+            0.666,
+            5.2525,
+            34.283
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-护士站-1",
+          "at": [
+            7.801,
+            5.596,
+            38.641
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-ward",
+          "at": [
+            29.99,
+            10.055,
+            10.5
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-eicu",
+          "at": [
+            4.55,
+            10.055,
+            22.86
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-1",
+          "at": [
+            15.1294,
+            9.7525,
+            19.1289
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-2",
+          "at": [
+            15.9794,
+            9.7525,
+            18.2789
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-3",
+          "at": [
+            16.8294,
+            9.7525,
+            17.4289
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-4",
+          "at": [
+            18.137,
+            9.7525,
+            20.429
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-5",
+          "at": [
+            18.137,
+            9.7525,
+            21.629
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-6",
+          "at": [
+            18.137,
+            9.7525,
+            22.809
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-7",
+          "at": [
+            18.776,
+            9.7525,
+            19.509
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-8",
+          "at": [
+            18.776,
+            9.7525,
+            20.709
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-9",
+          "at": [
+            18.776,
+            9.7525,
+            21.889
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-eicu-office-1",
+          "at": [
+            15.79,
+            9.7525,
+            37.6
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-eicu-office-2",
+          "at": [
+            16.71,
+            9.7525,
+            38.28
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "workpod-主任",
+          "at": [
+            20.07,
+            9.7525,
+            24.473
+          ]
+        }
+      ]
+    },
+    "peripherals": {
+      "computers": 70,
+      "hosts": 70,
+      "keyboards": 70,
+      "mice": 70,
+      "mousepads": 70,
+      "supportRays": 840,
+      "perFloor": [
+        33,
+        18,
+        19
+      ]
+    },
+    "imaging": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 46885,
+      "accessSamples": 2333
+    },
+    "offices": {
+      "rooms": 2,
+      "desks": 11,
+      "chairs": 11,
+      "computers": 11,
+      "cabinets": 2,
+      "printers": 1
+    },
+    "images": [
+      "office-printer-ecg-desktop.jpg",
+      "office-printer-gynecology-desktop.jpg",
+      "office-printer-report-desktop.jpg",
+      "office-printer-cashier-desktop.jpg",
+      "office-printer-resus-desktop.jpg",
+      "office-printer-eicu-desktop.jpg"
+    ]
+  },
+  "touch": {
+    "devices": {
+      "printers": 28,
+      "supportRays": 112,
+      "separationChecks": 660,
+      "inventory": [
+        {
+          "floor": 1,
+          "id": "cashier-accessible",
+          "placement": "opposite-end",
+          "at": [
+            15.6397,
+            0.776,
+            35.179
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "cashier-main",
+          "placement": "opposite-end",
+          "at": [
+            17.0412,
+            0.966,
+            35.179
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊妇科-1",
+          "placement": "return",
+          "at": [
+            3.68,
+            0.753,
+            8.895
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-心电图室-1",
+          "placement": "return",
+          "at": [
+            1.726,
+            0.753,
+            12.48
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊口腔科-1",
+          "placement": "opposite-end",
+          "at": [
+            3.83,
+            0.753,
+            15.6
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-胸痛卒中-1",
+          "placement": "return",
+          "at": [
+            2.15,
+            0.753,
+            18.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊眼科-1",
+          "placement": "return",
+          "at": [
+            3.005,
+            0.753,
+            25.16
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊耳鼻喉科-1",
+          "placement": "return",
+          "at": [
+            3.005,
+            0.753,
+            27.33
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-清创室-1",
+          "placement": "return",
+          "at": [
+            1.035,
+            0.753,
+            30.269
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊创伤科-1",
+          "placement": "return",
+          "at": [
+            2.475,
+            0.753,
+            35.215
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-1",
+          "placement": "return",
+          "at": [
+            1.096,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-2",
+          "placement": "return",
+          "at": [
+            3.395,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-超声科-1",
+          "placement": "return",
+          "at": [
+            14.41,
+            0.753,
+            12.002
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "station-resuscitation",
+          "placement": "return",
+          "at": [
+            25.82,
+            1.055,
+            19.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-west",
+          "placement": "opposite-end",
+          "at": [
+            49.68,
+            0.7525,
+            24.319
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-east",
+          "placement": "opposite-end",
+          "at": [
+            55.9164,
+            0.7525,
+            15.6164
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "ct-dr-window-report",
+          "placement": "opposite-end",
+          "at": [
+            29.02,
+            0.7525,
+            1.2
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "workpod-谈话间",
+          "placement": "opposite-end",
+          "at": [
+            11.245,
+            0.7525,
+            30.361
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-west",
+          "placement": "return",
+          "at": [
+            1.048,
+            5.253,
+            22.4
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-east",
+          "placement": "return",
+          "at": [
+            3.347,
+            5.253,
+            22.4
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "station-infusion",
+          "placement": "return",
+          "at": [
+            20.4,
+            5.555,
+            17.04
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "placement": "opposite-end",
+          "at": [
+            64.923,
+            5.2525,
+            6.904
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "placement": "opposite-end",
+          "at": [
+            64.244,
+            5.2525,
+            11.925
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-谈话",
+          "placement": "opposite-end",
+          "at": [
+            0.786,
+            5.2525,
+            33.973
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-ward",
+          "placement": "return",
+          "at": [
+            30.04,
+            10.055,
+            8.38
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-eicu",
+          "placement": "return",
+          "at": [
+            5.25,
+            10.055,
+            22.86
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "shared-office",
+          "placement": "cabinet",
+          "at": [
+            20.94,
+            9.86,
+            20.15
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "workpod-主任",
+          "placement": "opposite-end",
+          "at": [
+            20.19,
+            9.7525,
+            24.163
+          ]
+        }
+      ],
+      "phones": 43,
+      "phoneSupportRays": 172,
+      "phoneSeparationChecks": 1844,
+      "phoneInventory": [
+        {
+          "floor": 1,
+          "id": "cashier-accessible",
+          "at": [
+            15.4797,
+            0.776,
+            35.459
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "cashier-main",
+          "at": [
+            16.8812,
+            0.966,
+            35.459
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊妇科-1",
+          "at": [
+            4.055,
+            0.753,
+            8.895
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-心电图室-1",
+          "at": [
+            2.13,
+            0.753,
+            12.3
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊口腔科-1",
+          "at": [
+            4.3,
+            0.753,
+            15.61
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-胸痛卒中-1",
+          "at": [
+            2.51,
+            0.753,
+            18.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊眼科-1",
+          "at": [
+            2.48,
+            0.753,
+            25.93
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊耳鼻喉科-1",
+          "at": [
+            2.52,
+            0.753,
+            26.56
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-清创室-1",
+          "at": [
+            0.34,
+            0.753,
+            31.29
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊创伤科-1",
+          "at": [
+            3.2,
+            0.753,
+            35.18
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-1",
+          "at": [
+            1.45,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-急诊综合科-2",
+          "at": [
+            3.04,
+            0.753,
+            35.803
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "clinic-超声科-1",
+          "at": [
+            14.82,
+            0.753,
+            12.002
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "station-resuscitation",
+          "at": [
+            24.95,
+            1.055,
+            19.995
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-west",
+          "at": [
+            49.72,
+            0.7525,
+            23.319
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "imaging-reading-east",
+          "at": [
+            56.5953,
+            0.7525,
+            16.3518
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "counter-预检分诊-1",
+          "at": [
+            24.7059,
+            1.096,
+            40.9499
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "counter-预检分诊-2",
+          "at": [
+            23.6843,
+            1.096,
+            42.0483
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "ct-dr-window-report",
+          "at": [
+            30.27,
+            0.7525,
+            1.24
+          ]
+        },
+        {
+          "floor": 1,
+          "id": "workpod-谈话间",
+          "at": [
+            11.125,
+            0.7525,
+            30.671
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-west",
+          "at": [
+            1.948,
+            5.255,
+            21.251
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "pediatrics-east",
+          "at": [
+            2.447,
+            5.255,
+            21.251
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "station-infusion",
+          "at": [
+            20.42,
+            5.555,
+            18.2
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-采样-1",
+          "at": [
+            20.79,
+            5.596,
+            1.5575
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-采样-2",
+          "at": [
+            20.79,
+            5.596,
+            2.7425
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "at": [
+            64.803,
+            5.2525,
+            7.214
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-办公",
+          "at": [
+            64.124,
+            5.2525,
+            12.235
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "workpod-谈话",
+          "at": [
+            0.666,
+            5.2525,
+            34.283
+          ]
+        },
+        {
+          "floor": 2,
+          "id": "counter-护士站-1",
+          "at": [
+            7.801,
+            5.596,
+            38.641
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-ward",
+          "at": [
+            29.99,
+            10.055,
+            10.5
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "station-eicu",
+          "at": [
+            4.55,
+            10.055,
+            22.86
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-1",
+          "at": [
+            15.1294,
+            9.7525,
+            19.1289
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-2",
+          "at": [
+            15.9794,
+            9.7525,
+            18.2789
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-3",
+          "at": [
+            16.8294,
+            9.7525,
+            17.4289
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-4",
+          "at": [
+            18.137,
+            9.7525,
+            20.429
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-5",
+          "at": [
+            18.137,
+            9.7525,
+            21.629
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-6",
+          "at": [
+            18.137,
+            9.7525,
+            22.809
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-7",
+          "at": [
+            18.776,
+            9.7525,
+            19.509
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-8",
+          "at": [
+            18.776,
+            9.7525,
+            20.709
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-physicians-9",
+          "at": [
+            18.776,
+            9.7525,
+            21.889
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-eicu-office-1",
+          "at": [
+            15.79,
+            9.7525,
+            37.6
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "office-eicu-office-2",
+          "at": [
+            16.71,
+            9.7525,
+            38.28
+          ]
+        },
+        {
+          "floor": 3,
+          "id": "workpod-主任",
+          "at": [
+            20.07,
+            9.7525,
+            24.473
+          ]
+        }
+      ]
+    },
+    "peripherals": {
+      "computers": 70,
+      "hosts": 70,
+      "keyboards": 70,
+      "mice": 70,
+      "mousepads": 70,
+      "supportRays": 840,
+      "perFloor": [
+        33,
+        18,
+        19
+      ]
+    },
+    "imaging": {
+      "rooms": 2,
+      "desks": 5,
+      "chairs": 5,
+      "beds": 4,
+      "cabinets": 2,
+      "geometryVertices": 46885,
+      "accessSamples": 2333
+    },
+    "offices": {
+      "rooms": 2,
+      "desks": 11,
+      "chairs": 11,
+      "computers": 11,
+      "cabinets": 2,
+      "printers": 1
+    },
+    "images": [
+      "office-printer-ecg-touch.jpg",
+      "office-printer-gynecology-touch.jpg",
+      "office-printer-report-touch.jpg",
+      "office-printer-cashier-touch.jpg",
+      "office-printer-resus-touch.jpg",
+      "office-printer-eicu-touch.jpg"
+    ]
+  },
+  "date": "2026-12-06",
+  "offlineSha256": "cd4fb687307f6cc588a39d019d5171606edf547cb9f22abbe881fbcb78ffd320"
+}
