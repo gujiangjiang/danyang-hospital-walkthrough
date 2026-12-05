@@ -36,3 +36,38 @@ export function checkHandrailJoints(h, THREE) {
   assert(result.junctions >= 30 && result.posts >= 200, '楼梯扶手连接检查覆盖不足');
   return result;
 }
+
+export function checkStairSoffits(h, THREE, stairs) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const result = { flights: 0, treads: 0, soffitSamples: 0, landingEdges: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9]) {
+    for (const lane of ['north', 'south']) {
+      const ascending = lane === s.ascending, nearY = base + (ascending ? 0 : 4.5), farY = base + 2.25;
+      const z = (s[lane][0] + s[lane][1]) / 2;
+      for (let i = 0; i < 14; i++) {
+        const t = (i + .5) / 14, x = s.start + (s.end - s.start) * t;
+        const topY = base + (ascending ? i + 1 : 28 - i) * 2.25 / 14;
+        const tread = new THREE.Raycaster(new THREE.Vector3(x, topY + .08, z), new THREE.Vector3(0, -1, 0), 0, .12)
+          .intersectObject(h.staircases.group, true)[0];
+        assert(tread && Math.abs(tread.point.y - topY) < .001, '踏步改底后不得改变原踏面标高'); result.treads++;
+      }
+      for (const t of [.03, .13, .26, .42, .58, .74, .87, .97]) {
+        const x = s.start + (s.end - s.start) * t, y = nearY + (farY - nearY) * t - .22;
+        const hit = new THREE.Raycaster(new THREE.Vector3(x, y - .08, z), new THREE.Vector3(0, 1, 0), 0, .12)
+          .intersectObject(h.staircases.group, true)[0];
+        const normal = hit?.face.normal;
+        assert(hit && Math.abs(hit.point.y - y) < .001 && normal.y < -.5
+          && Math.abs(normal.z) < .001 && Math.abs(normal.x / normal.y + (farY - nearY) / (s.end - s.start)) < .002,
+        '梯底必须为同一连续斜面，不能保留逐级薄块'); result.soffitSamples++;
+      }
+      result.flights++;
+    }
+    const x = s.end + .16, z = (s.bounds[1] + s.bounds[3]) / 2;
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, base + 2.25 - .3, z), new THREE.Vector3(0, 1, 0), 0, .15)
+      .intersectObject(h.staircases.group, true)[0];
+    assert(hit && Math.abs(hit.point.y - (base + 2.25 - .22)) < .001, '半平台须有与梯底连接的实体厚度');
+    result.landingEdges++;
+  }
+  return result;
+}

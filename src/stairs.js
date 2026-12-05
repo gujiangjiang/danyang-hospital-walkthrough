@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import stairwells from './stairs.json';
-import { batch, block, distanceToSegmentSq, inPolygon, surface } from './geometry.js';
+import { batch, block, distanceToSegmentSq, inPolygon, prism, surface } from './geometry.js';
 import { finish, sign } from './finishes.js';
 import { MAT } from './materials.js';
 import { outdoorClear, outdoorHeight } from './outdoor-access.js';
@@ -102,6 +102,36 @@ function rail(group, s, nearY, farY, z, ascending) {
   }
 }
 
+function flight(group, s, lane, base) {
+  const [low, high] = s[lane], ascending = lane === s.ascending;
+  const tread = (s.end - s.start) / STEPS;
+  const nearY = base + (ascending ? 0 : STOREY), farY = base + HALF;
+  const stepY = i => base + (ascending ? i + 1 : 2 * STEPS - i) * HALF / STEPS;
+  const profile = new THREE.Shape();
+  profile.moveTo(s.start, nearY - .22);
+  profile.lineTo(s.end, farY - .22);
+  profile.lineTo(s.end, stepY(STEPS - 1));
+  for (let i = STEPS - 1; i >= 0; i--) {
+    profile.lineTo(s.start + i * tread, stepY(i));
+    if (i) profile.lineTo(s.start + i * tread, stepY(i - 1));
+  }
+  profile.closePath();
+  const solid = new THREE.ExtrudeGeometry(profile, { depth: high - low, bevelEnabled: false, steps: 1 });
+  solid.translate(0, 0, low);
+  const positions = solid.getAttribute('position'), normals = solid.getAttribute('normal'), uv = solid.getAttribute('uv');
+  const bins = [[], []];
+  for (let i = 0; i < positions.count; i += 3) bins[normals.getY(i) > .9 ? 0 : 1].push(i, i + 1, i + 2);
+  for (const [bin, indices] of bins.entries()) {
+    const geometry = new THREE.BufferGeometry();
+    for (const [name, source] of [['position', positions], ['normal', normals], ['uv', uv]]) {
+      const values = indices.flatMap(i => Array.from(source.array.slice(i * source.itemSize, (i + 1) * source.itemSize)));
+      geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, source.itemSize));
+    }
+    group.add(new THREE.Mesh(geometry, bin === 0 ? MAT.stone : finish.cladding));
+  }
+  solid.dispose();
+}
+
 function reservedRoom(group, s, y, top) {
   const [x, z, X, Z] = s.bounds;
   const height = top ? 3.15 : STOREY;
@@ -153,10 +183,10 @@ export function createStaircases(scene, built) {
         const [low, high] = s[lane];
         const ascending = lane === s.ascending;
         const tread = (s.end - s.start) / STEPS;
+        flight(assembly, s, lane, base);
         for (let i = 0; i < STEPS; i++) {
           const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * HALF / STEPS;
           const x = s.start + (i + .5) * tread;
-          block(assembly, MAT.stone, x, y - .09, (low + high) / 2, tread + .002, .18, high - low);
           block(assembly, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
             .024, .005, high - low - .04);
         }
@@ -165,8 +195,7 @@ export function createStaircases(scene, built) {
         const inner = lane === 'north' ? high - .035 : low + .035;
         rail(assembly, s, nearY, farY, inner, ascending);
       }
-      surface(assembly, [s.turn], base + HALF, MAT.stone);
-      surface(assembly, [s.turn], base + HALF - .18, MAT.stone, 1, true);
+      prism(assembly, [s.turn], base + HALF - .22, base + HALF, MAT.stone);
       // Guard the open perimeter of the half landing, leaving both flights open.
       const [a, b, c, d] = s.bounds;
       const perimeter = s.turn.map(([x, z]) => [x === c ? x - .06 : x <= s.end + .011 ? s.end + .055 : x,
