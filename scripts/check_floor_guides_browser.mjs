@@ -49,7 +49,7 @@ for (const mobile of [false, true]) {
         const b=h.built[id-1];
         const guides=[];b.group.traverse(o=>{if(o.userData.floorGuide)guides.push(o.userData.floorGuide)});
         const count=guides.length;
-        if(count!==({1:29,2:24,3:6})[id])throw new Error('Streaming floor signage missing on '+id);
+        if(count!==({1:29,2:23,3:6})[id])throw new Error('Streaming floor signage missing on '+id);
         for(const guide of guides){
           await h.go(id,...guide.at,guide.at[0],guide.at[1]-1,b.floor.y,-.6);
           const [a,c,,d]=guide.polygon;

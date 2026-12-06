@@ -96,8 +96,8 @@ export const FLOOR_GUIDES = {
       arrow('surgery-entry', [6.9, 23.75], W, ['急诊手术'], 'green', null, [.82, 1.65]),
       arrow('dsa-middle', [7.5, 28.3], S, ['DSA', '介入检查']),
       arrow('dsa-turn', [7.5, 33.9], E, ['DSA', '介入检查']),
-      arrow('dsa-approach', [12.4, 34.0], E, ['DSA', '介入检查']),
-      arrow('dsa-entry', [15.95, 33.9], S, ['DSA', '介入检查']),
+      // Guidance ends before the west double door; the scrub area stays clear.
+      arrow('dsa-entry', [12.4, 34.0045], E, ['DSA', '介入检查']),
       arrow('surgery-return', [7.5, 25.7], N, ['急诊电梯'], 'green'),
       arrow('infusion-return', [16.2, 15.5], W, ['急诊电梯'], 'green', null, [.82, 1.65]),
     ],

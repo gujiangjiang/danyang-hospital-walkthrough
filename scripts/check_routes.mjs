@@ -66,7 +66,7 @@ export function checkFloorGuides(h, THREE) {
     }
   }
   assert(counts.legacyLines === 0, 'Legacy painted routes remain');
-  assert(counts.overviews === 12 && counts.arrows === 47, 'Missing entrance overviews or corridor arrows');
+  assert(counts.overviews === 12 && counts.arrows === 46, 'Missing entrance overviews or corridor arrows');
   for (const key of ['1:emergency-clinics', '1:emergency-service', '1:emergency-resuscitation',
     '1:inpatient-clinics', '1:inpatient-lifts', '1:inpatient-emergency', '2:emergency-lift-lab',
     '2:emergency-lift-treatment', '2:patient-lift-infusion', '2:patient-lift-lab', '2:infusion-zones', '3:eicu-lift'])
@@ -75,7 +75,7 @@ export function checkFloorGuides(h, THREE) {
     [1, 'hall-resuscitation', 22.4725, 35.399], [1, 'hall-inpatient', 27.599, 37.5135],
     [1, 'imaging-ct', 22.0495, 5.689], [1, 'imaging-dr', 33.2695, 5.689],
     [2, 'lab-east-entry', 46.9985, 5.499], [2, 'surgery-entry', 4.801, 23.749],
-    [2, 'dsa-entry', 15.949, 35.399], [3, 'eicu-entry', 5.781, 21.5495],
+    [2, 'dsa-entry', 14.290, 34.0045], [3, 'eicu-entry', 5.781, 21.5495],
   ]) {
     const b = h.built[floor - 1], sticker = installed.get(floor + ':' + id);
     const door = b.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - x, (d.a[1] + d.b[1]) / 2 - z) < .02);

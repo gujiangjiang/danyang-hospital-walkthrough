@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-07",
+  "scope": "DSA通道与手术室导视",
+  "platforms": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "dsa": {
+        "headers": [
+          {
+            "title": "DSA通道",
+            "at": [
+              21.3,
+              34.0045
+            ],
+            "position": [
+              21.426000000000002,
+              2.4200000000000004,
+              34.0045
+            ]
+          },
+          {
+            "title": "DSA手术室",
+            "at": [
+              21.3,
+              36.6435
+            ],
+            "position": [
+              21.426000000000002,
+              2.4200000000000004,
+              36.6435
+            ]
+          },
+          {
+            "title": "DSA手术室",
+            "at": [
+              15.949,
+              35.399
+            ],
+            "position": [
+              15.949,
+              2.6900000000000004,
+              35.273
+            ]
+          }
+        ],
+        "gateway": [
+          13.809999999999999,
+          2.75,
+          34.0045
+        ],
+        "floorGuides": 23,
+        "scrubDecals": 0,
+        "verticalDsaSigns": 0,
+        "sightRays": 144,
+        "doorStates": 24,
+        "trackGap": 0.12749999999999995
+      },
+      "streamedVisits": 2,
+      "streamedChecks": [
+        {
+          "headers": 3,
+          "scrubDecals": 0,
+          "verticalDsaSigns": 0,
+          "sightRays": 144,
+          "doorStates": 24
+        },
+        {
+          "headers": 3,
+          "scrubDecals": 0,
+          "verticalDsaSigns": 0,
+          "sightRays": 144,
+          "doorStates": 24
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "dsa": {
+        "headers": [
+          {
+            "title": "DSA通道",
+            "at": [
+              21.3,
+              34.0045
+            ],
+            "position": [
+              21.426000000000002,
+              2.4200000000000004,
+              34.0045
+            ]
+          },
+          {
+            "title": "DSA手术室",
+            "at": [
+              21.3,
+              36.6435
+            ],
+            "position": [
+              21.426000000000002,
+              2.4200000000000004,
+              36.6435
+            ]
+          },
+          {
+            "title": "DSA手术室",
+            "at": [
+              15.949,
+              35.399
+            ],
+            "position": [
+              15.949,
+              2.6900000000000004,
+              35.273
+            ]
+          }
+        ],
+        "gateway": [
+          13.809999999999999,
+          2.75,
+          34.0045
+        ],
+        "floorGuides": 23,
+        "scrubDecals": 0,
+        "verticalDsaSigns": 0,
+        "sightRays": 144,
+        "doorStates": 24,
+        "trackGap": 0.12749999999999995
+      },
+      "streamedVisits": 2,
+      "streamedChecks": [
+        {
+          "headers": 3,
+          "scrubDecals": 0,
+          "verticalDsaSigns": 0,
+          "sightRays": 144,
+          "doorStates": 24
+        },
+        {
+          "headers": 3,
+          "scrubDecals": 0,
+          "verticalDsaSigns": 0,
+          "sightRays": 144,
+          "doorStates": 24
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

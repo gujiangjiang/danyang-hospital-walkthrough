@@ -5,7 +5,7 @@ import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolyg
   prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
-import { wayfinding } from './wayfinding.js';
+import { dsaDoorSign, wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
 import { gastricLavageEntrance } from './gastric-lavage.js';
 import { floorWayfinding } from './routes.js';
@@ -352,11 +352,13 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const liningDepth = clinical ? clinical.far - clinical.near : depth;
     const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
     const lavageEntrance = gastricLavageEntrance(floor, edge);
+    const dsaSign = dsaDoorSign(floor, edge);
     const { room: nearest, outward: roomOutward } = lavageEntrance || doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     // Public toilet entries pass through washrooms, which are not always
     // matched by doorRoom. Face their own entrance away from the toilet anchor.
-    const outward = restroom ? ((restroom.anchor[0] - edge.x) * -edge.dz
+    const outward = dsaSign ? Math.sign(-edge.dz * dsaSign.normal[0] + edge.dx * dsaSign.normal[1])
+      : restroom ? ((restroom.anchor[0] - edge.x) * -edge.dz
       + (restroom.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1) : roomOutward;
     const design = doorDesign(floor, item, edge, nearest);
     const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
@@ -508,7 +510,16 @@ function doors(group, moving, floor, collision, signs, recesses) {
         .45, .30, restroom.name, '', { theme: 'clinical', icons: restroom.icons });
       badge.name = `${restroom.id} · 入口标识`;
     }
-    if (!restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+    if (dsaSign) {
+      // The main door's status screen occupies the track above the leaf.
+      // Mount the room name above that housing, matching ordinary blue headers.
+      const plate = signs.header(edge, high + (item.medicalSlide ? .47 : .20), outward,
+        Math.min(width - .075, 1.07), .205, dsaSign.title, '', { kind: 'room', theme: 'clinical' });
+      if (!plate) throw new Error(`DSA门牌无可用净空：${dsaSign.title}`);
+      plate.name = `${dsaSign.title} · 入口门牌`;
+      plate.userData.dsaDoorSign = { at: [edge.x, edge.z], outward, title: dsaSign.title };
+    }
+    if (!dsaSign && !restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
       && (lavageEntrance || !assigned.has(nearest))) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
@@ -527,7 +538,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
       if (signs.department(edge, outward, nearest.name, item.medicalSlide)) departments.add(nearest);
     }
-    if (nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
+    if (!dsaSign && nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {
       signs.roomSide(edge, outward, nearest.name, item.medicalSlide);
     }
@@ -538,7 +549,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const door = {
       x: edge.x, z: edge.z, type: 'door', targetHeight: 1.29, range: 1.8, open: 0, target: 0, hold: 0,
       controls: [], collision,
-      label: restroom ? `${restroom.name} · 开门`
+      label: dsaSign ? `${dsaSign.title} · ${item.medicalSlide ? '拉手开门' : '开门'}`
+        : restroom ? `${restroom.name} · 开门`
         : item.medicalSlide ? `${nearest.name} · 拉手开门`
         : nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },

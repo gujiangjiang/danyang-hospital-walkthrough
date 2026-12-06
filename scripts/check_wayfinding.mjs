@@ -45,7 +45,7 @@ export function checkAreaGateSigns(h, THREE) {
       assert(Math.abs((board.position.x - tag.at[0]) * nz - (board.position.z - tag.at[1]) * nx) < .001,
         'Gateway board is not centred on its threshold: ' + key);
       const expectedArrow = ['lift-infusion','lift-ward'].includes(tag.id) && index === 0
-        || tag.id === 'lab' && index === 1 ? 'arrow-right' : tag.id === 'dsa' && index === 1 ? 'arrow-left' : 'arrow-up';
+        || ['lab','dsa'].includes(tag.id) && index === 1 ? 'arrow-right' : 'arrow-up';
       assert(tag.arrow === expectedArrow, 'Gateway turn points the wrong way: ' + key);
       const visible = from => {
         for (const x of [-.42, 0, .42]) for (const y of [-.12, .12]) {
@@ -95,7 +95,7 @@ export function checkDirectionPlacement(h, THREE, inPolygon) {
     const publicRooms = b.floor.districts.filter(r => r.poly
       && ['hall','inpatient','corridor','waiting','lift','infusion'].includes(r.kind));
     const clinicalRooms = b.floor.districts.filter(r => r.poly
-      && ['or','dsa','ct','dr','control','resus','lab','ward','clinic','ecg','dental','ultrasound','treatment','pharmacy'].includes(r.kind));
+      && ['or','dsa','scrub','ct','dr','control','resus','lab','ward','clinic','ecg','dental','ultrasound','treatment','pharmacy'].includes(r.kind));
     const publicAt = (x, z) => !clinicalRooms.some(r => inPolygon(r.poly, x, z))
       || publicRooms.some(r => inPolygon(r.poly, x, z));
     const boards = [];

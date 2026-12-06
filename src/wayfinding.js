@@ -37,8 +37,8 @@ export const AREA_GATES = {
       front: '急诊手术室', rear: '急诊电梯 · 输液区', sub: '手术区入口', backSub: 'JZ1 / JZ2 / 输液护理' },
     { id: 'lab', at: [46.9985, 5.499], normal: [0, 1], width: 2.80, sides: [1],
       front: '急诊检验 · 检验大厅', rear: '输液区 · 病员电梯', sub: '检验大厅入口', backSub: '出门后右转前往输液区', backArrow: 'arrow-right' },
-    { id: 'dsa', at: [15.949, 35.399], normal: [0, -1], width: 2.60, sides: [1],
-      front: 'DSA · 介入检查', rear: '急诊电梯 · 输液区', sub: 'DSA入口 / 介入治疗', backSub: '出门后左转前往急诊电梯', backArrow: 'arrow-left' },
+    { id: 'dsa', at: [14.290, 34.0045], normal: [-1, 0], width: 1.75, sides: [1],
+      front: 'DSA · 介入检查', rear: '急诊电梯 · 输液区', sub: 'DSA通道入口', backSub: '出门后右转前往急诊电梯', backArrow: 'arrow-right' },
   ],
   3: [
     { id: 'lift-ward', at: [40.014, 14.37], normal: [0, -1], width: 2.60,
@@ -49,6 +49,18 @@ export const AREA_GATES = {
       front: 'EICU · 医护准备', rear: '急诊电梯 · 病房', sub: '医护准备区入口', backSub: 'JZ1 / JZ2 / 急诊病房' },
   ],
 };
+
+// 建筑15：西侧双扇门使用入口吊牌；东侧通道门与两处手术室门
+// 采用同一蓝色横牌。按门洞定位，避免按最近房间漏掉刷手通道。
+const dsaDoorSigns = [
+  { at: [21.300, 34.0045], normal: [1, 0], title: 'DSA通道' },
+  { at: [15.949, 35.399], normal: [0, -1], title: 'DSA手术室' },
+  { at: [21.300, 36.6435], normal: [1, 0], title: 'DSA手术室' },
+];
+
+export function dsaDoorSign(floor, edge) {
+  return floor.id === 2 ? dsaDoorSigns.find(spec => Math.hypot(edge.x - spec.at[0], edge.z - spec.at[1]) < .02) : null;
+}
 
 export function areaGateSigns(signs, floor) {
   for (const gate of AREA_GATES[floor.id]) {
@@ -113,7 +125,7 @@ export function wayfinding(group, floor, decks) {
   // Clearance alone cannot distinguish an aisle from the inside of a DSA,
   // isolation room or laboratory. Direction boards belong on the approach.
   const clinicalRooms = floor.districts.filter(room => room.poly
-    && ['or', 'dsa', 'ct', 'dr', 'control', 'resus', 'lab', 'ward', 'clinic', 'ecg',
+    && ['or', 'dsa', 'scrub', 'ct', 'dr', 'control', 'resus', 'lab', 'ward', 'clinic', 'ecg',
       'dental', 'ultrasound', 'treatment', 'pharmacy'].includes(room.kind));
   const publicRooms = floor.districts.filter(room => room.poly
     && ['hall', 'inpatient', 'corridor', 'waiting', 'lift', 'infusion'].includes(room.kind));
