@@ -10,22 +10,32 @@ const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 
 let radiationSticker;
 function radiationMaterial() {
   if (radiationSticker) return radiationSticker;
-  const tex = canvasTex(256, 320, g => {
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 320);
-    g.beginPath(); g.moveTo(128, 12); g.lineTo(248, 226); g.lineTo(8, 226); g.closePath();
-    g.fillStyle = '#ffdf32'; g.fill(); g.strokeStyle = '#111'; g.lineWidth = 12; g.stroke();
-    const cx = 128, cy = 142;
-    g.fillStyle = '#111'; g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.fill();
+  const tex = canvasTex(400, 400, g => {
+    const ink = '#161719';
+    g.fillStyle = ink;
+    g.beginPath(); g.moveTo(200, 6); g.lineTo(392, 336); g.lineTo(8, 336); g.closePath(); g.fill();
+    g.fillRect(8, 335, 384, 59);
+    g.fillStyle = '#f7c52c';
+    g.beginPath(); g.moveTo(200, 39); g.lineTo(362, 322); g.lineTo(38, 322); g.closePath(); g.fill();
+
+    const cx = 200, cy = 224, halfBlade = Math.PI / 6;
+    g.fillStyle = ink;
+    g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.fill();
     for (let i = 0; i < 3; i++) {
-      const a = -Math.PI / 2 + i * Math.PI * 2 / 3;
-      g.beginPath(); g.moveTo(cx + Math.cos(a) * 20, cy + Math.sin(a) * 20);
-      g.arc(cx, cy, 58, a - .36, a + .36); g.closePath(); g.fill();
+      const a = Math.PI / 2 + i * Math.PI * 2 / 3;
+      g.beginPath();
+      g.arc(cx, cy, 75, a - halfBlade, a + halfBlade);
+      g.arc(cx, cy, 21, a + halfBlade, a - halfBlade, true);
+      g.closePath(); g.fill();
     }
-    g.beginPath(); g.arc(cx, cy, 64, 0, Math.PI * 2); g.lineWidth = 8; g.strokeStyle = '#111'; g.stroke();
-    g.fillStyle = '#161616'; g.font = '700 25px "PingFang SC",sans-serif'; g.textAlign = 'center';
-    g.fillText('注意电离辐射', 128, 286);
+
+    g.fillStyle = '#fff'; g.fillRect(18, 342, 364, 44);
+    g.fillStyle = ink;
+    g.font = '700 44px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('当心电离辐射', 200, 364);
   });
-  radiationSticker = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  radiationSticker = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, toneMapped: false });
   return radiationSticker;
 }
 
@@ -117,6 +127,15 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     const glass = pane(g, finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH);
     glass.name = '透明观察窗';
     glass.userData.doorGlass = 'vision';
+    const stickerGap = .02;
+    if (design.medicalSlide && height > openingTop + 2 * stickerGap) {
+      const size = Math.min(.30, height - openingTop - 2 * stickerGap);
+      for (const side of [-1, 1]) {
+        const sticker = pane(g, radiationMaterial(), glass.position.x, openingTop + stickerGap + size / 2,
+          side * .028, size, size, side < 0 ? Math.PI : 0);
+        sticker.name = '当心电离辐射';
+      }
+    }
   } else block(g, design.body, 0, height / 2, 0, width, height, .052);
   if (design.kind === 'shaft') {
     g.userData.shaftDoor = true;
@@ -138,16 +157,6 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
   }
   if (['or', 'dsa', 'shielded'].includes(design.kind) && !design.medicalSlide) {
     for (const side of [-1, 1]) block(g, MAT.steel, width * .32, 1.02, side * .029, .085, .26, .008);
-  }
-  if (design.kind === 'shielded') {
-    for (const side of [-1, 1]) {
-      const stickerWidth = Math.min(.34, width * .48);
-      const sticker = new THREE.Mesh(new THREE.PlaneGeometry(stickerWidth, .42), radiationMaterial());
-      // Keep the warning on the opaque upper panel, clear of the vision pane.
-      sticker.position.set(0, 1.98, side * .033);
-      if (side < 0) sticker.rotation.y = Math.PI;
-      g.add(sticker);
-    }
   }
   return g;
 }

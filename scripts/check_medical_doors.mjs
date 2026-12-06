@@ -2,11 +2,15 @@
 export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const b = h.built[1], assemblies = [];
+  const stickerName = '当心电离辐射';
+  let radiationStickers = 0;
   for (const world of h.built) world.group.traverse(node => {
     if (node.userData.medicalSlide) assemblies.push({ node, world });
+    if (node.name === stickerName) radiationStickers++;
   });
   assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
+  assert(radiationStickers === 2 * assemblies.length, '电离辐射贴纸只装在五樘横拉门的两面');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
     walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
@@ -66,6 +70,16 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
       '横拉门必须沿原图门洞保留净宽');
     const track = node.getObjectByName('横拉门上导轨');
     assert(leaf && track && door.controls.length === (footSwitch ? 2 : 0), '横拉门缺少单扇、导轨或对应脚踏开关');
+    const stickers = leaf.children.filter(o => o.name === stickerName);
+    const glass = leaf.getObjectByName('透明观察窗');
+    assert(glass && stickers.length === 2 && stickers[0].position.z * stickers[1].position.z < 0,
+      '横拉门贴纸须随门扇移动，观察窗两面各一张：' + door.label);
+    for (const sticker of stickers) {
+      const { x, y, z } = sticker.position;
+      assert(Math.abs(x - glass.position.x) < .001 && y - sticker.scale.y / 2 > glass.position.y + glass.scale.y / 2 + .022
+        && y + sticker.scale.y / 2 + leaf.position.y < height + .025 && Math.cos(sticker.rotation.y) * z > .026
+        && sticker.material.alphaTest > 0, '贴纸须朝外并完整落在观察窗正上方的实心门板：' + door.label);
+    }
     const closedBox = new THREE.Box3().setFromObject(leaf).applyMatrix4(node.matrixWorld.clone().invert());
     assert(closedBox.min.x < -width / 2 - .039 && closedBox.max.x > width / 2 + .039
       && closedBox.max.y > height + .024 && closedBox.min.y >= .007 && closedBox.min.y < .009,
@@ -254,7 +268,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     warnings.push(o.userData.sign.title);
   });
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');
-  return { ...counts, washSwingModes: 2, dsaSwingModes: 2, greenDisplays: warnings.length, displayRays };
+  return { ...counts, radiationStickers, washSwingModes: 2, dsaSwingModes: 2, greenDisplays: warnings.length, displayRays };
 }
 
 export function checkMedicalTrackRendering(h, THREE) {
