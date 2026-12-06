@@ -62,7 +62,7 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
     lightwellRays: 0, courtFloorRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0,
-    northReturns: 0, northeastRays: 0,
+    northReturns: 0, northeastRays: 0, basementWestRays: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -80,6 +80,18 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const basement = h.facade.getObjectByName('B1 框架');
   assert(basement.position.y === -4.5 && Math.abs(ray([23, -4, 13], [0, -1, 0], 1, basement)[0]?.point.y + 4.5) < .002,
     '地下层须有 −4.500 m 实际楼面');
+  const westEdge = profile => profile.footprint.flatMap(([outer]) => outer)
+    .filter(([x]) => x === 5.878).map(([, z]) => z).sort((a, b) => a - b);
+  const basementWest = JSON.stringify(westEdge(profiles.get(0)));
+  for (let floor = 4; floor <= 14; floor++)
+    assert(basementWest === '[-0.124,15.688]' && basementWest === JSON.stringify(westEdge(profiles.get(floor))),
+      `B1 西墙须与 ${floor}F 齐平`);
+  for (const z of [1.2, 8.3, 14.8]) {
+    const wall = ray([5.45, -3, z], [1, 0, 0], .8, basement)[0];
+    assert(wall && Math.abs(wall.point.x - 5.878) < .002 && !h.basement.collision.clear(3.5, z),
+      `B1 西侧不得保留旧梯厅凸出：${z}`);
+    result.basementWestRays++;
+  }
   const lowAxes = new Set(h.built[2].floor.windows.filter(w => w.outside && w.type === 'window')
     .map(w => JSON.stringify([w.a, w.b])));
   for (let floor = 4; floor <= 16; floor++) {

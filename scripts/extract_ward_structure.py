@@ -30,6 +30,8 @@ EAST_END = [
     (63.122, 5.19), (65.132, 5.19), (65.132, 6.354), (66.102, 6.354),
     (66.102, 14.52), (65.22, 14.52), (65.22, 15.72), (60.046, 15.72),
 ]
+WEST_WALL = 5.878
+WEST_CORNER = [(16.387, 22.602), (9.446, 15.688), (WEST_WALL, 15.688)]
 SOUTH = 24.72
 SLOT = (31.202, 22.74, 38.401, SOUTH)
 WALL = .24
@@ -43,9 +45,9 @@ def shape(polygons):
 def contours(court):
     def ward(north):
         # The old west lift annex is omitted at the straight 4F wall.
-        return Polygon([(5.878, -.124), *north, *EAST_END,
+        return Polygon([(WEST_WALL, -.124), *north, *EAST_END,
                         (53.31, 22.458), (53.31, SOUTH), (16.387, SOUTH),
-                        (16.387, 22.602), (9.446, 15.688), (5.878, 15.688)])
+                        *WEST_CORNER])
 
     # The photo shows six window bays east of the shallow north-facing step.
     # Its corner lies between the 40.1975 and 43.8 m window axes.
@@ -54,13 +56,14 @@ def contours(court):
     # The photo shows the 15F rear wall inboard of the standard wards.
     # Keep the west stair head; do not copy the old 15F north expansion.
     fifteen = ward([(16.919, -.124), (16.919, .475), (63.122, .475)])
-    west16 = box(5.878, -.124, 16.919, 5.88)
+    west16 = box(WEST_WALL, -.124, 16.919, 5.88)
     east16 = Polygon([(33.84, 1.55), (63.122, 1.55), *EAST_END,
                       (60.046, 14.517), (33.84, 14.517)])
-    basement = Polygon([(-.378, 3.179), (2.878, 3.179), (2.878, -.124), (16.81, -.124),
+    # Align the basement's west wall and shoulder with the wards; the old
+    # shaft/lobby outline does not extend the revised basement westwards.
+    basement = Polygon([(WEST_WALL, -.124), (16.81, -.124),
                         (16.81, .516), (63.122, .516), *EAST_END,
-                        (53.324, 23.561), (16.386, 23.561), (16.386, 21.43),
-                        (9.469, 14.513), (-.378, 14.513)])
+                        (53.324, 23.561), (16.387, 23.561), *WEST_CORNER])
     x, z, right, south = SLOT
     slot = box(x, z, right, south + .05)
     return [('-1F', [0], basement),
@@ -115,7 +118,7 @@ def ward_windows(footprint, columns, podium, top):
                     candidates = north
                 elif a[1] == b[1] and z in (SOUTH, SLOT[1]):
                     candidates = south
-                elif a[0] == b[0] == 5.878:
+                elif a[0] == b[0] == WEST_WALL:
                     candidates = west
                 else:
                     candidates = [w for w in standard if edge.distance(LineString([w['a'], w['b']])) < .4]
