@@ -62,7 +62,7 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
     lightwellRays: 0, courtFloorRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0,
-    northReturns: 0, northeastRays: 0, basementWestRays: 0,
+    northReturns: 0, northeastRays: 0, westRays: 0, northwestRays: 0, basementWestRays: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -123,9 +123,9 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     const extra = windows.filter(w => w.id === 'northeast-small');
     assert(extra.length === (floor <= 15 ? 1 : 0) && extra.every(w => w.a[1] === 5.19 && w.b[1] === 5.19
       && w.a[0] === 64.58 && w.b[0] === 63.58), `${floor}F 东北小窗须落在内侧北向墙面`);
-    const wall = '塔楼白色外墙';
+    const wall = '塔楼白色外墙', glass = '塔楼外观反射窗';
     for (const [x, z, dx, dz, material] of [
-      [64.34, 4.84, 0, 1, floor <= 15 ? '塔楼外观反射窗' : wall],
+      [64.34, 4.84, 0, 1, floor <= 15 ? glass : wall],
       [65.62, 6.01, 0, 1, wall],
       [65.48, 5.77, -1, 0, wall],
       [63.47, 3, -1, 0, wall],
@@ -133,6 +133,25 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
       const hit = ray([x, y + 1.68, z], [dx, 0, dz], .65)[0];
       assert(hit?.object.material.name === material, `${floor}F 东北窗洞或相邻实墙错误：${x}, ${z}`);
       result.northeastRays++;
+    }
+    for (const x of [7.39, 10.80, 13.87]) {
+      const north = ray([x, y + 1.68, -.47], [0, 0, 1], .65)[0];
+      assert(north?.object.material.name === glass, `${floor}F 西北北向三列窗须对齐低层窗轴`);
+      result.northwestRays++;
+    }
+    const west = windows.filter(w => w.a[0] === 5.878 && w.b[0] === 5.878);
+    assert(west.length === (floor <= 15 ? 3 : 1) && west.every(w => w.panes === 2), `${floor}F 西墙窗列错误`);
+    if (floor <= 15) {
+      const diagonal = windows.filter(w => w.id?.startsWith('southwest-diagonal'));
+      assert(diagonal.length === 2 && diagonal.every(w => w.panes === 3), `${floor}F 西南斜面须有两组宽窗`);
+      for (const [x, z, dx, dz, material] of [
+        [5.53, 3.25, 1, 0, glass], [5.53, 6.25, 1, 0, glass], [5.53, 9.25, 1, 0, glass],
+        [5.53, 12.28, 1, 0, wall], [7.32, 16.04, 0, -1, glass], [16.10, 23.85, 1, 0, wall],
+      ]) {
+        const hit = ray([x, y + 1.68, z], [dx, 0, dz], .68)[0];
+        assert(hit?.object.material.name === material, `${floor}F 西侧窗列或西南返面错误：${x}, ${z}`);
+        result.westRays++;
+      }
     }
     for (const poly of footprint) for (const [a, b] of polygonEdges(poly)) {
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);

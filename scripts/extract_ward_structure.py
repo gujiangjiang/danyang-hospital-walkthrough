@@ -37,6 +37,18 @@ SLOT = (31.202, 22.74, 38.401, SOUTH)
 WALL = .24
 BASEMENT_STOPS = {'DT3', 'DT5', 'JZ1', 'JZ2'}
 
+# The west tower wall has three separate lights toward its north end.
+# Around the southwest corner, the short face has one narrow window, and the
+# long chamfer has two wide openings separated by a solid pier.
+WEST_PHOTO_WINDOWS = [
+    ('west-north', (WEST_WALL, 2.85), (WEST_WALL, 4.45), 2),
+    ('west-middle', (WEST_WALL, 5.85), (WEST_WALL, 7.45), 2),
+    ('west-south', (WEST_WALL, 8.85), (WEST_WALL, 10.45), 2),
+    ('southwest-short', (6.78, 15.688), (8.58, 15.688), 2),
+    ('southwest-diagonal-west', (10.899, 16.957), (13.140, 19.171), 3),
+    ('southwest-diagonal-east', (13.730, 19.755), (16.077, 22.074), 3),
+]
+
 
 def shape(polygons):
     return union_all([Polygon(ring, holes) for ring, *holes in polygons])
@@ -103,7 +115,6 @@ def ward_windows(footprint, columns, podium, top):
     # Where the lower podium extends farther south, use the same opposite bay
     # on the column grid. The 3F double-wide south opening spans two such bays.
     south += [w for w in north if w['a'][0] < 38 and not any(abs(w['a'][0] - s['a'][0]) < .02 for s in south)]
-    west = [w for w in standard if w['a'][0] == w['b'][0] == -1.8]
     openings = []
 
     for polygon in polies(footprint):
@@ -114,12 +125,14 @@ def ward_windows(footprint, columns, podium, top):
                 if edge.length < .9:
                     continue
                 x, z = a
+                # Do not project the podium's continuous west window or its
+                # small courtyard apertures onto these photographed tall faces.
+                if a[0] == b[0] == WEST_WALL or (max(x, b[0]) <= 16.45 and min(z, b[1]) >= 15.6):
+                    continue
                 if a[1] == b[1] and z in (-1.308, -.475, .475, 1.55):
                     candidates = north
                 elif a[1] == b[1] and z in (SOUTH, SLOT[1]):
                     candidates = south
-                elif a[0] == b[0] == WEST_WALL:
-                    candidates = west
                 else:
                     candidates = [w for w in standard if edge.distance(LineString([w['a'], w['b']])) < .4]
 
@@ -143,6 +156,13 @@ def ward_windows(footprint, columns, podium, top):
                     openings.append({'a': p, 'b': q, 'panes': 2 if narrowed else math.ceil(width / 1.30),
                                      'sill': 1.19 if narrowed else .86, 'head': 2.52,
                                      'source': w['evidence'][0], 'axis': [w['a'], w['b']]})
+    perimeter = footprint.boundary.buffer(.002)
+    for name, a, b, panes in WEST_PHOTO_WINDOWS:
+        if not perimeter.covers(LineString([a, b])):
+            continue  # The partial 16F outline only contains the northern light.
+        assert span_box(a, b, .62).intersection(columns).area < .005, name
+        openings.append({'a': list(a), 'b': list(b), 'panes': panes, 'sill': .86, 'head': 2.52,
+                         'source': '西南及西北实拍', 'id': name})
     if not top:
         # The photo shows blank folds adjoining the wide east window. The
         # narrow light is on the next north wall, set back to z=5.19. Its east
