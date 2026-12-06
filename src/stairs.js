@@ -9,12 +9,6 @@ import ward from './ward-structure.json';
 
 const HALF = STOREY / 2, STEPS = 14;
 const LEVELS = [0, 1, 2, 3, 4].map(floorElevation);
-// B1 walls meet the 1F slab at y=0. Their top faces would overlap the
-// finished floor across the real stair doorways, producing a flickering band.
-const basementWallGeometry = new THREE.BoxGeometry(1, 1, 1);
-basementWallGeometry.setIndex([...basementWallGeometry.index.array]
-  .filter(index => basementWallGeometry.getAttribute('normal').getY(index) < .5));
-basementWallGeometry.clearGroups();
 const rect = ([x, z, X, Z]) => [[x, z], [X, z], [X, Z], [x, Z]];
 const inside = (s, x, z) => {
   const [a, b, c, d] = s.bounds;
@@ -145,33 +139,46 @@ function flight(group, s, lane, base) {
 }
 
 function reservedRoom(group, s, y, top) {
-  const [x, z, X, Z] = s.bounds;
+  // B1 meets 建筑14; 4F meets 建筑16. The navigation bounds/old turn are
+  // deliberately conservative and must never become another inner wall.
+  const ring = s.enclosures[top ? 2 : 0], [x, z] = ring[0], Z = ring.at(-1)[1];
+  // Offset adjoining faces together so the actual CAD chamfer and LT2's
+  // column notch have shared, mitred corners rather than overlapping boxes.
+  const normals = ring.map((a, i) => {
+    const b = ring[(i + 1) % ring.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
+  });
+  const outer = ring.map((p, i) => {
+    const a = normals[(i + ring.length - 1) % ring.length], b = normals[i];
+    const amount = .14 / (1 + a[0] * b[0] + a[1] * b[1]);
+    return [p[0] + (a[0] + b[0]) * amount, p[1] + (a[1] + b[1]) * amount];
+  });
   const standalone = !ward.towerStairs.includes(s.id);
   const height = top ? STOREY - .29 : STOREY;
-  const middle = (z + Z) / 2, doorW = 1.05, doorH = 2.15;
+  const middle = (s.bounds[1] + s.bounds[3]) / 2, doorW = 1.05, doorH = 2.15;
   const room = new THREE.Group();
   room.name = `${s.id} · ${top ? '4F' : 'B1'} 预留楼梯间`;
   room.position.y = y;
   group.add(room);
-  const wall = (...dimensions) => {
-    const mesh = block(room, MAT.wall, ...dimensions);
-    if (!top && mesh) mesh.geometry = basementWallGeometry;
+  const wall = (polygon, low, high) => {
+    const mesh = prism(room, polygon, low, high, MAT.wall);
+    // B1 walls meet the first-floor doorway/slab. Omit their shared upward
+    // cap to retain one finished floor surface, as for the CAD stair heads.
+    if (!top && high === STOREY) {
+      const geometry = mesh.geometry, normal = geometry.getAttribute('normal');
+      geometry.setIndex(Array.from({ length: normal.count }, (_, i) => i).filter(i => normal.getY(i) < .5));
+      geometry.clearGroups();
+    }
   };
   if (standalone && top) {
     surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
-    prism(room, [rect([x - .14, z - .14, X + .14, Z + .14])], height, STOREY, MAT.concrete);
+    prism(room, [outer], height, STOREY, MAT.concrete);
   }
-  wall((x + X) / 2, height / 2, z - .07, X - x + .28, height, .14);
-  wall((x + X) / 2, height / 2, Z + .07, X - x + .28, height, .14);
-  // Follow LT1's chamfer rather than crossing the diagonal exterior wall.
-  for (let i = 1; i < s.turn.length - 1; i++) {
-    const [a, b] = s.turn[i], [c, d] = s.turn[i + 1];
-    const length = Math.hypot(c - a, d - b);
-    wall((a + c) / 2, height / 2, (b + d) / 2, length, height, .14, -Math.atan2(d - b, c - a));
-  }
-  for (const [lo, hi] of [[z, middle - doorW / 2], [middle + doorW / 2, Z]])
-    wall(x - .07, height / 2, (lo + hi) / 2, .14, height, hi - lo);
-  wall(x - .07, (doorH + height) / 2, middle, .14, height - doorH, doorW);
+  const southDoor = middle + doorW / 2, northDoor = middle - doorW / 2;
+  const doorway = [...outer, [outer.at(-1)[0], southDoor], [x, southDoor],
+    ...[...ring].reverse(), [x, northDoor], [outer[0][0], northDoor]];
+  wall([doorway], 0, doorH);
+  wall([outer, [...ring].reverse()], doorH, height);
   const door = new THREE.Group();
   door.name = `${s.id} · ${top ? '4F' : 'B1'} 外门（预留锁定）`;
   door.position.set(x, 0, middle); door.rotation.y = Math.PI / 2;
@@ -226,7 +233,7 @@ export function createStaircases(scene, basement) {
   for (const s of stairwells) {
     const firstFloor = s.firstFloor ?? 0;
     for (const base of LEVELS.slice(firstFloor, -1)) {
-      const enclosure = base >= 0 ? s.enclosures[Math.round(base / STOREY)] : null;
+      const enclosure = s.enclosures[Math.max(0, Math.round(base / STOREY))];
       group.add(stairFlight(s, base, enclosure));
     }
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;

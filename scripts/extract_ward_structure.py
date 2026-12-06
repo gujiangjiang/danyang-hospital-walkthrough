@@ -252,6 +252,36 @@ def podium_connections(podium, fourth_floor, shafts, stairs):
             'podiumRoof': encode(set_precision(roof, .001), .005)}
 
 
+def align_stair_end_walls(data, stairs):
+    """Give B1/4F shared wall thickness to one measured stair enclosure.
+
+    The old frame's 300 mm north wall reaches z=.176 inside LT2's .120
+    clear face; DT5's north shaft wall also overlaps its south enclosure.
+    Keep the rest of those walls behind the new 140 mm lining, including
+    their external faces. Save the registered source for repeatable updates.
+    """
+    for profile in data['profiles']:
+        if profile['floors'] not in ([0], [4]):
+            continue
+        index = 0 if profile['floors'] == [0] else 2
+        ends = [s for s in stairs if s['id'] in data['towerStairs']]
+        inner = union_all([Polygon(s['enclosures'][index]) for s in ends])
+        outer = inner.buffer(.14, join_style=2)
+        source = profile.setdefault('endStairReference',
+                                    {key: profile[key] for key in ('bands', 'cores', 'columns')})
+        for key in ('bands', 'cores'):
+            profile[key] = [{**band, 'polygons': encode(set_precision(shape(band['polygons']).difference(outer), .001), .004)}
+                            for band in source[key]]
+        profile['columns'] = encode(set_precision(shape(source['columns']).difference(outer), .001), .004)
+        doorways = []
+        for stair in ends:
+            x, north, _, south = stair['bounds']
+            z = (north + south) / 2
+            doorways.append(span_box((x, z - .525), (x, z + .525), .55))
+        profile['endStairWalls'] = encode(set_precision(outer.difference(inner).difference(union_all(doorways)), .001))
+    return data
+
+
 def extract(pdf_dir, podium):
     court = Polygon(podium[0]['court'])
     refs, profiles, roofs = {}, [], {}
@@ -351,6 +381,7 @@ def main():
         data['roofs']['0'] = basement_roof(podium, by_floor[0])
     else:
         data = extract(args.pdf_dir, podium)
+    data = align_stair_end_walls(data, json.loads((ROOT / 'src/stairs.json').read_text()))
     args.output.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     for profile in data['profiles']:
         print(f'{profile["floors"]}: {shape(profile["footprint"]).area:.1f} m² · {len(profile["columns"])}柱')

@@ -67,14 +67,20 @@ export function checkStairEntries(h, THREE) {
       assert(room, '缺少B1预留楼梯间');
       let walls = 0;
       room.traverse(mesh => {
-        if (!mesh.isMesh || mesh.scale.y !== 4.5) return;
-        const normal = mesh.geometry.getAttribute('normal');
-        assert([...mesh.geometry.index.array].every(index => normal.getY(index) < .5),
+        if (!mesh.isMesh) return;
+        const positions = mesh.geometry.getAttribute('position'), normal = mesh.geometry.getAttribute('normal');
+        const indices = mesh.geometry.index ? [...mesh.geometry.index.array]
+          : Array.from({ length: positions.count }, (_, i) => i);
+        const top = indices.filter(index => positions.getY(index) > 4.499);
+        if (!top.length) return;
+        // The continuous mitred enclosure is an actual polygon, so inspect
+        // its vertices instead of relying on a scaled unit-box convention.
+        assert(top.every(index => normal.getY(index) < .5),
           'B1墙顶不能与一层地面重合');
-        assert(mesh.geometry.index.count >= 24, 'B1围护墙须保留侧面');
+        assert(indices.filter(index => Math.abs(normal.getY(index)) < .5).length >= 24, 'B1围护墙须保留侧面');
         walls++;
       });
-      assert(walls >= 4, 'B1楼梯围护墙缺失'); result.basementWalls += walls;
+      assert(walls >= 1, 'B1楼梯围护墙缺失'); result.basementWalls += walls;
     }
     h.go(1, 10.939, 3.05, 10.939, 1.8, 0, -1.1);
     const door = h.built[0].doors.find(d => Math.hypot(d.x - 10.939, d.z - 2.701) < .02);

@@ -228,7 +228,7 @@ export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(
   id, y: floorElevation(id), title: id === 0 ? '地下层框架' : '住院楼框架',
   source: `2019 参考 · ${profile.reference}`, structure: true,
   slab: profile.slab, columns: profile.columns, windows: profile.windows,
-  walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons],
+  walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons, ...(profile.endStairWalls ?? [])],
   lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
   stairs: stairwells.filter(stair => id >= (stair.firstFloor ?? 0) && (id <= 4 || ward.towerStairs.includes(stair.id))),
   doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [],

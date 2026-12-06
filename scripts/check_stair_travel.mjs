@@ -89,8 +89,8 @@ export function checkLandingEnclosureJoints(h, THREE, stairs) {
       }
       result.platforms++;
     }
-    const [a, b, , d] = s.bounds, loop = [[a, b], ...s.turn, [a, d]];
     for (const level of s.firstFloor === 1 ? ['4F'] : ['B1', '4F']) {
+      const loop = s.enclosures[level === 'B1' ? 0 : 2];
       const room = h.staircases.group.getObjectByName(`${s.id} · ${level} 预留楼梯间`);
       for (let i = 0; i < loop.length; i++) {
         const p = loop[i], q = loop[(i + 1) % loop.length], dx = q[0] - p[0], dz = q[1] - p[1], length = Math.hypot(dx, dz);
