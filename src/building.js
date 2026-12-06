@@ -16,6 +16,7 @@ import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from '.
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
+import { buildColonnade } from './colonnade.js';
 
 const publicHalls = {
   1: [
@@ -156,6 +157,7 @@ function walls(group, floor, collision, recesses) {
   }
   for (const [index, poly] of floor.columns.entries()) {
     if (floor.canopyColumnIndices?.includes(index)) continue;
+    if (floor.openColonnade?.columnIndices.includes(index)) { collision.add(poly); continue; }
     const exterior = onExterior(poly, materialEnvelope);
     const top = bordersStair(poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
@@ -607,6 +609,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   yield group;
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor)];
   walls(still, floor, collision, recesses);
+  buildColonnade(still, floor, collision);
   yield group;
   glazing(still, floor, collision);
   buildClinicalShell(still, floor, collision);
@@ -646,11 +649,18 @@ export function buildFloorEnvelope(floor) {
     sides(envelope, poly, -.29, 0, finish.cladding);
     surface(envelope, poly, -.29, finish.cladding, 2, true);
   }
-  for (const poly of [...floor.walls, ...floor.columns]) {
+  for (const poly of [...floor.walls, ...floor.columns.filter((p, i) => !floor.canopyColumnIndices?.includes(i)
+    && !floor.openColonnade?.columnIndices.includes(i))]) {
     const faces = enclosureFaces(poly, facade).filter(face => face.outside || face.stair);
     drawSides(envelope, faces, 0, skinTop, MAT.wall);
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
+  for (const poly of floor.terraceRoofs ?? []) {
+    surface(envelope, poly, STOREY, MAT.concrete, 2);
+    sides(envelope, poly, STOREY - .29, STOREY, finish.cladding);
+    surface(envelope, poly, STOREY - .29, finish.cladding, 2, true);
+  }
+  buildColonnade(envelope, floor, collision);
   glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside), glazingJoints: [] }, new CollisionMap(floor.slab));
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);

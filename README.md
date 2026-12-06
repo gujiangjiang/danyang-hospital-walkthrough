@@ -48,7 +48,7 @@
 - 抢救大厅的胸痛、心肺、卒中床位牌移至床尾；清创室设清创推车、床旁围帘和靠实墙安装的玻璃器械操作柜，上浅下深，带抽屉与操作台面。
 - 一层探视门厅与病员电梯厅连为开放空间；二、三层电梯厅原有双门保留。
 - 住院入口门外天花参照实景抬至约6.70 m（约1.5层），两根原图门廊柱连续接至雨篷，室内门厅双层挑空保留；急诊两处东门与住院三处玻璃门经连续无障碍微坡平台往返。地图保留实际房间「探视门厅」，门廊和平台的构造机位由独立验收脚本管理。
-- 住院楼外观补齐至15层，保留东侧折面、斜角、天井侧返边，补成列深窗、裙房退台屋面、屋顶及女儿墙；高层尺寸、窗格与屋顶为照片参照预览，外观检查机位由独立验收脚本管理。楼梯扶手在平台连续转接，梯底改为平滑实体斜面。原图依据、预览范围与验收见[外立面及楼梯复核](docs/facade-stairs-review.md)。
+- 住院楼外观补齐至15层；参照六张实景进一步完善三层西南开敞柱廊，保留柱间与顶部梁隙，补低护墙和檐口。4–15层保留东侧折角与天井，调整高层体量并补中央凹入窗带、真实楼板与矮墙、宽窄窗列、白色小面砖和灰石裙房；当前层、远景及离层释放后的外壳使用相同外观。高层尺寸和构造为照片参照预览，见[实景外立面复核](docs/photo-facade-review.md)。楼梯连续扶手与平滑梯底的原图依据及验收见[外立面及楼梯复核](docs/facade-stairs-review.md)。
 - LT1–LT3半平台靠墙侧取消栏杆，临空扶手连续；井壁、门窗上沿和柱面贯通各层，封闭非窗户空洞，并统一楼梯侧浅色柱面。三层半平台按原CAD内墙线接满，原梯段与门窗保留，支持B1–4F连续上下楼；原图、前后画面和验收见[楼梯间专项复核](docs/stair-specialist-review.md)。
 - 急诊妇科北侧药房按原图恢复发药窗口和两张发药桌，设半幅玻璃、取药开口、双电脑工位、药架与摆药核对台；地图可直接查看「急诊药房取药窗口」「急诊摆药工作区」。
 - 药房北门外恢复原图水泥平台及四级台阶，可从室内开门走到平台、沿台阶下至室外并返回；平台构造检查入口已移出公开房间目录，模型及通路保留。平台及原门廊柱的图纸依据、雨篷和室外落地预览范围，以及修复前后画面见[室外入口复核](docs/exterior-access-cad.md)。
@@ -131,6 +131,7 @@ python3 scripts/check_window_envelopes.py
 python3 scripts/check_glazing_junctions.py
 python3 scripts/check_scene.py
 python3 scripts/check_stair_cad.py
+python3 scripts/check_photo_facade_cad.py
 python3 scripts/check_clinical_cad.py
 node scripts/check_clearance.mjs
 node scripts/check_restrooms.mjs
@@ -149,6 +150,8 @@ node scripts/check_browser.mjs
 ```
 
 脚本使用独立临时浏览器配置；macOS 默认查找已安装的 Google Chrome，其他系统可用 `CHROME_PATH` 指定浏览器路径。`TEST_URL` 可指定开发地址，`TEST_ARTIFACTS` 可指定截图目录。触屏验收属于浏览器设备仿真，不替代实体手机实测。
+
+实景外立面专项可运行 `node scripts/check_photo_facade_browser.mjs`：检查柱廊开敞、塔楼凹槽、外墙接缝、远景/活跃/卸载后的外壳一致性、楼梯与乘梯，以及离线55个房间观察点。
 
 流式场景与内存专项：
 

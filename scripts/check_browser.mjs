@@ -961,12 +961,13 @@ try {
     const {polygonEdges,facadeSegments,inPolygon}=geometry;
     const {default:stairs}=await import('/src/stairs.json');
     const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
+    const {checkPhotoFacade}=await import('/scripts/check_photo_facade.mjs');
     const {checkEntranceLink}=await import('/scripts/check_outdoor.mjs');
     const {checkHandrailJoints,checkStairSoffits,checkWallSideRails}=await import('/scripts/check_stair_details.mjs');
     const {checkStairEnclosures}=await import('/scripts/check_stair_enclosures.mjs');
     const {checkStairTravel,checkLandingEnclosureJoints}=await import('/scripts/check_stair_travel.mjs');
     return {joints:checkExteriorJoints(h,THREE,polygonEdges,facadeSegments,inPolygon),
-      tower:checkUpperFacade(h,THREE,polygonEdges),entrances:checkEntranceLink(h,THREE),
+      tower:checkUpperFacade(h,THREE,polygonEdges),photoFacade:checkPhotoFacade(h,THREE),entrances:checkEntranceLink(h,THREE),
       handrails:checkHandrailJoints(h,THREE),soffits:checkStairSoffits(h,THREE,stairs),
       wallRails:checkWallSideRails(h,THREE,stairs),enclosures:checkStairEnclosures(h,THREE,stairs,geometry),
       landingJoints:checkLandingEnclosureJoints(h,THREE,stairs),travel:checkStairTravel(h,THREE,stairs)};
@@ -976,6 +977,8 @@ try {
       ['tower-full',[1,42,51.7,39,13,-.35,.66]],
       ['tower-east-chamfer',[1,70,37,56,12,-.35,.52]],
       ['tower-courtyard',[1,12.6,24,16.45,23.5,-.023,1.04]],
+      ['southwest-colonnade',[1,-7,57,13,39,-.35,.38]],
+      ['southwest-open-roof',[3,12.5,41.6,12.5,44,9,.8]],
       ['facade-setback-joint',[2,32,33,41,29.8,7,.05]],
       ['facade-approach-edge',[1,47,48.8,45.7,46.3,-.35,-.45]],
       ['inpatient-high-canopy',[1,32,38,35.2,35.4,-.04,.76]],

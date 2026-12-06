@@ -16,8 +16,9 @@ export function finishMaterials() {
   finish.ocean = paint(0x466b83, .44);
   finish.skirting = paint(0x7a827d, .55);
   finish.cladding = paint(0xe4dfd2);
+  finish.colonnadeCap = paint(0x9c9f98, .74);
   const marble = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#c4cac7'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b6b9b3'; g.fillRect(0, 0, w, h);
     for (let i = -2; i < 7; i++) {
       g.beginPath();
       for (let y = 0; y <= h; y += 4) {
@@ -28,10 +29,10 @@ export function finishMaterials() {
       g.strokeStyle = 'rgba(139,135,123,.10)'; g.lineWidth = 7; g.stroke();
       g.strokeStyle = 'rgba(139,135,123,.16)'; g.lineWidth = 1.2; g.stroke();
     }
-    g.strokeStyle = '#c6c1b7'; g.lineWidth = 1.5;
+    g.strokeStyle = '#92988f'; g.lineWidth = 2.2;
     g.strokeRect(0, 0, w, h);
   }, { repeat: [1 / 1.2, 1 / .6] });
-  finish.facadeStone = new THREE.MeshStandardMaterial({ map: marble, roughness: .48, metalness: 0 });
+  finish.facadeStone = new THREE.MeshStandardMaterial({ color: 0xc0c3bc, map: marble, roughness: .64, metalness: 0 });
   finish.facadeStone.name = '外立面大理石';
   finish.panel = paint(0xe0e8de, .54);
   finish.greenVinyl = MAT.epoxy.clone();

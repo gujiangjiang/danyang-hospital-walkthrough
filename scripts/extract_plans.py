@@ -1215,6 +1215,12 @@ def upper_facade(floors):
     floor = floors[2]
     outline = Polygon(floor['outline'][0][0])
     footprint = outline.intersection(box(15.567, -2, 68, 24.699)).difference(Polygon(floor['court']))
+    # Photos show a continuous ward slab, not the podium's small east-side
+    # service steps repeated for twelve storeys. Keep the principal CAD corner
+    # and diagonal, and recess the central south window/balcony stack.
+    footprint = footprint.difference(box(65.132, 5.19, 68, 15.731))
+    recess = {'a': [37.1, 24.699], 'b': [42.9, 24.699], 'depth': 2.40}
+    footprint = footprint.difference(box(37.1, 22.299, 42.9, 24.8)).simplify(.001, preserve_topology=True)
     wall = footprint.difference(footprint.buffer(-.26, join_style=2))
     windows, cuts = [], []
     # Traverse with the solid on the right: the left normal faces outside.
@@ -1228,26 +1234,33 @@ def upper_facade(floors):
                 length = math.dist(a, b)
                 if length < 2.1:
                     continue
-                count = max(1, int(length / 2.75))
+                recessed = abs(a[1] - 22.299) < .002 and abs(b[1] - 22.299) < .002
+                side = abs(a[0] - b[0]) < .002
+                if side and min(a[1], b[1]) >= 22.298 and any(abs(a[0] - x) < .002 for x in (37.1, 42.9)):
+                    continue  # The deep balcony returns are solid white walls.
+                count = max(1, round(length / (2.9 if recessed else 3.25 if side else 3.65)))
                 pitch = length / count
-                width = min(1.65, pitch - .70)
+                width = min(1.65 if side else 2.45, pitch - .85)
                 for i in range(count):
                     t = (i + .5) / count
                     x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
                     dx, dz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
                     left, right = (x - dx * width / 2, z - dz * width / 2), (x + dx * width / 2, z + dz * width / 2)
-                    windows.append({'a': points([left])[0], 'b': points([right])[0]})
+                    windows.append({'a': points([left])[0], 'b': points([right])[0],
+                                    'panes': 2 if side else 3, 'recessed': recessed})
                     cuts.append(span_box(left, right, .80))
     floor['exteriorTower'] = {
         'firstFloor': 4, 'lastFloor': 15, 'base': 13.5, 'storey': 3.3, 'roof': 53.1,
         'sill': .90, 'head': 2.52, 'parapet': 1.05,
         'footprint': encode(footprint), 'wallRing': encode(wall),
         'piers': encode(wall.difference(union_all(cuts))), 'windows': windows,
+        'recesses': [recess],
         'podiumParapet': encode(Polygon(floor['structureSlab'][0][0], [floor['court']])
                                .difference(Polygon(floor['structureSlab'][0][0], [floor['court']])
                                            .buffer(-.20, join_style=2)).difference(footprint.buffer(.003))),
-        'evidence': ['建筑16住院主体平面、东侧折面与斜角、原天井', '用户提供的现实外观照片：白色塔楼、灰色基座、规则窗列'],
-        'preview': '4–15F层高、塔楼范围、窗格与屋顶为照片参照的外观预览，无高层施工立面图；内部不开放',
+        'evidence': ['建筑16住院主体平面、东侧折面与斜角、原天井',
+                     '2026-12-06用户六张实景：白色小面砖塔楼、灰石裙房、宽窄窗列、中央凹入窗带及三层开敞梁架'],
+        'preview': '4–15F采用3.3m估算层高；高层体量、凹槽2.4m深度、窗格及屋顶为照片参照预览，不能从透视照片量得施工尺寸；内部不开放',
     }
     # A short preview forecourt joins the CAD apron to the existing site, so
     # the exterior can be viewed at walking height rather than by a debug camera.
@@ -1261,6 +1274,41 @@ def upper_facade(floors):
         {'id': 'courtyard-view', 'name': '内庭院 · 天井侧外观', 'kind': 'inpatient',
          'polygon': [floors[0]['court']], 'y': -.023, 'ground': True,
          'preview': '复用现有天井地面，供外立面观察'},
+    ]
+
+
+def southwest_colonnade(floors):
+    """建筑16 roof outline/columns plus the user's open third-floor pergola."""
+    floor = floors[2]
+    # Original roof: 5280 + 5100 + 6600-ish structural bays. The three front
+    # columns are COLUMN2232, 2107 and 2208. Never duplicate their CAD solids.
+    roof = box(5.831, 39.762, 21.15, 43.904)
+    floor['openColonnade'] = {
+        'floor': 3, 'deck': encode(roof)[0], 'base': 9,
+        'posts': [[8.809, 43.715], [14.399, 43.719], [21.189, 43.719]],
+        'intermediatePosts': [[11.60, 43.719], [17.794, 43.719]],
+        'columnIndices': [i for i, p in enumerate(floor['columns'])
+                          if 43.4 < Polygon(p[0]).centroid.y < 44.0
+                          and 8.4 < Polygon(p[0]).centroid.x < 20.5],
+        'front': [[5.89, 43.719], [21.189, 43.719]],
+        'return': [[5.89, 39.521], [5.89, 43.719]],
+        'rear': [[5.89, 39.521], [21.189, 39.521]],
+        'crossBeams': [5.89, 8.809, 11.60, 14.399, 17.794, 21.189],
+        'parapet': 1.10, 'beamBottom': 3.43, 'beamTop': 4.50,
+        'beamDepth': .46, 'postWidth': .402,
+        'evidence': ['建筑16西南屋面标注、原柱COLUMN2232/2107/2208及屋面边线',
+                     '用户实景第2/3/4/5张：矮墙上开敞柱廊、上部连续框梁与露天梁隙'],
+        'preview': '主柱位及屋面范围参考原CAD；梁高、截面、两根补充细柱、横梁和侧墙为实景参照预览',
+    }
+    # Continuous L profiles have one top face at the corner, rather than two
+    # coplanar overlapping boxes. The east end meets the original room column.
+    corner = LineString([(5.89, 39.521), (5.89, 43.719), (21.39, 43.719)])
+    floor['openColonnade']['profiles'] = [
+        {'polygons': encode(corner.buffer(depth / 2, cap_style=2, join_style=2)),
+         'low': low, 'high': high, 'cap': cap}
+        for depth, low, high, cap in [(.24, 0, 1.10, False), (.32, 1.10, 1.18, True),
+                                      (.46, 3.43, 4.50, False), (.54, 4.32, 4.40, True),
+                                      (.60, 4.44, 4.525, True)]
     ]
 
 
@@ -1289,6 +1337,7 @@ def main():
     exterior_structure(floors)
     inpatient_plaza(floors)
     upper_facade(floors)
+    southwest_colonnade(floors)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'gridSpan': 65.1, 'scale': METRES_PER_POINT, 'floors': floors},
                                       ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

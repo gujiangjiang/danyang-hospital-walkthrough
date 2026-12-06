@@ -358,7 +358,7 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
   const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, sharedCanopyRecords: 0, exterior: 0, stairFaces: 0, clinicalFaces: 0,
+  const counts = { columns: 0, sharedCanopyRecords: 0, colonnadeRecords: 0, exterior: 0, stairFaces: 0, clinicalFaces: 0,
     flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
@@ -382,6 +382,10 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
     for (const [index, polygon] of b.floor.columns.entries()) {
       counts.columns++;
       if (b.floor.canopyColumnIndices?.includes(index)) { counts.sharedCanopyRecords++; continue; }
+      // These original free-standing roof columns now have their complete
+      // stone surfaces and height verified by checkPhotoFacade, not indoor
+      // skirting/guard bands on a nominal slab boundary outside the room.
+      if (b.floor.openColonnade?.columnIndices.includes(index)) { counts.colonnadeRecords++; continue; }
       const ring = [...polygon[0]];
       if (ring.reduce((sum, a, i) => {
         const c = ring[(i + 1) % ring.length]; return sum + a[0] * c[1] - a[1] * c[0];
