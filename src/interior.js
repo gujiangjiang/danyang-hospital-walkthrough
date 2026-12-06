@@ -129,7 +129,7 @@ export function buildCashierWindow(group, floor, window, collision) {
 
     onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.21, Math.PI);
     onObject(g, prop.officeChair(), x + .11, 0, -.86);
-    placePhone(g, side < 0 ? 'cashier-accessible' : 'cashier-main', x - .52, sill + .006, .06, Math.PI);
+    if (side > 0) placePhone(g, 'cashier-main', x - .52, sill + .006, .06, Math.PI);
     placePrinter(g, side < 0 ? 'cashier-accessible' : 'cashier-main', x - .36, sill + .006, -.22,
       Math.PI, .86, 'opposite-end');
   }
@@ -152,7 +152,8 @@ function counter(width, name, theme, pods = 2) {
     const x = (i - (pods - 1) / 2) * Math.min(width / pods, 1.5);
     onObject(g, prop.computer({ scale: .82 }), x, 1.096, .063, Math.PI);
     onObject(g, prop.officeChair(), x, 0, -.70);
-    placePhone(g, `counter-${name}-${i + 1}`, x + .38, 1.096, -.06, Math.PI);
+    // One shared phone serves the counter, including counters with several workstations.
+    if (i === 0) placePhone(g, `counter-${name}-1`, x + .38, 1.096, -.06, Math.PI);
   }
   return g;
 }
@@ -314,7 +315,7 @@ function furnishPediatrics({ group, place }, floor) {
     const computer = prop.computer({ scale: .84 });
     computer.name = '急诊儿科 · 电脑';
     onObject(desk, computer, side * (deskZ - chairZ), .755, -.145);
-    placePhone(desk, `pediatrics-${side < 0 ? 'west' : 'east'}`, side * .60, .755, -.10);
+    if (side < 0) placePhone(desk, 'pediatrics-west', side * .60, .755, -.10);
     place(desk, x, deskZ, yaw, [1.50, .695]);
 
     const returnTop = prop.desk({ w: .902, d: .400, drawers: false });

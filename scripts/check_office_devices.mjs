@@ -1,4 +1,4 @@
-export function checkOfficeDevices(h, THREE) {
+export function checkOfficeDevices(h, THREE, inPolygon) {
   const result = { printers: 0, supportRays: 0, separationChecks: 0, inventory: [], phones: 0,
     phoneSupportRays: 0, phoneSeparationChecks: 0, phoneInventory: [] };
   const required = new Set([
@@ -7,13 +7,15 @@ export function checkOfficeDevices(h, THREE) {
     'station-resuscitation', 'station-infusion', 'station-ward', 'station-eicu', 'cashier-accessible', 'cashier-main',
     'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office',
   ]);
-  const requiredPhones = new Set([...required].filter(id => id !== 'shared-office'));
-  for (let i = 1; i <= 9; i++) requiredPhones.add('office-physicians-' + i);
-  for (let i = 1; i <= 2; i++) requiredPhones.add('office-eicu-office-' + i);
+  const sharedPhones = ['shared-office', 'clinic-急诊综合科-2', 'pediatrics-east', 'cashier-accessible'];
+  const requiredPhones = new Set([...required].filter(id => !sharedPhones.includes(id)));
+  for (const id of ['office-physicians-1', 'office-eicu-office-1', 'counter-预检分诊-1', 'counter-采样-1'])
+    requiredPhones.add(id);
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const devices = [], computers = [], phones = [];
+    const phoneSpaces = new Map();
     b.group.traverse(o => {
       if (o.userData.desktopPrinter) devices.push(o);
       if (o.userData.desktopComputer) computers.push(o);
@@ -51,6 +53,13 @@ export function checkOfficeDevices(h, THREE) {
     for (const phone of phones) {
       const { id } = phone.userData.deskPhone, pos = phone.getWorldPosition(new THREE.Vector3());
       requiredPhones.delete(id);
+      const room = b.floor.rooms.findIndex(poly => inPolygon(poly, pos.x, pos.z));
+      // Cashier and sampling phones sit on fitted counters outside the extracted room polygons.
+      const space = room >= 0 ? `room-${room}` : id.startsWith('cashier-') ? 'cashier'
+        : id.startsWith('counter-采样-') ? 'sampling' : null;
+      assert(space, '无法核对固定电话所属空间：' + id);
+      assert(!phoneSpaces.has(space), '同一空间只能保留一台电话：' + id + ' / ' + phoneSpaces.get(space));
+      phoneSpaces.set(space, id);
       const inverse = phone.matrixWorld.clone().invert();
       const phoneBox = new THREE.Box3(new THREE.Vector3(-.079, .001, -.094), new THREE.Vector3(.079, .066, .094));
       for (const x of [-.065, .065]) for (const z of [-.075, .075]) {
@@ -75,8 +84,9 @@ export function checkOfficeDevices(h, THREE) {
         });
       }
       result.phones++;
-      result.phoneInventory.push({ floor: b.floor.id, id, at: pos.toArray().map(n => +n.toFixed(4)) });
+      result.phoneInventory.push({ floor: b.floor.id, id, space, at: pos.toArray().map(n => +n.toFixed(4)) });
     }
+    assert(phones.length === [17, 7, 5][b.floor.id - 1], '各层固定电话数量应为17、7、5台：' + b.floor.id);
   }
   assert(required.size === 0, '缺少要求区域的打印机：' + [...required].join(', '));
   assert(requiredPhones.size === 0, '缺少要求区域的固定电话：' + [...requiredPhones].join(', '));

@@ -19,7 +19,7 @@ export function furnishOffices(rig, floor) {
       const desk = prop.desk({ w, d });
       const pc = prop.computer({ scale: .78 });
       pc.position.set(0, .752, -.12); desk.add(pc);
-      placePhone(desk, `office-${layout.id}-${index + 1}`, .46, .7525, .02);
+      if (index === 0) placePhone(desk, `office-${layout.id}-1`, .46, .7525, .02);
       rig.place(tag(desk, '办公桌', index), x, z, yaw, [w, d]);
       const offset = layout.chairOffset || .61;
       rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * offset,
