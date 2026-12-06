@@ -1,0 +1,625 @@
+{
+  "date": "2026-12-07",
+  "version": "1.16.21",
+  "implementationCommits": {
+    "lobby": "6ae0a1f0ba5671281d06a9a154f19f5352c35752",
+    "stairEnds": "f132172ec2b68eda726f6f4b6e0b8c7d87a96b45"
+  },
+  "cadChecks": {
+    "scripts/check_plans.py": {
+      "passed": true
+    },
+    "scripts/check_scene.py": {
+      "passed": true
+    },
+    "scripts/check_lobby_cad.py": {
+      "passed": true,
+      "windowSpans": 3,
+      "fireWallSamples": 80,
+      "wallSegments": 39
+    },
+    "scripts/check_stair_cad.py": {
+      "passed": true,
+      "sourceWallSamples": 283
+    }
+  },
+  "regeneratedData": [
+    {
+      "file": "src/plan-data.json",
+      "identical": true,
+      "sha256": "af1281d016eceb687a2518a8811d9d3268de488a2056e9330311e5891f45bc4e"
+    },
+    {
+      "file": "src/ward-structure.json",
+      "identical": true,
+      "sha256": "39c7a187bdfa23e5a505bc9fb778c4fb15bf7bb49eacf732b24465a8a872268d"
+    }
+  ],
+  "lobby": [
+    {
+      "mobile": false,
+      "phases": {
+        "remote": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "active": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "released": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "entranceDoors": 3,
+        "openApproach": true
+      },
+      "screenshots": [
+        "ends-desktop-lobbyNorth.webp",
+        "ends-desktop-lobbyEast.webp",
+        "ends-desktop-lobbyWest.webp",
+        "ends-desktop-lobbyWindows.webp"
+      ],
+      "screenshotNote": "Final images captured after both lobby and stair changes, with the entry fade fully transparent."
+    },
+    {
+      "mobile": true,
+      "phases": {
+        "remote": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "active": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "released": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 36,
+          "junctionRays": 830,
+          "voidRays": 15
+        },
+        "entranceDoors": 3,
+        "openApproach": true
+      },
+      "screenshots": [
+        "ends-mobile-lobbyNorth.webp",
+        "ends-mobile-lobbyEast.webp",
+        "ends-mobile-lobbyWest.webp",
+        "ends-mobile-lobbyWindows.webp"
+      ],
+      "screenshotNote": "Final images captured after both lobby and stair changes, with the entry fade fully transparent."
+    }
+  ],
+  "stairEnds": [
+    {
+      "mobile": false,
+      "full": {
+        "ends": {
+          "rooms": 5,
+          "wallRays": 1272,
+          "seamRays": 176,
+          "singleWallRays": 88,
+          "platformRays": 34
+        },
+        "enclosure": {
+          "floors": 3,
+          "wallRays": 3023,
+          "columnRays": 100,
+          "headerRays": 521,
+          "windowRays": 33,
+          "openLandingBoundaries": 22
+        },
+        "landings": {
+          "platforms": 9,
+          "edgeRays": 262,
+          "reservedWallRays": 234
+        },
+        "travel": {
+          "routes": 6,
+          "walkingSamples": 6728,
+          "supportRays": 880,
+          "headroomRays": 880,
+          "minimumHeadroom": 2.952,
+          "groundSamples": 3
+        },
+        "entries": {
+          "entries": 7,
+          "modes": 14,
+          "walkingSamples": 4422,
+          "floorSamples": 90,
+          "basementWalls": 2
+        },
+        "thresholds": {
+          "floors": 3,
+          "frames": 72,
+          "floorPixels": 648,
+          "conflictingPixels": 0
+        },
+        "rails": {
+          "junctions": 130,
+          "railSamples": 1005,
+          "posts": 484
+        },
+        "wallRails": {
+          "landings": 11,
+          "clearRays": 610
+        },
+        "solids": {
+          "flights": 22,
+          "treads": 308,
+          "soffitSamples": 176,
+          "landingEdges": 11
+        }
+      },
+      "streamed": {
+        "ends": {
+          "rooms": 5,
+          "wallRays": 1272,
+          "seamRays": 176,
+          "singleWallRays": 88,
+          "platformRays": 34
+        },
+        "navigation": {
+          "stairRoutes": 6,
+          "stairSteps": 6728,
+          "doorModes": 6,
+          "doorwaySteps": 1458,
+          "elevatorTrips": 2
+        }
+      },
+      "screenshots": [
+        "ends-desktop-lt1.webp",
+        "ends-desktop-lt1B1.webp",
+        "ends-desktop-lt2.webp",
+        "ends-desktop-lt1Top.webp",
+        "ends-desktop-lt3Top.webp",
+        "ends-desktop-lobbyNorth.webp",
+        "ends-desktop-lobbyEast.webp",
+        "ends-desktop-lobbyWest.webp",
+        "ends-desktop-lobbyWindows.webp"
+      ]
+    },
+    {
+      "mobile": true,
+      "full": {
+        "ends": {
+          "rooms": 5,
+          "wallRays": 1272,
+          "seamRays": 176,
+          "singleWallRays": 88,
+          "platformRays": 34
+        },
+        "enclosure": {
+          "floors": 3,
+          "wallRays": 3023,
+          "columnRays": 100,
+          "headerRays": 521,
+          "windowRays": 33,
+          "openLandingBoundaries": 22
+        },
+        "landings": {
+          "platforms": 9,
+          "edgeRays": 262,
+          "reservedWallRays": 234
+        },
+        "travel": {
+          "routes": 6,
+          "walkingSamples": 6728,
+          "supportRays": 880,
+          "headroomRays": 880,
+          "minimumHeadroom": 2.952,
+          "groundSamples": 3
+        },
+        "entries": {
+          "entries": 7,
+          "modes": 14,
+          "walkingSamples": 4422,
+          "floorSamples": 90,
+          "basementWalls": 2
+        },
+        "thresholds": {
+          "floors": 3,
+          "frames": 72,
+          "floorPixels": 648,
+          "conflictingPixels": 0
+        },
+        "rails": {
+          "junctions": 130,
+          "railSamples": 1005,
+          "posts": 484
+        },
+        "wallRails": {
+          "landings": 11,
+          "clearRays": 610
+        },
+        "solids": {
+          "flights": 22,
+          "treads": 308,
+          "soffitSamples": 176,
+          "landingEdges": 11
+        }
+      },
+      "streamed": {
+        "ends": {
+          "rooms": 5,
+          "wallRays": 1272,
+          "seamRays": 176,
+          "singleWallRays": 88,
+          "platformRays": 34
+        },
+        "navigation": {
+          "stairRoutes": 6,
+          "stairSteps": 6728,
+          "doorModes": 6,
+          "doorwaySteps": 1458,
+          "elevatorTrips": 2
+        }
+      },
+      "screenshots": [
+        "ends-mobile-lt1.webp",
+        "ends-mobile-lt1B1.webp",
+        "ends-mobile-lt2.webp",
+        "ends-mobile-lt1Top.webp",
+        "ends-mobile-lt3Top.webp",
+        "ends-mobile-lobbyNorth.webp",
+        "ends-mobile-lobbyEast.webp",
+        "ends-mobile-lobbyWest.webp",
+        "ends-mobile-lobbyWindows.webp"
+      ]
+    }
+  ],
+  "stairConstructionScreenshots": {
+    "recaptured": true,
+    "actualLandingHeights": true,
+    "fadeTransparent": true,
+    "runtimeErrors": []
+  },
+  "sharedFrameWalls": [
+    {
+      "floors": [
+        0
+      ],
+      "removedIntrusion": 0.35284,
+      "remainingIntrusion": 0.0,
+      "mapWalls": 2
+    },
+    {
+      "floors": [
+        4
+      ],
+      "removedIntrusion": 0.0,
+      "remainingIntrusion": 0.0,
+      "mapWalls": 2
+    }
+  ],
+  "wardTraffic": [
+    {
+      "mobile": false,
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      }
+    },
+    {
+      "mobile": true,
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      }
+    }
+  ],
+  "offline": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "viewpoints": [
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊示教会议室",
+          "level": "2F",
+          "room": "急诊示教会议",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊值班室",
+          "level": "2F",
+          "room": "急诊值班",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 3,
+          "name": "EICU值班室",
+          "level": "3F",
+          "room": "EICU值班室",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊示教会议室",
+          "level": "2F",
+          "room": "急诊示教会议",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊值班室",
+          "level": "2F",
+          "room": "急诊值班",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        }
+      ],
+      "screenshots": [
+        "offline-desktop-lobby.webp",
+        "offline-desktop-meeting.webp",
+        "offline-desktop-duty.webp",
+        "offline-desktop-lobby-revisit.webp",
+        "offline-desktop-meeting-revisit.webp",
+        "offline-desktop-duty-revisit.webp",
+        "offline-desktop-lobby-final.webp"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "viewpoints": [
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊示教会议室",
+          "level": "2F",
+          "room": "急诊示教会议",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊值班室",
+          "level": "2F",
+          "room": "急诊值班",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 3,
+          "name": "EICU值班室",
+          "level": "3F",
+          "room": "EICU值班室",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊示教会议室",
+          "level": "2F",
+          "room": "急诊示教会议",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 2,
+          "name": "急诊值班室",
+          "level": "2F",
+          "room": "急诊值班",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "level": "1F",
+          "room": "内科住院部入口",
+          "guideClosed": true,
+          "developmentInterfaceAbsent": true
+        }
+      ],
+      "screenshots": [
+        "offline-mobile-lobby.webp",
+        "offline-mobile-meeting.webp",
+        "offline-mobile-duty.webp",
+        "offline-mobile-lobby-revisit.webp",
+        "offline-mobile-meeting-revisit.webp",
+        "offline-mobile-duty-revisit.webp",
+        "offline-mobile-lobby-final.webp"
+      ],
+      "errors": []
+    }
+  ],
+  "offlineLobbyScreenshots": {
+    "lookDirection": "up",
+    "publicUIOnly": true,
+    "initialAndCrossFloorRevisit": true,
+    "runtimeErrors": []
+  },
+  "productionBuild": {
+    "passed": true,
+    "cloudflareOutputPassed": true,
+    "assets": 1,
+    "blueprintPDFsIncluded": false
+  },
+  "artifact": {
+    "file": "dist/index.html",
+    "bytes": 1797165,
+    "sha256": "9a31f9a3da2617533f4784321e55b2717ee02d0f9640bf27aa1d3905f3c47f84",
+    "developmentInterfaceAbsent": true
+  },
+  "sourceFingerprints": {
+    "index.html": "6da5772e47990e29e3470c004765cfcc6abdca9ef10980b6b9bee884fc63edba",
+    "package-lock.json": "1dda615080a83cdbf6f6a475606b01a1c34acaf9e349b410b0e08a266291cdb1",
+    "package.json": "65e8dff89675a8d15cf82276c90f694f0d9e2ebbcf1478dc0d5869131f72795c",
+    "scripts/cad_review.py": "3b75f684d659cba2cd668061850dcef1bff52a9a09d860d1da4a8d8d508a3a54",
+    "scripts/check_lobby_browser.mjs": "2f1eef369eadec9592574009cc4473412a3837e515ea8801a975ea2b15824647",
+    "scripts/check_lobby_cad.py": "29dc86e388da6bd5206f9eea81b8ee3ca6b3ffac0a35f6f2f6916f9aea1fc657",
+    "scripts/check_lobby_enclosures.mjs": "36c49f25d58fd921bde6f2c1b7bf5f5b4dbd88048c27a3796b38b323836cacf9",
+    "scripts/check_stair_end_enclosures.mjs": "ed67c9b24fd03d177ed607cf0e5a337c31e8734877181e1339344db359ec1901",
+    "scripts/check_stair_ends_browser.mjs": "cf7ba0e11548c10ab225d26d14b62c910517cc17a99baf4ca0d1ab5747d2e5cf",
+    "scripts/check_stair_entries.mjs": "d143f09892f2bc8c022bc1d8638055a140be755d32fc2627fc4f7771ec8efbf9",
+    "scripts/check_stair_travel.mjs": "9b3ac50672a76a59f31d66ac59a82481972f904bd2cd70069e1a4986dc1e465a",
+    "scripts/check_ward_traffic.mjs": "e18c064246c48bbbb14e9a9722549ad59d3c107734e971d81eed6a5ed5422b85",
+    "scripts/extract_plans.py": "67cad2663ce8d72aab7ff80de7f982c6049216f5f89a200991f9a99049c21b2a",
+    "scripts/extract_ward_structure.py": "190add514992fa033be63150533bae3f273fc0624c6d5e00688503831545a9d3",
+    "src/.DS_Store": "1cbe58092a25da2fcb839299cff4910197b5f2058c0918944c4ab4be1a35cd8c",
+    "src/assets/hospital-logo.jpg": "017909de7fe78de189776ce6c3226b8beea30f1d1a06d0ed64134eab355559d1",
+    "src/building.js": "da7d13f86f8a347aca88c62381c65e8b962473e6e0aad1adf7b1bf8234485c85",
+    "src/clearance.js": "256b254c4bed64cb7f63681cf5ae164e94d0873d68fe3d55a9f92d70a5c380ac",
+    "src/clinic-duty-rooms.json": "1d98ad182a2946e637b9e4f9ef7edde2ecd06cda1dfa127dbe9aa03d11270660",
+    "src/clinical-insets.js": "a712bccb7fa6cd79b42186383199fc2b3f99b7fc45bf10a34738f4e1b64c39ee",
+    "src/clinical-layout.js": "3a084806080dc522fc97aaf679427f9cc67aa2bf5c354548f78db1e3f6c0f3a0",
+    "src/clinical-models.js": "2dd97d54d7f513ad5bd8045ca008894cf59ff66f954377889bbc328d142ee22c",
+    "src/clinical-shell.js": "ac5eab0370800259ad3799678815bb4e7207a7d03906e6ae8209bfc89b3c4f0d",
+    "src/clinical-wall.js": "57b93b3287d116295eb3113547ac7db21a41fd8bc6e37b5c2dd01d16c73eb99e",
+    "src/clinics.js": "4ab04704f7fd0cffb267528bd2f5a67a17babfe4bb236fde9c66847fe85ea55d",
+    "src/colonnade.js": "20edd9895cda2402da4840745be8eb8dac3874007425ea2abd9d782e2449fd88",
+    "src/contact-lighting.js": "46492fc7fcfb47386b574a0836b95dddf8fe45ff5741790c179f950017e3bff7",
+    "src/contrast-injector.js": "b25d8231c1d9a62bf130f04fb14d6f7da1b492589b83c900af3c6c9bb28edd4c",
+    "src/critical-care-bed.js": "2c783537c7984752456d3d191932fdd9609d6e1927614a3e4c5258cb7ac8da3f",
+    "src/ct-room.js": "2074d04c0fcfa5f042ea35defd8ff81426dd1a6e7deeaea0ff2e6551ebd3539b",
+    "src/doors.js": "398dc0459b29f00219f4b28afc06bcc6fb303ac422a205b536c2f79661ae68db",
+    "src/dsa-fittings.js": "a91009e37658390cad2cd6638070c7f06b53d8339e0c96c05f0a339f48d5cac2",
+    "src/dsa.js": "a230658b57ce84b321665c468bf7fdc919b7b458e5496281f03ab0f8d8f5405c",
+    "src/duty-room-layouts.json": "0bf61ddbaa4c6b07b3a472283bf486102b16c17dcf5078eef12679ca4bf10136",
+    "src/eicu-pendant.js": "a22d21cfae6fa9e1d15a1cbff0a0e7fda49455481f3fdafeae3a50ff85885b4f",
+    "src/eicu-restroom.js": "dae2351339f1bcec0fa1a11a1fe89d3da89bd5535c0cba4d134b97c99dbb6087",
+    "src/elevators.js": "0ddc15ea8d9d42e8ac1015f0e0338a679e4028ce052df6c772547e71d41bbd42",
+    "src/equipment-rooms.js": "a46a4237e6aa54fdc37358a34fbb4f88aef09e2053329f4007d44fa7125ffb6a",
+    "src/exterior.js": "87735ead90c1f039766f6bedef7d287f6c4cbd4ce8163310bb851c6d918f9719",
+    "src/facade.js": "01686aa3f2475059ed65d0864ee8cea9183b413fa977398e76067ca0aff054a9",
+    "src/finishes.js": "1b79a8dbbb3af1672a561d8ec331b2ac745a29e5ef659db76b0b9382dedbefd8",
+    "src/floor-decals.js": "fed3db12b31e63a476d82dd04dd83251015217a64b44c9fb4ce41e9d0badf0c3",
+    "src/gastric-lavage.js": "5653de6001ea80cb3147ab79888f0680ee77bf1107ac5587a2e92ccf3d266d83",
+    "src/geometry.js": "568fa73338cc42d97a35c4b3b0ef83ac4427788749cf0f050ab0f67db1cb5f6b",
+    "src/i18n.js": "450ed5dcb626b94aeac0830513301527355849a6244d0a63f0701a04e5986e9e",
+    "src/icons.js": "f9c7015e9831609eaa62547225010e46636b12bc20674a84a29fb82cadbb69d8",
+    "src/imaging-reading-layouts.json": "8631d587229a5d4c08abb2823c65bc8819f29e70aadc721f5e34419469c755dd",
+    "src/imaging-reading.js": "9c5d31f6fa5d7431ade729567488d0d1434b84dacfc86640548781c6d673edae",
+    "src/infusion-furniture.js": "31ad4f815b023c83d6cf306c6f6e224fe59861126aefde285db6a8aef810e63f",
+    "src/infusion-layout.js": "913591ae9b99711d6cc13e09bd4b018adaa9655a60b043b6fbe8a04d5d1555cc",
+    "src/interior.js": "922408ef962de62dcecb8df394257ec55baa97dc03bc7451f2a7a1bc316bf4f9",
+    "src/lobby-enclosure.js": "26e3df09e5aa0d706c2202149877433ab585b64fd7db7cecd9c81f116a1092bb",
+    "src/main.js": "ebcba7eab9239384f438e20e1e4f764e59c0668ce0f4a6c9b7f0d6716ad5ee19",
+    "src/materials.js": "a769d02f596518a182ee5c923cc30cfba7c59d3b4ef1533e8de4a9d932ade09e",
+    "src/medical-doors.js": "f87024095963b15539d0f3b0347cc1c1e3a68a8aba01edc3e659ed81ee215fe2",
+    "src/meeting-room.js": "d3b336c4d6d6402a394518a9d9786e06ca5ac1e7881076b282cdad592a6cfffc",
+    "src/nurse-stations.js": "dd92eb1e262ce3a18840d15e585ac1edafdc7c5d07adbaa0cf1babb17f2d964e",
+    "src/office-devices.js": "98444d469b2b2f883d726a92946511af92eac658525ccc1f0b0d1c301a3a1b82",
+    "src/office-layouts.json": "852464e9a78023b72c568c19fdf5d321d0a1e94ffd52ccff0c14ac5b557db24c",
+    "src/offices.js": "cb91a31edb7356496715275ac02a25dbdbc04e914e38fe93c2eebc77a3d76c6f",
+    "src/operating-room.js": "4f1fe9b55c25e63fc6a0fba280742bc0155b4f6a74b0628024321c346430a142",
+    "src/outdoor-access.js": "003e334bb56f71df1176104ad3e2283dcda14a5f065476318f0672bc32a765aa",
+    "src/pharmacy.js": "5dd26f3ceaaedf1b1a7bffc44a469ba1fe99dd39a2f153be93e4f6e60146beed",
+    "src/plan-data.json": "af1281d016eceb687a2518a8811d9d3268de488a2056e9330311e5891f45bc4e",
+    "src/plan.js": "e9923720da8228f5a1e8fe7ad83bd3e850fd743d099bee1e0736023d522ae48c",
+    "src/player.js": "2c7d8a66e0a058144366cfef4ca4c4317ff66a5b469f2635f389c8b8ebc5d04e",
+    "src/private-restrooms.js": "386084f2afd44bb080587a6a2a7d4b67274379696d9ab2fee2fc29b724e44cab",
+    "src/private-restrooms.json": "ce8be1c9617771840df867c437302c6389e6217386b27ad769e2b31073d06b53",
+    "src/props.js": "97e9410393ac00aa0f69285d5739fb546557cddbe6a66ec6b5515b07be4733e5",
+    "src/radiography.js": "2d7ebc8b8406a73b089cedcab85f0427f3fba63f25940adab3cafafc295cbed8",
+    "src/resources.js": "c4720a743ac3a085dbcdd2a98982f568fbfd2ce137fe1b669c603b5ec776147f",
+    "src/restrooms.js": "5d42e76d2e0b46fd5fa73d902917a95aa11bec55d903c9953d237c0c9b2c4113",
+    "src/routes.js": "37db0f1f003f38aa715c9e7ef67f1b418831c5084c7343d70be74fa7094dacf3",
+    "src/scrub-stations.js": "ac0518f82c8d17a2a4e724f734671d528aeeaee3a0a45deaf2f463977d7e4de6",
+    "src/service-room-layouts.json": "d4e627ebb61ad7b1e7fbc94c9fdc7bddfcbec02d0f692dc3bcc632b755a537c0",
+    "src/service-rooms.js": "9cb733eb60810512db0974a408faeb52a3be07ad11a508fd22e6c4c5affb9e8d",
+    "src/service-shafts.js": "fadebdd6563590d7eb05f0aaf6a1b116ee2d9a824361a596f4c6c88161a09948",
+    "src/sky.js": "af45d180317c82c07b93659f8f2e1ad123f12284d7455fbca228a0e30fd7221a",
+    "src/staff-furniture.js": "0f49260aeff486714b7799474a057788242302dd0857a88e1dd5544a1358a95f",
+    "src/stair-enclosure.js": "53ac31a312e732498351f4a569a5f3885e41690d7fd79d26197c45094250f510",
+    "src/stairs.js": "e1dc17ef9b9aae8429c053087efd625419c96c2065ba3d7534af885d0b5fd348",
+    "src/stairs.json": "dcb8e5221adef33e3c391c5fa8be31b6136746fd54efe3f97c105f7821abf2f3",
+    "src/streaming.js": "8f523e1a185239f308e6fcb8486725085de4c424b7ee23ca904c7858dcd8e5fe",
+    "src/styles.css": "b05b97b0ecbbbb33289fd3350afb6977fc036053bd8ad1348584392d20af29c2",
+    "src/support-room-props.js": "d7653b53028a9a8be2c73beba80d7185c6aaccb634afaac9b9b50916323445bb",
+    "src/surgical-equipment.js": "8dba186c2dba9eba2883531b2712822e0dcf086fa1c78dd496918fc4edee7553",
+    "src/surgical-light.js": "3ae4a760d2ff2866d6271ded1af155d454586bcbbb946a9d91eb142b17ab0693",
+    "src/ui.js": "9e594c01e1d55b26b8da655028e272152cf31229637f6a67a6a5713d60e70535",
+    "src/waiting-benches.js": "fd66d60f49b58d300eecc5c26feaefcbe087b53e302cc7d7f1039c2b69562fe7",
+    "src/wall-clocks.js": "2356eb9a17ec33ba97eebe9e5e14f90f35374a35385261636143ad1bf8834afe",
+    "src/wall-fixtures.js": "131a1fc4b701e793f239226b03d9925f7aaa6d4907165893a6dbd337b6bcadc5",
+    "src/ward-handrails.js": "d39e5850d489c39f29e837fb8e68e6be12ad7d440c082d2541bde159a039ac63",
+    "src/ward-structure.json": "39c7a187bdfa23e5a505bc9fb778c4fb15bf7bb49eacf732b24465a8a872268d",
+    "src/wayfinding.js": "0abfa839ecc193aaef2fea40f5db7e0a27528a9ce568652e589224299466daa3",
+    "src/window-assemblies.js": "849d2c5e166ad8cbd3a5dd05ee293dc5e69ab3af716bc555476929e44c1748a9",
+    "vite.config.js": "f576b05e5359057285ee7f397ecd1b755aac6230c22e7b6c111c2772d5f9ad45"
+  },
+  "cadFingerprints": {
+    "blueprints/建筑_14_一层平面图_A0(2).pdf": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f",
+    "blueprints/建筑_15_二层平面图_A0(2).pdf": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2",
+    "blueprints/建筑_16_三层平面图_A0(2).pdf": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+  },
+  "limitations": [
+    "Touchscreen results use Chrome device emulation, not a physical phone.",
+    "The original plans fix window horizontal dimensions; sill/head heights remain preview values."
+  ]
+}
