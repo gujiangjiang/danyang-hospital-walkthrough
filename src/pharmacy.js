@@ -136,8 +136,6 @@ export function furnishPharmacy(rig, floor) {
   }
   sign(bench, 0, .62, .365, 0, 1.31, .21, '摆药 · 核对', '', { kind: 'room', theme: 'clinical' });
   place(bench, 2.70, 6.15, 0, [1.76, .75]);
-  rig.signs.wall(2.45, 2.38, 8.48, Math.PI, 2.05, .30,
-    '急诊摆药 · 工作区', 'DISPENSING / CHECKING', { theme: 'clinical' });
   rig.exhibit('急诊药房 · 发药窗口', '一层 / 急诊摆药',
     '建筑14原图标注发药窗口，保留2200窗洞与两个内侧发药桌。上半幅玻璃、下部取药开口；内设发药电脑、摆药核对台和分类药架。装修与设备为预览方案。',
     6.55, edge.z);

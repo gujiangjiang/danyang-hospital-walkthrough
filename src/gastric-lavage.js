@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { finish } from './finishes.js';
 import { inPolygon, surface } from './geometry.js';
 import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { cabinet, examBed, oxygenPanel, sinkUnit } from './props.js';
@@ -81,7 +81,6 @@ export function furnishGastricLavage(rig, floor) {
     headwall.userData.gastricLavage = '床头墙面设备带';
     block(headwall, finish.panel, 0, 1.23, 0, 1.04, .74, .025);
     headwall.add(oxygenPanel({ y: 1.30 }));
-    sign(headwall, 0, 1.95, .016, 0, .86, .22, '洗胃治疗区', '', { kind: 'room', theme: 'clinical' });
     headwall.position.set(34.646, 0, 29.13);
     headwall.rotation.y = -Math.PI / 2;
     group.add(headwall);

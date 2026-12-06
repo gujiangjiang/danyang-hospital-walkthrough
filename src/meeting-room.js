@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { finish } from './finishes.js';
 import { block } from './geometry.js';
 import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
 import { computer, hospitalLogo } from './props.js';
@@ -118,7 +118,6 @@ export function furnishMeetingRoom(rig, floor) {
   // The east wall has a continuous solid face behind the moved platform.
   for (const z of [19.94, 20.28, 20.62, 20.96, 21.30, 21.64, 21.98, 22.32])
     block(root, z % 1 < .5 ? finish.greige : MAT.wood, 43.895, 1.48, z, .018, 2.70, .28);
-  sign(root, 43.846, 2.88, wz, presentationYaw, 2.84, .22, '急诊示教会议室', 'TEACHING & CONFERENCE', { theme: 'clinical' });
   rig.exhibit('急诊示教会议室', '二层 / 医护教学', '东墙前设低讲台、院徽讲话桌及示教大屏。中央长桌两侧各6席，朝向讲台的短边另设2席。', 41.855, 20.60);
   root.userData.layout = MEETING;
   root.userData.originalDoorAxes = floor.doors.filter(d => [d.a, d.b].some(([x, z]) =>

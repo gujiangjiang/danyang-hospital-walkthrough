@@ -514,8 +514,6 @@ function showcase(rig, floor) {
       fixed(() => { const chair = prop.officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
         yaw + Math.PI, [.62, .62]);
     }
-    signs.wall(23.47, 2.69, .77, 0, 2.05, .34, 'CT 检查室', 'COMPUTED TOMOGRAPHY', { theme: 'clinical' });
-    signs.wall(35.02, 2.69, .77, 0, 1.99, .34, 'DR 检查室', 'DIGITAL RADIOGRAPHY', { theme: 'clinical' });
     place(prop.medCart, 21.25, 1.58, .18, [.60, .48]);
     fixed(prop.stretcher, 28.87, 33.15, TURN, [.85, 2.08]);
     // Rotate only the two preview beds a quarter-turn around their CAD centres.
@@ -605,11 +603,6 @@ function showcase(rig, floor) {
       { title: '急诊电梯 · 病房', sub: 'LIFTS / WARDS', arrow: 'arrow-up' });
     banner(7.35, 26.31, 0, 2.05, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-up', 'x',
       { title: 'EICU · 医护准备', sub: 'STAFF PREPARATION', arrow: 'arrow-up' });
-    signs.hanging(.94, 25.08, TURN, 2.60, 'EICU  急诊重症监护', '床旁监护  /  医护工作区', {
-      category: 'identity', kind: 'tall',
-      back: { title: 'EICU  急诊重症监护', sub: '床旁监护  /  医护工作区' },
-    });
-
     // Traced bed centres and head-wall orientation, grouped by room/row.
     const wardBeds = [
       [17.93, W, [2.49, 4.14]], [22.92, E, [2.49, 4.14]], [25.09, W, [2.49, 4.14]], [28.89, W, [2.49, 4.14]],
