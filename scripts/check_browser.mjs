@@ -938,7 +938,7 @@ try {
     assert(car.request(3,true),'Elevator did not accept floor 3');let arrived=false,intermediate=false;
     for(let i=0;i<220;i++){car.update(.05,1,{x:car.x-car.nx,z:car.z-car.nz},()=>{arrived=true});if(car.y>0&&car.y<9)intermediate=true;}
     assert(arrived&&intermediate&&car.floor===3&&car.y===9,'Cabin did not physically travel to floor 3');
-    h.ui.elevator(car);assert(document.querySelectorAll('#liftButtons [aria-disabled="true"]').length===12,'Reserved floor UI not locked');document.getElementById('lift').close();
+    h.ui.elevator(car);assert([...document.querySelectorAll('#liftButtons [aria-disabled="true"]')].filter(b=>+b.dataset.floor>=4).length===13,'Reserved floor UI not locked');document.getElementById('lift').close();
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);

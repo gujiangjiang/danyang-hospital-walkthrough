@@ -33,6 +33,7 @@ EAST_END = [
 SOUTH = 24.72
 SLOT = (31.202, 22.74, 38.401, SOUTH)
 WALL = .24
+BASEMENT_STOPS = {'DT3', 'DT5', 'JZ1', 'JZ2'}
 
 
 def shape(polygons):
@@ -100,8 +101,9 @@ def ward_windows(footprint, columns, podium, top):
     openings = []
 
     for polygon in polies(footprint):
-        for ring in [orient(polygon, sign=-1).exterior, *orient(polygon, sign=-1).interiors]:
-            for a, b in zip(ring.coords, list(ring.coords)[1:]):
+        polygon = orient(polygon, sign=-1)
+        for ring in [polygon.exterior, *polygon.interiors]:
+            for a, b in zip(ring.coords, ring.coords[1:]):
                 edge = LineString([a, b])
                 if edge.length < .9:
                     continue
@@ -152,10 +154,51 @@ def wall_band_data(wall, openings):
     return bands
 
 
+def shaft(lift):
+    # The opening clears the moving cabin and matches Car.buildLanding.
+    x, z = lift['front']
+    nx, nz = lift['normal']
+    left, north, right, south = lift['bounds']
+    depth = (right - left if nx else south - north) + .31
+    width = max(lift['width'] + .23, (south - north if nx else right - left) + .10)
+    opening = span_box((x + nx * .05, z + nz * .05), (x - nx * (depth + .055), z - nz * (depth + .055)), width + .14)
+    half = lift['width'] / 2 + .035
+    door = span_box((x - nz * half, z + nx * half), (x + nz * half, z - nx * half), .62)
+    return opening, door
+
+
+def spare_rooms():
+    # Former DT1/DT2 and DT4 positions next to the patient lobby on -1F.pdf.
+    return [
+        ('西侧备用房间', box(35.18, 9.78, 38.07, 13.85), [(38.07, 11.15), (38.07, 12.4)]),
+        ('东南备用房间', box(43.42, 12.53, 45.18, 14.14), [(43.42, 12.74), (43.42, 13.93)]),
+    ]
+
+
+def stair_opening(stair):
+    return Polygon(stair['enclosures'][2]).intersection(box(stair['start'], -8, 70, 45))
+
+
+def stair_core(stair):
+    inner = Polygon(stair['enclosures'][2])
+    x, north, _, south = stair['bounds']
+    z = (north + south) / 2
+    door = [(x, z - .535), (x, z + .535)]
+    return inner.buffer(.14, join_style=2).difference(inner), door
+
+
 def extract(pdf_dir, podium):
     court = Polygon(podium[0]['court'])
     refs, profiles, roofs = {}, [], {}
     podium_columns = [Polygon(ring, holes) for ring, *holes in podium[2]['columns']]
+    stairs = json.loads((ROOT / 'src/stairs.json').read_text())
+    tower_stairs = [s for s in stairs if s['id'] != 'LT3']
+    stair_cuts = union_all([stair_opening(s) for s in tower_stairs])
+    stair_walls, stair_doors = zip(*(stair_core(s) for s in tower_stairs))
+    lifts = podium[0]['lifts']
+    shafts = {lift['id']: shaft(lift) for lift in lifts}
+    stops = {key: ([0] if key in BASEMENT_STOPS else []) + list(range(1, 16 if key.startswith('JZ') else 17))
+             for key in shafts}
     traced = contours(court)
     by_floor = {n: profile for _, floors, profile in traced for n in floors}
     x, z, right, south = SLOT
@@ -170,12 +213,35 @@ def extract(pdf_dir, podium):
             fills = columns(pdf[0], sheet, profile, podium_columns)
         basement = floors == [0]
         wall = profile.difference(profile.buffer(-(.30 if basement else WALL), join_style=2))
-        exposed_columns = fills.difference(wall)
+        lift_ids = [key for key in shafts if floors[0] in stops[key]]
+        wells, lift_portals = zip(*(shafts[key] for key in lift_ids))
+        portals = list(lift_portals)
+        assert all(profile.buffer(.01).covers(well) for well in wells), floors
+        cuts = union_all(wells)
+        shaft_walls = union_all([well.buffer(.16, join_style=2).difference(well) for well in wells]).difference(cuts)
+        spare, room_walls = [], []
+        if basement:
+            for name, room, door in spare_rooms():
+                room_walls.append(room.buffer(.15, join_style=2).difference(room))
+                portals.append(span_box(*door, .55))
+                spare.append({'name': name, 'polygon': encode(room)[0]})
+        reserve = union_all(room_walls)
+        if floors[0] >= 5:
+            reserve = reserve.union(union_all(stair_walls))
+            portals += [span_box(*door, .55) for door in stair_doors]
+        core = shaft_walls.union(reserve).intersection(profile).difference(wall).difference(cuts)
+        core_low = core.difference(union_all(portals))
+        exposed_columns = fills.difference(wall.union(core).union(cuts))
+        slab = profile if basement else profile.difference(cuts.union(stair_cuts))
         windows = [] if basement else ward_windows(profile, exposed_columns, podium, floors == [16])
         profiles.append({'floors': floors, 'reference': sheet,
                          'footprint': encode(set_precision(profile, .001)),
+                         'slab': encode(set_precision(slab, .001)),
                          'columns': encode(set_precision(exposed_columns, .001), .015),
-                         'windows': windows, 'bands': wall_band_data(wall, windows)})
+                         'windows': windows, 'bands': wall_band_data(wall, windows),
+                         'cores': [{'low': 0, 'high': 2.42, 'polygons': encode(set_precision(core_low, .001), .004)},
+                                   {'low': 2.42, 'high': None, 'polygons': encode(set_precision(core, .001), .004)}],
+                         'lifts': lift_ids, 'spareRooms': spare})
         for n in floors:
             if n == 0:
                 above = union_all([Polygon(p[0]) for p in podium[0]['structureSlab']])
@@ -188,7 +254,18 @@ def extract(pdf_dir, podium):
                 roof = roof.difference(slot)
             roofs[n] = encode(set_precision(roof, .001), .005)
     base_roof = shape(podium[2]['terraceRoofs'])
+    all_wells = union_all([opening for opening, _ in shafts.values()])
+    basement_wells = union_all([shafts[key][0] for key in sorted(BASEMENT_STOPS)])
+    podium_cuts = []
+    for floor in podium:
+        lower = basement_wells if floor['id'] == 1 else all_wells
+        podium_cuts.append({key: encode(set_precision(shape(floor[key]).difference(wells), .001))
+                            for key, wells in [('structureSlab', lower), ('soffit', all_wells)]})
+    terrain_cuts = union_all([court, *[Polygon(p['groundCut']) for p in podium[0]['exteriorAccess']],
+                              *[stair_opening(s) for s in stairs], basement_wells])
     return {'sources': refs, 'profiles': profiles, 'roofs': roofs,
+            'liftStops': stops, 'towerStairs': [s['id'] for s in tower_stairs], 'stairDoors': stair_doors,
+            'podiumCuts': podium_cuts, 'terrainCuts': encode(set_precision(terrain_cuts, .001)),
             'podiumRoof': encode(set_precision(base_roof.difference(by_floor[4]), .001), .005),
             'slotHead': encode(set_precision(by_floor[6].difference(by_floor[6].buffer(-WALL, join_style=2))
                                             .intersection(slot), .001)),

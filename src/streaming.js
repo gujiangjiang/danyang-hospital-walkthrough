@@ -173,6 +173,7 @@ export class DetailStream {
   }
 
   nearReady(floor, position, radius = 4, overview = false) {
+    if (floor === 0) return true; // The basement shell is always loaded.
     const world = this.worlds[floor - 1];
     return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
       && world.tasks.every(task => !overview && distance(task, position.x, position.z) > radius || this.taskReady(task));

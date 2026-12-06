@@ -11,6 +11,10 @@ const views = {
   colonnade: [1, -7, 57, 13, 39, -.35, .38],
   'open-roof': [3, 12.5, 41.6, 12.5, 44, 9, .8],
   east: [1, 88, 43, 47, 10, -.35, .62],
+  northeast: [1, 92, -29, 40, 7, 9, .50],
+  'rear-setbacks': [1, 84, -24, 43, 5, 50, .21],
+  'south-slot': [1, 41, 60, 35, 20, 28, .40],
+  lightwell: [1, 12.6, 24, 16.46, 21, -4.5, 1.1],
 };
 const results = [];
 for (const mobile of [false, true]) {
@@ -55,12 +59,18 @@ for (const mobile of [false, true]) {
       const stairs=await fetch('/src/stairs.json').then(r=>r.json());
       const navigation=await checkStreamNavigation(h,stairs);
       const car=h.lifts.cars.find(c=>c.id==='DT1');h.ui.elevator(car);
-      assert(document.querySelectorAll('#liftButtons [aria-disabled="true"]').length===12,'Reserved floor UI unlocked');
+      assert([...document.querySelectorAll('#liftButtons [aria-disabled="true"]')].filter(b=>+b.dataset.floor>=4).length===13,'Reserved floor UI unlocked');
       document.getElementById('lift').close();
       const catalog=h.built.map(b=>b.floor.views.map(v=>v.name));
       await h.go(1,42,51.7,39,13,-.35,.66);
-      return {remote,active,released,navigation,cadMap:true,reservedFloors:12,catalog};
+      return {remote,active,released,navigation,cadMap:true,reservedFloors:13,catalog};
     })()`);
+    const traffic = await browser.evaluate(`(async()=>{
+      const THREE=await import('/node_modules/three/build/three.module.js');
+      const {checkWardTraffic}=await import('/scripts/check_ward_traffic.mjs');
+      return checkWardTraffic(window.__hospital,THREE);
+    })()`);
+    await browser.evaluate('window.__hospital.go(1,42,51.7,39,13,-.35,.66)');
     await browser.evaluate(`new Promise(resolve=>{const end=performance.now()+600;function tick(){
       if(performance.now()>=end)return resolve();requestAnimationFrame(tick);}tick();})`);
     screenshots.push(await browser.capture(prefix + '-streaming-south'));
@@ -87,7 +97,7 @@ for (const mobile of [false, true]) {
     assert.equal(offline.views, 55);
     assert.deepEqual(browser.errors, []);
     delete streaming.catalog;
-    results.push({ mobile, browser: browser.version.product, full, streaming, offline, screenshots, errors: browser.errors });
+    results.push({ mobile, browser: browser.version.product, full, streaming, traffic, offline, screenshots, errors: browser.errors });
   } finally { await browser.close(); }
 }
 const file = path.join(process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode'), 'photo-facade-validation.json');

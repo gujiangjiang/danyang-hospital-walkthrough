@@ -3,7 +3,7 @@ import { MAT, canvasTex } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, rectangle } from './geometry.js';
 import { drawIcon } from './icons.js';
-import { LEVELS } from './plan.js';
+import { LIFT_STOPS, STOREY, floorElevation, floorLabel } from './plan.js';
 
 const LIFT_HEIGHT = 2.42;
 const approach = (car, distance) => [car.x + car.nx * distance, car.z + car.nz * distance];
@@ -36,7 +36,7 @@ function floorDisplay() {
       pen.fillStyle = '#a1f0cf';
       pen.textBaseline = 'middle';
       pen.textAlign = 'center';
-      pen.fillText(`${value}F`, 103, 56);
+      pen.fillText(floorLabel(value), 103, 56);
       drawIcon(pen, arrow || 'dot', 203, 56, arrow ? 42 : 14, '#a1f0cf');
       tex.needsUpdate = true;
     },
@@ -54,13 +54,14 @@ class Car {
     this.nz = nz;
     this.angle = Math.atan2(nx, nz);
     this.id = coordinates.id;
+    this.stops = LIFT_STOPS[this.id];
     this.width = coordinates.width;
     this.depth = (nx ? right - left : south - north) + .31;
     this.cabinWidth = Math.max(this.width + .23, (nx ? south - north : right - left) + .10);
     this.name = this.id.startsWith('JZ') ? '急诊电梯' : this.id === 'DT5' ? '污物电梯' : '病员电梯';
     this.floor = this.id === 'DT2' || this.id === 'JZ2' ? 2 : 1;
     this.stop = this.floor;
-    this.y = LEVELS[this.floor];
+    this.y = floorElevation(this.floor);
     this.door = 0;
     this.state = 'idle';
     this.notify = notify;
@@ -98,17 +99,18 @@ class Car {
     }
     block(g, MAT.steel, 0, .94, -d + .115, w - .2, .047, .060);
     block(g, finish.led, 0, 2.395, -d / 2, w * .75, .018, d * .54);
-    const directions = this.id.startsWith('JZ') ? '急诊  /  1–3F' : '预留  /  4–15F';
+    const directions = `${this.stops[0] === 0 ? 'B1 / ' : ''}1–${this.stops.at(-1)}F`;
     sign(g, 0, 1.0, -d + .071, 0, Math.min(w - .18, 1.12), .206, '丹阳市人民医院', directions,
       { theme: 'light', kind: 'room' });
     block(g, MAT.steel, w / 2 - .04, 1.25, -.36, .035, .79, .36);
     block(g, this.display.material, w / 2 - .061, 1.69, -.34, .008, .106, .28);
-    for (let i = 0; i < 15; i++) {
+    for (const [i, floor] of this.stops.entries()) {
       const xx = w / 2 - .062;
       const yy = 1.0 + Math.floor(i / 3) * .094;
       const zz = -.459 + i % 3 * .111;
-      block(g, i < 3 ? MAT.ledGreen : MAT.wallDark, xx, yy, zz, .012, .042, .065);
-      sign(g, xx - .012, yy, zz, -Math.PI / 2, .053, .034, String(i + 1), '', { theme: i < 3 ? 'inpatient' : 'staff', kind: 'room' });
+      block(g, this.canRide(floor) ? MAT.ledGreen : MAT.wallDark, xx, yy, zz, .012, .042, .065);
+      sign(g, xx - .012, yy, zz, -Math.PI / 2, .053, .034, floor === 0 ? 'B1' : String(floor), '',
+        { theme: this.canRide(floor) ? 'inpatient' : 'staff', kind: 'room' });
     }
     this.innerPanels = slidingPanels(g, this.width, -.064, LIFT_HEIGHT, MAT.steel);
     return g;
@@ -119,6 +121,9 @@ class Car {
     const g = this.oriented(entry.group, 0);
     const w = this.width;
     const outer = this.cabinWidth;
+    // B1 uses full-depth concrete shaft walls. Bring its controls forward to
+    // the hall face while leaving the landing opening and sill on the lift axis.
+    const fascia = floor === 0 ? .10 : 0;
     for (const s of [-1, 1]) {
       block(g, finish.cladding, s * (w / 2 + .09), 1.26, .02, .182, 2.52, .212);
       block(g, MAT.steel, s * w / 2, LIFT_HEIGHT / 2, .077, .059, LIFT_HEIGHT, .16);
@@ -127,19 +132,20 @@ class Car {
     }
     const [x, z] = approach(this, -this.depth);
     entry.collision.add([rectangle(x, z, outer, .12, this.angle)]);
-    block(g, finish.cladding, 0, 2.71, 0, w + .37, .60, .23);
+    block(g, finish.cladding, 0, 2.71, fascia, w + .37, .60, .23);
     block(g, MAT.aluminium, 0, .018, .027, w, .035, .25);
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(.35, .154), this.display.material);
-    screen.position.set(0, 2.56, .126);
+    screen.position.set(0, 2.56, .126 + fascia);
     g.add(screen);
     // Keep the plaque inside the clear elevator opening; overhanging the
     // side piers lets the surrounding wall cover its lettering.
-    sign(g, 0, 2.81, .168, 0, w - .06, .224, `${this.id}  ${this.name}`, floor === 1 ? '1–3F · 开放' : `${floor}F  /  ${entry.floor.title}`,
+    const landingLabel = floor === 1 && this.canRide(0) ? 'B1、1–3F · 开放' : floor === 1 ? '1–3F · 开放' : `${floorLabel(floor)}  /  ${entry.floor.title}`;
+    sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${this.id}  ${this.name}`, landingLabel,
       { theme: this.id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
     const buttonX = w / 2 + .16;
-    block(g, MAT.steel, buttonX, 1.24, .174, .114, .37, .065);
-    block(g, MAT.ledGreen, buttonX, 1.28, .215, .043, .04, .022);
-    block(g, MAT.plasticDark, buttonX, 1.18, .214, .043, .04, .020);
+    block(g, MAT.steel, buttonX, 1.24, .174 + fascia, .114, .37, .065);
+    block(g, MAT.ledGreen, buttonX, 1.28, .215 + fascia, .043, .04, .022);
+    block(g, MAT.plasticDark, buttonX, 1.18, .214 + fascia, .043, .04, .020);
     const panels = slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel);
     this.landings.push({ floor, panels });
     entry.collision.add([rectangle(this.x, this.z, w + .018, .105, this.angle)],
@@ -153,7 +159,7 @@ class Car {
   }
 
   request(floor, withPlayer = false) {
-    if (!Number.isInteger(floor) || floor < 1 || floor > 3) return false;
+    if (!this.canRide(floor)) return false;
     if (this.state === 'travel' || (this.state === 'closing' && this.stop !== this.floor)) return false;
     this.stop = floor;
     this.passenger = withPlayer;
@@ -165,6 +171,10 @@ class Car {
       this.state = 'closing';
     }
     return true;
+  }
+
+  canRide(floor) {
+    return floor <= 3 && this.stops.includes(floor);
   }
 
   update(dt, playerFloor, position, onArrival) {
@@ -200,22 +210,22 @@ class Car {
       case 'travel': {
         this.time = Math.min(this.duration, this.time + dt);
         const q = this.time / this.duration;
-        this.y = THREE.MathUtils.lerp(this.departure, LEVELS[this.stop], q * q * (3 - 2 * q));
+        this.y = THREE.MathUtils.lerp(this.departure, floorElevation(this.stop), q * q * (3 - 2 * q));
         this.cabin.position.y = this.y;
         if (q === 1) {
           this.floor = this.stop;
           this.state = 'opening';
           this.hold = 7.5;
           if (this.passenger) onArrival(this);
-          else if (playerFloor === this.floor && Math.hypot(position.x - this.x, position.z - this.z) < 6) this.notify(`电梯 ${this.id} 已到达 ${this.floor}F`);
+          else if (playerFloor === this.floor && Math.hypot(position.x - this.x, position.z - this.z) < 6) this.notify(`电梯 ${this.id} 已到达 ${floorLabel(this.floor)}`);
           this.passenger = false;
         }
         break;
       }
       default: break;
     }
-    const shown = this.state === 'travel' ? Math.round(this.y / 4.5) + 1 : this.floor;
-    const arrow = this.state === 'travel' ? this.departure < LEVELS[this.stop] ? 'arrow-up' : 'arrow-down' : '';
+    const shown = this.state === 'travel' ? Math.round(this.y / STOREY) + 1 : this.floor;
+    const arrow = this.state === 'travel' ? this.departure < floorElevation(this.stop) ? 'arrow-up' : 'arrow-down' : '';
     const value = `${shown}${arrow}`;
     if (this.lastDisplay !== value) {
       this.lastDisplay = value;
@@ -228,7 +238,7 @@ class Car {
 
 export function createElevators(scene, floors, notify) {
   const definitions = floors[0].floor.lifts;
-  const cars = definitions.map(data => new Car(scene, floors, data, notify));
+  const cars = definitions.map(data => new Car(scene, floors.filter(entry => LIFT_STOPS[data.id].includes(entry.floor.id)), data, notify));
   return {
     cars,
     lobbyTargets: cars.map(car => {

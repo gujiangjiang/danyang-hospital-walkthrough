@@ -1,4 +1,4 @@
-import { FLOORS, GRID_SPAN, MAP_VIEW } from './plan.js';
+import { FLOORS, FRAME_FLOORS, GRID_SPAN, MAP_VIEW, floorLabel } from './plan.js';
 import { displayName, floorTitle, initialLanguage, LANGUAGE_KEY, text } from './i18n.js';
 import { createIcon } from './icons.js';
 import { outdoorSurfaces } from './outdoor-access.js';
@@ -114,6 +114,18 @@ function mapPainter(canvas, detailed = false) {
         const [a, b, c, d] = lift.bounds;
         polygon([[[a, b], [c, b], [c, d], [a, d]]], detailed ? '#796889' : '#c4acc8');
       }
+      if (floor.structure) {
+        g.fillStyle = '#344d43';
+        g.font = '11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        for (const stair of floor.stairs) {
+          const [a, b, c, d] = stair.bounds;
+          g.strokeStyle = '#667d73';
+          g.strokeRect(x(a), z(b), (c - a) * scale, (d - b) * scale);
+          if (detailed) g.fillText(stair.id, x((a + c) / 2), z((b + d) / 2));
+        }
+        if (detailed) for (const [index, room] of floor.districts.entries())
+          g.fillText(String(index + 1), x(room.x), z(room.z));
+      }
       if (detailed) {
         const fontSize = Math.max(11, Math.min(17, w * .022));
         g.textBaseline = 'middle';
@@ -178,14 +190,14 @@ export function addUI(actions) {
   catch { language = initialLanguage(); }
 
   function renderLocation(floor, wing, room, pos, yaw) {
-    const reserved = floor.id === 0 || floor.id === 4;
-    const levelName = reserved ? (floor.id === 0 ? 'B1 预留楼梯间' : '4F 预留楼梯间')
+    const reserved = !floor.structure && (floor.id === 0 || floor.id === 4);
+    const levelName = floor.structure ? text('structureFloors', language) : reserved ? `${floorLabel(floor.id)} 预留楼梯间`
       : language === 'en' ? `Floor ${floor.id}` : levels[floor.id - 1];
     const floorValue = floor.y === 0 ? '±0.000' : `${floor.y > 0 ? '+' : ''}${floor.y.toFixed(3)}`;
-    $('levelBadge').textContent = floor.id === 0 ? 'B1' : `${floor.id}F`;
+    $('levelBadge').textContent = floorLabel(floor.id);
     $('wingText').textContent = displayName(wing, language);
     $('roomText').textContent = displayName(room, language);
-    $('miniLevel').textContent = reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
+    $('miniLevel').textContent = floor.structure ? floorLabel(floor.id) : reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
     $('floorText').textContent = `${floorValue} m · ${levelName}`;
     mini(floor, pos, yaw);
   }
@@ -203,8 +215,8 @@ export function addUI(actions) {
     });
     if (isReady) {
       $('coverHint').textContent = language === 'en'
-        ? `${GRID_SPAN.toFixed(3)} m grid calibration · walk and ride on 1–3F`
-        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · 1–3F 可步行与乘梯`;
+        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1 and 1–3F in use`
+        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1、1–3F 可漫游`;
     }
     if (lastLocation) renderLocation(...lastLocation);
     renderOverview();
@@ -216,7 +228,7 @@ export function addUI(actions) {
     $('overviewToggle').setAttribute('aria-pressed', String(active));
     $('overviewAction').textContent = text(active ? 'returnToWalk' : 'currentFloorOverview', language);
     $('overviewLevel').hidden = !active;
-    if (active) $('overviewLevel').textContent = `${overviewFloor}F · ${text('currentFloorOverview', language)}`;
+    if (active) $('overviewLevel').textContent = `${floorLabel(overviewFloor)} · ${text('currentFloorOverview', language)}`;
     $('scene').setAttribute('aria-label', active ? $('overviewLevel').textContent
       : language === 'en' ? 'Danyang People’s Hospital walkthrough' : '丹阳市人民医院第一人称三维场景');
   }
@@ -243,8 +255,8 @@ export function addUI(actions) {
   const expandedViewGroups = new Map();
 
   function drawGuide() {
-    const f = FLOORS[displayed - 1];
-    if (!expandedViewGroups.has(f.id)) expandedViewGroups.set(f.id, new Set([f.viewGroups[0].name]));
+    const f = FLOORS[displayed - 1] ?? FRAME_FLOORS.find(floor => floor.id === displayed);
+    if (!expandedViewGroups.has(f.id)) expandedViewGroups.set(f.id, new Set(f.viewGroups.slice(0, 1).map(group => group.name)));
     const expanded = expandedViewGroups.get(f.id);
     const jumpToView = view => {
       const complete = accepted => {
@@ -262,11 +274,18 @@ export function addUI(actions) {
       }
       else complete(result);
     };
-    $('guideLevel').textContent = `${displayed}F  ${floorTitle(displayed, language)}`;
-    $('guideSource').textContent = language === 'en'
+    $('guideLevel').textContent = `${floorLabel(displayed)}  ${f.structure ? text('structureFloors', language) : floorTitle(displayed, language)}`;
+    $('guideSource').textContent = f.structure ? `${f.source}  /  ${f.y.toFixed(3)} m` : language === 'en'
       ? `Building ${13 + displayed} · ${['First', 'Second', 'Third'][displayed - 1]}-floor plan / 1:100`
       : `${f.source}  /  1:100 原图`;
-    $('cadMode').setAttribute('aria-pressed', String(cad));
+    $('cadMode').hidden = !!f.structure;
+    $('cadMode').setAttribute('aria-pressed', String(cad && !f.structure));
+    $('pointLegend').hidden = !!f.structure;
+    $('viewListTitle').textContent = text(f.structure ? 'structureFloors' : 'viewpoints', language);
+    $('viewListHint').textContent = text(f.structure ? 'structureMapNote' : 'viewpointsHint', language);
+    $('structureLevel').replaceChildren(new Option(text('structureSelect', language), ''),
+      ...FRAME_FLOORS.map(floor => new Option(floorLabel(floor.id), String(floor.id))));
+    $('structureLevel').value = f.structure ? String(f.id) : '';
     $('guideTabs').replaceChildren(...FLOORS.map(v => {
       const button = document.createElement('button');
       const number = document.createElement('span');
@@ -316,7 +335,17 @@ export function addUI(actions) {
       }
       return section;
     }));
-    const points = map(f, displayed === currentFloor ? location : null, look, cad) ?? [];
+    if (f.structure && f.districts.length) {
+      const rooms = document.createElement('ol');
+      rooms.className = 'frame-rooms';
+      for (const room of f.districts) {
+        const item = document.createElement('li');
+        item.textContent = displayName(room.name, language);
+        rooms.append(item);
+      }
+      $('viewList').append(rooms);
+    }
+    const points = map(f, displayed === currentFloor ? location : null, look, cad && !f.structure) ?? [];
     $('mapPoints').replaceChildren(...points.map(({ x, y }, i) => {
       const view = f.views[i], button = document.createElement('button');
       const label = `${i + 1} · ${displayName(view.name, language)}`;
@@ -334,18 +363,22 @@ export function addUI(actions) {
   function elevator(activeCar) {
     car = activeCar;
     $('liftSubtitle').textContent = language === 'en'
-      ? `${car.id} · ${displayName(car.name, language)} | Currently at ${car.floor}F`
-      : `${car.id} · ${car.name} ｜ 当前停靠 ${car.floor}F`;
+      ? `${car.id} · ${displayName(car.name, language)} | Currently at ${floorLabel(car.floor)}`
+      : `${car.id} · ${car.name} ｜ 当前停靠 ${floorLabel(car.floor)}`;
+    const service = car.canRide(0) ? 'B1 · 1–3F' : '1–3F';
+    $('liftService').textContent = language === 'en' ? `${service} available` : `${service} 可乘梯`;
     $('liftMessage').textContent = language === 'en' ? 'Exit after the elevator stops and the doors open.' : '轿厢停稳并开门后可走出。';
-    $('liftButtons').replaceChildren(...Array.from({ length: 15 }, (_, i) => {
-      const floor = i + 1;
+    $('liftButtons').replaceChildren(...Array.from({ length: 17 }, (_, floor) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = `${floor}F`;
+      const label = floorLabel(floor), serves = car.stops.includes(floor), enabled = car.canRide(floor);
+      btn.textContent = label;
+      btn.dataset.floor = floor;
       btn.setAttribute('aria-current', String(floor === car.floor));
-      if (floor > 3) {
+      if (!enabled) {
         btn.setAttribute('aria-disabled', 'true');
-        btn.setAttribute('aria-label', language === 'en' ? `${floor}F reserved and locked` : `${floor}F 预留锁定`);
+        btn.setAttribute('aria-label', language === 'en' ? `${label} ${serves ? 'reserved and locked' : 'not served'}`
+          : `${label} ${serves ? '预留锁定' : '不停靠'}`);
         const lock = document.createElement('small');
         lock.className = 'lift-lock';
         lock.append(createIcon('lock'));
@@ -353,10 +386,10 @@ export function addUI(actions) {
         btn.append(lock);
       }
       btn.addEventListener('click', () => {
-        if (floor > 3) {
+        if (!enabled) {
           $('liftMessage').textContent = language === 'en'
-            ? `${floor}F is reserved for future inpatient wards. The elevator remains locked.`
-            : `${floor}F 为内科标准病房预留层，电梯门保持锁定。`;
+            ? serves ? `${label} is a structural preview.` : `This elevator does not serve ${label}.`
+            : serves ? `${label} 目前为框架预览。` : `本电梯不停靠 ${label}。`;
         } else if (actions.ride(car, floor)) {
           $('lift').close();
         }
@@ -398,6 +431,10 @@ export function addUI(actions) {
   });
   document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => btn.closest('dialog').close()));
   $('cadMode').addEventListener('click', () => { cad = !cad; drawGuide(); });
+  $('structureLevel').addEventListener('change', event => {
+    displayed = event.target.value === '' ? currentFloor || 1 : Number(event.target.value);
+    drawGuide();
+  });
   enter.addEventListener('click', () => actions.enter());
   $('interact').addEventListener('click', () => selected && actions.activate(selected));
   applyLanguage();
@@ -412,8 +449,8 @@ export function addUI(actions) {
       enter.replaceChildren(label, createIcon('arrow-up-right'));
       enter.disabled = $('coverGuide').disabled = false;
       $('coverHint').textContent = language === 'en'
-        ? `${GRID_SPAN.toFixed(3)} m grid calibration · walk and ride on 1–3F`
-        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · 1–3F 可步行与乘梯`;
+        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1 and 1–3F in use`
+        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1、1–3F 可漫游`;
     },
     start() { $('cover').hidden = true; $('hud').hidden = false; },
     guide,
@@ -428,7 +465,7 @@ export function addUI(actions) {
       if (target) $('interactText').textContent = displayName(target.label, language);
     },
     location(floor, wing, room, pos, yaw) {
-      currentFloor = Math.min(3, Math.max(1, floor.id));
+      currentFloor = floor.structure ? floor.id : Math.min(3, Math.max(1, floor.id));
       location = pos;
       look = yaw;
       lastLocation = [floor, wing, room, pos, yaw];

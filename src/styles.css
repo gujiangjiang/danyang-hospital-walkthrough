@@ -607,6 +607,30 @@ kbd {
     monospace;
   margin-right: 5px;
 }
+
+.structure-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.structure-picker select {
+  padding: 4px 8px;
+  color: inherit;
+  background: #f3f5eb;
+  border: 1px solid #9db0a2;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.frame-rooms {
+  margin: 0;
+  padding-inline-start: 22px;
+  font-size: 13px;
+  line-height: 1.8;
+}
 .mapPane {
   background: #e5eee2;
   border: 1px solid #d0dece;

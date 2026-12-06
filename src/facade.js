@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { batch, block, onSpan, pane, prism, span } from './geometry.js';
-import { STOREY, floorElevation } from './plan.js';
+import { batch, block, CollisionMap, onSpan, pane, prism, span } from './geometry.js';
+import { BASEMENT, FLOORS, STOREY, floorElevation, floorLabel } from './plan.js';
 import ward from './ward-structure.json';
 
 const SLAB = .29;
@@ -10,7 +10,7 @@ export function buildWardStructure(scene) {
   const group = new THREE.Group();
   group.name = '住院楼 · B1、4–16F 框架';
   group.userData.ward = ward;
-  const upper = new THREE.Group();
+  const upper = new THREE.Group(), basementRoof = new THREE.Group();
   group.add(upper);
   const tiles = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#eeeee7'; g.fillRect(0, 0, w, h);
@@ -47,17 +47,27 @@ export function buildWardStructure(scene) {
   glass.forEach(m => { m.name = '塔楼外观反射窗'; });
   const slot = ward.southRecess;
   const beam = span(slot.a, slot.b);
+  let basement;
   for (const profile of ward.profiles) for (const floor of profile.floors) {
     const shell = new THREE.Group();
-    shell.name = floor === 0 ? 'B1 框架' : `${floor}F 框架`;
+    shell.name = `${floorLabel(floor)} 框架`;
     shell.position.y = floorElevation(floor);
     (floor === 0 ? group : upper).add(shell);
     const wall = floor === 0 ? MAT.concrete : white;
-    for (const p of profile.footprint) prism(shell, p, -SLAB, 0, floor === 0 ? MAT.concrete : white);
-    for (const p of ward.roofs[floor]) prism(shell, p, STOREY - SLAB, STOREY, MAT.concrete);
+    for (const p of profile.slab) prism(shell, p, -SLAB, 0, wall);
+    for (const p of ward.roofs[floor]) prism(floor === 0 ? basementRoof : shell, p, STOREY - SLAB, STOREY, MAT.concrete);
     for (const { low, high, polygons } of profile.bands)
       for (const p of polygons) prism(shell, p, low, high ?? STOREY - SLAB, wall);
+    for (const { low, high, polygons } of profile.cores)
+      for (const p of polygons) prism(shell, p, low, high ?? STOREY - SLAB, MAT.concrete);
     for (const p of profile.columns) prism(shell, p, 0, STOREY - SLAB, MAT.concrete);
+    if (floor !== 0) for (const lift of FLOORS[0].lifts.filter(l => profile.lifts.includes(l.id))) {
+      const [x, z] = lift.front, [nx, nz] = lift.normal;
+      block(shell, MAT.steel, x + nx * .04, 1.21, z + nz * .04,
+        lift.width + .08, 2.42, .08, Math.atan2(nx, nz));
+    }
+    if (floor >= 5) for (const door of ward.stairDoors)
+      onSpan(shell, MAT.steel, span(...door), 0, 2.42, .08);
     for (const [index, w] of profile.windows.entries()) {
       const edge = span(w.a, w.b), { sill: low, head: high } = w;
       onSpan(shell, glass[(index + floor) % glass.length], edge, low, high, .025, -.16);
@@ -75,7 +85,15 @@ export function buildWardStructure(scene) {
       onSpan(shell, white, beam, STOREY - .48, STOREY, .24, -.12);
     if (floor === slot.floors[0] - 1)
       for (const p of ward.slotHead) prism(shell, p, STOREY - SLAB, STOREY, white);
-    if (floor === 0) batch(shell);
+    if (floor === 0) {
+      batch(shell);
+      batch(basementRoof);
+      shell.add(basementRoof);
+      const collision = new CollisionMap(BASEMENT.slab);
+      for (const p of [...BASEMENT.walls, ...BASEMENT.columns]) collision.add(p);
+      basement = { floor: BASEMENT, group: shell, overhead: basementRoof, collision,
+        doors: [], doorControls: [], exhibits: [], lights: [] };
+    }
   }
   for (const p of ward.courtWalls) prism(group, p, floorElevation(0), -.35, MAT.concrete);
   const roof = floorElevation(17);
@@ -96,5 +114,5 @@ export function buildWardStructure(scene) {
   for (const x of [40, 45.8, 51.6]) block(group, frame, x, southRoof + .72, 24.57, .065, 1.44, .065);
   batch(upper);
   scene.add(group);
-  return group;
+  return { group, basement };
 }

@@ -9,11 +9,14 @@ import privateRestrooms from './private-restrooms.json';
 import officeLayouts from './office-layouts.json';
 import imagingReadingLayouts from './imaging-reading-layouts.json';
 import ward from './ward-structure.json';
+import stairwells from './stairs.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;
 export const floorElevation = id => (id - 1) * STOREY;
+export const floorLabel = id => id === 0 ? 'B1' : `${id}F`;
 export const LEVELS = [0, 1, 2, 3].map(floorElevation);
+export const LIFT_STOPS = ward.liftStops;
 export const EYE = 1.67;
 export const MAP_VIEW = [-3.1, -2.75, 70.4, 49.9];
 
@@ -217,10 +220,29 @@ function enrich(floor) {
   return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor), y: LEVELS[floor.id], districts, staffRooms };
 }
 
-export const FLOORS = source.floors.map(floor => enrich(floor.id === 3
-  ? { ...floor, terraceRoofs: ward.podiumRoof } : floor));
+export const FLOORS = source.floors.map((floor, index) => enrich({ ...floor, ...ward.podiumCuts[index],
+  ...(floor.id === 3 ? { terraceRoofs: ward.podiumRoof } : {}) }));
+
+export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(id => ({
+  id, y: floorElevation(id), title: id === 0 ? '地下层框架' : '住院楼框架',
+  source: `2019 参考 · ${profile.reference}`, structure: true,
+  slab: profile.slab, columns: profile.columns, windows: profile.windows,
+  walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons],
+  lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
+  stairs: stairwells.filter(stair => id <= 4 || ward.towerStairs.includes(stair.id)),
+  doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [],
+  districts: profile.spareRooms.map(({ name, polygon }) => {
+    const [ring] = polygon;
+    const [x, z] = ring.reduce(([x, z], [a, b]) => [x + a / ring.length, z + b / ring.length], [0, 0]);
+    return { name, x, z, kind: 'spare', poly: polygon };
+  }),
+})));
+
+export const BASEMENT = FRAME_FLOORS[0];
 
 export function currentRoom(floor, x, z) {
+  if (floor.structure) return floor.districts.find(room => inPolygon(room.poly, x, z))
+    ?? { name: floor.title, kind: 'corridor' };
   if ((floor.exteriorCanopies ?? []).some(canopy => inPolygon(canopy.deck, x, z)))
     return { name: '住院部入口 · 门廊', kind: 'inpatient' };
   const outdoor = outdoorSurfaces(floor).find(p => inPolygon(p.polygon, x, z));
@@ -239,6 +261,7 @@ export function currentRoom(floor, x, z) {
 }
 
 export function department(floor, room, x, z) {
+  if (floor.id === 0) return '住院楼 B1';
   const inLobby = floor === 1 && (room.kind === 'inpatient' || room.name === '病员电梯厅'
     || (x > 34 && x < 49 && z > 14.1 && z < 35) || (x > 38.1 && x < 43.3 && z > 8.2 && z < 14.6));
   return inLobby ? '内科住院部入口' : '急诊部';

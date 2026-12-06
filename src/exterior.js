@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
 import { batch, block, onSpan, polygonEdges, rectangle, span, surface } from './geometry.js';
-import stairwells from './stairs.json';
+import ward from './ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS } from './outdoor-access.js';
 import { floorElevation } from './plan.js';
 
@@ -29,9 +29,7 @@ export function buildExterior(scene, floors) {
   const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
   const sidewalk = MAT.paving;
   const court = floors[0].court;
-  const basementVoids = stairwells.map(({ start, bounds: [, z, X, Z] }) => [[start, z], [X, z], [X, Z], [start, Z]]);
-  const accessVoids = (floors[0].exteriorAccess ?? []).map(access => access.groundCut);
-  surface(shell, [rectangle(31, 24, 214, 163), court, ...basementVoids, ...accessVoids], -.35, sidewalk, 2.6);
+  surface(shell, [rectangle(31, 24, 214, 163), ...ward.terrainCuts.map(([ring]) => ring)], -.35, sidewalk, 2.6);
   for (const access of floors[0].exteriorAccess ?? []) {
     for (const [a, b] of polygonEdges([access.groundCut]))
       onSpan(shell, MAT.concrete, span(a, b), access.landing.y - .02, -.35, .025);

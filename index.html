@@ -54,7 +54,7 @@
       <p id="coverHint" class="cover-hint">根据三张 AutoCAD 矢量平面图校准</p>
     </div>
     <div class="cover-facts" aria-label="楼层范围">
-      <div><b>1–3F</b><span data-i18n="openFloors">开放漫游</span></div><div><b>4–15F</b><span data-i18n="reservedFloors">内科标准病房 · 电梯预留</span></div><div><b>1:1</b><span data-i18n="scaleLabel">平面轴网尺度</span></div>
+      <div><b>1–3F</b><span data-i18n="openFloors">开放漫游</span></div><div><b>B1、4–16F</b><span data-i18n="structureFloors">住院楼框架</span></div><div><b>1:1</b><span data-i18n="scaleLabel">平面轴网尺度</span></div>
     </div>
   </section>
 
@@ -62,24 +62,27 @@
     <div class="dialog-head"><span class="eyebrow"><i></i> FLOOR DIRECTORY</span><button type="button" class="close" data-close aria-label="关闭地图" data-i18n-attr="aria-label:closeMap"><span data-icon="close"></span></button></div>
     <h2 id="mapTitle" data-i18n="floorMap">楼层地图</h2>
     <div class="guide-tabs" id="guideTabs" role="group" aria-label="查看楼层"></div>
+    <label class="structure-picker"><span data-i18n="structureFloors">住院楼框架</span>
+      <select id="structureLevel" data-i18n-attr="aria-label:structureFloors"></select>
+    </label>
     <div class="guide-layout">
       <section class="mapPane" aria-label="楼层平面">
         <div class="mapTitle"><div><strong id="guideLevel"></strong><small id="guideSource"></small></div><button id="cadMode" class="chip" type="button" aria-pressed="false" data-i18n="cadCompare">CAD 对照</button></div>
         <div class="mapPlot"><canvas id="planCanvas" aria-label="楼层平面"></canvas><div id="mapPoints" aria-label="地图观察点" role="group" data-i18n-attr="aria-label:viewpoints"></div></div>
-        <div class="legend"><span><i class="legWall"></i><span data-i18n="mapWall">墙体／柱</span></span><span><i class="legGlass"></i><span data-i18n="mapGlass">玻璃</span></span><span><i class="legLift"></i><span data-i18n="mapLift">电梯</span></span><span><i class="legPoint"></i><span data-i18n="mapViewpoint">点击编号跳转</span></span></div>
+        <div class="legend"><span><i class="legWall"></i><span data-i18n="mapWall">墙体／柱</span></span><span><i class="legGlass"></i><span data-i18n="mapGlass">玻璃</span></span><span><i class="legLift"></i><span data-i18n="mapLift">电梯</span></span><span id="pointLegend"><i class="legPoint"></i><span data-i18n="mapViewpoint">点击编号跳转</span></span></div>
       </section>
       <section class="viewPane" aria-label="可选观察点" data-i18n-attr="aria-label:viewpoints">
-        <h3 data-i18n="viewpoints">观察点</h3><p data-i18n="viewpointsHint">选择位置可直接查看；也可在场景中步行、乘梯前往。</p>
+        <h3 id="viewListTitle" data-i18n="viewpoints">观察点</h3><p id="viewListHint" data-i18n="viewpointsHint">选择位置可直接查看；也可在场景中步行、乘梯前往。</p>
         <div id="viewList" class="views"></div>
       </section>
     </div>
-    <div class="dialog-foot"><span data-i18n="mapFoot">①—⑮ 轴总长 65.100 m · 4–15F 预留</span><button id="resetView" type="button" class="chip" data-i18n="resetView">回到一层急救大厅</button></div>
+    <div class="dialog-foot"><span data-i18n="mapFoot">①—⑮ 轴总长 65.100 m · 4–16F 框架预览</span><button id="resetView" type="button" class="chip" data-i18n="resetView">回到一层急救大厅</button></div>
   </dialog>
 
   <dialog id="lift" class="dialog lift" aria-labelledby="liftTitle">
     <div class="dialog-head"><span class="eyebrow"><i></i> ELEVATOR</span><button type="button" class="close" data-close aria-label="关闭电梯面板" data-i18n-attr="aria-label:closeElevator"><span data-icon="close"></span></button></div>
     <h2 id="liftTitle" data-i18n="elevatorFloors">电梯选层</h2><p id="liftSubtitle"></p>
-    <div class="lift-legend"><span><i></i> <span data-i18n="openElevatorFloors">1–3F 开放</span></span><span data-i18n="reservedFloors">4–15F · 内科标准病房预留</span></div>
+    <div class="lift-legend"><span><i></i> <span id="liftService">1–3F 可乘梯</span></span><span data-i18n="reservedFloors">4–16F · 框架预留</span></div>
     <div id="liftButtons" class="lift-grid" aria-label="选择楼层"></div>
     <p id="liftMessage" class="lift-message" role="status">按楼层键选择目的地。</p>
   </dialog>

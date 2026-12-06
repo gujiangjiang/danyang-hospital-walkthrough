@@ -5,7 +5,9 @@ export function checkHandrailJoints(h, THREE) {
   const paths = [], posts = [];
   h.staircases.group.traverse(o => {
     if (!o.userData.handrails) return;
-    paths.push(...o.userData.handrails.paths); posts.push(...o.userData.handrails.posts);
+    const toWorld = p => o.localToWorld(new THREE.Vector3(...p)).toArray();
+    paths.push(...o.userData.handrails.paths.map(path => path.map(toWorld)));
+    posts.push(...o.userData.handrails.posts.map(({ foot, top }) => ({ foot: toWorld(foot), top: toWorld(top) })));
   });
   const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < .0001);
   for (const path of paths) for (let i = 1; i < path.length; i++) {
@@ -19,8 +21,9 @@ export function checkHandrailJoints(h, THREE) {
   }
   for (const path of paths.filter(p => p.length === 2 && Math.abs(p[0][1] - p[1][1]) > .5)) {
     for (const endpoint of path) {
-      // B1 and 4F are terminal flights. Every interior endpoint joins another path.
-      if (endpoint[1] < 0 || endpoint[1] > 13.5) continue;
+      const stair = h.staircases.at(endpoint[0], endpoint[2]);
+      const top = stair.id === 'LT3' ? 13.5 : 67.5;
+      if (endpoint[1] < 0 || endpoint[1] > top) continue;
       assert(paths.some(other => other !== path && other.some(point => same(point, endpoint))),
         '梯段与平台扶手端点未连接：' + endpoint);
       result.junctions++;
@@ -35,8 +38,8 @@ export function checkHandrailJoints(h, THREE) {
   }
   const unique = new Set(posts.map(({ foot, top }) => [...foot, ...top].map(v => v.toFixed(5)).join(',')));
   assert(unique.size === posts.length, '扶手交接处存在重叠立杆');
-  // 24 flights × 6 posts, plus 9 interior landing returns × 2 corner posts.
-  assert(result.junctions === 36 && result.posts === 162 && result.railSamples === 315,
+  // 72 flights × 6 posts, plus 33 interior landing returns × 2 corner posts.
+  assert(result.junctions === 132 && result.posts === 498 && result.railSamples === 1035,
     '楼梯扶手连接、临空防护或立杆检查覆盖不足：' + JSON.stringify(result));
   return result;
 }

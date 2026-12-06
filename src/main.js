@@ -8,7 +8,7 @@ import { buildExterior } from './exterior.js';
 import { buildWardStructure } from './facade.js';
 import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
-import { currentRoom, department, FLOORS, LEVELS, MAP_VIEW } from './plan.js';
+import { currentRoom, department, FLOORS, LEVELS, MAP_VIEW, STOREY, floorLabel } from './plan.js';
 import { keyCode, Player } from './player.js';
 import { updateBedsideDisplay } from './props.js';
 import { updateOperatingRoom } from './operating-room.js';
@@ -171,7 +171,7 @@ async function run() {
   });
 
   buildExterior(scene, FLOORS);
-  const facade = buildWardStructure(scene);
+  const { group: facade, basement } = buildWardStructure(scene);
   // Full construction is a development-only reference used by CAD/geometry
   // regression. Published and offline builds always stream room details.
   const streaming = !(import.meta.env.DEV && new URLSearchParams(location.search).get('scene') === 'full');
@@ -181,7 +181,8 @@ async function run() {
     built.push(world); scene.add(world.group);
     await nextFrame();
   }
-  const staircases = createStaircases(scene, built);
+  const staircases = createStaircases(scene, basement);
+  const worldAt = id => id === 0 ? basement : built[id - 1];
   let floor = 1, traveling = null, target = null, foot = 0;
   let overview = false, transition = false;
   const hiddenForOverview = new Map();
@@ -191,8 +192,8 @@ async function run() {
   function setOverview(active) {
     if (active === overview) return;
     const p = player.position;
-    if (active && (traveling || (staircases.at(p.x, p.z) && (p.y < -.2 || p.y > 9.2)))) {
-      ui.toast('请在1–3F停稳后切换俯视');
+    if (active && (traveling || (floor !== 0 && staircases.at(p.x, p.z) && (p.y < -.2 || p.y > 9.2)))) {
+      ui.toast('请在楼层停稳后切换俯视');
       return;
     }
     overview = active;
@@ -201,9 +202,11 @@ async function run() {
     target = null;
     ui.prompt(null);
     if (active) {
-      const world = built[floor - 1];
+      const world = worldAt(floor);
       const hide = object => { hiddenForOverview.set(object, object.visible); object.visible = false; };
-      for (const child of scene.children) if (child !== world.group && !child.isLight) hide(child);
+      const visible = floor === 0 ? facade : world.group;
+      for (const child of scene.children) if (child !== visible && !child.isLight) hide(child);
+      if (floor === 0) for (const child of facade.children) if (child !== world.group) hide(child);
       hide(world.overhead);
       world.group.traverse(object => { if (object.userData.clinicalCeiling) hide(object); });
       if (!overviewWalls.has(floor)) {
@@ -232,7 +235,7 @@ async function run() {
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
   const player = new Player(camera, surface, () => !traveling && !overview && !transition && !ui.modalOpen());
-  const lifts = createElevators(scene, built, text => ui.toast(text));
+  const lifts = createElevators(scene, [...built, basement], text => ui.toast(text));
   const stream = streaming ? new DetailStream(built, { mobile: coarsePointer, scene }) : null;
   const ui = addUI({
     doorMode,
@@ -248,7 +251,7 @@ async function run() {
     jump(id, viewpoint) {
       if (traveling || transition) { ui.toast('正在前往目的地，请稍候'); return false; }
       if (stream) return visit(id, viewpoint);
-      const state = built[id - 1];
+      const state = worldAt(id);
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
       if (!at) { ui.toast('该观察点暂不可站立'); return false; }
       setOverview(false);
@@ -269,10 +272,10 @@ async function run() {
     ride(car, id) {
       if (traveling || lifts.inside(floor, player.position) !== car) return false;
       if (!car.request(id, id !== floor)) return false;
-      if (id === floor) { ui.toast(`已在 ${floor}F，电梯开门`); return true; }
+      if (id === floor) { ui.toast(`已在 ${floorLabel(floor)}，电梯开门`); return true; }
       traveling = car;
       player.resetInput();
-      ui.toast(`电梯 ${car.id} · 前往 ${id}F`);
+      ui.toast(`电梯 ${car.id} · 前往 ${floorLabel(id)}`);
       return true;
     },
     modal() { player.resetInput(); document.exitPointerLock?.(); },
@@ -323,7 +326,7 @@ async function run() {
     return withTransition(async () => {
       setOverview(false);
       await stream.prepare(id, viewpoint);
-      const state = built[id - 1];
+      const state = worldAt(id);
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
       if (!at) throw new Error('该观察点暂不可站立');
       floor = id; target = null;
@@ -343,7 +346,7 @@ async function run() {
     if (item.type === 'lift') {
       const car = item.car;
       if (car.request(floor)) {
-        ui.toast(car.floor === floor ? `${car.id} 开门，走入轿厢后按 E 选层` : `${car.id} 正在前往 ${floor}F`);
+        ui.toast(car.floor === floor ? `${car.id} 开门，走入轿厢后按 E 选层` : `${car.id} 正在前往 ${floorLabel(floor)}`);
         sound('bell');
       } else ui.toast(`${car.id} 正在运行`);
     } else if (item.type === 'panel') ui.elevator(item.car);
@@ -384,6 +387,7 @@ async function run() {
     const frontX = -Math.sin(player.yaw), frontZ = -Math.cos(player.yaw);
     let best = null, score = Infinity;
     for (const item of [...world.doorControls, ...world.doors, ...world.exhibits, ...lifts.lobbyTargets]) {
+      if (item.type === 'lift' && !item.car.canRide(floor)) continue;
       if (item.type === 'door' && (doorMode === 'auto' || item.open > .42 || item.target)) continue;
       if (item.type === 'footSwitch' && (item.door.open > .42 || item.door.target)) continue;
       const dx = item.x - p.x, dz = item.z - p.z;
@@ -403,7 +407,7 @@ async function run() {
     player.position.y = LEVELS[floor];
     traveling = null;
     sound('bell');
-    ui.toast(`已到达 ${floor}F · ${FLOORS[floor - 1].title}`);
+    ui.toast(`已到达 ${floorLabel(floor)} · ${worldAt(floor).floor.title}`);
   }
 
   function resize() {
@@ -452,12 +456,12 @@ async function run() {
       streamTime -= dt;
       if (streamTime <= 0) {
         streamTime = .2;
-        const lower = THREE.MathUtils.clamp(Math.floor(p.y / 4.5) + 1, 1, 3);
-        const upper = THREE.MathUtils.clamp(Math.ceil(p.y / 4.5) + 1, 1, 3);
-        const adjacent = staircases.at(p.x, p.z) ? lower === upper
+        const lower = THREE.MathUtils.clamp(Math.floor(p.y / STOREY) + 1, 1, 3);
+        const upper = THREE.MathUtils.clamp(Math.ceil(p.y / STOREY) + 1, 1, 3);
+        const adjacent = floor !== 0 && staircases.at(p.x, p.z) ? lower === upper
           ? floor < built.length ? floor + 1 : floor - 1
           : floor === lower ? upper : lower : null;
-        stream.select(traveling?.stop || floor, p, { adjacent });
+        stream.select(traveling?.stop ?? floor, p, { adjacent });
       }
       const prepareCurrent = () => stream.prepare(floor, { x: p.x, z: p.z }, { adjacent: stream.selection?.adjacent });
       try { stream.step(); }
@@ -465,7 +469,7 @@ async function run() {
       if (!transition && player.playing && !traveling && !stream.nearReady(floor, p)) void withTransition(prepareCurrent);
     }
     lifts.update(dt, floor, p, arrive);
-    const world = built[floor - 1];
+    const world = worldAt(floor);
     updateEquipmentRooms(world, clock.elapsedTime);
     if (traveling) p.y = traveling.y;
     for (const entry of built) {
@@ -474,7 +478,7 @@ async function run() {
     }
     if (!transition && (!stream || traveling || stream.nearReady(floor, p)))
       foot += player.update(dt, staircases.navigation(world, p), traveling);
-    if (!traveling && staircases.at(p.x, p.z)) floor = THREE.MathUtils.clamp(Math.round(p.y / 4.5) + 1, 1, 3);
+    if (!traveling && floor !== 0 && staircases.at(p.x, p.z)) floor = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, 1, 3);
     if (foot > .74) { sound('step'); foot %= .74; }
     if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);
     else target = null;
@@ -491,11 +495,11 @@ async function run() {
           updateDsa(world, clock.elapsedTime);
         }
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
-        const stair = staircases.at(p.x, p.z);
+        const stair = floor !== 0 && staircases.at(p.x, p.z);
         const reserved = stair && (p.y < -.2 || p.y > 9.2);
         const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
         ui.location(level, stair ? `${stair.id} · 楼梯间` : wing,
-          traveling ? `前往 ${traveling.stop}F` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : '楼梯 · B1–4F' : info.name, p, player.yaw);
+          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : '楼梯 · B1–4F' : info.name, p, player.yaw);
         ui.prompt(target);
       }
       const close = world.lights.map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
@@ -521,7 +525,7 @@ async function run() {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream,
+    built, basement, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
       if (stream) return visit(id, { x, z, lookX, lookZ, pitch, y });
       setOverview(false); floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();

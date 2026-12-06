@@ -4,9 +4,11 @@ import { batch, block, distanceToSegmentSq, inPolygon, prism, surface } from './
 import { finish, sign } from './finishes.js';
 import { MAT } from './materials.js';
 import { outdoorClear, outdoorHeight } from './outdoor-access.js';
+import { STOREY, floorElevation } from './plan.js';
+import ward from './ward-structure.json';
 
-const STOREY = 4.5, HALF = STOREY / 2, STEPS = 14;
-const LEVELS = [-STOREY, 0, STOREY, STOREY * 2, STOREY * 3];
+const HALF = STOREY / 2, STEPS = 14;
+const LEVELS = [0, 1, 2, 3, 4].map(floorElevation);
 // B1 walls meet the 1F slab at y=0. Their top faces would overlap the
 // finished floor across the real stair doorways, producing a flickering band.
 const basementWallGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -140,7 +142,8 @@ function flight(group, s, lane, base) {
 
 function reservedRoom(group, s, y, top) {
   const [x, z, X, Z] = s.bounds;
-  const height = top ? 3.15 : STOREY;
+  const standalone = !ward.towerStairs.includes(s.id);
+  const height = top ? STOREY - .29 : STOREY;
   const middle = (z + Z) / 2, doorW = 1.05, doorH = 2.15;
   const room = new THREE.Group();
   room.name = `${s.id} · ${top ? '4F' : 'B1'} 预留楼梯间`;
@@ -150,10 +153,12 @@ function reservedRoom(group, s, y, top) {
     const mesh = block(room, MAT.wall, ...dimensions);
     if (!top && mesh) mesh.geometry = basementWallGeometry;
   };
-  if (!top) surface(room, [rect(s.bounds)], 0, MAT.stone);
-  else {
-    surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
-    surface(room, [rect(s.bounds)], height, MAT.ceiling, 1, true);
+  if (standalone) {
+    if (!top) surface(room, [rect(s.bounds)], 0, MAT.stone);
+    else {
+      surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
+      prism(room, [rect([x - .14, z - .14, X + .14, Z + .14])], height, STOREY, MAT.concrete);
+    }
   }
   wall((x + X) / 2, height / 2, z - .07, X - x + .28, height, .14);
   wall((x + X) / 2, height / 2, Z + .07, X - x + .28, height, .14);
@@ -178,55 +183,73 @@ function reservedRoom(group, s, y, top) {
   sign(room, s.start - .72, 2.52, z + .025, 0, 1.20, .30, `${top ? '4F' : 'B1'} 楼梯间`, `${s.id} · 预留`, { kind: 'room' });
 }
 
-export function createStaircases(scene, built) {
+function stairFlight(s, base, enclosure) {
+  const assembly = new THREE.Group();
+  assembly.name = `${s.id} · ${base.toFixed(2)}–${(base + STOREY).toFixed(2)}m`;
+  for (const lane of ['north', 'south']) {
+    const [low, high] = s[lane];
+    const ascending = lane === s.ascending;
+    const tread = (s.end - s.start) / STEPS;
+    flight(assembly, s, lane, base);
+    for (let i = 0; i < STEPS; i++) {
+      const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * HALF / STEPS;
+      const x = s.start + (i + .5) * tread;
+      block(assembly, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
+        .024, .005, high - low - .04);
+    }
+    const inner = lane === 'north' ? high - .035 : low + .035;
+    rail(assembly, s, base + (ascending ? 0 : STOREY), base + HALF, inner, ascending);
+  }
+  const landing = enclosure ? [[s.end, enclosure[0][1]], ...enclosure.slice(1, -1),
+    [s.end, enclosure.at(-1)[1]]] : s.turn;
+  prism(assembly, [landing], base + HALF - .22, base + HALF, MAT.stone);
+  // Half landings terminate against the shaft walls. Guard the open edge
+  // between the two flights, which meet at the same elevation here.
+  railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
+    [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + .035]]);
+  batch(assembly);
+  return assembly;
+}
+
+function landingRail(group, s, y) {
+  const north = s.north[1] - .035, south = s.south[0] + .035;
+  railPath(group, [[s.start, y + RAIL_HEIGHT, north], [s.start - .09, y + RAIL_HEIGHT, north],
+    [s.start - .09, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
+}
+
+export function createStaircases(scene, basement) {
   const group = new THREE.Group(); group.name = 'LT1–LT3 连续楼梯 · B1–4F';
+  const upper = new THREE.Group(); upper.name = 'LT1、LT2 · 4–16F 连续楼梯';
+  group.add(upper);
   scene.add(group);
   for (const s of stairwells) {
     for (const base of LEVELS.slice(0, -1)) {
-      const assembly = new THREE.Group(); assembly.name = `${s.id} · ${base.toFixed(2)}–${(base + STOREY).toFixed(2)}m`;
-      group.add(assembly);
-      for (const lane of ['north', 'south']) {
-        const [low, high] = s[lane];
-        const ascending = lane === s.ascending;
-        const tread = (s.end - s.start) / STEPS;
-        flight(assembly, s, lane, base);
-        for (let i = 0; i < STEPS; i++) {
-          const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * HALF / STEPS;
-          const x = s.start + (i + .5) * tread;
-          block(assembly, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
-            .024, .005, high - low - .04);
-        }
-        const nearY = base + (ascending ? 0 : STOREY);
-        const farY = base + HALF;
-        const inner = lane === 'north' ? high - .035 : low + .035;
-        rail(assembly, s, nearY, farY, inner, ascending);
-      }
       const enclosure = base >= 0 ? s.enclosures[Math.round(base / STOREY)] : null;
-      const landing = enclosure ? [[s.end, enclosure[0][1]], ...enclosure.slice(1, -1),
-        [s.end, enclosure.at(-1)[1]]] : s.turn;
-      prism(assembly, [landing], base + HALF - .22, base + HALF, MAT.stone);
-      // 建筑14–16：all three half landings terminate against enclosure walls.
-      // Their only open edge is between the flights, guarded by the return below.
-      // The two flight ends meet at one height on the half landing.
-      railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
-        [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + .035]]);
-      batch(assembly);
+      group.add(stairFlight(s, base, enclosure));
     }
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
     group.add(mainRails);
-    for (const y of LEVELS.slice(1, -1)) {
-      const north = s.north[1] - .035, south = s.south[0] + .035;
-      railPath(mainRails, [[s.start, y + RAIL_HEIGHT, north], [s.start - .09, y + RAIL_HEIGHT, north],
-        [s.start - .09, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
-    }
-    batch(mainRails);
+    for (const y of LEVELS.slice(1, -1)) landingRail(mainRails, s, y);
     reservedRoom(group, s, -STOREY, false);
     reservedRoom(group, s, STOREY * 3, true);
+    if (ward.towerStairs.includes(s.id)) {
+      basement.collision.add([rect(s.bounds)]);
+      const template = stairFlight(s, 0, s.enclosures[2]);
+      for (let floor = 4; floor < 16; floor++) {
+        const flight = template.clone();
+        flight.position.y = floorElevation(floor);
+        flight.name = `${s.id} · ${floor}–${floor + 1}F`;
+        upper.add(flight);
+        landingRail(mainRails, s, floorElevation(floor));
+      }
+    }
+    batch(mainRails);
   }
   return {
     group,
     at: stairAt,
     navigation(world, pos) {
+      if (world.floor.id === 0) return { clear: (x, z) => world.collision.clear(x, z), height: () => world.floor.y };
       return {
         clear(x, z) {
           const s = stairAt(x, z), current = stairAt(pos.x, pos.z);
