@@ -219,7 +219,7 @@ function furnishResuscitationRestRoom(rig, floor) {
   // The south bed's CAD workstation abuts its foot. A compact desk leaves
   // room for a hanging wardrobe on the solid wall south of the M1023 entrance.
   furnishDutyDesk(rig, name, 31.34, 11.334, Math.PI, .94);
-  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, floor.ceiling - .02, .58, MAT.woodDark));
+  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, floor.ceiling - .02, .58));
   wardrobe.name = `${name} · 西墙衣柜`;
   rig.place(wardrobe, 29.994, 11.04, W, [1.12, .58]);
 }
@@ -244,7 +244,7 @@ function furnishReviewedDutyRoom(rig, floor, layout) {
     rig.place(item, x, z, degrees * Math.PI / 180, [width, depth]);
   }
   const [x, z, degrees, width, depth, height = floor.ceiling - .02] = layout.wardrobe;
-  const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth, MAT.woodDark));
+  const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth));
   cabinet.name = `${name} · 实墙衣柜`;
   cabinet.userData.reviewedDuty = { id, role: 'wardrobe' };
   rig.place(cabinet, x, z, degrees * Math.PI / 180, [width, depth]);
@@ -261,7 +261,7 @@ function furnishEmergencyDutyRoom(rig, floor) {
     ['东侧挂衣', 46.026, 47.588, 22.628],
   ]) {
     const width = right - left, depth = back - front;
-    const wardrobe = finishEquipment(prop.staffWardrobe(width, floor.ceiling - .02, depth, MAT.woodDark));
+    const wardrobe = finishEquipment(prop.staffWardrobe(width, floor.ceiling - .02, depth));
     wardrobe.name = `${name} · 连体衣柜 · ${label}`;
     rig.place(wardrobe, (left + right) / 2, (front + back) / 2, Math.PI, [width, depth]);
   }

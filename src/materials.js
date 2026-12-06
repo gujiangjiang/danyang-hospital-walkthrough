@@ -274,6 +274,10 @@ export function initMaterials() {
   MAT.wood = std({ map: T.wood, color: 0xd8b992, roughness: 0.5 });
   MAT.woodDark = std({ map: T.wood, color: 0x8d6544, roughness: 0.55 });
   MAT.laminate = std({ color: 0xf2f1ec, roughness: 0.35 });
+  MAT.wardrobeShell = std({ color: 0xd5d2c9, roughness: 0.72 });
+  MAT.wardrobeDoor = std({ color: 0xe9eae3, roughness: 0.68 });
+  MAT.wardrobeUpper = std({ color: 0xb5c6b9, roughness: 0.68 });
+  MAT.wardrobePlinth = std({ color: 0xa5ada6, roughness: 0.78 });
   MAT.corian = std({ color: 0xf6f7f5, roughness: 0.22, metalness: 0.03 });
   MAT.corianBlue = std({ color: 0xdcecef, roughness: 0.25 });
 
