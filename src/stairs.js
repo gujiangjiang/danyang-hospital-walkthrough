@@ -177,7 +177,7 @@ function reservedRoom(group, s, y, top) {
   door.position.set(x, 0, middle); door.rotation.y = Math.PI / 2;
   room.add(door);
   block(door, finish.fireDoorLeaf, 0, doorH / 2, 0, doorW, doorH, .065);
-  for (const side of [-1, 1]) block(door, finish.doorFrame, side * doorW / 2, doorH / 2, .02, .045, doorH, .095);
+  for (const side of [-1, 1]) block(door, finish.doorFrame, side * doorW / 2, (doorH - .0225) / 2, .02, .045, doorH - .0225, .095);
   block(door, finish.doorFrame, 0, doorH, .02, doorW + .045, .045, .095);
   block(door, MAT.steel, -.34, 1.02, .055, .10, .028, .03);
   sign(door, 0, 1.53, .052, 0, .84, .38, '预留 · 暂不开放', '待补充图纸后开放', { kind: 'tall', theme: 'staff' });

@@ -250,8 +250,25 @@ function glazing(group, floor, collision) {
   const jambs = floor.walls.flat(2);
   for (const joint of floor.glazingJoints ?? []) {
     const edge = span(joint.a, joint.b);
-    const mesh = onSpan(group, finish.frame, edge, 0, floor.ceiling, joint.depth);
-    mesh.name = joint.evidence[1];
+    const ends = [joint.a, joint.b].map((point, index) => {
+      const window = floor.windows.find(w => [w.a, w.b].some(p => Math.hypot(p[0] - point[0], p[1] - point[1]) < .002));
+      if (!window) return null;
+      const end = [window.a, window.b].find(p => Math.hypot(p[0] - point[0], p[1] - point[1]) < .002);
+      const { low, high } = windowProfile(floor, window);
+      return { low, high, inset: .0215 + (index ? -1 : 1)
+        * ((end[0] - point[0]) * edge.dx + (end[1] - point[1]) * edge.dz) };
+    });
+    // Only the frame's height occupies the outer half of each jamb. Beyond
+    // its sill/head the joint still needs its full width up to the ceiling.
+    const levels = [...new Set([0, floor.ceiling, ...ends.filter(Boolean).flatMap(end => [end.low, end.high])])]
+      .filter(y => y >= 0 && y <= floor.ceiling).sort((a, b) => a - b);
+    for (let i = 1; i < levels.length; i++) {
+      const low = levels[i - 1], high = levels[i], y = (low + high) / 2;
+      const [left, right] = ends.map(end => end && y > end.low && y < end.high ? end.inset : 0);
+      const mesh = onSpan(group, finish.frame, { ...edge, length: edge.length - left - right,
+        x: edge.x + edge.dx * (left - right) / 2, z: edge.z + edge.dz * (left - right) / 2 }, low, high, joint.depth);
+      if (mesh) mesh.name = joint.evidence[1];
+    }
     collision.add([rectangle(edge.x, edge.z, edge.length, joint.depth, edge.yaw)]);
   }
   for (const [index, w] of floor.windows.entries()) {
@@ -365,6 +382,15 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const glazedOpening = Boolean(item.glazed && item.type !== 'auto' && design.kind !== 'shaft');
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
+    const sharesCap = point => floor.doors.some(other => other !== item
+      && [other.a, other.b].some(end => String(end) === String(point))
+      && other.type === item.type && Boolean(other.glazed) === Boolean(item.glazed)
+      && (other.depth || .18) === depth
+      && (other.height ?? (['auto', 'entrance'].includes(other.type) ? 2.10 : span(other.a, other.b).length > 1.56 ? 2.30 : 2.22)) === high
+      && Math.abs(span(other.a, other.b).dx * edge.dx + span(other.a, other.b).dz * edge.dz) > .999);
+    const capLeft = sharesCap(item.a) ? 0 : jambFace / 2, capRight = sharesCap(item.b) ? 0 : jambFace / 2;
+    const capLining = { ...lining, length: width + capLeft + capRight,
+      x: lining.x + edge.dx * (capRight - capLeft) / 2, z: lining.z + edge.dz * (capRight - capLeft) / 2 };
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
     const wallTop = bordersStair([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)])
       ? STOREY : exterior ? skinTop : floor.ceiling + .09;
@@ -374,7 +400,16 @@ function doors(group, moving, floor, collision, signs, recesses) {
         const faces = enclosureFaces(polygon, facade).map(face => ({ ...face,
           clinical: clinicalWallFace(floor, face.a, face.b) }));
         drawSides(group, faces, top, wallTop, MAT.wall);
-        prism(group, polygon, high, high + jambFace, frame);
+        // Extend the trim to the outside of both jambs, retaining the original
+        // curved/thick clinical reveal rather than replacing it with a box.
+        const trim = polygon.map(ring => ring.map(([x, z]) => {
+          let along = (x - edge.x) * edge.dx + (z - edge.z) * edge.dz;
+          let normal = -(x - edge.x) * edge.dz + (z - edge.z) * edge.dx;
+          if (Math.abs(Math.abs(along) - width / 2) < .002) along = Math.sign(along) * width / 2;
+          normal += Math.sign(normal - liningOffset) * .0055;
+          return [edge.x + edge.dx * along - edge.dz * normal, edge.z + edge.dz * along + edge.dx * normal];
+        }));
+        prism(group, trim, high, high + jambFace, frame);
       }
     } else cladOpening(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall,
       openingFootprint(lining, liningDepth, facade), top, wallTop, facade);
@@ -383,31 +418,38 @@ function doors(group, moving, floor, collision, signs, recesses) {
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
       glass.name = '门上固定玻璃';
       glass.userData.doorGlass = 'transom';
-      onSpan(group, screenFrame, edge, glassHead - .035, glassHead, .064);
+      onSpan(group, frame, capLining, glassHead - .035, glassHead, liningDepth + .011);
     }
     if (item.type === 'auto') {
       const glass = pane(group, finish.glass, edge.x, (high + .051 + top - .032) / 2,
         edge.z, edge.length, top - .032 - high - .051, edge.yaw);
       glass.name = '自动门上固定玻璃';
       glass.userData.doorGlass = 'transom';
-      onSpan(group, frame, edge, top - .041, top + .009, .16);
-      for (const s of [-1, 0, 1]) block(node, frame, s * width / 2, (high + top) / 2, 0, .042, top - high, .13);
+      onSpan(group, frame, capLining, top - .041, top + .009, liningDepth + .011);
+      block(node, frame, 0, (high + jambFace + top - .041) / 2, 0, .042, top - .041 - high - jambFace, .16);
       const emergency = edge.x < 30;
       signs.header(edge, 2.92, 1, width - .13, .31, emergency ? '急 诊 急 救' : '内科住院部入口',
         emergency ? 'EMERGENCY DEPARTMENT' : 'INPATIENT ENTRANCE', { theme: emergency ? 'emergency' : 'inpatient' });
     }
-    if (!clinical?.polygons) onSpan(group, frame, lining, high, high + jambFace, liningDepth + .011);
+    const jambTop = item.type === 'auto' ? top - .041 : glazedOpening ? glassHead - .035 : high;
+    // The cap covers the full outside width; a transom crossbar fits between
+    // the uprights. Their front/back faces meet without a stepped corner or overlap.
+    if (!clinical?.polygons) onSpan(group, frame, jambTop > high ? { ...lining, length: width - jambFace } : capLining,
+      high, high + jambFace, liningDepth + .011);
     side.forEach((s, index) => {
-      const key = String(index ? item.b : item.a);
-      if (jambs.has(key)) return;
-      jambs.add(key);
       const l = width / 2 * s;
       const jamb = clinical?.jambs[index];
       const offset = jamb ? (jamb.near + jamb.far) / 2 : liningOffset;
       const bodyDepth = jamb ? jamb.far - jamb.near : liningDepth;
       const x = edge.x - edge.dz * offset + edge.dx * l;
       const z = edge.z + edge.dx * offset + edge.dz * l;
-      block(group, frame, x, high / 2, z, jambFace, high, bodyDepth + .011, edge.yaw);
+      if (clinical?.polygons) block(group, frame, x + edge.dx * s * jambFace / 4,
+        high + jambFace / 2, z + edge.dz * s * jambFace / 4,
+        jambFace / 2, jambFace, bodyDepth + .011, edge.yaw);
+      const key = String(index ? item.b : item.a);
+      if (jambs.has(key)) return;
+      jambs.add(key);
+      block(group, frame, x, jambTop / 2, z, jambFace, jambTop, bodyDepth + .011, edge.yaw);
       collision.add([rectangle(x, z, jambFace, bodyDepth, edge.yaw)]);
     });
 

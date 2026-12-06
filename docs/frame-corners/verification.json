@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-07",
+  "browser": "Chrome/158.0.8127.108",
+  "devices": [
+    { "name": "desktop", "width": 1440, "height": 1000, "touch": false },
+    { "name": "touch-emulation", "width": 390, "height": 844, "touch": true }
+  ],
+  "passedOnBothDevices": true,
+  "fullScenePerDevice": {
+    "corners": { "doors": 310, "windowsAndPartitions": 168, "glazedLeaves": 27, "towerWindows": 458, "surfaceRays": 12688 },
+    "windowAssemblies": { "windows": 164, "partitions": 4, "fireRatings": 20, "opticalRays": 1008, "frameEdgeRays": 6048, "wallSections": 180, "revealRays": 834, "jointRays": 600, "collisionSamples": 164, "flushJambRays": 36, "clearWindowEndRays": 594 },
+    "doorGlass": { "leaf": 27, "vision": 296, "transom": 21, "raySamples": 2064, "openStates": 6 },
+    "doorReveals": { "windows": 296, "shaftLeaves": 25, "sideSamples": 7104, "states": 9 },
+    "medicalDoors": { "doors": 5, "handles": 10, "recesses": 6, "walkingSamples": 330, "footModes": 12, "parkingSamples": 375, "trackSamples": 75, "closedCoverRays": 90, "casingSurfaceRays": 200, "radiationStickers": 5, "washSwingModes": 2, "dsaSwingModes": 2, "greenDisplays": 5 }
+  },
+  "streamingPerDevice": {
+    "floorVisits": [1, 2, 3, 1, 2, 3],
+    "previousShellReleased": true,
+    "newShellCreatedOnReentry": true,
+    "cornersPerRound": { "doors": 310, "windowsAndPartitions": 168, "glazedLeaves": 27 },
+    "reservedStairDoors": 5,
+    "reservedStairDoorSurfaceRays": 80,
+    "totalSurfaceRays": 18128
+  },
+  "offlinePerDevice": {
+    "artifact": "dist/index.html",
+    "directFileOpen": true,
+    "developmentInterfaceAbsent": true,
+    "doorModes": ["manual", "auto"],
+    "doorway": "1F 急诊创伤科，x=6.001，z=34.36",
+    "bidirectionalWalkingInBothModes": true,
+    "manualInput": { "desktop": "E key", "touch": "interaction button" },
+    "movementInput": { "desktop": "W/S keys", "touch": "direction buttons" },
+    "mapJumps": ["1F 急诊创伤科", "3F 急诊病房 · 五人间", "1F 急诊创伤科", "3F 急诊病房 · 五人间", "2F 刷手准备", "1F 急诊候诊区"]
+  },
+  "build": { "productionSingleFile": true, "cloudflareArtifactCheck": true },
+  "uncaughtErrors": []
+}

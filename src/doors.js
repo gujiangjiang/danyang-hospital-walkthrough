@@ -101,8 +101,8 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     const glass = pane(g, design.privacy ? finish.privacyGlass : finish.glass, 0, height / 2, 0, width - .072, height - .095);
     glass.name = '门扇玻璃';
     glass.userData.doorGlass = 'leaf';
-    for (const y of [.044, height - .026]) block(g, frame, 0, y, 0, width, .05, .056);
-    for (const side of [-1, 1]) block(g, frame, side * (width - .036) / 2, height / 2, 0, .036, height, .056);
+    for (const y of [.025, height - .025]) block(g, frame, 0, y, 0, width, .05, .056);
+    for (const side of [-1, 1]) block(g, frame, side * (width - .036) / 2, height / 2, 0, .036, height - .10, .056);
     block(g, finish.manifest, 0, 1.12, 0, width - .06, .055, .020);
     block(g, frame, 0, .21, 0, width - .04, .08, .051);
     return g;

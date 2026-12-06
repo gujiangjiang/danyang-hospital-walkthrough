@@ -35,18 +35,20 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
   const thickness = options.glassThickness ?? .012;
   group.userData.glazingAssembly = { ...options, a: options.a, b: options.b,
     low, high, frameDepth, glassThickness: thickness, divisions: count };
-  onSpan(group, finish.frame, edge, low, low + .046, frameDepth);
-  onSpan(group, finish.frame, edge, high - .045, high, frameDepth);
-  for (const y of [low + .046, high - .045])
-    onSpan(group, finish.glazingSeal, edge, y - .003, y + .003, thickness + .004);
+  const bottom = low + .046, top = high - .045, clearHeight = top - bottom;
+  const cap = { ...edge, length: edge.length + .043 };
+  onSpan(group, finish.frame, cap, low, bottom, frameDepth);
+  onSpan(group, finish.frame, cap, top, high, frameDepth);
+  for (const y of [bottom + .003, top - .003])
+    onSpan(group, finish.glazingSeal, { ...edge, length: edge.length - .043 }, y - .003, y + .003, thickness + .004);
   for (let i = 0; i <= count; i++) {
     const shift = (i / count - .5) * edge.length;
-    block(group, finish.frame, edge.x + edge.dx * shift, (low + high) / 2,
-      edge.z + edge.dz * shift, .043, high - low, frameDepth, edge.yaw);
-    for (const side of [-1, 1]) {
+    block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
+      edge.z + edge.dz * shift, .043, clearHeight, frameDepth, edge.yaw);
+    for (const side of i === 0 ? [1] : i === count ? [-1] : [-1, 1]) {
       const along = shift + side * .023;
-      block(group, finish.glazingSeal, edge.x + edge.dx * along, (low + high) / 2,
-        edge.z + edge.dz * along, .004, high - low - .08, thickness + .004, edge.yaw);
+      block(group, finish.glazingSeal, edge.x + edge.dx * along, (bottom + top) / 2,
+        edge.z + edge.dz * along, .004, clearHeight - .012, thickness + .004, edge.yaw);
     }
   }
   const glass = pane(group, material, edge.x, (low + high) / 2, edge.z,

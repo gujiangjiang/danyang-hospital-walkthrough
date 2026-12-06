@@ -73,12 +73,15 @@ export function buildWardStructure(scene) {
     for (const [index, w] of profile.windows.entries()) {
       const edge = span(w.a, w.b), { sill: low, head: high } = w;
       onSpan(shell, glass[(index + floor) % glass.length], edge, low, high, .025, -.16);
-      for (const level of [low, high, low + .28]) onSpan(shell, frame, edge, level - .025, level + .025, .08, -.10);
+      for (const level of [low, high]) onSpan(shell, frame, { ...edge, length: edge.length + .05 }, level - .025, level + .025, .09, -.10);
+      onSpan(shell, frame, { ...edge, length: edge.length - .05 }, low + .255, low + .305, .09, -.10);
       for (let sash = 0; sash <= w.panes; sash++) {
         const offset = sash / w.panes - .5;
-        block(shell, frame, edge.x + edge.dx * edge.length * offset + edge.dz * .10,
-          (low + high) / 2, edge.z + edge.dz * edge.length * offset - edge.dx * .10,
-          .05, high - low + .05, .09, edge.yaw);
+        const runs = sash === 0 || sash === w.panes ? [[low + .025, high - .025]]
+          : [[low + .025, low + .255], [low + .305, high - .025]];
+        for (const [bottom, top] of runs) block(shell, frame, edge.x + edge.dx * edge.length * offset + edge.dz * .10,
+          (bottom + top) / 2, edge.z + edge.dz * edge.length * offset - edge.dx * .10,
+          .05, top - bottom, .09, edge.yaw);
       }
       onSpan(shell, reveal, edge, low - .09, low - .03, .17, -.11);
       onSpan(shell, trim, edge, low - .04, low + .015, .30, -.09);
