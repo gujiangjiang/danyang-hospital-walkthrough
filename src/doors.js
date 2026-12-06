@@ -130,11 +130,10 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
     const stickerGap = .02;
     if (design.medicalSlide && height > openingTop + 2 * stickerGap) {
       const size = Math.min(.30, height - openingTop - 2 * stickerGap);
-      for (const side of [-1, 1]) {
-        const sticker = pane(g, radiationMaterial(), glass.position.x, openingTop + stickerGap + size / 2,
-          side * .028, size, size, side < 0 ? Math.PI : 0);
-        sticker.name = '当心电离辐射';
-      }
+      const side = design.medicalSlide.face;
+      const sticker = pane(g, radiationMaterial(), glass.position.x, openingTop + stickerGap + size / 2,
+        side * .028, size, size, side < 0 ? Math.PI : 0);
+      sticker.name = '当心电离辐射';
     }
   } else block(g, design.body, 0, height / 2, 0, width, height, .052);
   if (design.kind === 'shaft') {

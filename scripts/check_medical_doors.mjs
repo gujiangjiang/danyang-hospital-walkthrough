@@ -10,9 +10,9 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   });
   assert(assemblies.length === 5 && h.built.reduce((sum, w) => sum + w.doorControls.length, 0) === 6,
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
-  assert(radiationStickers === 2 * assemblies.length, '电离辐射贴纸只装在五樘横拉门的两面');
+  assert(radiationStickers === assemblies.length, '五樘横拉门仅在房间外侧各贴一张电离辐射标志');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
-    walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0 };
+    walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0, stickerFaceRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
@@ -72,13 +72,22 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     assert(leaf && track && door.controls.length === (footSwitch ? 2 : 0), '横拉门缺少单扇、导轨或对应脚踏开关');
     const stickers = leaf.children.filter(o => o.name === stickerName);
     const glass = leaf.getObjectByName('透明观察窗');
-    assert(glass && stickers.length === 2 && stickers[0].position.z * stickers[1].position.z < 0,
-      '横拉门贴纸须随门扇移动，观察窗两面各一张：' + door.label);
+    assert(glass && stickers.length === 1 && stickers[0].position.z * face > .026,
+      '横拉门仅在真实房间外侧贴一张标志，须随门扇移动：' + door.label);
     for (const sticker of stickers) {
-      const { x, y, z } = sticker.position;
+      const { x, y } = sticker.position;
       assert(Math.abs(x - glass.position.x) < .001 && y - sticker.scale.y / 2 > glass.position.y + glass.scale.y / 2 + .022
-        && y + sticker.scale.y / 2 + leaf.position.y < height + .025 && Math.cos(sticker.rotation.y) * z > .026
+        && y + sticker.scale.y / 2 + leaf.position.y < height + .025 && Math.cos(sticker.rotation.y) * face > .99
         && sticker.material.alphaTest > 0, '贴纸须朝外并完整落在观察窗正上方的实心门板：' + door.label);
+      const point = sticker.getWorldPosition(new THREE.Vector3());
+      const normal = new THREE.Vector3(0, 0, face).transformDirection(node.matrixWorld);
+      for (const side of [-1, 1]) {
+        const hit = new THREE.Raycaster(point.clone().addScaledVector(normal, side * .12),
+          normal.clone().multiplyScalar(-side), 0, .25).intersectObject(leaf, true)[0];
+        assert(side > 0 ? hit?.object === sticker : hit && hit.object !== sticker && !hit.object.material.transparent,
+          '标志须门外可见，门内只见实心门板：' + door.label);
+        counts.stickerFaceRays++;
+      }
     }
     const closedBox = new THREE.Box3().setFromObject(leaf).applyMatrix4(node.matrixWorld.clone().invert());
     assert(closedBox.min.x < -width / 2 - .039 && closedBox.max.x > width / 2 + .039

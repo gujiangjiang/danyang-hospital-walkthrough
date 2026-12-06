@@ -28,7 +28,9 @@ DSA入口双位刷手池为加宽门板沿原墙向东平移120 mm，宽深和�
 
 ## 门扇辐射贴纸
 
-按实拍重绘「当心电离辐射」贴纸：黑边黄三角内为黑色三叶标志，下接白底黑字说明。贴纸只安装在 CT、DR、手术室南北门与 DSA 主门的五樘横拉门上，门扇两面均居中贴在观察窗上方，随门扇滑动。桌面和触屏仿真均核对了贴纸位置、观察窗通透与开门行程。
+按实拍重绘「当心电离辐射」贴纸：黑边黄三角内为黑色三叶标志，下接白底黑字说明。贴纸只安装在 CT、DR、手术室南北门与 DSA 主门的五樘横拉门上，每樘门仅在房间外侧居中贴一张，位于观察窗上方，随门扇滑动。2026-12-07按门扇与轨道的实际室外朝向取消内侧贴纸，全楼由10张减为5张。
+
+桌面与Chrome触屏仿真各通过5樘门的10条正反面可见性射线，确认门外可见标志、门内只见不透明门板；既有横拉门开闭、双侧拉手及脚踏交互专项通过。离线版的CT、DR、急诊手术室与DSA四个地图入口均正常。查看[CT门外侧](radiation-exterior/desktop-ct-outside.jpg)／[CT门内侧](radiation-exterior/desktop-ct-inside.jpg)、[DSA门外侧](radiation-exterior/desktop-dsa-outside.jpg)／[DSA门内侧](radiation-exterior/desktop-dsa-inside.jpg)，以及[专项记录](radiation-exterior/validation.json)。
 
 ## 墙脚脚踏槽与交互
 

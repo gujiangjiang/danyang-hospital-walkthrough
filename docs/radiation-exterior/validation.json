@@ -1,0 +1,101 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "checks": {
+      "doors": 5,
+      "radiationStickers": 5,
+      "stickerFaceRays": 10
+    },
+    "offline": [
+      {
+        "name": "CT 检查室",
+        "x": 27.61,
+        "z": 4.48,
+        "yaw": 1.0607839233649379
+      },
+      {
+        "name": "DR 检查室",
+        "x": 37.22,
+        "z": 5.239999999999998,
+        "yaw": 0.7659201075809201
+      },
+      {
+        "name": "急诊手术室",
+        "x": 4.25,
+        "z": 30.099999999999998,
+        "yaw": 0.8102496426333624
+      },
+      {
+        "name": "DSA",
+        "x": 17.900000000000002,
+        "z": 42.8,
+        "yaw": 0
+      }
+    ],
+    "screenshots": [
+      "desktop-ct-outside.jpg",
+      "desktop-ct-inside.jpg",
+      "desktop-dsa-outside.jpg",
+      "desktop-dsa-inside.jpg"
+    ],
+    "errors": []
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "checks": {
+      "doors": 5,
+      "handles": 10,
+      "handleVertices": 1320,
+      "recesses": 6,
+      "recessRays": 54,
+      "walkingSamples": 330,
+      "footModes": 12,
+      "footApproaches": 6,
+      "parkingSamples": 375,
+      "trackSamples": 75,
+      "closedCoverRays": 90,
+      "casingSurfaceRays": 200,
+      "stickerFaceRays": 10,
+      "radiationStickers": 5,
+      "washSwingModes": 2,
+      "dsaSwingModes": 2,
+      "greenDisplays": 5,
+      "displayRays": 45
+    },
+    "offline": [
+      {
+        "name": "CT 检查室",
+        "x": 27.610000000000003,
+        "z": 4.48,
+        "yaw": 1.0607839233649379
+      },
+      {
+        "name": "DR 检查室",
+        "x": 37.22,
+        "z": 5.239999999999998,
+        "yaw": 0.7659201075809201
+      },
+      {
+        "name": "急诊手术室",
+        "x": 4.25,
+        "z": 30.1,
+        "yaw": 0.8102496426333624
+      },
+      {
+        "name": "DSA",
+        "x": 17.9,
+        "z": 42.8,
+        "yaw": 0
+      }
+    ],
+    "screenshots": [
+      "touch-ct-outside.jpg",
+      "touch-ct-inside.jpg",
+      "touch-dsa-outside.jpg",
+      "touch-dsa-inside.jpg"
+    ],
+    "errors": []
+  }
+]
