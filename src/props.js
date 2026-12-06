@@ -4,6 +4,7 @@ import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 export { infusionChair, ivPole } from './infusion-furniture.js';
 export { benchRow, benchRowSize } from './waiting-benches.js';
+export { wallClock } from './wall-clocks.js';
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';
 import { finishEquipment } from './clinical-models.js';
@@ -1473,24 +1474,6 @@ export function handrail(len = 3, { y = 0.95, z = 0 } = {}) {
     g.add(b);
   }
   put(g, box(len, 0.12, 0.02, MAT.wallAccent), 0, y - 0.28, z - 0.09);
-  return g;
-}
-
-export function wallClock() {
-  const g = new THREE.Group();
-  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28), MAT.signWhite);
-  face.rotation.x = Math.PI / 2;
-  g.add(face);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 30), MAT.aluminium);
-  g.add(rim);
-  const h1 = box(0.012, 0.1, 0.006, MAT.black);
-  h1.position.set(0.03, 0.03, 0.03);
-  h1.rotation.z = -0.6;
-  g.add(h1);
-  const h2 = box(0.008, 0.14, 0.006, MAT.black);
-  h2.position.set(-0.02, 0.05, 0.03);
-  h2.rotation.z = 0.9;
-  g.add(h2);
   return g;
 }
 
