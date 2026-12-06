@@ -7,7 +7,9 @@ import { browserSession } from './browser-session.mjs';
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const views = {
   south: [1, 42, 51.7, 39, 13, -.35, .66],
-  southwest: [1, -17, 70, 29, 13, -.35, .48],
+  southwest: [1, -21, 52, 25, 18, 3, .60],
+  northwest: [1, -26, -25, 15, 9, 14, .42],
+  southeast: [1, 77, 74, 39, 20, 0, .62],
   colonnade: [1, -7, 57, 13, 39, -.35, .38],
   'open-roof': [3, 12.5, 41.6, 12.5, 44, 9, .8],
   east: [1, 88, 43, 47, 10, -.35, .62],

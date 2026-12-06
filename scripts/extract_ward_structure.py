@@ -137,6 +137,7 @@ def ward_windows(footprint, columns, podium, top):
                     candidates = [w for w in standard if edge.distance(LineString([w['a'], w['b']])) < .4]
 
                 narrowed = top and a[1] == b[1] == 1.55
+                southeast = a == (53.31, 22.458) and b == EAST_END[-1]
                 for w in candidates:
                     ax, az = w['a']
                     bx, bz = w['b']
@@ -145,6 +146,10 @@ def ward_windows(footprint, columns, podium, top):
                         continue
                     at = ((ax + bx - 2 * x) * (b[0] - x) + (az + bz - 2 * z) * (b[1] - z)) / (2 * edge.length)
                     projected_width = min(width, 1.26) if narrowed else width
+                    if southeast:
+                        # Keep the two surveyed axes. The photo shows three
+                        # lights per opening and masonry between the groups.
+                        projected_width = 3.80 if width < 4.30 else 4.10
                     left, right = at - projected_width / 2, at + projected_width / 2
                     if not .10 < left < right < edge.length - .10:
                         continue
@@ -153,9 +158,13 @@ def ward_windows(footprint, columns, podium, top):
                     if solid.area > .025:
                         continue
                     p, q = points([p, q])
-                    openings.append({'a': p, 'b': q, 'panes': 2 if narrowed else math.ceil(width / 1.30),
-                                     'sill': 1.19 if narrowed else .86, 'head': 2.52,
-                                     'source': w['evidence'][0], 'axis': [w['a'], w['b']]})
+                    opening = {'a': p, 'b': q, 'panes': 2 if narrowed else math.ceil(width / 1.30),
+                               'sill': 1.19 if narrowed else .86, 'head': 2.52,
+                               'source': w['evidence'][0], 'axis': [w['a'], w['b']]}
+                    if southeast:
+                        bay = 'west' if width < 4.30 else 'east'
+                        opening.update(id=f'southeast-diagonal-{bay}', panes=3, source='建筑16窗轴及东南实拍')
+                    openings.append(opening)
     perimeter = footprint.boundary.buffer(.002)
     for name, a, b, panes in WEST_PHOTO_WINDOWS:
         if not perimeter.covers(LineString([a, b])):
