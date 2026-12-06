@@ -96,7 +96,7 @@ for (const mobile of [false, true]) {
       }
       return {views,developmentInterfaceAbsent:typeof window.__hospital==='undefined'};
     })()`);
-    assert.equal(offline.views, 55);
+    assert.equal(offline.views, 56);
     assert.deepEqual(browser.errors, []);
     delete streaming.catalog;
     results.push({ mobile, browser: browser.version.product, full, streaming, traffic, offline, screenshots, errors: browser.errors });

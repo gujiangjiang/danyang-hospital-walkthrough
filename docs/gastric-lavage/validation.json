@@ -1,0 +1,78 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1222
+    },
+    "streaming": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1223
+    },
+    "reentry": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1223
+    },
+    "offline": {
+      "x": 32.43,
+      "z": 27.63,
+      "yaw": -2.3761121746236507
+    },
+    "screenshots": [
+      "lavage-desktop-overview.jpg",
+      "lavage-desktop-entry-after.jpg",
+      "lavage-desktop-west-sign.jpg",
+      "lavage-desktop-north-sign.jpg",
+      "lavage-desktop-offline.jpg"
+    ],
+    "errors": []
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1222
+    },
+    "streaming": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1224
+    },
+    "reentry": {
+      "signs": 2,
+      "furnishings": 5,
+      "clearance": 0.8,
+      "samples": 300,
+      "playerSteps": 1222
+    },
+    "offline": {
+      "x": 32.43,
+      "z": 27.630000000000003,
+      "yaw": -2.3761121746236507
+    },
+    "screenshots": [
+      "lavage-touch-overview.jpg",
+      "lavage-touch-entry-after.jpg",
+      "lavage-touch-west-sign.jpg",
+      "lavage-touch-north-sign.jpg",
+      "lavage-touch-offline.jpg"
+    ],
+    "errors": []
+  }
+]

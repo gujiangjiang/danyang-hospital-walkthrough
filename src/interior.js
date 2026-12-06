@@ -31,6 +31,7 @@ import { furnishEicuRestroom } from './eicu-restroom.js';
 import { furnishServiceRooms, serviceRoomLayout } from './service-rooms.js';
 import { furnishImagingReading, imagingReadingLayout } from './imaging-reading.js';
 import { placePhone, placePrinter } from './office-devices.js';
+import { furnishGastricLavage } from './gastric-lavage.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -636,6 +637,7 @@ function fitRooms(rig, floor, furnishedClinics) {
   for (const room of floor.districts) {
     const { name, poly } = room;
     if (room.clinicDuty || furnishedClinics.has(name)) continue;
+    if (floor.id === 1 && room.sourceLabel === '洗胃') continue;
     if (poly && officeLayouts.some(p => p.floor === floor.id && inPolygon(poly, ...p.anchor))) continue;
     if (serviceRoomLayout(floor, poly)) continue;
     if (imagingReadingLayout(floor, poly)) continue;
@@ -912,6 +914,7 @@ export function furnish(group, floor, collision, signs, defer = null) {
   const furnishedClinics = furnishClinics(rig, floor);
   rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
   if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
+  furnishGastricLavage(rig, floor);
   if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);

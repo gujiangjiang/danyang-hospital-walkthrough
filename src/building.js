@@ -7,6 +7,7 @@ import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
+import { gastricLavageEntrance } from './gastric-lavage.js';
 import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
@@ -333,7 +334,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const liningOffset = clinical ? (clinical.near + clinical.far) / 2 : 0;
     const liningDepth = clinical ? clinical.far - clinical.near : depth;
     const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
-    const { room: nearest, outward: roomOutward } = doorRoom(floor, item, edge);
+    const lavageEntrance = gastricLavageEntrance(floor, edge);
+    const { room: nearest, outward: roomOutward } = lavageEntrance || doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     // Public toilet entries pass through washrooms, which are not always
     // matched by doorRoom. Face their own entrance away from the toilet anchor.
@@ -456,12 +458,18 @@ function doors(group, moving, floor, collision, signs, recesses) {
     }
     if (!restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
-      && !assigned.has(nearest)) {
+      && (lavageEntrance || !assigned.has(nearest))) {
       const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
-      const size = Math.min(width - .075, 1.07);
+      const size = lavageEntrance ? .92 : Math.min(width - .075, 1.07);
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
-      if (plate) assigned.add(nearest);
+      if (plate) {
+        assigned.add(nearest);
+        if (lavageEntrance) {
+          plate.name = '洗胃室 · 入口门牌';
+          plate.userData.gastricLavageEntrance = { at: [edge.x, edge.z], outward };
+        }
+      }
     }
     if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {

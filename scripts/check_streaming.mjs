@@ -73,7 +73,7 @@ for (const mobile of [false, true]) {
       }
       return visited;
     })()`);
-    assert.equal(offline, 55);
+    assert.equal(offline, 56);
     assert.deepEqual(browser.errors, []);
     results.push({ mobile, browser: browser.version.product, ...result, offlineViewpoints: offline });
   } finally { await browser.close(); }

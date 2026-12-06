@@ -46,6 +46,7 @@ export const DIRECTORY = {
       ]),
       viewGroup('抢救与治疗', [
        viewpoint('抢救室', '急诊部 · 创伤复苏床、独立吊塔与心电监护', 19.73, 26.28, 18.73, 23.87, 'resus'),
+       viewpoint('洗胃室', '贴墙洗手与备物 · 横向治疗床与洗胃设备车', 32.43, 27.63, 33.66, 28.91, 'treatment', -.17),
       viewpoint('清创室', '清创治疗床、器械柜与床旁围帘', 3.85, 31.20, 1.35, 32.29, 'treatment', -.12),
       viewpoint('抢救室谈话间', '医患沟通 · 病情说明与家属谈话', 10.32, 31.50, 10.82, 30.56, 'clinic', -.12),
       ]),
@@ -180,7 +181,7 @@ function enrich(floor) {
   const displayNames = {
     眼科: '急诊眼科', 耳鼻喉科: '急诊耳鼻喉科', 急诊妇产科: '急诊妇科',
     心电: '心电图室', 口腔科: '急诊口腔科', B超: '超声科', 残厕: '卫生间', 预留急诊手术: '急诊手术室',
-    设井: '管道井', 井: '管道井', 弱电: '弱电井', 医办: '医生办公室',
+    设井: '管道井', 井: '管道井', 弱电: '弱电井', 医办: '医生办公室', 洗胃: '洗胃室',
   };
   // 建筑16 has a two-line “EICU / 准备” label in the southern preparation
   // room. The reviewed manual label below names that cell once; do not turn

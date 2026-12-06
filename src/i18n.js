@@ -94,6 +94,8 @@ const names = new Map(Object.entries({
   '手术与介入': 'Surgery & Intervention', '医护值班与教学': 'Staff Rest & Teaching',
   '急诊重症监护': 'Emergency Intensive Care', '急诊病房': 'Emergency Wards',
   '急诊候诊区': 'Emergency Waiting Area', '清创室': 'Debridement Room',
+  '洗胃室': 'Gastric Lavage Room',
+  '贴墙洗手与备物 · 横向治疗床与洗胃设备车': 'Wall-backed handwashing and storage · transverse treatment couch and lavage trolley',
   '急诊值班室': 'Emergency Staff Rest Room', '东侧急诊值班室': 'East Emergency Staff Rest Room',
   '医务人员休息室': 'Medical Staff Rest Room',
   '影像阅片/值班室（西）': 'Imaging Reading & Rest Room (West)',
