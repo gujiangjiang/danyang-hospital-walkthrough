@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp, sign } from './finishes.js';
 import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
-  prism, rectangle, span, surface, wallContinuity } from './geometry.js';
+  prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
@@ -12,7 +12,7 @@ import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
-import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import stairs from './stairs.json';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
@@ -109,6 +109,24 @@ function wallFinish(group, faces, top, recesses = []) {
 function cladSpan(group, material, edge, low, high, depth, facade) {
   if (high <= low) return;
   const polygon = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
+  // Opening centres/depths and wall outlines are rounded independently in
+  // the CAD extract. Join their finish to the measured facade plane within
+  // that 2 mm precision, so an inset head cannot expose a bright end return.
+  // Apply the same footprint to sides and caps; door/window clearance stays
+  // on the original opening and no overlapping cover strip is introduced.
+  const boundary = polygonEdges(facade);
+  for (const point of polygon[0]) {
+    let nearest = .002 ** 2, joined;
+    for (const [a, b] of boundary) {
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const t = THREE.MathUtils.clamp(((point[0] - a[0]) * dx + (point[1] - a[1]) * dz)
+        / (dx * dx + dz * dz || 1), 0, 1);
+      const x = a[0] + dx * t, z = a[1] + dz * t;
+      const distance = (point[0] - x) ** 2 + (point[1] - z) ** 2;
+      if (distance < nearest) { nearest = distance; joined = [x, z]; }
+    }
+    if (joined) point.splice(0, 2, ...joined);
+  }
   sides(group, polygon, low, high, material, facade);
   // Shaft heads meet the next storey's slab/wall. A cap on that shared
   // plane would also cover its finished doorway floor and flicker in motion.
@@ -120,7 +138,7 @@ function ceilingHeight(floor, x, z) {
   return floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
 }
 
-const skinTop = STOREY - .29 + .012;
+const skinTop = STOREY - .29;
 const onExterior = (poly, facade) => polygonEdges(poly)
   .some(([a, b]) => facadeSegments(a, b, facade).some(face => face.outside));
 
@@ -501,30 +519,28 @@ function walkDecks(group, floor) {
   const decks = skyCourts[floor.id].map(([x, z, w, d]) => {
     const p = [rectangle(x, z, w, d)];
     surface(group, p, -.021, MAT.paving, 2.3);
-    sides(group, p, -.31, -.022, finish.cladding);
+    sides(group, p, -.31, -.021, finish.cladding);
     return p;
   });
-  for (const deck of outdoorSurfaces(floor)) {
+  const outdoors = outdoorSurfaces(floor);
+  for (const deck of outdoors) {
     if (deck.ground) { decks.push(deck.polygon); continue; }
     const mesh = surface(group, deck.polygon, deck.y, deck.grade ? MAT.paving : MAT.concrete, 1.5);
     if (deck.grade) {
-      const bottom = Math.min(-.31, ...deck.polygon.flat().map(([x, z]) => surfaceHeight(deck, x, z) - .12));
       const positions = mesh.geometry.getAttribute('position');
       for (let i = 0; i < positions.count; i++)
         positions.setY(i, surfaceHeight(deck, positions.getX(i), positions.getZ(i)));
       mesh.geometry.computeVertexNormals();
-      for (const [a, b] of polygonEdges(deck.polygon)) {
-        const side = new THREE.BufferGeometry();
-        const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
-        side.setAttribute('position', new THREE.Float32BufferAttribute([
-          a[0], bottom, a[1], b[0], bottom, b[1], b[0], hb, b[1],
-          a[0], bottom, a[1], b[0], hb, b[1], a[0], ha, a[1],
-        ], 3));
-        side.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
-        side.computeVertexNormals();
-        group.add(new THREE.Mesh(side, finish.cladding));
-      }
-    } else sides(group, deck.polygon, -.91, deck.y - .001, MAT.concrete);
+    }
+    const bottom = deck.grade
+      ? Math.min(-.31, ...deck.polygon.flat().map(([x, z]) => surfaceHeight(deck, x, z) - .12)) : -.91;
+    for (const { a, b, neighbour } of outdoorEdges(deck, outdoors)) {
+      const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
+      const la = neighbour ? Math.max(bottom, surfaceHeight(neighbour, ...a)) : bottom;
+      const lb = neighbour ? Math.max(bottom, surfaceHeight(neighbour, ...b)) : bottom;
+      if (ha - la <= 1e-6 && hb - lb <= 1e-6) continue;
+      verticalFace(group, deck.grade ? finish.cladding : MAT.concrete, a, b, la, lb, ha, hb);
+    }
     decks.push(deck.polygon);
   }
   for (const access of floor.exteriorAccess ?? []) for (const step of access.steps) {

@@ -172,6 +172,8 @@ node scripts/check_browser.mjs
 
 实景外立面专项可运行 `node scripts/check_photo_facade_browser.mjs`：检查南槽、天井、顶部退台、外墙接缝、固定楼梯、B1 乘梯与框架地图，以及离线55个房间观察点。
 
+渲染稳定性专项可运行 `node scripts/check_render_stability_browser.mjs`：在独立平面上检查假阴影及真实接触阴影，使用 MSAA 检查实际外墙覆盖，并验证三层毫米级短面、台阶和缓坡接头及两种门模式的入口往返。原因与验证口径见[渲染稳定性复核](docs/render-stability-review.md)。
+
 流式场景与内存专项：
 
 ```sh

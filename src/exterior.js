@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
-import { batch, block, onSpan, polygonEdges, prism, rectangle, span, surface } from './geometry.js';
+import { batch, block, boundaryDistanceSq, prism, rectangle, surface, verticalFace } from './geometry.js';
 import ward from './ward-structure.json';
-import { COURT_BENCHES, COURT_PLANTERS } from './outdoor-access.js';
+import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 
 function landscaping(group, x, z, y = 0, scale = 1) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
@@ -29,9 +29,15 @@ export function buildExterior(scene, floors) {
   const sidewalk = MAT.paving;
   const court = floors[0].exteriorPlazas.find(deck => deck.id === 'courtyard-view');
   surface(shell, [rectangle(31, 24, 214, 163), ...ward.terrainCuts.map(([ring]) => ring)], -.35, sidewalk, 2.6);
+  const outdoors = outdoorSurfaces(floors[0]);
   for (const access of floors[0].exteriorAccess ?? []) {
-    for (const [a, b] of polygonEdges([access.groundCut]))
-      onSpan(shell, MAT.concrete, span(a, b), access.landing.y - .02, -.35, .025);
+    for (const deck of [...access.steps, access.landing]) for (const { a, b, neighbour } of outdoorEdges(deck, outdoors)) {
+      if (neighbour || boundaryDistanceSq([access.groundCut], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) > 1e-12) continue;
+      // The terrain retains only the part above a sunken step/landing. The
+      // former full-height boxes crossed the stair skirts and left thin lips.
+      const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
+      verticalFace(shell, MAT.concrete, b, a, hb, ha, -.35, -.35);
+    }
   }
   surface(shell, [rectangle(33, 58.99, 155, 12.8)], -.337, road);
   for (let x = -21; x < 93; x += 7.31) surface(shell, [rectangle(x, 59.0, 3.32, .11)], -.332, MAT.laminate);

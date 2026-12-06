@@ -5,8 +5,11 @@ import { REVIEW_VIEWS } from './review-viewpoints.mjs';
 export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments, inPolygon) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);
-  const result = { junctionRays: 0, slabTopRays: 0, setbackRays: 0, slabUndersides: 0 };
+  const result = { junctionRays: 0, slabTopRays: 0, setbackRays: 0, slabUndersides: 0, overhangUndersides: 0 };
   for (const b of h.built) {
+    const nextSlab = h.built[b.floor.id]?.floor.structureSlab
+      ?? h.facade.userData.ward.profiles.find(p => p.floors.includes(b.floor.id + 1))?.slab ?? [];
+    const overheadSlabs = [...nextSlab, ...b.floor.terraceRoofs];
     for (const poly of [...b.floor.walls, ...b.floor.columns.filter((p, i) => !b.floor.canopyColumnIndices?.includes(i))]) {
       const faces = polygonEdges(poly).flatMap(([a, c]) => facadeSegments(a, c, b.floor.facade)).filter(f => f.outside);
       for (const { a, b: c } of faces) {
@@ -28,6 +31,18 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments, inPo
           for (const angle of [-.85, 0, .85]) {
             const at = new THREE.Vector3(a[0] + dx * t, b.floor.y + y, a[1] + dz * t);
             const from = at.clone().addScaledVector(normal, .07).addScaledVector(tangent, angle * .07);
+            if (y > 4.21 && overheadSlabs.some(p => inPolygon(p, from.x, from.z))) {
+              // This horizontal ray starts inside an overhanging solid slab.
+              // Its old "hit" was the wall's hidden 12 mm overlap. Verify the
+              // actual soffit from below instead of requiring that overlap.
+              const below = from.clone(); below.y = b.floor.y + 4.18;
+              const hit = new THREE.Raycaster(below, new THREE.Vector3(0, 1, 0), 0, .06)
+                .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+              assert(hit && Math.abs(hit.point.y - b.floor.y - 4.21) < .001,
+                '外挑楼板必须保留真实底面');
+              result.overhangUndersides++;
+              continue;
+            }
             const hit = new THREE.Raycaster(from, at.clone().sub(from).normalize(), 0, .16)
               .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
             assert(hit, `外墙/楼板斜视透缝：${b.floor.id}F / ${at.toArray()} / ${angle}`);
@@ -244,7 +259,9 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
         + (z - approach.origin[1]) * approach.grade[1];
       const at = new THREE.Vector3(x, y + offset, z), from = at.clone().addScaledVector(outward, .04);
       const hits = new THREE.Raycaster(from, outward.clone().negate(), 0, .08).intersectObject(h.built[0].group, true);
-      assert(offset > 0 ? !hits.length : hits.length, '外观步道收边须低于路面并保持实体厚度');
+      const meetsGround = Math.abs(y + .35) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+      assert(offset > 0 || meetsGround ? !hits.length : hits.length,
+        '外观步道仅在外露边保留实体收边，与场地齐平的末端不得残留内部侧壁');
       result.approachEdgeRays++;
     }
   }

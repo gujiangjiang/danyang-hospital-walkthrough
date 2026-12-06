@@ -59,6 +59,25 @@ export function prism(group, polygon, low, high, material) {
   return mesh;
 }
 
+// A vertical face with independently graded top and bottom edges. Its left
+// normal faces out of the solid, following polygonEdges' winding convention.
+export function verticalFace(group, material, a, b, lowA, lowB, highA, highB) {
+  if (Math.max(highA - lowA, highB - lowB) <= 1e-6) return null;
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    a[0], lowA, a[1], b[0], lowB, b[1], b[0], highB, b[1],
+    a[0], lowA, a[1], b[0], highB, b[1], a[0], highA, a[1],
+  ], 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute([
+    0, lowA, length, lowB, length, highB, 0, lowA, length, highB, 0, highA,
+  ], 2));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  group.add(mesh);
+  return mesh;
+}
+
 export function span(a, b) {
   const x = (a[0] + b[0]) / 2;
   const z = (a[1] + b[1]) / 2;
@@ -148,7 +167,10 @@ export function wallContinuity(walls, { tolerance = .006 } = {}) {
 export function facadeSegments(a, b, envelope) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const length = Math.hypot(dx, dz);
-  if (length < .003) return [];
+  // CAD wall cutouts retain 1–2 mm edges where rounded wall vertices meet
+  // measured columns and opening heads. They still cover real surface area;
+  // dropping them opens full-height slits visible to individual MSAA samples.
+  if (length < 1e-6) return [];
   const nx = -dz / length, nz = dx / length;
   const x = a[0] + nx * .01, z = a[1] + nz * .01;
   const cuts = [0, 1];

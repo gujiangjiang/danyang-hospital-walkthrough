@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { contactLighting } from './contact-lighting.js';
 import { buildFloor, buildFloorEnvelope, buildOverviewWalls } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
@@ -33,42 +32,6 @@ const doorPreference = 'danyang-walkthrough:door-mode';
 // the walkthrough's pointer gestures. Keep buttons and keyboard focus usable.
 for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
   document.addEventListener(type, event => event.preventDefault(), { capture: true });
-}
-
-function contactLighting(renderer, scene, camera, { mobile = false } = {}) {
-  // Safari on iOS commonly exposes EXT_color_buffer_float, but the full-size
-  // render target plus GTAO pass is still a very expensive three-pass frame.
-  // Do not use the extension as a proxy for mobile GPU capacity: a direct
-  // render keeps the image crisp while avoiding the source of the hitching.
-  if (mobile || !renderer.extensions.has('EXT_color_buffer_float')) {
-    return { resize() {}, draw: () => renderer.render(scene, camera) };
-  }
-  const frame = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(1, 1), samples: 2,
-  });
-  const composed = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
-  const ao = new GTAOPass(scene, camera, 1, 1);
-  ao.setGBuffer(frame.depthTexture);
-  ao.updateGtaoMaterial({ radius: .48, thickness: .29, distanceFallOff: .75, samples: 12, scale: 1.25 });
-  ao.updatePdMaterial({ samples: 10, radius: 3.5, depthPhi: 2.3 });
-  ao.blendIntensity = .93;
-  const output = new OutputPass();
-  output.renderToScreen = true;
-  const dimensions = new THREE.Vector2();
-  return {
-    resize() {
-      renderer.getDrawingBufferSize(dimensions);
-      frame.setSize(dimensions.x, dimensions.y);
-      composed.setSize(dimensions.x, dimensions.y);
-      ao.setSize(Math.max(1, Math.ceil(dimensions.x * .58)), Math.max(1, Math.ceil(dimensions.y * .58)));
-    },
-    draw() {
-      renderer.setRenderTarget(frame);
-      renderer.render(scene, camera);
-      ao.render(renderer, composed, frame);
-      output.render(renderer, null, composed);
-    },
-  };
 }
 
 function audioSetup() {
@@ -526,7 +489,7 @@ async function run() {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, basement, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream,
+    built, basement, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream, lightingRenderer,
     go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
       if (stream) return visit(id, { x, z, lookX, lookZ, pitch, y });
       setOverview(false); floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();

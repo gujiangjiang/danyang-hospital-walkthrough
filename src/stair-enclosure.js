@@ -9,7 +9,9 @@ const footprints = stairwells.flatMap(({ id, enclosures }) => enclosures.map(rin
 // exterior faces retain their own finish.
 export function stairFaces(a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
-  if (length < .003) return [];
+  // Classification must preserve the short CAD faces too: a millimetre-wide
+  // strip can still seal a storey-high wall/column or wall/opening junction.
+  if (length < 1e-6) return [];
   const nx = -dz / length, nz = dx / length, reach = .39;
   let faces = [{ a, b }];
   for (const { id, polygon } of footprints) faces = faces.flatMap(face => {
