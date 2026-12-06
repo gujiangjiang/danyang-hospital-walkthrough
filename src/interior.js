@@ -415,11 +415,6 @@ function posterBank(signs, x, z, yaw, names) {
   });
 }
 
-function precautions(signs, x, z, yaw, title, subtitle) {
-  const plaque = signs.wall(x, 2.36, z, yaw, .79, .225, title, subtitle, { theme: 'emergency', kind: 'room' });
-  if (plaque) block(plaque, MAT.red, .25, .157, .012, .105, .046, .064);
-}
-
 function triageBackdrop() {
   const group = new THREE.Group();
   block(group, finish.quartz, 0, 1.48, -.040, 3.23, 2.62, .077);
@@ -586,7 +581,6 @@ function showcase(rig, floor) {
     for (const z of [1.57, 3.07]) place(prop.sideChair, 18.55, z, TURN, [.59, .55]);
     rig.defer('急诊手术室设备', [0, 23, 6, 32], r => furnishOperatingRoom(r, floor));
     rig.defer('DSA设备', [14, 34, 23, 45], r => furnishDsa(r, floor));
-    precautions(signs, 19.05, 35.0, Math.PI, 'DSA 介入室', '检查中请勿进入');
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
