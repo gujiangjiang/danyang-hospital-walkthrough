@@ -1,10 +1,13 @@
 {
   "date": "2026-12-07",
+  "version": "1.16.1",
+  "implementationCommit": "d8460c64229fb1f6845b98237361b30b865e8b8f",
   "source": "实际 Chrome 桌面、触屏设备仿真与离线 HTML",
   "browser": "Chrome/158.0.8127.108",
   "artifact": {
     "file": "dist/index.html",
-    "sha256": "cacf31affe8429119c2d1d4ad822184e01d073a3842278f48d2001eda9d9d509"
+    "sha256": "cacf31affe8429119c2d1d4ad822184e01d073a3842278f48d2001eda9d9d509",
+    "releaseBuildIdenticalToValidatedArtifact": true
   },
   "standardChecks": [
     { "command": "python3 scripts/check_plans.py", "exitCode": 0 },
