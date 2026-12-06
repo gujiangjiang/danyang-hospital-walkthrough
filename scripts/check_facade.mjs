@@ -61,7 +61,7 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
-    lightwellRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0, northReturns: 0,
+    lightwellRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0, northReturns: 0, northeastRays: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -105,9 +105,19 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
       }
     }
     const extra = windows.filter(w => w.id === 'northeast-small');
-    assert(extra.length === (floor <= 15 ? 1 : 0) && extra.every(w => w.a[1] === 6.354 && w.b[1] === 6.354
-      && w.a[0] > w.b[0] && Math.abs(w.a[0] - w.b[0] - .72) < .002), `${floor}F 东北窄返面的附加小窗错误`);
-    assert(!windows.some(w => w.a[0] === 63.122 && w.b[0] === 63.122), `${floor}F 东北宽返面应为实体墙`);
+    assert(extra.length === (floor <= 15 ? 1 : 0) && extra.every(w => w.a[1] === 5.19 && w.b[1] === 5.19
+      && w.a[0] === 64.58 && w.b[0] === 63.58), `${floor}F 东北小窗须落在内侧北向墙面`);
+    const wall = '塔楼白色外墙';
+    for (const [x, z, dx, dz, material] of [
+      [64.34, 4.84, 0, 1, floor <= 15 ? '塔楼外观反射窗' : wall],
+      [65.62, 6.01, 0, 1, wall],
+      [65.48, 5.77, -1, 0, wall],
+      [63.47, 3, -1, 0, wall],
+    ]) {
+      const hit = ray([x, y + 1.68, z], [dx, 0, dz], .65)[0];
+      assert(hit?.object.material.name === material, `${floor}F 东北窗洞或相邻实墙错误：${x}, ${z}`);
+      result.northeastRays++;
+    }
     for (const poly of footprint) for (const [a, b] of polygonEdges(poly)) {
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
       if (length < .08) continue;

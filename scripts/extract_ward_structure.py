@@ -141,9 +141,10 @@ def ward_windows(footprint, columns, podium, top):
                                      'sill': 1.19 if narrowed else .86, 'head': 2.52,
                                      'source': w['evidence'][0], 'axis': [w['a'], w['b']]})
     if not top:
-        # The additional small light is on the short north-facing neck at the
-        # northeast corner; the broad east-facing return stays solid.
-        openings.append({'a': [65.977, 6.354], 'b': [65.257, 6.354], 'panes': 2,
+        # The photo shows blank folds adjoining the wide east window. The
+        # narrow light is on the next north wall, set back to z=5.19. Its east
+        # jamb stops short of the column by the x=65.132 return.
+        openings.append({'a': [64.58, 5.19], 'b': [63.58, 5.19], 'panes': 2,
                          'sill': .86, 'head': 2.52, 'source': '东北实拍', 'id': 'northeast-small'})
     return openings
 
