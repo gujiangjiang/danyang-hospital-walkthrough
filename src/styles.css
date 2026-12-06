@@ -104,10 +104,11 @@ kbd {
   top: 0;
   left: 0;
   right: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 22px 24px;
   pointer-events: none;
 }
@@ -190,9 +191,8 @@ kbd {
   pointer-events: none;
 }
 .overviewControl {
-  position: absolute;
-  top: calc(86px + env(safe-area-inset-top, 0px));
-  left: calc(24px + env(safe-area-inset-left, 0px));
+  grid-column: 1;
+  justify-self: start;
   display: grid;
   justify-items: start;
   gap: 6px;
@@ -213,12 +213,6 @@ kbd {
 }
 .floor-overview :is(.vignette, .reticle, .keys, .touch, .mini, .floor-status) {
   display: none;
-}
-@media (max-width: 760px), (max-height: 480px) {
-  .overviewControl {
-    top: calc(62px + env(safe-area-inset-top, 0px));
-    left: calc(10px + env(safe-area-inset-left, 0px));
-  }
 }
 .mini {
   position: absolute;
@@ -1121,7 +1115,7 @@ kbd {
 }
 @media (max-width: 380px) {
   .topbar {
-    gap: 6px;
+    column-gap: 6px;
   }
   .tools {
     gap: 4px;

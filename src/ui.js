@@ -452,7 +452,7 @@ export function addUI(actions) {
         ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1 and 1–3F in use`
         : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1、1–3F 可漫游`;
     },
-    start() { $('cover').hidden = true; $('hud').hidden = false; },
+    start() { $('cover').hidden = true; $('hud').hidden = false; $('overviewControl').hidden = false; },
     guide,
     overview(floor) { overviewFloor = floor; renderOverview(); },
     closeGuide() { $('guide').close(); },

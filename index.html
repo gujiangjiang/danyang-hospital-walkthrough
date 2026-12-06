@@ -22,13 +22,13 @@
        <button id="showHelp" class="iconButton" type="button" aria-label="操作说明" title="操作说明" data-i18n-attr="aria-label:help,title:help"><span data-icon="help"></span></button>
        <button id="openAbout" class="toolButton aboutButton" type="button" data-i18n="about">关于</button>
     </div>
-  </header>
-
-  <main id="hud" class="hud" hidden>
-    <div class="overviewControl">
+    <div id="overviewControl" class="overviewControl" hidden>
       <button id="overviewToggle" class="toolButton" type="button" aria-pressed="false"><span id="overviewAction">本层俯视</span></button>
       <span id="overviewLevel" role="status" hidden></span>
     </div>
+  </header>
+
+  <main id="hud" class="hud" hidden>
     <button id="miniMap" class="mini" type="button" aria-label="打开楼层地图">
       <span class="mini-head"><span id="miniLevel">01 / 03</span><span data-i18n="mapLocation">平面定位</span></span>
       <canvas id="miniCanvas" aria-hidden="true"></canvas>
