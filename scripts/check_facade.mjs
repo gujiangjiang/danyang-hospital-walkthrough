@@ -62,7 +62,7 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
     lightwellRays: 0, courtFloorRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0,
-    northReturns: 0, northeastRays: 0, westRays: 0, northwestRays: 0, southeastRays: 0, basementWestRays: 0,
+    northReturns: 0, northeastRays: 0, westRays: 0, northwestRays: 0, southeastRays: 0, basementWestRays: 0, flueRays: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -142,6 +142,22 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
       assert(north?.object.material.name === glass, `${floor}F 西北北向三列窗须对齐低层窗轴`);
       result.northwestRays++;
     }
+    for (const height of [2, 4.45]) {
+      const front = ray([16.25, y + height, -1.65], [0, 0, 1], .5)[0];
+      assert(front && Math.abs(front.point.z + 1.308) < .003, `${floor}F 烟道北面须跨过楼板接缝`);
+      result.flueRays++;
+    }
+    for (const [dx, dz, face] of [[-1, 0, 15.819], [1, 0, 16.677], [0, -1, -1.081], [0, 1, -.124]]) {
+      const inside = ray([16.25, y + 2, -.60], [dx, 0, dz], .65)[0];
+      assert(inside && Math.abs((dx ? inside.point.x : inside.point.z) - face) < .003,
+        `${floor}F 烟道内壁错位或缺失：${face}`);
+      result.flueRays++;
+    }
+    if (floor >= 15) {
+      const side = ray([17.27, y + 2, -.60], [-1, 0, 0], .5)[0];
+      assert(side && Math.abs(side.point.x - 16.919) < .003, `${floor}F 烟道须在退台上方保留完整侧壁`);
+      result.flueRays++;
+    }
     const west = windows.filter(w => w.a[0] === 5.878 && w.b[0] === 5.878);
     assert(west.length === (floor <= 15 ? 3 : 1) && west.every(w => w.panes === 2), `${floor}F 西墙窗列错误`);
     if (floor <= 15) {
@@ -206,7 +222,12 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     }
     result.floors++;
   }
-  for (const [x, z, roof] of [[12, 3, 72], [48, 7, 72], [23, 8, 67.5], [39, -.5, 63], [45, 0, 63], [45, 1, 67.5]]) {
+  for (const [x, z] of [[16.25, -.60], [15.92, -.97], [16.57, -.97], [15.92, -.23], [16.57, -.23]]) {
+    assert(!ray([x, 13.20, z], [0, 1, 0], 60).length, `烟道须从 4F 楼板贯通至 16F 屋顶：${x}, ${z}`);
+    result.flueRays++;
+  }
+  for (const [x, z, roof] of [[12, 3, 72], [16.25, -1.20, 72], [48, 7, 72], [23, 8, 67.5],
+    [39, -.5, 63], [45, 0, 63], [45, 1, 67.5]]) {
     const hit = ray([x, 76, z], [0, -1, 0], 16)[0];
     assert(hit && Math.abs(hit.point.y - roof) < .003, `顶部退台或独立屋面不正确：${x}, ${z}`);
     result.roofSamples++;

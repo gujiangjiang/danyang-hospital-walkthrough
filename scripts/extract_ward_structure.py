@@ -37,6 +37,12 @@ SLOT = (31.202, 22.74, 38.401, SOUTH)
 WALL = .24
 BASEMENT_STOPS = {'DT3', 'DT5', 'JZ1', 'JZ2'}
 
+# The shaft beside the west stair is drawn through 16F on the 2019 plans.
+# Use the registered north return for its outside faces and keep the shared
+# south wall to z=.116. The inner faces come from the 16F WALL vectors.
+NORTHWEST_FLUE = box(15.567, -1.308, 16.919, .116)
+NORTHWEST_FLUE_OPENING = box(15.819, -1.081, 16.677, -.124)
+
 # The west tower wall has three separate lights toward its north end.
 # Around the southwest corner, the short face has one narrow window, and the
 # long chamfer has two wide openings separated by a solid pier.
@@ -63,12 +69,15 @@ def contours(court):
 
     # The photo shows six window bays east of the shallow north-facing step.
     # Its corner lies between the 40.1975 and 43.8 m window axes.
-    typical = ward([(15.567, -.124), (15.567, -1.308), (42.091, -1.308),
+    flue_west, flue_north, flue_east, _ = NORTHWEST_FLUE.bounds
+    flue_return = [(flue_west, -.124), (flue_west, flue_north)]
+    typical = ward([*flue_return, (42.091, flue_north),
                     (42.091, -.475), (63.122, -.475)])
     # The photo shows the 15F rear wall inboard of the standard wards.
-    # Keep the west stair head; do not copy the old 15F north expansion.
-    fifteen = ward([(16.919, -.124), (16.919, .475), (63.122, .475)])
-    west16 = box(WEST_WALL, -.124, 16.919, 5.88)
+    # Keep the shaft on the original line when the main wall sets back.
+    fifteen = ward([*flue_return, (flue_east, flue_north), (flue_east, .475), (63.122, .475)])
+    west16 = Polygon([(flue_east, flue_north), (flue_east, 5.88), (WEST_WALL, 5.88),
+                      (WEST_WALL, -.124), *flue_return])
     east16 = Polygon([(33.84, 1.55), (63.122, 1.55), *EAST_END,
                       (60.046, 14.517), (33.84, 14.517)])
     # Align the basement's west wall and shoulder with the wards; the old
@@ -254,6 +263,10 @@ def extract(pdf_dir, podium):
         portals = list(lift_portals)
         assert all(profile.buffer(.01).covers(well) for well in wells), floors
         cuts = union_all(wells)
+        if not basement:
+            assert profile.covers(NORTHWEST_FLUE), floors
+            wall = wall.union(NORTHWEST_FLUE).difference(NORTHWEST_FLUE_OPENING)
+            cuts = cuts.union(NORTHWEST_FLUE_OPENING)
         shaft_walls = union_all([well.buffer(.16, join_style=2).difference(well) for well in wells]).difference(cuts)
         spare, room_walls = [], []
         if basement:
@@ -288,6 +301,8 @@ def extract(pdf_dir, podium):
             roof = profile.difference(above)
             if n == 6:
                 roof = roof.difference(slot)
+            elif n == 16:
+                roof = roof.difference(NORTHWEST_FLUE_OPENING)
             roofs[n] = encode(set_precision(roof, .001), .005)
     base_roof = shape(podium[2]['terraceRoofs'])
     all_wells = union_all([opening for opening, _ in shafts.values()])
