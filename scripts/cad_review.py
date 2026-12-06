@@ -17,6 +17,20 @@ PEDIATRIC_DUTY_SCREEN = [(0.080, z) for z in (18.902, 19.448, 20.451, 22.602)]
 # jamb follows the original COLUMN and WINDOW corridor face without an overlay.
 COURTYARD_GLAZING_ENDS = {1: (49773, 49774), 2: (62462, 62463), 3: (60393, 60394)}
 
+# 建筑15 CURTWALL2808–2814 / 2863–2866, note22542–22584「现状内窗」.
+# Keep these three original assemblies in front of the separately drawn
+# 150 mm AAC fire wall (finished source faces z=22.6483 / 22.8303).
+# The plan fixes their horizontal extents only; sill/head are preview heights.
+LOBBY_WINDOWS = [
+    dict(a=(a, 23.0991), b=(b, 23.0991), depth=.182, frameDepth=.0593,
+         cutoutDepth=.34, type='window', outside=False, low=.90, high=2.52, lobbyWindow=True,
+         evidence=['建筑15', '现状内窗', source,
+                   '防火墙另在室内侧；框架梁上、下连续；窗台900/窗顶2520为预览高度'])
+    for a, b, source in [(35.2001, 37.9983, 'CURTWALL2863–2866；急诊示教会议室西跨'),
+                         (38.7984, 45.1992, 'CURTWALL2811–2814；急诊示教会议室东跨'),
+                         (45.9993, 48.7382, 'CURTWALL2808–2810；急诊值班室')]
+]
+
 
 def reviewed_doors(number):
     def opening(code, a, b, depth, swing=1, split=None, *, kind=None, glazed=False, room=None):

@@ -22,7 +22,7 @@ from cad_annotations import annotation_paths
 from cad_clinical import restore_clinical_rooms
 from cad_wall_junctions import restore_wall_junctions
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
-                        GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
+                        GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
@@ -1122,6 +1122,16 @@ def build_floor(page, number):
     # and all original opening axes/column polygons unchanged.
     wall, rooms, soffit, clinical = restore_clinical_rooms(
         page, number, wall, columns, doors, windows, rooms, soffit, metres, encode)
+
+    if number == 2:
+        # Recover the three existing inner windows after global wall/room
+        # passes. The old curtain-layer conversion left an off-centre opaque
+        # strip; clear that strip too, preserving the separate 3h fire wall.
+        # Late local corrections keep unrelated CAD rooms and wall corners
+        # independent of GEOS's global ring simplification order.
+        cutouts = union_all([span_box(w['a'], w['b'], w['cutoutDepth']) for w in LOBBY_WINDOWS])
+        wall = wall.difference(cutouts).union(box(48.7382, 29.7899, 48.9795, 30.0608))
+        windows += LOBBY_WINDOWS
 
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}

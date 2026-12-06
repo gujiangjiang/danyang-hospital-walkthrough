@@ -19,6 +19,7 @@ import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
 import { buildColonnade } from './colonnade.js';
+import { bordersLobby, lobbyFaces } from './lobby-enclosure.js';
 
 const publicHalls = {
   1: [
@@ -58,13 +59,14 @@ function drawSides(group, faces, low, high, material) {
   }
 }
 
-function enclosureEdge(a, b, facade) {
+function enclosureEdge(a, b, facade, floor) {
   return stairFaces(a, b)
-    .flatMap(face => face.stair ? [{ ...face, outside: false }] : facadeSegments(face.a, face.b, facade));
+    .flatMap(face => face.stair ? [{ ...face, outside: false }] : facadeSegments(face.a, face.b, facade))
+    .flatMap(face => lobbyFaces(floor, face.a, face.b).map(part => ({ ...face, ...part })));
 }
 
-function enclosureFaces(polygon, facade) {
-  return polygonEdges(polygon).flatMap(([a, b]) => enclosureEdge(a, b, facade));
+function enclosureFaces(polygon, facade, floor) {
+  return polygonEdges(polygon).flatMap(([a, b]) => enclosureEdge(a, b, facade, floor));
 }
 
 function sides(group, polygon, low, high, material, facade = null) {
@@ -151,6 +153,16 @@ const skinTop = STOREY - .29;
 const onExterior = (poly, facade) => polygonEdges(poly)
   .some(([a, b]) => facadeSegments(a, b, facade).some(face => face.outside));
 
+function lobbySpandrel(group, floor) {
+  if (floor.id !== 1) return;
+  // The upper slab is cut out here. Its usual 290 mm thickness cannot close
+  // the band above the lower soffit: continue the void edge to +4.500 m.
+  for (let i = 0; i < floor.atrium.length; i++) {
+    const edge = span(floor.atrium[i], floor.atrium[(i + 1) % floor.atrium.length]);
+    onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, STOREY, .215);
+  }
+}
+
 function walls(group, floor, collision, recesses) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
@@ -175,11 +187,11 @@ function walls(group, floor, collision, recesses) {
   const continuesWall = wallContinuity([...floor.walls, ...openingPlanes, ...floor.glassPartitions || []], { tolerance: .025 });
   for (const poly of floor.walls) {
     const exterior = onExterior(poly, materialEnvelope);
-    const faces = enclosureFaces(poly, materialEnvelope).map(face =>
+    const faces = enclosureFaces(poly, materialEnvelope, floor).map(face =>
       ({ ...face, clinical: clinicalWallFace(floor, face.a, face.b) }));
     // There is no suspended ceiling inside a shaft. Continue to the next
     // floor, including the slab-height band at the edge of the stair opening.
-    const top = faces.some(face => face.stair) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
+    const top = faces.some(face => face.stair || face.lobby) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
     wallFinish(group, faces, top, recesses);
     collision.add(poly);
   }
@@ -187,11 +199,11 @@ function walls(group, floor, collision, recesses) {
     if (floor.canopyColumnIndices?.includes(index)) continue;
     if (floor.openColonnade?.columnIndices.includes(index)) { collision.add(poly); continue; }
     const exterior = onExterior(poly, materialEnvelope);
-    const top = bordersStair(poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
+    const top = bordersStair(poly) || bordersLobby(floor, poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
     for (const [a, b] of polygonEdges(poly)) {
       const flat = continuesWall(a, b);
-      for (const face of enclosureEdge(a, b, materialEnvelope)) {
+      for (const face of enclosureEdge(a, b, materialEnvelope, floor)) {
         face.clinical = clinicalWallFace(floor, face.a, face.b);
         const faces = flat && !face.outside ? flush : other;
         faces.push(face);
@@ -206,14 +218,7 @@ function walls(group, floor, collision, recesses) {
     collision.add(poly);
   }
 
-  if (floor.id === 1) {
-    // Close the space between the first-floor soffit and the second slab
-    // around the double-height lobby, leaving its circulation open below.
-    for (let i = 0; i < floor.atrium.length; i++) {
-      const edge = span(floor.atrium[i], floor.atrium[(i + 1) % floor.atrium.length]);
-      onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, structureTop, .215);
-    }
-  }
+  lobbySpandrel(group, floor);
   for (const poly of floor.partitions || []) {
     sides(group, poly, 0, 2.02, finish.panel);
     surface(group, poly, 2.02, finish.frame);
@@ -294,7 +299,8 @@ function glazing(group, floor, collision) {
     } else {
       cladOpening(group, finish.panel, lining, 0, low, facade);
     }
-    const windowTop = bordersStair([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)])
+    const windowBody = [rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)];
+    const windowTop = bordersStair(windowBody) || bordersLobby(floor, windowBody)
       ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
@@ -341,7 +347,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const edge = span(opening.a, opening.b);
     const polygon = [rectangle(edge.x, edge.z, edge.length, opening.depth, edge.yaw)];
     cladOpening(group, MAT.wall, openingFootprint(edge, opening.depth, facade), opening.height,
-      bordersStair(polygon) ? STOREY : floor.ceiling + .09, facade);
+      bordersStair(polygon) || bordersLobby(floor, polygon) ? STOREY : floor.ceiling + .09, facade);
   }
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
@@ -394,7 +400,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const capLining = { ...lining, length: width + capLeft + capRight,
       x: lining.x + edge.dx * (capRight - capLeft) / 2, z: lining.z + edge.dz * (capRight - capLeft) / 2 };
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
-    const wallTop = bordersStair([rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)])
+    const doorBody = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
+    const wallTop = bordersStair(doorBody) || bordersLobby(floor, doorBody)
       ? STOREY : exterior ? skinTop : floor.ceiling + .09;
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     if (clinical?.polygons) {
@@ -750,6 +757,7 @@ export function buildFloor(floor, options) {
 }
 
 // Distant floors retain their measured exterior, window openings and slab,
+// plus enclosures visible across stair shafts and the double-height lobby,
 // not hundreds of interior doors, signs or equipment. The detailed original
 // model replaces this envelope when walking, riding or jumping to the floor.
 export function buildFloorEnvelope(floor) {
@@ -764,8 +772,8 @@ export function buildFloorEnvelope(floor) {
   }
   for (const poly of [...floor.walls, ...floor.columns.filter((p, i) => !floor.canopyColumnIndices?.includes(i)
     && !floor.openColonnade?.columnIndices.includes(i))]) {
-    const faces = enclosureFaces(poly, facade).filter(face => face.outside || face.stair);
-    drawSides(envelope, faces, 0, skinTop, MAT.wall);
+    const faces = enclosureFaces(poly, facade, floor).filter(face => face.outside || face.stair || face.lobby);
+    drawSides(envelope, faces, 0, faces.some(face => face.stair || face.lobby) ? STOREY : skinTop, MAT.wall);
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
   addCourtyardObstacles(floor, collision);
@@ -775,12 +783,14 @@ export function buildFloorEnvelope(floor) {
     surface(envelope, poly, STOREY - .29, finish.cladding, 2, true);
   }
   buildColonnade(envelope, floor, collision);
-  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside), glazingJoints: [] }, new CollisionMap(floor.slab));
+  lobbySpandrel(envelope, floor);
+  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside || window.lobbyWindow), glazingJoints: [] }, new CollisionMap(floor.slab));
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
-    if (boundaryDistanceSq(facade, edge.x, edge.z) > .3 ** 2) continue;
+    const lobby = bordersLobby(floor, [rectangle(edge.x, edge.z, edge.length, item.depth || .18, edge.yaw)]);
+    if (!lobby && boundaryDistanceSq(facade, edge.x, edge.z) > .3 ** 2) continue;
     const high = item.height ?? 2.3;
-    cladOpening(envelope, MAT.wall, openingFootprint(edge, item.depth || .18, facade), high, skinTop, facade);
+    cladOpening(envelope, MAT.wall, openingFootprint(edge, item.depth || .18, facade), high, lobby ? STOREY : skinTop, facade);
     block(envelope, item.glazed || ['auto', 'entrance'].includes(item.type) ? finish.glass : finish.fireDoorLeaf,
       edge.x, high / 2, edge.z, edge.length, high, .04, edge.yaw);
   }
