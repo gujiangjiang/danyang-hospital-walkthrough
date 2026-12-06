@@ -4,13 +4,15 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import fitz
 from shapely import set_precision, union_all
-from shapely.geometry import MultiPoint, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Polygon, box
+from shapely.geometry.polygon import orient
 
-from extract_plans import ROOT, encode
+from extract_plans import ROOT, encode, points, polies, span_box
 
 # Metres per PDF point and PDF origin, fitted to shared COLUMN centres on
 # the 7.2 m by 8.7 m bays of 建筑14–16. The old sheets are not dimensioned.
@@ -30,6 +32,7 @@ EAST_END = [
 ]
 SOUTH = 24.72
 SLOT = (31.202, 22.74, 38.401, SOUTH)
+WALL = .24
 
 
 def shape(polygons):
@@ -79,19 +82,85 @@ def columns(page, sheet, footprint, podium_columns):
         # old sheet where the column section actually differs.
         centre = column.centroid
         match = min(podium_columns, key=lambda p: p.centroid.distance(centre))
-        if centre.distance(match.centroid) < .1:
-            if column.symmetric_difference(match).area < .12:
-                column = match
+        if centre.distance(match.centroid) < .1 and column.symmetric_difference(match).area < .12:
+            column = match
         if footprint.buffer(.12).covers(column.centroid):
             fills.append(column.intersection(footprint))
     return set_precision(union_all(fills), .001)
 
 
+def ward_windows(footprint, columns, podium, top):
+    standard = [w for w in podium[2]['windows'] if w.get('outside') and w['type'] == 'window']
+    north = [w for w in standard if w['a'][1] < -1 and w['b'][1] < -1]
+    south = [w for w in standard if 24.5 < w['a'][1] == w['b'][1] < 24.7 and math.dist(w['a'], w['b']) < 3]
+    # Where the lower podium extends farther south, use the same opposite bay
+    # on the column grid. The 3F double-wide south opening spans two such bays.
+    south += [w for w in north if w['a'][0] < 38 and not any(abs(w['a'][0] - s['a'][0]) < .02 for s in south)]
+    west = [w for w in standard if w['a'][0] == w['b'][0] == -1.8]
+    openings = []
+
+    for polygon in polies(footprint):
+        for ring in [orient(polygon, sign=-1).exterior, *orient(polygon, sign=-1).interiors]:
+            for a, b in zip(ring.coords, list(ring.coords)[1:]):
+                edge = LineString([a, b])
+                if edge.length < .9:
+                    continue
+                x, z = a
+                if a[1] == b[1] and z in (-1.308, .475, 1.55):
+                    candidates = north
+                elif a[1] == b[1] and z in (SOUTH, SLOT[1]):
+                    candidates = south
+                elif a[0] == b[0] == 5.878:
+                    candidates = west
+                else:
+                    candidates = [w for w in standard if edge.distance(LineString([w['a'], w['b']])) < .4]
+
+                narrowed = top and a[1] == b[1] == 1.55
+                for w in candidates:
+                    ax, az = w['a']
+                    bx, bz = w['b']
+                    width = math.dist(w['a'], w['b'])
+                    if abs((bx - ax) * (b[1] - z) - (bz - az) * (b[0] - x)) > width * edge.length * .015:
+                        continue
+                    at = ((ax + bx - 2 * x) * (b[0] - x) + (az + bz - 2 * z) * (b[1] - z)) / (2 * edge.length)
+                    projected_width = min(width, 1.26) if narrowed else width
+                    left, right = at - projected_width / 2, at + projected_width / 2
+                    if not .10 < left < right < edge.length - .10:
+                        continue
+                    p, q = [edge.interpolate(distance).coords[0] for distance in (left, right)]
+                    solid = span_box(p, q, .55).intersection(columns)
+                    if solid.area > .025:
+                        continue
+                    p, q = points([p, q])
+                    openings.append({'a': p, 'b': q, 'panes': 2 if narrowed else math.ceil(width / 1.30),
+                                     'sill': 1.19 if narrowed else .86, 'head': 2.52,
+                                     'source': w['evidence'][0], 'axis': [w['a'], w['b']]})
+    if not top:
+        # The additional small light is on the short north-facing neck at the
+        # northeast corner; the broad east-facing return stays solid.
+        openings.append({'a': [65.977, 6.354], 'b': [65.257, 6.354], 'panes': 2,
+                         'sill': .86, 'head': 2.52, 'source': '东北实拍', 'id': 'northeast-small'})
+    return openings
+
+
+def wall_band_data(wall, openings):
+    heights = sorted({0, *[w[h] for w in openings for h in ('sill', 'head')]})
+    bands = []
+    for low, high in zip(heights, heights[1:] + [None]):
+        cuts = union_all([span_box(w['a'], w['b'], .62) for w in openings if w['sill'] <= low < w['head']])
+        bands.append({'low': low, 'high': high, 'polygons': encode(set_precision(wall.difference(cuts), .001))})
+    return bands
+
+
 def extract(pdf_dir, podium):
     court = Polygon(podium[0]['court'])
-    refs, profiles = {}, []
+    refs, profiles, roofs = {}, [], {}
     podium_columns = [Polygon(ring, holes) for ring, *holes in podium[2]['columns']]
-    for sheet, floors, profile in contours(court):
+    traced = contours(court)
+    by_floor = {n: profile for _, floors, profile in traced for n in floors}
+    x, z, right, south = SLOT
+    slot = box(x, z, right, south + .05)
+    for sheet, floors, profile in traced:
         file = pdf_dir / f'{sheet}.pdf'
         if sheet not in refs:
             refs[sheet] = {'sha256': hashlib.sha256(file.read_bytes()).hexdigest(),
@@ -99,9 +168,31 @@ def extract(pdf_dir, podium):
         assert profile.is_valid and profile.intersection(court).area < .001, floors
         with fitz.open(file) as pdf:
             fills = columns(pdf[0], sheet, profile, podium_columns)
-        profiles.append({'floors': floors, 'reference': sheet, 'footprint': encode(set_precision(profile, .001)),
-                         'columns': encode(fills, .015)})
-    return {'sources': refs, 'profiles': profiles,
+        basement = floors == [0]
+        wall = profile.difference(profile.buffer(-(.30 if basement else WALL), join_style=2))
+        exposed_columns = fills.difference(wall)
+        windows = [] if basement else ward_windows(profile, exposed_columns, podium, floors == [16])
+        profiles.append({'floors': floors, 'reference': sheet,
+                         'footprint': encode(set_precision(profile, .001)),
+                         'columns': encode(set_precision(exposed_columns, .001), .015),
+                         'windows': windows, 'bands': wall_band_data(wall, windows)})
+        for n in floors:
+            if n == 0:
+                above = union_all([Polygon(p[0]) for p in podium[0]['structureSlab']])
+            elif n == 16:
+                above = Polygon()
+            else:
+                above = by_floor[n + 1]
+            roof = profile.difference(above)
+            if n == 6:
+                roof = roof.difference(slot)
+            roofs[n] = encode(set_precision(roof, .001), .005)
+    base_roof = shape(podium[2]['terraceRoofs'])
+    return {'sources': refs, 'profiles': profiles, 'roofs': roofs,
+            'podiumRoof': encode(set_precision(base_roof.difference(by_floor[4]), .001), .005),
+            'slotHead': encode(set_precision(by_floor[6].difference(by_floor[6].buffer(-WALL, join_style=2))
+                                            .intersection(slot), .001)),
+            'courtWalls': encode(set_precision(court.buffer(.20, join_style=2).difference(court).difference(by_floor[0]), .001)),
             'southRecess': {'a': [SLOT[0], SOUTH], 'b': [SLOT[2], SOUTH], 'back': SLOT[1], 'floors': [7, 15]}}
 
 

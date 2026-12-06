@@ -59,46 +59,71 @@ export function checkExteriorJoints(h, THREE, polygonEdges, facadeSegments, inPo
 
 export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const model = h.facade.userData.exteriorTower;
-  const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0, views: 0, walkingSamples: 0, approachEdgeRays: 0 };
-  assert(model.firstFloor === 4 && model.lastFloor === 15 && model.roof === 53.1, '须补齐4–15F十二个标准层');
+  const model = h.facade.userData.ward;
+  const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
+    lightwellRays: 0, southSlotRays: 0, beamRays: 0, views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
-  for (let floor = 4; floor <= 15; floor++) {
-    const y = model.base + (floor - 4) * model.storey;
-    for (const w of model.windows) {
+  const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
+    new THREE.Vector3(...at), new THREE.Vector3(...direction), 0, far).intersectObject(root, true);
+  const profiles = new Map(model.profiles.flatMap(p => p.floors.map(f => [f, p])));
+  assert(profiles.size === 14 && profiles.has(0), '须有 B1 与 4–16F 的独立框架');
+  for (const [x, z] of [[12.6, 24], [13.4, 24.4], [10.4, 27.9], [9.3, 18.2]]) {
+    assert(!ray([x, -4.49, z], [0, 1, 0], 82, h.scene).some(hit => !hit.object.material.transparent),
+      `采光井从 B1 底部至天空不得出现盖板：${x}, ${z}`);
+    result.lightwellRays++;
+  }
+  const basement = h.facade.getObjectByName('B1 框架');
+  assert(basement.position.y === -4.5 && Math.abs(ray([23, -4, 13], [0, -1, 0], 1, basement)[0]?.point.y + 4.5) < .002,
+    '地下层须有 −4.500 m 实际楼面');
+  for (let floor = 4; floor <= 16; floor++) {
+    const shell = h.facade.getObjectByName(`${floor}F 框架`);
+    const y = shell.position.y;
+    assert(y === (floor - 1) * 4.5, `${floor}F 层高未对齐 1–3F`);
+    const { windows, footprint } = profiles.get(floor);
+    for (const w of windows) {
       const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], length = Math.hypot(dx, dz);
       const normal = new THREE.Vector3(-dz / length, 0, dx / length);
-      for (const [height, material] of [[1.36, '塔楼外观反射窗'], [.70, '塔楼白色外墙'], [2.90, '塔楼白色外墙']]) {
+      const mid = (w.sill + w.head) / 2;
+      for (const [height, material] of [[mid, '塔楼外观反射窗'], [w.sill - .14, '塔楼白色外墙'], [w.head + .2, '塔楼白色外墙']]) {
         const at = new THREE.Vector3(w.a[0] + dx * .27, y + height, w.a[1] + dz * .27);
-        const hit = new THREE.Raycaster(at.addScaledVector(normal, .35), normal.clone().negate(), 0, .75)
-          .intersectObject(h.facade, true)[0];
-        assert(hit?.object.material.name === material || floor === 4 && height === .70
-          && hit?.object.material.name === '塔楼与裙房收边', `塔楼窗洞或上下墙带缺失：${floor}F / ${w.a} / ${height}`);
-        if (height === 1.36) result.windows++; else result.solidBands++;
+        const hit = ray(at.addScaledVector(normal, .35).toArray(), normal.clone().negate().toArray(), .68)[0];
+        assert(hit?.object.material.name === material,
+          `塔楼窗洞或上下墙带缺失：${floor}F / ${w.a} / ${height} / ${hit?.object.material.name}`);
+        if (height === mid) result.windows++; else result.solidBands++;
       }
     }
-    for (const poly of model.footprint) for (const [a, b] of polygonEdges(poly)) {
+    assert(windows.filter(w => w.id === 'northeast-small').length === (floor <= 15 ? 1 : 0), `${floor}F 东北角附加小窗错误`);
+    assert(!windows.some(w => w.a[0] === 63.122 && w.b[0] === 63.122), `${floor}F 东北宽返面应为实体墙`);
+    for (const poly of footprint) for (const [a, b] of polygonEdges(poly)) {
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
       if (length < .08) continue;
       const normal = new THREE.Vector3(-dz / length, 0, dx / length);
       const tangent = new THREE.Vector3(dx / length, 0, dz / length);
       for (const fraction of [.02 / length, 1 - .02 / length]) for (const skew of [-.5, 0, .5]) {
-        const at = new THREE.Vector3(a[0] + dx * fraction, y + 1.36, a[1] + dz * fraction);
+        const at = new THREE.Vector3(a[0] + dx * fraction, y + 3.14, a[1] + dz * fraction);
         const from = at.clone().addScaledVector(normal, .12).addScaledVector(tangent, skew * .12);
         const hit = new THREE.Raycaster(from, at.clone().sub(from).normalize(), 0, .3).intersectObject(h.facade, true)[0];
         assert(hit && hit.point.distanceTo(at) < .015, `塔楼转角或天井返边透缝：${floor}F / ${at.toArray()}`);
         result.cornerRays++;
       }
     }
+    if (floor >= 7 && floor <= 15) {
+      for (const x of [33, 36.6]) {
+        assert(!ray([x, y - .3, 23.65], [0, 1, 0], 4.85).length, `${floor}F 南槽不能有楼板或平台`);
+        const back = ray([x, y + 2.8, 25], [0, 0, -1], 3)[0];
+        assert(back && Math.abs(back.point.z - 22.74) < .025, `${floor}F 南槽后墙须沿柱排内退`);
+        result.southSlotRays += 2;
+      }
+      assert(ray([34.8, y + 4.28, 25], [0, 0, -1], .4).length, `${floor}F 南槽前缘缺横梁`);
+      result.beamRays++;
+    }
     result.floors++;
   }
-  for (const [x, z] of [[21, 15], [45, 18], [58, 5]]) {
-    const hit = new THREE.Raycaster(new THREE.Vector3(x, 52.7, z), new THREE.Vector3(0, 1, 0), 0, .5)
-      .intersectObject(h.facade, true)[0];
-    assert(hit && Math.abs(hit.point.y - 52.88) < .002, '塔楼须有连续封闭屋顶'); result.roofSamples++;
+  for (const [x, z, roof] of [[12, 3, 72], [48, 7, 72], [23, 8, 67.5], [45, -.5, 63], [45, 1, 67.5]]) {
+    const hit = ray([x, 76, z], [0, -1, 0], 16)[0];
+    assert(hit && Math.abs(hit.point.y - roof) < .003, `顶部退台或独立屋面不正确：${x}, ${z}`);
+    result.roofSamples++;
   }
-  assert(!new THREE.Raycaster(new THREE.Vector3(12.6, 15, 24), new THREE.Vector3(0, 1, 0), 0, 45)
-    .intersectObject(h.facade, true).length, '天井不得被高层或屋顶填平');
   assert(new THREE.Raycaster(new THREE.Vector3(13, 31.36, 23.5), new THREE.Vector3(1, 0, 0), 0, 4)
     .intersectObject(h.facade, true).length, '天井侧须有高层立面');
   const approach = h.built[0].floor.exteriorPlazas.find(p => p.id === 'facade-approach');
@@ -115,14 +140,12 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
       result.approachEdgeRays++;
     }
   }
-  for (const name of ['住院楼15层外观', '天井侧外立面']) {
-    const pose = REVIEW_VIEWS[name], f = h.built[0].floor;
-    assert(!f.views.some(view => view.name === name), '外观检查机位不得混入房间目录');
-    assert(h.built[0].collision.clear(pose[1], pose[2]), '外观检查机位不可站立');
-    h.go(...pose);
-    assert(Math.hypot(h.player.position.x - pose[1], h.player.position.z - pose[2]) < .001,
-      '外观独立检查机位无法到达'); result.views++;
-  }
+  const name = '住院楼15层外观', pose = REVIEW_VIEWS[name];
+  assert(!h.built[0].floor.views.some(view => view.name === name), '外观检查机位不得混入房间目录');
+  assert(h.built[0].collision.clear(pose[1], pose[2]), '外观检查机位不可站立');
+  h.go(...pose);
+  assert(Math.hypot(h.player.position.x - pose[1], h.player.position.z - pose[2]) < .001, '外观独立检查机位无法到达');
+  result.views++;
   h.go(1, 42, 51.7, 42, 32, -.35);
   for (const next of [[42, 32], [42, 51.7]]) {
     const p = h.player.position, distance = Math.abs(p.z - next[1]), count = Math.ceil(distance / .025);

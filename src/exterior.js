@@ -4,6 +4,7 @@ import { finish, lamp } from './finishes.js';
 import { batch, block, onSpan, polygonEdges, rectangle, span, surface } from './geometry.js';
 import stairwells from './stairs.json';
 import { COURT_BENCHES, COURT_PLANTERS } from './outdoor-access.js';
+import { floorElevation } from './plan.js';
 
 function landscaping(group, x, z, y = 0, scale = 1) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
@@ -27,9 +28,10 @@ export function buildExterior(scene, floors) {
   const shell = new THREE.Group();
   const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
   const sidewalk = MAT.paving;
+  const court = floors[0].court;
   const basementVoids = stairwells.map(({ start, bounds: [, z, X, Z] }) => [[start, z], [X, z], [X, Z], [start, Z]]);
   const accessVoids = (floors[0].exteriorAccess ?? []).map(access => access.groundCut);
-  surface(shell, [rectangle(31, 24, 214, 163), ...basementVoids, ...accessVoids], -.35, sidewalk, 2.6);
+  surface(shell, [rectangle(31, 24, 214, 163), court, ...basementVoids, ...accessVoids], -.35, sidewalk, 2.6);
   for (const access of floors[0].exteriorAccess ?? []) {
     for (const [a, b] of polygonEdges([access.groundCut]))
       onSpan(shell, MAT.concrete, span(a, b), access.landing.y - .02, -.35, .025);
@@ -65,16 +67,16 @@ export function buildExterior(scene, floors) {
       lamp(shell, lx, lz, canopy.ceiling - .015, 1.3, .18);
   }
 
-  const court = floors[0].court;
-  surface(shell, [court], -.023, sidewalk, 1.92);
+  const courtBase = floorElevation(0);
+  surface(shell, [court], courtBase, sidewalk, 1.92);
   for (const [x, z, w, d] of COURT_PLANTERS) {
-    block(shell, finish.cladding, x, .183, z, w, .39, d);
-    block(shell, MAT.grass, x, .386, z, w - .126, .075, d - .12);
-    landscaping(shell, x, z, .38, .75);
+    block(shell, finish.cladding, x, courtBase + .183, z, w, .39, d);
+    block(shell, MAT.grass, x, courtBase + .386, z, w - .126, .075, d - .12);
+    landscaping(shell, x, z, courtBase + .38, .75);
   }
   for (const z of COURT_BENCHES) {
-    block(shell, MAT.wood, 11.10, .48, z, .45, .065, 1.31);
-    block(shell, MAT.steel, 11.10, .22, z, .23, .46, .49);
+    block(shell, MAT.wood, 11.10, courtBase + .48, z, .45, .065, 1.31);
+    block(shell, MAT.steel, 11.10, courtBase + .22, z, .23, .46, .49);
   }
   const shade = new THREE.MeshStandardMaterial({ color: 0xcad4d0, roughness: .89 });
   const fascia = new THREE.MeshStandardMaterial({ color: 0xa8b8b8, roughness: .46, metalness: .13 });

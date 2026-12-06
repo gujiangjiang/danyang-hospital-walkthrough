@@ -5,7 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFloor, buildFloorEnvelope, buildOverviewWalls } from './building.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
-import { buildUpperFacade } from './facade.js';
+import { buildWardStructure } from './facade.js';
 import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
 import { currentRoom, department, FLOORS, LEVELS, MAP_VIEW } from './plan.js';
@@ -171,7 +171,7 @@ async function run() {
   });
 
   buildExterior(scene, FLOORS);
-  const facade = buildUpperFacade(scene, FLOORS[2].exteriorTower);
+  const facade = buildWardStructure(scene);
   // Full construction is a development-only reference used by CAD/geometry
   // regression. Published and offline builds always stream room details.
   const streaming = !(import.meta.env.DEV && new URLSearchParams(location.search).get('scene') === 'full');

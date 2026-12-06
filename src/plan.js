@@ -8,10 +8,12 @@ import dutyLayouts from './duty-room-layouts.json';
 import privateRestrooms from './private-restrooms.json';
 import officeLayouts from './office-layouts.json';
 import imagingReadingLayouts from './imaging-reading-layouts.json';
+import ward from './ward-structure.json';
 
 export const GRID_SPAN = source.gridSpan;
-export const LEVELS = [0, 0, 4.5, 9];
 export const STOREY = 4.5;
+export const floorElevation = id => (id - 1) * STOREY;
+export const LEVELS = [0, 1, 2, 3].map(floorElevation);
 export const EYE = 1.67;
 export const MAP_VIEW = [-3.1, -2.75, 70.4, 49.9];
 
@@ -215,7 +217,8 @@ function enrich(floor) {
   return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor), y: LEVELS[floor.id], districts, staffRooms };
 }
 
-export const FLOORS = source.floors.map(enrich);
+export const FLOORS = source.floors.map(floor => enrich(floor.id === 3
+  ? { ...floor, terraceRoofs: ward.podiumRoof } : floor));
 
 export function currentRoom(floor, x, z) {
   if ((floor.exteriorCanopies ?? []).some(canopy => inPolygon(canopy.deck, x, z)))

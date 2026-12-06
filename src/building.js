@@ -12,7 +12,7 @@ import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
-import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import { outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
@@ -577,10 +577,6 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
   yield group;
-  if (floor.id === 1) {
-    for (const [x, z, w, d] of COURT_PLANTERS) collision.add([rectangle(x, z, w, d)]);
-    for (const z of COURT_BENCHES) collision.add([rectangle(11.1, z, .45, 1.31)]);
-  }
   for (const canopy of floor.exteriorCanopies ?? []) for (const column of canopy.columns) collision.add(column);
   for (const poly of floor.structureSlab ?? floor.slab) {
     surface(still, poly, 0, MAT.terrazzo, 2.65);
