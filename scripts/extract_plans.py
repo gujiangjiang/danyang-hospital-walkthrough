@@ -1144,7 +1144,7 @@ def build_floor(page, number):
     return result
 
 
-def facade_envelope(floor):
+def facade_envelope(floor, *, seal_core=True):
     """Material boundary only: follow the actual wall/window/column skin.
 
     The traced slab/lightwell edge is not the finish line at projecting
@@ -1161,6 +1161,14 @@ def facade_envelope(floor):
         body = span_box(w['a'], w['b'], w.get('depth', .18))
         solids.append(body)
     skin = union_all(solids).buffer(.003, join_style=2).buffer(-.003, join_style=2)
+    # The inset core stops 17 mm short of 建筑14's east COLUMN at
+    # x=52.629–52.646. That artificial seam opens the entire perimeter band
+    # to the exterior, misclassifying even the emergency hall's inner face.
+    # Seal <=24 mm classification seams inside the nominal slab only; retain
+    # the measured exterior/lightwell skin and all rendered CAD solids.
+    if seal_core:
+        sealed = skin.buffer(.012, join_style=2).buffer(-.012, join_style=2)
+        skin = skin.union(sealed.intersection(nominal))
     main = max(polies(skin), key=lambda p: p.area)
     outdoor = [ring for ring in main.interiors if Polygon(ring).intersection(court).area > court.area / 2]
     assert len(outdoor) == 1, (floor['id'], 'Missing material-only lightwell boundary')
@@ -1172,7 +1180,10 @@ def exterior_structure(floors):
     """Close the measured skin at slabs and setbacks without filling CAD voids."""
     for floor in floors:
         original = union_all([Polygon(p[0], p[1:]) for p in floor['slab']])
-        skin = Polygon(floor['facade'][0], floor['facade'][1:])
+        # Material-only core closure must not change slab/roof vertices through
+        # the envelope's later simplification and millimetre rounding.
+        measured = facade_envelope(floor, seal_core=False)
+        skin = Polygon(measured[0], measured[1:])
         plate = original.union(skin)
         # The measured skin includes wall/column projections into the nominal
         # lightwell. Re-cutting that nominal hole would remove their slab edge

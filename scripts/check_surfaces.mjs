@@ -1,4 +1,29 @@
 // Run against the actual constructed scene, including batched surfaces.
+export function checkHallFinishes(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const b = h.built[0], counts = { interiorFaces: 0, exteriorFaces: 0 };
+  b.group.updateMatrixWorld(true);
+  const probe = (x, z, nx, nz, y) => new THREE.Raycaster(
+    new THREE.Vector3(x + nx * .08, y, z + nz * .08),
+    new THREE.Vector3(-nx, 0, -nz), 0, .12).intersectObject(b.group, true)
+    .find(hit => !hit.object.material.transparent);
+  // Probe both sides of the same CAD wall, away from windows and posters.
+  // A leaking material envelope used to assign exterior stone to both sides.
+  for (const [x, inside, outside] of [[9.5, 43.6, 43.84], [13.1, 43.6, 43.84],
+    [14.85, 43.599, 43.84], [20, 43.68, 43.919], [22, 43.68, 43.92], [24, 43.68, 43.92]]) {
+    for (const [y, color] of [[.05, 0x7a827d], [.5, 0xe0e8de], [1.7, 0xf3f1ea], [2.7, 0xf3f1ea]]) {
+      const inner = probe(x, inside, 0, -1, y);
+      assert(inner?.object.material.color?.getHex() === color && inner.object.material.name !== '外立面大理石',
+        '急救大厅南侧室内墙面误用外立面材质：' + [x, y, inside]);
+      counts.interiorFaces++;
+      const outer = probe(x, outside, 0, 1, y);
+      assert(outer?.object.material.name === '外立面大理石', '大厅南侧室外石材不应改变：' + [x, y, outside]);
+      counts.exteriorFaces++;
+    }
+  }
+  return counts;
+}
+
 export function checkEicuGlazing(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const b = h.built[2], counts = { glassSightlines: 0, sillFaces: 0, storeWallFaces: 0, collisions: 0, doorModes: 0, walkingSamples: 0 };

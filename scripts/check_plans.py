@@ -86,6 +86,16 @@ def check(floor):
     assert material_envelope.contains(Point(8.58, 22.8)), (
         number, '同根外墙柱朝向走廊一侧须保留室内护面',
     )
+    if number == 1:
+        assert material_envelope.covers(box(9.1, 39.9, 24.5, 43.59)), (
+            number, '急救大厅南侧室内带不可因远处填充缝隙被误判为室外',
+        )
+        assert material_envelope.contains(Point(52.637, 22.7)), (
+            number, '材质判定核心与东侧柱之间的17毫米假缝必须封闭',
+        )
+        assert not material_envelope.contains(Point(13.1, 43.85)), (
+            number, '修复室内材质不可将南侧真实外墙归类为室内',
+        )
     # 建筑14–16 WINDOW outer faces x=8.61057/8.85187 enclose the
     # courtyard sill; the inner ~80 mm frame must not replace that body.
     courtyard_sill, = [w for w in floor['windows']
