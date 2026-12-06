@@ -229,7 +229,7 @@ export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(
   slab: profile.slab, columns: profile.columns, windows: profile.windows,
   walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons],
   lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
-  stairs: stairwells.filter(stair => id <= 4 || ward.towerStairs.includes(stair.id)),
+  stairs: stairwells.filter(stair => id >= (stair.firstFloor ?? 0) && (id <= 4 || ward.towerStairs.includes(stair.id))),
   doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [],
   districts: profile.spareRooms.map(({ name, polygon }) => {
     const [ring] = polygon;

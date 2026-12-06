@@ -39,7 +39,10 @@ for index, pdf in enumerate(sorted((ROOT / 'blueprints').glob('*.pdf'))):
                 samples += 1
         void = shaft.intersection(box(stair['start'], -10, 80, 60)).buffer(-.004)
         for key in ('slab', 'structureSlab'):
-            assert shape(key).intersection(void).area < .0001, (floor['id'], stair['id'], key, 'stair opening was infilled')
+            if floor['id'] == stair.get('firstFloor'):
+                assert void.difference(shape(key)).area < .0001, (floor['id'], stair['id'], key, 'missing landing slab')
+            else:
+                assert shape(key).intersection(void).area < .0001, (floor['id'], stair['id'], key, 'stair opening was infilled')
         assert shape('soffit').intersection(shaft.buffer(-.004)).area < .0001
     print(f"建筑{14 + index}: LT1–LT3真实内墙线、半平台及楼板/吊顶井口通过原PDF复核")
 assert samples > 200

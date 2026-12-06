@@ -10,13 +10,14 @@ export async function checkStreamNavigation(h, stairs) {
       const low = stair.ascending, high = low === 'north' ? 'south' : 'north';
       const centre = lane => (stair[lane][0] + stair[lane][1]) / 2;
       const west = stair.start - .5, east = stair.end + .32, up = [[west, centre(low)]];
-      for (const base of [-4.5, 0, 4.5, 9]) {
+      const bottom = ((stair.firstFloor ?? 0) - 1) * 4.5;
+      for (let base = bottom; base < 13.5; base += 4.5) {
         up.push([east, centre(low)], [east, centre(high)], [west, centre(high)]);
         if (base < 9) up.push([west, centre(low)]);
       }
       for (const descending of [false, true]) {
         const route = descending ? [...up].reverse() : up;
-        await h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : -4.5);
+        await h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : bottom);
         const player = h.player, p = player.position;
         for (const point of route.slice(1)) {
           const distance = Math.hypot(point[0] - p.x, point[1] - p.z), count = Math.ceil(distance / .035);
@@ -33,7 +34,7 @@ export async function checkStreamNavigation(h, stairs) {
           }
           assert(Math.hypot(p.x - point[0], p.z - point[1]) < .001, `${stair.id} streamed staircase blocked`);
         }
-        assert(Math.abs(p.y - (descending ? -4.5 : 13.5)) < .001, `${stair.id} wrong final elevation`);
+        assert(Math.abs(p.y - (descending ? bottom : 13.5)) < .001, `${stair.id} wrong final elevation`);
         player.resetInput(); result.stairRoutes++;
       }
     }

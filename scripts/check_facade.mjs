@@ -61,7 +61,8 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
-    lightwellRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0, northReturns: 0, northeastRays: 0,
+    lightwellRays: 0, courtFloorRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0,
+    northReturns: 0, northeastRays: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -69,8 +70,11 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const profiles = new Map(model.profiles.flatMap(p => p.floors.map(f => [f, p])));
   assert(profiles.size === 14 && profiles.has(0), '须有 B1 与 4–16F 的独立框架');
   for (const [x, z] of [[12.6, 24], [13.4, 24.4], [10.4, 27.9], [9.3, 18.2]]) {
-    assert(!ray([x, -4.49, z], [0, 1, 0], 82, h.scene).some(hit => !hit.object.material.transparent),
-      `采光井从 B1 底部至天空不得出现盖板：${x}, ${z}`);
+    const paving = ray([x, .02, z], [0, -1, 0], .15, h.scene)[0];
+    assert(paving && Math.abs(paving.point.y + .023) < .003, `天井须有首层实体铺地：${x}, ${z}`);
+    result.courtFloorRays++;
+    assert(!ray([x, .02, z], [0, 1, 0], 82, h.scene).some(hit => !hit.object.material.transparent),
+      `采光井须从首层贯通至天空：${x}, ${z}`);
     result.lightwellRays++;
   }
   const basement = h.facade.getObjectByName('B1 框架');

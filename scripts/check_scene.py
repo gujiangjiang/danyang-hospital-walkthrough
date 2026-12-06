@@ -21,7 +21,10 @@ for floor in plan['floors']:
         runs = [box(s['start'], s[lane][0], s['end'], s[lane][1]) for lane in ('north', 'south')]
         treads = unary_union([*runs, Polygon(s['turn'])])
         assert treads.intersection(walls).area < .002, (floor['id'], s['id'], 'stair intersects wall')
-        assert treads.intersection(shape('slab')).area < .002, (floor['id'], s['id'], 'slab hides treads')
+        if floor['id'] == s.get('firstFloor'):
+            assert treads.difference(shape('slab')).area < .002, (floor['id'], s['id'], 'missing flat landing slab')
+        else:
+            assert treads.intersection(shape('slab')).area < .002, (floor['id'], s['id'], 'slab hides treads')
         assert Polygon(s['enclosures'][floor['id'] - 1]).intersection(shape('soffit')).area < .002, (floor['id'], s['id'], 'ceiling blocks stairs')
         assert s.get('evidence'), 'Stair geometry requires drawing provenance'
         # An actual full-width landing remains between the CAD door and flights.
@@ -31,5 +34,5 @@ for floor in plan['floors']:
 lt3 = next(s for s in stairs if s['id'] == 'LT3')
 cashier_door = LineString([(14.4, 30.45), (14.4, 31.949)])
 assert lt3['start'] - cashier_door.centroid.x > 1.4, 'LT3 treads obstruct cashier-side door swing'
-assert lt3['ascending'] == 'north', 'Cashier-side south flight must descend toward B1'
-print('B1 / 4F: 三组连续楼梯的端部楼梯间、锁定外门由同一楼梯配置生成')
+assert lt3['ascending'] == 'north' and lt3['firstFloor'] == 1
+print('LT1、LT2 至 B1；LT3 首层楼板完整，1F 起步。')

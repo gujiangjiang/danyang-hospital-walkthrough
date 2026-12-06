@@ -995,7 +995,7 @@ def build_floor(page, number):
         floorplate = floorplate.difference(atrium)
     stair_shafts = union_all([Polygon(s['enclosures'][number - 1]) for s in STAIRWELLS])
     stair_voids = union_all([Polygon(s['enclosures'][number - 1]).intersection(box(s['start'], -10, 80, 60))
-                             for s in STAIRWELLS])
+                             for s in STAIRWELLS if number > s.get('firstFloor', 0)])
     soffit = (floorplate.difference(atrium) if number == 1 else floorplate).difference(stair_shafts)
     floorplate = floorplate.difference(stair_voids)
     cells = sorted(polies(floorplate.difference(sealed)), key=lambda p: -p.area)
@@ -1220,6 +1220,9 @@ def facade_approach(floors):
         {'id': 'facade-view', 'name': '住院楼外观观察区', 'kind': 'inpatient',
          'polygon': encode(box(30, 47.856, 49, 52.5))[0], 'y': -.350,
          'ground': True, 'preview': '复用现有场地地面，外观观察区为场地预览'},
+        {'id': 'courtyard-view', 'name': '内庭院 · 天井侧外观', 'kind': 'inpatient',
+         'polygon': [floors[0]['court']], 'y': -.023, 'ground': True,
+         'evidence': ['建筑14现状内庭院', '1F 露天内庭院地面']},
     ]
 
 

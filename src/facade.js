@@ -97,7 +97,6 @@ export function buildWardStructure(scene) {
         doors: [], doorControls: [], exhibits: [], lights: [] };
     }
   }
-  for (const p of ward.courtWalls) prism(group, p, floorElevation(0), -.35, MAT.concrete);
   const roof = floorElevation(17);
   for (const [x, z] of [[12, 1], [35, 2], [48, 2], [61.5, 2], [65, 8]]) {
     block(group, frame, x, roof + .95, z, .055, 1.9, .055);

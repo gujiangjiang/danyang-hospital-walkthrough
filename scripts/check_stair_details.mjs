@@ -23,7 +23,8 @@ export function checkHandrailJoints(h, THREE) {
     for (const endpoint of path) {
       const stair = h.staircases.at(endpoint[0], endpoint[2]);
       const top = stair.id === 'LT3' ? 13.5 : 67.5;
-      if (endpoint[1] < 0 || endpoint[1] > top) continue;
+      const firstRail = stair.firstFloor === 1 ? .98 : 0;
+      if (endpoint[1] < firstRail + .0001 || endpoint[1] > top) continue;
       assert(paths.some(other => other !== path && other.some(point => same(point, endpoint))),
         '梯段与平台扶手端点未连接：' + endpoint);
       result.junctions++;
@@ -38,8 +39,8 @@ export function checkHandrailJoints(h, THREE) {
   }
   const unique = new Set(posts.map(({ foot, top }) => [...foot, ...top].map(v => v.toFixed(5)).join(',')));
   assert(unique.size === posts.length, '扶手交接处存在重叠立杆');
-  // 72 flights × 6 posts, plus 33 interior landing returns × 2 corner posts.
-  assert(result.junctions === 132 && result.posts === 498 && result.railSamples === 1035,
+  // 70 flights × 6 posts, plus 32 interior landing returns × 2 corner posts.
+  assert(result.junctions === 130 && result.posts === 484 && result.railSamples === 1005,
     '楼梯扶手连接、临空防护或立杆检查覆盖不足：' + JSON.stringify(result));
   return result;
 }
@@ -47,7 +48,7 @@ export function checkHandrailJoints(h, THREE) {
 export function checkWallSideRails(h, THREE, stairs) {
   const result = { landings: 0, clearRays: 0 };
   h.scene.updateMatrixWorld(true);
-  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9]) {
+  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9].slice(s.firstFloor ?? 0)) {
     for (let i = 0; i < s.turn.length - 1; i++) {
       const p = s.turn[i], q = s.turn[i + 1], dx = q[0] - p[0], dz = q[1] - p[1];
       const length = Math.hypot(dx, dz), nx = dz / length, nz = -dx / length;
@@ -63,7 +64,7 @@ export function checkWallSideRails(h, THREE, stairs) {
     }
     result.landings++;
   }
-  if (result.landings !== 12 || result.clearRays < 400) throw new Error('靠墙栏杆检查覆盖不足');
+  if (result.landings !== 11 || result.clearRays < 400) throw new Error('靠墙栏杆检查覆盖不足');
   return result;
 }
 
@@ -71,7 +72,7 @@ export function checkStairSoffits(h, THREE, stairs) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const result = { flights: 0, treads: 0, soffitSamples: 0, landingEdges: 0 };
   h.scene.updateMatrixWorld(true);
-  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9]) {
+  for (const s of stairs) for (const base of [-4.5, 0, 4.5, 9].slice(s.firstFloor ?? 0)) {
     for (const lane of ['north', 'south']) {
       const ascending = lane === s.ascending, nearY = base + (ascending ? 0 : 4.5), farY = base + 2.25;
       const z = (s[lane][0] + s[lane][1]) / 2;

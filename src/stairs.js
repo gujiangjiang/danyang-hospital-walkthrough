@@ -28,6 +28,8 @@ export function stairSurface(x, z, currentY, radius = .235) {
   const s = stairAt(x, z);
   if (!s) return null;
   const [a, b, c, d] = s.bounds;
+  const firstFloor = s.firstFloor ?? 0;
+  const levels = LEVELS.slice(firstFloor);
   // Main-floor landings connect through CAD doors at the shaft boundary.
   // Their actual walls/jambs/leaves are checked by world.collision below.
   // Only flights, half landings and reserved levels need a perimeter inset.
@@ -38,11 +40,12 @@ export function stairSurface(x, z, currentY, radius = .235) {
     if (currentY < -.2 || currentY > 9.2) {
       if (x < a + radius) return null; // Reserved outer door stays locked.
     }
-    heights.push(...LEVELS);
+    heights.push(...levels);
   } else if (inPolygon([s.turn], x, z)) {
     for (let i = 1; i < s.turn.length - 1; i++)
       if (distanceToSegmentSq(x, z, s.turn[i], s.turn[i + 1]) < radius ** 2) return null;
-    for (const y of LEVELS.slice(0, -1)) heights.push(y + HALF);
+    if (firstFloor > 0) heights.push(levels[0]);
+    for (const y of levels.slice(0, -1)) heights.push(y + HALF);
   } else {
     for (const lane of ['north', 'south']) {
       const [low, high] = s[lane];
@@ -50,7 +53,8 @@ export function stairSurface(x, z, currentY, radius = .235) {
       const t = THREE.MathUtils.clamp((x - s.start) / (s.end - s.start), 0, 1);
       const ascending = lane === s.ascending;
       const step = Math.ceil((ascending ? t : 1 - t) * STEPS - 1e-7);
-      for (const y of LEVELS.slice(0, -1)) heights.push(y + (ascending ? 0 : HALF) + step * HALF / STEPS);
+      if (firstFloor > 0 && !ascending) heights.push(levels[0]);
+      for (const y of levels.slice(0, -1)) heights.push(y + (ascending ? 0 : HALF) + step * HALF / STEPS);
     }
   }
   const y = heights.sort((v, w) => Math.abs(v - currentY) - Math.abs(w - currentY))[0];
@@ -153,12 +157,9 @@ function reservedRoom(group, s, y, top) {
     const mesh = block(room, MAT.wall, ...dimensions);
     if (!top && mesh) mesh.geometry = basementWallGeometry;
   };
-  if (standalone) {
-    if (!top) surface(room, [rect(s.bounds)], 0, MAT.stone);
-    else {
-      surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
-      prism(room, [rect([x - .14, z - .14, X + .14, Z + .14])], height, STOREY, MAT.concrete);
-    }
+  if (standalone && top) {
+    surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
+    prism(room, [rect([x - .14, z - .14, X + .14, Z + .14])], height, STOREY, MAT.concrete);
   }
   wall((x + X) / 2, height / 2, z - .07, X - x + .28, height, .14);
   wall((x + X) / 2, height / 2, Z + .07, X - x + .28, height, .14);
@@ -218,19 +219,20 @@ function landingRail(group, s, y) {
 }
 
 export function createStaircases(scene, basement) {
-  const group = new THREE.Group(); group.name = 'LT1–LT3 连续楼梯 · B1–4F';
+  const group = new THREE.Group(); group.name = 'LT1、LT2 · B1起；LT3 · 1F起';
   const upper = new THREE.Group(); upper.name = 'LT1、LT2 · 4–16F 连续楼梯';
   group.add(upper);
   scene.add(group);
   for (const s of stairwells) {
-    for (const base of LEVELS.slice(0, -1)) {
+    const firstFloor = s.firstFloor ?? 0;
+    for (const base of LEVELS.slice(firstFloor, -1)) {
       const enclosure = base >= 0 ? s.enclosures[Math.round(base / STOREY)] : null;
       group.add(stairFlight(s, base, enclosure));
     }
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
     group.add(mainRails);
-    for (const y of LEVELS.slice(1, -1)) landingRail(mainRails, s, y);
-    reservedRoom(group, s, -STOREY, false);
+    for (const y of LEVELS.slice(firstFloor + 1, -1)) landingRail(mainRails, s, y);
+    if (firstFloor === 0) reservedRoom(group, s, -STOREY, false);
     reservedRoom(group, s, STOREY * 3, true);
     if (ward.towerStairs.includes(s.id)) {
       basement.collision.add([rect(s.bounds)]);
@@ -261,8 +263,8 @@ export function createStaircases(scene, basement) {
             && world.collision.clear(x, z);
           const hit = stairSurface(x, z, pos.y);
           if (!hit) return false;
-          const onMainLanding = x <= s.start && hit.y >= 0 && hit.y <= 9;
-          return !onMainLanding || world.collision.clear(x, z);
+          const onFloor = (x <= s.start || s.firstFloor > 0 && hit.y === floorElevation(s.firstFloor)) && hit.y >= 0 && hit.y <= 9;
+          return !onFloor || world.collision.clear(x, z);
         },
         height(x, z) { return stairSurface(x, z, pos.y)?.y ?? outdoorHeight(world.floor, x, z) ?? world.floor.y; },
       };

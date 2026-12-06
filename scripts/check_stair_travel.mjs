@@ -1,20 +1,21 @@
 export function checkStairTravel(h, THREE, stairs) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { routes: 0, walkingSamples: 0, supportRays: 0, headroomRays: 0, minimumHeadroom: Infinity };
+  const result = { routes: 0, walkingSamples: 0, supportRays: 0, headroomRays: 0, minimumHeadroom: Infinity, groundSamples: 0 };
   h.scene.updateMatrixWorld(true);
   try {
     for (const s of stairs) {
       const low = s.ascending, high = low === 'north' ? 'south' : 'north';
       const centre = lane => (s[lane][0] + s[lane][1]) / 2;
       const west = s.start - .5, east = s.end + .32;
+      const bottom = ((s.firstFloor ?? 0) - 1) * 4.5;
       const up = [[west, centre(low)]];
-      for (const base of [-4.5, 0, 4.5, 9]) {
+      for (let base = bottom; base < 13.5; base += 4.5) {
         up.push([east, centre(low)], [east, centre(high)], [west, centre(high)]);
         if (base < 9) up.push([west, centre(low)]);
       }
       for (const descending of [false, true]) {
         const route = descending ? [...up].reverse() : up;
-        h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : -4.5);
+        h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : bottom);
         const player = h.player, p = player.position;
         for (const point of route.slice(1)) {
           const distance = Math.hypot(point[0] - p.x, point[1] - p.z), count = Math.ceil(distance / .035);
@@ -45,8 +46,21 @@ export function checkStairTravel(h, THREE, stairs) {
           assert(Math.hypot(p.x - point[0], p.z - point[1]) < .001,
             `${s.id} 实际上下楼受阻：目标${point}，实际${p.toArray()}`);
         }
-        assert(Math.abs(p.y - (descending ? -4.5 : 13.5)) < .001, `${s.id} B1–4F 实际全程标高不正确`);
+        assert(Math.abs(p.y - (descending ? bottom : 13.5)) < .001, `${s.id} 实际全程标高不正确`);
         player.resetInput(); result.routes++;
+      }
+      if (s.firstFloor === 1) {
+        assert(!h.basement.floor.stairs.some(stair => stair.id === s.id), 'B1 平面不得显示 LT3');
+        assert(!h.staircases.group.getObjectByName('LT3 · B1 预留楼梯间')
+          && !h.staircases.group.getObjectByName('LT3 · -4.50–0.00m'), 'LT3 的地下梯段和楼梯间须移除');
+        for (const x of [s.start + .45, s.end - .4, east]) {
+          const z = centre(high);
+          const hit = new THREE.Raycaster(new THREE.Vector3(x, .08, z), new THREE.Vector3(0, -1, 0), 0, .10)
+            .intersectObject(h.built[0].group, true)[0];
+          assert(hit && Math.abs(hit.point.y) < .002, 'LT3 首层须有实体平地');
+          assert(h.staircases.navigation(h.built[0], { x, z, y: 0 }).clear(x, z), 'LT3 首层平地须可通行');
+          result.groundSamples++;
+        }
       }
     }
     assert(result.routes === 6 && result.walkingSamples > 6000 && result.supportRays > 750, '实际上下楼检查覆盖不足');
@@ -76,7 +90,7 @@ export function checkLandingEnclosureJoints(h, THREE, stairs) {
       result.platforms++;
     }
     const [a, b, , d] = s.bounds, loop = [[a, b], ...s.turn, [a, d]];
-    for (const level of ['B1', '4F']) {
+    for (const level of s.firstFloor === 1 ? ['4F'] : ['B1', '4F']) {
       const room = h.staircases.group.getObjectByName(`${s.id} · ${level} 预留楼梯间`);
       for (let i = 0; i < loop.length; i++) {
         const p = loop[i], q = loop[(i + 1) % loop.length], dx = q[0] - p[0], dz = q[1] - p[1], length = Math.hypot(dx, dz);

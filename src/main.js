@@ -498,8 +498,9 @@ async function run() {
         const stair = floor !== 0 && staircases.at(p.x, p.z);
         const reserved = stair && (p.y < -.2 || p.y > 9.2);
         const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
+        const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–4F`;
         ui.location(level, stair ? `${stair.id} · 楼梯间` : wing,
-          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : '楼梯 · B1–4F' : info.name, p, player.yaw);
+          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name, p, player.yaw);
         ui.prompt(target);
       }
       const close = world.lights.map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);

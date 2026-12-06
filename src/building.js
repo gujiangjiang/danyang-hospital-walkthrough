@@ -12,7 +12,8 @@ import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
-import { outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import { COURT_BENCHES, COURT_PLANTERS, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
+import stairs from './stairs.json';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
@@ -537,9 +538,11 @@ function walkDecks(group, floor) {
 function fitOutCeiling(group, floor, collision) {
   const lights = [];
   const h = floor.ceiling;
+  const stairBases = stairs.filter(stair => stair.firstFloor === floor.id);
   for (let x = -.15; x < 66; x += 2.86) {
     for (let z = -.3; z < 44; z += 2.71) {
       if (!floor.slab.some(p => inPolygon(p, x, z)) || !collision.clear(x, z, .48, false)) continue;
+      if (stairBases.some(s => x >= s.start && inPolygon([s.enclosures[floor.id - 1]], x, z))) continue;
       if (floor.id === 1 && ((x >= 9 && x <= 27.6 && z > 35.3) || inPolygon([floor.atrium], x, z))) continue;
       const wide = floor.id !== 3 && x > 12 && x < 48;
       lamp(group, x, z, h, wide ? 1.28 : .62, wide ? .27 : .58, (Math.round(x) + Math.round(z)) % 2 ? 0 : Math.PI / 2);
@@ -567,6 +570,12 @@ function fitOutCeiling(group, floor, collision) {
   return lights;
 }
 
+function addCourtyardObstacles(floor, collision) {
+  if (floor.id !== 1) return;
+  for (const [x, z, w, d] of COURT_PLANTERS) collision.add([rectangle(x, z, w, d)]);
+  for (const z of COURT_BENCHES) collision.add([rectangle(11.1, z, .45, 1.31)]);
+}
+
 export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const group = new THREE.Group();
   group.name = `${floor.id}F floor model`;
@@ -576,6 +585,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   group.add(still, moving, overhead);
   const decks = walkDecks(still, floor);
   const collision = new CollisionMap([...floor.slab, ...decks]);
+  addCourtyardObstacles(floor, collision);
   yield group;
   for (const canopy of floor.exteriorCanopies ?? []) for (const column of canopy.columns) collision.add(column);
   for (const poly of floor.structureSlab ?? floor.slab) {
@@ -651,6 +661,7 @@ export function buildFloorEnvelope(floor) {
     drawSides(envelope, faces, 0, skinTop, MAT.wall);
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
+  addCourtyardObstacles(floor, collision);
   for (const poly of floor.terraceRoofs ?? []) {
     surface(envelope, poly, STOREY, MAT.concrete, 2);
     sides(envelope, poly, STOREY - .29, STOREY, finish.cladding);

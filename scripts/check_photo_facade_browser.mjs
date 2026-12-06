@@ -14,7 +14,7 @@ const views = {
   northeast: [1, 92, -29, 40, 7, 9, .50],
   'rear-setbacks': [1, 84, -24, 43, 5, 50, .21],
   'south-slot': [1, 41, 60, 35, 20, 28, .40],
-  lightwell: [1, 12.6, 24, 16.46, 21, -4.5, 1.1],
+  lightwell: [1, 12.6, 24, 16.46, 21, -.023, 1.1],
 };
 const results = [];
 for (const mobile of [false, true]) {

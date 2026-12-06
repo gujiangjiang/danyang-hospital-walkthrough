@@ -13,7 +13,7 @@ try {
     const centre = lane => (s[lane][0] + s[lane][1]) / 2;
     const west = s.start - .5;
     const east = s.end + .32;
-    for (const base of [-4.5, 0, 4.5, 9]) {
+    for (const base of [-4.5, 0, 4.5, 9].slice(s.firstFloor ?? 0)) {
       const route = [[west, centre(lowLane)], [east, centre(lowLane)], [east, centre(highLane)], [west, centre(highLane)]];
       for (const descending of [false, true]) {
         const points = descending ? [...route].reverse() : route;
@@ -37,9 +37,13 @@ try {
     }
     const middle = (s.north[1] + s.south[0]) / 2;
     assert.equal(stairSurface((s.start + s.end) / 2, middle, 0), null, 'Cannot walk through centre rail');
+    if (s.firstFloor === 1) {
+      assert.equal(stairSurface(s.start + .45, centre(highLane), 0)?.y, 0, 'LT3 平地须可步行');
+      assert.equal(stairSurface(west, centre(lowLane), -4.5), null, 'LT3 不得返回地下层踏面');
+    }
     assert.equal(stairAt(s.bounds[0] - .5, s.bounds[1] - .5), undefined);
   }
-  console.log(`LT1–LT3: ${samples} 个移动采样通过，B1–4F 双向连续，端部门锁定，中间栏杆不可穿越。`);
+  console.log(`LT1–LT3: ${samples} 个移动采样通过。LT1、LT2 至 B1；LT3 自 1F 上行。`);
 } finally {
   await server.close();
 }

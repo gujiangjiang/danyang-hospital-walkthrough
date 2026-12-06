@@ -63,7 +63,7 @@ def contours(court):
                         (9.469, 14.513), (-.378, 14.513)])
     x, z, right, south = SLOT
     slot = box(x, z, right, south + .05)
-    return [('-1F', [0], basement.difference(court)),
+    return [('-1F', [0], basement),
             ('4F', [4], typical.difference(court)),
             ('5F-14F', [5, 6], typical.difference(court)),
             ('5F-14F', list(range(7, 15)), typical.difference(slot.union(court))),
@@ -208,14 +208,14 @@ def extract(pdf_dir, podium):
     x, z, right, south = SLOT
     slot = box(x, z, right, south + .05)
     for sheet, floors, profile in traced:
+        basement = floors == [0]
         file = pdf_dir / f'{sheet}.pdf'
         if sheet not in refs:
             refs[sheet] = {'sha256': hashlib.sha256(file.read_bytes()).hexdigest(),
                            'registration': REGISTRATION[sheet]}
-        assert profile.is_valid and profile.intersection(court).area < .001, floors
+        assert profile.is_valid and (basement or profile.intersection(court).area < .001), floors
         with fitz.open(file) as pdf:
             fills = columns(pdf[0], sheet, profile, podium_columns)
-        basement = floors == [0]
         wall = profile.difference(profile.buffer(-(.30 if basement else WALL), join_style=2))
         lift_ids = [key for key in shafts if floors[0] in stops[key]]
         wells, lift_portals = zip(*(shafts[key] for key in lift_ids))
@@ -265,15 +265,14 @@ def extract(pdf_dir, podium):
         lower = basement_wells if floor['id'] == 1 else all_wells
         podium_cuts.append({key: encode(set_precision(shape(floor[key]).difference(wells), .001))
                             for key, wells in [('structureSlab', lower), ('soffit', all_wells)]})
-    terrain_cuts = union_all([court, *[Polygon(p['groundCut']) for p in podium[0]['exteriorAccess']],
-                              *[stair_opening(s) for s in stairs], basement_wells])
+    terrain_cuts = union_all([*[Polygon(p['groundCut']) for p in podium[0]['exteriorAccess']],
+                              *[stair_opening(s) for s in stairs if s.get('firstFloor', 0) == 0], basement_wells])
     return {'sources': refs, 'profiles': profiles, 'roofs': roofs,
             'liftStops': stops, 'towerStairs': [s['id'] for s in tower_stairs], 'stairDoors': stair_doors,
             'podiumCuts': podium_cuts, 'terrainCuts': encode(set_precision(terrain_cuts, .001)),
             'podiumRoof': encode(set_precision(base_roof.difference(by_floor[4]), .001), .005),
             'slotHead': encode(set_precision(by_floor[6].difference(by_floor[6].buffer(-WALL, join_style=2))
                                             .intersection(slot), .001)),
-            'courtWalls': encode(set_precision(court.buffer(.20, join_style=2).difference(court).difference(by_floor[0]), .001)),
             'southRecess': {'a': [SLOT[0], SOUTH], 'b': [SLOT[2], SOUTH], 'back': SLOT[1], 'floors': [7, 15]}}
 
 

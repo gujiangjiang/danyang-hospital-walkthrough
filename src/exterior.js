@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, lamp } from './finishes.js';
-import { batch, block, onSpan, polygonEdges, rectangle, span, surface } from './geometry.js';
+import { batch, block, onSpan, polygonEdges, prism, rectangle, span, surface } from './geometry.js';
 import ward from './ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS } from './outdoor-access.js';
-import { floorElevation } from './plan.js';
 
 function landscaping(group, x, z, y = 0, scale = 1) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
@@ -28,7 +27,7 @@ export function buildExterior(scene, floors) {
   const shell = new THREE.Group();
   const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
   const sidewalk = MAT.paving;
-  const court = floors[0].court;
+  const court = floors[0].exteriorPlazas.find(deck => deck.id === 'courtyard-view');
   surface(shell, [rectangle(31, 24, 214, 163), ...ward.terrainCuts.map(([ring]) => ring)], -.35, sidewalk, 2.6);
   for (const access of floors[0].exteriorAccess ?? []) {
     for (const [a, b] of polygonEdges([access.groundCut]))
@@ -65,8 +64,8 @@ export function buildExterior(scene, floors) {
       lamp(shell, lx, lz, canopy.ceiling - .015, 1.3, .18);
   }
 
-  const courtBase = floorElevation(0);
-  surface(shell, [court], courtBase, sidewalk, 1.92);
+  const courtBase = court.y;
+  prism(shell, court.polygon, courtBase - .29, courtBase, sidewalk);
   for (const [x, z, w, d] of COURT_PLANTERS) {
     block(shell, finish.cladding, x, courtBase + .183, z, w, .39, d);
     block(shell, MAT.grass, x, courtBase + .386, z, w - .126, .075, d - .12);

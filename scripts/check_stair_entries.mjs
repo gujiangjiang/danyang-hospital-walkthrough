@@ -62,7 +62,7 @@ export function checkStairEntries(h, THREE) {
         result.floorSamples++;
       }
     }
-    for (const id of ['LT1', 'LT2', 'LT3']) {
+    for (const id of ['LT1', 'LT2']) {
       const room = h.staircases.group.children.find(o => o.name === `${id} · B1 预留楼梯间`);
       assert(room, '缺少B1预留楼梯间');
       let walls = 0;
