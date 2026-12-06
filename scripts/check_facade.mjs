@@ -61,7 +61,8 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
-    lightwellRays: 0, southSlotRays: 0, beamRays: 0, views: 0, walkingSamples: 0, approachEdgeRays: 0 };
+    lightwellRays: 0, southSlotRays: 0, beamRays: 0, windowAxes: 0, northReturns: 0,
+    views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
     new THREE.Vector3(...at), new THREE.Vector3(...direction), 0, far).intersectObject(root, true);
@@ -75,6 +76,8 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const basement = h.facade.getObjectByName('B1 框架');
   assert(basement.position.y === -4.5 && Math.abs(ray([23, -4, 13], [0, -1, 0], 1, basement)[0]?.point.y + 4.5) < .002,
     '地下层须有 −4.500 m 实际楼面');
+  const lowAxes = new Set(h.built[2].floor.windows.filter(w => w.outside && w.type === 'window')
+    .map(w => JSON.stringify([w.a, w.b])));
   for (let floor = 4; floor <= 16; floor++) {
     const shell = h.facade.getObjectByName(`${floor}F 框架`);
     const y = shell.position.y;
@@ -83,6 +86,15 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     for (const w of windows) {
       const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], length = Math.hypot(dx, dz);
       const normal = new THREE.Vector3(-dz / length, 0, dx / length);
+      if (floor <= 15 && w.axis) {
+        const [[ax, az], [bx, bz]] = w.axis;
+        assert(lowAxes.has(JSON.stringify(w.axis)) && Math.abs(Math.hypot(bx - ax, bz - az) - length) < .003,
+          `${floor}F 窗宽须来自已建的低层开口`);
+        const drift = ((w.a[0] + w.b[0] - ax - bx) * dx + (w.a[1] + w.b[1] - az - bz) * dz) / (2 * length);
+        assert(Math.abs(drift) < .002 && w.panes === Math.ceil(Math.hypot(bx - ax, bz - az) / 1.3),
+          `${floor}F 窗位或分格与原窗轴不符`);
+        result.windowAxes++;
+      }
       const mid = (w.sill + w.head) / 2;
       for (const [height, material] of [[mid, '塔楼外观反射窗'], [w.sill - .14, '塔楼白色外墙'], [w.head + .2, '塔楼白色外墙']]) {
         const at = new THREE.Vector3(w.a[0] + dx * .27, y + height, w.a[1] + dz * .27);
@@ -92,7 +104,9 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
         if (height === mid) result.windows++; else result.solidBands++;
       }
     }
-    assert(windows.filter(w => w.id === 'northeast-small').length === (floor <= 15 ? 1 : 0), `${floor}F 东北角附加小窗错误`);
+    const extra = windows.filter(w => w.id === 'northeast-small');
+    assert(extra.length === (floor <= 15 ? 1 : 0) && extra.every(w => w.a[1] === 6.354 && w.b[1] === 6.354
+      && w.a[0] > w.b[0] && Math.abs(w.a[0] - w.b[0] - .72) < .002), `${floor}F 东北窄返面的附加小窗错误`);
     assert(!windows.some(w => w.a[0] === 63.122 && w.b[0] === 63.122), `${floor}F 东北宽返面应为实体墙`);
     for (const poly of footprint) for (const [a, b] of polygonEdges(poly)) {
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
@@ -117,9 +131,14 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
       assert(ray([34.8, y + 4.28, 25], [0, 0, -1], .4).length, `${floor}F 南槽前缘缺横梁`);
       result.beamRays++;
     }
+    if (floor < 15) {
+      const step = ray([42.42, y + 2, -.9], [-1, 0, 0], .5)[0];
+      assert(step && Math.abs(step.point.x - 42.091) < .002, `${floor}F 北立面折角与照片不符`);
+      result.northReturns++;
+    }
     result.floors++;
   }
-  for (const [x, z, roof] of [[12, 3, 72], [48, 7, 72], [23, 8, 67.5], [45, -.5, 63], [45, 1, 67.5]]) {
+  for (const [x, z, roof] of [[12, 3, 72], [48, 7, 72], [23, 8, 67.5], [39, -.5, 63], [45, 0, 63], [45, 1, 67.5]]) {
     const hit = ray([x, 76, z], [0, -1, 0], 16)[0];
     assert(hit && Math.abs(hit.point.y - roof) < .003, `顶部退台或独立屋面不正确：${x}, ${z}`);
     result.roofSamples++;

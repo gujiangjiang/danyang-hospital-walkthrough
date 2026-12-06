@@ -47,7 +47,10 @@ def contours(court):
                         (53.31, 22.458), (53.31, SOUTH), (16.387, SOUTH),
                         (16.387, 22.602), (9.446, 15.688), (5.878, 15.688)])
 
-    typical = ward([(15.567, -.124), (15.567, -1.308), (63.122, -1.308)])
+    # The photo shows six window bays east of the shallow north-facing step.
+    # Its corner lies between the 40.1975 and 43.8 m window axes.
+    typical = ward([(15.567, -.124), (15.567, -1.308), (42.091, -1.308),
+                    (42.091, -.475), (63.122, -.475)])
     # The photo shows the 15F rear wall inboard of the standard wards.
     # Keep the west stair head; do not copy the old 15F north expansion.
     fifteen = ward([(16.919, -.124), (16.919, .475), (63.122, .475)])
@@ -108,7 +111,7 @@ def ward_windows(footprint, columns, podium, top):
                 if edge.length < .9:
                     continue
                 x, z = a
-                if a[1] == b[1] and z in (-1.308, .475, 1.55):
+                if a[1] == b[1] and z in (-1.308, -.475, .475, 1.55):
                     candidates = north
                 elif a[1] == b[1] and z in (SOUTH, SLOT[1]):
                     candidates = south
