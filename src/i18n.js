@@ -110,7 +110,7 @@ const names = new Map(Object.entries({
   '高靠背软包座椅 · 承托扶手与背置四钩输液架': 'Upholstered high-back chairs · supported armrests and four-hook IV stands',
   '低坐面、圆角扶手与脚踏 · 五轮四钩输液架': 'Low seats, rounded armrests and footrests · five-caster IV stands with four hooks',
   '检验大厅 · 采样窗口、分析仪与工作台': 'Laboratory · sampling windows, analyzers and workbenches',
-  '分段电动床 · 双花瓣LED灯与双回转臂吊塔': 'Segmented powered table · twin petal LED lights and articulated pendants',
+  '分段电动床 · 无影灯、吊塔与移动 C 臂': 'Segmented powered table · surgical lights, pendants and mobile C-arm',
   '原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾': 'Three-position scrub trough · touchless soap, sanitizer, mirrors and towels',
   '医护换装与储物柜': 'Staff changing area and lockers',
   '两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌': 'Two side-by-side beds · fitted wardrobe and desk between the bed ends',

@@ -1,18 +1,28 @@
 // Exercise the installed room after batching, including real Player movement.
 export function checkOperatingRoom(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
-  const b = h.built[1], equipment = new Map(), screens = [], recesses = [], heads = [];
+  const b = h.built[1], equipment = new Map(), screens = [], recesses = [], heads = [], mobileUnits = [];
   const result = { equipment: 0, clearanceSamples: 0, playerSteps: 0, doorModes: 0,
     equipmentVertices: 0, screenRays: 0, recessRays: 0, warmingRays: 0, supportSamples: 0, controls: 0 };
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => {
     if (o.userData.operatingEquipment) equipment.set(o.userData.operatingEquipment, o);
+    if (o.userData.operatingEquipment === '移动C臂机') mobileUnits.push(o);
   });
   for (const name of ['分段电动手术床', '双头无影灯与屏幕吊臂', '三面墙内嵌储物护理中控', '麻醉工作台',
     '麻醉工作站与呼吸模块', '备用呼吸机', '麻醉供气监护吊塔', '外科双臂吊塔', '无菌器械托盘车',
-    '抢救车与除颤监护', '双通道气囊止血器', '双区保温柜', '备用双瓶吸引器'])
+    '抢救车与除颤监护', '双通道气囊止血器', '双区保温柜', '备用双瓶吸引器', '移动C臂机'])
     assert(equipment.has(name), '手术室缺少实际设备：' + name);
   result.equipment = equipment.size;
+  assert(mobileUnits.length === 1, '手术室应有一台移动 C 臂机');
+  const [mobile] = mobileUnits;
+  for (const part of ['连续弧形机架', '平板探测器', 'X 射线球管', '待机控制屏'])
+    assert(mobile.getObjectByName('移动C臂 · ' + part), '移动 C 臂缺少实体：' + part);
+  const parking = new THREE.Box3().setFromObject(mobile, true);
+  assert(Math.abs(parking.min.y - b.floor.y) < .002, '移动 C 臂脚轮须接地');
+  for (const name of ['分段电动手术床', '备用呼吸机', '抢救车与除颤监护', '备用双瓶吸引器'])
+    assert(!parking.intersectsBox(new THREE.Box3().setFromObject(equipment.get(name), true)),
+      '移动 C 臂与邻近设备重叠：' + name);
   for (const object of equipment.values()) object.traverse(o => {
     if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.map && !o.material.transparent) screens.push(o);
     if (o.userData.clinicalRecess && !['anesthesia', 'supplies'].includes(o.userData.clinicalRecess.kind)) recesses.push(o);
@@ -156,6 +166,8 @@ export function checkOperatingRoom(h, THREE) {
       }
       connected(equipment.get('无菌器械托盘车'), [.08, .10, -.12], [.08, 1.10, -.12]);
       connected(equipment.get('分段电动手术床'), [0, .12, .18], [0, .90, .18]);
+      connected(mobile, [-.64, .16, 0], [-.64, 1.02, 0]);
+      connected(mobile, [-.64, 1.08, 0], [-.36, 1.08, 0]);
     } finally { double.dispose(); }
     const control = wall.userData.control, lights = equipment.get('双头无影灯与屏幕吊臂');
     const targets = b.exhibits.filter(item => item.type === 'roomControl' && item.x < 6);

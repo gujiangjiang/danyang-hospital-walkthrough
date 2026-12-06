@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block, clinicalCollision, cylinder, finishEquipment } from './clinical-models.js';
 import { installClinicalInsets } from './clinical-insets.js';
-import { anesthesiaWorkstation, emergencyCart, mayoTray, medicalPendant,
+import { anesthesiaWorkstation, emergencyCart, mayoTray, medicalPendant, mobileCArm,
   segmentedOperatingTable, suctionBottles, tourniquetUnit, ventilator } from './surgical-equipment.js';
 import { surgicalLightRig } from './surgical-light.js';
 
@@ -21,17 +21,19 @@ export function furnishOperatingRoom(rig, floor) {
   const lights = put(surgicalLightRig(floor.ceiling), '双头无影灯与屏幕吊臂', 2.70, 26.72);
   const { group: wall, control, targets } = installClinicalInsets(rig, floor, 'or');
   put(anesthesiaWorkstation(), '麻醉工作站与呼吸模块', 5.10, 25.82, -Math.PI / 2);
-  put(ventilator(), '备用呼吸机', .73, 27.25, Math.PI / 2);
+  put(ventilator(), '备用呼吸机', .74, 25.39, Math.PI / 2);
   const anesthesiaPendant = put(medicalPendant(floor.ceiling), '麻醉供气监护吊塔', 4.96, 26.80);
   const surgicalPendant = put(medicalPendant(floor.ceiling, { monitor: false, suction: false }), '外科双臂吊塔', 4.96, 28.62, -Math.PI / 2);
   put(mayoTray(), '无菌器械托盘车', 4.73, 29.42);
-  put(emergencyCart(), '抢救车与除颤监护', .74, 28.60, Math.PI / 2);
+  // Park parallel to the west wall, clear of the wash-down door and bedside aisle.
+  put(mobileCArm(), '移动C臂机', .66, 27.64, Math.PI / 2);
+  put(emergencyCart(), '抢救车与除颤监护', .74, 29.10, Math.PI / 2);
   put(tourniquetUnit(), '双通道气囊止血器', 5.30, 30.06, -Math.PI / 2);
   const bottles = suctionBottles(); bottles.position.y = .16;
   const suction = new THREE.Group(); suction.add(bottles);
   block(suction, MAT.plasticGrey, 0, .10, 0, .40, .12, .28);
   for (const x of [-.16, .16]) for (const z of [-.10, .10]) cylinder(suction, MAT.rubber, x, .02, z, .020, .04);
-  put(suction, '备用双瓶吸引器', .74, 29.57, Math.PI / 2);
+  put(suction, '备用双瓶吸引器', .60, 29.80, Math.PI / 2);
   // Flush laminar canopy and clean-room luminaires remain above walking height.
   block(group, MAT.aluminium, 2.70, floor.ceiling - .018, 28.05, 2.18, .030, 2.62);
   for (const x of [2.00, 2.70, 3.40]) for (const z of [27.18, 28.05, 28.92]) {
