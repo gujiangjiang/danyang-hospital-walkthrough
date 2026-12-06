@@ -236,7 +236,7 @@ export class CollisionMap {
     for (const { bounds: [a, b, c, d], polygon, blocks, maxHeight } of candidates) {
       if (height > maxHeight) continue;
       if (x + r < a || x - r > c || z + r < b || z - r > d) continue;
-      if (blocks && (!includeClosed || !blocks())) continue;
+      if (blocks && (!includeClosed || !blocks(x, z, r))) continue;
       if (inPolygon(polygon, x, z) || boundaryDistanceSq(polygon, x, z) < r * r) return false;
     }
     return !this.detail || this.detail.clear(x, z, r, includeClosed, height);

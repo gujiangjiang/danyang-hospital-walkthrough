@@ -1,0 +1,1000 @@
+{
+  "date": "2026-12-07",
+  "version": "1.16.16",
+  "command": "npm run build && node scripts/check_medical_doors_browser.mjs",
+  "cad": {
+    "command": "python3 scripts/check_clinical_cad.py",
+    "passed": true,
+    "originalDoorOpenings": 6,
+    "curves": 8,
+    "curveSamples": 328,
+    "insets": 13
+  },
+  "doctorEntrance": {
+    "openLimit": 0.92,
+    "openingWidth": 1.499,
+    "leafWidth": 1.579,
+    "fullTravel": 1.559,
+    "travel": 1.43428,
+    "clearOpening": 1.39428,
+    "leafX": [
+      3.08728,
+      4.66628
+    ],
+    "trackEndX": 4.69628,
+    "fireFrameX": 4.7065,
+    "trackWallGap": 0.004,
+    "sealDepth": 0.012,
+    "trackEndMargin": 0.03
+  },
+  "devices": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "dimensions": [
+          {
+            "input": "undefined",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "0",
+            "limit": 0,
+            "travel": 0
+          },
+          {
+            "input": "0.35",
+            "limit": 0.35,
+            "travel": 0.5459999999999999
+          },
+          {
+            "input": "0.92",
+            "limit": 0.92,
+            "travel": 1.4352
+          },
+          {
+            "input": "1",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "-0.2",
+            "limit": 0,
+            "travel": 0
+          },
+          {
+            "input": "1.2",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "NaN",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "Infinity",
+            "limit": 1,
+            "travel": 1.56
+          }
+        ],
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 23910,
+          "trackSamples": 4785,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "sealProfiles": 15,
+          "adjacentDoorCombinations": 175,
+          "adjacentMeshPairs": 98325,
+          "limitedDoors": 1,
+          "movingCollisionSamples": 41,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 0,
+          "towerWindows": 0,
+          "surfaceRays": 5372
+        },
+        "clinical": {
+          "rooms": 2,
+          "wallSections": 8,
+          "cornerRays": 56,
+          "coveRays": 150,
+          "insets": 13,
+          "insetVertices": 86032,
+          "portableVertices": 242226,
+          "heightAwarePedals": 6
+        }
+      },
+      "full": [
+        {
+          "floor": 1,
+          "x": 22.0495,
+          "z": 5.689,
+          "openLimit": 1,
+          "leafWidth": 1.5830000000000002,
+          "travel": 1.5630000000000002,
+          "fullTravel": 1.5630000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.205999999999996,
+          "trackDepth": 0.15000000000000036,
+          "trackWallGap": 0.004000000000000142,
+          "closedEndMargin": 0.029999999999996696,
+          "parkedEndMargin": 0.029999999999998916,
+          "clearOpening": 1.5030000000000001
+        },
+        {
+          "floor": 1,
+          "x": 33.2695,
+          "z": 5.689,
+          "openLimit": 1,
+          "leafWidth": 1.5789999999999953,
+          "travel": 1.5589999999999953,
+          "fullTravel": 1.5589999999999953,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.1979999999999933,
+          "trackDepth": 0.15000000000000036,
+          "trackWallGap": 0.004000000000000142,
+          "closedEndMargin": 0.03000000000000025,
+          "parkedEndMargin": 0.03000000000000247,
+          "clearOpening": 1.4989999999999952
+        },
+        {
+          "floor": 2,
+          "x": 2.4425,
+          "z": 24.691,
+          "openLimit": 0.92,
+          "leafWidth": 1.5790000000000002,
+          "travel": 1.4342800000000002,
+          "fullTravel": 1.5590000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.073280000000001,
+          "trackDepth": 0.14999999999999858,
+          "trackWallGap": 0.004000000000002418,
+          "closedEndMargin": 0.030000000000000027,
+          "parkedEndMargin": 0.03000000000000025,
+          "clearOpening": 1.3942800000000002
+        },
+        {
+          "floor": 2,
+          "x": 1.1475,
+          "z": 31.001,
+          "openLimit": 1,
+          "leafWidth": 1.5790000000000002,
+          "travel": 1.5590000000000002,
+          "fullTravel": 1.5590000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.198000000000001,
+          "trackDepth": 0.14999999999999858,
+          "trackWallGap": 0.003999999999999976,
+          "closedEndMargin": 0.030000000000000027,
+          "parkedEndMargin": 0.03000000000000025,
+          "clearOpening": 1.499
+        },
+        {
+          "floor": 2,
+          "x": 15.949,
+          "z": 35.399,
+          "openLimit": 1,
+          "leafWidth": 1.581999999999999,
+          "travel": 1.561999999999999,
+          "fullTravel": 1.561999999999999,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.2039999999999953,
+          "trackDepth": 0.15000000000000568,
+          "trackWallGap": 0.003999999999998866,
+          "closedEndMargin": 0.029999999999998472,
+          "parkedEndMargin": 0.029999999999998916,
+          "clearOpening": 1.501999999999999
+        }
+      ],
+      "streaming": [
+        {
+          "floor": 1,
+          "slides": [
+            {
+              "floor": 1,
+              "x": 22.0495,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5830000000000002,
+              "travel": 1.5630000000000002,
+              "fullTravel": 1.5630000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.205999999999996,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.029999999999996696,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.5030000000000001
+            },
+            {
+              "floor": 1,
+              "x": 33.2695,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5789999999999953,
+              "travel": 1.5589999999999953,
+              "fullTravel": 1.5589999999999953,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.1979999999999933,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.03000000000000025,
+              "parkedEndMargin": 0.03000000000000247,
+              "clearOpening": 1.4989999999999952
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "slides": [
+            {
+              "floor": 2,
+              "x": 2.4425,
+              "z": 24.691,
+              "openLimit": 0.92,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.4342800000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.073280000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.004000000000002418,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.3942800000000002
+            },
+            {
+              "floor": 2,
+              "x": 1.1475,
+              "z": 31.001,
+              "openLimit": 1,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.5590000000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.198000000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.003999999999999976,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.499
+            },
+            {
+              "floor": 2,
+              "x": 15.949,
+              "z": 35.399,
+              "openLimit": 1,
+              "leafWidth": 1.581999999999999,
+              "travel": 1.561999999999999,
+              "fullTravel": 1.561999999999999,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.2039999999999953,
+              "trackDepth": 0.15000000000000568,
+              "trackWallGap": 0.003999999999998866,
+              "closedEndMargin": 0.029999999999998472,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.501999999999999
+            }
+          ]
+        },
+        {
+          "floor": 3,
+          "slides": []
+        },
+        {
+          "floor": 1,
+          "slides": [
+            {
+              "floor": 1,
+              "x": 22.0495,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5830000000000002,
+              "travel": 1.5630000000000002,
+              "fullTravel": 1.5630000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.205999999999996,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.029999999999996696,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.5030000000000001
+            },
+            {
+              "floor": 1,
+              "x": 33.2695,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5789999999999953,
+              "travel": 1.5589999999999953,
+              "fullTravel": 1.5589999999999953,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.1979999999999933,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.03000000000000025,
+              "parkedEndMargin": 0.03000000000000247,
+              "clearOpening": 1.4989999999999952
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "slides": [
+            {
+              "floor": 2,
+              "x": 2.4425,
+              "z": 24.691,
+              "openLimit": 0.92,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.4342800000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.073280000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.004000000000002418,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.3942800000000002
+            },
+            {
+              "floor": 2,
+              "x": 1.1475,
+              "z": 31.001,
+              "openLimit": 1,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.5590000000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.198000000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.003999999999999976,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.499
+            },
+            {
+              "floor": 2,
+              "x": 15.949,
+              "z": 35.399,
+              "openLimit": 1,
+              "leafWidth": 1.581999999999999,
+              "travel": 1.561999999999999,
+              "fullTravel": 1.561999999999999,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.2039999999999953,
+              "trackDepth": 0.15000000000000568,
+              "trackWallGap": 0.003999999999998866,
+              "closedEndMargin": 0.029999999999998472,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.501999999999999
+            }
+          ]
+        }
+      ],
+      "walking": [
+        {
+          "doorMode": "manual",
+          "direction": "w",
+          "start": 23.791,
+          "end": 25.581910102700487
+        },
+        {
+          "doorMode": "manual",
+          "direction": "s",
+          "start": 25.581910102700487,
+          "end": 23.66204629923857
+        },
+        {
+          "doorMode": "auto",
+          "direction": "w",
+          "start": 23.791,
+          "end": 25.553442543636937
+        },
+        {
+          "doorMode": "auto",
+          "direction": "s",
+          "start": 25.553442543636937,
+          "end": 23.683998081488028
+        }
+      ],
+      "offline": [
+        {
+          "name": "CT 检查室",
+          "pose": {
+            "x": 17.157,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "name": "DR 检查室",
+          "pose": {
+            "x": 27.61,
+            "z": 4.48,
+            "yaw": 1.0607839233649379
+          }
+        },
+        {
+          "name": "急诊手术室",
+          "pose": {
+            "x": 37.22,
+            "z": 5.239999999999998,
+            "yaw": 0.7659201075809201
+          }
+        },
+        {
+          "name": "DSA",
+          "pose": {
+            "x": 17.900000000000002,
+            "z": 42.8,
+            "yaw": 0
+          }
+        },
+        {
+          "name": "DSA 控制室",
+          "pose": {
+            "x": 17.900000000000002,
+            "z": 42.8,
+            "yaw": 0
+          }
+        },
+        {
+          "name": "刷手准备",
+          "pose": {
+            "x": 12.549999999999997,
+            "z": 37.2,
+            "yaw": -1.895347994313631
+          }
+        }
+      ],
+      "screenshots": [
+        "closed.jpg",
+        "open.jpg",
+        "parking-edge.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "dimensions": [
+          {
+            "input": "undefined",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "0",
+            "limit": 0,
+            "travel": 0
+          },
+          {
+            "input": "0.35",
+            "limit": 0.35,
+            "travel": 0.5459999999999999
+          },
+          {
+            "input": "0.92",
+            "limit": 0.92,
+            "travel": 1.4352
+          },
+          {
+            "input": "1",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "-0.2",
+            "limit": 0,
+            "travel": 0
+          },
+          {
+            "input": "1.2",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "NaN",
+            "limit": 1,
+            "travel": 1.56
+          },
+          {
+            "input": "Infinity",
+            "limit": 1,
+            "travel": 1.56
+          }
+        ],
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 23910,
+          "trackSamples": 4785,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "sealProfiles": 15,
+          "adjacentDoorCombinations": 175,
+          "adjacentMeshPairs": 98325,
+          "limitedDoors": 1,
+          "movingCollisionSamples": 41,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 0,
+          "towerWindows": 0,
+          "surfaceRays": 5372
+        },
+        "clinical": {
+          "rooms": 2,
+          "wallSections": 8,
+          "cornerRays": 56,
+          "coveRays": 150,
+          "insets": 13,
+          "insetVertices": 86032,
+          "portableVertices": 242226,
+          "heightAwarePedals": 6
+        }
+      },
+      "full": [
+        {
+          "floor": 1,
+          "x": 22.0495,
+          "z": 5.689,
+          "openLimit": 1,
+          "leafWidth": 1.5830000000000002,
+          "travel": 1.5630000000000002,
+          "fullTravel": 1.5630000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.205999999999996,
+          "trackDepth": 0.15000000000000036,
+          "trackWallGap": 0.004000000000000142,
+          "closedEndMargin": 0.029999999999996696,
+          "parkedEndMargin": 0.029999999999998916,
+          "clearOpening": 1.5030000000000001
+        },
+        {
+          "floor": 1,
+          "x": 33.2695,
+          "z": 5.689,
+          "openLimit": 1,
+          "leafWidth": 1.5789999999999953,
+          "travel": 1.5589999999999953,
+          "fullTravel": 1.5589999999999953,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.1979999999999933,
+          "trackDepth": 0.15000000000000036,
+          "trackWallGap": 0.004000000000000142,
+          "closedEndMargin": 0.03000000000000025,
+          "parkedEndMargin": 0.03000000000000247,
+          "clearOpening": 1.4989999999999952
+        },
+        {
+          "floor": 2,
+          "x": 2.4425,
+          "z": 24.691,
+          "openLimit": 0.92,
+          "leafWidth": 1.5790000000000002,
+          "travel": 1.4342800000000002,
+          "fullTravel": 1.5590000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.073280000000001,
+          "trackDepth": 0.14999999999999858,
+          "trackWallGap": 0.004000000000002418,
+          "closedEndMargin": 0.030000000000000027,
+          "parkedEndMargin": 0.03000000000000025,
+          "clearOpening": 1.3942800000000002
+        },
+        {
+          "floor": 2,
+          "x": 1.1475,
+          "z": 31.001,
+          "openLimit": 1,
+          "leafWidth": 1.5790000000000002,
+          "travel": 1.5590000000000002,
+          "fullTravel": 1.5590000000000002,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.198000000000001,
+          "trackDepth": 0.14999999999999858,
+          "trackWallGap": 0.003999999999999976,
+          "closedEndMargin": 0.030000000000000027,
+          "parkedEndMargin": 0.03000000000000025,
+          "clearOpening": 1.499
+        },
+        {
+          "floor": 2,
+          "x": 15.949,
+          "z": 35.399,
+          "openLimit": 1,
+          "leafWidth": 1.581999999999999,
+          "travel": 1.561999999999999,
+          "fullTravel": 1.561999999999999,
+          "overlap": 0.04,
+          "standoff": 0.055,
+          "sealDepth": 0.012000000000000455,
+          "trackLength": 3.2039999999999953,
+          "trackDepth": 0.15000000000000568,
+          "trackWallGap": 0.003999999999998866,
+          "closedEndMargin": 0.029999999999998472,
+          "parkedEndMargin": 0.029999999999998916,
+          "clearOpening": 1.501999999999999
+        }
+      ],
+      "streaming": [
+        {
+          "floor": 1,
+          "slides": [
+            {
+              "floor": 1,
+              "x": 22.0495,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5830000000000002,
+              "travel": 1.5630000000000002,
+              "fullTravel": 1.5630000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.205999999999996,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.029999999999996696,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.5030000000000001
+            },
+            {
+              "floor": 1,
+              "x": 33.2695,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5789999999999953,
+              "travel": 1.5589999999999953,
+              "fullTravel": 1.5589999999999953,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.1979999999999933,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.03000000000000025,
+              "parkedEndMargin": 0.03000000000000247,
+              "clearOpening": 1.4989999999999952
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "slides": [
+            {
+              "floor": 2,
+              "x": 2.4425,
+              "z": 24.691,
+              "openLimit": 0.92,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.4342800000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.073280000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.004000000000002418,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.3942800000000002
+            },
+            {
+              "floor": 2,
+              "x": 1.1475,
+              "z": 31.001,
+              "openLimit": 1,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.5590000000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.198000000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.003999999999999976,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.499
+            },
+            {
+              "floor": 2,
+              "x": 15.949,
+              "z": 35.399,
+              "openLimit": 1,
+              "leafWidth": 1.581999999999999,
+              "travel": 1.561999999999999,
+              "fullTravel": 1.561999999999999,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.2039999999999953,
+              "trackDepth": 0.15000000000000568,
+              "trackWallGap": 0.003999999999998866,
+              "closedEndMargin": 0.029999999999998472,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.501999999999999
+            }
+          ]
+        },
+        {
+          "floor": 3,
+          "slides": []
+        },
+        {
+          "floor": 1,
+          "slides": [
+            {
+              "floor": 1,
+              "x": 22.0495,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5830000000000002,
+              "travel": 1.5630000000000002,
+              "fullTravel": 1.5630000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.205999999999996,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.029999999999996696,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.5030000000000001
+            },
+            {
+              "floor": 1,
+              "x": 33.2695,
+              "z": 5.689,
+              "openLimit": 1,
+              "leafWidth": 1.5789999999999953,
+              "travel": 1.5589999999999953,
+              "fullTravel": 1.5589999999999953,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.1979999999999933,
+              "trackDepth": 0.15000000000000036,
+              "trackWallGap": 0.004000000000000142,
+              "closedEndMargin": 0.03000000000000025,
+              "parkedEndMargin": 0.03000000000000247,
+              "clearOpening": 1.4989999999999952
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "slides": [
+            {
+              "floor": 2,
+              "x": 2.4425,
+              "z": 24.691,
+              "openLimit": 0.92,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.4342800000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.073280000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.004000000000002418,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.3942800000000002
+            },
+            {
+              "floor": 2,
+              "x": 1.1475,
+              "z": 31.001,
+              "openLimit": 1,
+              "leafWidth": 1.5790000000000002,
+              "travel": 1.5590000000000002,
+              "fullTravel": 1.5590000000000002,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.198000000000001,
+              "trackDepth": 0.14999999999999858,
+              "trackWallGap": 0.003999999999999976,
+              "closedEndMargin": 0.030000000000000027,
+              "parkedEndMargin": 0.03000000000000025,
+              "clearOpening": 1.499
+            },
+            {
+              "floor": 2,
+              "x": 15.949,
+              "z": 35.399,
+              "openLimit": 1,
+              "leafWidth": 1.581999999999999,
+              "travel": 1.561999999999999,
+              "fullTravel": 1.561999999999999,
+              "overlap": 0.04,
+              "standoff": 0.055,
+              "sealDepth": 0.012000000000000455,
+              "trackLength": 3.2039999999999953,
+              "trackDepth": 0.15000000000000568,
+              "trackWallGap": 0.003999999999998866,
+              "closedEndMargin": 0.029999999999998472,
+              "parkedEndMargin": 0.029999999999998916,
+              "clearOpening": 1.501999999999999
+            }
+          ]
+        }
+      ],
+      "walking": [
+        {
+          "doorMode": "manual",
+          "direction": "w",
+          "start": 23.791,
+          "end": 25.581948919443015
+        },
+        {
+          "doorMode": "manual",
+          "direction": "s",
+          "start": 25.581948919443015,
+          "end": 23.689261115961585
+        },
+        {
+          "doorMode": "auto",
+          "direction": "w",
+          "start": 23.791,
+          "end": 25.553277525462946
+        },
+        {
+          "doorMode": "auto",
+          "direction": "s",
+          "start": 25.553277525462946,
+          "end": 23.683071349993806
+        }
+      ],
+      "offline": [
+        {
+          "name": "CT 检查室",
+          "pose": {
+            "x": 17.157000000000004,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "name": "DR 检查室",
+          "pose": {
+            "x": 27.610000000000003,
+            "z": 4.48,
+            "yaw": 1.0607839233649379
+          }
+        },
+        {
+          "name": "急诊手术室",
+          "pose": {
+            "x": 37.22,
+            "z": 5.239999999999998,
+            "yaw": 0.7659201075809201
+          }
+        },
+        {
+          "name": "DSA",
+          "pose": {
+            "x": 4.25,
+            "z": 30.1,
+            "yaw": 0.8102496426333624
+          }
+        },
+        {
+          "name": "DSA 控制室",
+          "pose": {
+            "x": 12.549999999999997,
+            "z": 37.2,
+            "yaw": -1.895347994313631
+          }
+        },
+        {
+          "name": "刷手准备",
+          "pose": {
+            "x": 12.549999999999997,
+            "z": 37.2,
+            "yaw": -1.895347994313631
+          }
+        }
+      ],
+      "screenshots": [
+        "touch-closed.jpg",
+        "touch-open.jpg",
+        "touch-parking-edge.jpg"
+      ],
+      "errors": []
+    }
+  ]
+}

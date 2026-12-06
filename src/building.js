@@ -12,7 +12,7 @@ import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
-import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorHangers, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
+import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import stairs from './stairs.json';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
@@ -481,7 +481,6 @@ function doors(group, moving, floor, collision, signs, recesses) {
       if (medicalSize) leaf.position.y = medicalSize.bottom;
       if (item.medicalSlide) {
         medicalPullHandles(leaf, leafWidth, item.medicalSlide.direction, item.medicalSlide.face);
-        medicalDoorHangers(pivot, leafX, leafWidth, high, item.medicalSlide);
       }
       const handleX = -s * (doorWidth - (glazed ? .038 : .105));
       if (item.type !== 'auto' && !item.medicalSlide) for (const normal of [-1, 1]) {
@@ -577,7 +576,23 @@ function doors(group, moving, floor, collision, signs, recesses) {
       door.controls.push(control);
       controls.push(control);
     }
-    collision.add([rectangle(edge.x, edge.z, width, .078, edge.yaw)], () => door.open < .78);
+    if (medicalSize) {
+      const { direction, face } = item.medicalSlide;
+      const normal = face * (depth / 2 + medicalSize.standoff);
+      const halfTravel = direction * medicalSize.travel / 2;
+      // Reserve the swept area in the spatial index, then check the actual
+      // moving panel. A limited opening must not make the remaining leaf walkable.
+      collision.add([rectangle(edge.x + edge.dx * halfTravel - edge.dz * normal,
+        edge.z + edge.dz * halfTravel + edge.dx * normal,
+        medicalSize.leafWidth + medicalSize.travel, .078, edge.yaw)], (x, z, radius) => {
+        const progress = door.open * door.open * (3 - 2 * door.open);
+        const along = (x - edge.x) * edge.dx + (z - edge.z) * edge.dz - direction * medicalSize.travel * progress;
+        const across = -(x - edge.x) * edge.dz + (z - edge.z) * edge.dx - normal;
+        const dx = Math.max(0, Math.abs(along) - medicalSize.leafWidth / 2);
+        const dz = Math.max(0, Math.abs(across) - .039);
+        return dx * dx + dz * dz <= radius * radius;
+      });
+    } else collision.add([rectangle(edge.x, edge.z, width, .078, edge.yaw)], () => door.open < .78);
     live.push(door);
   }
   return { live, controls };

@@ -272,7 +272,8 @@ export function wayfinding(group, floor, decks) {
     department(edge, outward, name, sliding) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
-      const parkingEnd = sliding ? medicalDoorDimensions(edge.length).travel + .04 : 0;
+      const size = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
+      const parkingEnd = size ? size.travel + size.overlap : 0;
       for (const side of sliding ? [-sliding.direction, sliding.direction] : [1, -1]) {
         const parking = sliding && side === sliding.direction ? parkingEnd : 0;
         for (const extra of [.40, .72, 1.04].map(gap => gap + parking)) {
@@ -309,7 +310,7 @@ export function wayfinding(group, floor, decks) {
       const nx = -edge.dz * outward, nz = edge.dx * outward;
       for (const side of [-1, 1]) {
         // Include the track's 30 mm overhang and the sign's wider brackets.
-        const cover = sliding ? medicalDoorDimensions(edge.length).overlap + .07 : 0;
+        const cover = sliding ? medicalDoorDimensions(edge.length, 0, sliding).overlap + .07 : 0;
         for (const gap of [.20, .34, .48, .62].map(value => value + cover)) {
           const x = edge.x + edge.dx * side * (edge.length / 2 + gap) + nx * ((edge.depth || .18) / 2 + .045);
           const z = edge.z + edge.dz * side * (edge.length / 2 + gap) + nz * ((edge.depth || .18) / 2 + .045);

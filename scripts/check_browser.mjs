@@ -9,7 +9,7 @@ import { checkFloorGuides, checkFloorGuideRendering } from './check_routes.mjs';
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
 import { checkDentalUnit } from './check_dental_unit.mjs';
-import { checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
+import { checkMedicalDisplays, checkMedicalDoors, checkMedicalTrackRendering } from './check_medical_doors.mjs';
 import { checkDsaSuite, checkDsaFittings } from './check_dsa_suite.mjs';
 import { checkScrubStations } from './check_scrub_stations.mjs';
 import { checkOperatingRoom } from './check_operating_room.mjs';
@@ -703,6 +703,7 @@ try {
     const {default:source}=await import('/src/plan-data.json');
     const {doorRoom}=await import('/src/doors.js');
     const {currentRoom}=await import('/src/plan.js');
+    const checkMedicalDisplays=(${checkMedicalDisplays.toString()});
     const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
     medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
     const dsaSuite=(${checkDsaSuite.toString()})(h,THREE);
