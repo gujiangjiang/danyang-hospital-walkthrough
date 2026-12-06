@@ -1134,29 +1134,6 @@ export function ctScanner() {
   return g;
 }
 
-export function drSystem() {
-  const g = new THREE.Group();
-  // upright bucky
-  put(g, box(1.1, 0.14, 0.6, MAT.darkMetal), 0, 0.07, -0.9);
-  put(g, box(0.1, 2.1, 0.1, MAT.steel), 0, 1.1, -0.85);
-  put(g, box(0.85, 1.15, 0.14, MAT.plasticWhite), 0, 1.35, -0.85);
-  put(g, box(0.7, 0.95, 0.02, MAT.plasticGrey), 0, 1.35, -0.77);
-  // tube column
-  put(g, box(0.16, 2.6, 0.5, MAT.steel), 1.4, 1.3, -0.4);
-  put(g, box(0.5, 0.3, 0.5, MAT.plasticWhite), 1.25, 2.05, -0.15);
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.32, 20), MAT.plasticWhite);
-  head.rotation.z = Math.PI / 2.4;
-  head.position.set(0.95, 1.95, -0.1);
-  head.castShadow = true;
-  g.add(head);
-  // table
-  put(g, box(0.75, 0.1, 1.95, MAT.plasticWhite), -0.2, 0.78, 0.65);
-  put(g, box(0.7, 0.07, 1.8, MAT.bedSheet), -0.2, 0.86, 0.65);
-  put(g, box(0.6, 0.5, 0.7, MAT.plasticGrey), -0.2, 0.42, 0.65);
-  for (const s of [-1, 1]) put(g, box(0.06, 0.6, 0.06, MAT.steel), -0.2 + s * 0.25, 0.3, 1.35);
-  return g;
-}
-
 export function ultrasound() {
   const g = new THREE.Group();
   put(g, box(0.5, 0.75, 0.55, MAT.plasticWhite), 0, 0.45, 0);

@@ -10,6 +10,7 @@ import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
+import { furnishRadiography } from './radiography.js';
 import { furnishOperatingRoom } from './operating-room.js';
 import { clinicalCollision, finishEquipment, rounded } from './clinical-models.js';
 import { furnishMeetingRoom } from './meeting-room.js';
@@ -528,7 +529,7 @@ function showcase(rig, floor) {
     const ctYaw = 1.28;
     fixed(ct, 23.57, 2.84, ctYaw, [2.26, 1.08]);
     rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
-    fixed(prop.drSystem, 34.12, 2.56, .20, [2.75, 2.67]);
+    rig.defer('DR 检查室设备', [31.44, .76, 38.26, 5.55], r => furnishRadiography(r, floor));
     // 建筑14 FHC1512：台面长边平行于两侧观察窗，显示器背面朝玻璃，
     // 座椅在控制室内侧面向屏幕及机房；外窗边另设独立报告工位。
     // Apply one shared yaw to each desk/computer; chairs have separate collisions.
@@ -576,7 +577,7 @@ function showcase(rig, floor) {
          });
      }
     exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
-    exhibit('DR 数字化摄影', '一层 / 急诊医技', '可在摄影室查看立式探测器、检查床及 X 光球管的空间关系。', 34.14, 3.12);
+    exhibit('DR 数字化摄影', '一层 / 急诊医技', '吊轨上的伸缩球管与摄影床对准，床头配置立式平板探测器。房间西北侧停靠一台备用移动 DR。', 35.90, 3.60);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {
      banner(40.76, 6.90, -TURN, 2.05, '急诊检验 · 检验大厅', 'EMERGENCY LABORATORY', 'arrow-up', 'z',
