@@ -10,6 +10,8 @@ import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
+import { furnishCt } from './ct-room.js';
+import { contrastConsole } from './contrast-injector.js';
 import { furnishRadiography } from './radiography.js';
 import { furnishOperatingRoom } from './operating-room.js';
 import { clinicalCollision, finishEquipment, rounded } from './clinical-models.js';
@@ -66,6 +68,7 @@ function imagingWorkstation(modality, width = 1.30) {
   const computer = prop.computer({ scale: .94, modality });
   if (!modality) computer.name = '影像报告电脑';
   onObject(g, computer, 0, .75, -.07);
+  if (modality === 'CT') onObject(g, contrastConsole(), -.445, .75, -.075);
   if (!modality) placePrinter(g, 'ct-dr-window-report', -.60, .7525, 0, TURN, .90, 'opposite-end');
   if (!modality) placePhone(g, 'ct-dr-window-report', .65, .7525, .04);
   return g;
@@ -426,38 +429,6 @@ function triageBackdrop() {
   return group;
 }
 
-function ct() {
-  const g = new THREE.Group();
-  const profile = [[.398, -.38], [.45, -.49], [.58, -.545], [.94, -.526], [1.065, -.447], [1.097, -.25],
-    [1.097, .23], [1.066, .416], [.985, .494], [.55, .524], [.432, .48], [.397, .398], [.398, -.38]];
-  const shell = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), MAT.plasticWhite);
-  shell.rotation.x = TURN;
-  shell.position.y = 1.24;
-  g.add(shell);
-  const bore = new THREE.Mesh(new THREE.CylinderGeometry(.399, .399, .82, 64, 1, true), MAT.darkMetal);
-  bore.material = MAT.darkMetal.clone();
-  bore.material.side = THREE.BackSide;
-  bore.rotation.x = TURN;
-  bore.position.y = 1.24;
-  g.add(bore);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.47, .015, 8, 64), MAT.ledBlue);
-  ring.position.set(0, 1.24, .507);
-  g.add(ring);
-  block(g, MAT.plasticWhite, 0, .25, -.01, 1.92, .50, .915);
-  block(g, MAT.darkMetal, 0, .085, .90, .69, .16, 2.55);
-  block(g, MAT.steel, 0, .38, 1.42, .435, .72, 1.06);
-  block(g, MAT.plasticGrey, 0, .73, 1.33, .63, .24, 1.3);
-  block(g, MAT.plasticWhite, 0, .872, 1.16, .56, .11, 2.31);
-  block(g, MAT.blanket, 0, .953, 1.16, .48, .082, 2.09);
-  block(g, MAT.bedSheet, 0, 1.012, .32, .42, .062, .34);
-  sign(g, -.722, 1.47, .493, 0, .31, .102, 'CT   01', '', { kind: 'room', theme: 'clinical' });
-  for (const s of [-1, 1]) {
-    block(g, MAT.plasticGrey, s * .75, 1.03, .44, .24, .26, .088);
-    for (let i = 0; i < 4; i++) block(g, i === 0 ? MAT.ledGreen : MAT.plasticDark, s * .75 + .039 * (i - 1.5), 1.065, .489, .021, .022, .015);
-  }
-  return g;
-}
-
 function showcase(rig, floor) {
   const { exhibit, signs } = rig;
   const place = (create, x, z, yaw, size, check = true) => rig.defer('室内陈设',
@@ -526,9 +497,7 @@ function showcase(rig, floor) {
       { title: '江苏大学\n丹阳临床医学院', sub: '丹阳市人民医院' },
     ]);
 
-    const ctYaw = 1.28;
-    fixed(ct, 23.57, 2.84, ctYaw, [2.26, 1.08]);
-    rig.collision.add([rectangle(23.57 + Math.sin(ctYaw) * 1.28, 2.84 + Math.cos(ctYaw) * 1.28, .69, 2.10, ctYaw)]);
+    rig.defer('CT 检查室设备', [20.33, .76, 28.00, 5.55], r => furnishCt(r, floor));
     rig.defer('DR 检查室设备', [31.44, .76, 38.26, 5.55], r => furnishRadiography(r, floor));
     // 建筑14 FHC1512：台面长边平行于两侧观察窗，显示器背面朝玻璃，
     // 座椅在控制室内侧面向屏幕及机房；外窗边另设独立报告工位。
@@ -576,7 +545,7 @@ function showcase(rig, floor) {
            category: 'reminder', kind: 'room', back: { title, sub: '抢救床位' },
          });
      }
-    exhibit('CT 扫描机', '一层 / 急诊医技', '可从机房侧观察扫描架、检查床和隔墙上的防护观察窗。设备外观为预览模型。', 24.81, 3.62);
+    exhibit('CT 扫描机', '一层 / 急诊医技', 'SOMATOM Force 机架、78 厘米扫描孔和升降检查床沿原图轴线布置。床侧为吊装双筒造影剂注射器，控制终端设在防护观察窗后的 CT 工位。', 25.70, 3.97);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '吊轨上的伸缩球管与摄影床对准，床头配置立式平板探测器。房间西北侧停靠一台备用移动 DR。', 35.90, 3.60);
     exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {

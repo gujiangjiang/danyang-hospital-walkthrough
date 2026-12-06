@@ -173,7 +173,7 @@ const names = new Map(Object.entries({
   '诊室后侧 · 到顶玻璃、值班床与床尾衣柜': 'Behind the clinic · full-height glazing, staff bed and fitted wardrobe',
   '转角电脑诊桌 · 截石位检查床': 'L-shaped workstation · lithotomy examination couch',
   '急诊部 · 创伤复苏床、独立吊塔与心电监护': 'Trauma beds, ceiling pendants and ECG monitoring',
-  '急诊医技 · 扫描机与防护观察窗': 'Emergency diagnostics · scanner and shielded viewing window',
+  'SOMATOM Force 与吊装增强注射装置': 'SOMATOM Force and ceiling-mounted contrast injector',
   '悬吊式 DR 与备用移动 DR': 'Ceiling-mounted and backup mobile DR',
   '转角电脑诊桌 · 心电图机与检查床': 'L-shaped workstation · ECG cart and couch',
   '转角电脑诊桌 · 测光、验光与裂隙灯': 'L-shaped workstation · lensmeter, autorefractor and slit lamp',
