@@ -510,36 +510,27 @@ function doors(group, moving, floor, collision, signs, recesses) {
   return { live, controls };
 }
 
-const skyCourts = {
-  1: [[17.35, 45.1, 13.2, 3.6], [6.5, 40.85, 5.65, 3.2]],
-  2: [], 3: [],
-};
-
 function walkDecks(group, floor) {
-  const decks = skyCourts[floor.id].map(([x, z, w, d]) => {
-    const p = [rectangle(x, z, w, d)];
-    surface(group, p, -.021, MAT.paving, 2.3);
-    sides(group, p, -.31, -.021, finish.cladding);
-    return p;
-  });
+  const decks = [];
   const outdoors = outdoorSurfaces(floor);
   for (const deck of outdoors) {
     if (deck.ground) { decks.push(deck.polygon); continue; }
-    const mesh = surface(group, deck.polygon, deck.y, deck.grade ? MAT.paving : MAT.concrete, 1.5);
+    const paving = deck.grade || deck.paving;
+    const mesh = surface(group, deck.polygon, deck.y, paving ? MAT.paving : MAT.concrete, deck.paving ? 2.3 : 1.5);
     if (deck.grade) {
       const positions = mesh.geometry.getAttribute('position');
       for (let i = 0; i < positions.count; i++)
         positions.setY(i, surfaceHeight(deck, positions.getX(i), positions.getZ(i)));
       mesh.geometry.computeVertexNormals();
     }
-    const bottom = deck.grade
+    const bottom = paving
       ? Math.min(-.31, ...deck.polygon.flat().map(([x, z]) => surfaceHeight(deck, x, z) - .12)) : -.91;
     for (const { a, b, neighbour } of outdoorEdges(deck, outdoors)) {
       const ha = surfaceHeight(deck, ...a), hb = surfaceHeight(deck, ...b);
       const la = neighbour ? Math.max(bottom, surfaceHeight(neighbour, ...a)) : bottom;
       const lb = neighbour ? Math.max(bottom, surfaceHeight(neighbour, ...b)) : bottom;
       if (ha - la <= 1e-6 && hb - lb <= 1e-6) continue;
-      verticalFace(group, deck.grade ? finish.cladding : MAT.concrete, a, b, la, lb, ha, hb);
+      verticalFace(group, paving ? finish.cladding : MAT.concrete, a, b, la, lb, ha, hb);
     }
     decks.push(deck.polygon);
   }

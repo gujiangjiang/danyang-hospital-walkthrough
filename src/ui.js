@@ -76,9 +76,9 @@ function mapPainter(canvas, detailed = false) {
       for (let zi = 0; zi <= 45; zi += 5) grid.push([[-2, zi], [66.2, zi]]);
       edges(grid, detailed ? '#e2e9dd' : '#455e51', .7);
       g.lineWidth = .8;
-      floor.slab.forEach(p => polygon(p, detailed ? '#e4ebdd' : '#48695b', detailed ? '#a6bca8' : '#7caa92'));
       outdoorSurfaces(floor).forEach(({ polygon: p }) => polygon(p,
         detailed ? '#d4d4c2' : '#677c65', detailed ? '#9d9e8c' : '#9bac84'));
+      floor.slab.forEach(p => polygon(p, detailed ? '#e4ebdd' : '#48695b', detailed ? '#a6bca8' : '#7caa92'));
       (floor.exteriorCanopies ?? []).forEach(canopy => polygon(canopy.deck,
         detailed ? '#dce4d4' : '#5b775e', detailed ? '#9caf98' : '#91ad83'));
       if (source) {

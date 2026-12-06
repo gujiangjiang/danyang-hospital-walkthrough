@@ -1,16 +1,25 @@
-import { inPolygon, polygonEdges, span } from './geometry.js';
+import { inPolygon, polygonEdges, rectangle, span } from './geometry.js';
 
 const surfaces = new WeakMap();
+// Existing preview paving must support both the distant collision envelope
+// and the detailed floor, as well as the map and walking-height lookup.
+const entranceAprons = [[17.35, 45.1, 13.2, 3.6], [6.5, 40.85, 5.65, 3.2]]
+  .map(([x, z, w, d], index) => ({
+    id: index ? 'emergency-west-apron' : 'emergency-main-apron',
+    name: index ? '急诊西侧室外平台' : '急诊大门外平台', kind: 'hall',
+    polygon: [rectangle(x, z, w, d)], y: -.021, paving: true,
+    preview: '沿用既有室外铺地预览范围',
+  }));
 export const COURT_PLANTERS = [[10.03, 23.75, 1.53, 4.68], [13.25, 26.62, 3.40, 1.55], [10.10, 19.50, 1.39, 3.08]];
 export const COURT_BENCHES = [22.01, 25.1];
 
-// The model, map and navigation all use the extracted outdoor surfaces.
+// The model, map and navigation share the measured surfaces and preview aprons.
 export function outdoorSurfaces(floor) {
   if (!surfaces.has(floor)) surfaces.set(floor, (floor.exteriorAccess ?? []).flatMap(access => [
       ...access.platform.map(polygon => ({ polygon, y: access.y })),
       ...access.steps,
       access.landing,
-    ]).concat(floor.exteriorPlazas ?? []));
+    ]).concat(floor.exteriorPlazas ?? [], floor.id === 1 ? entranceAprons : []));
   return surfaces.get(floor);
 }
 
@@ -64,8 +73,15 @@ export function outdoorEdges(deck, decks) {
   return result;
 }
 
+export function outdoorSurfaceAt(floor, x, z) {
+  // Aprons extend underneath the original slab at the threshold. Indoor
+  // support and room labels stay indoors until the feet actually leave it.
+  if (floor.slab.some(p => inPolygon(p, x, z))) return null;
+  return outdoorSurfaces(floor).find(p => inPolygon(p.polygon, x, z)) ?? null;
+}
+
 export function outdoorHeight(floor, x, z) {
-  const surface = outdoorSurfaces(floor).find(p => inPolygon(p.polygon, x, z));
+  const surface = outdoorSurfaceAt(floor, x, z);
   return surface ? surfaceHeight(surface, x, z) + floor.y : null;
 }
 

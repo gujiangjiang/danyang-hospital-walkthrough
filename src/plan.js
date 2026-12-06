@@ -3,7 +3,7 @@ import clinicDutyRooms from './clinic-duty-rooms.json';
 import { inPolygon } from './geometry.js';
 import { RESTROOMS } from './restrooms.js';
 import { medicalDoorFitouts } from './medical-doors.js';
-import { outdoorSurfaces } from './outdoor-access.js';
+import { outdoorSurfaceAt } from './outdoor-access.js';
 import dutyLayouts from './duty-room-layouts.json';
 import privateRestrooms from './private-restrooms.json';
 import officeLayouts from './office-layouts.json';
@@ -245,7 +245,7 @@ export function currentRoom(floor, x, z) {
     ?? { name: floor.title, kind: 'corridor' };
   if ((floor.exteriorCanopies ?? []).some(canopy => inPolygon(canopy.deck, x, z)))
     return { name: '住院部入口 · 门廊', kind: 'inpatient' };
-  const outdoor = outdoorSurfaces(floor).find(p => inPolygon(p.polygon, x, z));
+  const outdoor = outdoorSurfaceAt(floor, x, z);
   if (outdoor) return { name: outdoor.name ?? '急诊药房 · 北门外平台与台阶', kind: outdoor.kind ?? 'pharmacy' };
   const pharmacy = floor.windows.find(w => w.type === 'pharmacy');
   if (pharmacy && x > pharmacy.a[0] + .12 && x < pharmacy.a[0] + 1.4

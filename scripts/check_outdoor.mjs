@@ -1,5 +1,56 @@
 // Checks the installed model and the real Player, including the step down to
 // the exterior landing. A 2D doorway-only check cannot catch missing support.
+export async function checkEmergencyEntrance(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const { currentRoom } = await import('/src/plan.js');
+  const result = { modes: 0, walkingSamples: 0, supports: 0, edges: 0 };
+  try {
+    for (const x of [16.55, 17.157, 17.75]) for (const mode of ['manual', 'auto']) {
+      await h.go(1, x, 42.7, x, 46);
+      const world = h.built[0], p = h.player.position;
+      const door = world.doors.find(d => Math.hypot(d.x - 17.157, d.z - 43.799) < .005);
+      assert(door, '缺少建筑14 M2421急诊大门');
+      door.hold = 0; door.update(1, null, 'manual');
+      assert(!world.collision.clear(door.x, door.z), '急诊大门关闭时须保留碰撞');
+      if (mode === 'manual') door.activate();
+      door.update(.5, p, mode);
+      assert(door.open === 1, `急诊大门不能开启：${mode}`);
+      for (const z of [45.9, 42.7]) {
+        const distance = Math.abs(z - p.z), count = Math.ceil(distance / .025);
+        h.player.yaw = Math.atan2(0, p.z - z);
+        h.player.keys.add('KeyW'); h.player.keyDeadline = Infinity;
+        for (let i = 0; i < count; i++) {
+          const dt = distance / count / 1.72, y = p.y;
+          if (mode === 'manual' && Math.hypot(p.x - door.x, p.z - door.z) < door.range) door.activate();
+          door.update(dt, p, mode); h.player.speed = 1.72;
+          h.player.update(dt, h.staircases.navigation(world, p), false);
+          assert(Math.abs(p.y - y) < .022, '急诊门槛标高不连续'); result.walkingSamples++;
+        }
+        assert(Math.hypot(p.x - x, p.z - z) < .001,
+          `急诊大门实际往返被挡：${mode} / ${x}→${z} / ${p.x},${p.z}`);
+        assert(Math.abs(p.y - (z > 44 ? -.021 : 0)) < .001, '室外铺地与室内楼板标高错误');
+      }
+      h.player.resetInput(); result.modes++;
+    }
+    const world = h.built[0]; h.scene.updateMatrixWorld(true);
+    assert(currentRoom(world.floor, 17.157, 45).name === '急诊大门外平台', '室外位置名称错误');
+    for (const [x, z] of [[17.157, 43.45], [6.5, 39.35]])
+      assert(!currentRoom(world.floor, x, z).name.includes('平台'), '室内位置误判为室外平台');
+    for (const x of [16.55, 17.157, 17.75]) for (const z of [44, 44.5, 45, 45.9, 46.5]) {
+      const hit = new THREE.Raycaster(new THREE.Vector3(x, .3, z), new THREE.Vector3(0, -1, 0), 0, .5)
+        .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
+      assert(hit && Math.abs(hit.point.y + .021) < .001, `急诊门外平台缺实体承托：${x},${z}`);
+      assert(world.collision.clear(x, z), `急诊平台未纳入行走范围：${x},${z}`); result.supports++;
+    }
+    const nav = h.staircases.navigation(world, { x: 17.157, z: 45, y: -.021 });
+    for (const [x, z] of [[17.157, 46.8], [17.157, 47], [10.85, 45], [23.85, 45]]) {
+      assert(!nav.clear(x, z), '急诊平台边缘不能悬空站立'); result.edges++;
+    }
+    for (const x of [15.955, 18.359]) assert(!world.collision.clear(x, 43.799), '急诊门框碰撞丢失');
+    return result;
+  } finally { h.player.resetInput(); }
+}
+
 export function checkPharmacyAccess(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const world = h.built[0], access = world.floor.exteriorAccess[0];
