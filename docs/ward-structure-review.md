@@ -11,6 +11,8 @@
 
 再生成框架数据：`python3 scripts/extract_ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。`src/ward-structure.json` 同时记录使用的 PDF 指纹与坐标校准值。
 
+1–3F 墙线变动后，执行 `python3 scripts/extract_ward_structure.py --podium-only`，从新平面同步低层楼板、井口和屋面接边；此步骤使用现有框架数据，无需重新读取 2019 年图纸。
+
 ## 外墙、楼板与采光
 
 - 标准层窗优先投影建筑 16 的真实窗洞端点、宽度和分格，南侧没有正下方窗洞的部分沿用同柱网的窗宽与分格。7–15F 中间两组窗随墙移到凹槽后缘；南槽地板及屋面留空。外缘横梁按正面实拍加高、加深至约 1.00 m 高、0.55 m 进深，前缘与外墙齐平，横梁后方贯通。

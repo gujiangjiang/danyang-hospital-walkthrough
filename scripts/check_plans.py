@@ -93,7 +93,7 @@ def check(floor):
         assert material_envelope.contains(Point(52.637, 22.7)), (
             number, '材质判定核心与东侧柱之间的17毫米假缝必须封闭',
         )
-        assert not material_envelope.contains(Point(13.1, 43.85)), (
+        assert not material_envelope.contains(Point(13.1, 43.935)), (
             number, '修复室内材质不可将南侧真实外墙归类为室内',
         )
     # 建筑14–16 WINDOW outer faces x=8.61057/8.85187 enclose the

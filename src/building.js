@@ -106,17 +106,20 @@ function wallFinish(group, faces, top, recesses = []) {
   }
 }
 
-function cladSpan(group, material, edge, low, high, depth, facade) {
-  if (high <= low) return;
+function openingFootprint(edge, depth, facade, jambs = []) {
   const polygon = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
   // Opening centres/depths and wall outlines are rounded independently in
-  // the CAD extract. Join their finish to the measured facade plane within
-  // that 2 mm precision, so an inset head cannot expose a bright end return.
-  // Apply the same footprint to sides and caps; door/window clearance stays
-  // on the original opening and no overlapping cover strip is introduced.
+  // the CAD extract. Use the actual window jamb corner within the 2 mm
+  // precision first, since the facade's simplified line can miss a diagonal
+  // jamb tip and expose a sliver of its end face.
   const boundary = polygonEdges(facade);
   for (const point of polygon[0]) {
     let nearest = .002 ** 2, joined;
+    for (const [x, z] of jambs) {
+      const distance = (point[0] - x) ** 2 + (point[1] - z) ** 2;
+      if (distance < nearest) { nearest = distance; joined = [x, z]; }
+    }
+    if (joined) { point.splice(0, 2, ...joined); continue; }
     for (const [a, b] of boundary) {
       const dx = b[0] - a[0], dz = b[1] - a[1];
       const t = THREE.MathUtils.clamp(((point[0] - a[0]) * dx + (point[1] - a[1]) * dz)
@@ -127,6 +130,11 @@ function cladSpan(group, material, edge, low, high, depth, facade) {
     }
     if (joined) point.splice(0, 2, ...joined);
   }
+  return polygon;
+}
+
+function cladOpening(group, material, polygon, low, high, facade) {
+  if (high <= low) return;
   sides(group, polygon, low, high, material, facade);
   // Shaft heads meet the next storey's slab/wall. A cap on that shared
   // plane would also cover its finished doorway floor and flicker in motion.
@@ -238,6 +246,7 @@ function walls(group, floor, collision, recesses) {
 function glazing(group, floor, collision) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
+  const jambs = floor.walls.flat(2);
   for (const joint of floor.glazingJoints ?? []) {
     const edge = span(joint.a, joint.b);
     const mesh = onSpan(group, finish.frame, edge, 0, floor.ceiling, joint.depth);
@@ -259,18 +268,19 @@ function glazing(group, floor, collision) {
     const ceil = ceilingHeight(floor, edge.x, edge.z);
     const inner = w.innerFireWindow;
     const sillTop = low > .3 ? low - .028 : low;
+    const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : []);
     if (low > .3) {
-      cladSpan(group, finish.skirting, body, 0, .105, bodyDepth, facade);
-      cladSpan(group, finish.panel, body, .105, sillTop, bodyDepth, facade);
-      cladSpan(group, MAT.corian, body, sillTop, low, bodyDepth, facade);
+      cladOpening(group, finish.skirting, lining, 0, .105, facade);
+      cladOpening(group, finish.panel, lining, .105, sillTop, facade);
+      cladOpening(group, MAT.corian, lining, sillTop, low, facade);
     } else {
-      cladSpan(group, finish.panel, body, 0, low, bodyDepth, facade);
+      cladOpening(group, finish.panel, lining, 0, low, facade);
     }
     const windowTop = bordersStair([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)])
       ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    cladSpan(group, feature && !w.outside ? finish.frame : MAT.wall, body, high, windowTop, bodyDepth, facade);
+    cladOpening(group, feature && !w.outside ? finish.frame : MAT.wall, lining, high, windowTop, facade);
     // Finish the original opening's jambs, including oblique window ends.
     // These narrow reveals stay inside the CAD wall thickness.
     if (!feature) for (const side of [-1, 1]) {
@@ -289,7 +299,7 @@ function glazing(group, floor, collision) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
       onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
     }
-    collision.add([rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)]);
+    collision.add(lining);
     if (inner) {
       glass.userData.addedFireWindow = { code: inner.evidence[1], low, high };
       if (courtyard) glass.userData.courtyardFireWindow = glass.userData.addedFireWindow;
@@ -312,7 +322,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
   for (const opening of floor.passages || []) {
     const edge = span(opening.a, opening.b);
     const polygon = [rectangle(edge.x, edge.z, edge.length, opening.depth, edge.yaw)];
-    cladSpan(group, MAT.wall, edge, opening.height, bordersStair(polygon) ? STOREY : floor.ceiling + .09, opening.depth, facade);
+    cladOpening(group, MAT.wall, openingFootprint(edge, opening.depth, facade), opening.height,
+      bordersStair(polygon) ? STOREY : floor.ceiling + .09, facade);
   }
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
@@ -363,7 +374,8 @@ function doors(group, moving, floor, collision, signs, recesses) {
         drawSides(group, faces, top, wallTop, MAT.wall);
         prism(group, polygon, high, high + jambFace, frame);
       }
-    } else cladSpan(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall, lining, top, wallTop, liningDepth, facade);
+    } else cladOpening(group, glazedOpening && item.type !== 'entrance' ? screenFrame : MAT.wall,
+      openingFootprint(lining, liningDepth, facade), top, wallTop, facade);
     if (glazedOpening && glassHead > high + jambFace) {
       const glass = pane(group, item.privacy ? finish.privacyGlass : finish.glass, edge.x, (high + jambFace + glassHead - .035) / 2,
         edge.z, edge.length, glassHead - .035 - high - jambFace, edge.yaw);
@@ -680,7 +692,7 @@ export function buildFloorEnvelope(floor) {
     const edge = span(item.a, item.b);
     if (boundaryDistanceSq(facade, edge.x, edge.z) > .3 ** 2) continue;
     const high = item.height ?? 2.3;
-    cladSpan(envelope, MAT.wall, edge, high, skinTop, item.depth || .18, facade);
+    cladOpening(envelope, MAT.wall, openingFootprint(edge, item.depth || .18, facade), high, skinTop, facade);
     block(envelope, item.glazed || ['auto', 'entrance'].includes(item.type) ? finish.glass : finish.fireDoorLeaf,
       edge.x, high / 2, edge.z, edge.length, high, .04, edge.yaw);
   }

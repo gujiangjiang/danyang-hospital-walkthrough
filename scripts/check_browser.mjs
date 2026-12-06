@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering, checkEicuGlazing, checkHallFinishes, checkNorthFireWindows } from './check_surfaces.mjs';
+import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering, checkEicuGlazing, checkHallFinishes, checkNorthFireWindows, checkWallJunctions } from './check_surfaces.mjs';
 import { checkAreaGateSigns, checkDirectionPlacement } from './check_wayfinding.mjs';
 import { checkFloorGuides, checkFloorGuideRendering } from './check_routes.mjs';
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
@@ -747,6 +747,7 @@ try {
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
     const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity,(await import('/src/stairs.json')).default);
     const hallFinishes=(${checkHallFinishes.toString()})(h,THREE);
+    const wallJunctions=(${checkWallJunctions.toString()})(h,THREE);
     // The old column-only check missed WALL-增加 note strokes extruded as
     // full-height masonry. Probe the rendered wall at both text baselines.
     h.scene.updateMatrixWorld(true);
@@ -941,7 +942,7 @@ try {
     const prevented=['contextmenu','selectstart','dragstart'].every(type=>{const e=new Event(type,{bubbles:true,cancelable:true});document.getElementById('scene').dispatchEvent(e);return e.defaultPrevented});
     assert(prevented&&getComputedStyle(document.body).userSelect==='none','Native browser interaction suppression failed');
     h.go(3,36.3,16.1,36.3,14.4,9,.03);
-    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,clinicalSuite,careSuite,roomDirectory,gatewayReviewViews,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,windowAssemblies,courtyardReturns,eicuGlazing,columnCladding,hallFinishes,cadNoteSamples,cadCorridorFaces,courtyardUpperFaces,cadCourtyardSeams,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
+    return {fixtures,boards,departmentDisplays,medicalDoors,dsaSuite,clinicalSuite,careSuite,roomDirectory,gatewayReviewViews,roomLabels,doorGlass,doorReveals,doorRevealRendering,courtyardWindows,northFireWindows,interiorScreens,exteriorGlazing,glazingAudit,windowAssemblies,courtyardReturns,eicuGlazing,columnCladding,hallFinishes,wallJunctions,cadNoteSamples,cadCorridorFaces,courtyardUpperFaces,cadCourtyardSeams,diagonalBeds,sideDoorWalkingSamples,areaGates,directionPlacement,hanging:{...hanging,clearColumnSight:true,gynaecologyVisible:true},floorRoutes:{...routeSurfaces,rendering:routeRendering},pharmacy:{cadDesks:pharmacy.desks.length,computers:pharmacy.computers.length,glass:true,openSlot:true,staffAisle:true,waitingClear:true,routeClear:true,signs:true,doorModes:true,viewpoints:true},clinicWorkstations,clinicRoutes,dentalUnit,gynecologyPrivacy,staffRooms,pediatrics,doorModes:doors,connectedLobby:true,upperDoorsPreserved:true,cadMap:true,elevatorTravel:true,reservedFloors:12,nativeEventsPrevented:true};
   })()`, 180000);
   const computerScreens = () => evaluate(`(async()=>{
     const THREE=await import('/node_modules/three/build/three.module.js');

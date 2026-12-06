@@ -9,19 +9,60 @@ export function checkHallFinishes(h, THREE) {
     .find(hit => !hit.object.material.transparent);
   // Probe both sides of the same CAD wall, away from windows and posters.
   // A leaking material envelope used to assign exterior stone to both sides.
-  for (const [x, inside, outside] of [[9.5, 43.6, 43.84], [13.1, 43.6, 43.84],
-    [14.85, 43.599, 43.84], [20, 43.68, 43.919], [22, 43.68, 43.92], [24, 43.68, 43.92]]) {
+  for (const x of [9.5, 13.1, 14.85, 20, 22, 24]) {
+    const inside = 43.68, outside = 43.92;
     for (const [y, color] of [[.05, 0x7a827d], [.5, 0xe0e8de], [1.7, 0xf3f1ea], [2.7, 0xf3f1ea]]) {
       const inner = probe(x, inside, 0, -1, y);
-      assert(inner?.object.material.color?.getHex() === color && inner.object.material.name !== '外立面大理石',
+      assert(inner?.object.material.color?.getHex() === color && Math.abs(inner.point.z - inside) < .003,
         '急救大厅南侧室内墙面误用外立面材质：' + [x, y, inside]);
       counts.interiorFaces++;
       const outer = probe(x, outside, 0, 1, y);
-      assert(outer?.object.material.name === '外立面大理石', '大厅南侧室外石材不应改变：' + [x, y, outside]);
+      assert(outer?.object.material.name === '外立面大理石' && Math.abs(outer.point.z - outside) < .003,
+        '大厅南侧室外石材须与原柱外边齐平：' + [x, y, outside]);
       counts.exteriorFaces++;
     }
   }
   return counts;
+}
+
+export function checkWallJunctions(h, THREE) {
+  const diagonal = Math.SQRT1_2;
+  const front = [[27.72, 41.108, 1, 0], [27.707, 41.161, diagonal, diagonal]];
+  const profiles = [
+    { floors: [1, 2, 3], name: '预检分诊外墙倒角', faces: front, exterior: true },
+    { floors: [1, 2, 3], name: 'LT1 东侧斜墙', faces: [[53.831, 10.48, 1, 0], [53.26, 11.095, diagonal, diagonal]] },
+    { floors: [1], name: 'LT1 对侧通道', faces: [[55.173, 12.167, -diagonal, -diagonal],
+      [55.173, 12.217, -diagonal, diagonal]] },
+    { floors: [3], name: '被服间 FMZ1023 门边墙角', faces: [[21.391, 10.635, 1, 0], [21.28, 10.592, 0, -1]] },
+    { floors: [1, 2], name: '急诊入口柱两侧外墙及候诊窗上下墙', exterior: true,
+      faces: [9.035, 10.21, 13.9, 14.18, 14.4, 14.65].map(x => [x, 43.92, 0, 1]) },
+    { floors: [1], name: '预检分诊斜窗端部上下墙', exterior: true,
+      faces: [[26.985, 41.882, diagonal, diagonal]] },
+  ];
+  let rays = 0, collisions = 0;
+  for (const { floors, name, faces, exterior } of profiles) for (const number of floors) {
+    const b = h.built[number - 1];
+    b.group.updateMatrixWorld(true);
+    for (const [x, z, nx, nz] of faces) {
+      const direction = new THREE.Vector3(-nx, 0, -nz);
+      for (const y of exterior ? [.045, .62, 2.7, 4.03] : [.045, .48, 1.61, 2.65]) {
+        for (const skew of [-.032, 0, .032]) {
+          const at = new THREE.Vector3(x, b.floor.y + y, z);
+          const from = at.clone().addScaledVector(direction, -.058)
+            .add(new THREE.Vector3(-nz * skew, 0, nx * skew));
+          const hit = new THREE.Raycaster(from, at.clone().sub(from).normalize(), 0, .11)
+            .intersectObject(b.group, true).find(candidate => !candidate.object.material.transparent);
+          if (!hit || hit.point.distanceTo(at) > .005 || (exterior && hit.object.material.name !== '外立面大理石'))
+            throw new Error(`${number}F ${name}有断面或错台：${[x, z, y, skew]} / ${hit?.point.toArray()}`);
+          rays++;
+        }
+      }
+      if (b.collision.clear(x - nx * .025, z - nz * .025, 0, false))
+        throw new Error(`${number}F ${name}的墙体碰撞未接合：${[x, z]}`);
+      collisions++;
+    }
+  }
+  return { rays, collisions };
 }
 
 export function checkEicuGlazing(h, THREE) {

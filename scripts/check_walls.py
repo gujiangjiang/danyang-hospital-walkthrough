@@ -9,11 +9,64 @@ from shapely import union_all
 from shapely.geometry import LineString, Polygon, box
 
 from cad_annotations import annotation_paths
-from extract_plans import METRES_PER_POINT, ORIGIN, ROOT
+from cad_wall_junctions import missing_wall_junctions, wall_junctions
+from extract_plans import METRES_PER_POINT, ORIGIN, ROOT, STAIRWELLS, WALL_LAYERS, polies, read_paths, span_box
 
 
 def calibrated(point):
     return tuple((v - o) * METRES_PER_POINT for v, o in zip(point, ORIGIN))
+
+
+def polyline(path, layer):
+    assert path['layer'] == layer and all(item[0] == 'l' for item in path['items'])
+    return [calibrated(path['items'][0][1]), *[calibrated(item[2]) for item in path['items']]]
+
+
+def check_corners(number, paths, walls):
+    # Each profile is traced directly from the original line vertices, separate
+    # from the extractor's matching and coverage thresholds.
+    triage_path = {1: 1902, 2: 18336, 3: 2286}[number]
+    a, c, d, b = polyline(paths[triage_path], 'WALL')
+    cross = a[1] - .09
+    profiles = {'预检分诊外墙倒角': Polygon([(a[0], cross), a, c, d, b, (b[0], cross)])}
+    if number == 1:
+        a, c = polyline(paths[1353], 'WALL')
+        d, b, _ = polyline(paths[1352], 'WALL')
+        profiles['LT1 东侧斜角'] = Polygon([(a[0], 10.3), a, c, d, b, (b[0], 10.3)])
+        c, a = polyline(paths[32767], 'WALL-增加')
+        d, b = polyline(paths[32768], 'WALL-增加')
+        _, e = polyline(paths[32769], 'WALL')
+        _, f = polyline(paths[32770], 'WALL')
+        def near(start, end):
+            return LineString([start, end]).interpolate(.19).coords[0]
+        profiles['LT1 对侧通道转角'] = Polygon([near(a, c), a, near(a, e), near(b, f), b, near(b, d)])
+    if number == 3:
+        a, c, d, b = polyline(paths[5751], 'WALL')
+        profiles['被服间 FMZ1023 门边墙角'] = Polygon([(21.10, a[1]), a, c, d, b, (21.10, b[1])])
+    for name, profile in profiles.items():
+        core = profile.buffer(-.006)
+        assert any(wall.buffer(.002).covers(core) for wall in polies(walls)), (
+            number, name, '原图转角须由连续墙体覆盖')
+
+
+def check_facade_column_lines(floor, paths, solid):
+    # Test the outer assembly, including sill/head footprints, against the
+    # actual CAD outer stroke across every corrected bay rather than only at
+    # a COLUMN fill. The inner ~80 mm frame pair must not set the wall plane.
+    paired = {
+        1: [(3504, 3505), (4030, 4031)],
+        2: [(4495, 4496), (4360, 4361), (4969, 4970)],
+        3: [(4811, 4812), (5483, 5484), (4815, 4816), (4819, 4820), (5622, 5623)],
+    }
+    for inner, outer in paired[floor['id']]:
+        a, b = polyline(paths[inner], 'CURTWALL')
+        c, d = polyline(paths[outer], 'CURTWALL')
+        start = max(min(a[0], b[0]), min(c[0], d[0])) + .015
+        end = min(max(a[0], b[0]), max(c[0], d[0])) - .015
+        assert solid.buffer(.003).covers(box(start, a[1] + .005, end, c[1] - .005)), (
+            floor['id'], outer, '外墙未达到原图齐平的外侧线')
+        assert not solid.intersects(box(start, c[1] + .004, end, c[1] + .12)), (
+            floor['id'], outer, '外墙超出原图外侧线')
 
 
 def check(floor, page):
@@ -83,7 +136,23 @@ def check(floor, page):
     for patch in [box(16.20, 22.29, 16.27, 22.35), box(16.44, 23.34, 16.57, 23.41)
                   if floor['id'] == 1 else box(16.44, 23.20, 16.57, 23.23)]:
         assert walls.buffer(.003).covers(patch), (floor['id'], 'courtyard return still open')
-    print(f'{floor["id"]}F: {strokes}条原图WALL线迹及{outlines}个短墙轮廓、采光井裂口通过独立核查')
+    check_corners(floor['id'], original, walls)
+    window_bodies = [span_box(w['a'], w['b'], w['depth']) for w in floor['windows']]
+    check_facade_column_lines(floor, original, physical.union(union_all(window_bodies)))
+
+    # Sweep the same family of mitered junctions against the exported plan,
+    # after every rounding, filter and opening cut, in all three sheets.
+    lines, _, _ = read_paths(page, shell, floor['id'])
+    wall_strokes = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]]
+    cutouts = union_all([columns, *window_bodies, *lift_thresholds,
+                         *[span_box(d['a'], d['b'], max(d['depth'] + .035, d.get('thresholdDepth', 0),
+                                                       .56 if d.get('type') == 'slide' else 0))
+                           for d in floor['doors'] + floor['passages']],
+                         *[box(*s['separator']) for s in STAIRWELLS if 'separator' in s]])
+    missing = list(missing_wall_junctions(wall_strokes, physical, shell.buffer(.12), cutouts))
+    assert not missing, (floor['id'], '仍存在未封闭的CAD转角', [p.bounds for p in missing])
+    junctions = sum(1 for _ in wall_junctions(wall_strokes))
+    print(f'{floor["id"]}F: {strokes} 条 WALL 线迹、{outlines} 个短墙轮廓、{junctions} 处配对转角和外墙齐平面通过核查')
 
 
 if __name__ == '__main__':

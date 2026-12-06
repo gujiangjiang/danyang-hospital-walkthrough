@@ -232,6 +232,26 @@ def stair_core(stair):
     return inner.buffer(.14, join_style=2).difference(inner), door
 
 
+def basement_roof(podium, basement):
+    above = union_all([Polygon(p[0]) for p in podium[0]['structureSlab']])
+    return encode(set_precision(basement.difference(above), .001), .005)
+
+
+def podium_connections(podium, fourth_floor, shafts, stairs):
+    all_wells = union_all([opening for opening, _ in shafts.values()])
+    basement_wells = union_all([shafts[key][0] for key in sorted(BASEMENT_STOPS)])
+    cuts = []
+    for floor in podium:
+        lower = basement_wells if floor['id'] == 1 else all_wells
+        cuts.append({key: encode(set_precision(shape(floor[key]).difference(wells), .001))
+                     for key, wells in [('structureSlab', lower), ('soffit', all_wells)]})
+    terrain = union_all([*[Polygon(p['groundCut']) for p in podium[0]['exteriorAccess']],
+                         *[stair_opening(s) for s in stairs if s.get('firstFloor', 0) == 0], basement_wells])
+    roof = shape(podium[2]['terraceRoofs']).difference(fourth_floor)
+    return {'podiumCuts': cuts, 'terrainCuts': encode(set_precision(terrain, .001)),
+            'podiumRoof': encode(set_precision(roof, .001), .005)}
+
+
 def extract(pdf_dir, podium):
     court = Polygon(podium[0]['court'])
     refs, profiles, roofs = {}, [], {}
@@ -293,7 +313,8 @@ def extract(pdf_dir, podium):
                          'lifts': lift_ids, 'spareRooms': spare})
         for n in floors:
             if n == 0:
-                above = union_all([Polygon(p[0]) for p in podium[0]['structureSlab']])
+                roofs[n] = basement_roof(podium, profile)
+                continue
             elif n == 16:
                 above = Polygon()
             else:
@@ -304,20 +325,9 @@ def extract(pdf_dir, podium):
             elif n == 16:
                 roof = roof.difference(NORTHWEST_FLUE_OPENING)
             roofs[n] = encode(set_precision(roof, .001), .005)
-    base_roof = shape(podium[2]['terraceRoofs'])
-    all_wells = union_all([opening for opening, _ in shafts.values()])
-    basement_wells = union_all([shafts[key][0] for key in sorted(BASEMENT_STOPS)])
-    podium_cuts = []
-    for floor in podium:
-        lower = basement_wells if floor['id'] == 1 else all_wells
-        podium_cuts.append({key: encode(set_precision(shape(floor[key]).difference(wells), .001))
-                            for key, wells in [('structureSlab', lower), ('soffit', all_wells)]})
-    terrain_cuts = union_all([*[Polygon(p['groundCut']) for p in podium[0]['exteriorAccess']],
-                              *[stair_opening(s) for s in stairs if s.get('firstFloor', 0) == 0], basement_wells])
     return {'sources': refs, 'profiles': profiles, 'roofs': roofs,
             'liftStops': stops, 'towerStairs': [s['id'] for s in tower_stairs], 'stairDoors': stair_doors,
-            'podiumCuts': podium_cuts, 'terrainCuts': encode(set_precision(terrain_cuts, .001)),
-            'podiumRoof': encode(set_precision(base_roof.difference(by_floor[4]), .001), .005),
+            **podium_connections(podium, by_floor[4], shafts, stairs),
             'slotHead': encode(set_precision(by_floor[6].difference(by_floor[6].buffer(-WALL, join_style=2))
                                             .intersection(slot), .001)),
             'southRecess': {'a': [SLOT[0], SOUTH], 'b': [SLOT[2], SOUTH], 'back': SLOT[1], 'floors': [7, 15]}}
@@ -325,11 +335,22 @@ def extract(pdf_dir, podium):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pdf-dir', type=Path, required=True, help='Folder containing the 2019 reference drawings')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--pdf-dir', type=Path, help='Folder containing the 2019 reference drawings')
+    mode.add_argument('--podium-only', action='store_true', help='Refresh the lower slab, roof and shaft cuts from the current plan')
     parser.add_argument('--plan', type=Path, default=ROOT / 'src/plan-data.json')
     parser.add_argument('--output', type=Path, default=ROOT / 'src/ward-structure.json')
     args = parser.parse_args()
-    data = extract(args.pdf_dir, json.loads(args.plan.read_text())['floors'])
+    podium = json.loads(args.plan.read_text())['floors']
+    if args.podium_only:
+        data = json.loads((ROOT / 'src/ward-structure.json').read_text())
+        stairs = json.loads((ROOT / 'src/stairs.json').read_text())
+        shafts = {lift['id']: shaft(lift) for lift in podium[0]['lifts']}
+        by_floor = {id: profile for _, ids, profile in contours(Polygon(podium[0]['court'])) for id in ids}
+        data.update(podium_connections(podium, by_floor[4], shafts, stairs))
+        data['roofs']['0'] = basement_roof(podium, by_floor[0])
+    else:
+        data = extract(args.pdf_dir, podium)
     args.output.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     for profile in data['profiles']:
         print(f'{profile["floors"]}: {shape(profile["footprint"]).area:.1f} m² · {len(profile["columns"])}柱')

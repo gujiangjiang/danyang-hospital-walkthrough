@@ -20,6 +20,7 @@ from shapely.ops import nearest_points, polygonize
 from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
 from cad_clinical import restore_clinical_rooms
+from cad_wall_junctions import restore_wall_junctions
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
@@ -60,7 +61,9 @@ ATRIUM = [(1670, 1202), (2064, 1202), (2064, 1390), (1670, 1390)]
 CASHIER_WINDOW = (1115.40, 1548.32, 1194.84, 1548.32)  # C2815, between the jambs of the 2800 mm opening
 PHARMACY_WINDOW = (851.82, 709.04, 851.82, 771.32)  # 建筑14 A-WINDOW paths 1936–1941, 发药窗口 / 详装修设计 / 2200
 PHARMACY_DESKS = [(836.52, 710.12, 849.24, 740.72), (836.52, 740.72, 849.24, 771.32)]  # FF-活动家具 paths 18004 / 18019
-WAITING_WINDOW = ((10.00, 43.719), (12.40, 43.719))  # User-requested preview opening on the existing waiting-hall facade
+# 建筑14 CURTWALL3504/3505: z=43.6794/43.9207, flush with COLUMN1280/1304.
+# Retain the preview opening width, centred on the complete facade assembly.
+WAITING_WINDOW = ((10.00, 43.800), (12.40, 43.800))
 
 
 def metres(point):
@@ -440,8 +443,22 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
         # assembly too, instead of accepting an off-centre 72mm frame pair.
         # The 1F 500mm north bay is still a full 237mm wall assembly;
         # a frame-pair aspect ratio must not discard its outer faces.
-        envelopes = sorted(paired_faces(runs, .14, .27, minimum, 1.25),
-                           key=lambda v: v[4], reverse=True) if kind == 'window' else []
+        envelopes = sorted(paired_faces(runs, .14, .27, minimum, 1.25), key=lambda v: v[4], reverse=True)
+        end_tolerance = .03
+        if kind == 'glass':
+            # 建筑14 CURTWALL3502–3505 / 1913, 建筑15 CURTWALL4358–4361 /
+            # 4493–4496 and 建筑16 CURTWALL4809–4823: the outer strokes
+            # meet the columns. The two frame strokes straddle the midplane;
+            # allow short staggered ends where the jambs or returns differ.
+            end_tolerance = .15
+            framed = []
+            for direction, centre, start, end, depth in envelopes:
+                inner = [off for off, a, b in runs[direction]
+                         if abs(a - start) < end_tolerance and abs(b - end) < end_tolerance
+                         and .024 < abs(off - centre) < min(.060, depth / 2 - .008)]
+                if len(inner) == 2 and abs(sum(inner) / 2 - centre) < .009:
+                    framed.append((direction, centre, start, end, depth))
+            envelopes = framed
         candidates.sort(key=lambda v: v[3] - v[2], reverse=True)
         for k, off, a, b, thick in candidates:
             u = DIRECTIONS[k]
@@ -474,12 +491,13 @@ def make_windows(lines, wall, columns, doors, slab, lightwell):
                           'type': kind if kind == 'glass' or outside else 'vision', 'outside': outside}
                 envelope = next((assembly for assembly in envelopes
                                  if outside and assembly[0] == k and abs(assembly[1] - off) < .125
-                                 and abs(assembly[2] - a) < .03 and abs(assembly[3] - b) < .03), None)
+                                 and abs(assembly[2] - a) < end_tolerance
+                                 and abs(assembly[3] - b) < end_tolerance), None)
                 if envelope:
                     _, centre, _, _, depth = envelope
                     frame = min((t for direction, o, c, d, t in candidates
                                  if direction == k and abs(o - centre) < .009
-                                 and abs(c - a) < .03 and abs(d - b) < .03), default=thick)
+                                  and abs(c - a) < end_tolerance and abs(d - b) < end_tolerance), default=thick)
                     window.update(a=unproject(dot(start, u), centre, u),
                                   b=unproject(dot(end, u), centre, u), depth=round(depth, 3),
                                   frameDepth=round(frame, 3))
@@ -629,7 +647,8 @@ def review_glazing(candidates, number, doors, columns):
         else:
             # Unannotated curtain-layer runs are solid walls, including the
             # emergency-hall facade and the comprehensive clinic south wall.
-            masonry.append(span_box(window['a'], window['b'], .24 if window['outside'] else .18))
+            depth = window['depth'] if window.get('frameDepth') else .24
+            masonry.append(span_box(window['a'], window['b'], depth if window['outside'] else .18))
     if number == 2:
         masonry.append(box(*SAMPLING_COLUMN_CASE))
     cutouts = union_all([span_box(d['a'], d['b'], d['depth'] + .035) for d in doors])
@@ -965,7 +984,8 @@ def build_floor(page, number):
     wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages, doors)
     # LT1/LT2 centre lines belong to the stair guard, not a storey-high wall.
     # Retain all surrounding CAD walls, columns and the DT5 lift jambs.
-    wall = wall.difference(union_all([box(*s['separator']) for s in STAIRWELLS if 'separator' in s]))
+    stair_guards = union_all([box(*s['separator']) for s in STAIRWELLS if 'separator' in s])
+    wall = wall.difference(stair_guards)
     # Drop the precision model after snapping: other CAD assemblies retain
     # their measured precision and must not inherit this wall-only grid.
     wall = from_wkb(set_precision(wall, .002).wkb).simplify(.002, preserve_topology=True)
@@ -1027,7 +1047,8 @@ def build_floor(page, number):
             span_box(window['a'], window['b'], window['depth'] + .012),
             span_box(inner['a'], inner['b'], inner['depth'] + .012),
         ]).convex_hull.buffer(.002, join_style=2))
-    wall = wall.difference(union_all([*fire_cutouts, courtyard_open_leaf_cutout(lines, number)]))
+    open_leaf_cutout = courtyard_open_leaf_cutout(lines, number)
+    wall = wall.difference(union_all([*fire_cutouts, open_leaf_cutout]))
 
     # Recover original short outlines after the global room/precision passes.
     # Actual door, lift, glass and fire-window apertures take precedence. Do
@@ -1035,9 +1056,9 @@ def build_floor(page, number):
     short_returns = union_all(fills['short-wall-returns']).intersection(shell.buffer(.12))
     short_returns = short_returns.difference(union_all([
         columns, glass_region, partitions, final_passages, *window_patches,
-        *fire_cutouts, courtyard_open_leaf_cutout(lines, number),
+        *fire_cutouts, open_leaf_cutout,
         *[span_box(w['a'], w['b'], w['depth'] + .18) for w in service_windows],
-        *[box(*s['separator']) for s in STAIRWELLS if 'separator' in s],
+        stair_guards,
     ]))
     wall = union_all([wall, short_returns], grid_size=.001)
     # A 102 mm original assembly joint beside 建筑14 WALL2989 must also
@@ -1080,6 +1101,20 @@ def build_floor(page, number):
         # after wall joints/returns. Square ends retain the adjoining cross wall.
         wall = wall.difference(union_all([span_box(w['a'], w['b'], w['depth'] + .008) for w in screens]))
         windows += screens
+
+    # Parallel-face boxes stop at the shorter face. At a turn that omits the
+    # full outer corner (e.g. 建筑14 WALL1902/1994/1995 and 建筑16 WALL5751).
+    # Recover the same geometry throughout all three CAD sheets after cutouts.
+    wall_supports = union_all([columns, glass_region, partitions])
+    corner_cutouts = union_all([
+        wall_supports, final_passages, stair_guards, open_leaf_cutout, *fire_cutouts,
+        *[span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows],
+        *[span_box(w['a'], w['b'], w['depth'] + .18) for w in service_windows],
+        *[span_box(w['a'], w['b'], w['depth'] + .008) for w in screens],
+        union_all(measured_glass).buffer(.004, join_style=2),
+    ])
+    strokes = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]]
+    wall = restore_wall_junctions(wall, strokes, wall_supports, shell.buffer(.12), corner_cutouts)
 
     # 建筑15's clean-room inner contours are on 0 / PM-完成面. They
     # form the real thick walls, including the measured 400/300 mm corners.
