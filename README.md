@@ -1,10 +1,12 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.14.0](https://img.shields.io/badge/version-1.14.0-256d4a)](changelog.md#1140)
+[![版本 1.15.0](https://img.shields.io/badge/version-1.15.0-256d4a)](changelog.md#1150)
 
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院楼的第一人称建筑预览，使用 Three.js 展示科室布局、就医动线、导视、室内设备和住院楼框架。
 
 **离线试玩：下载 [`dist/index.html`](dist/index.html) 的原始文件，在 Chrome、Edge 或 Safari 中打开。** 场景、地图和材质已打包进同一个 HTML，无需安装 Node.js 或启动服务器。
+
+**1.15.0 完成住院楼 B1、4–16F 框架。** 统一楼层标高，保留通高天井和 7–15F 南槽镂空，按实拍处理 15、16F 北侧退台及东北窗列。可实际乘指定电梯到 B1，也可在楼层地图查看各框架层。见[图纸依据、对照图及验证](docs/ward-structure-review.md)。
 
 **1.14.0 完善实景外立面。** 三楼西南侧改为真正开敞的柱廊梁架；住院部4–15楼调整照片参照体量、凹入窗带、宽窄窗列和外墙材质。高层精确尺寸仍待立面图核定，1–3楼室内布局不变；前后对照与最终验收见[实景外立面复核](docs/photo-facade-review.md)。同时包含流式陈设可见性、加载恢复、触屏方向键布局和齐平柱面饰面修复。
 
