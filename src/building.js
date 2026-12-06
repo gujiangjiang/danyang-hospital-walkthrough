@@ -12,7 +12,7 @@ import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
-import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
+import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorHangers, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import stairs from './stairs.json';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
@@ -479,7 +479,10 @@ function doors(group, moving, floor, collision, signs, recesses) {
       const text = design.lettering && paired ? (s * outward < 0 ? '抢救' : '大厅') : '';
       const leaf = doorLeaf(pivot, design, leafX, leafWidth, leafHeight, text);
       if (medicalSize) leaf.position.y = medicalSize.bottom;
-      if (item.medicalSlide) medicalPullHandles(leaf, leafWidth, item.medicalSlide.direction, item.medicalSlide.face);
+      if (item.medicalSlide) {
+        medicalPullHandles(leaf, leafWidth, item.medicalSlide.direction, item.medicalSlide.face);
+        medicalDoorHangers(pivot, leafX, leafWidth, high, item.medicalSlide);
+      }
       const handleX = -s * (doorWidth - (glazed ? .038 : .105));
       if (item.type !== 'auto' && !item.medicalSlide) for (const normal of [-1, 1]) {
         if (glazed || sliding) {

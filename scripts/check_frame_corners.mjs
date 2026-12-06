@@ -28,10 +28,10 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
       if (item.medicalSlide && clinical?.polygons) {
         // Clinical sliders use the independent surface-mounted seal; their
         // deep original reveals are now finished as wall, not solid metal.
-        const { face, standoff } = item.medicalSlide, depth = item.depth / 2;
+        const { face } = item.medicalSlide, depth = item.depth / 2;
         for (const side of [-1, 1]) for (const inset of [-1, 1]) for (const normal of [-1, 1]) {
           const along = side * (edge.length / 2 + inset * .0081);
-          const offset = face * (depth + (normal === face ? standoff - .027 : 0));
+          const offset = face * (depth + (normal === face ? .012 : 0));
           surface(doorFrames, new THREE.Vector3(edge.x + edge.dx * along - edge.dz * offset,
             b.floor.y + high + .0121, edge.z + edge.dz * along + edge.dx * offset),
             new THREE.Vector3(-edge.dz * normal, 0, edge.dx * normal), `${b.floor.id}F/横拉门薄框`);

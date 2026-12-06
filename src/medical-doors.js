@@ -11,8 +11,11 @@ import { clinicalOpening } from './clinical-layout.js';
 const fitouts = [
   { floor: 1, at: [22.0495, 5.689], room: 'CT', direction: 1, face: 1, footSwitch: false },
   { floor: 1, at: [33.2695, 5.689], room: 'DR', direction: 1, face: 1, footSwitch: false },
-  // The east return projects 102 mm beyond the north doorway's wall face.
-  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1, standoff: .14, trackProjection: .102 },
+  // 建筑15: 1.520 m to the fire-door return. A 1.509 m panel parks
+  // 1 mm beyond the opening, leaving 10 mm before the projecting masonry.
+  // Only the overhead casing crosses the 102 mm return, not the panel.
+  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1,
+    overlap: .005, parkGap: .001, trackProjection: .102 },
   { floor: 2, at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: 1, switchGap: .17 },
   { floor: 2, at: [15.949, 35.399], room: 'DSA', direction: 1, face: -1 },
 ];
@@ -32,29 +35,32 @@ export function medicalDoorFitouts(floor) {
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
       medicalSlide: { direction: fitout.direction, face: fitout.face, footSwitch: fitout.footSwitch !== false,
         standoff: fitout.standoff ?? .055, switchGap: fitout.switchGap ?? .21,
+        overlap: fitout.overlap ?? .04, parkGap: fitout.parkGap ?? .02,
         trackProjection: fitout.trackProjection ?? 0 } } : item;
   });
 }
 
-export function medicalDoorDimensions(width, height = 0, { standoff = .055 } = {}) {
-  const overlap = .04, bottom = .008;
+export function medicalDoorDimensions(width, height = 0, { standoff = .055, overlap = .04, parkGap = .02 } = {}) {
+  const bottom = .008;
   const leafWidth = width + overlap * 2;
-  const travel = (width + leafWidth) / 2 + .02;
+  const travel = (width + leafWidth) / 2 + parkGap;
   // The casing covers the whole panel's swept width, with 30 mm beyond
   // both the closed and fully parked ends, including the door's overlap.
-  return { overlap, bottom, standoff, leafWidth, leafHeight: height + .025 - bottom,
+  return { overlap, bottom, standoff, parkGap, leafWidth, leafHeight: height + .025 - bottom,
     travel, trackLength: leafWidth + travel + .06 };
 }
 
 export function medicalDoorSeals(node, width, height, depth, fitout) {
-  const { bottom, standoff } = medicalDoorDimensions(width, height, fitout);
-  const normal = fitout.face * (depth / 2 + (standoff - .027) / 2);
+  const { bottom } = medicalDoorDimensions(width, height, fitout);
+  const sealDepth = .012;
+  const normal = fitout.face * (depth / 2 + sealDepth / 2);
   const top = height + .025;
   const frame = new THREE.Group();
   frame.name = '横拉门门边密封框';
+  frame.userData.medicalSeal = { depth: sealDepth };
   for (const side of [-1, 1]) block(frame, finish.doorFrame, side * (width / 2 + .012),
-    (top + bottom) / 2, normal, .026, top - bottom, standoff - .027);
-  block(frame, finish.doorFrame, 0, height + .0125, normal, width - .002, .025, standoff - .027);
+    (top + bottom) / 2, normal, .026, top - bottom, sealDepth);
+  block(frame, finish.doorFrame, 0, height + .0125, normal, width - .002, .025, sealDepth);
   node.add(frame);
 }
 
@@ -89,7 +95,7 @@ export function footSwitchRecesses(floor) {
 export function medicalDoorTrack(node, width, height, depth, fitout, warningTitle) {
   const { direction, face } = fitout;
   const { travel, trackLength: length } = medicalDoorDimensions(width, height, fitout);
-  const housingDepth = .12, halfDepth = housingDepth / 2;
+  const housingDepth = .15, halfDepth = housingDepth / 2;
   const track = new THREE.Group();
   track.name = '横拉门上导轨';
   track.position.set(direction * travel / 2, height + .135,
@@ -106,13 +112,14 @@ export function medicalDoorTrack(node, width, height, depth, fitout, warningTitl
     // The display face sits 11 mm behind the casing, over the doorway centre.
     // The casing terminates at the INNER cap faces. Previously the full-
     // length casing and caps rendered the same end/top/front surfaces twice.
-    block(track, finish.doorFrame, 0, 0, -.02, bodyLength, .21, .08);
-    block(track, finish.doorFrame, (left - bodyLength / 2) / 2, 0, .04, left + bodyLength / 2, .21, .04);
-    block(track, finish.doorFrame, (right + bodyLength / 2) / 2, 0, .04, bodyLength / 2 - right, .21, .04);
+    const frontDepth = .04, frontZ = halfDepth - frontDepth / 2;
+    block(track, finish.doorFrame, 0, 0, -frontDepth / 2, bodyLength, .21, housingDepth - frontDepth);
+    block(track, finish.doorFrame, (left - bodyLength / 2) / 2, 0, frontZ, left + bodyLength / 2, .21, frontDepth);
+    block(track, finish.doorFrame, (right + bodyLength / 2) / 2, 0, frontZ, bodyLength / 2 - right, .21, frontDepth);
     for (const side of [-1, 1]) block(track, finish.doorFrame, screenX,
-      side * (.21 + openingHeight) / 4, .04, openingWidth, (.21 - openingHeight) / 2, .04);
-    block(track, MAT.plasticDark, screenX, 0, .001, openingWidth, openingHeight, .008);
-    const screen = sign(track, screenX, 0, .028, 0, screenWidth, screenHeight, warningTitle, '',
+      side * (.21 + openingHeight) / 4, frontZ, openingWidth, (.21 - openingHeight) / 2, frontDepth);
+    block(track, MAT.plasticDark, screenX, 0, halfDepth - .059, openingWidth, openingHeight, .008);
+    const screen = sign(track, screenX, 0, halfDepth - .032, 0, screenWidth, screenHeight, warningTitle, '',
       { theme: warningTitle === '放射中' ? 'clinical' : 'emergency', kind: 'warning' });
     screen.name = `${warningTitle} · 轨道内嵌滚动屏`;
   } else block(track, finish.doorFrame, 0, 0, 0, bodyLength, .21, housingDepth);
@@ -123,6 +130,22 @@ export function medicalDoorTrack(node, width, height, depth, fitout, warningTitl
   }
   node.add(track);
   return track;
+}
+
+export function medicalDoorHangers(pivot, leafX, width, height, fitout) {
+  // The north casing clears the wall return independently. Short offset
+  // brackets connect its rear runner to the close-fitting panel below.
+  if (!fitout.trackProjection) return;
+  const runner = fitout.trackProjection + .024, panel = fitout.standoff;
+  const hangers = new THREE.Group();
+  hangers.name = '横拉门偏置吊架';
+  for (const side of [-1, 1]) {
+    const x = leafX + side * (width / 2 - .14);
+    block(hangers, MAT.steel, x, height + .035, fitout.face * panel, .034, .035, .018);
+    block(hangers, MAT.steel, x, height + .05, fitout.face * (panel + runner) / 2,
+      .034, .018, runner - panel + .018);
+  }
+  pivot.add(hangers);
 }
 
 export function medicalPullHandles(leaf, width, direction, face) {

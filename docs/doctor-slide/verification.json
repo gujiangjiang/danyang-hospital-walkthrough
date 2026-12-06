@@ -1,0 +1,575 @@
+{
+  "date": "2026-12-07",
+  "version": "1.16.15",
+  "cad": {
+    "source": "建筑15 / DOOR4874 / DOOR_FIRE4903",
+    "check": "python3 scripts/check_clinical_cad.py",
+    "passed": true,
+    "curves": 8,
+    "curveSamples": 328,
+    "originalDoorOpenings": 6,
+    "insets": 13
+  },
+  "doctorEntranceMetres": {
+    "openingWidth": 1.499,
+    "usableParkingWallLength": 1.52,
+    "oldLeafWidth": 1.579,
+    "oldParkedEndX": 4.791,
+    "oldSealDepth": 0.113,
+    "leafWidth": 1.509,
+    "overlapPerSide": 0.005,
+    "travel": 1.505,
+    "openGap": 0.001,
+    "parkedX": [
+      3.193,
+      4.702
+    ],
+    "wallReturnX": 4.712,
+    "wallReturnGap": 0.01,
+    "fireFrameX": 4.7065,
+    "fireFrameLateralGap": 0.0045,
+    "leafCentreFromWall": 0.055,
+    "leafThickness": 0.052,
+    "leafBackFromWall": 0.029,
+    "sealDepth": 0.012,
+    "trackDepth": 0.15,
+    "trackLength": 3.074,
+    "trackEndOverhang": 0.03
+  },
+  "devices": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 23700,
+          "trackSamples": 4785,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "sealProfiles": 15,
+          "adjacentDoorCombinations": 175,
+          "adjacentMeshPairs": 56700,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 0,
+          "towerWindows": 0,
+          "surfaceRays": 5372
+        }
+      },
+      "baselineCollisionWitness": {
+        "oldPanelX": 4.75,
+        "oldPanelNormalRange": [
+          24.426,
+          24.494
+        ],
+        "fireFrameHit": [
+          4.75,
+          5.6,
+          24.47949981689453
+        ],
+        "oldSealDepth": 0.113,
+        "newSealDepth": 0.012
+      },
+      "clinical": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 86032,
+        "portableVertices": 242226,
+        "heightAwarePedals": 6
+      },
+      "streaming": {
+        "floorVisits": [
+          1,
+          2,
+          3,
+          1,
+          2
+        ],
+        "releasedAndRebuilt": true,
+        "dimensionsMatchFullScene": true,
+        "measuredSlides": [
+          {
+            "floor": 1,
+            "at": [
+              22.0495,
+              5.689
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5830000000000002,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8215,
+              2.318,
+              0.1055
+            ],
+            "trackMax": [
+              2.3845,
+              2.54,
+              0.2555
+            ]
+          },
+          {
+            "floor": 1,
+            "at": [
+              33.2695,
+              5.689
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5789999999999953,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8195,
+              2.318,
+              0.1055
+            ],
+            "trackMax": [
+              2.3785,
+              2.54,
+              0.2555
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              2.4425,
+              24.691
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5090000000000001,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.7845,
+              2.238,
+              -0.347
+            ],
+            "trackMax": [
+              2.2895,
+              2.46,
+              -0.197
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              1.1475,
+              31.001
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5790000000000002,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8195,
+              2.238,
+              0.093
+            ],
+            "trackMax": [
+              2.3785,
+              2.46,
+              0.243
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              15.949,
+              35.399
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.581999999999999,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.821,
+              2.238,
+              -0.245
+            ],
+            "trackMax": [
+              2.383,
+              2.46,
+              -0.095
+            ]
+          }
+        ]
+      },
+      "offline": {
+        "directFileOpen": true,
+        "developmentInterfaceAbsent": true,
+        "mapJumps": [
+          {
+            "floor": 1,
+            "name": "CT 检查室"
+          },
+          {
+            "floor": 1,
+            "name": "DR 检查室"
+          },
+          {
+            "floor": 2,
+            "name": "急诊手术室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "DSA"
+          },
+          {
+            "floor": 2,
+            "name": "DSA 控制室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          }
+        ],
+        "northDoorWalking": [
+          {
+            "doorMode": "manual",
+            "inside": {
+              "x": 2.3980496787241066,
+              "z": 25.330553748779877,
+              "yaw": 3.1415928284188954
+            },
+            "outside": {
+              "x": 2.398049432598185,
+              "z": 23.922745072767686,
+              "yaw": 3.1415928284188954
+            }
+          },
+          {
+            "doorMode": "auto",
+            "inside": {
+              "x": 2.3793326732520512,
+              "z": 25.32930013225652,
+              "yaw": 3.1415928284188954
+            },
+            "outside": {
+              "x": 2.3793324270841794,
+              "z": 23.92125154554742,
+              "yaw": 3.1415928284188954
+            }
+          }
+        ],
+        "manualInput": "E key",
+        "movementInput": "W/S keys"
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 23700,
+          "trackSamples": 4785,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "sealProfiles": 15,
+          "adjacentDoorCombinations": 175,
+          "adjacentMeshPairs": 56700,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 0,
+          "towerWindows": 0,
+          "surfaceRays": 5372
+        }
+      },
+      "baselineCollisionWitness": {
+        "oldPanelX": 4.75,
+        "oldPanelNormalRange": [
+          24.426,
+          24.494
+        ],
+        "fireFrameHit": [
+          4.75,
+          5.6,
+          24.47949981689453
+        ],
+        "oldSealDepth": 0.113,
+        "newSealDepth": 0.012
+      },
+      "clinical": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 86032,
+        "portableVertices": 242226,
+        "heightAwarePedals": 6
+      },
+      "streaming": {
+        "floorVisits": [
+          1,
+          2,
+          3,
+          1,
+          2
+        ],
+        "releasedAndRebuilt": true,
+        "dimensionsMatchFullScene": true,
+        "measuredSlides": [
+          {
+            "floor": 1,
+            "at": [
+              22.0495,
+              5.689
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5830000000000002,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8215,
+              2.318,
+              0.1055
+            ],
+            "trackMax": [
+              2.3845,
+              2.54,
+              0.2555
+            ]
+          },
+          {
+            "floor": 1,
+            "at": [
+              33.2695,
+              5.689
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5789999999999953,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8195,
+              2.318,
+              0.1055
+            ],
+            "trackMax": [
+              2.3785,
+              2.54,
+              0.2555
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              2.4425,
+              24.691
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5090000000000001,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.7845,
+              2.238,
+              -0.347
+            ],
+            "trackMax": [
+              2.2895,
+              2.46,
+              -0.197
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              1.1475,
+              31.001
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.5790000000000002,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.8195,
+              2.238,
+              0.093
+            ],
+            "trackMax": [
+              2.3785,
+              2.46,
+              0.243
+            ]
+          },
+          {
+            "floor": 2,
+            "at": [
+              15.949,
+              35.399
+            ],
+            "left": 0.03,
+            "right": 0.03,
+            "leafWidth": 1.581999999999999,
+            "standoff": 0.055,
+            "sealDepth": 0.012,
+            "trackMin": [
+              -0.821,
+              2.238,
+              -0.245
+            ],
+            "trackMax": [
+              2.383,
+              2.46,
+              -0.095
+            ]
+          }
+        ]
+      },
+      "offline": {
+        "directFileOpen": true,
+        "developmentInterfaceAbsent": true,
+        "mapJumps": [
+          {
+            "floor": 1,
+            "name": "CT 检查室"
+          },
+          {
+            "floor": 1,
+            "name": "DR 检查室"
+          },
+          {
+            "floor": 2,
+            "name": "急诊手术室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "DSA"
+          },
+          {
+            "floor": 2,
+            "name": "DSA 控制室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          }
+        ],
+        "northDoorWalking": [
+          {
+            "doorMode": "manual",
+            "inside": {
+              "x": 2.3847014183564994,
+              "z": 25.341725504814505,
+              "yaw": 3.141592539685984
+            },
+            "outside": {
+              "x": 2.3847015823504876,
+              "z": 23.90196685330057,
+              "yaw": 3.141592539685984
+            }
+          },
+          {
+            "doorMode": "auto",
+            "inside": {
+              "x": 2.3778766436123533,
+              "z": 25.344582704513865,
+              "yaw": 3.141592539685984
+            },
+            "outside": {
+              "x": 2.377876807383423,
+              "z": 23.906781198581513,
+              "yaw": 3.141592539685984
+            }
+          }
+        ],
+        "manualInput": "touch interaction button",
+        "movementInput": "touch direction buttons"
+      },
+      "errors": []
+    }
+  ],
+  "productionBuild": {
+    "singleFile": true,
+    "cloudflareArtifactCheck": true,
+    "sha256": "ae67dd65a0475e3066963845ad8da8121d513651f5112c327f068dfe15372c54",
+    "javascriptFingerprint": "index-BfCZquYj.js"
+  },
+  "sourceSha256": {
+    "src/medical-doors.js": "6718c26a82ce4fa801b93daaaea5d3a3dd1769cc2cfb95b8997117cfcbf82eb5",
+    "src/building.js": "fccfeed796f0d1d1f4afb17a7f98da22406fd0eb9963e18feb6afe96dd88fd37",
+    "scripts/check_medical_doors.mjs": "4c887695fb87c959daf0ed9168237c7164e1bb7e63f0f4b0a63518974415f6fe",
+    "scripts/check_frame_corners.mjs": "72eb7d49fa9efac058174b29a786ca33825b0c4f0635b6b625e0b186bb239bcb"
+  }
+}
