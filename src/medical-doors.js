@@ -11,7 +11,8 @@ import { clinicalOpening } from './clinical-layout.js';
 const fitouts = [
   { floor: 1, at: [22.0495, 5.689], room: 'CT', direction: 1, face: 1, footSwitch: false },
   { floor: 1, at: [33.2695, 5.689], room: 'DR', direction: 1, face: 1, footSwitch: false },
-  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1, standoff: .14 },
+  // The east return projects 102 mm beyond the north doorway's wall face.
+  { floor: 2, at: [2.4425, 24.691], room: '急诊手术室', direction: 1, face: -1, standoff: .14, trackProjection: .102 },
   { floor: 2, at: [1.1475, 31.001], room: '急诊手术室', direction: 1, face: 1, switchGap: .17 },
   { floor: 2, at: [15.949, 35.399], room: 'DSA', direction: 1, face: -1 },
 ];
@@ -30,7 +31,8 @@ export function medicalDoorFitouts(floor) {
     const fitout = fitouts.find(({ at, floor: id }) => id === floor.id && Math.hypot(at[0] - edge.x, at[1] - edge.z) < .002);
     return fitout ? { ...item, type: 'slide', pair: false, room: fitout.room,
       medicalSlide: { direction: fitout.direction, face: fitout.face, footSwitch: fitout.footSwitch !== false,
-        standoff: fitout.standoff ?? .055, switchGap: fitout.switchGap ?? .21 } } : item;
+        standoff: fitout.standoff ?? .055, switchGap: fitout.switchGap ?? .21,
+        trackProjection: fitout.trackProjection ?? 0 } } : item;
   });
 }
 
@@ -38,10 +40,10 @@ export function medicalDoorDimensions(width, height = 0, { standoff = .055 } = {
   const overlap = .04, bottom = .008;
   const leafWidth = width + overlap * 2;
   const travel = (width + leafWidth) / 2 + .02;
-  // Rollers sit 140 mm in from the panel ends. Cover their full travel plus
-  // 30 mm at each rail end, without sending the casing through a wall return.
+  // The casing covers the whole panel's swept width, with 30 mm beyond
+  // both the closed and fully parked ends, including the door's overlap.
   return { overlap, bottom, standoff, leafWidth, leafHeight: height + .025 - bottom,
-    travel, trackLength: leafWidth + travel - .28 + .06 };
+    travel, trackLength: leafWidth + travel + .06 };
 }
 
 export function medicalDoorSeals(node, width, height, depth, fitout) {
@@ -87,11 +89,13 @@ export function footSwitchRecesses(floor) {
 export function medicalDoorTrack(node, width, height, depth, fitout, warningTitle) {
   const { direction, face } = fitout;
   const { travel, trackLength: length } = medicalDoorDimensions(width, height, fitout);
+  const housingDepth = .12, halfDepth = housingDepth / 2;
   const track = new THREE.Group();
   track.name = '横拉门上导轨';
-  track.position.set(direction * travel / 2, height + .135, face * (depth / 2 + .094));
+  track.position.set(direction * travel / 2, height + .135,
+    face * (depth / 2 + (fitout.trackProjection ?? 0) + .004 + halfDepth));
   track.rotation.y = face < 0 ? Math.PI : 0;
-  track.userData.medicalTrack = { length, height: .21, depth: .18 };
+  track.userData.medicalTrack = { length, height: .21, depth: housingDepth };
   const cap = .025, bodyLength = length - cap * 2;
   if (warningTitle) {
     const screenX = -direction * travel / 2 * face;
@@ -102,19 +106,19 @@ export function medicalDoorTrack(node, width, height, depth, fitout, warningTitl
     // The display face sits 11 mm behind the casing, over the doorway centre.
     // The casing terminates at the INNER cap faces. Previously the full-
     // length casing and caps rendered the same end/top/front surfaces twice.
-    block(track, finish.doorFrame, 0, 0, -.035, bodyLength, .21, .11);
-    block(track, finish.doorFrame, (left - bodyLength / 2) / 2, 0, .055, left + bodyLength / 2, .21, .07);
-    block(track, finish.doorFrame, (right + bodyLength / 2) / 2, 0, .055, bodyLength / 2 - right, .21, .07);
+    block(track, finish.doorFrame, 0, 0, -.02, bodyLength, .21, .08);
+    block(track, finish.doorFrame, (left - bodyLength / 2) / 2, 0, .04, left + bodyLength / 2, .21, .04);
+    block(track, finish.doorFrame, (right + bodyLength / 2) / 2, 0, .04, bodyLength / 2 - right, .21, .04);
     for (const side of [-1, 1]) block(track, finish.doorFrame, screenX,
-      side * (.21 + openingHeight) / 4, .055, openingWidth, (.21 - openingHeight) / 2, .07);
-    block(track, MAT.plasticDark, screenX, 0, .031, openingWidth, openingHeight, .008);
-    const screen = sign(track, screenX, 0, .058, 0, screenWidth, screenHeight, warningTitle, '',
+      side * (.21 + openingHeight) / 4, .04, openingWidth, (.21 - openingHeight) / 2, .04);
+    block(track, MAT.plasticDark, screenX, 0, .001, openingWidth, openingHeight, .008);
+    const screen = sign(track, screenX, 0, .028, 0, screenWidth, screenHeight, warningTitle, '',
       { theme: warningTitle === '放射中' ? 'clinical' : 'emergency', kind: 'warning' });
     screen.name = `${warningTitle} · 轨道内嵌滚动屏`;
-  } else block(track, finish.doorFrame, 0, 0, 0, bodyLength, .21, .18);
+  } else block(track, finish.doorFrame, 0, 0, 0, bodyLength, .21, housingDepth);
   block(track, MAT.steel, 0, -.111, 0, bodyLength - .005, .012, .055);
   for (const end of [-1, 1]) {
-    const panel = block(track, finish.frame, end * (length - cap) / 2, 0, 0, cap, .21, .18);
+    const panel = block(track, finish.frame, end * (length - cap) / 2, 0, 0, cap, .21, housingDepth);
     panel.userData.medicalTrackCap = true;
   }
   node.add(track);

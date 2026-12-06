@@ -308,7 +308,8 @@ export function wayfinding(group, floor, decks) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
       for (const side of [-1, 1]) {
-        const cover = sliding ? medicalDoorDimensions(edge.length).overlap + .02 : 0;
+        // Include the track's 30 mm overhang and the sign's wider brackets.
+        const cover = sliding ? medicalDoorDimensions(edge.length).overlap + .07 : 0;
         for (const gap of [.20, .34, .48, .62].map(value => value + cover)) {
           const x = edge.x + edge.dx * side * (edge.length / 2 + gap) + nx * ((edge.depth || .18) / 2 + .045);
           const z = edge.z + edge.dz * side * (edge.length / 2 + gap) + nz * ((edge.depth || .18) / 2 + .045);

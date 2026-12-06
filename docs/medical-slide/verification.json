@@ -1,0 +1,294 @@
+{
+  "date": "2026-12-07",
+  "cad": "python3 scripts/check_clinical_cad.py passed: 8 arcs, 328 curve samples, 6 door openings, 13 insets",
+  "devices": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 375,
+          "trackSamples": 4821,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 5,
+          "towerWindows": 458,
+          "surfaceRays": 12780
+        },
+        "glass": {
+          "leaf": 27,
+          "vision": 296,
+          "transom": 21,
+          "raySamples": 2064,
+          "openStates": 6
+        }
+      },
+      "errors": [],
+      "clinical": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 86032,
+        "portableVertices": 242226,
+        "heightAwarePedals": 6
+      },
+      "streaming": {
+        "floorVisits": [
+          1,
+          2,
+          3,
+          1,
+          2
+        ],
+        "releasedAndRebuilt": true,
+        "trackBoundsMatchFullScene": true,
+        "measuredOverhangMetres": 0.03,
+        "doorsPerRound": 5
+      },
+      "offline": {
+        "directFileOpen": true,
+        "developmentInterfaceAbsent": true,
+        "mapJumps": [
+          {
+            "floor": 1,
+            "name": "CT 检查室"
+          },
+          {
+            "floor": 1,
+            "name": "DR 检查室"
+          },
+          {
+            "floor": 2,
+            "name": "急诊手术室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "DSA"
+          },
+          {
+            "floor": 2,
+            "name": "DSA 控制室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          }
+        ],
+        "northOperatingDoorWalking": [
+          {
+            "doorMode": "manual",
+            "inside": {
+              "x": 2.3685229760580597,
+              "z": 25.326148206281516,
+              "yaw": 3.1415928284188954
+            },
+            "outside": {
+              "x": 2.3685227301271112,
+              "z": 23.919454796256993,
+              "yaw": 3.1415928284188954
+            }
+          },
+          {
+            "doorMode": "auto",
+            "inside": {
+              "x": 2.3719666076112986,
+              "z": 25.327451002978787,
+              "yaw": 3.1415928284188954
+            },
+            "outside": {
+              "x": 2.371966362262654,
+              "z": 23.924088318969137,
+              "yaw": 3.1415928284188954
+            }
+          }
+        ],
+        "manualInput": "E key",
+        "movementInput": "W/S keys",
+        "lookInput": "mouse drag"
+      }
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "checks": {
+        "medical": {
+          "doors": 5,
+          "handles": 10,
+          "handleVertices": 1320,
+          "recesses": 6,
+          "recessRays": 54,
+          "walkingSamples": 330,
+          "footModes": 12,
+          "footApproaches": 6,
+          "parkingSamples": 375,
+          "trackSamples": 4821,
+          "trackOverhangs": 10,
+          "revealFinishRays": 27,
+          "closedCoverRays": 90,
+          "casingSurfaceRays": 200,
+          "stickerFaceRays": 10,
+          "radiationStickers": 5,
+          "washSwingModes": 2,
+          "dsaSwingModes": 2,
+          "greenDisplays": 5,
+          "displayRays": 45
+        },
+        "rendering": {
+          "tracks": 5,
+          "frames": 90,
+          "capPixels": 810,
+          "conflictingPixels": 0
+        },
+        "corners": {
+          "doors": 310,
+          "windows": 168,
+          "glazedLeaves": 27,
+          "stairDoors": 5,
+          "towerWindows": 458,
+          "surfaceRays": 12780
+        },
+        "glass": {
+          "leaf": 27,
+          "vision": 296,
+          "transom": 21,
+          "raySamples": 2064,
+          "openStates": 6
+        }
+      },
+      "errors": [],
+      "clinical": {
+        "rooms": 2,
+        "wallSections": 8,
+        "cornerRays": 56,
+        "coveRays": 150,
+        "insets": 13,
+        "insetVertices": 86032,
+        "portableVertices": 242226,
+        "heightAwarePedals": 6
+      },
+      "streaming": {
+        "floorVisits": [
+          1,
+          2,
+          3,
+          1,
+          2
+        ],
+        "releasedAndRebuilt": true,
+        "trackBoundsMatchFullScene": true,
+        "measuredOverhangMetres": 0.03,
+        "doorsPerRound": 5
+      },
+      "offline": {
+        "directFileOpen": true,
+        "developmentInterfaceAbsent": true,
+        "mapJumps": [
+          {
+            "floor": 1,
+            "name": "CT 检查室"
+          },
+          {
+            "floor": 1,
+            "name": "DR 检查室"
+          },
+          {
+            "floor": 2,
+            "name": "急诊手术室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "DSA"
+          },
+          {
+            "floor": 2,
+            "name": "DSA 控制室"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          },
+          {
+            "floor": 2,
+            "name": "刷手准备"
+          }
+        ],
+        "northOperatingDoorWalking": [
+          {
+            "doorMode": "manual",
+            "inside": {
+              "x": 2.3960425235251392,
+              "z": 25.349981597625455,
+              "yaw": 3.141592539685984
+            },
+            "outside": {
+              "x": 2.3960426875357825,
+              "z": 23.910076777690644,
+              "yaw": 3.141592539685984
+            }
+          },
+          {
+            "doorMode": "auto",
+            "inside": {
+              "x": 2.3967317601520577,
+              "z": 25.339054422684683,
+              "yaw": 3.141592539685984
+            },
+            "outside": {
+              "x": 2.3967319218372154,
+              "z": 23.919565825666993,
+              "yaw": 3.141592539685984
+            }
+          }
+        ],
+        "manualInput": "touch interaction button",
+        "movementInput": "touch direction buttons",
+        "lookInput": "touch drag"
+      }
+    }
+  ],
+  "productionBuild": {
+    "singleFile": true,
+    "cloudflareArtifactCheck": true
+  }
+}

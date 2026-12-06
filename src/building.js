@@ -397,6 +397,13 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const screenFrame = glazedOpening && item.type !== 'entrance' ? finish.frame : frame;
     if (clinical?.polygons) {
       for (const polygon of clinical.polygons) {
+        if (item.medicalSlide) {
+          // Surface-mounted sliding doors already have a separate perimeter
+          // seal. Keep the deep/curved masonry reveal in the wall finish;
+          // extruding the whole opening as metal makes a bulky second frame.
+          cladOpening(group, clinicalFinish, polygon, high, wallTop, facade);
+          continue;
+        }
         const faces = enclosureFaces(polygon, facade).map(face => ({ ...face,
           clinical: clinicalWallFace(floor, face.a, face.b) }));
         drawSides(group, faces, top, wallTop, MAT.wall);
@@ -443,13 +450,14 @@ function doors(group, moving, floor, collision, signs, recesses) {
       const bodyDepth = jamb ? jamb.far - jamb.near : liningDepth;
       const x = edge.x - edge.dz * offset + edge.dx * l;
       const z = edge.z + edge.dx * offset + edge.dz * l;
-      if (clinical?.polygons) block(group, frame, x + edge.dx * s * jambFace / 4,
+      if (clinical?.polygons && !item.medicalSlide) block(group, frame, x + edge.dx * s * jambFace / 4,
         high + jambFace / 2, z + edge.dz * s * jambFace / 4,
         jambFace / 2, jambFace, bodyDepth + .011, edge.yaw);
       const key = String(index ? item.b : item.a);
       if (jambs.has(key)) return;
       jambs.add(key);
-      block(group, frame, x, jambTop / 2, z, jambFace, jambTop, bodyDepth + .011, edge.yaw);
+      if (!clinical?.polygons || !item.medicalSlide)
+        block(group, frame, x, jambTop / 2, z, jambFace, jambTop, bodyDepth + .011, edge.yaw);
       collision.add([rectangle(x, z, jambFace, bodyDepth, edge.yaw)]);
     });
 

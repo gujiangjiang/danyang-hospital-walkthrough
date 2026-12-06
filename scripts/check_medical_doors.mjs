@@ -1,3 +1,6 @@
+import { clinicalOpening } from '../src/clinical-layout.js';
+import { clinicalFinish } from '../src/clinical-shell.js';
+
 // Run in the actual browser scene, after batching and with both door modes.
 export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -12,7 +15,8 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     '手术室、DSA主门、CT及DR须有5樘外侧横拉门，手术室及DSA主门保留6处脚踏槽');
   assert(radiationStickers === assemblies.length, '五樘横拉门仅在房间外侧各贴一张电离辐射标志');
   const counts = { doors: 0, handles: 0, handleVertices: 0, recesses: 0, recessRays: 0,
-    walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0, closedCoverRays: 0, casingSurfaceRays: 0, stickerFaceRays: 0 };
+    walkingSamples: 0, footModes: 0, footApproaches: 0, parkingSamples: 0, trackSamples: 0,
+    trackOverhangs: 0, revealFinishRays: 0, closedCoverRays: 0, casingSurfaceRays: 0, stickerFaceRays: 0 };
   const close = door => { door.hold = 0; door.update(10, null, 'manual'); };
   for (const world of h.built) for (const door of world.doors) close(door);
   h.scene.updateMatrixWorld(true);
@@ -113,6 +117,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     // Check the installed exterior skin. Drawing order or polygon offsets
     // would hide, rather than remove, overlapping end-cap/casing faces.
     const length = track.userData.medicalTrack.length;
+    const halfDepth = track.userData.medicalTrack.depth / 2;
     const uniqueSkin = (point, normal) => {
       const target = track.localToWorld(point);
       const n = normal.transformDirection(track.matrixWorld);
@@ -123,17 +128,20 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
       counts.casingSurfaceRays++;
     };
     for (const end of [-1, 1]) {
-      for (const y of [-.075, .013, .075]) for (const z of [-.07, -.011, .055, .08])
+      for (const y of [-.075, .013, .075]) for (const z of [-.04, -.011, .025, .05])
         uniqueSkin(new THREE.Vector3(end * length / 2, y, z), new THREE.Vector3(end, 0, 0));
       for (const x of [.006, .013, .021, .04]) {
-        uniqueSkin(new THREE.Vector3(end * (length / 2 - x), .013, .09), new THREE.Vector3(0, 0, 1));
+        uniqueSkin(new THREE.Vector3(end * (length / 2 - x), .013, halfDepth), new THREE.Vector3(0, 0, 1));
         uniqueSkin(new THREE.Vector3(end * (length / 2 - x), .105, -.01), new THREE.Vector3(0, 1, 0));
       }
     }
-    for (const x of [-.44, -.22, 0, .22, .44]) for (const y of [-.08, 0, .08]) {
-      const from = track.localToWorld(new THREE.Vector3(x * track.userData.medicalTrack.length, y, .089));
+    // Include the ends and the wall return; sparse interior samples missed
+    // the old casing embedded in the north operating-room wall projection.
+    const railSteps = Math.ceil(length / .01);
+    for (let i = 0; i <= railSteps; i++) for (const y of [-.08, 0, .08]) {
+      const from = track.localToWorld(new THREE.Vector3((i / railSteps - .5) * (length - .002), y, halfDepth - .001));
       const inward = new THREE.Vector3(0, 0, -1).transformDirection(track.matrixWorld);
-      assert(!new THREE.Raycaster(from, inward, 0, .178).intersectObject(b.group.children[0], true)
+      assert(!new THREE.Raycaster(from, inward, 0, halfDepth * 2 - .002).intersectObject(b.group.children[0], true)
         .some(hit => !hit.object.material.transparent), '室外轨道穿入墙柱或设备：' + door.label);
       counts.trackSamples++;
     }
@@ -156,6 +164,24 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     const parkedBox = new THREE.Box3().setFromObject(leaf).applyMatrix4(node.matrixWorld.clone().invert());
     assert(direction > 0 ? parkedBox.min.x >= width / 2 + .019 : parkedBox.max.x <= -width / 2 - .019,
       '加宽后的门扇全开时仍须完全离开原门洞');
+    const sweptLeft = Math.min(closedBox.min.x, parkedBox.min.x), sweptRight = Math.max(closedBox.max.x, parkedBox.max.x);
+    for (const margin of [sweptLeft - localBox.min.x, localBox.max.x - sweptRight]) {
+      assert(margin >= .029 && margin <= .04, '顶部轨道须比门板完整开闭范围两端各长约30mm：' + door.label);
+      counts.trackOverhangs++;
+    }
+    const clinical = clinicalOpening(b.floor, item);
+    if (clinical?.polygons) {
+      // Inspect the actual soffit across the original wall depth. A grey
+      // solid extrusion would make a 380–500 mm metal lintel here again.
+      for (const t of [.15, .5, .85]) for (const depthFraction of [.13, .5, .87]) {
+        const along = (t - .5) * width, offset = clinical.near + (clinical.far - clinical.near) * depthFraction;
+        const from = node.localToWorld(new THREE.Vector3(along, height - .10, offset));
+        const hit = new THREE.Raycaster(from, new THREE.Vector3(0, 1, 0), 0, .15).intersectObject(b.group.children[0], true)[0];
+        assert(hit && hit.object.material === clinicalFinish && Math.abs(hit.point.y - b.floor.y - height) < .001,
+          '加厚门洞上返口应为原墙面饰面，不能由整块金属门套覆盖：' + door.label);
+        counts.revealFinishRays++;
+      }
+    }
     for (const handle of handles) handle.traverse(mesh => {
       if (!mesh.isMesh) return;
       const positions = mesh.geometry.attributes.position;
@@ -255,7 +281,7 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     for (const x of [-.32, 0, .32]) for (const y of [-.04, 0, .04]) {
       const surface = o.localToWorld(new THREE.Vector3(x, y, .021));
       const casing = track.worldToLocal(surface.clone());
-      assert(Math.abs(.09 - casing.z - .011) < .001, '屏面须实际凹入轨道外壳11mm');
+      assert(Math.abs(track.userData.medicalTrack.depth / 2 - casing.z - .011) < .001, '屏面须实际凹入轨道外壳11mm');
       const hit = new THREE.Raycaster(surface.clone().addScaledVector(faceNormal, .10), faceNormal.clone().negate(), 0, .115)
         .intersectObject(world.group, true)[0];
       assert(hit && hit.point.distanceTo(surface) < .001 && hit.object.material.map,
