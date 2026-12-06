@@ -1,0 +1,117 @@
+{
+  "version": "1.15.2",
+  "geometryCommit": "f9f18f7",
+  "browser": "Chrome/158.0.8127.108",
+  "dataRebuilt": true,
+  "standardChecks": [
+    "scripts/check_plans.py",
+    "scripts/check_scene.py",
+    "scripts/check_stair_cad.py",
+    "scripts/check_courtyard.py",
+    "scripts/check_columns.py",
+    "scripts/check_windows.py",
+    "scripts/check_glazing_junctions.py",
+    "scripts/check_photo_facade_cad.py",
+    "scripts/check_exterior_cad.py",
+    "scripts/check_navigation.mjs",
+    "scripts/check_resources.mjs",
+    "scripts/check_input.mjs"
+  ],
+  "browserChecks": {
+    "desktop": {
+      "facade": {
+        "floors": 13,
+        "windows": 458,
+        "solidBands": 916,
+        "cornerRays": 1884,
+        "roofSamples": 6,
+        "lightwellRays": 4,
+        "courtFloorRays": 4,
+        "southSlotRays": 54,
+        "beamRays": 9,
+        "beamSectionRays": 27,
+        "windowAxes": 360,
+        "northReturns": 11,
+        "northeastRays": 52,
+        "westRays": 72,
+        "northwestRays": 39,
+        "southeastRays": 36,
+        "basementWestRays": 3,
+        "views": 1,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "stairs": {
+        "stairRoutes": 6,
+        "stairSteps": 6728,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      },
+      "offlineRoomJumps": 55,
+      "uncaughtExceptions": 0
+    },
+    "touchEmulation": {
+      "facade": {
+        "floors": 13,
+        "windows": 458,
+        "solidBands": 916,
+        "cornerRays": 1884,
+        "roofSamples": 6,
+        "lightwellRays": 4,
+        "courtFloorRays": 4,
+        "southSlotRays": 54,
+        "beamRays": 9,
+        "beamSectionRays": 27,
+        "windowAxes": 360,
+        "northReturns": 11,
+        "northeastRays": 52,
+        "westRays": 72,
+        "northwestRays": 39,
+        "southeastRays": 36,
+        "basementWestRays": 3,
+        "views": 1,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "stairs": {
+        "stairRoutes": 6,
+        "stairSteps": 6728,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      },
+      "offlineRoomJumps": 55,
+      "uncaughtExceptions": 0
+    }
+  },
+  "groundWalking": {
+    "courtyardSamples": 156,
+    "courtyardElevation": -0.023,
+    "lt3FlatFloorSamples": 352
+  },
+  "sha256": {
+    "src/plan-data.json": "e936b898f00780da8d68bba60072c2efb6049f60e8773120392f045c12edec87",
+    "src/ward-structure.json": "2764200feac2eddf580ab011847e90fc9c8585ef7830a34a27425d0558986579",
+    "src/stairs.json": "dcb8e5221adef33e3c391c5fa8be31b6136746fd54efe3f97c105f7821abf2f3",
+    "dist/index.html": "4805501d79670bd130b614551bcf06bfb8e3d5941e6ef95045405438084ee5f7"
+  }
+}
