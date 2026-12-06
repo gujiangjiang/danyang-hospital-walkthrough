@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 export { infusionChair, ivPole } from './infusion-furniture.js';
+export { benchRow, benchRowSize } from './waiting-benches.js';
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';
 import { finishEquipment } from './clinical-models.js';
@@ -357,21 +358,6 @@ export function roundStool() {
   put(g, cyl(.175, .06, MAT.fabricTeal, 24), 0, .45, 0);
   for (const x of [-.092, .092]) for (const z of [-.092, .092]) {
     put(g, cyl(.014, .42, MAT.steel, 12), x, .21, z);
-  }
-  return g;
-}
-
-export function benchRow(n = 4, { color = MAT.fabricTeal } = {}) {
-  const g = new THREE.Group();
-  const seatW = 0.52;
-  for (let i = 0; i < n; i++) {
-    put(g, box(seatW - 0.05, 0.07, 0.44, color), (i - (n - 1) / 2) * seatW, 0.45, 0);
-    put(g, box(seatW - 0.05, 0.4, 0.06, color), (i - (n - 1) / 2) * seatW, 0.68, -0.19);
-  }
-  const len = n * seatW;
-  put(g, box(len, 0.05, 0.06, MAT.aluminium), 0, 0.28, 0.16);
-  for (const s of [-1, 1]) {
-    put(g, box(0.06, 0.44, 0.5, MAT.aluminium), s * (len / 2 - 0.03), 0.22, 0);
   }
   return g;
 }

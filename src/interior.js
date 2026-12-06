@@ -464,7 +464,7 @@ function showcase(rig, floor) {
     // Continue the reception aisle axis through its wider lift-lobby junction.
     banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 42, z: 22.38 });
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
-    for (const z of [38.73, 40.47, 42.40]) fixed(() => prop.benchRow(7, { color: MAT.fabricTeal }), 11.17, z, Math.PI, [3.64, .50]);
+    for (const z of [38.73, 40.47, 42.40]) fixed(() => prop.benchRow(2), 11.17, z, Math.PI, prop.benchRowSize(2));
     fixed(prop.selfKiosk, 18.82, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.62, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.58, 43.41, Math.PI, [.61, .55]);
@@ -474,8 +474,9 @@ function showcase(rig, floor) {
     fixed(prop.plant, 9.22, 36.36, 0, [.51, .52]);
     fixed(prop.binPair, 14.37, 43.35, 0, [.72, .34]);
     fixed(prop.sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
-    fixed(() => prop.benchRow(3), 34.02, 17.83, TURN, [1.60, .52]);
-    for (const z of [24.05, 27.08]) fixed(() => prop.benchRow(4, { color: MAT.fabricGrey }), 35.13, z, TURN, [2.10, .55]);
+    fixed(prop.benchRow, 34.02, 17.83, TURN, prop.benchRowSize());
+    // Keep the treatment entrance clear and offset its south bench past the column face.
+    for (const [x, z] of [[35.45, 25.25], [35.13, 27.08]]) fixed(prop.benchRow, x, z, TURN, prop.benchRowSize());
     for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
     fixed(prop.wheelchair, 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
@@ -729,7 +730,7 @@ function fitRooms(rig, floor, furnishedClinics) {
       case 'locker':
         fitted = put(prop.lockers(4), service, [1.69, .48], Math.PI);
         put(prop.lockers(3), tall, [1.26, .47], TURN);
-        put(prop.benchRow(2, { color: MAT.fabricGrey }), [[.22, .29], [0, 0]], [1.05, .50]);
+        put(prop.benchRow(), [[.22, .29], [0, 0]], prop.benchRowSize());
         break;
       case 'duty': {
         const layout = dutyLayouts.find(p => p.floor === floor.id && poly && inPolygon(poly, ...p.anchor));
