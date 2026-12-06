@@ -1,6 +1,7 @@
 {
   "baseline": "2054c1e",
   "geometryCommit": "e6b345a",
+  "releaseCommit": "51410c8",
   "date": "2026-12-06",
   "browser": "Chrome/158.0.8127.108",
   "dataRebuilt": {
@@ -116,6 +117,22 @@
     "elevation": -4.5,
     "keyboardBoarding": true,
     "mapShowsBasement": true
+  },
+  "fullBrowserRegression": {
+    "script": "scripts/check_browser.mjs",
+    "exitCode": 0,
+    "desktopRoomJumps": 55,
+    "touchRoomJumps": 55,
+    "offlineRoomJumps": 55,
+    "offlineKeyboardSegments": 33,
+    "screenshots": 321,
+    "uncaughtExceptions": 0
+  },
+  "streamingRegression": {
+    "script": "scripts/check_streaming.mjs",
+    "exitCode": 0,
+    "desktop": true,
+    "touchEmulation": true
   },
   "artifactBytes": 1740036,
   "sha256": {
