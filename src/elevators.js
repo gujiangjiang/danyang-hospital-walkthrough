@@ -119,6 +119,7 @@ class Car {
   buildLanding(entry) {
     const floor = entry.floor.id;
     const g = this.oriented(entry.group, 0);
+    g.name = `${floorLabel(floor)} · ${this.id} 厅门`;
     const w = this.width;
     const outer = this.cabinWidth;
     // B1 uses full-depth concrete shaft walls. Bring its controls forward to
@@ -132,7 +133,15 @@ class Car {
     }
     const [x, z] = approach(this, -this.depth);
     entry.collision.add([rectangle(x, z, outer, .12, this.angle)]);
-    block(g, finish.cladding, 0, 2.71, fascia, w + .37, .60, .23);
+    // Close the entire shaft head up to this landing's ceiling. A fixed
+    // 3.01 m top left a visible slot on 1F and a smaller seam on 2F.
+    // B1 has an exposed slab instead of a suspended ceiling.
+    const headBottom = LIFT_HEIGHT - .01;
+    const headTop = (entry.floor.ceiling ?? STOREY - .29) + .025;
+    const head = block(g, finish.cladding, 0, (headBottom + headTop) / 2, fascia,
+      w + .37, headTop - headBottom, .23);
+    head.name = '电梯门头 · 顶面封板';
+    head.userData.liftHeader = { id: this.id, floor, bottom: headBottom, top: headTop };
     block(g, MAT.aluminium, 0, .018, .027, w, .035, .25);
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(.35, .154), this.display.material);
     screen.position.set(0, 2.56, .126 + fascia);
