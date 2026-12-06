@@ -3,6 +3,17 @@
   "date": "2026-12-06",
   "baseline": "07c6b4c",
   "result": "passed",
+  "checkedApplicationCommit": "6ad4e670db052e643a14a93f72b774c3213274e2",
+  "releaseVerification": {
+    "version": "1.14.0",
+    "command": "npm run build",
+    "exitCode": 0,
+    "cloudOutputVerified": true,
+    "runtimeSourcesUnchangedSinceRegression": true,
+    "artifactByteIdenticalToCheckedApplication": true,
+    "artifactBytes": 1644777,
+    "artifactSha256": "7ae7f872b84ff182ac9f5a9c7cb4a13dc5ae85e276b4ca3215d8dc2e51f718a4"
+  },
   "scope": "六张实景参照的三楼西南开敞柱廊、4–15F外立面和流式远景一致性",
   "cadProtected": true,
   "lowFloorExistingFieldsUnchangedExceptExteriorTower": true,
