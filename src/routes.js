@@ -55,9 +55,9 @@ export const FLOOR_GUIDES = {
       arrow('imaging-dr-approach', [29.6, 6.85], E, ['DR', '检查室']),
       arrow('imaging-dr', [33.27, 6.85], N, ['DR', '检查室'], 'teal', null, [.78, 1.45]),
       arrow('imaging-pharmacy', [25.6, 6.85], W, ['药房取药'], 'green'),
-      arrow('inpatient-south', [42, 23.9], N, ['病员电梯'], 'green'),
-      arrow('inpatient-north', [42, 19.3], N, ['病员电梯'], 'green'),
-      arrow('inpatient-lift-turn', [41.8, 16.5], W, ['病员电梯'], 'green'),
+      arrow('inpatient-south', [41.8, 21.0], N, ['病员电梯'], 'green'),
+      // Continue north through the open lift lobby before turning to a car.
+      arrow('inpatient-lift-turn', [41.8, 16.5], N, ['病员电梯'], 'green'),
       arrow('inpatient-imaging', [36.1, 15.44], W, ['急诊医技']),
       arrow('inpatient-exit', [43.15, 21.6], S, ['住院部出口'], 'green'),
     ],

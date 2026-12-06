@@ -66,7 +66,7 @@ export function checkFloorGuides(h, THREE) {
     }
   }
   assert(counts.legacyLines === 0, 'Legacy painted routes remain');
-  assert(counts.overviews === 12 && counts.arrows === 46, 'Missing entrance overviews or corridor arrows');
+  assert(counts.overviews === 12 && counts.arrows === 45, 'Missing entrance overviews or corridor arrows');
   for (const key of ['1:emergency-clinics', '1:emergency-service', '1:emergency-resuscitation',
     '1:inpatient-clinics', '1:inpatient-lifts', '1:inpatient-emergency', '2:emergency-lift-lab',
     '2:emergency-lift-treatment', '2:patient-lift-infusion', '2:patient-lift-lab', '2:infusion-zones', '3:eicu-lift'])

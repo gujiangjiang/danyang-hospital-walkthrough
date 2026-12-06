@@ -687,7 +687,7 @@ try {
     assert(fixtures===38,'Wrong restroom fixture count: includes the reviewed EICU washbasin');
     assert(departmentDisplays===13,'All 13 department queue displays must retain a separated side plaque');
     const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorWayfinding||[]));
-    assert(routes.length===58&&routes.filter(r=>r.kind==='overview').length===12,'Missing entrance overviews or corridor arrow stickers');
+    assert(routes.length===57&&routes.filter(r=>r.kind==='overview').length===12,'Missing entrance overviews or corridor arrow stickers');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};
     h.built[0].group.traverse(o=>{
       if(o.userData.pharmacyWindow)pharmacy.windows.push(o);
@@ -1518,7 +1518,7 @@ try {
     return (${checkFloorGuides.toString()})(h,THREE);
   })()`);
   assert.equal(mobileRoutes.overviews,12,'Mobile must preserve entrance overview stickers');
-  assert.equal(mobileRoutes.arrows,46,'Mobile must preserve corridor arrow stickers');
+  assert.equal(mobileRoutes.arrows,45,'Mobile must preserve corridor arrow stickers');
   for(const [name,position] of [
     ['mobile-ophthalmology-eye-chart',[1,4.65,24.22,3.85,22.82,0,-.02]],
     ['mobile-dentistry-spare-stool',[1,4.92,17.08,5.66,18.29,0,-.35]],

@@ -456,8 +456,8 @@ function showcase(rig, floor) {
     banner(7.45, 10.10, 0, 2.24, '急诊药房 · 取药', 'EMERGENCY PHARMACY', 'arrow-up', 'x');
     banner(34.76, 6.90, TURN, 2.05, 'CT · DR · 控制室', 'DIAGNOSTIC IMAGING', 'arrow-up', 'z',
       { title: '病员电梯 · 住院部', sub: 'INPATIENT / LIFTS', arrow: 'arrow-up' });
-    // Continue the reception aisle axis through its wider lift-lobby junction.
-    banner(40.98, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 42, z: 22.38 });
+    // 建筑14: centre on the 3.802 m open entrance to the lift lobby.
+    banner(40.949, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 40.949, z: 14.4 });
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
     for (const z of [38.73, 40.47, 42.40]) fixed(() => prop.benchRow(2), 11.17, z, Math.PI, prop.benchRowSize(2));
     fixed(prop.selfKiosk, 18.82, 35.95, 0, [.63, .53]);

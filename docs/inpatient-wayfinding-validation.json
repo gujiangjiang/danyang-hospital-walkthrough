@@ -1,0 +1,132 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "floorGuides": 28,
+    "elevatorArrows": [
+      {
+        "id": "inpatient-south",
+        "at": [
+          41.8,
+          21
+        ],
+        "yaw": 0
+      },
+      {
+        "id": "inpatient-lift-turn",
+        "at": [
+          41.8,
+          16.5
+        ],
+        "yaw": 0
+      }
+    ],
+    "hanging": {
+      "position": [
+        40.949,
+        2.6500000000000004,
+        16.65
+      ],
+      "width": 2.702011718749995,
+      "entrance": {
+        "a": [
+          39.048,
+          14.4
+        ],
+        "b": [
+          42.85,
+          14.4
+        ],
+        "depth": 0.3,
+        "height": 3.27,
+        "connectRooms": true,
+        "evidence": [
+          "建筑14",
+          "用户确认：探视门厅与病员电梯厅合并为开放空间"
+        ]
+      },
+      "sideMargins": [
+        0.549994140624996,
+        0.549994140625006
+      ],
+      "rays": 6
+    },
+    "routeSamples": 648,
+    "offline": {
+      "x": 43.70000000000001,
+      "z": 27.6,
+      "yaw": -0.328553170551451
+    },
+    "errors": [],
+    "spacing": {
+      "centreDistance": 4.5,
+      "edgeGap": 2.66,
+      "footprintSamples": 528
+    }
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "floorGuides": 28,
+    "elevatorArrows": [
+      {
+        "id": "inpatient-south",
+        "at": [
+          41.8,
+          21
+        ],
+        "yaw": 0
+      },
+      {
+        "id": "inpatient-lift-turn",
+        "at": [
+          41.8,
+          16.5
+        ],
+        "yaw": 0
+      }
+    ],
+    "hanging": {
+      "position": [
+        40.949,
+        2.6500000000000004,
+        16.65
+      ],
+      "width": 2.702011718749995,
+      "entrance": {
+        "a": [
+          39.048,
+          14.4
+        ],
+        "b": [
+          42.85,
+          14.4
+        ],
+        "depth": 0.3,
+        "height": 3.27,
+        "connectRooms": true,
+        "evidence": [
+          "建筑14",
+          "用户确认：探视门厅与病员电梯厅合并为开放空间"
+        ]
+      },
+      "sideMargins": [
+        0.549994140624996,
+        0.549994140625006
+      ],
+      "rays": 6
+    },
+    "routeSamples": 648,
+    "offline": {
+      "x": 43.7,
+      "z": 27.6,
+      "yaw": -0.328553170551451
+    },
+    "errors": [],
+    "spacing": {
+      "centreDistance": 4.5,
+      "edgeGap": 2.66,
+      "footprintSamples": 528
+    }
+  }
+]
