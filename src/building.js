@@ -7,7 +7,7 @@ import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom } from './doors.js';
-import { floorRoutes } from './routes.js';
+import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
@@ -626,7 +626,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const tasks = [];
   const exhibits = furnish(still, floor, collision, signs, streaming
     ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null);
-  floorRoutes(still, floor, collision);
+  floorWayfinding(still, floor, collision);
   yield group;
   batch(still);
   batch(overhead);

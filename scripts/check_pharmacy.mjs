@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CollisionMap, inPolygon, rectangle, span } from '../src/geometry.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../src/clearance.js';
-import { pharmacyWaitingArea, ROUTES } from '../src/routes.js';
+import { pharmacyWaitingArea, FLOOR_GUIDES } from '../src/routes.js';
 import { displayName } from '../src/i18n.js';
 
 const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
@@ -33,9 +33,10 @@ for (const footprint of footprints) {
 for (let i = 0; i < footprints.length; i++)
   for (const other of footprints.slice(i + 1)) assert.ok(!footprintsOverlap(footprints[i], other), '候药文字、黄线和箭头不得互相覆盖');
 assert.ok(collision.clear(waiting.x - .55, waiting.z, .235, false), '患者取药位置应容纳完整行走半径');
-const route = ROUTES[1].find(r => r.name === '急诊药房 取药');
-assert.ok(route && route.points.at(-1)[0] > edge.x, '药房动线应止于患者走廊');
-assert.ok(ROUTES[1].some(r => r.name.includes('CT / DR')), '保留原影像导引');
+const arrows = FLOOR_GUIDES[1].arrows;
+assert.ok(arrows.filter(r => r.id.startsWith('pharmacy-')).length >= 2
+  && arrows.filter(r => r.id.startsWith('pharmacy-')).every(r => r.at[0] > edge.x), '药房地贴应位于患者走廊');
+assert.ok(arrows.some(r => r.id === 'imaging-ct') && arrows.some(r => r.id === 'imaging-dr'), '保留CT与DR入口导引');
 assert.equal(displayName('急诊药房取药窗口', 'en'), 'Emergency Pharmacy Collection Window');
 assert.ok(floors.slice(1).every(f => !pharmacyWaitingArea(f)), '仅一层新增药房候药标线');
 console.log('急诊药房原图双桌、2200窗洞、取药站位、候药标线及相邻门扇净空通过检查。');

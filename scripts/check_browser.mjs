@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkColumnCladding, checkCourtyardReturns, checkCourtyardWindows, checkDoorGlass, checkDoorReveals, checkDoorRevealRendering, checkEicuGlazing, checkNorthFireWindows } from './check_surfaces.mjs';
 import { checkAreaGateSigns, checkDirectionPlacement } from './check_wayfinding.mjs';
-import { checkFloorRouteSurfaces, checkFloorRouteRendering } from './check_routes.mjs';
+import { checkFloorGuides, checkFloorGuideRendering } from './check_routes.mjs';
 import { checkClinicRoutes } from './check_clinic_routes.mjs';
 import { checkGynecologyPrivacy } from './check_clinic_privacy.mjs';
 import { checkDentalUnit } from './check_dental_unit.mjs';
@@ -687,8 +687,8 @@ try {
     }
     assert(fixtures===38,'Wrong restroom fixture count: includes the reviewed EICU washbasin');
     assert(departmentDisplays===13,'All 13 department queue displays must retain a separated side plaque');
-    const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorRoutes||[]));
-    assert(routes.length===9&&routes.every(r=>r.complete&&r.arrows>0),'All nine floor routes must stay complete');
+    const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorWayfinding||[]));
+    assert(routes.length===59&&routes.filter(r=>r.kind==='overview').length===12,'Missing entrance overviews or corridor arrow stickers');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};
     h.built[0].group.traverse(o=>{
       if(o.userData.pharmacyWindow)pharmacy.windows.push(o);
@@ -732,9 +732,8 @@ try {
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
     const roomDirectory=(${checkRoomDirectory.toString()})(h);
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
-    const {ROUTES}=await import('/src/routes.js');
-    const routeSurfaces=(${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
-    const routeRendering=(${checkFloorRouteRendering.toString()})(h,THREE);
+    const routeSurfaces=(${checkFloorGuides.toString()})(h,THREE);
+    const routeRendering=(${checkFloorGuideRendering.toString()})(h,THREE);
     const doorGlass=(${checkDoorGlass.toString()})(h,THREE);
     const doorReveals=(${checkDoorReveals.toString()})(h,THREE);
     const doorRevealRendering=(${checkDoorRevealRendering.toString()})(h,THREE);
@@ -894,10 +893,9 @@ try {
       assert(!blocksOpening(waiting[key],openingClearances(ground.floor)),'Pharmacy waiting area intrudes into a door swing');
       assert(arrowPolygons.every(a=>!footprintsOverlap(a.polygon,waiting[key])),'Route arrows cover pharmacy waiting markings');
     }
-    const pharmacyRoutes=ground.group.children.flatMap(c=>c.userData.floorRoutes||[]).filter(r=>r.name.includes('药房')||r.name.includes('CT / DR'));
-    assert(pharmacyRoutes.length===2&&pharmacyRoutes.every(r=>r.complete&&r.arrows>0),'Pharmacy and imaging routes must stay complete');
-    for(const r of pharmacyRoutes)for(const path of r.segments)for(const p of path)
-      assert(ground.collision.clear(...p,.235,false),'Floor route must fit a full walking radius');
+    const pharmacyGuides=ground.group.children.flatMap(c=>c.userData.floorWayfinding||[]);
+    assert(['pharmacy-approach','pharmacy-near','imaging-west','imaging-ct','imaging-dr'].every(id=>pharmacyGuides.some(r=>r.id===id)),
+      'Pharmacy and CT / DR must retain destination stickers');
     for(const a of arrowPolygons.filter(a=>a.name.includes('药房')))
       assert(arrowPolygons.filter(b=>b.name.includes('CT / DR')).every(b=>!footprintsOverlap(a.polygon,b.polygon)),'Pharmacy and imaging arrow labels overlap');
     const pharmacyDoor=ground.doors.find(d=>Math.abs(d.x-1.0855)<.01&&Math.abs(d.z-3.302)<.01);
@@ -1515,10 +1513,10 @@ try {
   await evaluate('window.__hospital.go(3,3.8,25.08,.94,25.08,9,.12)');await frames();screenshots.push(await capture('mobile-blue-eicu-identity'));
   const mobileRoutes = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const {ROUTES}=await import('/src/routes.js');
-    return (${checkFloorRouteSurfaces.toString()})(h,THREE,ROUTES);
+    return (${checkFloorGuides.toString()})(h,THREE);
   })()`);
-  assert.equal(mobileRoutes.routes,9,'Mobile must preserve all joined floor routes');
+  assert.equal(mobileRoutes.overviews,12,'Mobile must preserve entrance overview stickers');
+  assert.equal(mobileRoutes.arrows,47,'Mobile must preserve corridor arrow stickers');
   for(const [name,position] of [
     ['mobile-ophthalmology-eye-chart',[1,4.65,24.22,3.85,22.82,0,-.02]],
     ['mobile-dentistry-spare-stool',[1,4.92,17.08,5.66,18.29,0,-.35]],

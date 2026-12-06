@@ -1,231 +1,195 @@
-// Verify the installed geometry, including the floor depth buffer in long views.
-export function checkFloorRouteSurfaces(h, THREE, specifications) {
+// Inspect actual installed stickers after batching, with independent coverage,
+// surveyed doorway directions, full footprints and grazing-view GPU checks.
+export function checkFloorGuides(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const counts = { routes: 0, surfaceSamples: 0, walkingSamples: 0, publicCirculationSamples: 0, joints: 0, junctions: 0, destinations: 0, origins: 0, arrows: 0 };
+  const counts = { overviews: 0, arrows: 0, footprintSamples: 0, textures: 0, destinations: 0,
+    walkingSamples: 0, eicuOnly: false, legacyLines: 0 };
+  const textures = new Set(), installed = new Map();
   const inRing = (ring, x, z) => {
     let inside = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const a = ring[i], c = ring[j];
-      if ((a[1] > z) !== (c[1] > z) && x < (c[0] - a[0]) * (z - a[1]) / (c[1] - a[1]) + a[0]) inside = !inside;
+      const a = ring[i], b = ring[j];
+      if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
     }
     return inside;
   };
   const inRoom = (poly, x, z) => inRing(poly[0], x, z) && !poly.slice(1).some(ring => inRing(ring, x, z));
-  const distance = (point, a, c) => {
-    const dx = c[0] - a[0], dz = c[1] - a[1];
-    const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / (dx * dx + dz * dz)));
-    return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t);
-  };
-  const recordsFor = b => b.group.children.flatMap(c => c.userData.floorRoutes || []);
+  const overlap = (a, b) => [a, b].every(ring => ring.every((p, i) => {
+    const q = ring[(i + 1) % ring.length], nx = p[1] - q[1], nz = q[0] - p[0];
+    const aa = a.map(([x, z]) => x * nx + z * nz), bb = b.map(([x, z]) => x * nx + z * nz);
+    return Math.max(...aa) > Math.min(...bb) + 1e-6 && Math.max(...bb) > Math.min(...aa) + 1e-6;
+  }));
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
-    const records = recordsFor(b);
-    for (const spec of specifications[b.floor.id]) {
-      const route = records.find(r => r.name === spec.name);
-      assert(route?.complete, 'Missing complete route: ' + spec.name);
-      const lines = [];
-      b.group.traverse(o => { if (o.userData.floorRoute === spec.name) lines.push(o); });
-      assert(lines.length === 1, 'Route must have one continuous installed surface: ' + spec.name);
-      const line = lines[0], points = route.points;
-      // Independently select the original 3F public circulation polygon, not
-      // an allowed region copied from the route's own waypoint declaration.
-      const publicCorridor = b.floor.id === 3 && spec.name === 'EICU 重症监护'
-        ? b.floor.rooms.find(poly => inRoom(poly, 7.35, 6.8)) : null;
-      const checkCirculation = (x, z, radius) => {
-        if (b.floor.id !== 3 || spec.name !== 'EICU 重症监护') return;
-        assert(publicCorridor && inRoom(publicCorridor, x, z), 'EICU route leaves public circulation: ' + [x, z]);
-        for (let k = 0; k < 8; k++) {
-          const angle = k * Math.PI / 4;
-          assert(inRoom(publicCorridor, x + Math.cos(angle) * radius, z + Math.sin(angle) * radius),
-            'EICU route clips a treatment room or its boundary: ' + [x, z]);
-          counts.publicCirculationSamples++;
-        }
-      };
-      assert(points[0].every((v, i) => v === spec.points[0][i])
-        && points.at(-1).every((v, i) => v === spec.points.at(-1)[i]), 'Rounded route endpoint: ' + spec.name);
-      for (let i = 1; i < route.segments.length; i++) {
-        assert(route.segments[i][0].every((v, axis) => v === route.segments[i - 1].at(-1)[axis]),
-          'Disconnected waypoint: ' + spec.name);
-        counts.joints++;
+    const stickers = [];
+    b.group.traverse(o => {
+      if (o.userData.floorRoute || o.name.includes('连续地面引导线')) counts.legacyLines++;
+      if (o.userData.floorGuide) stickers.push(o);
+    });
+    const inventory = b.group.children.flatMap(c => c.userData.floorWayfinding || []);
+    assert(stickers.length === inventory.length && stickers.length > 0, 'Missing installed floor stickers: ' + b.floor.id);
+    const corridor = b.floor.id === 3 ? b.floor.rooms.find(poly => inRoom(poly, 7.35, 6.8)) : null;
+    const waiting = b.group.children.map(c => c.userData.pharmacyWaiting).find(Boolean);
+    for (const [index, sticker] of stickers.entries()) {
+      const spec = sticker.userData.floorGuide, key = b.floor.id + ':' + spec.id;
+      assert(!installed.has(key), 'Duplicate floor sticker: ' + key); installed.set(key, sticker);
+      assert(sticker.userData.keepSeparate && sticker.geometry.type === 'PlaneGeometry', 'Sticker lost its native footprint: ' + key);
+      assert(Math.abs(sticker.position.y - .014) < .001 && !sticker.material.depthWrite
+        && sticker.material.polygonOffset && sticker.material.alphaTest > .4, 'Unstable floor-sticker depth: ' + key);
+      const [width, depth] = spec.size;
+      for (let x = -width / 2; x < width / 2 + .079; x += .08) for (let z = -depth / 2; z < depth / 2 + .079; z += .08) {
+        const p = sticker.localToWorld(new THREE.Vector3(Math.min(width / 2, x), Math.min(depth / 2, z), 0));
+        assert(b.collision.clear(p.x, p.z, .025, false), 'Floor sticker clips a wall, column or furniture: ' + key);
+        if (b.floor.id === 3) assert(p.x < 9 && corridor && inRoom(corridor, p.x, p.z), '3F ward side must have no floor stickers: ' + key);
+        counts.footprintSamples++;
       }
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], c = points[i];
-        const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-        const nx = -(c[1] - a[1]) / length, nz = (c[0] - a[0]) / length;
-        const steps = Math.ceil(length / .04);
-        for (let s = 0; s <= steps; s++) {
-          const t = Math.max(.00001, Math.min(.99999, s / steps));
-          const x = a[0] + (c[0] - a[0]) * t, z = a[1] + (c[1] - a[1]) * t;
-          assert(b.collision.clear(x, z, .235, false), 'Route cuts a wall or furniture: ' + spec.name);
-          checkCirculation(x, z, .235);
-          counts.walkingSamples++;
-          for (const offset of [-.036, 0, .036]) {
-            const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * offset, b.floor.y + .05, z + nz * offset),
-              new THREE.Vector3(0, -1, 0), 0, .06);
-            assert(ray.intersectObject(line, false).length > 0, 'Hole in installed route: ' + spec.name + ' / ' + i + ' / ' + t);
-            counts.surfaceSamples++;
-          }
+      for (const other of stickers.slice(index + 1))
+        assert(!overlap(spec.polygon, other.userData.floorGuide.polygon), 'Floor stickers overlap: ' + key);
+      if (waiting) for (const p of Object.values(waiting).filter(Array.isArray))
+        assert(!overlap(spec.polygon, p), 'Floor sticker covers pharmacy waiting area: ' + key);
+      if (!textures.has(sticker.material.map)) {
+        textures.add(sticker.material.map);
+        const image = sticker.material.map.image;
+        assert(image?.getContext && image.width >= 256 && image.height >= 480, 'Floor-sticker texture is missing or too small: ' + key);
+        const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
+        let color = 0, white = 0, clear = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (!pixels[i + 3]) clear++;
+          else if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 230) white++;
+          else color++;
         }
+        assert(color > image.width * image.height * .2 && white > 1800 && clear > 1800,
+          'Floor sticker must have solid color, white lettering and a cut-out silhouette: ' + key);
+        counts.textures++;
       }
-      const arrows = [];
-      b.group.traverse(o => { if (o.name === spec.name + ' · 地面箭头') arrows.push(o); });
-      assert(arrows.length > 0 && arrows.length === route.arrows, 'Missing destination arrows: ' + spec.name);
-      for (const arrow of arrows) {
-        for (const x of [-.36, 0, .36]) for (const y of [-.59, 0, .59]) {
-          const p = arrow.localToWorld(new THREE.Vector3(x, y, 0));
-          assert(b.collision.clear(p.x, p.z, .025, false), 'Destination arrow clips an obstacle: ' + spec.name);
-          checkCirculation(p.x, p.z, .025);
-        }
-        counts.arrows++;
-      }
-      counts.routes++;
+      counts[spec.kind === 'overview' ? 'overviews' : 'arrows']++;
     }
   }
-  // Surveyed destination doors, independent of the route waypoint list. The
-  // painted line stops within one step of the actual threshold, not mid-aisle.
-  for (const [floor, name, x, z] of [
-    [1, '抢救大厅', 22.4725, 35.399],
-    [1, '影像检查 CT / DR', 33.2695, 5.689],
-    [2, '急诊检验 · 采样', 46.9985, 5.499],
-    [2, '急诊手术', 4.801, 23.749],
-    [2, 'DSA 介入', 15.949, 35.399],
-    [3, '急诊病房', 27.5995, 16.8],
-    [3, 'EICU 重症监护', 5.781, 21.5495],
+  assert(counts.legacyLines === 0, 'Legacy painted routes remain');
+  assert(counts.overviews === 12 && counts.arrows === 47, 'Missing entrance overviews or corridor arrows');
+  for (const key of ['1:emergency-clinics', '1:emergency-service', '1:emergency-resuscitation',
+    '1:inpatient-clinics', '1:inpatient-lifts', '1:inpatient-emergency', '2:emergency-lift-lab',
+    '2:emergency-lift-treatment', '2:patient-lift-infusion', '2:patient-lift-lab', '2:infusion-zones', '3:eicu-lift'])
+    assert(installed.get(key)?.userData.floorGuide.kind === 'overview', 'Missing entrance overview: ' + key);
+  for (const [floor, id, x, z] of [
+    [1, 'hall-resuscitation', 22.4725, 35.399], [1, 'hall-inpatient', 27.599, 37.5135],
+    [1, 'imaging-ct', 22.0495, 5.689], [1, 'imaging-dr', 33.2695, 5.689],
+    [2, 'lab-east-entry', 46.9985, 5.499], [2, 'surgery-entry', 4.801, 23.749],
+    [2, 'dsa-entry', 15.949, 35.399], [3, 'eicu-entry', 5.781, 21.5495],
   ]) {
-    const b = h.built[floor - 1], route = recordsFor(b).find(r => r.name === name);
+    const b = h.built[floor - 1], sticker = installed.get(floor + ':' + id);
     const door = b.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - x, (d.a[1] + d.b[1]) / 2 - z) < .02);
-    assert(door && distance(route.points.at(-1), door.a, door.b) >= .35
-      && distance(route.points.at(-1), door.a, door.b) <= .60, 'Route must end at the destination door: ' + name);
+    assert(door && sticker, 'Missing surveyed destination: ' + id);
+    const from = sticker.getWorldPosition(new THREE.Vector3()), direction = new THREE.Vector3(0, 1, 0).transformDirection(sticker.matrixWorld);
+    const delta = new THREE.Vector3(x - from.x, 0, z - from.z), distance = delta.length();
+    assert(direction.dot(delta.normalize()) > .999, 'Floor arrow points away from the real destination: ' + id);
+    for (let d = 0; d <= distance; d += .06) {
+      assert(b.collision.clear(from.x + delta.x * d, from.z + delta.z * d, .235, false), 'Destination approach is obstructed: ' + id);
+      counts.walkingSamples++;
+    }
     counts.destinations++;
   }
-  const ground = h.built[0], groundRoutes = recordsFor(ground);
-  const waiting = ground.group.children.map(c => c.userData.pharmacyWaiting).find(Boolean);
-  const pharmacy = groundRoutes.find(r => r.name === '急诊药房 取药');
-  const turn = waiting.turn.reduce((sum, p) => sum.map((v, axis) => v + p[axis] / 4), [0, 0]);
-  assert(Math.hypot(...pharmacy.points.at(-1).map((v, axis) => v - turn[axis])) < .02,
-    'Pharmacy line must join the collection turn arrow');
-  const lift = ground.floor.lifts.find(l => l.id === 'DT2');
-  const inpatient = groundRoutes.find(r => r.name === '住院部 · 电梯').points;
-  assert(Math.hypot(...inpatient.at(-1).map((v, axis) => v - lift.front[axis] - lift.normal[axis] * .65)) < .02,
-    'Inpatient line must reach a real patient lift');
-  counts.destinations += 2;
-  for (const [floor, name, anchor, offset] of [
-    [1, '抢救大厅', [17.15, 43.799], .499],
-    [1, '住院部 · 电梯', [41.9985, 29.936], .486],
-    [2, '急诊检验 · 采样', h.built[1].floor.lifts.find(l => l.id === 'JZ1').front, .65],
-    [3, '急诊病房', [40.014, 14.37], .45],
-  ]) {
-    const start = recordsFor(h.built[floor - 1]).find(r => r.name === name).points[0];
-    assert(Math.abs(Math.hypot(start[0] - anchor[0], start[1] - anchor[1]) - offset) < .02,
-      'Route must start at an entrance or lift: ' + name);
-    counts.origins++;
+  // The sampling queue is in the open north-side lobby. The south door at
+  // x=18.855 leads to 弱电间 and must never be treated as the sampling entrance.
+  const sampling = installed.get('2:sampling'), labApproach = installed.get('2:lab-west-approach');
+  const samplingHeading = new THREE.Vector3(0, 1, 0).transformDirection(sampling.matrixWorld);
+  const labHeading = new THREE.Vector3(0, 1, 0).transformDirection(labApproach.matrixWorld);
+  assert(samplingHeading.z < -.999 && labHeading.x > .999,
+    'Sampling must point north into its public waiting area; laboratory guidance must continue east to the main entrance');
+  const second = h.built[1];
+  const samplingLobby = second.floor.rooms.find(poly => inRoom(poly, 18.85, 4.2));
+  for (let z = 6.85; z >= 4.2; z -= .06) {
+    assert(samplingLobby && inRoom(samplingLobby, 18.85, z) && second.collision.clear(18.85, z, .235, false),
+      'Sampling arrow leaves its real public approach');
+    counts.walkingSamples++;
   }
-  for (const [floor, branch, trunk, x, z] of [
-    [1, '影像检查 CT / DR', '抢救大厅', 17.15, 37.65],
-    [1, '急诊药房 取药', '影像检查 CT / DR', 10, 37.65],
-    [2, '急诊手术', '急诊检验 · 采样', 7.35, 9.47],
-    [2, 'DSA 介入', '急诊手术', 7.35, 23.7],
-    [3, 'EICU 重症监护', '急诊病房', 27.6, 15.2],
-  ]) {
-    const b = h.built[floor - 1];
-    for (const name of [branch, trunk]) {
-      const line = b.group.getObjectByName(name + ' · 连续地面引导线');
-      // A shared endpoint can lie just outside a Float32 triangle cap after
-      // conversion. Allow 0.1 mm around that surveyed junction, not a visible gap.
-      const hit = [-.0001, 0, .0001].some(dx => [-.0001, 0, .0001].some(dz => {
-        const ray = new THREE.Raycaster(new THREE.Vector3(x + dx, b.floor.y + .05, z + dz),
-          new THREE.Vector3(0, -1, 0), 0, .06);
-        return ray.intersectObject(line, false).length > 0;
-      }));
-      assert(hit, 'Branch does not meet its trunk: ' + name);
-    }
-    counts.junctions++;
-  }
-  assert(counts.routes === 9, 'Not all floor routes were verified');
+  counts.serviceDirections = 2;
+  counts.eicuOnly = true;
   return counts;
 }
 
-export function checkFloorRouteRendering(h, THREE) {
-  const counts = { frames: 0, visibleSamples: 0 };
-  const target = new THREE.WebGLRenderTarget(1440, 900, { samples: 2,
-    depthTexture: new THREE.DepthTexture(1440, 900) });
-  const camera = new THREE.PerspectiveCamera(63, 1440 / 900, .035, 135);
-  const lineMaterial = new THREE.MeshBasicMaterial({ color: 0x00ff00, toneMapped: false });
-  const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
+export function checkFloorGuideRendering(h, THREE) {
+  const counts = { stickers: 0, frames: 0, visiblePixels: 0 };
+  const target = new THREE.WebGLRenderTarget(960, 640);
+  const camera = new THREE.PerspectiveCamera(63, 1.5, .035, 50);
+  const black = new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide });
   const saved = [], previous = h.renderer.getRenderTarget(), fog = h.scene.fog, background = h.scene.background;
   h.scene.traverse(o => {
-    if (o.isMesh) {
-      saved.push([o, o.material, o.visible]);
-      if (o.material.transparent) o.visible = false;
-      else o.material = black;
-    }
+    if (!o.isMesh) return;
+    saved.push([o, o.material, o.visible]);
+    if (o.material.transparent) o.visible = false;
+    else o.material = black;
   });
-  h.scene.fog = null; h.scene.background = new THREE.Color(0x000000);
+  h.scene.fog = null; h.scene.background = new THREE.Color(0);
   try {
     for (const b of h.built) {
-      const records = b.group.children.flatMap(c => c.userData.floorRoutes || []);
-      for (const record of records) {
-        const line = b.group.getObjectByProperty('name', record.name + ' · 连续地面引导线');
-        const original = saved.find(([o]) => o === line)[1];
-        const green = lineMaterial.clone();
-        green.polygonOffset = original.polygonOffset;
-        green.polygonOffsetFactor = original.polygonOffsetFactor;
-        green.polygonOffsetUnits = original.polygonOffsetUnits;
-        line.material = green;
-        try {
-          // Use each route's longest actual run, retaining the real floor and
-          // surrounding geometry. Only visible line samples count; doors and
-          // furniture remain genuine occluders rather than getting disabled.
-          const edges = record.points.slice(1).map((c, i) => ({ a: record.points[i], c,
-            length: Math.hypot(c[0] - record.points[i][0], c[1] - record.points[i][1]) }));
-          const edge = edges.sort((a, b) => b.length - a.length)[0];
-          const dx = (edge.c[0] - edge.a[0]) / edge.length, dz = (edge.c[1] - edge.a[1]) / edge.length;
-          for (const shift of [-.045, 0, .045]) {
-            camera.position.set(edge.a[0] + dx * .35 - dz * shift, b.floor.y + 1.65, edge.a[1] + dz * .35 + dx * shift);
-            camera.lookAt(edge.a[0] + dx * 8, b.floor.y, edge.a[1] + dz * 8);
-            camera.updateMatrixWorld(true);
-            const probes = [];
-            for (let d = 1; d < edge.length - .3; d += .25) {
-              const at = new THREE.Vector3(edge.a[0] + dx * d, b.floor.y + .016, edge.a[1] + dz * d);
-              const view = at.clone().sub(camera.position), ray = new THREE.Raycaster(camera.position, view.clone().normalize(), 0, view.length() + .001);
-              if (ray.intersectObject(h.scene, true)[0]?.object !== line) continue;
-              const screen = at.clone().project(camera);
-              if (Math.abs(screen.x) > .95 || Math.abs(screen.y) > .95) continue;
-              const x = Math.round((screen.x + 1) * 720), y = Math.round((screen.y + 1) * 450);
-              probes.push({ x, y, d });
-            }
-            if (!probes.length) throw new Error('No visible rendering samples: ' + record.name);
-            const coverage = probe => {
-              const pixels = new Uint8Array(3 * 3 * 4);
-              h.renderer.readRenderTargetPixels(target, probe.x - 1, probe.y - 1, 3, 3, pixels);
-              let sum = 0;
-              for (let p = 0; p < pixels.length; p += 4) sum += pixels[p + 1];
-              return sum;
-            };
-            // Compare every visible sample against the very same rasterized
-            // line without floor depth rejection. Merely finding one coloured
-            // pixel misses the partial dropouts that read as a dashed line.
-            const order = line.renderOrder;
-            green.depthTest = false; line.renderOrder = 1000;
-            h.renderer.setRenderTarget(target); h.renderer.render(h.scene, camera);
-            const expected = probes.map(coverage);
-            green.depthTest = true; line.renderOrder = order;
-            h.renderer.render(h.scene, camera);
-            for (const [i, probe] of probes.entries()) {
-              const actual = coverage(probe);
-              if (!expected[i] || actual + 30 < expected[i] * .85)
-                throw new Error('Floor hides a visible route in a grazing view: ' + record.name + ' / ' + probe.d);
-            }
-            counts.visibleSamples += probes.length; counts.frames += 2;
+      const guides = saved.filter(([o]) => o.userData.floorGuide && b.group.getObjectById(o.id));
+      for (const [sticker, original] of guides) {
+        const image = original.map.image, canvas = document.createElement('canvas');
+        canvas.width = image.width; canvas.height = image.height;
+        const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+        context.globalCompositeOperation = 'source-in'; context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        const mask = new THREE.CanvasTexture(canvas);
+        const material = original.clone(); material.map = mask; material.color.setHex(0x00ff00); sticker.material = material;
+        const at = sticker.getWorldPosition(new THREE.Vector3());
+        const forward = new THREE.Vector3(0, 1, 0).transformDirection(sticker.matrixWorld);
+        // Test both standing distance and a longer grazing view, preserving the
+        // real floor and real occluders in the same GPU depth buffer.
+        for (const distance of [2.6, 5.2]) {
+          let found = false;
+          for (const angle of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+            const approach = forward.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+            camera.position.copy(at).addScaledVector(approach, -distance); camera.position.y = b.floor.y + 1.67;
+            if (!b.collision.clear(camera.position.x, camera.position.z, .235, false)) continue;
+            const delta = at.clone().sub(camera.position);
+            const hits = new THREE.Raycaster(camera.position, delta.clone().normalize(), 0, delta.length() + .01).intersectObject(b.group, true);
+            if (hits.find(hit => hit.object.visible)?.object === sticker) { found = true; break; }
           }
-        } finally { line.material = black; green.dispose(); }
+          if (!found) throw new Error('No public viewing position for floor sticker: ' + sticker.userData.floorGuide.id + ' / ' + distance);
+          camera.lookAt(at); camera.updateMatrixWorld(true);
+          h.renderer.setRenderTarget(target);
+          material.depthTest = false; h.renderer.render(h.scene, camera);
+          const expected = new Uint8Array(960 * 640 * 4); h.renderer.readRenderTargetPixels(target, 0, 0, 960, 640, expected);
+          material.depthTest = true; h.renderer.render(h.scene, camera);
+          const actual = new Uint8Array(expected.length); h.renderer.readRenderTargetPixels(target, 0, 0, 960, 640, actual);
+          let visible = 0, missing = 0;
+          const [width, depth] = sticker.userData.floorGuide.size;
+          for (let x = -.35; x <= .35; x += .175) for (let y = -.36; y <= .36; y += .09) {
+            const p = sticker.localToWorld(new THREE.Vector3(x * width, y * depth, 0));
+            const delta = p.clone().sub(camera.position);
+            const hit = new THREE.Raycaster(camera.position, delta.clone().normalize(), 0, delta.length() + .002)
+              .intersectObject(b.group, true).find(hit => hit.object.visible);
+            if (hit?.object !== sticker) continue;
+            const screen = p.project(camera), px = Math.round((screen.x + 1) * 480), py = Math.round((screen.y + 1) * 320);
+            if (px < 2 || px > 957 || py < 2 || py > 637) continue;
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+              const i = ((py + dy) * 960 + px + dx) * 4;
+              if (expected[i + 1] < 35 || expected[i] > 8 || expected[i + 2] > 8) continue;
+              if (actual[i + 1] + 12 >= expected[i + 1] * .85) visible++;
+              else {
+                // The centre probe may be visible while an adjacent pixel is
+                // behind the real door frame. Exclude that pixel only when an
+                // independent ray proves a nearer architectural occluder.
+                const ray = new THREE.Raycaster();
+                ray.setFromCamera(new THREE.Vector2((px + dx + .5) / 480 - 1, (py + dy + .5) / 320 - 1), camera);
+                const first = ray.intersectObject(b.group, true).find(hit => hit.object.visible);
+                if (first?.object === sticker) missing++;
+              }
+            }
+          }
+          if (visible < 20 || missing > (visible + missing) * .025)
+            throw new Error('Floor hides or clips a sticker in the real depth buffer: ' + b.floor.id + ':' + sticker.userData.floorGuide.id
+              + ' / distance ' + distance + ' / ' + visible + ',' + missing);
+          counts.visiblePixels += visible; counts.frames += 2;
+        }
+        sticker.material = black; material.dispose(); mask.dispose(); counts.stickers++;
       }
     }
   } finally {
     for (const [o, material, visible] of saved) { o.material = material; o.visible = visible; }
     h.scene.fog = fog; h.scene.background = background;
-    h.renderer.setRenderTarget(previous);
-    target.dispose(); lineMaterial.dispose(); black.dispose();
+    h.renderer.setRenderTarget(previous); target.dispose(); black.dispose();
   }
   return counts;
 }
