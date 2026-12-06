@@ -1,10 +1,12 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.16.8](https://img.shields.io/badge/version-1.16.8-256d4a)](changelog.md#1168)
+[![版本 1.16.9](https://img.shields.io/badge/version-1.16.9-256d4a)](changelog.md#1169)
 
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院楼的第一人称建筑预览，使用 Three.js 展示科室布局、就医动线、导视、室内设备和住院楼框架。
 
 **离线试玩：下载 [`dist/index.html`](dist/index.html) 的原始文件，在 Chrome、Edge 或 Safari 中打开。** 场景、地图和材质已打包进同一个 HTML，无需安装 Node.js 或启动服务器。
+
+**1.16.9 固定电话改为每个独立空间共用一台。** 预检分诊、收费、采样及多工位诊室和办公室取消重复配置，全楼由43台减至29台。详见[电话数量与实景复核](docs/office-phones-review.md)。
 
 **1.16.8 改善 EICU 桥式吊梁中央的床号铭牌。** 绿底白字单行显示「EICU 01 床」至「EICU 07 床」，修复原文字被压缩在顶部、近似空白的问题。
 
