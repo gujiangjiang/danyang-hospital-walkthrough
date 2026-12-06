@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT, signMaterial } from './materials.js';
 import { component, cylinder, finishEquipment, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
 import { patientMonitor } from './props.js';
 
@@ -17,7 +17,9 @@ export function eicuPendant(ceiling, number) {
   rounded(g, MAT.plasticWhite, 0, beamY, beamZ, 1.88, .20, .27, .055);
   rounded(g, MAT.aluminium, 0, beamY - .10, beamZ, 1.70, .035, .19, .014);
   rounded(g, MAT.plasticGrey, 0, beamY + .004, beamZ + .137, 1.72, .09, .012, .005);
-  const badge = panelMaterial('EICU  ' + String(number).padStart(2, '0'), [], { dark: false });
+  const badge = signMaterial(`EICU ${String(number).padStart(2, '0')} 床`, '', {
+    w: 540, h: 128, bg: '#2d6848', fg: '#ffffff', accent: '#82ae92',
+  });
   const label = new THREE.Mesh(new THREE.PlaneGeometry(.30, .071), badge);
   label.position.set(0, beamY, beamZ + .146); g.add(label);
   rounded(g, MAT.lightPanel, 0, beamY - .116, beamZ + .045, 1.52, .008, .028, .003);
