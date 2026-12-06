@@ -262,9 +262,12 @@ export function checkMedicalDoors(h, THREE, sourceFloors, doorRoom) {
     const direction = new THREE.Vector3(0, 0, -1).transformDirection(o.matrixWorld);
     const hit = new THREE.Raycaster(from, direction, 0, .09).intersectObject(world.group, true)[0];
     const texture = hit?.object.material.map, image = texture?.image;
-    assert(image?.getContext && texture.repeat.x === .4, '警示电子屏缺少滚动纹理');
-    const rgb = [...image.getContext('2d').getImageData(Math.floor(image.width * .08), Math.floor(image.height * .96), 1, 1).data].slice(0, 3);
-    assert(rgb.join(',') === '45,104,72', '所有手术中、放射中屏面均须使用绿色背景');
+    assert(image?.getContext, '警示电子屏缺少滚动纹理');
+    const { width, height } = hit.object.geometry.parameters;
+    const pixelAspect = width * image.height / (height * image.width * texture.repeat.x);
+    assert(Math.abs(pixelAspect - 1) < .01, '电子屏贴图的横纵像素大小须一致，避免汉字拉宽');
+    const [r, g, b] = image.getContext('2d').getImageData(Math.floor(image.width * .08), Math.floor(image.height * .96), 1, 1).data;
+    assert(g > r && g > b, '所有手术中、放射中屏面均须使用绿色背景');
     warnings.push(o.userData.sign.title);
   });
   assert(warnings.length === 5, '须覆盖全部5处手术与放射电子屏');

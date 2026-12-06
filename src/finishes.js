@@ -100,8 +100,12 @@ export function signFace(title, sub, options = {}) {
   const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560
     : ['multiway', 'station'].includes(kind) ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const maxWidth = kind === 'multiway' ? 3072 : 1536;
-  const w = aspect ? Math.max(176, Math.min(maxWidth, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
-  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, items, body, centres, footer, icons]);
+  const w = kind === 'warning' ? 576 : aspect
+    ? Math.max(176, Math.min(maxWidth, Math.round(aspect * h / 16) * 16)) : kind === 'room' ? 512 : 1024;
+  // A warning texture holds one repeat of the marquee. Match texel scale on
+  // both screen axes by varying how many repeats fit the actual face width.
+  const repeatX = kind === 'warning' && aspect ? aspect * h / w : 1;
+  const key = JSON.stringify([title, sub, theme, arrow, code, kind, w, repeatX, items, body, centres, footer, icons]);
   if (signMaterials.has(key)) return signMaterials.get(key);
   const textured = canvasTex(w, h, ctx => {
     const background = colors[theme];
@@ -227,13 +231,29 @@ export function signFace(title, sub, options = {}) {
       return;
     }
     if (kind === 'warning') {
-      ctx.fillStyle = colors.wayfinding; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = theme === 'clinical' ? '#ffc94e' : '#ff7165';
-      ctx.fillRect(0, 0, 12, h);
-      ctx.fillStyle = '#fff7e9'; ctx.font = `700 ${Math.min(112, h * .58)}px ${font}`;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const message = title;
-      for (let x = 34; x < w + 380; x += 382) ctx.fillText(message, x, h * .51);
+      const green = ctx.createLinearGradient(0, 0, 0, h);
+      green.addColorStop(0, '#174432');
+      green.addColorStop(.52, '#216345');
+      green.addColorStop(1, '#143729');
+      ctx.fillStyle = green;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(213,255,228,.17)';
+      ctx.fillRect(0, 2, w, 2);
+
+      const fontSize = h * .68, markerSpace = h * .30;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.font = `650 ${fontSize}px ${font}`;
+      const available = w - markerSpace - h * .72;
+      const fit = Math.min(1, available / Math.max(1, ctx.measureText(title).width));
+      ctx.font = `650 ${fontSize * fit}px ${font}`;
+      const text = ctx.measureText(title);
+      const left = (w - markerSpace - text.width) / 2;
+      const baseline = (h + text.actualBoundingBoxAscent - text.actualBoundingBoxDescent) / 2;
+
+      ctx.fillStyle = theme === 'clinical' ? '#ffd36e' : '#ff8e80';
+      ctx.beginPath(); ctx.arc(left + h * .055, h / 2, h * .043, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f0ffec';
+      ctx.fillText(title, left + markerSpace, baseline);
       return;
     }
     if (kind === 'radiation') {
@@ -347,12 +367,8 @@ export function signFace(title, sub, options = {}) {
       ctx.fillStyle = '#f7fdf9';
       drawIcon(ctx, arrow, w - 67, h * .48, 90, '#f7fdf9');
     }
-  });
+  }, { repeat: [repeatX, 1] });
   const face = new THREE.MeshBasicMaterial({ map: textured, toneMapped: false });
-  if (kind === 'warning') {
-    face.map.wrapS = THREE.RepeatWrapping;
-    face.map.repeat.x = .40;
-  }
   signMaterials.set(key, face);
   face.addEventListener('dispose', () => scrollingSigns.delete(face));
   return face;
@@ -360,7 +376,7 @@ export function signFace(title, sub, options = {}) {
 
 export function updateSignAnimations(dt) {
   for (const material of scrollingSigns) {
-    material.map.offset.x = (material.map.offset.x + dt * .12) % .60;
+    material.map.offset.x = (material.map.offset.x + dt * .16) % 1;
   }
 }
 
