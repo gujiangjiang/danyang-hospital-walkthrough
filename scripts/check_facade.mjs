@@ -61,7 +61,7 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const model = h.facade.userData.ward;
   const result = { floors: 0, windows: 0, solidBands: 0, cornerRays: 0, roofSamples: 0,
-    lightwellRays: 0, southSlotRays: 0, beamRays: 0, windowAxes: 0, northReturns: 0,
+    lightwellRays: 0, southSlotRays: 0, beamRays: 0, beamSectionRays: 0, windowAxes: 0, northReturns: 0,
     views: 0, walkingSamples: 0, approachEdgeRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (at, direction, far, root = h.facade) => new THREE.Raycaster(
@@ -124,12 +124,22 @@ export function checkUpperFacade(h, THREE, polygonEdges) {
     if (floor >= 7 && floor <= 15) {
       for (const x of [33, 36.6]) {
         assert(!ray([x, y - .3, 23.65], [0, 1, 0], 4.85).length, `${floor}F 南槽不能有楼板或平台`);
+        assert(!ray([x, y - .3, 24.09], [0, 1, 0], 4.85).length, `${floor}F 横梁内侧须保留竖向净空`);
         const back = ray([x, y + 2.8, 25], [0, 0, -1], 3)[0];
         assert(back && Math.abs(back.point.z - 22.74) < .025, `${floor}F 南槽后墙须沿柱排内退`);
-        result.southSlotRays += 2;
+        result.southSlotRays += 3;
       }
-      assert(ray([34.8, y + 4.28, 25], [0, 0, -1], .4).length, `${floor}F 南槽前缘缺横梁`);
+      const front = ray([34.8, y + 4, 25], [0, 0, -1], .4)[0];
+      assert(Math.abs((front?.point.z ?? Infinity) - 24.72) < .003, `${floor}F 南槽横梁须与外立面齐平`);
       result.beamRays++;
+      const soffit = ray([34.8, y + 3.1, 24.45], [0, 1, 0], .7)[0];
+      const top = ray([34.8, y + 4.75, 24.45], [0, -1, 0], .4)[0];
+      const inner = ray([34.8, y + 4, 23.85], [0, 0, 1], .55)[0];
+      assert(Math.abs((soffit?.point.y ?? Infinity) - (y + 3.5)) < .003
+        && Math.abs((top?.point.y ?? Infinity) - (y + 4.5)) < .003
+        && Math.abs((inner?.point.z ?? Infinity) - 24.17) < .003,
+        `${floor}F 南槽横梁实体截面须为 1.00 × 0.55 m`);
+      result.beamSectionRays += 3;
     }
     if (floor < 15) {
       const step = ray([42.42, y + 2, -.9], [-1, 0, 0], .5)[0];

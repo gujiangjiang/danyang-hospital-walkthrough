@@ -5,6 +5,8 @@ import { BASEMENT, FLOORS, STOREY, floorElevation, floorLabel } from './plan.js'
 import ward from './ward-structure.json';
 
 const SLAB = .29;
+// Proportions of the solid span in the south facade photo.
+const SLOT_BEAM = { height: 1.00, depth: .55 };
 
 export function buildWardStructure(scene) {
   const group = new THREE.Group();
@@ -82,7 +84,7 @@ export function buildWardStructure(scene) {
       onSpan(shell, trim, edge, low - .04, low + .015, .30, -.09);
     }
     if (floor >= slot.floors[0] && floor <= slot.floors[1])
-      onSpan(shell, white, beam, STOREY - .48, STOREY, .24, -.12);
+      onSpan(shell, white, beam, STOREY - SLOT_BEAM.height, STOREY, SLOT_BEAM.depth, -SLOT_BEAM.depth / 2);
     if (floor === slot.floors[0] - 1)
       for (const p of ward.slotHead) prism(shell, p, STOREY - SLAB, STOREY, white);
     if (floor === 0) {
