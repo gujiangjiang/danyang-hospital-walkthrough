@@ -744,7 +744,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const finishes = new Set();
   for (const room of floor.districts) {
     if (!room.poly || finishes.has(room.poly)) continue;
-    const material = ['ward', 'duty', 'office'].includes(room.kind) ? finish.warmVinyl
+    const material = (room.wardBathroomAnte && !room.anteHasWashbasin) || ['ward', 'duty', 'office'].includes(room.kind) ? finish.warmVinyl
       : ['ct', 'dr', 'ecg', 'control', 'dsa'].includes(room.kind) ? finish.blueVinyl
       : ['or', 'resus', 'lab', 'sampling'].includes(room.kind) ? finish.greenVinyl
       : ['wc', 'wash', 'scrub'].includes(room.kind) ? MAT.tileFloor : null;

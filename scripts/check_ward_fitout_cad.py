@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 
 import fitz
+from shapely import union_all
+from shapely.geometry import LineString, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 SCALE = 65.100 / (2527.08 - 681.72)
@@ -69,3 +71,28 @@ with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
         door, = [d for d in doors if abs(d['b'][0] - left) < .006]
         assert door['glazed'] and abs(door['b'][1] - match['a'][1]) < .005
     print('建筑16：南北两处MLC1门联玻璃与WINDOW4636–4641/4763–4768原框、门垛及窗宽一致。')
+
+    # Independently find the outer U/quad frames from their original drawing
+    # layer, measured thickness and row, rather than enumerating model panes.
+    frames = []
+    for index, drawing in enumerate(paths):
+        x, z, X, Z = bounds(drawing)
+        if (drawing['layer'] == 'WALL-增加' and 16 < x < X < 53
+                and .20 < X - x < 2 and abs(Z - z - .1016) < .0002
+                and min(abs(z - 1.27), abs(z - 22.67366)) < .0002):
+            frames.append((index, x, z, X, Z))
+    panes = [w for w in floor['windows'] if w.get('wardAnteGlazing')]
+    assert len(frames) == len(panes) == 24, (len(frames), len(panes))
+    walls = union_all([Polygon(p[0], p[1:]) for p in floor['walls']])
+    columns = union_all([Polygon(p[0], p[1:]) for p in floor['columns']])
+    for index, x, z, X, Z in frames:
+        pane, = [w for w in panes if abs(w['a'][0] - x) < .001 and abs(w['b'][0] - X) < .001
+                 and abs(w['a'][1] - (z + Z) / 2) < .001]
+        assert pane['type'] == 'glass' and index in pane['wardAnteGlazing']['paths'], index
+        assert abs(pane['depth'] - (Z - z)) < .0002, index
+        for t in [.1, .3, .5, .7, .9]:
+            a = x + (X - x) * t
+            section = LineString([(a, z - .02), (a, Z + .02)])
+            assert walls.intersection(section).length < .001, (index, '玻璃后仍有实墙')
+            assert columns.intersection(section).length < .001, (index, '误切结构柱')
+    print('建筑16：独立反查24个门侧四线框，固定玻璃全厚洞口与原图一致，120条截面无实墙遮挡。')

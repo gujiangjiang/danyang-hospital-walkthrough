@@ -1,0 +1,33 @@
+{
+  "sha256": "158fc44e3319e64222dfb58263629e66682666de54f7d11e1936f7969273bb1d",
+  "results": [
+    {
+      "mobile": false,
+      "storage": {
+        "banks": 19,
+        "bays": 46,
+        "rooms": 18,
+        "lowBanks": 5,
+        "boundarySamples": 76,
+        "wallSamples": 57,
+        "fronts": 19,
+        "bedside": 46
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "storage": {
+        "banks": 19,
+        "bays": 46,
+        "rooms": 18,
+        "lowBanks": 5,
+        "boundarySamples": 76,
+        "wallSamples": 57,
+        "fronts": 19,
+        "bedside": 46
+      },
+      "errors": []
+    }
+  ]
+}

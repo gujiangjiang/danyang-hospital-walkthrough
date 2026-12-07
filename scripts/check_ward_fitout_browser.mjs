@@ -35,6 +35,7 @@ for (const mobile of [false, true]) {
       const part=${JSON.stringify(part)},result={};
       if(part==='storage'||part==='all')result.storage=await checks.checkWardStorage(h);
       if(part!=='storage')result.bathrooms=await checks.checkWardBathrooms(h);
+      if(part==='glazing'||part==='all')result.anteGlazing=await checks.checkWardAnteGlazing(h);
       if(part==='all'){
         const old=await import('/scripts/check_ward_systems.mjs');
         result.headwalls=await old.checkWardHeadwalls(h);result.screens=await old.checkWardScreens(h);

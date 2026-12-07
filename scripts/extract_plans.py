@@ -23,6 +23,7 @@ from cad_clinical import restore_clinical_rooms
 from cad_wall_junctions import restore_wall_junctions
 from cad_wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces
 from cad_exterior_windows import restore_exterior_windows
+from cad_ward_glazing import restore_ward_ante_glazing
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE, SAMPLING_WINDOWS,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
@@ -1196,6 +1197,7 @@ def build_floor(page, number):
     }
     result = complete_interior_window_frames(result, glazing)
     result = courtyard_glazing_end_finish(result, page)
+    result = restore_ward_ante_glazing(result, page, metres)
     if number == 1:
         # A-CURTWALL21547–21555 stops the two fixed screens 97 mm apart.
         # The crossing floor-opening strokes are not masonry. Close this

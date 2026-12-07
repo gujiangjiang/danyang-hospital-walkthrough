@@ -1,0 +1,73 @@
+{
+  "sha256": "158fc44e3319e64222dfb58263629e66682666de54f7d11e1936f7969273bb1d",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 22,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 0,
+        "sillBedGaps": [],
+        "raisedTerminals": 0,
+        "sideUnits": 2,
+        "backingSamples": 986,
+        "continuitySamples": 986,
+        "bedClearances": 48,
+        "fullWallEnds": 44,
+        "blankLength": 31.77805016960513,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 22,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 0,
+        "sillBedGaps": [],
+        "raisedTerminals": 0,
+        "sideUnits": 2,
+        "backingSamples": 986,
+        "continuitySamples": 986,
+        "bedClearances": 48,
+        "fullWallEnds": 44,
+        "blankLength": 31.77805016960513,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    }
+  ]
+}

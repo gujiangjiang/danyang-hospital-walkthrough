@@ -125,8 +125,8 @@ export const DIRECTORY = {
       viewpoint('急诊病房 · 五人间', '急诊部 · 床头设备带、屏幕呼叫一体机与围帘', 27.05, 18.81, 24.12, 18.81, 'ward', -.12),
        viewpoint('急诊留观', '急诊部 · 北侧留观病房与西段吊装信息屏', 33.4, 6.82, 29.3, 6.88, 'ward'),
        viewpoint('急诊留观 · 东走廊', '北走廊东段 · 日期时间与安静、禁烟滚动提示', 41.4, 6.9, 45.1, 6.9, 'ward', .10),
-       viewpoint('急诊病房 · 东端二人间', '整面床头墙设备带 · 按图补齐的两组储物柜', 62.8, 8.7, 65.89, 8.7, 'ward', -.12),
-       viewpoint('急诊病房 · 东端四人间', '两面整墙设备带 · 南墙四格储物柜', 63.0, 12.5, 65.89, 12.5, 'ward', -.12),
+       viewpoint('急诊病房 · 东端二人间', '临窗床侧墙设备带 · 完整床架与原图储物柜', 63.5, 8.75, 65.05, 10.4, 'ward', -.12),
+       viewpoint('急诊病房 · 东端四人间', '临窗床侧墙设备带 · 完整床架与南墙柜列', 63.6, 12.5, 65.05, 10.6, 'ward', -.12),
        viewpoint('急诊病房 · 五人间储物区', '原图南侧六格柜列与盥洗入口', 24.60, 23.20, 26.50, 24.15, 'ward', -.10),
       ]),
       viewGroup('病房卫生间', [
@@ -243,16 +243,15 @@ function enrich(floor) {
       });
     }
   }
+  const wardBasinLocations = floor.id === 3 ? [
+    ...[...floor.washbasins, ...(floor.basinBanks ?? [])].map(basin => basin.at),
+    ...wardBathrooms.map(bathroom => bathroom.basin.at),
+  ] : [];
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
-    if (place.wardBathroomAnte && poly) {
-      const basins = [...floor.washbasins.map(basin => basin.at),
-        ...wardBathrooms.map(bathroom => bathroom.basin.at)];
-      place.anteHasWashbasin = basins.some(at => inPolygon(poly, ...at));
-      place.kind = place.anteHasWashbasin ? 'wash' : 'ward';
-    }
-    const wardRoom = floor.id === 3 && place.kind === 'ward' && !place.wardBathroomAnte && poly
+    if (place.wardBathroomAnte && poly) place.anteHasWashbasin = wardBasinLocations.some(at => inPolygon(poly, ...at));
+    const wardRoom = floor.id === 3 && place.kind === 'ward' && poly
       && WARD_ROOMS.find(room => inPolygon(poly, room.beds[0].x, room.beds[0].z));
     if (wardRoom) { place.name = wardRoom.title; place.ward = wardRoom.code; }
     const duty = place.kind === 'duty' && poly && dutyLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));

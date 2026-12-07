@@ -1,0 +1,259 @@
+{
+  "sha256": "6619fe7d4903d88eb713398ddd39f70544bf46aa60c6b968fccf22af257b1d04",
+  "results": [
+    {
+      "mobile": false,
+      "bathrooms": {
+        "toilets": 17,
+        "showers": 18,
+        "traps": 18,
+        "newBasins": 10,
+        "retainedBasins": 8,
+        "mirrors": 18,
+        "fixtureBoundarySamples": 143540,
+        "tiledRooms": 52,
+        "tilePanels": 406,
+        "windowPanels": 42,
+        "tileSamples": 1218,
+        "inventory": [
+          {
+            "floor": 1,
+            "toilets": 6,
+            "coveredDistricts": 4,
+            "tiledRooms": 6
+          },
+          {
+            "floor": 2,
+            "toilets": 13,
+            "coveredDistricts": 3,
+            "tiledRooms": 7
+          },
+          {
+            "floor": 3,
+            "toilets": 33,
+            "coveredDistricts": 26,
+            "tiledRooms": 39
+          }
+        ],
+        "anterooms": [
+          {
+            "id": "301",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "302",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "303",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "304",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "305",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "306",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "307",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "312",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "313",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "314",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "315",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "316",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "317",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "318",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "resuscitation",
+            "wet": true,
+            "wallTiles": 1
+          }
+        ],
+        "wardRoomsCovered": 18
+      },
+      "anteGlazing": {
+        "panes": 24,
+        "sightlines": 438,
+        "collisions": 24,
+        "doorModes": 24,
+        "walkingSamples": 504,
+        "bathroomSigns": 17,
+        "supportSigns": [
+          "器械室",
+          "配餐间"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "bathrooms": {
+        "toilets": 17,
+        "showers": 18,
+        "traps": 18,
+        "newBasins": 10,
+        "retainedBasins": 8,
+        "mirrors": 18,
+        "fixtureBoundarySamples": 143540,
+        "tiledRooms": 52,
+        "tilePanels": 406,
+        "windowPanels": 42,
+        "tileSamples": 1218,
+        "inventory": [
+          {
+            "floor": 1,
+            "toilets": 6,
+            "coveredDistricts": 4,
+            "tiledRooms": 6
+          },
+          {
+            "floor": 2,
+            "toilets": 13,
+            "coveredDistricts": 3,
+            "tiledRooms": 7
+          },
+          {
+            "floor": 3,
+            "toilets": 33,
+            "coveredDistricts": 26,
+            "tiledRooms": 39
+          }
+        ],
+        "anterooms": [
+          {
+            "id": "301",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "302",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "303",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "304",
+            "wet": false,
+            "wallTiles": 0
+          },
+          {
+            "id": "305",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "306",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "307",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "312",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "313",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "314",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "315",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "316",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "317",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "318",
+            "wet": true,
+            "wallTiles": 1
+          },
+          {
+            "id": "resuscitation",
+            "wet": true,
+            "wallTiles": 1
+          }
+        ],
+        "wardRoomsCovered": 18
+      },
+      "anteGlazing": {
+        "panes": 24,
+        "sightlines": 438,
+        "collisions": 24,
+        "doorModes": 24,
+        "walkingSamples": 504,
+        "bathroomSigns": 17,
+        "supportSigns": [
+          "器械室",
+          "配餐间"
+        ]
+      },
+      "errors": []
+    }
+  ]
+}
