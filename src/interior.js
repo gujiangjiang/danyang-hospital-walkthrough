@@ -40,6 +40,7 @@ import { furnishChangingRooms } from './changing-rooms.js';
 import { patientHeadWall } from './bed-layout.js';
 import { furnishChangingBathrooms } from './changing-bathrooms.js';
 import { triageCounter } from './triage-counter.js';
+import { furnishWardCorridorDisplays } from './ward-displays.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -953,6 +954,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishServiceShafts(rig, floor);
   furnishEquipmentRooms(rig, floor);
   furnishWardHandrails(rig, floor);
+  furnishWardCorridorDisplays(rig, floor);
   if (import.meta.env.DEV && !defer) {
     const audit = group.userData.furnitureClearance;
     const placedObjects = rig.placedObjects;
