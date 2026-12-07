@@ -1,0 +1,270 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "support": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "recovery": {
+        "beds": 4,
+        "monitors": 4,
+        "returnedSeats": 4,
+        "screenRays": 12,
+        "samples": 806
+      },
+      "clocks": {
+        "screens": 2,
+        "localTimeCases": 10,
+        "drawnTimeFields": 30,
+        "pauseResume": 2
+      },
+      "renderLoop": {
+        "systemTimeCorrection": true,
+        "midnightResync": true,
+        "pausedTimersStillSync": true
+      }
+    },
+    "streamed": {
+      "support": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "recovery": {
+        "beds": 4,
+        "monitors": 4,
+        "returnedSeats": 4,
+        "screenRays": 12,
+        "samples": 806
+      },
+      "clocks": {
+        "screens": 2,
+        "localTimeCases": 10,
+        "drawnTimeFields": 30,
+        "pauseResume": 2
+      },
+      "renderLoop": {
+        "systemTimeCorrection": true,
+        "midnightResync": true,
+        "pausedTimersStillSync": true
+      }
+    },
+    "rebuilt": {
+      "releasedAndRebuilt": true,
+      "currentTime": "21:13:34"
+    },
+    "offline": [
+      {
+        "name": "DSA值班室/更衣室（北）",
+        "index": 10,
+        "pose": {
+          "x": 24.150000000000002,
+          "z": 30.65,
+          "yaw": -1.9936502529278382
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（南）",
+        "index": 11,
+        "pose": {
+          "x": 24.150000000000002,
+          "z": 33.05,
+          "yaw": -1.9936502529278397
+        }
+      },
+      {
+        "name": "DSA卫生间/淋浴间",
+        "index": 12,
+        "pose": {
+          "x": 25.550000000000004,
+          "z": 35.17,
+          "yaw": -2.8798791511885886
+        }
+      },
+      {
+        "name": "恢复区",
+        "index": 7,
+        "pose": {
+          "x": 4.900000000000002,
+          "z": 36.2,
+          "yaw": 2.203545161797079
+        }
+      },
+      {
+        "name": "急诊手术室",
+        "index": 5,
+        "pose": {
+          "x": 4.25,
+          "z": 30.099999999999998,
+          "yaw": 0.8102496426333624
+        }
+      },
+      {
+        "name": "DSA",
+        "index": 8,
+        "pose": {
+          "x": 17.900000000000002,
+          "z": 42.8,
+          "yaw": 0
+        }
+      }
+    ],
+    "offlineClocks": {
+      "paints": 6,
+      "last": {
+        "current": "21:13:40",
+        "expected": "21:13:40"
+      },
+      "realCanvasSync": true
+    },
+    "screenshots": [
+      "suite-desktop-dsa-duty.jpg",
+      "suite-desktop-bathroom.jpg",
+      "suite-desktop-recovery.jpg",
+      "suite-desktop-or-clock.jpg",
+      "suite-desktop-dsa-clock.jpg"
+    ],
+    "errors": []
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "support": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "recovery": {
+        "beds": 4,
+        "monitors": 4,
+        "returnedSeats": 4,
+        "screenRays": 12,
+        "samples": 806
+      },
+      "clocks": {
+        "screens": 2,
+        "localTimeCases": 10,
+        "drawnTimeFields": 30,
+        "pauseResume": 2
+      },
+      "renderLoop": {
+        "systemTimeCorrection": true,
+        "midnightResync": true,
+        "pausedTimersStillSync": true
+      }
+    },
+    "streamed": {
+      "support": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "recovery": {
+        "beds": 4,
+        "monitors": 4,
+        "returnedSeats": 4,
+        "screenRays": 12,
+        "samples": 806
+      },
+      "clocks": {
+        "screens": 2,
+        "localTimeCases": 10,
+        "drawnTimeFields": 30,
+        "pauseResume": 2
+      },
+      "renderLoop": {
+        "systemTimeCorrection": true,
+        "midnightResync": true,
+        "pausedTimersStillSync": true
+      }
+    },
+    "rebuilt": {
+      "releasedAndRebuilt": true,
+      "currentTime": "21:13:51"
+    },
+    "offline": [
+      {
+        "name": "DSA值班室/更衣室（北）",
+        "index": 10,
+        "pose": {
+          "x": 24.150000000000002,
+          "z": 30.65,
+          "yaw": -1.9936502529278382
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（南）",
+        "index": 11,
+        "pose": {
+          "x": 24.150000000000002,
+          "z": 33.05,
+          "yaw": -1.9936502529278397
+        }
+      },
+      {
+        "name": "DSA卫生间/淋浴间",
+        "index": 12,
+        "pose": {
+          "x": 25.550000000000004,
+          "z": 35.17,
+          "yaw": -2.8798791511885886
+        }
+      },
+      {
+        "name": "恢复区",
+        "index": 7,
+        "pose": {
+          "x": 4.900000000000002,
+          "z": 36.2,
+          "yaw": 2.203545161797079
+        }
+      },
+      {
+        "name": "急诊手术室",
+        "index": 5,
+        "pose": {
+          "x": 4.25,
+          "z": 30.1,
+          "yaw": 0.8102496426333624
+        }
+      },
+      {
+        "name": "DSA",
+        "index": 8,
+        "pose": {
+          "x": 17.9,
+          "z": 42.8,
+          "yaw": 0
+        }
+      }
+    ],
+    "offlineClocks": {
+      "paints": 5,
+      "last": {
+        "current": "21:13:57",
+        "expected": "21:13:57"
+      },
+      "realCanvasSync": true
+    },
+    "screenshots": [
+      "suite-touch-recovery.jpg"
+    ],
+    "errors": []
+  }
+]

@@ -46,17 +46,23 @@ function nursing(group, width, low, high, back, roomLabel) {
 }
 
 function controlPanel(group, width, low, high, title, lightLabel) {
-  const state = { operating: 18 * 60 + 32, anesthesia: 27 * 60 + 10, started: null, running: true, brightness: 1 };
+  const localTime = () => {
+    const now = new Date();
+    return [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  };
+  const state = { currentTime: localTime(), operating: 18 * 60 + 32, anesthesia: 27 * 60 + 10,
+    started: null, running: true, brightness: 1 };
   const format = value => [Math.floor(value / 3600), Math.floor(value / 60) % 60, Math.floor(value) % 60]
     .map(n => String(n).padStart(2, '0')).join(':');
   const paint = (g, w, h) => {
     g.fillStyle = '#102e38'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#204b55'; g.fillRect(0, 0, w, 88);
     g.fillStyle = '#e7f5f1'; g.font = '600 36px "PingFang SC",sans-serif'; g.fillText(title, 30, 56);
-    for (const [i, label] of ['手术时间', '麻醉时间'].entries()) {
-      const x = 32 + i * 490; g.fillStyle = '#a9c9c7'; g.font = '25px "PingFang SC",sans-serif'; g.fillText(label, x, 143);
-      g.fillStyle = i ? '#8bc9f2' : '#82e6bb'; g.font = '600 66px monospace';
-      g.fillText(format(i ? state.anesthesia : state.operating), x, 226);
+    for (const [i, label] of ['当前时间', '手术时间', '麻醉时间'].entries()) {
+      const x = 32 + i * 330;
+      g.fillStyle = '#a9c9c7'; g.font = '25px "PingFang SC",sans-serif'; g.fillText(label, x, 143);
+      g.fillStyle = ['#e7f5f1', '#82e6bb', '#8bc9f2'][i]; g.font = '600 52px monospace';
+      g.fillText([state.currentTime, format(state.operating), format(state.anesthesia)][i], x, 226);
     }
     g.fillStyle = '#b7cfce'; g.font = '24px "PingFang SC",sans-serif';
     g.fillText('温度 22.0°C    湿度 50%    压差 +12Pa', 32, 293);
@@ -72,16 +78,26 @@ function controlPanel(group, width, low, high, title, lightLabel) {
   const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
   const display = screen(group, 0, (low + high) / 2, -.026, width - .10, high - low - .10, material, '内嵌手术中控 · 显示屏');
   display.userData.operatingControlDisplay = true;
+  let painted;
+  const repaint = (force = false) => {
+    // Read the browser's wall clock on every update, independently of the two
+    // elapsed timers. Re-entering a streamed room or changing system time must
+    // immediately resynchronise even when surgical timing is paused.
+    state.currentTime = localTime();
+    const key = [state.currentTime, Math.floor(state.operating), Math.floor(state.anesthesia), state.running, state.brightness].join('|');
+    if (!force && key === painted) return;
+    paint(map.image.getContext('2d'), 1024, 576); map.needsUpdate = true; painted = key;
+  };
   return {
     state, display,
     update(seconds) {
       if (state.running && state.started !== null && seconds > state.started) {
         const dt = seconds - state.started; state.operating += dt; state.anesthesia += dt;
       }
-      state.started = seconds; paint(map.image.getContext('2d'), 1024, 576); map.needsUpdate = true;
+      state.started = seconds; repaint();
     },
-    setBrightness(value) { state.brightness = value; paint(map.image.getContext('2d'), 1024, 576); map.needsUpdate = true; },
-    toggleTimer() { state.running = !state.running; paint(map.image.getContext('2d'), 1024, 576); map.needsUpdate = true; },
+    setBrightness(value) { state.brightness = value; repaint(true); },
+    toggleTimer() { state.running = !state.running; repaint(true); },
   };
 }
 

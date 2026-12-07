@@ -21,3 +21,21 @@ DSA床位参考 `fur18511–18554`，床头朝西、床身沿南墙横放。更�
 原先恢复区朝墙的椅子来自谈话间：按标签偏移自动摆放时，越过了两房之间的南墙。谈话间现按`FF-活动家具12633–12643`布置洽谈桌与四个圆凳，完整占地均落在谈话间内。
 
 `scripts/check_recovery_room.mjs`通过四床、四柜、四套监护的房间边界、床头朝向、贴墙距离、接地/接顶、12处屏面射线及806点通路检查。同步采集吊点并重排恢复区灯具/风口，二层422处吊顶构件的实际几何检查无碰撞，其余房间的吊顶方案未变化。
+
+手术室、DSA共用三列中控画面，依次显示“当前时间、手术时间、麻醉时间”。当前时间使用浏览器本地24小时制，每次更新直接读取系统时钟；手术、麻醉保持累计计时和原暂停/继续交互。只有可见数值或控制状态变化时才重新上传画布纹理。
+
+`scripts/check_suite_refinements_browser.mjs`在Chrome桌面和触屏仿真分别验证完整构建参考、默认按需加载及跨层释放重建。每种模式核对七处入口标牌、DSA床柜/卫浴、恢复区床位与监护，并检查两屏共10组本地时间（含跨日及向后校时）、实际画布三列文字不重叠、暂停/继续，以及应用渲染循环从后台恢复后对时。
+
+直接打开生产`dist/index.html`，通过真实楼层地图跳转两间DSA值班室、卫浴、恢复区、手术室和DSA，共六处观察点；从实际中控Canvas记录到的当前时间均与浏览器本地时间一致，生产版未暴露开发调试对象。桌面与触屏仿真运行错误均为空。完整结果见[专项记录](suite-refinements/validation.json)；本次仅验证受影响的二层用房、吊顶及中控功能。
+
+原图对照：[DSA生活用房](suite-refinements/dsa-support-cad.png)、[谈话间及恢复区](suite-refinements/recovery-cad.png)。
+
+![DSA单床与保留的四格更衣柜](suite-refinements/suite-desktop-dsa-duty.jpg)
+
+![DSA独立淋浴隔间](suite-refinements/suite-desktop-bathroom.jpg)
+
+![恢复区四床与简易吊臂监护](suite-refinements/suite-desktop-recovery.jpg)
+
+![手术室大屏三个时间](suite-refinements/suite-desktop-or-clock.jpg)
+
+![DSA大屏三个时间](suite-refinements/suite-desktop-dsa-clock.jpg)
