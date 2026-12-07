@@ -1,10 +1,12 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.17.5](https://img.shields.io/badge/version-1.17.5-256d4a)](changelog.md#1175)
+[![版本 1.17.6](https://img.shields.io/badge/version-1.17.6-256d4a)](changelog.md#1176)
 
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院楼的第一人称建筑预览，使用 Three.js 展示科室布局、就医动线、导视、室内设备和住院楼框架。
 
 **离线试玩：下载 [`dist/index.html`](dist/index.html) 的原始文件，在 Chrome、Edge 或 Safari 中打开。** 场景、地图和材质已打包进同一个 HTML，无需安装 Node.js 或启动服务器。
+
+**1.17.6 修复从二楼内窗看住院大厅时吊顶和装修消失。** 大厅与示教会议室、急诊值班室及东端更衣室建立双向跨层可见范围，保留挑空吊顶、水晶吊灯、导医和家具；可见内容未就绪时继续加载，远离后仍释放资源。查看[原因、画面与专项验证](docs/lobby-streaming-review.md)。
 
 **1.17.5 按原CAD恢复天井墙面。** 修复二楼斜窗左墙约34毫米内退、三楼窗间短墙约57毫米缺口与邻接转角，以及三层西北角墙面约88毫米的提取缺失；楼板边、远景外壳、行走碰撞与地图同步。查看[CAD依据、同机位对照与专项复核](docs/courtyard-flush-review.md#1175-天井原墙面及斜窗拼角)。
 
@@ -245,6 +247,8 @@ node scripts/check_memory.mjs
 ```
 
 `check_streaming.mjs` 使用默认流式入口，检查桌面/触屏的区域卸载重访、55个离线房间、楼梯与电梯，以及中控状态保持。`check_memory.mjs` 默认测量离线产物；用 `TEST_BASELINE_URL` 指定旧产物，可在相同条件下比较。`check_browser.mjs` 的开发端几何验收使用 `?scene=full` 完整参考模型，生产离线段仍使用真实流式策略；完整参考入口只在开发环境有效。详细步骤见[性能复核与扩展说明](docs/performance-1.13.0/README.md)。
+
+门厅内窗跨层专项：`node scripts/check_lobby_streaming_browser.mjs`，检查示教室、值班室、更衣室透窗所见的吊顶与装修、双向GPU完整场景对照、加载失败恢复和离开后的资源释放；加 `TEST_OFFLINE=1` 单独核对生产单文件的公开地图跳转及拖动转向，见[验证记录与画面](docs/lobby-streaming-review.md)。
 
 玻璃回归覆盖全楼166段窗中的164段普通窗／隔断、4块固定玻璃隔墙和20组防火标记，逐窗保留7,272条双向、多高度残墙视线；新增单光学面、四边封边、原墙厚、洞口返口及短接头检查。收费、发药两处服务窗由各自专用检查覆盖，并采用单光学面。结构遮挡须落在已核对的原始CAD墙柱面或射线封堵内，家具遮挡另按实际陈设范围核准。所有门扇观察窗、玻璃门与门上玻璃继续独立检查。
 
