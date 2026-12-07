@@ -83,7 +83,7 @@ export function furnishWardBathrooms(rig, floor) {
 export function furnishBathroomFinishes(rig, floor) {
   const seen = new Set();
   for (const room of floor.districts) {
-    if (!room.poly || seen.has(room.poly) || !(room.kind === 'wc' || room.wardBathroomAnte || room.restroomAnte
+    if (!room.poly || seen.has(room.poly) || !(room.kind === 'wc' || room.wardBathroomAnte && room.anteHasWashbasin || room.restroomAnte
       || room.sourceLabel === '盥洗间' || room.name.includes('更衣室卫生间'))) continue;
     seen.add(room.poly);
     const points = room.poly[0], xs = points.map(p => p[0]), zs = points.map(p => p[1]);

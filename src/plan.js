@@ -246,7 +246,13 @@ function enrich(floor) {
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
-    const wardRoom = floor.id === 3 && place.kind === 'ward' && poly
+    if (place.wardBathroomAnte && poly) {
+      const basins = [...floor.washbasins.map(basin => basin.at),
+        ...wardBathrooms.map(bathroom => bathroom.basin.at)];
+      place.anteHasWashbasin = basins.some(at => inPolygon(poly, ...at));
+      place.kind = place.anteHasWashbasin ? 'wash' : 'ward';
+    }
+    const wardRoom = floor.id === 3 && place.kind === 'ward' && !place.wardBathroomAnte && poly
       && WARD_ROOMS.find(room => inPolygon(poly, room.beds[0].x, room.beds[0].z));
     if (wardRoom) { place.name = wardRoom.title; place.ward = wardRoom.code; }
     const duty = place.kind === 'duty' && poly && dutyLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));

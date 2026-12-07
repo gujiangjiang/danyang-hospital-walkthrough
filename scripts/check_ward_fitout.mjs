@@ -124,6 +124,18 @@ export async function checkWardBathrooms(h) {
     }
   }
   assert(result.toilets === 17 && result.showers === 18 && result.newBasins === 10 && result.retainedBasins === 8, '病房卫浴数量不匹配');
+  result.anterooms = [];
+  const { MAT } = await import('/src/materials.js');
+  for (const ante of world.floor.districts.filter(d => d.wardBathroomAnte)) {
+    const basinLocations = [...world.floor.washbasins.map(b => b.at), ...layouts.map(b => b.basin.at)];
+    const wet = basinLocations.some(at => inPolygon(ante.poly, ...at));
+    const tiled = []; world.group.traverse(o => { if (o.userData.bathroomFinish?.poly === ante.poly) tiled.push(o); });
+    assert(ante.kind === (wet ? 'wash' : 'ward') && tiled.length === Number(wet), '盥洗前区未按实际洗手设备区分墙砖：' + ante.wardBathroomAnte);
+    const hit = new T.Raycaster(new T.Vector3(ante.x, world.floor.y + .02, ante.z), new T.Vector3(0, -1, 0), 0, .03)
+      .intersectObject(world.group, true)[0];
+    assert(hit && (hit.object.material === MAT.tileFloor) === wet, '盥洗前区地面饰面不符合实际用途：' + ante.wardBathroomAnte);
+    result.anterooms.push({ id: ante.wardBathroomAnte, wet, wallTiles: tiled.length });
+  }
   for (const world of h.built.slice(0, 3)) {
     const sanitary = [], tiled = [];
     world.group.updateMatrixWorld(true);
