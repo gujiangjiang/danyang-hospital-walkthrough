@@ -39,8 +39,13 @@ for (const mobile of [false, true]) {
       })()`));
       for (const [name, pose] of [
         ['corridor', [3, 29.4, 15.6, 23.2, 15.6, 9, .08]],
+        ['north-west', [3, 29.4, 6.9, 25.4, 6.9, 9, .10]],
+        ['north-east', [3, 41.4, 6.9, 45.1, 6.9, 9, .10]],
         ['entrance', [3, 26.518, 15.38, 26.518, 16.71, 9, -.04]],
-        ['bedside', [3, 27.05, 18.81, 24.12, 18.81, 9, -.12]],
+        ['door-sign', [3, 27.0, 14.9, 27.3, 16.7, 9, .12]],
+        ['bedside', [3, 27.6, 20.0, 24.12, 19.9, 9, -.10]],
+        ['bedside-opposite', [3, 27.6, 20.0, 31.1, 20.0, 9, -.10]],
+        ['sill', [3, 62.8, 8.7, 65.89, 8.7, 9, -.18]],
         ['eicu', [3, 2.4, 24.74, -1.65, 24.74, 9, -.16]],
         ['recovery', [2, 4.9, 36.2, 1.9, 38.4, 4.5, -.12]],
       ]) {
@@ -63,7 +68,8 @@ for (const mobile of [false, true]) {
       assert.equal(await browser.evaluate('typeof window.__hospital'), 'undefined');
       await browser.evaluate(`(${installReviewMapProbe})([-3.1,-2.75,70.4,49.9]);document.getElementById('enter').click();`);
       const offline = [];
-      for (const [floor, name] of [[3, '急诊病房走廊'], [3, '急诊病房 · 五人间'], [3, 'EICU'], [2, '恢复区'], [3, '急诊病房 · 五人间']]) {
+      for (const [floor, name] of [[3, '急诊病房走廊'], [3, '急诊留观 · 东走廊'], [3, '急诊病房 · 五人间'],
+        [3, 'EICU'], [2, '恢复区'], [3, '急诊病房 · 五人间']]) {
         const expected = catalogue[floor - 1].find(v => v.name === name);
         const pose = await browser.evaluate(`(async()=>{
           document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[${floor - 1}].click();
@@ -74,6 +80,7 @@ for (const mobile of [false, true]) {
             if(performance.now()>end)return reject(Error('离线病房跳转未就绪'));requestAnimationFrame(tick);}tick();});
         })()`);
         offline.push({ floor, name, pose });
+        if (name === '急诊留观 · 东走廊') await capture('offline-north-east');
       }
       await capture('offline-bedside');
       const paints = await browser.evaluate(`(()=>{

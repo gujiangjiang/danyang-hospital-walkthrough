@@ -12,6 +12,7 @@ export const WARD_CORRIDOR_DISPLAYS = [
   { id: 'ward-west', x: 23.20, z: 15.60 },
   { id: 'ward-east', x: 45.10, z: 15.60 },
   { id: 'observation', x: 25.40, z: 6.90 },
+  { id: 'observation-east', x: 45.10, z: 6.90 },
 ];
 
 function displayMaterial(key, width, height, draw, animation) {

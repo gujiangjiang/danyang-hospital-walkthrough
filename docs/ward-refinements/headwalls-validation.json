@@ -1,0 +1,65 @@
+{
+  "sha256": "0777c542ed3727657ee098f2a675f97089a2e2b2d9bfb3ea477cfaf397b37a39",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 20,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 2,
+        "raisedTerminals": 4,
+        "backingSamples": 763,
+        "continuitySamples": 763,
+        "bedClearances": 48,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 20,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 2,
+        "raisedTerminals": 4,
+        "backingSamples": 763,
+        "continuitySamples": 763,
+        "bedClearances": 48,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    }
+  ]
+}

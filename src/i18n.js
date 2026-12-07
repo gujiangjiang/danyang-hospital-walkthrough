@@ -174,6 +174,7 @@ const names = new Map(Object.entries({
   'EICU 准备': 'EICU Preparation',
   '急诊病房走廊': 'Emergency Ward Corridor', '五人间入口': 'Five-bed Ward Entrance',
   '急诊病房 · 五人间': 'Emergency Five-bed Ward', 'EICU': 'EICU', '急诊留观': 'Emergency Observation',
+  '急诊留观 · 东走廊': 'Observation Ward · East Corridor',
   '急救大厅': 'Emergency Hall', '急诊四联玻璃入口': 'Four-panel Glass Entrance',
   '急诊候诊区窗户': 'Emergency Waiting Area Window', '诊室走廊导视': 'Clinic Corridor Wayfinding',
   '抢救大厅入口': 'Resuscitation Hall Entrance', '抢救室谈话间': 'Resuscitation Consultation Room',

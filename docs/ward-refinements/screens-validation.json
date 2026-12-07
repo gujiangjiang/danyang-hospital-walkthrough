@@ -1,0 +1,49 @@
+{
+  "sha256": "24596fe4f368dccd8761d2062696a70775b148ad052372be50248fccbb198536",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "screens": {
+        "entrances": 18,
+        "wardRooms": 18,
+        "roomSigns": 18,
+        "displayedWardBeds": 46,
+        "screenRays": 106,
+        "wallSamples": 54,
+        "corridor": 4,
+        "north": 2,
+        "south": 2,
+        "suspensionSamples": 20,
+        "approachRays": 16,
+        "nearApproaches": 2,
+        "clockChecks": 24,
+        "marqueeChecks": 8
+      },
+      "images": [],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "screens": {
+        "entrances": 18,
+        "wardRooms": 18,
+        "roomSigns": 18,
+        "displayedWardBeds": 46,
+        "screenRays": 106,
+        "wallSamples": 54,
+        "corridor": 4,
+        "north": 2,
+        "south": 2,
+        "suspensionSamples": 20,
+        "approachRays": 16,
+        "nearApproaches": 2,
+        "clockChecks": 24,
+        "marqueeChecks": 8
+      },
+      "images": [],
+      "errors": []
+    }
+  ]
+}

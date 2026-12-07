@@ -92,7 +92,8 @@ export async function checkWardScreens(h) {
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
   const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
-  const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0, corridor: 0, clockChecks: 0, marqueeChecks: 0 };
+  const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0,
+    corridor: 0, north: 0, south: 0, suspensionSamples: 0, approachRays: 0, nearApproaches: 0, clockChecks: 0, marqueeChecks: 0 };
   h.scene.updateMatrixWorld(true);
   for (const world of h.built.filter(w => w.floor.id >= 2)) {
     const displays = [], roomSigns = [], headwalls = new Map();
@@ -142,13 +143,37 @@ export async function checkWardScreens(h) {
   assert(result.entrances === 18 && result.wardRooms === 18 && result.displayedWardBeds === 46, '门屏仅应覆盖18间普通病房');
   h.built[2].group.traverse(o => {
     if (!o.userData.wardCorridorDisplay) return;
+    const world = h.built[2], at = o.getWorldPosition(new T.Vector3());
     const box = new T.Box3().setFromObject(o);
     assert(Math.abs(box.min.y - 11.30) < .002 && Math.abs(box.max.y - 12.00) < .002, '走廊屏吊装净高错误');
+    for (const t of [-.88, -.44, 0, .44, .88]) {
+      const p = o.localToWorld(new T.Vector3(t, 0, 0));
+      assert(world.floor.soffit.some(poly => inPolygon(poly, p.x, p.z))
+        && ![...world.floor.walls, ...world.floor.columns].some(poly => inPolygon(poly, p.x, p.z)), '走廊屏缺少吊顶或与墙柱相交');
+      result.suspensionSamples++;
+    }
+    if (Math.abs(at.z - 6.9) < .01) result.north++;
+    else if (Math.abs(at.z - 15.6) < .01) result.south++;
+    else assert(false, '走廊屏未安装在南北走廊中线');
     o.traverse(mesh => {
       if (!mesh.isMesh || !mesh.material.userData.wardAnimation) return;
       const state = mesh.material.userData.wardAnimation, n = mesh.getWorldDirection(new T.Vector3()), p = mesh.getWorldPosition(new T.Vector3());
-      const hit = new T.Raycaster(p.clone().addScaledVector(n, .25), n.negate(), 0, .251).intersectObject(o, true)[0];
+      const hit = new T.Raycaster(p.clone().addScaledVector(n, .25), n.clone().negate(), 0, .251).intersectObject(o, true)[0];
       assert(hit?.object === mesh, '走廊屏屏面被外壳遮挡'); result.screenRays++;
+      // The west corridor has a transverse door less than 2 m behind the
+      // display. Inspect from its own corridor segment, not through a closed
+      // leaf from the neighbouring segment; use the farthest clear approach.
+      let visibleFrom = 0;
+      for (const distance of [4, 3, 2, 1.5]) {
+        const eye = p.clone().addScaledVector(n, distance); eye.y = world.floor.y + 1.67;
+        if (!world.collision.clear(eye.x, eye.z, .235, false)) continue;
+        const sight = p.clone().sub(eye);
+        const approach = new T.Raycaster(eye, sight.clone().normalize(), 0, sight.length() + .001)
+          .intersectObject(world.group, true).find(hit => !hit.object.material.transparent);
+        if (approach?.object === mesh) { visibleFrom = distance; break; }
+      }
+      assert(visibleFrom, '走廊屏从实际通道接近时被遮挡：' + o.userData.wardCorridorDisplay.id); result.approachRays++;
+      if (visibleFrom < 4) result.nearApproaches++;
       if (state.type === 'clock') {
         for (const now of [new Date(2026, 11, 31, 23, 59, 59), new Date(2027, 0, 1, 0, 0, 0), new Date(2026, 5, 1, 8, 30, 15)]) {
           updateWardDisplays(now, 10); assert(state.text === wardDateTime(now), '走廊屏跨日/系统校时错误'); result.clockChecks++;
@@ -161,7 +186,7 @@ export async function checkWardScreens(h) {
     result.corridor++;
   });
   updateWardDisplays();
-  assert(result.corridor === 3, '三处走廊信息屏缺失');
+  assert(result.corridor === 4 && result.north === 2 && result.south === 2, '南北走廊应各有两块双面吊屏');
   return result;
 }
 
