@@ -15,6 +15,7 @@ export function windowProfile(floor, window) {
     low = edge.z < 6 && floor.id === 1 ? 1.05 : .92;
     high = 2.31;
   }
+  if (window.type === 'sampling') { low = .80; high = 2.36; }
   low = window.low ?? low; high = window.high ?? high;
   const clinical = clinicalOpening(floor, window);
   const reveal = lobbyWindowReveal(window);

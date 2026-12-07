@@ -206,7 +206,7 @@ function microscope(bench, x) {
 function safetyFixtures(rig) {
   const cabinet = biosafetyCabinet();
   cabinet.name = '检验科 · 生物安全柜';
-  sign(cabinet, 0, 1.31, .385, 0, .74, .145, '生物安全柜', '', { kind: 'room', theme: 'clinical' });
+  sign(cabinet, 0, 1.88, .385, 0, .74, .145, '生物安全柜', '', { kind: 'room', theme: 'clinical' });
   placeFixture(rig, cabinet, 52.317, 1.85, WEST, [1.12, .80]);
 
   const eyewash = new THREE.Group();
