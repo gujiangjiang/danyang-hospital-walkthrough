@@ -35,6 +35,7 @@ import { furnishGastricLavage } from './gastric-lavage.js';
 import { furnishDsaSupportRooms } from './dsa-support-rooms.js';
 import { furnishSurgicalRecovery } from './recovery-room.js';
 import { furnishChangingRooms } from './changing-rooms.js';
+import { patientHeadWall } from './bed-layout.js';
 import { furnishChangingBathrooms } from './changing-bathrooms.js';
 
 const TURN = Math.PI / 2;
@@ -614,7 +615,8 @@ function showcase(rig, floor, taskPanels) {
     ];
     for (const [x, yaw, row] of wardBeds) for (const z of row) bed(x, z, yaw);
     bed(33.64, 2.35, E, true, true, 1);
-    bed(14.51, 17.02, .81, true, true, 2);
+    // 建筑16: the diagonal resuscitation bed's pillow is at the SE wall.
+    bed(14.51, 17.02, 5 * Math.PI / 4, true, true, 2);
     for (const [i, z] of [16.62, 20.22, 24.74, 27.55, 31.10, 33.91, 37.20].entries())
       rig.defer('EICU重症床与吊梁', [-3, z - 2, 2, z + 2], r => { r.intensiveBedNumber = i + 1; r.bed(-.53, z, W, true); });
     fixed(prop.linenTrolley, 8.87, 6.45, 0, [.56, .71]);
@@ -868,12 +870,26 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0) => {
     const item = prop.hospitalBed({ icu });
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
+    const wall = patientHeadWall(floor, x, z, yaw);
+    // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
+    // bed's 1.005 m end fittings; geometry must not sit on the room boundary.
+    const headDepth = icu ? 1.05 : 1.12;
+    const againstWall = floor.id === 3 && resusNumber !== null;
+    if (wall.distance < headDepth || againstWall && wall.distance < 3) {
+      const offset = headDepth - wall.distance;
+      x += Math.sin(yaw) * offset; z += Math.cos(yaw) * offset;
+    }
+    item.userData.patientBed = { headDepth, resusNumber, yaw };
     if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
     if (icu) clinicalCollision(collision, item);
     x = item.position.x; z = item.position.z;
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
-    if (!icu || resusNumber !== null) onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0, head);
+    if (!icu || resusNumber !== null) {
+      const mount = patientHeadWall(floor, x, z, yaw);
+      onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0,
+        mount.distance < 1.6 ? -mount.distance + .025 : head);
+    }
     if (resusNumber !== null) {
       const number = String(resusNumber).padStart(2, '0');
       const pendant = prop.resuscitationPendant(floor.ceiling, number);

@@ -40,6 +40,16 @@ function radiationMaterial() {
 }
 
 export function doorRoom(floor, item, edge) {
+  // Internal WC doors must not consume the room plaque before its public
+  // entrance is processed. Both 3F resuscitation plaques face the corridor.
+  if (floor.id === 3) {
+    const source = Math.hypot(edge.x - 32.1205, edge.z - 5.7) < .02 ? '抢救室'
+      : Math.hypot(edge.x - 10.6, edge.z - 15.4965) < .02 ? '抢救' : null;
+    if (source) {
+      const room = floor.districts.find(room => room.sourceLabel === source);
+      if (room) return { room, outward: 1, primaryEntrance: true };
+    }
+  }
   if (floor.id === 2) {
     const sex = Math.hypot(edge.x - 51.1085, edge.z - 19.549) < .03 ? '女'
       : Math.hypot(edge.x - 55.397, edge.z - 16.665) < .03 ? '男' : null;

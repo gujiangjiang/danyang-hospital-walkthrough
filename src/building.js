@@ -382,7 +382,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
     const lavageEntrance = gastricLavageEntrance(floor, edge);
     const suiteEntrance = suiteRoomEntrance(floor, edge);
     const doorSign = surgicalDoorSign(floor, edge);
-    const { room: nearest, outward: roomOutward } = lavageEntrance || doorRoom(floor, item, edge);
+    const { room: nearest, outward: roomOutward, primaryEntrance } = lavageEntrance || doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     // Public toilet entries pass through washrooms, which are not always
     // matched by doorRoom. Face their own entrance away from the toilet anchor.
@@ -545,12 +545,13 @@ function doors(group, moving, floor, collision, signs, recesses) {
     }
     if (!doorSign && !restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
-      && (lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
-      const name = nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
+      && (primaryEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
+      const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) {
+        if (primaryEntrance) { plate.name = '抢救室 · 通道外门牌'; plate.userData.resuscitationEntrance = true; }
         assigned.add(nearest);
         if (lavageEntrance) {
           plate.name = '洗胃室 · 入口门牌';
