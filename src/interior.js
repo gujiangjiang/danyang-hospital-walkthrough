@@ -43,6 +43,7 @@ import { triageCounter } from './triage-counter.js';
 import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
 import { mountBedHeadwall } from './bed-headwall.js';
+import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -950,6 +951,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishEquipmentRooms(rig, floor);
   furnishWardHandrails(rig, floor);
   furnishWardCorridorDisplays(rig, floor);
+  furnishWardEntranceDisplays(rig, floor);
   if (import.meta.env.DEV && !defer) {
     const audit = group.userData.furnitureClearance;
     const placedObjects = rig.placedObjects;
