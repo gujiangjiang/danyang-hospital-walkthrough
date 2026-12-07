@@ -1,0 +1,610 @@
+{
+  "version": "1.17.4",
+  "date": "2026-12-07",
+  "baselineCommit": "a575f7b",
+  "baseline": {
+    "geometry": {
+      "floors": [
+        {
+          "floor": 1,
+          "triangles": 314,
+          "rays": 1884
+        },
+        {
+          "floor": 2,
+          "triangles": 388,
+          "rays": 2328
+        },
+        {
+          "floor": 3,
+          "triangles": 204,
+          "rays": 1224
+        }
+      ],
+      "triangles": 906,
+      "rays": 5436,
+      "conflicts": 393,
+      "examples": [
+        {
+          "floor": 1,
+          "at": [
+            49.058721616498026,
+            4.2593,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            49.02813790580997,
+            4.2593,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            49.06638616409131,
+            4.355,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            49.04796224199007,
+            4.355,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            49.0740507116846,
+            4.4507,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            49.06778657817018,
+            4.4507,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            48.99271105865451,
+            4.2593,
+            30.059999465942383
+          ]
+        },
+        {
+          "floor": 1,
+          "at": [
+            48.986446929987096,
+            4.2593,
+            30.059999465942383
+          ]
+        }
+      ]
+    },
+    "gpu": {
+      "frames": 15,
+      "pixels": 43235,
+      "conflictPixels": 7625,
+      "uncoveredPixels": 0,
+      "maxRed": 255
+    }
+  },
+  "checks": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "full": {
+        "conflicts": {
+          "floors": [
+            {
+              "floor": 1,
+              "triangles": 314,
+              "rays": 1884
+            },
+            {
+              "floor": 2,
+              "triangles": 388,
+              "rays": 2328
+            },
+            {
+              "floor": 3,
+              "triangles": 204,
+              "rays": 1224
+            }
+          ],
+          "triangles": 906,
+          "rays": 5436,
+          "conflicts": 0
+        },
+        "courtyard": {
+          "frames": 15,
+          "pixels": 43235,
+          "conflictPixels": 0,
+          "uncoveredPixels": 0,
+          "maxRed": 0
+        },
+        "shortFaces": {
+          "floors": 3,
+          "faces": 137,
+          "rays": 411
+        },
+        "coverage": {
+          "frames": 10,
+          "pixels": 65535,
+          "uncoveredSamples": 0,
+          "maxGreen": 0
+        },
+        "joints": {
+          "junctionRays": 2447,
+          "slabTopRays": 882,
+          "setbackRays": 60,
+          "slabUndersides": 3,
+          "overhangUndersides": 145
+        },
+        "stairs": {
+          "floors": 3,
+          "wallRays": 3023,
+          "columnRays": 100,
+          "headerRays": 521,
+          "windowRays": 33,
+          "openLandingBoundaries": 22
+        },
+        "lobby": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 54,
+          "junctionRays": 830,
+          "voidRays": 15
+        }
+      },
+      "streaming": [
+        {
+          "floor": 1,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 2,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 3,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 1,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "full": {
+        "conflicts": {
+          "floors": [
+            {
+              "floor": 1,
+              "triangles": 314,
+              "rays": 1884
+            },
+            {
+              "floor": 2,
+              "triangles": 388,
+              "rays": 2328
+            },
+            {
+              "floor": 3,
+              "triangles": 204,
+              "rays": 1224
+            }
+          ],
+          "triangles": 906,
+          "rays": 5436,
+          "conflicts": 0
+        },
+        "courtyard": {
+          "frames": 15,
+          "pixels": 43235,
+          "conflictPixels": 0,
+          "uncoveredPixels": 0,
+          "maxRed": 0
+        },
+        "shortFaces": {
+          "floors": 3,
+          "faces": 137,
+          "rays": 411
+        },
+        "coverage": {
+          "frames": 10,
+          "pixels": 65535,
+          "uncoveredSamples": 0,
+          "maxGreen": 0
+        },
+        "joints": {
+          "junctionRays": 2447,
+          "slabTopRays": 882,
+          "setbackRays": 60,
+          "slabUndersides": 3,
+          "overhangUndersides": 145
+        },
+        "stairs": {
+          "floors": 3,
+          "wallRays": 3023,
+          "columnRays": 100,
+          "headerRays": 521,
+          "windowRays": 33,
+          "openLandingBoundaries": 22
+        },
+        "lobby": {
+          "wallRays": 1304,
+          "glassRays": 190,
+          "fireWallRays": 54,
+          "junctionRays": 830,
+          "voidRays": 15
+        }
+      },
+      "streaming": [
+        {
+          "floor": 1,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 2,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 3,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        },
+        {
+          "floor": 1,
+          "conflicts": {
+            "floors": [
+              {
+                "floor": 1,
+                "triangles": 314,
+                "rays": 1884
+              },
+              {
+                "floor": 2,
+                "triangles": 388,
+                "rays": 2328
+              },
+              {
+                "floor": 3,
+                "triangles": 204,
+                "rays": 1224
+              }
+            ],
+            "triangles": 906,
+            "rays": 5436,
+            "conflicts": 0
+          },
+          "courtyard": {
+            "frames": 15,
+            "pixels": 43235,
+            "conflictPixels": 0,
+            "uncoveredPixels": 0,
+            "maxRed": 0
+          }
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "offline": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "offline": [
+        {
+          "floor": 1,
+          "name": "抢救室谈话间",
+          "at": {
+            "x": 10.32,
+            "z": 31.5,
+            "yaw": -0.48885235432774726
+          }
+        },
+        {
+          "floor": 2,
+          "name": "成人输液区",
+          "at": {
+            "x": 25.380000000000003,
+            "z": 23.700000000000003,
+            "yaw": -0.6283683874257168
+          }
+        },
+        {
+          "floor": 3,
+          "name": "医生办公室",
+          "at": {
+            "x": 19.910000000000004,
+            "z": 18.480000000000004,
+            "yaw": 2.463601954932702
+          }
+        },
+        {
+          "floor": 1,
+          "name": "抢救室谈话间",
+          "at": {
+            "x": 10.32,
+            "z": 31.5,
+            "yaw": -0.48885235432774726
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "offline": [
+        {
+          "floor": 1,
+          "name": "抢救室谈话间",
+          "at": {
+            "x": 10.32,
+            "z": 31.5,
+            "yaw": -0.48885235432774726
+          }
+        },
+        {
+          "floor": 2,
+          "name": "成人输液区",
+          "at": {
+            "x": 25.38,
+            "z": 23.699999999999996,
+            "yaw": -0.6283683874257168
+          }
+        },
+        {
+          "floor": 3,
+          "name": "医生办公室",
+          "at": {
+            "x": 19.91,
+            "z": 18.48,
+            "yaw": 2.463601954932702
+          }
+        },
+        {
+          "floor": 1,
+          "name": "抢救室谈话间",
+          "at": {
+            "x": 10.32,
+            "z": 31.5,
+            "yaw": -0.48885235432774726
+          }
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "totals": {
+    "slabRays": 54360,
+    "conflicts": 0,
+    "gpuFrames": 150,
+    "gpuPixels": 432350,
+    "conflictPixels": 0,
+    "uncoveredPixels": 0,
+    "offlineJumps": 8
+  },
+  "artifact": {
+    "path": "dist/index.html",
+    "bytes": 1962158,
+    "sha256": "2aa4eecd29b3294b69f894a3aabdbba9eac57108d58d5066df3787f6a53b7fe9",
+    "build": "npm run build passed; Cloudflare output excludes blueprint PDFs"
+  },
+  "sources": {
+    "src/building.js": "aca916c24377e869a3a85444ae9d7474c96a807d18494c794892d4f37e896cff",
+    "scripts/check_render_stability.mjs": "d595dd87deab0efdf28a895dd5222625c0a6742b8e0d2bba351d4b6abbd3c6a2",
+    "scripts/check_facade_flicker_browser.mjs": "6ee02c220b4e2280ba45974f05a316abbf293d0d3190d23b06155b30d2d819c8"
+  }
+}

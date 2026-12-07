@@ -31,23 +31,28 @@ const publicHalls = {
   3: [],
 };
 
-function drawSides(group, faces, low, high, material) {
+function drawSides(group, faces, low, high, material, exteriorTop = Infinity) {
   const bins = new Map();
   for (const { a: [a, b], b: [c, d], outside, stair, clinical } of faces) {
     const len = Math.hypot(c - a, d - b);
     if (len < 1e-6) continue;
+    // A shaft/lobby needs full-height inner walls, while its exterior skin
+    // meets the slab soffit. Extending both faces to the next floor duplicates
+    // the slab fascia and makes the two finishes fight for the same depth.
+    const top = outside ? Math.min(high, exteriorTop) : high;
+    if (top <= low) continue;
     // A stairwell is open vertically: per-floor skirting, metal column guards
     // and misclassified exterior stone would appear to float in mid-air.
     const mat = clinical ? clinicalFinish : stair ? MAT.wall : outside ? finish.facadeStone : material;
     if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [], normals: [] });
     const bin = bins.get(mat);
-    bin.positions.push(a, low, b, c, low, d, c, high, d, a, low, b, c, high, d, a, high, b);
+    bin.positions.push(a, low, b, c, low, d, c, top, d, a, low, b, c, top, d, a, top, b);
     const na = clinical ? [clinical.a[0], 0, clinical.a[1]] : [-(d - b) / len, 0, (c - a) / len];
     const nb = clinical ? [clinical.b[0], 0, clinical.b[1]] : na;
     for (const normal of [na, nb, nb, na, nb, na]) bin.normals.push(...normal);
     const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
-    bin.uv.push(start, low, start + len, low, start + len, high,
-      start, low, start + len, high, start, high);
+    bin.uv.push(start, low, start + len, low, start + len, top,
+      start, low, start + len, top, start, top);
   }
   for (const [mat, { positions, uv, normals }] of bins) {
     const geometry = new THREE.BufferGeometry();
@@ -70,9 +75,9 @@ function enclosureFaces(polygon, facade, floor) {
   return polygonEdges(polygon).flatMap(([a, b]) => enclosureEdge(a, b, facade, floor));
 }
 
-function sides(group, polygon, low, high, material, facade = null) {
+function sides(group, polygon, low, high, material, facade = null, exteriorTop = Infinity) {
   const faces = facade ? enclosureFaces(polygon, facade) : polygonEdges(polygon).flatMap(([a, b]) => stairFaces(a, b));
-  drawSides(group, faces, low, high, material);
+  drawSides(group, faces, low, high, material, exteriorTop);
 }
 
 function wallFinish(group, faces, top, recesses = []) {
@@ -106,7 +111,7 @@ function wallFinish(group, faces, top, recesses = []) {
           b: [face.a[0] + edge.dx * piece.end, face.a[1] + edge.dz * piece.end] });
       }
     }
-    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material);
+    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material, skinTop);
   }
 }
 
@@ -139,7 +144,7 @@ function openingFootprint(edge, depth, facade, jambs = []) {
 
 function cladOpening(group, material, polygon, low, high, facade) {
   if (high <= low) return;
-  sides(group, polygon, low, high, material, facade);
+  sides(group, polygon, low, high, material, facade, skinTop);
   // Shaft heads meet the next storey's slab/wall. A cap on that shared
   // plane would also cover its finished doorway floor and flicker in motion.
   if (high !== STOREY) surface(group, polygon, high, material);
@@ -226,11 +231,11 @@ function walls(group, floor, collision, recesses) {
     wallFinish(group, [...flush.filter(face => !face.lobby), ...other.filter(face => face.clinical)], top, recesses);
     // A double-height pier has one continuous painted finish. Per-storey
     // skirtings/metal guards would otherwise float 4.5 m above the floor.
-    drawSides(group, [...flush, ...other].filter(face => face.lobby && !face.clinical), 0, top, MAT.wall);
+    drawSides(group, [...flush, ...other].filter(face => face.lobby && !face.clinical), 0, top, MAT.wall, skinTop);
     const ordinary = other.filter(face => !face.clinical && !face.lobby);
-    drawSides(group, ordinary, 0, .12, finish.skirting);
-    drawSides(group, ordinary, .12, 1.02, finish.columnGuard);
-    drawSides(group, ordinary, 1.02, top, finish.cladding);
+    drawSides(group, ordinary, 0, .12, finish.skirting, skinTop);
+    drawSides(group, ordinary, .12, 1.02, finish.columnGuard, skinTop);
+    drawSides(group, ordinary, 1.02, top, finish.cladding, skinTop);
     if (top !== STOREY) surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }
@@ -432,7 +437,7 @@ function doors(group, moving, floor, collision, signs, recesses) {
         }
         const faces = enclosureFaces(polygon, facade).map(face => ({ ...face,
           clinical: clinicalWallFace(floor, face.a, face.b) }));
-        drawSides(group, faces, top, wallTop, MAT.wall);
+        drawSides(group, faces, top, wallTop, MAT.wall, skinTop);
         // Extend the trim to the outside of both jambs, retaining the original
         // curved/thick clinical reveal rather than replacing it with a box.
         const trim = polygon.map(ring => ring.map(([x, z]) => {
@@ -759,7 +764,7 @@ export function buildFloorEnvelope(floor) {
     // never put a solid backing into a window as its room is unloaded.
     const recesses = lobbyWindowRecesses(floor);
     if (recesses.length) wallFinish(envelope, faces, top, recesses);
-    else drawSides(envelope, faces, 0, top, MAT.wall);
+    else drawSides(envelope, faces, 0, top, MAT.wall, skinTop);
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
   addCourtyardObstacles(floor, collision);

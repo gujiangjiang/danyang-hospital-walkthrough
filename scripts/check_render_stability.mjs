@@ -238,3 +238,128 @@ export function checkFacadeCoverage(h, THREE) {
     return result;
   } finally { target.dispose(); red.dispose(); renderer.setRenderTarget(previous); }
 }
+
+// Sample the installed slab fascias, independently of the wall-height rule.
+// A ray must never find an exterior wall on the same plane as a slab finish.
+export function checkFacadeSlabConflicts(h, THREE) {
+  h.scene.updateMatrixWorld(true);
+  const walls = [], fascias = [];
+  h.scene.traverseVisible(mesh => {
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    if (mesh.material.name === '外立面大理石') walls.push(mesh);
+    else if (!mesh.material.transparent && mesh.material.color?.getHexString() === 'e4dfd2') fascias.push(mesh);
+  });
+  const result = { floors: [], triangles: 0, rays: 0, conflicts: 0 };
+  const examples = [];
+  for (const { floor } of h.built) {
+    const low = floor.y + 4.21, high = floor.y + 4.5;
+    let triangles = 0, rays = 0;
+    for (const mesh of fascias) {
+      const p = mesh.geometry.attributes.position, index = mesh.geometry.index;
+      for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+        const points = [0, 1, 2].map(j => new THREE.Vector3()
+          .fromBufferAttribute(p, index ? index.getX(i + j) : i + j).applyMatrix4(mesh.matrixWorld));
+        if (Math.abs(Math.min(...points.map(p => p.y)) - low) > .00001
+          || Math.abs(Math.max(...points.map(p => p.y)) - high) > .00001) continue;
+        const normal = points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).normalize();
+        if (Math.abs(normal.y) > .00001 || normal.lengthSq() < .99) continue;
+        triangles++;
+        for (const fraction of [.17, .5, .83]) {
+          const y = low + (high - low) * fraction, ends = [];
+          for (let j = 0; j < 3; j++) {
+            const a = points[j], b = points[(j + 1) % 3];
+            if ((a.y < y) === (b.y < y)) continue;
+            ends.push(a.clone().lerp(b, (y - a.y) / (b.y - a.y)));
+          }
+          if (ends.length !== 2 || ends[0].distanceTo(ends[1]) < .00001) continue;
+          for (const t of [.237, .613]) {
+            const at = ends[0].clone().lerp(ends[1], t);
+            const hit = new THREE.Raycaster(at.clone().addScaledVector(normal, .004),
+              normal.clone().negate(), 0, .008).intersectObjects(walls, false)
+              .find(hit => hit.point.distanceTo(at) < .00002
+                && hit.face.normal.clone().transformDirection(hit.object.matrixWorld).dot(normal) > .999);
+            rays++;
+            if (hit) {
+              result.conflicts++;
+              if (examples.length < 8) examples.push({ floor: floor.id, at: at.toArray() });
+            }
+          }
+        }
+      }
+    }
+    if (!triangles || !rays) throw new Error('楼板饰带检查未覆盖楼层：' + floor.id);
+    result.floors.push({ floor: floor.id, triangles, rays });
+    result.triangles += triangles; result.rays += rays;
+  }
+  if (result.conflicts) throw new Error('外墙与楼板饰带共面：' + JSON.stringify({ ...result, examples }));
+  return result;
+}
+
+// Distinct unlit colours make depth competition visible on the real geometry.
+// Both marked courtyard bands must contain only the slab's green finish at
+// different viewport sizes and subpixel camera positions, with AO excluded.
+export function checkCourtyardBandRendering(h, THREE) {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  const wall = new THREE.MeshBasicMaterial({ color: 0xff0000, toneMapped: false });
+  const slab = new THREE.MeshBasicMaterial({ color: 0x00ff00, toneMapped: false });
+  h.scene.updateMatrixWorld(true);
+  h.scene.traverseVisible(mesh => {
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const material = mesh.material.name === '外立面大理石' ? wall
+      : !mesh.material.transparent && mesh.material.color?.getHexString() === 'e4dfd2' ? slab : null;
+    if (!material) return;
+    const copy = new THREE.Mesh(mesh.geometry, material);
+    copy.matrixAutoUpdate = false; copy.matrix.copy(mesh.matrixWorld); scene.add(copy);
+  });
+  const camera = new THREE.PerspectiveCamera(63, 1, .035, 260);
+  const renderer = h.renderer, previous = renderer.getRenderTarget();
+  const target = new THREE.WebGLRenderTarget(1, 1, { samples: 2 });
+  const result = { frames: 0, pixels: 0, conflictPixels: 0, uncoveredPixels: 0, maxRed: 0 };
+  try {
+    for (const [width, height] of [[432, 879], [723, 694], [1440, 1000]]) {
+      target.setSize(width, height); camera.aspect = width / height; camera.updateProjectionMatrix();
+      for (const jitter of [-.013, 0, .007, .019, .043]) {
+        camera.position.set(12 + jitter, 1.32, 23.4 + jitter);
+        camera.lookAt(16.5 + jitter, 1.32 + Math.hypot(4.5, 6.1) * Math.tan(.48), 29.5 + jitter);
+        camera.updateMatrixWorld(true);
+        renderer.setRenderTarget(target); renderer.render(scene, camera);
+        const pixels = new Uint8Array(width * height * 4);
+        renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+        for (const base of [0, 4.5]) {
+          const polygon = [[14.69, base + 4.235, 29.55], [16.27, base + 4.235, 29.55],
+            [16.27, base + 4.475, 29.55], [14.69, base + 4.475, 29.55]].map(p => {
+            const at = new THREE.Vector3(...p).project(camera);
+            return [(at.x + 1) * width / 2, (at.y + 1) * height / 2];
+          });
+          const inside = (x, y) => {
+            let sign = 0;
+            for (let i = 0; i < polygon.length; i++) {
+              const [a, b] = polygon[i], [c, d] = polygon[(i + 1) % polygon.length];
+              const cross = (c - a) * (y - b) - (d - b) * (x - a);
+              if (Math.abs(cross) / Math.hypot(c - a, d - b) < 2
+                || sign && Math.sign(cross) !== sign) return false;
+              sign = Math.sign(cross);
+            }
+            return true;
+          };
+          let samples = 0;
+          for (let y = Math.max(0, Math.floor(Math.min(...polygon.map(p => p[1]))));
+            y < Math.min(height, Math.ceil(Math.max(...polygon.map(p => p[1])))); y++)
+            for (let x = Math.max(0, Math.floor(Math.min(...polygon.map(p => p[0]))));
+              x < Math.min(width, Math.ceil(Math.max(...polygon.map(p => p[0])))); x++) {
+              if (!inside(x + .5, y + .5)) continue;
+              const offset = (y * width + x) * 4, red = pixels[offset], green = pixels[offset + 1];
+              samples++; result.pixels++; result.maxRed = Math.max(result.maxRed, red);
+              if (red > 2) result.conflictPixels++;
+              if (red + green < 253) result.uncoveredPixels++;
+            }
+          if (!samples) throw new Error('天井 GPU 检查区域未进入画面：' + [width, height, base]);
+        }
+        result.frames++;
+      }
+    }
+    if (result.conflictPixels || result.uncoveredPixels)
+      throw new Error('天井楼板饰带闪烁或透空：' + JSON.stringify(result));
+    return result;
+  } finally { target.dispose(); wall.dispose(); slab.dispose(); renderer.setRenderTarget(previous); }
+}
