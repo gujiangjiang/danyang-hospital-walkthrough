@@ -35,6 +35,7 @@ import { furnishGastricLavage } from './gastric-lavage.js';
 import { furnishDsaSupportRooms } from './dsa-support-rooms.js';
 import { furnishSurgicalRecovery } from './recovery-room.js';
 import { furnishChangingRooms } from './changing-rooms.js';
+import { furnishChangingBathrooms } from './changing-bathrooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -635,6 +636,7 @@ function fitRooms(rig, floor, furnishedClinics) {
     if (imagingReadingLayout(floor, poly)) continue;
     if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
+    if (floor.id === 2 && name.includes('更衣室卫生间')) continue;
     if (floor.id === 2 && ['更值', '卫浴', '恢复区', '谈话'].includes(room.sourceLabel)) continue;
     const key = poly || room;
     if (!rooms.has(key)) rooms.set(key, []);
@@ -911,6 +913,7 @@ export function furnish(group, floor, collision, signs, { defer = null, taskPane
   furnishGastricLavage(rig, floor);
   furnishDsaSupportRooms(rig, floor);
   furnishChangingRooms(rig, floor);
+  furnishChangingBathrooms(rig, floor);
   furnishSurgicalRecovery(rig, floor);
   if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
   furnishOffices(rig, floor);

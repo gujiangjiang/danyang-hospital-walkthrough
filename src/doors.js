@@ -40,6 +40,17 @@ function radiationMaterial() {
 }
 
 export function doorRoom(floor, item, edge) {
+  if (floor.id === 2) {
+    const sex = Math.hypot(edge.x - 51.1085, edge.z - 19.549) < .03 ? '女'
+      : Math.hypot(edge.x - 55.397, edge.z - 16.665) < .03 ? '男' : null;
+    if (sex) {
+      const room = floor.districts.find(room => room.name === `${sex}更衣室卫生间/淋浴间`);
+      if (room) {
+        const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
+        return { room, outward: inward > 0 ? -1 : 1 };
+      }
+    }
+  }
   const shaft = shaftAtDoor(floor, item, edge);
   if (shaft) return shaft;
   const suite = suiteRoomEntrance(floor, edge);

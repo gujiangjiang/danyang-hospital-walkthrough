@@ -21,13 +21,19 @@ export function furnishOffices(rig, floor) {
       pc.position.set(0, .752, -.12); desk.add(pc);
       if (index === 0) placePhone(desk, `office-${layout.id}-1`, .46, .7525, .02);
       rig.place(tag(desk, '办公桌', index), x, z, yaw, [w, d]);
-      const offset = layout.chairOffset || .61;
-      rig.place(tag(prop.officeChair(), '办公椅', index), x + Math.sin(yaw) * offset,
-        z + Math.cos(yaw) * offset, yaw + Math.PI, [.65, .65]);
+       const offset = layout.chairOffsets?.[index] ?? layout.chairOffset ?? .61;
+       const chair = prop.officeChair(), scale = layout.chairScale || 1;
+       chair.scale.set(scale, 1, scale);
+       // A tucked seat may extend beneath the desk's open leg space. Door
+       // clearances still apply to its complete model and collision footprint.
+       rig.place(tag(chair, '办公椅', index), x + Math.sin(yaw) * offset,
+         z + Math.cos(yaw) * offset, yaw + Math.PI, [.65 * scale, .65 * scale], offset >= .5);
     }
     for (const [index, [x, z, degrees, w, d, h]] of layout.cabinets.entries())
       rig.place(tag(prop.cabinet({ w, d, h, doors: Math.ceil(w / .65) }), '储物柜', index),
         x, z, degrees * Math.PI / 180, [w, d]);
+    for (const [index, [x, z, degrees]] of (layout.visitorChairs || []).entries())
+      rig.place(tag(prop.sideChair(), '访客椅', index), x, z, degrees * Math.PI / 180, [.46, .46]);
     if (layout.printer) {
       const [x, z, degrees, height] = layout.printer;
       const printer = tag(prop.multifunctionPrinter(), '打印复印一体机', 0);
