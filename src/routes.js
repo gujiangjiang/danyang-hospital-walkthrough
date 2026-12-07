@@ -6,8 +6,12 @@ import { floorDecalMaterial } from './floor-decals.js';
 
 const N = 0, S = Math.PI, E = -Math.PI / 2, W = Math.PI / 2;
 const item = (label, note, direction) => ({ label, ...(note && { note }), ...(direction && { direction }) });
-const overview = (id, at, yaw, theme, title, direction, items, size = [1.78, 2.12]) =>
-  ({ id, at, yaw, theme, title, direction, items, size });
+const overview = (id, at, yaw, theme, title, direction, items) => ({
+  id, at, yaw, theme, title, direction, items,
+  // Keep lettering at its real-world size; shorten the card to its actual rows.
+  size: [1.50, +(.42 + items.reduce((depth, row) => depth + (row.note ? .34 : .25), 0)
+    + (direction === 'up' || direction === 'down' ? .18 : 0)).toFixed(2)],
+});
 const arrow = (id, at, yaw, labels, theme = 'teal', note, size = [.86, 1.84]) =>
   ({ id, at, yaw, labels, theme, ...(note && { note }), size });
 
@@ -66,19 +70,19 @@ export const FLOOR_GUIDES = {
     overviews: [
       overview('emergency-lift-lab', [7.8, 9.45], W, 'teal', '检验 · 采样', 'right', [
         item('采样窗口', '沿北侧走廊'), item('急诊检验', '沿北侧走廊'),
-      ], [1.55, 1.65]),
+      ]),
       overview('emergency-lift-treatment', [7.8, 12.1], W, 'green', '输液 · 手术', 'left', [
         item('成人及儿童输液', '前行后左转'), item('急诊手术'), item('DSA 介入'),
-      ], [1.55, 1.65]),
+      ]),
       overview('patient-lift-infusion', [39.6, 15.5], S, 'green', '输液 · 手术', 'right', [
         item('成人及儿童输液'), item('急诊手术 · DSA'),
-      ], [1.65, 1.72]),
+      ]),
       overview('patient-lift-lab', [42, 6.9], N, 'teal', '检验 · 采样', 'right', [
         item('检验大厅', '出北门后右转'), item('采样窗口', '出北门后左转', 'left'),
-      ], [1.65, 1.72]),
+      ]),
       overview('infusion-zones', [13.3, 15.58], E, 'green', '输液分区', 'up', [
         item('儿童输液', null, 'left'), item('成人输液', null, 'right'), item('护士站'),
-      ], [1.65, 1.7]),
+      ]),
     ],
     arrows: [
       arrow('lab-west', [13.8, 6.85], E, ['急诊检验', '采样窗口']),
@@ -106,7 +110,7 @@ export const FLOOR_GUIDES = {
     overviews: [
       overview('eicu-lift', [7.7, 10.5], W, 'red', 'EICU 重症监护', 'left', [
         item('EICU', '沿西侧走廊前行'), item('重症监护入口', '前行后右转'),
-      ], [1.5, 1.7]),
+      ]),
     ],
     arrows: [
       arrow('eicu-north', [7.6, 14.1], S, ['EICU', '重症监护'], 'red'),

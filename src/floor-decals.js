@@ -14,27 +14,48 @@ function text(ctx, label, x, y, size, width, weight = 700) {
 }
 
 function overviewTexture(ctx, w, h, spec) {
-  const color = FLOOR_COLORS[spec.theme];
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(12, 100, w - 24, h - 112, 42); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
-  ctx.beginPath(); ctx.roundRect(27, 115, w - 54, h - 142, 32); ctx.stroke();
-  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.5)';
-  ctx.beginPath(); ctx.roundRect(39, 127, w - 78, h - 166, 23); ctx.stroke();
-  // An arrow projects beyond the rounded card, like the hospital's entrance
-  // stickers. Each row can override it at a junction with several directions.
-  drawIcon(ctx, `arrow-${spec.direction}`, w / 2, 86, 200, color);
-  drawIcon(ctx, `arrow-${spec.direction}`, w / 2, 86, 134, '#ffffff');
+  const color = FLOOR_COLORS[spec.theme], unit = w / spec.size[0];
+  const margin = .025 * unit, reach = .16 * unit;
+  const x = margin + (spec.direction === 'left' ? reach : 0);
+  const y = margin + (spec.direction === 'up' ? reach : 0);
+  const width = w - margin * 2 - (['left', 'right'].includes(spec.direction) ? reach : 0);
+  const height = h - margin * 2 - (['up', 'down'].includes(spec.direction) ? reach : 0);
+  const radius = .065 * unit, middleX = x + width / 2, middleY = y + height / 2;
+  const neck = .035 * unit, head = .09 * unit, shoulder = reach * .32;
+  // Trace the card and its projecting arrow as one silhouette. The white
+  // border follows the arrow instead of crossing its stem or arrowhead.
+  const tab = (cx, cy, nx, ny, tx, ty) => {
+    for (const [across, out] of [[-neck, 0], [-neck, shoulder], [-head, shoulder],
+      [0, reach], [head, shoulder], [neck, shoulder], [neck, 0]])
+      ctx.lineTo(cx + tx * across + nx * out, cy + ty * across + ny * out);
+  };
+  ctx.beginPath(); ctx.moveTo(x + radius, y);
+  if (spec.direction === 'up') tab(middleX, y, 0, -1, 1, 0);
+  ctx.lineTo(x + width - radius, y); ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  if (spec.direction === 'right') tab(x + width, middleY, 1, 0, 0, 1);
+  ctx.lineTo(x + width, y + height - radius); ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  if (spec.direction === 'down') tab(middleX, y + height, 0, 1, -1, 0);
+  ctx.lineTo(x + radius, y + height); ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  if (spec.direction === 'left') tab(x, middleY, -1, 0, 0, -1);
+  ctx.lineTo(x, y + radius); ctx.quadraticCurveTo(x, y, x + radius, y); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = .026 * unit; ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = .009 * unit; ctx.stroke();
+  const [nx, ny] = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] }[spec.direction];
+  const arrowX = nx ? middleX + nx * width / 2 : middleX;
+  const arrowY = ny ? middleY + ny * height / 2 : middleY;
+  drawIcon(ctx, `arrow-${spec.direction}`, arrowX + nx * .057 * unit, arrowY + ny * .057 * unit, .22 * unit);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
-  text(ctx, spec.title, w / 2, 202, 53, w - 100);
-  ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(69, 264, w - 138, 2);
-  const rowHeight = (h - 338) / spec.items.length;
-  for (const [i, item] of spec.items.entries()) {
-    const y = 302 + rowHeight * (i + .5);
-    drawIcon(ctx, `arrow-${item.direction ?? spec.direction}`, 88, y, 59);
+  text(ctx, spec.title, middleX, y + .13 * unit, .112 * unit, width - .16 * unit);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x + .075 * unit, y + .235 * unit, width - .15 * unit, .0025 * unit);
+  let top = y + .29 * unit;
+  for (const item of spec.items) {
+    const rowHeight = (item.note ? .34 : .25) * unit, rowY = top + rowHeight / 2;
+    drawIcon(ctx, `arrow-${item.direction ?? spec.direction}`, x + .10 * unit, rowY, .115 * unit);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
-    text(ctx, item.label, 132, y - (item.note ? 18 : 0), 57, w - 183);
-    if (item.note) text(ctx, item.note, 132, y + 48, 32, w - 183, 500);
+    text(ctx, item.label, x + .21 * unit, rowY - (item.note ? .04 * unit : 0), .125 * unit, width - .275 * unit);
+    if (item.note) text(ctx, item.note, x + .21 * unit, rowY + .075 * unit, .07 * unit, width - .275 * unit, 500);
+    top += rowHeight;
   }
 }
 
@@ -73,12 +94,12 @@ function arrowTexture(ctx, w, h, spec) {
 }
 
 export function floorDecalMaterial(kind, spec) {
-  const { theme, title, direction, items, labels, note } = spec;
-  const key = `${kind}:${JSON.stringify({ theme, title, direction, items, labels, note })}`;
+  const { theme, title, direction, items, labels, note, size } = spec;
+  const key = `${kind}:${JSON.stringify({ theme, title, direction, items, labels, note, size: kind === 'overview' ? size : null })}`;
   let material = materials.get(key);
   if (!material) {
     const map = kind === 'overview'
-      ? canvasTex(800, 960, (ctx, w, h) => overviewTexture(ctx, w, h, spec), { aniso: 16 })
+      ? canvasTex(Math.round(size[0] * 512), Math.round(size[1] * 512), (ctx, w, h) => overviewTexture(ctx, w, h, spec), { aniso: 16 })
       : canvasTex(512, 1024, (ctx, w, h) => arrowTexture(ctx, w, h, spec), { aniso: 16 });
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     material = new THREE.MeshBasicMaterial({ map, alphaTest: .45, depthWrite: false, toneMapped: false,

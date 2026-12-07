@@ -50,7 +50,7 @@ export function checkFloorGuides(h, THREE) {
       if (!textures.has(sticker.material.map)) {
         textures.add(sticker.material.map);
         const image = sticker.material.map.image;
-        assert(image?.getContext && image.width >= 256 && image.height >= 480, 'Floor-sticker texture is missing or too small: ' + key);
+        assert(image?.getContext && image.width >= 256 && image.height >= (spec.kind === 'overview' ? 230 : 480), 'Floor-sticker texture is missing or too small: ' + key);
         const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
         let color = 0, white = 0, clear = 0;
         for (let i = 0; i < pixels.length; i += 4) {
