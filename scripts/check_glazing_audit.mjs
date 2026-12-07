@@ -23,7 +23,7 @@ export function checkAllGlazing(h, THREE, source) {
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const furniture = b.group.children.find(o => o.userData.furnitureClearance).userData.furnitureClearance.placed;
-    const allowed = source.junctions.filter(r => r.floor === b.floor.id);
+    const allowed = [...source.junctions, ...(source.continuousPiers ?? [])].filter(r => r.floor === b.floor.id);
     const closures = source.radiationClosures.filter(r => r.floor === b.floor.id);
     const scan = (a, end, type, label, partition = false, single = false) => {
       const length = Math.hypot(end[0] - a[0], end[1] - a[1]);
@@ -44,10 +44,11 @@ export function checkAllGlazing(h, THREE, source) {
             const closure = closures.find(r => p[0] >= r.bounds[0] - .003 && p[0] <= r.bounds[2] + .003
               && p[1] >= r.bounds[1] - .003 && p[1] <= r.bounds[3] + .003);
             const junction = allowed.find(r => r.edges.some(([a, b]) => distance(p, a, b) < .035));
-            if (['f3f1ea', 'e4dfd2'].includes(color)) {
+            if (closure) {
+              counts.radiationClosureHits++;
+            } else if (['f3f1ea', 'e4dfd2', 'e0e8de'].includes(color)) {
               assert(closure || junction, 'Unreviewed opaque wall behind glass: ' + context + ' at ' + p);
-              if (closure) counts.radiationClosureHits++;
-              else { counts.retainedJunctionHits++; junctions.add(b.floor.id + 'F ' + junction.label); }
+              counts.retainedJunctionHits++; junctions.add(b.floor.id + 'F ' + junction.label);
             } else {
               // Clinical fittings carry their own geometry-derived collision
               // footprint. Require the hit to belong to that actual fitting;
@@ -61,7 +62,11 @@ export function checkAllGlazing(h, THREE, source) {
                 assert(inside([local.x, local.z], equipment.userData.clinicalFootprint),
                   'Clinical glazing hit outside its collision footprint: ' + context + ' / ' + equipment.name);
                 item = equipment; counts.clinicalEquipmentHits++;
-              } else item = furniture.find(item => inside(p, item.polygon, .16));
+              } else {
+                const fitting = hit.object.userData.glazingFitting
+                  || hit.object.userData.glazingFittings?.find(part => hit.faceIndex >= part.start && hit.faceIndex < part.end)?.name;
+                item = fitting ? { name: fitting } : furniture.find(item => inside(p, item.polygon, .16));
+              }
               assert(item, 'Unidentified opaque object behind glass: ' + context + ' at ' + p + ' color ' + color);
               counts.furnitureHits++; furnishings.add(b.floor.id + 'F ' + item.name);
             }
@@ -91,14 +96,14 @@ export function checkAllGlazing(h, THREE, source) {
         'window', 'partition ' + index, true);
     }
   }
-  assert(counts.windows === 166 && counts.serviceWindows === 2 && counts.glassPartitions === 4
+  assert(counts.windows === 183 && counts.serviceWindows === 2 && counts.glassPartitions === 4
     && counts.addedFireWindows === 20, 'Full glazing inventory changed without review');
   return { ...counts, retainedJunctions: [...junctions].sort(), furnishings: [...furnishings].sort() };
 }
 
-export function checkExteriorGlazing(h, THREE) {
+export function checkExteriorGlazing(h, THREE, source) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const counts = { sightlines: 0, protectedWallFaces: 0 };
+  const counts = { sightlines: 0, protectedWallFaces: 0, retainedPartitionHits: 0 };
   const samples = [
     [1, 11.85, 0, 0, 1],
     ...[2, 3].flatMap(id => [9.2, 11.2, 11.9].map(z => [id, 66, z, 1, 0])),
@@ -111,7 +116,26 @@ export function checkExteriorGlazing(h, THREE) {
       const hits = new THREE.Raycaster(new THREE.Vector3(x + nx * .145 * side, b.floor.y + y, z + nz * .145 * side),
         new THREE.Vector3(-nx * side, 0, -nz * side), 0, .29).intersectObject(b.group, true);
       assert(hits.some(hit => hit.object.material.transparent), 'Corrected exterior pane missing: ' + [id, x, z]);
-      assert(!hits.some(hit => !hit.object.material.transparent), 'Opaque corrected exterior pane: ' + [id, x, z]);
+      for (const hit of hits.filter(hit => !hit.object.material.transparent)) {
+        // This wider ray extends beyond the 240 mm frame into the original
+        // changing-room partition. Require both its exact PDF edge and a hit
+        // strictly outside the full frame; no backing within the pane is allowed.
+        const junction = source.junctions.find(r => r.floor === id && r.layer === 'PM-成品隔断'
+          && r.edges.some(([a, end]) => {
+            const dx = end[0] - a[0], dz = end[1] - a[1];
+            const t = Math.max(0, Math.min(1, ((hit.point.x - a[0]) * dx + (hit.point.z - a[1]) * dz) / (dx * dx + dz * dz)));
+            return Math.hypot(hit.point.x - a[0] - t * dx, hit.point.z - a[1] - t * dz) < .003;
+          }));
+        const w = b.floor.windows.find(w => {
+          const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], length = Math.hypot(dx, dz);
+          const along = ((x - w.a[0]) * dx + (z - w.a[1]) * dz) / length;
+          return along >= 0 && along <= length && Math.abs((x - w.a[0]) * nx + (z - w.a[1]) * nz) < .002;
+        });
+        assert(junction && w && hit.object.material.color?.getHex() === 0xe0e8de
+          && Math.abs((hit.point.x - x) * nx + (hit.point.z - z) * nz) > w.depth / 2 + .003,
+          'Opaque corrected exterior pane: ' + [id, x, z]);
+        counts.retainedPartitionHits++;
+      }
       counts.sightlines++;
     }
   }

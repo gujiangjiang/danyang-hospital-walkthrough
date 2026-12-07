@@ -22,6 +22,7 @@ from cad_annotations import annotation_paths
 from cad_clinical import restore_clinical_rooms
 from cad_wall_junctions import restore_wall_junctions
 from cad_wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces
+from cad_exterior_windows import restore_exterior_windows
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
@@ -622,7 +623,7 @@ def courtyard_glazing_end_finish(floor, page):
 
 def review_glazing(candidates, number, doors, columns):
     """Require a plan note/window symbol; all other spans become masonry."""
-    windows, masonry = [], []
+    windows, masonry, discarded = [], [], []
     for window in candidates:
         axis = LineString([window['a'], window['b']])
         # WINDOW includes the sampling column's closed casing rectangle.
@@ -650,14 +651,17 @@ def review_glazing(candidates, number, doors, columns):
                 window['low'] = .90
             windows.append(window)
         else:
-            # Unannotated curtain-layer runs are solid walls, including the
-            # emergency-hall facade and the comprehensive clinic south wall.
+            # Interior curtain-layer runs need a construction note. Exterior
+            # four-line frames are reviewed independently and recovered late;
+            # the interior-note rule must not be their final classification.
             depth = window['depth'] if window.get('frameDepth') else .24
-            masonry.append(span_box(window['a'], window['b'], depth if window['outside'] else .18))
+            depth = depth if window['outside'] else .18
+            masonry.append(span_box(window['a'], window['b'], depth))
+            discarded.append(dict(a=window['a'], b=window['b'], depth=depth))
     if number == 2:
         masonry.append(box(*SAMPLING_COLUMN_CASE))
     cutouts = union_all([span_box(d['a'], d['b'], d['depth'] + .035) for d in doors])
-    return windows, union_all(masonry).difference(cutouts.union(columns))
+    return windows, union_all(masonry).difference(cutouts.union(columns)), discarded
 
 
 def courtyard_fire_windows(windows, lines, number):
@@ -975,7 +979,7 @@ def build_floor(page, number):
     glazing['WINDOW'] = [s for s in lines['WINDOW'] if s not in used_leaves]
     for layer in GLAZING_LAYERS:
         glazing.setdefault(layer, [])
-    windows, opaque = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
+    windows, opaque, discarded_glazing = review_glazing(make_windows(glazing, wall.union(glass_region), columns, passages, shell, lightwell),
                                      number, doors, columns)
     windows += openings_override
     courtyard_fire_windows(windows, lines, number)
@@ -1156,7 +1160,8 @@ def build_floor(page, number):
                                        for i in range(4)) for axis in (0, 1)) for t in [j / 24 for j in range(25)]]
                     reference['walls'].extend(points([a, b]) for a, b in zip(curve, curve[1:]))
     result = {
-        'id': number, 'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
+        'id': number, '_discardedGlazing': discarded_glazing,
+        'outline': encode(shell), 'slab': encode(floorplate), 'soffit': encode(soffit),
         'court': points(lightwell.exterior.coords[:-1]), 'atrium': points(atrium.exterior.coords[:-1]),
         'walls': encode(wall, .004), 'columns': encode(columns, .03), 'partitions': encode(partitions, .015),
         'glassPartitions': [*(encode(glass_region, .015) if number != 3 else []),
@@ -1353,6 +1358,7 @@ def main():
             # measured facade. Restore original WALL faces that project into
             # it, after room/opening extraction, without restoring note glyphs.
             restore_courtyard_wall_faces(floor, doc[0], metres)
+            floor = restore_exterior_windows(floor, doc[0], metres, encode)
         floor['facade'] = facade_envelope(floor)
         # The source keeps the short end caps at 建筑14 WALL2967 and
         # 建筑16 WALL4192 beside FC甲5. Continue the preview's stone finish

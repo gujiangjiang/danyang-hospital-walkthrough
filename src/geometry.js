@@ -295,6 +295,19 @@ export function batch(group) {
     if (!merged) continue;
     const mesh = new THREE.Mesh(merged, mat);
     mesh.renderOrder = mat.userData.order || 0;
+    if (import.meta.env.DEV) {
+      let triangle = 0;
+      const fittings = [];
+      for (const { mesh: source } of meshes) {
+        const count = (source.geometry.index?.count ?? source.geometry.attributes.position.count) / 3;
+        if (source.userData.glazingFitting) fittings.push({ start: triangle, end: triangle + count,
+          name: source.userData.glazingFitting });
+        for (const fitting of source.userData.glazingFittings ?? [])
+          fittings.push({ ...fitting, start: triangle + fitting.start, end: triangle + fitting.end });
+        triangle += count;
+      }
+      if (fittings.length) mesh.userData.glazingFittings = fittings;
+    }
     group.add(mesh);
     remove.push(...meshes.map(entry => entry.mesh));
   }

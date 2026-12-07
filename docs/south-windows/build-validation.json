@@ -1,0 +1,11 @@
+{
+  "version": "1.18.1",
+  "acceptanceDate": "2026-12-08",
+  "artifact": "../../dist/index.html",
+  "bytes": 1985821,
+  "sha256": "2dd903a08df55215318446d1b44365d1184b53a4c84b374fb3c6ffdfc1a77a66",
+  "rebuildMatchesOfflineTestedArtifact": true,
+  "distFiles": [
+    "index.html"
+  ]
+}

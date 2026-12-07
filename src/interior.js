@@ -887,7 +887,13 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     const head = icu ? -1.17 : -1.10;
     if (!icu || resusNumber !== null) {
       const mount = patientHeadWall(floor, x, z, yaw);
-      onObject(setup, prop.oxygenPanel({ y: 1.27 }), 0, 0,
+      const panel = prop.oxygenPanel({ y: 1.27 });
+      // Keep exact triangle provenance in the development audit after batching;
+      // this fitting can project beyond the bed's walking footprint at a sill.
+      if (import.meta.env.DEV) panel.traverse(mesh => {
+        if (mesh.isMesh) mesh.userData.glazingFitting = `${item.name} · 床头供气面板`;
+      });
+      onObject(setup, panel, 0, 0,
         mount.distance < 1.6 ? -mount.distance + .025 : head);
     }
     if (resusNumber !== null) {

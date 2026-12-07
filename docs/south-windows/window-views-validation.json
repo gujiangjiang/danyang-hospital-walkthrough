@@ -1,0 +1,187 @@
+[
+  {
+    "mobile": false,
+    "full": {
+      "offices": {
+        "rooms": 5,
+        "desks": 18,
+        "chairs": 18,
+        "computers": 18,
+        "cabinets": 6,
+        "printers": 1
+      },
+      "duty": {
+        "rooms": 8,
+        "beds": 11,
+        "desks": 4,
+        "wardrobes": 8,
+        "bedside": 4,
+        "reachableBeds": 11
+      },
+      "changing": {
+        "rooms": 5,
+        "banks": 7,
+        "compartments": 41,
+        "wallRays": 21,
+        "reachableDoors": 41
+      },
+      "critical": {
+        "beds": 26,
+        "rails": 104,
+        "railOpenings": 104,
+        "controls": 104,
+        "mattressSegments": 104,
+        "casterSets": 104,
+        "lowVertices": 1542158,
+        "eicuBridges": 7,
+        "suspensionPoints": 14,
+        "terminals": 14,
+        "aisleSamples": 789,
+        "playerSteps": 2488,
+        "resuscitationBeamsRetained": 16
+      }
+    },
+    "streamed": {
+      "terraceRoutes": 2,
+      "walkingSamples": 368,
+      "bathroomFixtures": 9,
+      "roofRays": 12,
+      "resusBeds": 2,
+      "eicuSouthWindowRays": 4,
+      "visibleRemoteTasks": [
+        "病床与床旁设备",
+        "病床与床旁设备"
+      ],
+      "windowPixelDifference": 0,
+      "releasedRemoteTasks": 2,
+      "clockScreens": 2,
+      "resources": {
+        "geometries": 2723,
+        "textures": 153,
+        "geometryBytes": 46782950,
+        "canvasBytes": 96579192,
+        "resources": 3249,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 102,
+            "total": 217,
+            "visible": 101,
+            "detailedShell": true
+          }
+        ],
+        "queued": 0,
+        "loads": 532,
+        "unloads": 430
+      }
+    },
+    "screenshot": "view-regression-desktop.jpg"
+  },
+  {
+    "mobile": true,
+    "full": {
+      "offices": {
+        "rooms": 5,
+        "desks": 18,
+        "chairs": 18,
+        "computers": 18,
+        "cabinets": 6,
+        "printers": 1
+      },
+      "duty": {
+        "rooms": 8,
+        "beds": 11,
+        "desks": 4,
+        "wardrobes": 8,
+        "bedside": 4,
+        "reachableBeds": 11
+      },
+      "changing": {
+        "rooms": 5,
+        "banks": 7,
+        "compartments": 41,
+        "wallRays": 21,
+        "reachableDoors": 41
+      },
+      "critical": {
+        "beds": 26,
+        "rails": 104,
+        "railOpenings": 104,
+        "controls": 104,
+        "mattressSegments": 104,
+        "casterSets": 104,
+        "lowVertices": 1542158,
+        "eicuBridges": 7,
+        "suspensionPoints": 14,
+        "terminals": 14,
+        "aisleSamples": 789,
+        "playerSteps": 2488,
+        "resuscitationBeamsRetained": 16
+      }
+    },
+    "streamed": {
+      "terraceRoutes": 2,
+      "walkingSamples": 368,
+      "bathroomFixtures": 9,
+      "roofRays": 12,
+      "resusBeds": 2,
+      "eicuSouthWindowRays": 4,
+      "visibleRemoteTasks": [
+        "病床与床旁设备",
+        "病床与床旁设备",
+        "病床与床旁设备"
+      ],
+      "windowPixelDifference": 0,
+      "releasedRemoteTasks": 3,
+      "clockScreens": 2,
+      "resources": {
+        "geometries": 2519,
+        "textures": 151,
+        "geometryBytes": 44801006,
+        "canvasBytes": 23831920,
+        "resources": 3036,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 77,
+            "total": 217,
+            "visible": 77,
+            "detailedShell": true
+          }
+        ],
+        "queued": 0,
+        "loads": 486,
+        "unloads": 409
+      }
+    },
+    "screenshot": "view-regression-touch.jpg"
+  }
+]

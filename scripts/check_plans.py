@@ -125,8 +125,12 @@ def check(floor):
         number, '北侧FC甲3两套窗之间须由窗台连续封闭，不能依赖整高墙填缝',
     )
     assert len(floor['washbasins']) == {1: 22, 2: 16, 3: 29}[number], 'Missing or duplicated CAD basin symbols'
+    # Window apertures are absent from the storey-high wall polygons. A
+    # retained exterior sill can still support a basin below its 860 mm top.
+    basin_sills = [span_box(w['a'], w['b'], w['depth']) for w in floor['windows']
+                   if w.get('low', .09 if w['type'] == 'glass' else .86) >= .84]
     basin_solids = union_all([p for key in ('walls', 'columns', 'partitions', 'glassPartitions')
-                              for p in polygons(floor, key)])
+                              for p in polygons(floor, key)] + basin_sills)
     basins = []
     for index, basin in enumerate(floor['washbasins']):
         # 建筑14 / 一层第 15 个圆盆偏离墙面，改装到最近结构柱的东面。
@@ -210,11 +214,14 @@ def check(floor):
                    for room in polygons(floor, 'rooms')), '两厅必须归属同一连续空间'
         for at in [(5.99, 14.54), (5.80, 15.06), (11.70, 29.68), (-.10, 14.54)]:
             assert solids.covers(Point(at)), ('Open assembly joint', at)
-        for at in [(2.5, 32.7), (3.0, 39.519), (13.0, 43.719)]:
+        for at in [(2.5, 32.7)]:
             assert walls.covers(Point(at)), ('Unannotated partition must be masonry', at)
-        waiting_window, = [w for w in floor['windows'] if '候诊区外墙' in ' '.join(w.get('evidence', []))]
-        assert not walls.covers(Point(11.2, 43.719)), 'Waiting-hall window must open the existing facade wall'
-        assert abs(dist(waiting_window['a'], waiting_window['b']) - 2.4) < .01
+        for at in [(3.0, 39.519), (11.2, 43.719), (13.0, 43.719)]:
+            assert not walls.covers(Point(at)), ('原图CURTWALL四线外窗不可误作未标注实墙', at)
+        waiting_window, = [w for w in floor['windows'] if dist(w['a'], (9.0085, 43.8000)) < .002]
+        assert abs(dist(waiting_window['a'], waiting_window['b']) - 5.1901) < .003, '候诊窗须覆盖原图整跨，不能只保留2.4米预览窗'
+        assert any(w.get('low') == .065 and dist(w['a'], (15.155, 43.799)) < .002
+                   for w in floor['windows']), '保留四联玻璃入口左侧既有低位固定玻璃'
         assert not floor['glassPartitions'], 'The wound/trauma divider is a solid wall'
         assert any(w['type'] == 'glass' and abs(w['a'][0] - 1.44) < .05 for w in floor['windows'])
         for at in [(.908, 39.237), (2.682, 32.959), (21.22, 25.33), (27.451, 25.33)]:

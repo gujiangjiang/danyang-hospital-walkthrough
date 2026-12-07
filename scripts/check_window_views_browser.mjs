@@ -67,14 +67,14 @@ for (const mobile of [false, true]) {
         }
         h.player.resetInput(); result.terraceRoutes++;
       }
-      const { MAT } = await import('/src/materials.js');
       h.scene.updateMatrixWorld(true);
-      result.eicuWallRays = 0;
+      result.eicuSouthWindowRays = 0;
       for (const x of [14, 16, 18, 20]) {
-        const hit = new T.Raycaster(new T.Vector3(x, 10.5, 38.5), new T.Vector3(0, 0, 1), 0, 2)
-          .intersectObject(h.built[2].group, true).find(hit => !hit.object.material.transparent);
-        assert(hit?.object.material === MAT.wall, 'EICU south wall misclassified as exterior finish');
-        result.eicuWallRays++;
+        const hits = new T.Raycaster(new T.Vector3(x, 10.7, 39.45), new T.Vector3(0, 0, 1), 0, .3)
+          .intersectObject(h.built[2].group, true);
+        assert(hits.some(hit => hit.object.material.transparent), 'EICU south window missing');
+        assert(!hits.some(hit => !hit.object.material.transparent), 'Opaque wall behind EICU south window');
+        result.eicuSouthWindowRays++;
       }
       await h.go(2, 51.6, 21, 49.5, 24.13, 4.5, -.15);
       for (const room of CHANGING_BATHROOMS) {

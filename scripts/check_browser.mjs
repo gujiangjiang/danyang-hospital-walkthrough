@@ -740,7 +740,7 @@ try {
     const courtyardWindows=(${checkCourtyardWindows.toString()})(h,THREE);
     const northFireWindows=(${checkNorthFireWindows.toString()})(h,THREE);
     const interiorScreens=(${checkInteriorScreens.toString()})(h,THREE);
-    const exteriorGlazing=(${checkExteriorGlazing.toString()})(h,THREE);
+    const exteriorGlazing=(${checkExteriorGlazing.toString()})(h,THREE,${JSON.stringify(glazingJunctions)});
     const glazingAudit=(${checkAllGlazing.toString()})(h,THREE,${JSON.stringify(glazingJunctions)});
     const windowAssemblies=(${checkWindowAssemblies.toString()})(h,THREE);
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
@@ -1464,7 +1464,7 @@ try {
   })()`);
   const mobileGlazingAudit = {};
   for (const [name, check, args] of [
-    ['screens', checkInteriorScreens], ['assemblies', checkWindowAssemblies], ['exterior', checkExteriorGlazing],
+    ['screens', checkInteriorScreens], ['assemblies', checkWindowAssemblies], ['exterior', checkExteriorGlazing, [glazingJunctions]],
     ['northFireWindows', checkNorthFireWindows], ['all', checkAllGlazing, [glazingJunctions]],
   ]) {
     const began = performance.now();

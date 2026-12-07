@@ -1,0 +1,122 @@
+[
+  {
+    "mobile": false,
+    "name": "south-entrance",
+    "pose": [
+      1,
+      11.2,
+      47,
+      11.2,
+      43.8,
+      0,
+      0.02
+    ],
+    "actual": {
+      "x": 11.2,
+      "z": 47,
+      "y": 0,
+      "yaw": 0
+    },
+    "screenshot": "exterior-desktop-south-entrance.jpg"
+  },
+  {
+    "mobile": false,
+    "name": "eicu-terrace",
+    "pose": [
+      3,
+      12.5,
+      41.6,
+      10.2,
+      39.6,
+      9,
+      0.02
+    ],
+    "actual": {
+      "x": 12.5,
+      "z": 41.6,
+      "y": 9,
+      "yaw": 0.8550527371260167
+    },
+    "screenshot": "exterior-desktop-eicu-terrace.jpg"
+  },
+  {
+    "mobile": false,
+    "name": "eicu-office-terrace",
+    "pose": [
+      3,
+      15.8,
+      41.6,
+      16.25,
+      39.6,
+      9,
+      0.02
+    ],
+    "actual": {
+      "x": 15.8,
+      "z": 41.6,
+      "y": 9,
+      "yaw": -0.22131444234779096
+    },
+    "screenshot": "exterior-desktop-eicu-office-terrace.jpg"
+  },
+  {
+    "mobile": true,
+    "name": "south-entrance",
+    "pose": [
+      1,
+      11.2,
+      47,
+      11.2,
+      43.8,
+      0,
+      0.02
+    ],
+    "actual": {
+      "x": 11.2,
+      "z": 47,
+      "y": 0,
+      "yaw": 0
+    },
+    "screenshot": "exterior-touch-south-entrance.jpg"
+  },
+  {
+    "mobile": true,
+    "name": "eicu-terrace",
+    "pose": [
+      3,
+      12.5,
+      41.6,
+      10.2,
+      39.6,
+      9,
+      0.02
+    ],
+    "actual": {
+      "x": 12.5,
+      "z": 41.6,
+      "y": 9,
+      "yaw": 0.8550527371260167
+    },
+    "screenshot": "exterior-touch-eicu-terrace.jpg"
+  },
+  {
+    "mobile": true,
+    "name": "eicu-office-terrace",
+    "pose": [
+      3,
+      15.8,
+      41.6,
+      16.25,
+      39.6,
+      9,
+      0.02
+    ],
+    "actual": {
+      "x": 15.8,
+      "z": 41.6,
+      "y": 9,
+      "yaw": -0.22131444234779096
+    },
+    "screenshot": "exterior-touch-eicu-office-terrace.jpg"
+  }
+]

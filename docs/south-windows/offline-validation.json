@@ -1,0 +1,155 @@
+{
+  "artifact": "../../dist/index.html",
+  "results": [
+    {
+      "mobile": false,
+      "input": "mouse",
+      "offline": true,
+      "floor": 1,
+      "room": "急诊综合科",
+      "pose": {
+        "x": 7.280000000000001,
+        "z": 38.36,
+        "yaw": 1.8529245166630606
+      },
+      "screenshot": "offline-clinic-desktop.jpg",
+      "skyPixels": 7439,
+      "area": 515760
+    },
+    {
+      "mobile": false,
+      "input": "mouse",
+      "offline": true,
+      "floor": 1,
+      "room": "急诊候诊区",
+      "pose": {
+        "x": 13.95,
+        "z": 41.349999999999994,
+        "yaw": 2.2985660016036267
+      },
+      "screenshot": "offline-waiting-desktop.jpg",
+      "skyPixels": 46186,
+      "area": 515760
+    },
+    {
+      "mobile": false,
+      "input": "mouse",
+      "offline": true,
+      "floor": 2,
+      "room": "恢复区",
+      "pose": {
+        "x": 4.900000000000002,
+        "z": 36.2,
+        "yaw": 2.5469152866261804
+      },
+      "screenshot": "offline-recovery-desktop.jpg",
+      "skyPixels": 50200,
+      "area": 515760
+    },
+    {
+      "mobile": false,
+      "input": "mouse",
+      "offline": true,
+      "floor": 3,
+      "room": "EICU办公室",
+      "pose": {
+        "x": 15.349999999999998,
+        "z": 36.849999999999994,
+        "yaw": -2.8253710862709203
+      },
+      "screenshot": "offline-office-desktop.jpg",
+      "skyPixels": 15238,
+      "area": 515760
+    },
+    {
+      "mobile": false,
+      "input": "mouse",
+      "offline": true,
+      "floor": 3,
+      "room": "EICU值班室",
+      "pose": {
+        "x": 10.25,
+        "z": 36.8,
+        "yaw": 3.123741202231615
+      },
+      "screenshot": "offline-duty-desktop.jpg",
+      "skyPixels": 50324,
+      "area": 515760
+    },
+    {
+      "mobile": true,
+      "input": "touch",
+      "offline": true,
+      "floor": 1,
+      "room": "急诊综合科",
+      "pose": {
+        "x": 7.280000000000001,
+        "z": 38.36,
+        "yaw": 1.8529244424931388
+      },
+      "screenshot": "offline-clinic-touch.jpg",
+      "skyPixels": 15422,
+      "area": 1062082
+    },
+    {
+      "mobile": true,
+      "input": "touch",
+      "offline": true,
+      "floor": 1,
+      "room": "急诊候诊区",
+      "pose": {
+        "x": 13.950000000000003,
+        "z": 41.35,
+        "yaw": 2.298566041337513
+      },
+      "screenshot": "offline-waiting-touch.jpg",
+      "skyPixels": 91259,
+      "area": 1062082
+    },
+    {
+      "mobile": true,
+      "input": "touch",
+      "offline": true,
+      "floor": 2,
+      "room": "恢复区",
+      "pose": {
+        "x": 4.900000000000002,
+        "z": 36.2,
+        "yaw": 2.5469152833150233
+      },
+      "screenshot": "offline-recovery-touch.jpg",
+      "skyPixels": 93525,
+      "area": 1062082
+    },
+    {
+      "mobile": true,
+      "input": "touch",
+      "offline": true,
+      "floor": 3,
+      "room": "EICU办公室",
+      "pose": {
+        "x": 15.349999999999998,
+        "z": 36.85,
+        "yaw": -2.8253710200477755
+      },
+      "screenshot": "offline-office-touch.jpg",
+      "skyPixels": 45047,
+      "area": 1062082
+    },
+    {
+      "mobile": true,
+      "input": "touch",
+      "offline": true,
+      "floor": 3,
+      "room": "EICU值班室",
+      "pose": {
+        "x": 10.25,
+        "z": 36.8,
+        "yaw": 3.1237412234230213
+      },
+      "screenshot": "offline-duty-touch.jpg",
+      "skyPixels": 59034,
+      "area": 1062082
+    }
+  ]
+}
