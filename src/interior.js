@@ -44,6 +44,7 @@ import { triageCounter } from './triage-counter.js';
 const TURN = Math.PI / 2;
 const W = TURN;
 const E = -TURN;
+const WARDROBE_HEIGHT = 2.20;
 
 function onObject(root, item, x, y, z, yaw = 0) {
   item.position.set(x, y, z);
@@ -214,7 +215,7 @@ function furnishDutyDesk(rig, name, x, z, yaw, width, label = '床尾电脑桌')
     yaw + Math.PI, [.46, .46], false);
 }
 
-function furnishResuscitationRestRoom(rig, floor) {
+function furnishResuscitationRestRoom(rig) {
   const name = '医务人员休息室';
   // 建筑14 FF-活动家具11638–11652 / 11694–11708: both beds have their heads
   // at the east wall. The original FM乙1221 door stays between them.
@@ -227,12 +228,12 @@ function furnishResuscitationRestRoom(rig, floor) {
   // The south bed's CAD workstation abuts its foot. A compact desk leaves
   // room for a hanging wardrobe on the solid wall south of the M1023 entrance.
   furnishDutyDesk(rig, name, 31.34, 11.334, Math.PI, .94);
-  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, floor.ceiling - .02, .58));
+  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, WARDROBE_HEIGHT, .58));
   wardrobe.name = `${name} · 西墙衣柜`;
   rig.place(wardrobe, 29.994, 11.04, W, [1.12, .58]);
 }
 
-function furnishReviewedDutyRoom(rig, floor, layout) {
+function furnishReviewedDutyRoom(rig, layout) {
   const { name, id } = layout;
   for (const [index, [x, z, degrees, width, length = 1.99]] of layout.beds.entries()) {
     const bed = dutyBed(width, length);
@@ -251,7 +252,7 @@ function furnishReviewedDutyRoom(rig, floor, layout) {
     item.userData.reviewedDuty = { id, role: 'bedside' };
     rig.place(item, x, z, degrees * Math.PI / 180, [width, depth]);
   }
-  const [x, z, degrees, width, depth, height = floor.ceiling - .02] = layout.wardrobe;
+  const [x, z, degrees, width, depth, height = WARDROBE_HEIGHT] = layout.wardrobe;
   const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth));
   cabinet.name = `${name} · 实墙衣柜`;
   cabinet.userData.reviewedDuty = { id, role: 'wardrobe' };
@@ -298,7 +299,7 @@ function furnishClinicDutyRooms(rig, floor) {
     // against the wall return rather than trimming only the door-side end.
     for (const [left, right, back, depth] of wardrobe) {
       const width = right - left;
-      const cabinet = prop.staffWardrobe(width, floor.ceiling - .02, depth);
+      const cabinet = prop.staffWardrobe(width, WARDROBE_HEIGHT, depth);
       cabinet.name = `${name} · 床尾衣柜`;
       const cx = (left + right) / 2;
       const cz = back - Math.cos(yaw) * depth / 2;
@@ -724,12 +725,12 @@ function fitRooms(rig, floor, furnishedClinics) {
       case 'duty': {
         const layout = dutyLayouts.find(p => p.floor === floor.id && poly && inPolygon(poly, ...p.anchor));
         if (layout) {
-          furnishReviewedDutyRoom(rig, floor, layout);
+          furnishReviewedDutyRoom(rig, layout);
           fitted = true;
           break;
         }
         if (floor.id === 1 && name === '医务人员休息室') {
-          furnishResuscitationRestRoom(rig, floor);
+          furnishResuscitationRestRoom(rig);
           fitted = true;
           break;
         }
