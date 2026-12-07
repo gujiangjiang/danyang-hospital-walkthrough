@@ -42,6 +42,8 @@ function radiationMaterial() {
 export function doorRoom(floor, item, edge) {
   const shaft = shaftAtDoor(floor, item, edge);
   if (shaft) return shaft;
+  const suite = suiteRoomEntrance(floor, edge);
+  if (suite) return suite;
   if (resusEntrance(floor, edge)) {
     const room = floor.districts.find(r => r.name === '抢救室');
     const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
@@ -62,6 +64,28 @@ export function doorRoom(floor, item, edge) {
     outward = -side;
   }
   return { room: nearest, outward };
+}
+
+// 建筑15 M1023/M1523: identify each actual entrance independently of the
+// nearest label. Recovery has two entrances and both need their own header.
+export function suiteRoomEntrance(floor, edge) {
+  if (floor.id !== 2) return null;
+  const entries = [
+    ['休息室', 17.3435, 26.600],
+    ['更值', 23.400, 30.5515],
+    ['更值', 23.400, 32.9355],
+    ['卫浴', 23.400, 35.399],
+    ['谈话', 3.901, 33.8115],
+    ['恢复区', 4.9405, 35.399],
+    ['恢复区', 5.891, 38.574],
+  ];
+  const entry = entries.find(([, x, z]) => Math.hypot(edge.x - x, edge.z - z) < .02);
+  if (!entry) return null;
+  const room = floor.districts.filter(r => r.sourceLabel === entry[0])
+    .sort((a, b) => Math.hypot(a.x - edge.x, a.z - edge.z) - Math.hypot(b.x - edge.x, b.z - edge.z))[0];
+  if (!room) throw new Error('二层配套用房缺少原图名称：' + entry[0]);
+  const inward = (room.x - edge.x) * -edge.dz + (room.z - edge.z) * edge.dx;
+  return { room, outward: inward > 0 ? -1 : 1 };
 }
 
 function resusEntrance(floor, edge) {
