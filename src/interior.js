@@ -42,7 +42,7 @@ import { furnishChangingBathrooms } from './changing-bathrooms.js';
 import { triageCounter } from './triage-counter.js';
 import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
-import { headwallFacesWindow, mountBedHeadwall } from './bed-headwall.js';
+import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 
 const TURN = Math.PI / 2;
@@ -606,8 +606,22 @@ function showcase(rig, floor, taskPanels) {
       { title: '急诊电梯 · 病房', sub: 'LIFTS / WARDS', arrow: 'arrow-up' });
     banner(7.35, 26.31, 0, 2.05, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-up', 'x',
       { title: 'EICU · 医护准备', sub: 'STAFF PREPARATION', arrow: 'arrow-up' });
-    for (const room of WARD_ROOMS) for (const info of room.beds)
-      bed(info.x, info.z, info.yaw, false, true, null, 0, info);
+    for (const room of WARD_ROOMS) {
+      const xs = room.beds.map(bed => bed.x), zs = room.beds.map(bed => bed.z);
+      const runs = wardHeadwallRuns(floor, room);
+      // Load a room's beds and the full rail together, so streaming never
+      // leaves a missing section between independently loaded beds.
+      rig.defer(`${room.title} · 病床与连续设备带`, [Math.min(...xs) - 2, Math.min(...zs) - 2,
+        Math.max(...xs) + 2, Math.max(...zs) + 2], r => {
+        for (const run of runs) {
+          for (const info of run.beds) {
+            if (!r.bed(info.x, info.z, info.yaw, false, true, null, 0, { ...info, headwallBelowWindow: run.belowWindow }))
+              throw new Error('普通病房病床无法安装：' + room.code + '-' + info.number);
+          }
+          mountWardHeadwall(r, run);
+        }
+      });
+    }
     bed(33.64, 2.35, E, true, true, 1);
     // 建筑16: the diagonal resuscitation bed's pillow is at the SE wall.
     bed(14.51, 17.02, 5 * Math.PI / 4, true, true, 2);
@@ -868,9 +882,10 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     const wall = patientHeadWall(floor, x, z, yaw);
     // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
     // bed's 1.005 m end fittings; geometry must not sit on the room boundary.
-    // Sill-mounted equipment shares the headboard's height. These two ward
-    // beds need room for the service band plus a small cleaning gap behind it.
-    const headDepth = icu ? 1.05 : wardInfo && headwallFacesWindow(floor, wall) ? 1.22 : 1.12;
+    // Every bed on a sill-mounted continuous rail needs space behind the
+    // headboard for the equipment thickness and a small cleaning gap.
+    const sillBand = wardInfo && (wardInfo.headwallBelowWindow ?? headwallFacesWindow(floor, wall));
+    const headDepth = icu ? 1.05 : sillBand ? 1.22 : 1.12;
     const againstWall = floor.id === 3 && resusNumber !== null;
     if (wall.distance < headDepth || againstWall && wall.distance < 3) {
       const offset = headDepth - wall.distance;
@@ -883,7 +898,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
     if (floor.id === 3) {
-      if (!icu || resusNumber !== null)
+      if (!wardInfo && (!icu || resusNumber !== null))
         mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward', bed: wardInfo });
     } else if (!icu || resusNumber !== null) {
       const mount = patientHeadWall(floor, x, z, yaw);

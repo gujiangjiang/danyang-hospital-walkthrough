@@ -43,16 +43,24 @@ function socket(root, x) {
   block(root, MAT.wallDark, x, .011, .065, .008, .023, .002);
 }
 
-function serviceBand(terminal) {
-  return reusableModel('bed-headwall-' + terminal, () => {
+function serviceHousing(width) {
+  return reusableModel('bed-headwall-housing-' + width, () => {
     const root = new THREE.Group();
-    rounded(root, MAT.aluminium, 0, 0, .027, 1.36, .236, .054, .022);
-    rounded(root, accent, 0, 0, .054, 1.328, .212, .008, .018);
-    rounded(root, MAT.plasticWhite, 0, 0, .059, 1.294, .166, .009, .012);
+    rounded(root, MAT.aluminium, 0, 0, .027, width, .236, .054, .022);
+    rounded(root, accent, 0, 0, .054, width - .032, .212, .008, .018);
+    rounded(root, MAT.plasticWhite, 0, 0, .059, width - .066, .166, .009, .012);
     // Upper reading light and lower accessory rail stay within the sill band.
-    rounded(root, MAT.plasticWhite, 0, .137, .033, 1.26, .039, .066, .010);
-    block(root, MAT.lightWarm, 0, .119, .052, 1.16, .004, .026);
-    block(root, MAT.aluminium, 0, -.100, .062, 1.29, .014, .014);
+    rounded(root, MAT.plasticWhite, 0, .137, .033, width - .10, .039, .066, .010);
+    block(root, MAT.lightWarm, 0, .119, .052, width - .20, .004, .026);
+    block(root, MAT.aluminium, 0, -.100, .062, width - .07, .014, .014);
+    root.userData.bedServiceBand = true;
+    return finishEquipment(root);
+  });
+}
+
+function servicePorts(terminal) {
+  return reusableModel('bed-headwall-ports-' + terminal, () => {
+    const root = new THREE.Group();
     outlet(root, -.568, 'O₂', MAT.greenAccent);
     outlet(root, -.386, 'VAC', MAT.yellow);
     outlet(root, -.204, 'AIR', MAT.blueAccent);
@@ -105,13 +113,79 @@ function bedsideTerminal(bed) {
   return finishEquipment(root);
 }
 
-export function headwallFacesWindow(floor, wall) {
+export function headwallFacesWindow(floor, wall, width = 1.36) {
   return floor.windows.some(window => {
     const edge = span(window.a, window.b);
     const along = (wall.x - edge.x) * edge.dx + (wall.z - edge.z) * edge.dz;
     const normal = Math.abs((wall.x - edge.x) * -edge.dz + (wall.z - edge.z) * edge.dx);
-    return normal < window.depth / 2 + .07 && Math.abs(along) < edge.length / 2 + .72;
+    return normal < window.depth / 2 + .07 && Math.abs(along) < edge.length / 2 + width / 2 + .04;
   });
+}
+
+// A room can have beds on opposite walls. Each actual head wall gets one
+// uninterrupted casing; the gas/power modules and call terminals remain per bed.
+export function wardHeadwallRuns(floor, room) {
+  const groups = [];
+  for (const bed of room.beds) {
+    const wall = patientHeadWall(floor, bed.x, bed.z, bed.yaw);
+    if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('病房设备带缺少床头墙：' + room.code);
+    let run = groups.find(run => Math.abs(run.yaw - bed.yaw) < .001
+      && Math.abs((wall.x - run.wall.x) * Math.sin(bed.yaw) + (wall.z - run.wall.z) * Math.cos(bed.yaw)) < .025);
+    if (!run) { run = { yaw: bed.yaw, wall, beds: [] }; groups.push(run); }
+    run.beds.push({ ...bed, wall });
+  }
+  return groups.map(run => {
+    const tx = Math.cos(run.yaw), tz = -Math.sin(run.yaw);
+    const along = run.beds.map(bed => (bed.wall.x - run.wall.x) * tx + (bed.wall.z - run.wall.z) * tz);
+    const middle = (Math.min(...along) + Math.max(...along)) / 2;
+    const width = Math.max(...along) - Math.min(...along) + 1.36;
+    const wall = { x: run.wall.x + tx * middle, z: run.wall.z + tz * middle };
+    return { room: room.code, yaw: run.yaw, wall, width, belowWindow: headwallFacesWindow(floor, wall, width),
+      beds: run.beds.map((bed, index) => ({ ...bed, along: along[index] - middle })) };
+  });
+}
+
+function attachTerminal(root, bed, belowWindow) {
+  const terminal = bedsideTerminal(bed); terminal.position.x = .447;
+  if (belowWindow) {
+    // Support every terminal on this continuous sill rail at the normal
+    // viewing height. No bracket is fixed to, or runs through, the glazing.
+    terminal.position.y = .60;
+    const bracket = new THREE.Group();
+    rounded(bracket, MAT.aluminium, .447, .30, .025, .032, .60, .032, .008);
+    rounded(bracket, MAT.plasticWhite, .447, .60, .040, .32, .05, .035, .009);
+    root.add(finishEquipment(bracket));
+  }
+  root.add(terminal);
+}
+
+function markHeadwall(root) {
+  if (import.meta.env.DEV) root.traverse(mesh => {
+    if (mesh.isMesh) mesh.userData.glazingFitting = root.name;
+  });
+  return root;
+}
+
+export function mountWardHeadwall(rig, run) {
+  const root = new THREE.Group(), { wall, yaw, belowWindow } = run;
+  root.name = `${run.room}房 · 连续床头设备带`;
+  root.position.set(wall.x + Math.sin(yaw) * .042, belowWindow ? .72 : 1.32, wall.z + Math.cos(yaw) * .042);
+  root.rotation.y = yaw;
+  const data = root.userData.bedHeadwall = { zone: 'ward', room: run.room, width: run.width,
+    belowWindow, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
+  root.add(serviceHousing(run.width));
+  for (const bed of run.beds) {
+    const item = rig.group.children.find(o => o.userData.patientBed?.room === run.room && o.userData.patientBed.number === bed.number);
+    if (!item) throw new Error('连续设备带缺少对应病床：' + run.room + '-' + bed.number);
+    data.beds.push({ number: bed.number, bed: [item.position.x, item.position.z] });
+    const module = servicePorts(true); module.position.x = bed.along;
+    module.name = `${run.room}房${bed.number}床 · 供气及呼叫模块`;
+    module.userData.bedHeadwallModule = { room: run.room, number: bed.number };
+    attachTerminal(module, bed, belowWindow);
+    root.add(module);
+  }
+  rig.group.add(root);
+  return markHeadwall(root);
 }
 
 export function mountBedHeadwall(rig, floor, x, z, yaw, { zone = 'ward', bed = null, lateral = 0 } = {}) {
@@ -127,26 +201,10 @@ export function mountBedHeadwall(rig, floor, x, z, yaw, { zone = 'ward', bed = n
   root.rotation.y = yaw;
   root.userData.bedHeadwall = { zone, room: bed?.room, number: bed?.number, width: 1.36,
     belowWindow, wall: [wall.x, wall.z], bed: [x, z], lateral, yaw, terminal: Boolean(bed) };
-  const band = serviceBand(Boolean(bed)); band.userData.bedServiceBand = true;
-  root.add(band);
-  if (bed) {
-    const terminal = bedsideTerminal(bed); terminal.position.x = .447;
-    if (belowWindow) {
-      // Two east-end ward beds also face glazing. Support their terminal from
-      // the sill-mounted rail, above the headboard, without fixing to glass.
-      terminal.position.y = .60;
-      const bracket = new THREE.Group();
-      rounded(bracket, MAT.aluminium, .447, .30, .025, .032, .60, .032, .008);
-      rounded(bracket, MAT.plasticWhite, .447, .60, .040, .32, .05, .035, .009);
-      root.add(finishEquipment(bracket));
-    }
-    root.add(terminal);
-  }
+  root.add(serviceHousing(1.36), servicePorts(Boolean(bed)));
+  if (bed) attachTerminal(root, bed, belowWindow);
   rig.group.add(root);
   // Attach at the actual finished wall. Window sill masonry supports the
   // low units; neither the gas ports nor the light crosses the glazing.
-  if (import.meta.env.DEV) root.traverse(mesh => {
-    if (mesh.isMesh) mesh.userData.glazingFitting = root.name;
-  });
-  return root;
+  return markHeadwall(root);
 }
