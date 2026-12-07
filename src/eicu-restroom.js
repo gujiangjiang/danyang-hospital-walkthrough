@@ -22,8 +22,10 @@ export function furnishEicuRestroom(rig, floor) {
   };
   panel('厕位西侧短隔板', 12.1675, 38.17, .075, .025);
   panel('厕位北侧隔板', 13.538, 38.17, 1.464, .025);
-  panel('淋浴北侧隔板', 13.69, 37.17, 1.16, .025);
-  panel('淋浴西侧短隔板', 13.11, 38.02, .30, .025, Math.PI / 2);
+  // Stop the fixed panel/cap short of the open leaf and the perpendicular
+  // toilet panel. Flush, intersecting caps used to fight at both corners.
+  panel('淋浴北侧隔板', 13.702, 37.17, 1.136, .025);
+  panel('淋浴西侧短隔板', 13.11, 37.99, .24, .025, Math.PI / 2);
   panel('厕位门 · 敞开', 13.106, 38.132, .60, .025, 0, true);
   panel('淋浴门 · 敞开', 13.11, 36.97, .60, .025, Math.PI / 2, true);
   const shower = new THREE.Group(); shower.name = 'EICU卫生间 · 壁挂淋浴及地漏';

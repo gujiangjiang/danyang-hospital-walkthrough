@@ -35,7 +35,9 @@ function bathroom(rig) {
     const item = new THREE.Group();
     item.name = 'DSA卫浴 · ' + name;
     item.userData.dsaBathroomPartition = { door, width };
-    block(item, MAT.laminate, 0, 1.06, 0, width, 1.86, .025);
+    // The board fits BETWEEN the two 24 mm stiles. A full-width board has
+    // coincident end/top faces with the metal and flickers along every edge.
+    block(item, MAT.laminate, 0, 1.06, 0, width - .048, 1.86, .025);
     block(item, MAT.aluminium, 0, 2.005, 0, width, .03, .033);
     for (const side of [-1, 1]) block(item, MAT.aluminium, side * (width / 2 - .012), 1.06, 0, .024, 1.86, .033);
     if (door) block(item, MAT.chrome, 0, 1.10, .035, .035, .10, .04);
@@ -45,12 +47,14 @@ function bathroom(rig) {
     item.position.set(x, 0, z); item.rotation.y = yaw;
     root.add(finishEquipment(item)); rig.collision.add([footprint]);
   };
-  for (const x of [24.88, 26.18]) panel('南北向隔板', x, 36.69, 1.34, HALF);
+  // Finished panels meet with small real joints; their 33 mm caps must not
+  // overlap at the T joints or at the fully opened door hinges.
+  for (const x of [24.88, 26.18]) panel('南北向隔板', x, 36.685, 1.31, HALF);
   for (const [x, width] of [[25.055, .35], [26.18, .70], [27.275, .29]])
     panel('隔间前板', x, 36.009, width);
   for (const [name, left, right] of [['淋浴', 25.231, 25.827], ['厕位', 26.534, 27.130]]) {
-    panel(name + '左门 · 敞开', left, 35.859, .30, HALF, true);
-    panel(name + '右门 · 敞开', right, 35.859, .30, HALF, true);
+    panel(name + '左门 · 敞开', left, 35.8365, .30, HALF, true);
+    panel(name + '右门 · 敞开', right, 35.8365, .30, HALF, true);
   }
   const toilet = finishEquipment(seatedToilet());
   toilet.name = 'DSA卫浴 · 坐便器';
