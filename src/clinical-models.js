@@ -9,6 +9,13 @@ export const rounded = (group, material, x, y, z, w, h, d, radius = .025) => {
   const geometry = new RoundedBoxGeometry(w, h, d, 2, Math.min(radius, w / 3, h / 3, d / 3));
   const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); group.add(mesh); return mesh;
 };
+// Plan outline for a rounded corner, from the public face (+Z) to a side.
+export function counterCorner(x, z, side, radius) {
+  return Array.from({ length: 17 }, (_, i) => {
+    const angle = i * Math.PI / 32;
+    return [x + side * radius * Math.sin(angle), z + radius * Math.cos(angle)];
+  });
+}
 export const cylinder = (group, material, x, y, z, radius, height, axis = 'y', segments = 24) => {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, segments), material);
   if (axis === 'z') mesh.rotation.x = Math.PI / 2;

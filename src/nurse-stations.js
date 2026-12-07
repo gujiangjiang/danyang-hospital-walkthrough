@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block, prism, rectangle } from './geometry.js';
 import { finish, sign } from './finishes.js';
-import { finishEquipment, rounded } from './clinical-models.js';
+import { counterCorner, finishEquipment, rounded } from './clinical-models.js';
 import { computer, officeChair } from './props.js';
 import { placePhone, placePrinter } from './office-devices.js';
 
@@ -22,6 +22,7 @@ const TRIM_DEPTH = .007;
 const PLINTH_INSET = .009;
 const PLINTH = .060;
 const SHELF_DEPTH = .30;
+const RETURN_WIDTH = SHELF_DEPTH + FRONT;
 
 const stations = {
   resuscitation: {
@@ -32,7 +33,7 @@ const stations = {
       front: [24.56, 19.62, EAST], runs: [[.75, 1.68], [4.26, .80], [.30, 1.17]],
       highEnd: 2.10, drawers: [2.56],
       seats: [[25.07, 21.07, WEST], [25.07, 23.22, WEST]],
-      printer: [25.82, 19.995], phone: [24.95, 19.995],
+      printer: [25.82, 20.095], phone: [24.95, 20.055],
     },
   },
   infusion: {
@@ -63,7 +64,7 @@ const stations = {
       wallEnd: { side: -1, depth: 2.198 },
       highEnd: 1.96, drawers: [2.72],
       seats: [[3.98, 24.06, WEST], [3.98, 26.20, WEST]],
-      printer: [5.25, 22.86], phone: [4.55, 22.86],
+      printer: [5.25, 22.96], phone: [4.55, 22.885],
     },
   },
 };
@@ -99,10 +100,7 @@ function profilePanel(group, material, profile, z, depth) {
 }
 
 function frontCorner(x, side, radius = FRONT_RADIUS) {
-  return Array.from({ length: 9 }, (_, i) => {
-    const angle = i * Math.PI / 16;
-    return [x + side * radius * Math.sin(angle), FRONT - FRONT_RADIUS + radius * Math.cos(angle)];
-  });
+  return counterCorner(x, FRONT - FRONT_RADIUS, side, radius);
 }
 
 function cornerBand(group, material, x, side, radius, depth, low, high) {
@@ -111,7 +109,7 @@ function cornerBand(group, material, x, side, radius, depth, low, high) {
   prism(group, [[...outer, ...inner]], low, high, material);
 }
 
-function publicCounterFace(group, length, highEnd, lowStart) {
+function publicCounterFace(group, length, highEnd, lowStart, returnEnd) {
   const left = FRONT_RADIUS, right = length - FRONT_RADIUS;
   const { lerp, smoothstep, clamp } = THREE.MathUtils;
   const heightAt = x => lerp(HIGH_TOP, WORKTOP, smoothstep(x, highEnd, lowStart));
@@ -136,7 +134,7 @@ function publicCounterFace(group, length, highEnd, lowStart) {
 
   // Ease both ends of the bend into the flat tops. Give the curved cap the
   // corresponding surface normals so it still looks smooth at a shallow angle.
-  const capProfile = [...profile.slice(0, -1), ...underside.slice(0, -1).reverse()];
+  const capProfile = [...bend, ...underside.slice(1, -1).reverse()];
   const capPanel = profilePanel(group, MAT.corian, capProfile, -SHELF_DEPTH, SHELF_DEPTH + FRONT);
   const { position, normal } = capPanel.geometry.attributes;
   const span = lowStart - highEnd;
@@ -147,7 +145,12 @@ function publicCounterFace(group, length, highEnd, lowStart) {
     const y = Math.sign(normal.getY(i)) / Math.hypot(1, slope);
     normal.setXYZ(i, -slope * y, y, 0);
   }
-  const cap = [...frontCorner(left, -1), [0, -SHELF_DEPTH], [left, -SHELF_DEPTH]];
+  // The level part is one L-shaped slab. Its inner corner curves around the
+  // working area and its outer edge follows the cabinet face to the return end.
+  const innerRadius = .075;
+  const inner = counterCorner(RETURN_WIDTH + innerRadius, -SHELF_DEPTH - innerRadius, -1, innerRadius).reverse();
+  const cap = [[highEnd, FRONT], ...frontCorner(left, -1), [0, -returnEnd], [RETURN_WIDTH, -returnEnd],
+    ...inner, [highEnd, -SHELF_DEPTH]];
   prism(group, [cap], HIGH_TOP - TOP_THICKNESS, HIGH_TOP, MAT.corian);
 }
 
@@ -171,37 +174,32 @@ function wallEndCap(group, x, side, depth, wallDepth) {
   prism(group, [[...line, [inside, -wallDepth], [x, -wallDepth]]], UNDERSIDE, WORKTOP, MAT.corian);
 }
 
-function wrapCounterEnds(group, length, runs, wallEnd) {
+function wrapCounterEnds(group, ends) {
   const cornerDepth = FRONT_RADIUS - FRONT;
-  for (const [x, side, depth, height] of [[0, -1, runs[0][1], HIGH_TOP], [length, 1, runs.at(-1)[1], WORKTOP]]) {
+  for (const { x, side, depth, height, end } of ends) {
     const cornerX = x - side * FRONT_RADIUS;
     const soffit = height - TOP_THICKNESS;
     const sideX = x - side * FACE_DEPTH / 2;
     const trimX = x + side * (.001 - TRIM_DEPTH / 2);
-    const wallDepth = side === wallEnd?.side ? wallEnd.depth : null;
-    const tangent = depth - WORKTOP_RADIUS;
-    const end = wallDepth ?? tangent;
     cornerBand(group, MAT.wardrobePlinth, cornerX, side, FRONT_RADIUS - PLINTH_INSET, FACE_DEPTH, 0, PLINTH);
     cornerBand(group, finish.panel, cornerX, side, FRONT_RADIUS, FACE_DEPTH, PLINTH, soffit);
     cornerBand(group, finish.teal, cornerX, side, FRONT_RADIUS + .001, TRIM_DEPTH, soffit - TRIM_HEIGHT, soffit);
-    block(group, MAT.wardrobePlinth, sideX - side * PLINTH_INSET, PLINTH / 2, -(end + cornerDepth) / 2,
-      FACE_DEPTH, PLINTH, end - cornerDepth);
-    const sideSections = side < 0 ? [[cornerDepth, SHELF_DEPTH, soffit], [SHELF_DEPTH, end, UNDERSIDE]]
-      : [[cornerDepth, end, soffit]];
-    for (const [start, finishAt, top] of sideSections) {
-      const z = -(start + finishAt) / 2, span = finishAt - start;
-      block(group, finish.panel, sideX, (PLINTH + top) / 2, z, FACE_DEPTH, top - PLINTH, span);
-      block(group, finish.teal, trimX, top - TRIM_HEIGHT / 2, z, TRIM_DEPTH, TRIM_HEIGHT, span);
-    }
-    if (end > tangent) wallEndCap(group, x, side, depth, end);
+    const z = -(end + cornerDepth) / 2, span = end - cornerDepth;
+    block(group, MAT.wardrobePlinth, sideX - side * PLINTH_INSET, PLINTH / 2, z, FACE_DEPTH, PLINTH, span);
+    block(group, finish.panel, sideX, (PLINTH + soffit) / 2, z, FACE_DEPTH, soffit - PLINTH, span);
+    block(group, finish.teal, trimX, soffit - TRIM_HEIGHT / 2, z, TRIM_DEPTH, TRIM_HEIGHT, span);
+    if (height === WORKTOP && end > depth - WORKTOP_RADIUS) wallEndCap(group, x, side, depth, end);
   }
 }
 
-function staffStorage(group, highEnd) {
+function staffStorage(group, highEnd, returnEnd, againstWall) {
   const clearance = HIGH_TOP - TOP_THICKNESS - WORKTOP;
   const shelfZ = (FRONT - FACE_DEPTH - SHELF_DEPTH) / 2;
   const depth = SHELF_DEPTH + FRONT - FACE_DEPTH;
-  for (const x of [.051, highEnd * .52]) block(group, finish.cladding, x, WORKTOP + clearance / 2, shelfZ, .022, clearance, depth);
+  const y = WORKTOP + clearance / 2;
+  block(group, finish.cladding, highEnd * .52, y, shelfZ, .022, clearance, depth);
+  if (!againstWall) block(group, finish.cladding, (FACE_DEPTH + RETURN_WIDTH) / 2, y, -returnEnd + .011,
+    RETURN_WIDTH - FACE_DEPTH, clearance, .022);
 
   // A few short stacks make the usable depth of the open shelf visible.
   for (const [portion, colour] of [[.30, MAT.wardrobeUpper], [.74, finish.greige]]) {
@@ -239,11 +237,18 @@ export function furnishNurseStation(rig, floor, id) {
   const group = new THREE.Group();
   group.name = `${unit} · 护士站工作台`;
   const lowStart = highEnd + .48, shelfBack = FRONT - FACE_DEPTH + .002;
-  worktop(group, [[0, shelfBack], [lowStart - .12, shelfBack], [lowStart, FRONT],
+  const ends = [[0, -1, runs[0][1], HIGH_TOP], [length, 1, runs.at(-1)[1], WORKTOP]].map(([x, side, depth, height]) => ({
+    x, side, depth, height, end: side === wallEnd?.side ? wallEnd.depth : depth - WORKTOP_RADIUS,
+  }));
+  // Turn the lower top in behind the high return's fascia, leaving a shelf
+  // floor while keeping the low slab out of the finished outer face.
+  const inside = FACE_DEPTH - .002;
+  outline[0][0] = inside;
+  worktop(group, [[inside, shelfBack], [lowStart - .12, shelfBack], [lowStart, FRONT],
     ...frontCorner(length - FRONT_RADIUS, 1), ...outline.reverse()]);
-  publicCounterFace(group, length, highEnd, lowStart);
-  wrapCounterEnds(group, length, runs, wallEnd);
-  staffStorage(group, highEnd);
+  publicCounterFace(group, length, highEnd, lowStart, ends[0].end);
+  wrapCounterEnds(group, ends);
+  staffStorage(group, highEnd, ends[0].end, wallEnd?.side === -1);
 
   // The face reaches the floor on the public side; the knee bays remain open inside.
   for (const [at, depth] of [[.055, runs[0][1]], [length - .055, runs.at(-1)[1]]]) {

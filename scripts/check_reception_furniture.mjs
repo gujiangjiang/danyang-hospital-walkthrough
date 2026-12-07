@@ -11,16 +11,16 @@ export function checkReceptionFurniture(h, THREE) {
     .find(opaque)?.point.y - counter.getWorldPosition(vec()).y;
   const frontHit = (counter, x, y, z, direction) => cast(counter, counter.localToWorld(vec(x, y, z)),
     counter.getWorldDirection(vec()).multiplyScalar(direction), .42).find(opaque);
-  const counterRay = (root, counter, origin, axis) => cast(root, counter.localToWorld(vec(...origin)),
-    vec(...axis).applyQuaternion(counter.getWorldQuaternion(new THREE.Quaternion())), .23);
+  const counterRay = (root, counter, origin, axis, length = .23) => cast(root, counter.localToWorld(vec(...origin)),
+    vec(...axis).applyQuaternion(counter.getWorldQuaternion(new THREE.Quaternion())), length);
   const near = (actual, expected) => Math.abs(actual - expected) < .008;
-  const result = { nurseStations: 0, finishedEnds: 0, wallJoints: 0, kneePaths: 0, shelfPaths: 0, patientDevices: 0,
-    triageWindowPaths: 0, kiosks: 0, wheelchairs: 0 };
+  const result = { nurseStations: 0, finishedEnds: 0, highReturns: 0, wallJoints: 0, kneePaths: 0, shelfPaths: 0,
+    triageCorners: 0, patientDevices: 0, triageWindowPaths: 0, kiosks: 0, wheelchairs: 0 };
 
   h.scene.updateMatrixWorld(true);
-  const stations = [[1, '抢救大厅', 2, 5.31, 2.10], [3, 'EICU', 2, 4.98, 1.96, [-1, 2.198]],
-    [3, '急诊病房', 4, 6.482, 2.68, [1, 2.701]]];
-  for (const [floor, unit, expectedSeats, length, bendStart, wallJoin] of stations) {
+  const stations = [[1, '抢救大厅', 2, 5.31, 2.10, 1.60], [3, 'EICU', 2, 4.98, 1.96, 2.198, [-1, 2.198]],
+    [3, '急诊病房', 4, 6.482, 2.68, .72, [1, 2.701]]];
+  for (const [floor, unit, expectedSeats, length, bendStart, returnEnd, wallJoin] of stations) {
     const scene = h.built[floor - 1].group;
     const counter = scene.getObjectByName(`${unit} · 护士站工作台`);
     assert(counter, `${unit}缺少护士站工作台`);
@@ -37,14 +37,23 @@ export function checkReceptionFurniture(h, THREE) {
       for (const depth of [.145, .28, .57])
         assert(Math.abs(sideHit(depth, .36)?.distance - .06) < .002, `${unit}侧面包边须从转角连续延伸`);
       assert(Math.abs(sideHit(.46, .026)?.distance - .069) < .002, `${unit}侧面踢脚须连续落地`);
-      assert(sideHit(.23, height - .053)?.object.material === finish.teal
-        && sideHit(.52, .707)?.object.material === finish.teal, `${unit}侧面须延续青绿收边`);
+      assert([.23, .52].every(depth => sideHit(depth, height - .053)?.object.material === finish.teal),
+        `${unit}侧面须延续青绿收边`);
       result.finishedEnds++;
     }
+    const upperReturn = [[.039, -.049], [.15, -.23], [.15, -.46], [.15, -returnEnd + .025]];
+    assert(upperReturn.every(([x, z]) => near(heightAt(counter, x, z), .99)), `${unit}高台须连续转入短边`);
+    for (const y of [.83, .91]) {
+      const hit = counterRay(counter, counter, [.39, y, -.54], [-1, 0, 0], .42).find(opaque);
+      assert(hit?.distance > .34 && hit.distance < .37, `${unit}高台回折下方须保留收纳净空`);
+      result.shelfPaths++;
+    }
+    result.highReturns++;
     if (wallJoin) {
       const [side, depth] = wallJoin;
       const x = (side < 0 ? 0 : length) - side * .021;
-      for (const y of [.025, .46, .704]) {
+      const height = side < 0 ? .99 : .76;
+      for (const y of [.025, .46, height - .056]) {
         const casing = counterRay(counter, counter, [x, y, -depth - .08], [0, 0, 1]).find(opaque);
         const wall = counterRay(scene, counter, [x, y, -depth + .08], [0, 0, -1]).find(hit => {
           if (!opaque(hit)) return false;
@@ -53,7 +62,7 @@ export function checkReceptionFurniture(h, THREE) {
         });
         assert(casing && wall && casing.point.distanceTo(wall.point) < .003, `${unit}外包边须接到墙面`);
       }
-      assert(near(heightAt(counter, x, -depth + .003), .76), `${unit}靠墙端的外缘须有台面收口`);
+      assert(near(heightAt(counter, x, -depth + .003), height), `${unit}靠墙端的外缘须有台面收口`);
       result.wallJoints++;
     }
     for (const x of [.35, .52]) for (const y of [.84, .91]) {
@@ -81,6 +90,19 @@ export function checkReceptionFurniture(h, THREE) {
   for (const x of [-1.5, 0, 1.5]) {
     assert(near(heightAt(triage, x, -.24), .75) && near(heightAt(triage, x, .25), .96),
       '预检分诊内外两层台面须各自保持水平');
+  }
+  for (const side of [-1, 1]) {
+    assert([.25, -.13, -.34].every(z => near(heightAt(triage, side * 1.87, z), .96)),
+      '分诊高台须绕过前角并沿两个侧面连续延伸');
+    assert(Number.isNaN(heightAt(triage, side * 1.99, .382)), '分诊台外角必须有真实弧形轮廓');
+    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [.885, finish.clay]]) {
+      const hit = counterRay(triage, triage, [side * 2.09, y, -.22], [-side, 0, 0]).find(opaque);
+      assert(hit?.object.material === material, '分诊台饰面、饰条和踢脚须在侧面连续回包');
+    }
+    const hit = counterRay(triage, triage, [side * 1.67, .85, -.22], [side, 0, 0], .35).find(opaque);
+    assert(hit?.distance > .25 && hit.distance < .30, '分诊高台回折下方须留出储物空间');
+    result.shelfPaths++;
+    result.triageCorners++;
   }
   const computers = triage.children.filter(o => o.userData.desktopComputer);
   assert(computers.length === 2 && computers.every(pc => near(pc.position.y, .75)

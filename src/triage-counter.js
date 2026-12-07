@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
-import { pane } from './geometry.js';
-import { block, cylinder, finishEquipment, panelMaterial, rounded, tube } from './clinical-models.js';
+import { pane, prism } from './geometry.js';
+import { block, counterCorner, cylinder, finishEquipment, panelMaterial, rounded, tube } from './clinical-models.js';
 import { computer, officeChair } from './props.js';
 import { placePhone } from './office-devices.js';
 
@@ -66,22 +66,40 @@ function writingBoard() {
   return g;
 }
 
+function counterOutline(half, front, back, radius) {
+  const z = front - radius;
+  return [[-half, back], ...counterCorner(radius - half, z, -1, radius).reverse(),
+    ...counterCorner(half - radius, z, 1, radius), [half, back]];
+}
+
 export function triageCounter() {
   const group = new THREE.Group();
   group.name = '预检分诊 · 双层工作台';
-  const width = 4.03, worktop = .75, ledge = .96;
+  const half = 2.015, front = .400, back = -.392, radius = .255;
+  const faceInset = .018, faceThickness = .052, returnWidth = .295;
+  const worktop = .75, ledge = .96;
   const underside = ledge - .05;
-  // The worktop runs under the raised ledge. Only the public fascia, end cheeks
-  // and central divider close the shelf; staff can reach it from behind.
-  rounded(group, MAT.corian, 0, worktop - .0225, -.026, width, .045, .743, .024);
-  rounded(group, MAT.corian, 0, ledge - .025, .238, width, .050, .322, .022);
-  block(group, finish.quartz, 0, (worktop + underside) / 2, .211, .024, underside - worktop, .266);
-  rounded(group, finish.greige, 0, .489, .347, width - .10, .842, .052, .012);
-  rounded(group, finish.clay, 0, .862, .371, width - .14, .060, .014, .006);
-  block(group, finish.skirting, 0, .036, .341, width - .13, .072, .054);
-  for (const x of [-1.949, 1.949]) rounded(group, finish.quartz, x, underside / 2, -.002, .066, underside, .738, .018);
+  const outer = inset => counterOutline(half - inset, front - inset, back, radius - inset);
+  const wrap = (material, inset, thickness, low, high) =>
+    prism(group, [[...outer(inset), ...outer(inset + thickness).reverse()]], low, high, material);
+
+  // The plinth, fascia and red strip follow the same curved outside corners.
+  // The one-piece upper ledge follows both returns with open storage below it.
+  wrap(finish.skirting, .038, .056, 0, .066);
+  wrap(finish.cladding, faceInset, faceThickness, .066, underside);
+  wrap(finish.clay, .014, .008, .873, .900);
+  const innerFace = faceInset + faceThickness;
+  prism(group, [outer(innerFace - .002)], worktop - .045, worktop, MAT.corian);
+  const innerShelf = counterOutline(half - returnWidth, .078, back, .10);
+  prism(group, [[...outer(0), ...innerShelf.reverse()]], underside, ledge, MAT.corian);
+
+  const shelfClearance = underside - worktop;
+  const cheek = half - (returnWidth + innerFace) / 2;
+  block(group, finish.quartz, 0, worktop + shelfClearance / 2, .211, .024, shelfClearance, .266);
+  for (const x of [-cheek, cheek]) block(group, finish.quartz, x, worktop + shelfClearance / 2, back + .012,
+    returnWidth - innerFace, shelfClearance, .022);
   rounded(group, finish.quartz, 0, (worktop - .045) / 2, -.069, .055, worktop - .045, .465, .012);
-  sign(group, 0, .56, .391, 0, 1.58, .25, '预检分诊', '', { kind: 'room', theme: 'emergency' });
+  sign(group, 0, .55, .401, 0, 1.52, .234, '预检分诊', '', { kind: 'room', theme: 'emergency' });
 
   for (const x of [-1.18, 1.22]) {
     block(group, MAT.wardrobeUpper, x, worktop + .009, .201, .302, .018, .183);
