@@ -151,6 +151,7 @@ const names = new Map(Object.entries({
   'DSA值班室/更衣室（南）': 'DSA Duty / Changing Room (South)', 'DSA卫生间/淋浴间': 'DSA Restroom / Shower Room',
   '原图单床 · 四格金属更衣柜': 'CAD single bed · four metal lockers',
   '原位洗手盆 · 独立淋浴与坐便隔间': 'Original hand basin · separate shower and toilet cubicles',
+  '四床床头朝南靠墙 · 简易吊臂与床旁监护': 'Four beds with heads against the south wall · simple arms and bedside monitors',
   '手术台 · 无影灯与麻醉设备': 'Operating table · surgical lights and anesthesia equipment',
   '急诊手术室 · 拉手开门': 'Emergency Operating Room · Pull handle to open',
   'DSA · 拉手开门': 'DSA · Pull handle to open',
