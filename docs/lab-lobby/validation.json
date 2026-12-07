@@ -1,0 +1,241 @@
+{
+  "sha256": "ab4349c0b858f9ba8e854dd34df99e258397889158848f8be9ffde38f39c0a39",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "sampling": {
+        "rays": 36,
+        "seats": 6,
+        "kiosks": 1
+      },
+      "support": [
+        "暂存间 · 带门暂存柜",
+        "检验科 · 配套间洗手池",
+        "检验科 · 灭菌器及落地台柜"
+      ],
+      "fridges": 16,
+      "travel": {
+        "modes": 2,
+        "routes": 4,
+        "crossings": 28,
+        "steps": 2910
+      },
+      "lobby": {
+        "seats": 24,
+        "kiosks": 5,
+        "sleeves": 2
+      },
+      "wardrobe": {
+        "height": 2.2000000573694702,
+        "gap": 0.9799999427795414
+      },
+      "emergency": [
+        40.41,
+        41.91,
+        43.41
+      ],
+      "offline": [
+        {
+          "floor": 2,
+          "name": "采样大厅",
+          "pose": {
+            "x": 18.130000000000003,
+            "z": 4.550000000000001,
+            "yaw": -0.5459853055057388
+          }
+        },
+        {
+          "floor": 2,
+          "name": "采样工作区",
+          "pose": {
+            "x": 22.64,
+            "z": 3.34,
+            "yaw": 0.9573908404155501
+          }
+        },
+        {
+          "floor": 2,
+          "name": "急诊检验",
+          "pose": {
+            "x": 39.1,
+            "z": 4.120000000000001,
+            "yaw": -1.0640444428392843
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.70000000000001,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急诊候诊区",
+          "pose": {
+            "x": 13.95,
+            "z": 41.349999999999994,
+            "yaw": 2.251214063932728
+          }
+        },
+        {
+          "floor": 1,
+          "name": "首席值班室（西）",
+          "pose": {
+            "x": 47.33,
+            "z": 4.18,
+            "yaw": -0.008771704844444178
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU值班室",
+          "pose": {
+            "x": 10.25,
+            "z": 36.8,
+            "yaw": 3.116597859970873
+          }
+        },
+        {
+          "floor": 2,
+          "name": "采样大厅",
+          "pose": {
+            "x": 18.130000000000003,
+            "z": 4.550000000000001,
+            "yaw": -0.5459853055057388
+          }
+        }
+      ],
+      "images": [
+        "desktop-sampling.webp",
+        "desktop-sampling-workroom.webp",
+        "desktop-utility.webp",
+        "desktop-lab-cold-storage.webp",
+        "desktop-inpatient.webp",
+        "desktop-wardrobe.webp",
+        "desktop-emergency-waiting.webp",
+        "desktop-offline-1.webp"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "sampling": {
+        "rays": 36,
+        "seats": 6,
+        "kiosks": 1
+      },
+      "support": [
+        "暂存间 · 带门暂存柜",
+        "检验科 · 配套间洗手池",
+        "检验科 · 灭菌器及落地台柜"
+      ],
+      "fridges": 16,
+      "travel": {
+        "modes": 2,
+        "routes": 4,
+        "crossings": 28,
+        "steps": 2910
+      },
+      "lobby": {
+        "seats": 24,
+        "kiosks": 5,
+        "sleeves": 2
+      },
+      "wardrobe": {
+        "height": 2.2000000573694702,
+        "gap": 0.9799999427795414
+      },
+      "emergency": [
+        40.41,
+        41.91,
+        43.41
+      ],
+      "offline": [
+        {
+          "floor": 2,
+          "name": "采样大厅",
+          "pose": {
+            "x": 18.13,
+            "z": 4.550000000000001,
+            "yaw": -0.5459853055057388
+          }
+        },
+        {
+          "floor": 2,
+          "name": "采样工作区",
+          "pose": {
+            "x": 22.640000000000004,
+            "z": 3.34,
+            "yaw": 0.9573908404155501
+          }
+        },
+        {
+          "floor": 2,
+          "name": "急诊检验",
+          "pose": {
+            "x": 39.10000000000001,
+            "z": 4.120000000000001,
+            "yaw": -1.0640444428392843
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.7,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急诊候诊区",
+          "pose": {
+            "x": 13.950000000000003,
+            "z": 41.35,
+            "yaw": 2.251214063932728
+          }
+        },
+        {
+          "floor": 1,
+          "name": "首席值班室（西）",
+          "pose": {
+            "x": 47.33,
+            "z": 4.18,
+            "yaw": -0.008771704844444178
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU值班室",
+          "pose": {
+            "x": 10.25,
+            "z": 36.8,
+            "yaw": 3.116597859970873
+          }
+        },
+        {
+          "floor": 2,
+          "name": "采样大厅",
+          "pose": {
+            "x": 18.13,
+            "z": 4.550000000000001,
+            "yaw": -0.5459853055057388
+          }
+        }
+      ],
+      "images": [
+        "touch-sampling.webp",
+        "touch-inpatient.webp",
+        "touch-offline-1.webp"
+      ],
+      "errors": []
+    }
+  ],
+  "version": "1.20.0"
+}

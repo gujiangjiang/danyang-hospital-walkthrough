@@ -1,0 +1,151 @@
+{
+  "sourceCommit": "3b9973d",
+  "results": [
+    {
+      "mobile": false,
+      "phases": {
+        "remote": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "active": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "released": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "viewedRooms": [
+          "图纸洗手池",
+          "图纸洗手池",
+          "图纸洗手池",
+          "图纸洗手池",
+          "女更衣室",
+          "男更衣室",
+          "女更衣室卫生间/淋浴间",
+          "男更衣室卫生间/淋浴间",
+          "示教会议室",
+          "女更衣室",
+          "男更衣室",
+          "急诊值班",
+          "消火栓"
+        ],
+        "entranceDoors": 3,
+        "openApproach": true
+      }
+    },
+    {
+      "mobile": true,
+      "phases": {
+        "remote": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "active": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "released": {
+          "enclosures": {
+            "wallRays": 1304,
+            "glassRays": 190,
+            "fireWallRays": 54,
+            "junctionRays": 830,
+            "voidRays": 15
+          },
+          "details": {
+            "clearPaneRays": 132,
+            "pierFaceRays": 528,
+            "pierJunctionRays": 192,
+            "sleeveFaceRays": 48,
+            "grilleRays": 60,
+            "plenumRays": 15
+          }
+        },
+        "viewedRooms": [
+          "图纸洗手池",
+          "图纸洗手池",
+          "图纸洗手池",
+          "图纸洗手池",
+          "女更衣室",
+          "男更衣室",
+          "女更衣室卫生间/淋浴间",
+          "男更衣室卫生间/淋浴间",
+          "示教会议室",
+          "女更衣室",
+          "男更衣室",
+          "急诊值班",
+          "消火栓"
+        ],
+        "entranceDoors": 3,
+        "openApproach": true
+      }
+    }
+  ]
+}
