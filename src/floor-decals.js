@@ -4,6 +4,10 @@ import { drawIcon } from './icons.js';
 import { WeakCache } from './resources.js';
 
 export const FLOOR_COLORS = { teal: '#007f8b', green: '#499842', red: '#bd3546' };
+// Match the reference clinic card's 1.29 × 1.30 m body, reserving the same
+// 0.16 m arrow reach and 0.025 m margin on every side for all directions.
+const OVERVIEW_CARD = [1.29, 1.30];
+export const FLOOR_OVERVIEW_SIZE = [1.66, 1.67];
 const materials = new WeakCache();
 const FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
@@ -15,11 +19,9 @@ function text(ctx, label, x, y, size, width, weight = 700) {
 
 function overviewTexture(ctx, w, h, spec) {
   const color = FLOOR_COLORS[spec.theme], unit = w / spec.size[0];
-  const margin = .025 * unit, reach = .16 * unit;
-  const x = margin + (spec.direction === 'left' ? reach : 0);
-  const y = margin + (spec.direction === 'up' ? reach : 0);
-  const width = w - margin * 2 - (['left', 'right'].includes(spec.direction) ? reach : 0);
-  const height = h - margin * 2 - (['up', 'down'].includes(spec.direction) ? reach : 0);
+  const reach = .16 * unit;
+  const width = OVERVIEW_CARD[0] * unit, height = OVERVIEW_CARD[1] * unit;
+  const x = (w - width) / 2, y = (h - height) / 2;
   const radius = .065 * unit, middleX = x + width / 2, middleY = y + height / 2;
   const neck = .035 * unit, head = .09 * unit, shoulder = reach * .32;
   // Trace the card and its projecting arrow as one silhouette. The white
@@ -48,9 +50,11 @@ function overviewTexture(ctx, w, h, spec) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
   text(ctx, spec.title, middleX, y + .13 * unit, .112 * unit, width - .16 * unit);
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x + .075 * unit, y + .235 * unit, width - .15 * unit, .0025 * unit);
+  const contentHeight = spec.items.reduce((total, item) => total + (item.note ? .34 : .25), 0);
+  const rowSpace = (OVERVIEW_CARD[1] - .37 - contentHeight) / spec.items.length;
   let top = y + .29 * unit;
   for (const item of spec.items) {
-    const rowHeight = (item.note ? .34 : .25) * unit, rowY = top + rowHeight / 2;
+    const rowHeight = ((item.note ? .34 : .25) + rowSpace) * unit, rowY = top + rowHeight / 2;
     drawIcon(ctx, `arrow-${item.direction ?? spec.direction}`, x + .10 * unit, rowY, .115 * unit);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
     text(ctx, item.label, x + .21 * unit, rowY - (item.note ? .04 * unit : 0), .125 * unit, width - .275 * unit);

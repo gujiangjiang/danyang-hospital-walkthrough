@@ -2,15 +2,13 @@ import * as THREE from 'three';
 import { canvasTex } from './materials.js';
 import { inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
-import { floorDecalMaterial } from './floor-decals.js';
+import { floorDecalMaterial, FLOOR_OVERVIEW_SIZE } from './floor-decals.js';
 
 const N = 0, S = Math.PI, E = -Math.PI / 2, W = Math.PI / 2;
 const item = (label, note, direction) => ({ label, ...(note && { note }), ...(direction && { direction }) });
 const overview = (id, at, yaw, theme, title, direction, items) => ({
   id, at, yaw, theme, title, direction, items,
-  // Keep lettering at its real-world size; shorten the card to its actual rows.
-  size: [1.50, +(.42 + items.reduce((depth, row) => depth + (row.note ? .34 : .25), 0)
-    + (direction === 'up' || direction === 'down' ? .18 : 0)).toFixed(2)],
+  size: [...FLOOR_OVERVIEW_SIZE],
 });
 const arrow = (id, at, yaw, labels, theme = 'teal', note, size = [.86, 1.84]) =>
   ({ id, at, yaw, labels, theme, ...(note && { note }), size });
