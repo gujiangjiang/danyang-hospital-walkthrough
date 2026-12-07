@@ -15,6 +15,7 @@ import { updateOperatingRoom } from './operating-room.js';
 import { updateDsa } from './dsa.js';
 import { updateEquipmentRooms } from './equipment-rooms.js';
 import { updateWallClocks } from './wall-clocks.js';
+import { updateNursingClocks } from './nurse-stations.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';
@@ -413,6 +414,7 @@ async function run() {
     if (document.hidden) { clock.getDelta(); return; }
     const dt = Math.min(.085, clock.getDelta());
     updateWallClocks();
+    updateNursingClocks();
     if (overview) {
       renderer.setRenderTarget(null);
       renderer.render(scene, overviewCamera);

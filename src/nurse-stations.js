@@ -23,6 +23,23 @@ const stations = {
   },
 };
 
+const clocks = new Set();
+export function updateNursingClocks(now = new Date()) {
+  const second = Math.floor(now.getTime() / 1000);
+  for (const clock of clocks) {
+    if (clock.second === second) continue;
+    clock.second = second;
+    const c = clock.map.image.getContext('2d');
+    c.fillStyle = '#1d4d56'; c.fillRect(700, 17, 300, 46);
+    c.fillStyle = '#b8e8dc'; c.textAlign = 'right';
+    c.font = '500 29px ui-monospace, monospace';
+    clock.currentTime = [now.getHours(), now.getMinutes(), now.getSeconds()]
+      .map(value => String(value).padStart(2, '0')).join(':');
+    c.fillText(clock.currentTime, 974, 52);
+    clock.map.needsUpdate = true;
+  }
+}
+
 function screenMaterial(unit, summary) {
   const map = canvasTex(1024, 576, (c, w, h) => {
     const background = c.createLinearGradient(0, 0, w, h);
@@ -64,7 +81,13 @@ function screenMaterial(unit, summary) {
     c.textAlign = 'right';
     c.fillText('场景示意', 974, 527);
   });
-  return new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  const clock = { map, second: null, currentTime: '' };
+  clocks.add(clock);
+  map.addEventListener('dispose', () => clocks.delete(clock));
+  updateNursingClocks();
+  const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  material.userData.nursingClock = clock;
+  return material;
 }
 
 export function dressNurseStation(group, floor, id) {
