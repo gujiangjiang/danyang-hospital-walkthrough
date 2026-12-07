@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { finish } from './finishes.js';
 import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
   prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
@@ -533,12 +533,6 @@ function doors(group, moving, floor, collision, signs, recesses) {
       const plate = signs.header(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
         title, '', { kind: 'room', theme: 'clinical', icons: restroom.icons });
       if (plate) plate.name = `${restroom.id} · ${title}`;
-      // A leaf plaque stays identifiable at eye height even with a low lintel.
-      const leaf = leaves[0];
-      const badge = sign(leaf.pivot, -leaf.s * leaf.doorWidth / 2, 1.58,
-        outward * .052, outward < 0 ? Math.PI : 0,
-        .45, .30, restroom.name, '', { theme: 'clinical', icons: restroom.icons });
-      badge.name = `${restroom.id} · 入口标识`;
     }
     if (doorSign) {
       // Sliding doors have status screens in their tracks. Mount the room

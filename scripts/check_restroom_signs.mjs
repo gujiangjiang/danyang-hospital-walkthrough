@@ -9,7 +9,8 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       const source = world.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - x,
         (d.a[1] + d.b[1]) / 2 - z) < .035);
       assert(source && restroomAtDoor(world.floor.id, source) === room, '卫生间原门洞关联丢失：' + room.id);
-      for (const [kind, name] of [['headers', room.name], ['badges', '入口标识']]) {
+      assert(!signs.some(o => o.name === `${room.id} · 入口标识`), '卫生间门扇不应重复贴牌：' + room.id);
+      for (const [kind, name] of [['headers', room.name]]) {
         const mounted = signs.filter(o => o.name === `${room.id} · ${name}`
           && Math.hypot(o.getWorldPosition(new THREE.Vector3()).x - x,
             o.getWorldPosition(new THREE.Vector3()).z - z) < .65);
@@ -31,7 +32,7 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       result.entries++;
     }
   }
-  assert(result.entries === 18 && result.headers === 18 && result.badges === 18
+  assert(result.entries === 18 && result.headers === 18 && result.badges === 0
     && result.womenPublicEntries === 2, '卫生间入口标识覆盖变化');
   return result;
 }
