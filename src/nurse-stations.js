@@ -14,7 +14,12 @@ const TOP_THICKNESS = .045;
 const UNDERSIDE = WORKTOP - TOP_THICKNESS;
 const FRONT = -.016;
 const FRONT_RADIUS = .095;
+const WORKTOP_RADIUS = .08;
+const WORKTOP_CURVE_SEGMENTS = 6;
 const FACE_DEPTH = .038;
+const TRIM_HEIGHT = .016;
+const TRIM_DEPTH = .007;
+const PLINTH_INSET = .009;
 const PLINTH = .060;
 const SHELF_DEPTH = .30;
 
@@ -40,6 +45,8 @@ const stations = {
     // 建筑16：病房护士站朝东，北端向内回折。
     counter: {
       front: [30.391, 14.491, WEST], runs: [[5.732, .80], [.75, 2.701]],
+      // Low end joins the wall at x=27.690.
+      wallEnd: { side: 1, depth: 2.701 },
       highEnd: 2.68, drawers: [1.78, 3.92],
       // Stagger the two seats at the return so their bases clear each other.
       seats: [[28.76, 8.44, 0], [29.85, 9.73, EAST], [29.85, 11.65, EAST], [29.85, 13.74, EAST]],
@@ -52,6 +59,8 @@ const stations = {
     // 建筑16：EICU 护士站朝西，北端短台承托共用设备。
     counter: {
       front: [3.49, 22.48, EAST], runs: [[.76, 2.46], [4.22, .75]],
+      // High end joins the near face of the masonry pier at x=5.688.
+      wallEnd: { side: -1, depth: 2.198 },
       highEnd: 1.96, drawers: [2.72],
       seats: [[3.98, 24.06, WEST], [3.98, 26.20, WEST]],
       printer: [5.25, 22.86], phone: [4.55, 22.86],
@@ -65,14 +74,15 @@ function worktop(group, outline) {
   for (const [i, corner] of points.entries()) {
     const before = points.at(i - 1).clone().sub(corner);
     const after = points[(i + 1) % points.length].clone().sub(corner);
-    before.setLength(Math.min(.08, before.length() / 2)).add(corner);
-    after.setLength(Math.min(.08, after.length() / 2)).add(corner);
+    before.setLength(Math.min(WORKTOP_RADIUS, before.length() / 2)).add(corner);
+    after.setLength(Math.min(WORKTOP_RADIUS, after.length() / 2)).add(corner);
     if (i === 0) shape.moveTo(before.x, before.y);
     else shape.lineTo(before.x, before.y);
     shape.quadraticCurveTo(corner.x, corner.y, after.x, after.y);
   }
   shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: TOP_THICKNESS, bevelEnabled: false, curveSegments: 6 });
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: TOP_THICKNESS, bevelEnabled: false,
+    curveSegments: WORKTOP_CURVE_SEGMENTS });
   const slab = new THREE.Mesh(geometry, MAT.corian);
   slab.position.y = UNDERSIDE;
   slab.rotation.x = -Math.PI / 2;
@@ -85,6 +95,7 @@ function profilePanel(group, material, profile, z, depth) {
   const panel = new THREE.Mesh(geometry, material);
   panel.position.z = z;
   group.add(panel);
+  return panel;
 }
 
 function frontCorner(x, side, radius = FRONT_RADIUS) {
@@ -102,31 +113,87 @@ function cornerBand(group, material, x, side, radius, depth, low, high) {
 
 function publicCounterFace(group, length, highEnd, lowStart) {
   const left = FRONT_RADIUS, right = length - FRONT_RADIUS;
-  const profile = [[left, HIGH_TOP], [highEnd, HIGH_TOP], [lowStart, WORKTOP], [right, WORKTOP]];
+  const { lerp, smoothstep, clamp } = THREE.MathUtils;
+  const heightAt = x => lerp(HIGH_TOP, WORKTOP, smoothstep(x, highEnd, lowStart));
+  const bend = Array.from({ length: 25 }, (_, i) => {
+    const x = lerp(highEnd, lowStart, i / 24);
+    return [x, heightAt(x)];
+  });
+  const profile = [[left, HIGH_TOP], ...bend, [right, WORKTOP]];
   const underside = profile.map(([x, y]) => [x, y - TOP_THICKNESS]);
-  const trim = underside.map(([x, y]) => [x, y - .016]);
+  const trim = underside.map(([x, y]) => [x, y - TRIM_HEIGHT]);
   profilePanel(group, finish.panel, [[left, PLINTH], ...underside, [right, PLINTH]], FRONT - FACE_DEPTH, FACE_DEPTH);
-  profilePanel(group, finish.teal, [...underside, ...trim.reverse()], FRONT - .006, .007);
-  block(group, MAT.wardrobePlinth, length / 2, PLINTH / 2, FRONT - .009 - FACE_DEPTH / 2,
+  profilePanel(group, finish.teal, [...underside, ...trim.reverse()], FRONT + .001 - TRIM_DEPTH, TRIM_DEPTH);
+  block(group, MAT.wardrobePlinth, length / 2, PLINTH / 2, FRONT - PLINTH_INSET - FACE_DEPTH / 2,
     right - left, PLINTH, FACE_DEPTH);
   const panels = Math.round((right - left) / 1.24);
   const jointBottom = PLINTH + .012;
   for (let i = 1; i < panels; i++) {
     const x = left + (right - left) * i / panels;
-    const step = THREE.MathUtils.clamp((x - highEnd) / (lowStart - highEnd), 0, 1);
-    const top = THREE.MathUtils.lerp(HIGH_TOP, WORKTOP, step) - TOP_THICKNESS - .020;
+    const top = heightAt(x) - TOP_THICKNESS - .020;
     block(group, MAT.wardrobeUpper, x, (jointBottom + top) / 2, FRONT, .004, top - jointBottom, .002);
   }
 
-  // Only the cap follows the slope; its underside remains open to the worktop.
-  profilePanel(group, MAT.corian, [...profile.slice(0, 3), ...underside.slice(0, 3).reverse()], -SHELF_DEPTH, SHELF_DEPTH + FRONT);
+  // Ease both ends of the bend into the flat tops. Give the curved cap the
+  // corresponding surface normals so it still looks smooth at a shallow angle.
+  const capProfile = [...profile.slice(0, -1), ...underside.slice(0, -1).reverse()];
+  const capPanel = profilePanel(group, MAT.corian, capProfile, -SHELF_DEPTH, SHELF_DEPTH + FRONT);
+  const { position, normal } = capPanel.geometry.attributes;
+  const span = lowStart - highEnd;
+  for (let i = 0; i < normal.count; i++) {
+    if (Math.abs(normal.getY(i)) < .5) continue;
+    const t = clamp((position.getX(i) - highEnd) / span, 0, 1);
+    const slope = (WORKTOP - HIGH_TOP) * 6 * t * (1 - t) / span;
+    const y = Math.sign(normal.getY(i)) / Math.hypot(1, slope);
+    normal.setXYZ(i, -slope * y, y, 0);
+  }
   const cap = [...frontCorner(left, -1), [0, -SHELF_DEPTH], [left, -SHELF_DEPTH]];
   prism(group, [cap], HIGH_TOP - TOP_THICKNESS, HIGH_TOP, MAT.corian);
-  for (const [x, side, height] of [[left, -1, HIGH_TOP], [right, 1, WORKTOP]]) {
+}
+
+function wallEndCap(group, x, side, depth, wallDepth) {
+  // Follow the exact rounded worktop edge; fill only the bit above the narrow
+  // outer panel so the trim meets the wall without overlapping the worktop.
+  const inside = x - side * FACE_DEPTH;
+  const curve = new THREE.QuadraticBezierCurve(new THREE.Vector2(x, -depth + WORKTOP_RADIUS),
+    new THREE.Vector2(x, -depth), new THREE.Vector2(x - side * WORKTOP_RADIUS, -depth));
+  const points = curve.getPoints(WORKTOP_CURVE_SEGMENTS);
+  const line = [];
+  for (const [i, point] of points.entries()) {
+    if ((x - point.x) * side > FACE_DEPTH) {
+      const previous = points[i - 1];
+      const fraction = (inside - previous.x) / (point.x - previous.x);
+      line.push([inside, THREE.MathUtils.lerp(previous.y, point.y, fraction)]);
+      break;
+    }
+    line.push([point.x, point.y]);
+  }
+  prism(group, [[...line, [inside, -wallDepth], [x, -wallDepth]]], UNDERSIDE, WORKTOP, MAT.corian);
+}
+
+function wrapCounterEnds(group, length, runs, wallEnd) {
+  const cornerDepth = FRONT_RADIUS - FRONT;
+  for (const [x, side, depth, height] of [[0, -1, runs[0][1], HIGH_TOP], [length, 1, runs.at(-1)[1], WORKTOP]]) {
+    const cornerX = x - side * FRONT_RADIUS;
     const soffit = height - TOP_THICKNESS;
-    cornerBand(group, MAT.wardrobePlinth, x, side, FRONT_RADIUS - .009, FACE_DEPTH, 0, PLINTH);
-    cornerBand(group, finish.panel, x, side, FRONT_RADIUS, FACE_DEPTH, PLINTH, soffit);
-    cornerBand(group, finish.teal, x, side, FRONT_RADIUS + .001, .007, soffit - .016, soffit);
+    const sideX = x - side * FACE_DEPTH / 2;
+    const trimX = x + side * (.001 - TRIM_DEPTH / 2);
+    const wallDepth = side === wallEnd?.side ? wallEnd.depth : null;
+    const tangent = depth - WORKTOP_RADIUS;
+    const end = wallDepth ?? tangent;
+    cornerBand(group, MAT.wardrobePlinth, cornerX, side, FRONT_RADIUS - PLINTH_INSET, FACE_DEPTH, 0, PLINTH);
+    cornerBand(group, finish.panel, cornerX, side, FRONT_RADIUS, FACE_DEPTH, PLINTH, soffit);
+    cornerBand(group, finish.teal, cornerX, side, FRONT_RADIUS + .001, TRIM_DEPTH, soffit - TRIM_HEIGHT, soffit);
+    block(group, MAT.wardrobePlinth, sideX - side * PLINTH_INSET, PLINTH / 2, -(end + cornerDepth) / 2,
+      FACE_DEPTH, PLINTH, end - cornerDepth);
+    const sideSections = side < 0 ? [[cornerDepth, SHELF_DEPTH, soffit], [SHELF_DEPTH, end, UNDERSIDE]]
+      : [[cornerDepth, end, soffit]];
+    for (const [start, finishAt, top] of sideSections) {
+      const z = -(start + finishAt) / 2, span = finishAt - start;
+      block(group, finish.panel, sideX, (PLINTH + top) / 2, z, FACE_DEPTH, top - PLINTH, span);
+      block(group, finish.teal, trimX, top - TRIM_HEIGHT / 2, z, TRIM_DEPTH, TRIM_HEIGHT, span);
+    }
+    if (end > tangent) wallEndCap(group, x, side, depth, end);
   }
 }
 
@@ -156,7 +223,7 @@ function drawerPedestal(group, x) {
 
 export function furnishNurseStation(rig, floor, id) {
   const { unit, counter } = stations[id];
-  const { front: [x, z, yaw], runs, highEnd, drawers, seats, printer, phone } = counter;
+  const { front: [x, z, yaw], runs, wallEnd, highEnd, drawers, seats, printer, phone } = counter;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const outline = [], footprints = [];
   let length = 0;
@@ -171,10 +238,11 @@ export function furnishNurseStation(rig, floor, id) {
 
   const group = new THREE.Group();
   group.name = `${unit} · 护士站工作台`;
-  const lowStart = highEnd + .40, shelfBack = FRONT - FACE_DEPTH + .002;
+  const lowStart = highEnd + .48, shelfBack = FRONT - FACE_DEPTH + .002;
   worktop(group, [[0, shelfBack], [lowStart - .12, shelfBack], [lowStart, FRONT],
     ...frontCorner(length - FRONT_RADIUS, 1), ...outline.reverse()]);
   publicCounterFace(group, length, highEnd, lowStart);
+  wrapCounterEnds(group, length, runs, wallEnd);
   staffStorage(group, highEnd);
 
   // The face reaches the floor on the public side; the knee bays remain open inside.

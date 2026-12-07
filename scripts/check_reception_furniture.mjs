@@ -1,4 +1,5 @@
 import { wheelchair } from '../src/props.js';
+import { finish } from '../src/finishes.js';
 
 export function checkReceptionFurniture(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -10,20 +11,51 @@ export function checkReceptionFurniture(h, THREE) {
     .find(opaque)?.point.y - counter.getWorldPosition(vec()).y;
   const frontHit = (counter, x, y, z, direction) => cast(counter, counter.localToWorld(vec(x, y, z)),
     counter.getWorldDirection(vec()).multiplyScalar(direction), .42).find(opaque);
+  const counterRay = (root, counter, origin, axis) => cast(root, counter.localToWorld(vec(...origin)),
+    vec(...axis).applyQuaternion(counter.getWorldQuaternion(new THREE.Quaternion())), .23);
   const near = (actual, expected) => Math.abs(actual - expected) < .008;
-  const result = { nurseStations: 0, kneePaths: 0, shelfPaths: 0, patientDevices: 0, triageWindowPaths: 0,
-    kiosks: 0, wheelchairs: 0 };
+  const result = { nurseStations: 0, finishedEnds: 0, wallJoints: 0, kneePaths: 0, shelfPaths: 0, patientDevices: 0,
+    triageWindowPaths: 0, kiosks: 0, wheelchairs: 0 };
 
   h.scene.updateMatrixWorld(true);
-  for (const [floor, unit, expectedSeats, length] of [[1, '抢救大厅', 2, 5.31], [3, 'EICU', 2, 4.98], [3, '急诊病房', 4, 6.482]]) {
+  const stations = [[1, '抢救大厅', 2, 5.31, 2.10], [3, 'EICU', 2, 4.98, 1.96, [-1, 2.198]],
+    [3, '急诊病房', 4, 6.482, 2.68, [1, 2.701]]];
+  for (const [floor, unit, expectedSeats, length, bendStart, wallJoin] of stations) {
     const scene = h.built[floor - 1].group;
     const counter = scene.getObjectByName(`${unit} · 护士站工作台`);
     assert(counter, `${unit}缺少护士站工作台`);
     const tops = Array.from({ length: 19 }, (_, i) => heightAt(counter, .21 + i * (length - .42) / 18, -.13));
     assert(near(tops[0], .99) && near(tops.at(-1), .76) && tops.slice(1).every((y, i) => y <= tops[i] + .008),
       `${unit}须从高端一次过渡到低端`);
+    const crest = heightAt(counter, bendStart + .03, -.13);
+    const foot = heightAt(counter, bendStart + .45, -.13);
+    assert(crest > .986 && crest < .9898 && foot > .7602 && foot < .764, `${unit}过渡弧线两端须平顺接入平台`);
     for (const x of [.21, length / 2, length - .21])
       assert(frontHit(counter, x, .025, .075, -1), `${unit}的前板下方须有连续落地踢脚`);
+    for (const [x, side, height] of [[0, -1, .99], [length, 1, .76]]) {
+      const sideHit = (depth, y) => counterRay(counter, counter, [x + side * .06, y, -depth], [-side, 0, 0]).find(opaque);
+      for (const depth of [.145, .28, .57])
+        assert(Math.abs(sideHit(depth, .36)?.distance - .06) < .002, `${unit}侧面包边须从转角连续延伸`);
+      assert(Math.abs(sideHit(.46, .026)?.distance - .069) < .002, `${unit}侧面踢脚须连续落地`);
+      assert(sideHit(.23, height - .053)?.object.material === finish.teal
+        && sideHit(.52, .707)?.object.material === finish.teal, `${unit}侧面须延续青绿收边`);
+      result.finishedEnds++;
+    }
+    if (wallJoin) {
+      const [side, depth] = wallJoin;
+      const x = (side < 0 ? 0 : length) - side * .021;
+      for (const y of [.025, .46, .704]) {
+        const casing = counterRay(counter, counter, [x, y, -depth - .08], [0, 0, 1]).find(opaque);
+        const wall = counterRay(scene, counter, [x, y, -depth + .08], [0, 0, -1]).find(hit => {
+          if (!opaque(hit)) return false;
+          for (let node = hit.object; node; node = node.parent) if (node === counter) return false;
+          return true;
+        });
+        assert(casing && wall && casing.point.distanceTo(wall.point) < .003, `${unit}外包边须接到墙面`);
+      }
+      assert(near(heightAt(counter, x, -depth + .003), .76), `${unit}靠墙端的外缘须有台面收口`);
+      result.wallJoints++;
+    }
     for (const x of [.35, .52]) for (const y of [.84, .91]) {
       const hit = frontHit(counter, x, y, -.37, 1);
       assert(hit?.distance > .29 && hit.distance < .34, `${unit}高台下必须能从内侧伸入收纳格`);
