@@ -7,7 +7,7 @@ import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { surgicalDoorSign, wayfinding } from './wayfinding.js';
 import { doorDesign, doorLeaf, doorRoom, suiteRoomEntrance } from './doors.js';
-import { gastricLavageEntrance } from './gastric-lavage.js';
+import { gastricLavageDoor } from './gastric-lavage.js';
 import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
@@ -385,10 +385,11 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
     const liningOffset = clinical ? (clinical.near + clinical.far) / 2 : 0;
     const liningDepth = clinical ? clinical.far - clinical.near : depth;
     const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
-    const lavageEntrance = gastricLavageEntrance(floor, edge);
+    const lavageDoor = gastricLavageDoor(floor, edge);
+    const lavageEntrance = lavageDoor && !lavageDoor.internal;
     const suiteEntrance = suiteRoomEntrance(floor, edge);
     const doorSign = surgicalDoorSign(floor, edge);
-    const { room: nearest, outward: roomOutward, primaryEntrance } = lavageEntrance || doorRoom(floor, item, edge);
+    const { room: nearest, outward: roomOutward, primaryEntrance } = lavageDoor || doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     // Public toilet entries pass through washrooms, which are not always
     // matched by doorRoom. Face their own entrance away from the toilet anchor.
@@ -549,7 +550,7 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
       plate.name = `${doorSign.title} · 入口门牌`;
       plate.userData.surgicalDoorSign = { at: [edge.x, edge.z], outward, title: doorSign.title };
     }
-    if (!doorSign && !restroom && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
       && (primaryEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
       const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;

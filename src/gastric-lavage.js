@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish } from './finishes.js';
-import { inPolygon, surface } from './geometry.js';
+import { surface } from './geometry.js';
 import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { cabinet, examBed, oxygenPanel, sinkUnit } from './props.js';
 
@@ -9,16 +9,15 @@ export function gastricLavageRoom(floor) {
   return floor.id === 1 ? floor.districts.find(room => room.sourceLabel === '洗胃') : null;
 }
 
-// 建筑14: the west resuscitation entrance and north connecting door both
-// serve this room. The nearer label across the north door is “处置”.
-export function gastricLavageEntrance(floor, edge) {
+// 建筑14 M1023: the two west doors open from the resuscitation area.
+// The north door connects the rooms and must not receive a room plaque.
+export function gastricLavageDoor(floor, edge) {
   const room = gastricLavageRoom(floor);
   if (!room?.poly) return null;
-  for (const side of [-1, 1]) {
-    const offset = side * (edge.depth / 2 + .29);
-    if (inPolygon(room.poly, edge.x - edge.dz * offset, edge.z + edge.dx * offset))
-      return { room, outward: -side };
-  }
+  if ([25.51, 26.6915].some(z => Math.hypot(edge.x - 31.20, edge.z - z) < .02))
+    return { room, outward: Math.sign(edge.dz) };
+  if (Math.hypot(edge.x - 33.9195, edge.z - 26.101) < .02)
+    return { room, outward: -Math.sign(edge.dx), internal: true };
   return null;
 }
 

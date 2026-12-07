@@ -1,4 +1,4 @@
-// Spatial checks for the two original M1023 doors and the working side of the bed.
+// Spatial checks for the original M1023 doors and the working side of the bed.
 export async function checkGastricLavage(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const { inPolygon } = await import('../src/geometry.js');
@@ -10,20 +10,26 @@ export async function checkGastricLavage(h, THREE) {
   b.group.updateMatrixWorld(true);
   const room = b.floor.districts.find(r => r.sourceLabel === '洗胃');
   const signs = [], furniture = new Map();
+  const connection = [33.9195, 26.101];
   b.group.traverse(o => {
     if (o.userData.gastricLavageEntrance) signs.push(o);
     if (o.userData.gastricLavage) furniture.set(o.userData.gastricLavage, o);
+    if (o.userData.sign?.kind === 'room') {
+      const pos = o.getWorldPosition(new THREE.Vector3());
+      assert(Math.abs(pos.x - connection[0]) > .02 || Math.abs(pos.z - connection[1]) > .37,
+        '内连门不得安装房间门牌');
+    }
   });
-  assert(signs.length === 2, '洗胃室两处原门洞都须有门牌');
-  const entryPoints = [[31.2, 26.6915], [33.9195, 26.101]];
-  for (const [x, z] of entryPoints) {
+  assert(signs.length === 2, '抢救区进入洗胃室的两扇门都须有门牌');
+  const publicEntries = [[31.2, 25.51], [31.2, 26.6915]];
+  for (const [x, z] of publicEntries) {
     const plate = signs.find(s => Math.hypot(s.userData.gastricLavageEntrance.at[0] - x,
       s.userData.gastricLavageEntrance.at[1] - z) < .005);
     assert(plate && plate.userData.sign.title === '洗胃室' && plate.userData.sign.width === .92,
       '两处门牌必须同名同尺寸');
     const front = plate.getWorldDirection(new THREE.Vector3());
     const approach = plate.getWorldPosition(new THREE.Vector3()).addScaledVector(front, .65);
-    assert(!inPolygon(room.poly, approach.x, approach.z), '门牌正面必须朝入口来向');
+    assert(front.x < -.99 && approach.x < x, '两块门牌正面必须朝西侧抢救区');
     const ray = new THREE.Raycaster(approach, front.clone().negate(), 0, .9);
     const hit = ray.intersectObject(b.group, true)[0];
     assert(hit?.object.material.map?.image?.getContext, '门牌文字正面被墙或门遮挡');
@@ -42,9 +48,10 @@ export async function checkGastricLavage(h, THREE) {
     for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z])
       assert(inPolygon(room.poly, x, z), '设备越过原房间墙线：' + name);
   }
-  const doors = entryPoints.map(([x, z]) => b.doors.find(d => Math.hypot(d.x - x, d.z - z) < .005));
+  const roomDoors = [publicEntries[1], connection];
+  const doors = roomDoors.map(([x, z]) => b.doors.find(d => Math.hypot(d.x - x, d.z - z) < .005));
   const openings = openingClearances(b.floor).filter(opening =>
-    entryPoints.some(([x, z]) => Math.hypot(opening.x - x, opening.z - z) < .005));
+    roomDoors.some(([x, z]) => Math.hypot(opening.x - x, opening.z - z) < .005));
   for (const [i, a] of footprints.entries()) {
     for (const b of footprints.slice(i + 1)) assert(!footprintsOverlap(a.ring, b.ring), '室内设备互相重叠');
     for (const opening of openings) assert(!footprintsOverlap(a.ring, opening.polygon), '设备侵入门扇及进门净空');

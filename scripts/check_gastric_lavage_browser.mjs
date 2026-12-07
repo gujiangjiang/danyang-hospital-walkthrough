@@ -32,8 +32,8 @@ for (const mobile of [false, true]) {
     const screenshots = [await browser.capture(`lavage-${mode}-overview`)];
     for (const [name, pose] of [
       ['entry-after', [1, 32.7, 28.8, 32.5, 26.7, 0, -.15]],
-      ['west-sign', [1, 29.7, 26.6915, 31.2, 26.6915, 0, .22]],
-      ['north-sign', [1, 33.95, 24.12, 33.9195, 26.101, 0, .22]],
+      ['west-entrances', [1, 28.52, 26.08, 31.2, 26.08, 0, .13]],
+      ['connecting-door', [1, 32.46, 27.31, 33.9195, 26.101, 0, .19]],
     ]) {
       await browser.evaluate(`window.__hospital.go(...${JSON.stringify(pose)})`);
       await frames(); screenshots.push(await browser.capture(`lavage-${mode}-${name}`));
