@@ -3,7 +3,8 @@ export function checkOperatingRoom(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const b = h.built[1], equipment = new Map(), screens = [], recesses = [], heads = [], mobileUnits = [];
   const result = { equipment: 0, clearanceSamples: 0, playerSteps: 0, doorModes: 0,
-    equipmentVertices: 0, screenRays: 0, recessRays: 0, warmingRays: 0, supportSamples: 0, controls: 0 };
+    equipmentVertices: 0, screenRays: 0, recessRays: 0, warmingRays: 0, supportSamples: 0, controls: 0,
+    nursingWorkstation: null };
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => {
     if (o.userData.operatingEquipment) equipment.set(o.userData.operatingEquipment, o);
@@ -110,6 +111,34 @@ export function checkOperatingRoom(h, THREE) {
         '内嵌开口被实心墙皮覆盖或没有真实深度：' + spec.kind);
       result.recessRays++;
     }
+    const nursing = recesses.find(o => o.userData.clinicalRecess.kind === 'nursing');
+    const lower = nursing.getObjectByName('护理窗格 · 下层操作台'), upper = nursing.getObjectByName('护理窗格 · 上层显示器层板');
+    const pc = nursing.children.find(o => o.userData.desktopComputer);
+    assert(lower && upper && pc, '护理窗格须有上下两层及通用电脑，不能沿用护理记录面板');
+    const bounds = object => {
+      const box = new THREE.Box3(), inverse = nursing.matrixWorld.clone().invert();
+      object.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const matrix = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld), pos = mesh.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) box.expandByPoint(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(matrix));
+      });
+      return box;
+    };
+    const lb = bounds(lower), ub = bounds(upper), monitor = pc.children.find(o => o.userData.computerMonitor);
+    assert(monitor, '上层须使用完整的通用显示器及底座');
+    const mb = bounds(monitor), lowerHeight = ub.min.y - lb.max.y;
+    const upperHeight = nursing.userData.clinicalRecess.high - .008 - ub.max.y;
+    assert(Math.abs(upperHeight / lowerHeight - 3) < .01, '护理窗格上下实际净空须按3:1分配');
+    const seated = (box, shelf) => Math.abs(box.min.y - shelf.max.y) < .001
+      && box.min.x >= shelf.min.x && box.max.x <= shelf.max.x && box.min.z >= shelf.min.z && box.max.z <= shelf.max.z;
+    assert(seated(mb, ub), '上层显示器须由实际层板完整承托');
+    const parts = Object.fromEntries(pc.children.filter(o => o.userData.computerPeripheral).map(o => [o.userData.computerPeripheral, o]));
+    assert(['host', 'keyboard', 'mousepad', 'mouse'].every(role => parts[role]), '下层须有主机、键盘、鼠标垫和鼠标');
+    const peripheralBounds = ['host', 'keyboard', 'mousepad'].map(role => bounds(parts[role]));
+    assert(peripheralBounds.every(box => seated(box, lb) && box.max.y < ub.min.y), '下层外设须落在台面上且不碰上层板');
+    assert(!peripheralBounds[0].intersectsBox(peripheralBounds[1]) && !peripheralBounds[0].intersectsBox(peripheralBounds[2])
+      && !peripheralBounds[1].intersectsBox(peripheralBounds[2]), '主机、键盘与鼠标垫不得互相重叠');
+    result.nursingWorkstation = { upperHeight: +upperHeight.toFixed(3), lowerHeight: +lowerHeight.toFixed(3), peripherals: Object.keys(parts).length };
     const warmer = equipment.get('双区保温柜'), panes = [];
     warmer.traverse(o => { if (o.userData.warmingGlass) panes.push(o); });
     assert(panes.length === 2, '保温柜须有两个独立玻璃门空腔');

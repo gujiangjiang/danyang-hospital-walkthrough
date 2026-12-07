@@ -10,14 +10,15 @@ export function checkComputerScreens(h, THREE) {
       const position = pc.getWorldPosition(new THREE.Vector3()).toArray().map(value => value.toFixed(2));
       const label = `${floor.id}F / ${pc.name || pc.parent.name || '台式电脑'} (${position.join(', ')})`;
       const assert = (ok, message) => { if (!ok) throw new Error(`${message}: ${label}`); };
+      const monitor = pc.children.find(o => o.userData.computerMonitor) || pc;
       const cast = (from, to) => {
-        const origin = pc.localToWorld(new THREE.Vector3(...from));
-        const delta = pc.localToWorld(new THREE.Vector3(...to)).sub(origin);
+        const origin = monitor.localToWorld(new THREE.Vector3(...from));
+        const delta = monitor.localToWorld(new THREE.Vector3(...to)).sub(origin);
         const [hit] = new THREE.Raycaster(origin, delta.clone().normalize(), 0, delta.length())
           .intersectObject(group, true);
         assert(hit, '显示器实物几何缺失');
         rays++;
-        return { material: hit.object.material, z: pc.worldToLocal(hit.point).z };
+        return { material: hit.object.material, z: monitor.worldToLocal(hit.point).z };
       };
       const front = (x, y) => cast([x, y, .022], [x, y, -.024]);
       const picture = front(0, .32);

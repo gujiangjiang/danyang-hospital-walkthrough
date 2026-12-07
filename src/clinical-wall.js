@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { block, component, cylinder, finishEquipment, link, panelMaterial, rounded, screen } from './clinical-models.js';
+import { nursingWorkstation } from './nursing-workstation.js';
 
 function glassStorage(group, width, low, high, back, catheter = false) {
   const cavity = new THREE.Group(); group.add(cavity);
@@ -112,7 +113,10 @@ export function clinicalInset(spec, { title = '急诊手术室 · 综合控制',
     back / 2, .016, high - low, -back);
   for (const y of [low, high]) block(g, MAT.plasticWhite, 0, y, back / 2, width, .016, -back);
   if (kind === 'storage' || kind === 'catheter') glassStorage(g, width, low, high, back, kind === 'catheter');
-  if (kind === 'nursing') nursing(g, width, low, high, back, roomLabel);
+  if (kind === 'nursing') {
+    if (spec.room === 'or') nursingWorkstation(g, spec);
+    else nursing(g, width, low, high, back, roomLabel);
+  }
   if (kind === 'control') g.userData.control = controlPanel(g, width, low, high, title, lightLabel);
   if (kind === 'supplies' || kind === 'anesthesia') for (let i = 0; i < 3; i++) {
     const height = ((kind === 'anesthesia' ? 1.02 : high) - low) / 3, y = low + (i + .5) * height;
