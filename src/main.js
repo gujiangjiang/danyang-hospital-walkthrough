@@ -297,6 +297,7 @@ async function run() {
       if (!at) throw new Error('该观察点暂不可站立');
       floor = id; target = null;
       player.moveTo(...at, viewpoint.y ?? outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
+      await stream.prepare(id, player.position, { camera });
       start();
       return true;
     });
@@ -428,9 +429,9 @@ async function run() {
         const adjacent = floor !== 0 && staircases.at(p.x, p.z) ? lower === upper
           ? floor < built.length ? floor + 1 : floor - 1
           : floor === lower ? upper : lower : null;
-        stream.select(traveling?.stop ?? floor, p, { adjacent });
+        stream.select(traveling?.stop ?? floor, p, { adjacent, camera });
       }
-      const prepareCurrent = () => stream.prepare(floor, { x: p.x, z: p.z }, { adjacent: stream.selection?.adjacent });
+      const prepareCurrent = () => stream.prepare(floor, { x: p.x, z: p.z }, { adjacent: stream.selection?.adjacent, camera });
       try { stream.step(); }
       catch (error) { console.error(error); void withTransition(prepareCurrent); }
       if (!transition && player.playing && !traveling && !stream.nearReady(floor, p)) void withTransition(prepareCurrent);

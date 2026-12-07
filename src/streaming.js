@@ -5,6 +5,7 @@ import { wayfinding } from './wayfinding.js';
 import { SceneResources } from './resources.js';
 import { buildFloorPhases } from './building.js';
 import { lobbyVisibleFrom, visibleThroughLobbyWindow } from './lobby-enclosure.js';
+import { WindowVisibility } from './view-visibility.js';
 
 export const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 const distance = (task, x, z) => Math.hypot(Math.max(task.bounds[0] - x, 0, x - task.bounds[2]),
@@ -22,8 +23,8 @@ export class DetailStream {
     this.worlds = worlds;
     this.resources = new SceneResources();
     this.radius = mobile ? 14 : 18;
-    this.keepRadius = this.radius + 8;
     this.loads = 0; this.unloads = 0;
+    this.visibility = new WindowVisibility(worlds);
     if (scene) this.resources.retain(scene);
     for (const world of worlds) {
       if (!scene) this.resources.retain(world.group);
@@ -121,24 +122,41 @@ export class DetailStream {
     this.unloads++;
   }
 
-  select(floor, position, { overview = false, adjacent = null } = {}) {
-    this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent };
+  select(floor, position, { overview = false, adjacent = null, camera = null } = {}) {
+    const changedFloor = this.selection?.floor !== floor;
+    this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent, camera };
+    const view = camera && !overview ? this.visibility.select(camera) : new Map();
+    this.view = view;
     const lobby = !overview && lobbyVisibleFrom(floor, position);
     for (const world of this.worlds) {
-      if (world.floor.id === floor || world.floor.id === adjacent || lobby && [1, 2].includes(world.floor.id)) this.ensureShell(world);
-      else if (world.detailRoot || world.shellBuild) this.releaseShell(world);
+      if (world.floor.id === floor || world.floor.id === adjacent || view.has(world.floor.id) || lobby && [1, 2].includes(world.floor.id)) {
+        world.lastViewNeeded = performance.now();
+        this.ensureShell(world);
+        if (world.detailRoot) { world.detailRoot.visible = true; world.envelope.visible = false; }
+      }
+      else if (world.detailRoot || world.shellBuild) {
+        if (camera && !changedFloor && performance.now() - (world.lastViewNeeded || 0) < 1600) {
+          if (world.detailRoot) world.detailRoot.visible = false;
+          world.envelope.visible = true;
+        } else this.releaseShell(world);
+      }
     }
     const wanted = [];
     for (const world of this.worlds) for (const task of world.tasks) {
       const onFloor = world.floor.id === floor;
       const near = distance(task, position.x, position.z);
       const required = onFloor && (overview || near <= this.radius)
-        || world.floor.id === adjacent && near <= 7 || lobby && visibleThroughLobbyWindow(task);
+        || world.floor.id === adjacent && near <= 7 || lobby && visibleThroughLobbyWindow(task)
+        || this.visibility.taskVisible(task, view.get(world.floor.id));
+      if (required) { task.lastViewNeeded = performance.now(); if (task.group) task.group.visible = true; }
       if (required && !this.taskReady(task)) {
         if (task.group) this.unload(task);
         wanted.push(task);
       }
-      if (task.group && !required && (!onFloor || !overview && near > this.keepRadius)) this.unload(task);
+      if (task.group && !required) {
+        task.group.visible = false;
+        if (!camera || changedFloor || performance.now() - (task.lastViewNeeded || 0) > 1600) this.unload(task);
+      }
     }
     // Keep the original placement order for neighbours with shared clearances.
     this.queue = wanted;
@@ -177,15 +195,17 @@ export class DetailStream {
   nearReady(floor, position, radius = 4, overview = false) {
     if (floor === 0) return true; // The basement shell is always loaded.
     const lobby = !overview && lobbyVisibleFrom(floor, position);
+    const view = !overview && this.selection?.floor === floor ? this.view : null;
     return this.worlds.every(world => {
       const onFloor = world.floor.id === floor;
-      if (!onFloor && !(lobby && [1, 2].includes(world.floor.id))) return true;
+      if (!onFloor && !view?.has(world.floor.id) && !(lobby && [1, 2].includes(world.floor.id))) return true;
       // The destination includes everything visible through a cross-floor
       // opening. An unfinished remote shell or hidden furnishing group must
       // keep the loading cover and participate in the normal retry flow.
       return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
         && world.tasks.every(task => !(onFloor && (overview || distance(task, position.x, position.z) <= radius)
-          || lobby && visibleThroughLobbyWindow(task)) || this.taskReady(task));
+          || lobby && visibleThroughLobbyWindow(task)
+          || this.visibility.taskVisible(task, view?.get(world.floor.id))) || this.taskReady(task));
     });
   }
 
