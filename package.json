@@ -1,6 +1,6 @@
 {
   "name": "danyang-hospital-walkthrough",
-  "version": "1.17.8",
+  "version": "1.17.9",
   "private": true,
   "type": "module",
   "scripts": {

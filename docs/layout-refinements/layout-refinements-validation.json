@@ -1,0 +1,438 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "changing": {
+        "rooms": 5,
+        "banks": 7,
+        "compartments": 41,
+        "wallRays": 21,
+        "reachableDoors": 41
+      },
+      "care": {
+        "staffBeds": 8,
+        "meetingChairs": 14,
+        "furnitureVertices": 199407,
+        "screenRays": 3,
+        "logoRays": 1,
+        "computerSupport": 2,
+        "dutyAisleWidth": 1.6759999999999948,
+        "dutyWardrobes": 2,
+        "dutyWindowRays": 9,
+        "routeSamples": 711,
+        "playerSteps": 4500,
+        "doorModes": 2,
+        "dutyTravel": {
+          "routeSamples": 199,
+          "playerSteps": 1216,
+          "doorModes": 2
+        },
+        "resusRestBeds": 2,
+        "resusRestTravel": {
+          "routeSamples": 152,
+          "playerSteps": 936,
+          "doorModes": 2
+        }
+      },
+      "signs": {
+        "entries": 18,
+        "headers": 18,
+        "badges": 0,
+        "readableFaces": 18,
+        "womenPublicEntries": 2
+      },
+      "joints": [
+        {
+          "floor": 1,
+          "name": "一层女厕",
+          "triangles": 132,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 1,
+          "name": "一层男厕",
+          "triangles": 132,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 2,
+          "name": "二层西厕",
+          "triangles": 124,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "三层西厕",
+          "triangles": 124,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 2,
+          "name": "DSA卫浴",
+          "triangles": 2238,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "三层东厕",
+          "triangles": 247,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "EICU卫浴",
+          "triangles": 684,
+          "overlaps": 0,
+          "examples": []
+        }
+      ],
+      "dsa": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "eicu": {
+        "seated": 1,
+        "basins": 1,
+        "partitions": 4,
+        "openLeaves": 2,
+        "shower": 1,
+        "routeSamples": 205
+      }
+    },
+    "streamed": [
+      {
+        "name": "ground",
+        "objects": 2
+      },
+      {
+        "name": "women",
+        "objects": 2
+      },
+      {
+        "name": "men",
+        "objects": 1
+      },
+      {
+        "name": "meeting",
+        "objects": 18
+      },
+      {
+        "name": "stage",
+        "objects": 18
+      },
+      {
+        "name": "dsa-duty",
+        "objects": 2
+      },
+      {
+        "name": "dsa-joints",
+        "objects": 9
+      },
+      {
+        "name": "eicu-joints",
+        "objects": 6
+      },
+      {
+        "name": "ground",
+        "objects": 2
+      },
+      {
+        "name": "meeting",
+        "objects": 18
+      }
+    ],
+    "headers": [
+      "2-accessible · 无障碍卫生间",
+      "2-women · 女卫生间",
+      "2-men · 男卫生间",
+      "2-women · 女卫生间",
+      "2-men · 男卫生间"
+    ],
+    "offline": [
+      {
+        "name": "男更衣室",
+        "observed": {
+          "x": 54,
+          "z": 16.6,
+          "yaw": 2.1547173203554664
+        }
+      },
+      {
+        "name": "急诊示教会议室",
+        "observed": {
+          "x": 35.5,
+          "z": 21.77,
+          "yaw": -1.3159657656730315
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（北）",
+        "observed": {
+          "x": 24.150000000000002,
+          "z": 30.65,
+          "yaw": -1.9936502529278382
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（南）",
+        "observed": {
+          "x": 24.150000000000002,
+          "z": 33.05,
+          "yaw": -1.9936502529278397
+        }
+      },
+      {
+        "name": "DSA卫生间/淋浴间",
+        "observed": {
+          "x": 25.550000000000004,
+          "z": 35.17,
+          "yaw": -2.8798791511885886
+        }
+      }
+    ],
+    "images": [
+      "desktop-ground.jpg",
+      "desktop-women.jpg",
+      "desktop-men.jpg",
+      "desktop-meeting.jpg",
+      "desktop-stage.jpg",
+      "desktop-dsa-duty.jpg",
+      "desktop-dsa-joints.jpg",
+      "desktop-eicu-joints.jpg",
+      "desktop-restroom-header.jpg",
+      "desktop-offline-1.jpg",
+      "desktop-offline-2.jpg",
+      "desktop-offline-5.jpg"
+    ],
+    "errors": []
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "full": {
+      "changing": {
+        "rooms": 5,
+        "banks": 7,
+        "compartments": 41,
+        "wallRays": 21,
+        "reachableDoors": 41
+      },
+      "care": {
+        "staffBeds": 8,
+        "meetingChairs": 14,
+        "furnitureVertices": 199407,
+        "screenRays": 3,
+        "logoRays": 1,
+        "computerSupport": 2,
+        "dutyAisleWidth": 1.6759999999999948,
+        "dutyWardrobes": 2,
+        "dutyWindowRays": 9,
+        "routeSamples": 711,
+        "playerSteps": 4500,
+        "doorModes": 2,
+        "dutyTravel": {
+          "routeSamples": 199,
+          "playerSteps": 1216,
+          "doorModes": 2
+        },
+        "resusRestBeds": 2,
+        "resusRestTravel": {
+          "routeSamples": 152,
+          "playerSteps": 936,
+          "doorModes": 2
+        }
+      },
+      "signs": {
+        "entries": 18,
+        "headers": 18,
+        "badges": 0,
+        "readableFaces": 18,
+        "womenPublicEntries": 2
+      },
+      "joints": [
+        {
+          "floor": 1,
+          "name": "一层女厕",
+          "triangles": 132,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 1,
+          "name": "一层男厕",
+          "triangles": 132,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 2,
+          "name": "二层西厕",
+          "triangles": 124,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "三层西厕",
+          "triangles": 124,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 2,
+          "name": "DSA卫浴",
+          "triangles": 2238,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "三层东厕",
+          "triangles": 247,
+          "overlaps": 0,
+          "examples": []
+        },
+        {
+          "floor": 3,
+          "name": "EICU卫浴",
+          "triangles": 684,
+          "overlaps": 0,
+          "examples": []
+        }
+      ],
+      "dsa": {
+        "beds": 2,
+        "metalLockers": 2,
+        "partitions": 9,
+        "routes": 5,
+        "samples": 509,
+        "signs": 7
+      },
+      "eicu": {
+        "seated": 1,
+        "basins": 1,
+        "partitions": 4,
+        "openLeaves": 2,
+        "shower": 1,
+        "routeSamples": 205
+      }
+    },
+    "streamed": [
+      {
+        "name": "ground",
+        "objects": 2
+      },
+      {
+        "name": "women",
+        "objects": 2
+      },
+      {
+        "name": "men",
+        "objects": 1
+      },
+      {
+        "name": "meeting",
+        "objects": 18
+      },
+      {
+        "name": "stage",
+        "objects": 18
+      },
+      {
+        "name": "dsa-duty",
+        "objects": 2
+      },
+      {
+        "name": "dsa-joints",
+        "objects": 9
+      },
+      {
+        "name": "eicu-joints",
+        "objects": 6
+      },
+      {
+        "name": "ground",
+        "objects": 2
+      },
+      {
+        "name": "meeting",
+        "objects": 18
+      }
+    ],
+    "headers": [
+      "2-accessible · 无障碍卫生间",
+      "2-women · 女卫生间",
+      "2-men · 男卫生间",
+      "2-women · 女卫生间",
+      "2-men · 男卫生间"
+    ],
+    "offline": [
+      {
+        "name": "男更衣室",
+        "observed": {
+          "x": 54,
+          "z": 16.6,
+          "yaw": 2.1547173203554664
+        }
+      },
+      {
+        "name": "急诊示教会议室",
+        "observed": {
+          "x": 35.5,
+          "z": 21.77,
+          "yaw": -1.3159657656730315
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（北）",
+        "observed": {
+          "x": 24.150000000000002,
+          "z": 30.65,
+          "yaw": -1.9936502529278382
+        }
+      },
+      {
+        "name": "DSA值班室/更衣室（南）",
+        "observed": {
+          "x": 24.150000000000002,
+          "z": 33.05,
+          "yaw": -1.9936502529278397
+        }
+      },
+      {
+        "name": "DSA卫生间/淋浴间",
+        "observed": {
+          "x": 25.550000000000004,
+          "z": 35.17,
+          "yaw": -2.8798791511885886
+        }
+      }
+    ],
+    "images": [
+      "touch-ground.jpg",
+      "touch-women.jpg",
+      "touch-men.jpg",
+      "touch-meeting.jpg",
+      "touch-stage.jpg",
+      "touch-dsa-duty.jpg",
+      "touch-dsa-joints.jpg",
+      "touch-eicu-joints.jpg",
+      "touch-restroom-header.jpg",
+      "touch-offline-1.jpg",
+      "touch-offline-2.jpg",
+      "touch-offline-5.jpg"
+    ],
+    "errors": []
+  }
+]
