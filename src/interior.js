@@ -42,7 +42,7 @@ import { furnishChangingBathrooms } from './changing-bathrooms.js';
 import { triageCounter } from './triage-counter.js';
 import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
-import { mountBedHeadwall } from './bed-headwall.js';
+import { headwallFacesWindow, mountBedHeadwall } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 
 const TURN = Math.PI / 2;
@@ -868,7 +868,9 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     const wall = patientHeadWall(floor, x, z, yaw);
     // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
     // bed's 1.005 m end fittings; geometry must not sit on the room boundary.
-    const headDepth = icu ? 1.05 : 1.12;
+    // Sill-mounted equipment shares the headboard's height. These two ward
+    // beds need room for the service band plus a small cleaning gap behind it.
+    const headDepth = icu ? 1.05 : wardInfo && headwallFacesWindow(floor, wall) ? 1.22 : 1.12;
     const againstWall = floor.id === 3 && resusNumber !== null;
     if (wall.distance < headDepth || againstWall && wall.distance < 3) {
       const offset = headDepth - wall.distance;

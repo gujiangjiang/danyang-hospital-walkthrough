@@ -29,9 +29,9 @@ function outlet(root, x, label, color) {
     c.fillStyle = '#35535f'; c.textAlign = 'center'; c.font = `600 29px ${font}`;
     c.fillText(label, 60, 38);
   }), x, .047, .065, .104, .048);
-  cylinder(root, MAT.aluminium, x, -.025, .066, .032, .010, 'z');
-  cylinder(root, color, x, -.025, .073, .024, .006, 'z');
-  cylinder(root, MAT.black, x, -.025, .077, .010, .003, 'z', 12);
+  cylinder(root, MAT.aluminium, x, -.025, .065, .032, .004, 'z');
+  cylinder(root, color, x, -.025, .067, .024, .004, 'z');
+  cylinder(root, MAT.black, x, -.025, .0695, .010, .001, 'z', 12);
 }
 
 function socket(root, x) {
@@ -52,7 +52,7 @@ function serviceBand(terminal) {
     // Upper reading light and lower accessory rail stay within the sill band.
     rounded(root, MAT.plasticWhite, 0, .137, .033, 1.26, .039, .066, .010);
     block(root, MAT.lightWarm, 0, .119, .052, 1.16, .004, .026);
-    block(root, MAT.aluminium, 0, -.100, .065, 1.29, .014, .014);
+    block(root, MAT.aluminium, 0, -.100, .062, 1.29, .014, .014);
     outlet(root, -.568, 'O₂', MAT.greenAccent);
     outlet(root, -.386, 'VAC', MAT.yellow);
     outlet(root, -.204, 'AIR', MAT.blueAccent);
@@ -105,17 +105,21 @@ function bedsideTerminal(bed) {
   return finishEquipment(root);
 }
 
-export function mountBedHeadwall(rig, floor, x, z, yaw, { zone = 'ward', bed = null, lateral = 0 } = {}) {
-  const wall = patientHeadWall(floor, x, z, yaw);
-  if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('床头设备带缺少承托墙面');
-  wall.x += Math.cos(yaw) * lateral;
-  wall.z -= Math.sin(yaw) * lateral;
-  const belowWindow = floor.windows.some(window => {
+export function headwallFacesWindow(floor, wall) {
+  return floor.windows.some(window => {
     const edge = span(window.a, window.b);
     const along = (wall.x - edge.x) * edge.dx + (wall.z - edge.z) * edge.dz;
     const normal = Math.abs((wall.x - edge.x) * -edge.dz + (wall.z - edge.z) * edge.dx);
     return normal < window.depth / 2 + .07 && Math.abs(along) < edge.length / 2 + .72;
   });
+}
+
+export function mountBedHeadwall(rig, floor, x, z, yaw, { zone = 'ward', bed = null, lateral = 0 } = {}) {
+  const wall = patientHeadWall(floor, x, z, yaw);
+  if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('床头设备带缺少承托墙面');
+  wall.x += Math.cos(yaw) * lateral;
+  wall.z -= Math.sin(yaw) * lateral;
+  const belowWindow = headwallFacesWindow(floor, wall);
   const y = belowWindow ? .72 : 1.32;
   const root = new THREE.Group();
   root.name = `${zone === 'ward' ? '病房' : zone} · ${bed ? bed.room + '房' + bed.number + '床' : '床头'}设备带`;

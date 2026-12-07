@@ -1,0 +1,32 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "screens": {
+      "entrances": 24,
+      "wardRooms": 18,
+      "displayedWardBeds": 46,
+      "screenRays": 132,
+      "wallSamples": 72,
+      "corridor": 3,
+      "clockChecks": 18,
+      "marqueeChecks": 6
+    },
+    "errors": []
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "screens": {
+      "entrances": 24,
+      "wardRooms": 18,
+      "displayedWardBeds": 46,
+      "screenRays": 132,
+      "wallSamples": 72,
+      "corridor": 3,
+      "clockChecks": 18,
+      "marqueeChecks": 6
+    },
+    "errors": []
+  }
+]

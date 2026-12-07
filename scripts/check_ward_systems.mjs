@@ -5,13 +5,14 @@ export async function checkWardHeadwalls(h) {
   const { inPolygon } = await import('/src/geometry.js');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
-  const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, terminals: 0, callKeys: 0, screenRays: 0, sillUnits: 0, raisedTerminals: 0, backingSamples: 0 };
+  const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, terminals: 0, callKeys: 0, screenRays: 0, sillUnits: 0, raisedTerminals: 0, backingSamples: 0, bedClearances: 0 };
   h.scene.updateMatrixWorld(true);
   for (const index of [1, 2]) {
-    const world = h.built[index], units = [], terminals = [], keys = new Set();
+    const world = h.built[index], units = [], terminals = [], beds = [], keys = new Set();
     world.group.traverse(o => {
       if (o.userData.bedHeadwall) units.push(o);
       if (o.userData.bedsideTerminal) terminals.push(o);
+      if (o.userData.patientBed || o.userData.recovery?.role === 'bed') beds.push(o);
     });
     const boxes = units.map(o => new T.Box3().setFromObject(o));
     for (const [i, unit] of units.entries()) {
@@ -26,6 +27,13 @@ export async function checkWardHeadwalls(h) {
         assert(new T.Box3().setFromObject(band).max.y - world.floor.y < .90, '临窗设备带不可遮住玻璃：' + unit.name);
         result.sillUnits++;
       }
+      const bed = beds.find(o => Math.hypot(o.position.x - data.bed[0], o.position.z - data.bed[1]) < .01);
+      assert(bed, '设备带缺少对应病床：' + unit.name);
+      const bedBox = new T.Box3().setFromObject(bed);
+      unit.traverse(mesh => {
+        if (mesh.isMesh) assert(!new T.Box3().setFromObject(mesh).intersectsBox(bedBox), '设备带或支架与病床相交：' + unit.name);
+      });
+      result.bedClearances++;
       for (const t of [-.64, -.32, 0, .32, .64]) {
         const wall = patientHeadWall(world.floor, data.bed[0] + Math.cos(data.yaw) * (t + data.lateral),
           data.bed[1] - Math.sin(data.yaw) * (t + data.lateral), data.yaw);
@@ -133,5 +141,87 @@ export async function checkWardScreens(h) {
   });
   updateWardDisplays();
   assert(result.corridor === 3, '三处走廊信息屏缺失');
+  return result;
+}
+
+export async function checkWardStreaming(h) {
+  const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const states = () => {
+    const result = {};
+    h.built[2].group.traverseVisible(o => {
+      const state = o.material?.userData.wardAnimation;
+      if (state) result[state.type] = state;
+    });
+    return result;
+  };
+  const inventory = index => {
+    const result = { terminals: [], entrances: [], headwalls: [] };
+    h.built[index].group.traverseVisible(o => {
+      if (o.userData.bedsideTerminal) result.terminals.push(o.userData.bedsideTerminal);
+      if (o.userData.wardEntranceDisplay) result.entrances.push(o.userData.wardEntranceDisplay.id);
+      if (o.userData.bedHeadwall) result.headwalls.push(o.userData.bedHeadwall.zone);
+      if (o.userData.wardBedsideScreen || o.userData.wardEntranceScreen)
+        assert(o.material.map.image.width > 1, '重载后的屏幕纹理未恢复');
+    });
+    return result;
+  };
+  await h.go(3, 29.4, 15.6, 23.2, 15.6, 9, .08);
+  const before = inventory(2), old = states();
+  assert(old.clock && old.marquee && before.entrances.includes('318'), '走廊信息设备未按需加载');
+  const offset = old.marquee.map.offset.x;
+  for (let i = 0; i < 4; i++) await nextFrame();
+  assert(offset !== old.marquee.map.offset.x, '真实渲染循环未更新滚动提示');
+  await h.go(2, 4.9, 36.2, 1.9, 38.4, 4.5, -.12);
+  const recovery = inventory(1);
+  assert(recovery.headwalls.filter(zone => zone === '恢复区').length === 4
+    && recovery.entrances.includes('recovery-north') && recovery.entrances.includes('recovery-east'), '恢复区设备或入口屏未按需加载');
+  assert(old.clock.map.image.width === 1 && old.marquee.map.image.width === 1, '远离后吊屏纹理未释放');
+  const version = old.clock.map.version;
+  updateWardDisplays(new Date(2040, 0, 1));
+  assert(old.clock.map.version === version, '释放后的吊屏仍注册时钟回调');
+  await h.go(3, 29.4, 15.6, 23.2, 15.6, 9, .08);
+  const after = inventory(2), restored = states();
+  assert(restored.clock.map !== old.clock.map && restored.clock.map.image.width > 1, '返回病房后吊屏未重新生成');
+  assert(JSON.stringify(before.terminals) === JSON.stringify(after.terminals), '重载后病房床头机编号改变');
+  updateWardDisplays(new Date(2040, 0, 1));
+  await nextFrame(); await nextFrame();
+  assert(restored.clock.text === wardDateTime(new Date()), '返回后实际渲染循环未恢复本地日期时间');
+  return { before: before.terminals.length, restored: after.terminals.length, recovery: recovery.headwalls.filter(z => z === '恢复区').length,
+    actualMarqueeLoop: true, actualClockLoop: true, texturesReleased: true, callbacksRemoved: true, regenerated: true };
+}
+
+export async function checkWardDoorTravel(h) {
+  const cases = [
+    { floor: 3, door: [27.5995, 16.8], outside: [27.5995, 15.8], inside: [27.5995, 17.6] },
+    { floor: 3, door: [5.781, 21.5495], outside: [6.7, 21.5495], inside: [4.8, 21.5495] },
+    { floor: 3, door: [2.6245, 18.701], outside: [2.6245, 19.5], inside: [2.6245, 18.0] },
+    { floor: 2, door: [4.9405, 35.399], outside: [4.9405, 34.8], inside: [4.9405, 36.3] },
+    { floor: 2, door: [5.891, 38.574], outside: [6.3, 38.574], inside: [5.3, 38.574] },
+  ];
+  const result = { routes: cases.length, modes: 2, crossings: 0, steps: 0 };
+  try {
+    for (const mode of ['manual', 'auto']) for (const route of cases) {
+      await h.go(route.floor, ...route.outside, ...route.inside);
+      const world = h.built[route.floor - 1], p = h.player.position;
+      const doors = world.doors.filter(d => Math.hypot(d.x - route.door[0], d.z - route.door[1]) < 2.4);
+      for (const d of doors) { d.hold = 0; d.update(10, null, 'manual'); }
+      for (const target of [route.inside, route.outside]) {
+        h.player.keys.add('KeyW'); h.player.keyDeadline = Infinity;
+        const max = Math.ceil(Math.hypot(p.x - target[0], p.z - target[1]) / .025) + 200;
+        for (let i = 0; i < max; i++) {
+          const left = Math.hypot(p.x - target[0], p.z - target[1]); if (left < .0001) break;
+          const dt = Math.min(.025, left) / 1.72;
+          h.player.yaw = Math.atan2(p.x - target[0], p.z - target[1]);
+          for (const d of doors) { if (mode === 'manual' && Math.hypot(p.x - d.x, p.z - d.z) < d.range) d.activate(); d.update(dt, p, mode); }
+          h.player.speed = 1.72; h.player.update(dt, world.collision, false); result.steps++;
+        }
+        if (Math.hypot(p.x - target[0], p.z - target[1]) > .001) throw Error('病房设备旁入口通行受阻：' + [mode, route.floor, ...target]);
+        result.crossings++;
+      }
+      h.player.resetInput();
+    }
+  } finally { h.player.resetInput(); }
   return result;
 }

@@ -1,0 +1,57 @@
+{
+  "sha256": "04a2f7e50411fbcee6ea20c13a88f69f88d96fe2a853f78f49f2832b4ba23f4a",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 46,
+        "EICU": 7,
+        "抢救室": 2,
+        "恢复区": 4,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 12,
+        "raisedTerminals": 2,
+        "backingSamples": 295,
+        "bedClearances": 59,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "headwalls": {
+        "ward": 46,
+        "EICU": 7,
+        "抢救室": 2,
+        "恢复区": 4,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 12,
+        "raisedTerminals": 2,
+        "backingSamples": 295,
+        "bedClearances": 59,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "images": [],
+      "errors": []
+    }
+  ]
+}
