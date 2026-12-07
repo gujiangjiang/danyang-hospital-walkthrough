@@ -66,9 +66,11 @@ export function checkCareSpaces(h, THREE) {
   assert(table && Math.abs(table.position.x - 38.693) < .01 && Math.abs(table.position.z - 19.575) < .01,
     '中央长桌须从原位向西退0.75米');
   const chairs = room.children.filter(o => o.userData.meetingFurniture === 'chair');
-  const sideSeats = chairs.filter(o => o.position.x < table.position.x + 2);
+  const sideSeats = chairs.filter(o => Math.abs(o.position.x - table.position.x) < 2);
   assert(chairs.length === 14 && sideSeats.length === 12 && sideSeats.filter(o => o.position.z < table.position.z).length === 6,
-    '长桌两侧须各有6席，靠东侧讲台的短边须有2席');
+    '长桌两侧须各有6席，西端短边须有2席');
+  assert(chairs.filter(o => !sideSeats.includes(o)).every(o => o.position.x < table.position.x - 2
+    && o.getWorldDirection(new THREE.Vector3()).x > .999), '短边两席须位于西端并朝向东侧讲台');
   for (const c of chairs) {
     const inward = new THREE.Vector3(0, 0, 1).transformDirection(c.matrixWorld);
     const towardTable = new THREE.Vector3(table.position.x - c.position.x, 0, table.position.z - c.position.z);
@@ -89,7 +91,8 @@ export function checkCareSpaces(h, THREE) {
   const screen = room.children.find(o => o.userData.meetingFurniture === 'screen');
   const face = screen?.children.find(o => o.userData.meetingScreen);
   assert(face && face.material.map && face.material.toneMapped === false, '须有真实示教屏面');
-  assert(screen.position.x > 43.8 && face.getWorldDirection(new THREE.Vector3()).x < -.99, '大屏须移至东墙并朝向室内');
+  assert(screen.position.x > 43.8 && Math.abs(screen.position.z - (16.708 + 22.61) / 2) < .01
+    && face.getWorldDirection(new THREE.Vector3()).x < -.99, '大屏须在东墙中央并朝向室内');
   for (const dz of [-.8, 0, .8]) {
     const target = face.localToWorld(new THREE.Vector3(dz, .12, 0));
     const origin = target.clone().add(new THREE.Vector3(-2.2, 0, 0));
@@ -99,7 +102,15 @@ export function checkCareSpaces(h, THREE) {
   }
   const stage = room.children.find(o => o.userData.meetingFurniture === 'stage');
   const lectern = room.children.find(o => o.userData.meetingFurniture === 'lectern');
-  assert(stage?.position.x > 43 && lectern?.position.x > 43, '讲台与讲话桌须移至东墙一侧');
+  const platform = new THREE.Box3().setFromObject(stage);
+  assert(platform.min.x > 41.8 && platform.max.x > 43.8 && platform.min.z > 18.40
+    && platform.min.z < 18.45 && platform.max.z > 22.55 && lectern?.position.x > 43 && lectern.position.z > 21.4,
+    '连续平台须覆盖东墙前部并留出北侧方形入口，讲话桌保留东南角');
+  for (const z of [18.60, 19.60, 20.60, 21.60, 22.40]) {
+    const top = new THREE.Raycaster(new THREE.Vector3(42.50, y0 + .5, z), new THREE.Vector3(0, -1, 0), 0, .6)
+      .intersectObject(stage, true)[0];
+    assert(top && Math.abs(top.point.y - y0 - .18) < .002, '平台须连续、等高且没有中间断口');
+  }
   assert(lectern.getWorldDirection(new THREE.Vector3()).x < -.9 && Math.abs(lectern.rotation.y + Math.PI / 2) > .1,
     '讲话桌应斜置面向听众');
   const pc = lectern.children.find(o => o.userData.meetingComputer);
@@ -163,8 +174,8 @@ export function checkCareSpaces(h, THREE) {
     || Math.hypot(d.x - 34.80, d.z - 18.828) < 1);
   assert(meetingDoors.length === 2, '会议室两处原门须保留');
   Object.assign(result, verifyTravel(b, '会议室', [
-    [[42.93, 15.95], [42.93, 17.55], [41.855, 17.55], [41.855, 21.82], [36, 21.82], [36, 18.83], [34.20, 18.83]],
-    [[42.93, 15.95], [42.93, 17.68], [36, 17.68], [36, 18.83]],
+    [[42.93, 15.95], [42.93, 17.55], [41.28, 17.55], [41.28, 21.82], [35.50, 21.82], [35.50, 18.83], [34.20, 18.83]],
+    [[42.93, 15.95], [42.93, 17.68], [35.50, 17.68], [35.50, 18.83]],
   ], meetingDoors));
   const dutyDoor = b.doors.find(d => Math.hypot(d.x - 46.173, d.z - 16.58) < .01);
   assert(dutyDoor, '急诊值班室原双扇门须保留');

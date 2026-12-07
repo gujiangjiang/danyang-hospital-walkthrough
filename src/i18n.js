@@ -117,7 +117,7 @@ const names = new Map(Object.entries({
   '医护换装与储物柜': 'Staff changing area and lockers',
   '原图四床 · 一张电脑桌与入口侧两个窄柜': 'CAD layout · four beds, one workstation and two cupboards by the entrance',
   '医护休息 · 普通值班床与原斜角围护': 'Staff rest · ordinary beds within the original angled room',
-  '中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏': 'Central table with 14 seats · east-wall platform, hospital lectern and large display',
+  '中央长桌与14席 · 东墙居中大屏与连续讲台': 'Central table with 14 seats · centred east-wall display and continuous platform',
   '电动重症病床 · 双端悬吊桥式吊梁与床旁监护': 'Powered ICU beds · double-suspended bridge pendants and bedside monitoring',
   '急诊部': 'Emergency Department', '内科住院部入口': 'Inpatient Entrance',
   '急诊电梯': 'Emergency Elevator', '污物电梯': 'Service Elevator', '病员电梯': 'Passenger Elevator',

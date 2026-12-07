@@ -16,11 +16,13 @@ export const MEETING = {
   chairs: [
     ...Array.from({ length: 6 }, (_, i) => tableX - 1.61 + i * .66)
       .flatMap(x => [[x, 18.49, 0], [x, 20.67, Math.PI]]),
-    ...[-.36, .36].map(offset => [tableX + 2.39, tableZ + offset, presentationYaw]),
+    ...[-.36, .36].map(offset => [tableX - 2.39, tableZ + offset, -presentationYaw]),
   ],
-  stage: [43.226, 21.10, 1.28, 2.45],
+  // A continuous east-wall platform leaves a 1.70 m square at the north entry.
+  stage: [42.998, 20.51, 1.70, 4.16],
+  entryLanding: [42.148, 16.73, 43.848, 18.43],
   lectern: [43.21, 21.47, presentationYaw - .24],
-  screen: [43.846, 1.98, 21.08, 2.80, 1.575],
+  screen: [43.846, 1.98, (16.708 + 22.61) / 2, 2.80, 1.575],
 };
 
 function chair() {
@@ -94,8 +96,8 @@ export function furnishMeetingRoom(rig, floor) {
 
   const [sx, sz, sw, sd] = MEETING.stage, stage = new THREE.Group();
   rounded(stage, MAT.wood, 0, .09, 0, sw, .18, sd, .018);
-  // The step faces the audience aisle, away from the north doorway.
-  rounded(stage, MAT.wood, sw / 2 + .13, .045, .30, .28, .09, 1.36, .015);
+  // The full-length step meets the slab edge without an overlapping top face.
+  rounded(stage, MAT.wood, sw / 2 + .14, .045, 0, .28, .09, sd - .04, .015);
   stage.userData.meetingFurniture = 'stage'; install(stage, '靠墙低讲台', sx, sz, Math.PI);
   const lectern = new THREE.Group();
   rounded(lectern, MAT.darkMetal, 0, .038, 0, .74, .075, .62, .025);
@@ -119,9 +121,9 @@ export function furnishMeetingRoom(rig, floor) {
   display.userData.meetingFurniture = 'screen';
   display.position.set(wx, wy, wz); display.rotation.y = presentationYaw; root.add(display); finishEquipment(display);
   // The east wall has a continuous solid face behind the moved platform.
-  for (const z of [19.94, 20.28, 20.62, 20.96, 21.30, 21.64, 21.98, 22.32])
+  for (const z of Array.from({ length: 13 }, (_, i) => 18.24 + i * .34))
     block(root, z % 1 < .5 ? finish.greige : MAT.wood, 43.895, 1.48, z, .018, 2.70, .28);
-  rig.exhibit('急诊示教会议室', '二层 / 医护教学', '东墙前设低讲台、院徽讲话桌及示教大屏。中央长桌两侧各6席，朝向讲台的短边另设2席。', 41.855, 20.60);
+  rig.exhibit('急诊示教会议室', '二层 / 医护教学', '东墙大屏居中，东南角设院徽讲话桌；低讲台连成整体，北侧入口保留方形空地。中央长桌两侧各6席，西端另设2席朝向讲台。', 41.28, 20.60);
   root.userData.layout = MEETING;
   root.userData.originalDoorAxes = floor.doors.filter(d => [d.a, d.b].some(([x, z]) =>
     x >= 34.75 && x <= 44.0 && z >= 16.55 && z <= 22.75)).map(d => [d.a, d.b]);
