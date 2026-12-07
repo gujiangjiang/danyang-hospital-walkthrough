@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { block, span } from './geometry.js';
+import { block, inPolygon, polygonEdges, rectangle, span } from './geometry.js';
 import { cylinder, finishEquipment, rounded } from './clinical-models.js';
 import { patientHeadWall } from './bed-layout.js';
 import { reusableModel, WeakCache } from './resources.js';
@@ -122,8 +122,48 @@ export function headwallFacesWindow(floor, wall, width = 1.36) {
   });
 }
 
-// A room can have beds on opposite walls. Each actual head wall gets one
-// uninterrupted casing; the gas/power modules and call terminals remain per bed.
+// Intersect the room at the front of the casing. Returns/columns determine
+// its ends, including the parts of the head wall without a bed in front.
+function lineIntervals(poly, x, z, nx, nz, tx, tz) {
+  const cuts = [];
+  for (const [a, b] of polygonEdges(poly)) {
+    const an = (a[0] - x) * nx + (a[1] - z) * nz;
+    const bn = (b[0] - x) * nx + (b[1] - z) * nz;
+    if (an * bn > 0 || Math.abs(an - bn) < 1e-8) continue;
+    const t = an / (an - bn);
+    cuts.push((a[0] + (b[0] - a[0]) * t - x) * tx + (a[1] + (b[1] - a[1]) * t - z) * tz);
+  }
+  cuts.sort((a, b) => a - b);
+  return cuts.flatMap((value, i) => i % 2 ? [] : [[value, cuts[i + 1]]]);
+}
+
+function wholeWallInterval(floor, run, tx, tz) {
+  const room = floor.rooms.find(poly => inPolygon(poly, run.beds[0].x, run.beds[0].z));
+  if (!room) throw new Error('整墙设备带缺少病房边界');
+  const nx = Math.sin(run.yaw), nz = Math.cos(run.yaw);
+  const roomRuns = lineIntervals(room, run.wall.x + nx * .12, run.wall.z + nz * .12, nx, nz, tx, tz);
+  const solids = [...floor.walls, ...floor.columns, ...floor.windows.map(window => {
+    const edge = span(window.a, window.b);
+    return [rectangle(edge.x, edge.z, edge.length, window.depth, edge.yaw)];
+  })];
+  const backing = solids.flatMap(poly => lineIntervals(poly, run.wall.x - nx * .005, run.wall.z - nz * .005, nx, nz, tx, tz))
+    .sort((a, b) => a[0] - b[0]);
+  const continuous = [];
+  for (const interval of backing) {
+    const last = continuous.at(-1);
+    if (last && interval[0] <= last[1] + .006) last[1] = Math.max(last[1], interval[1]);
+    else continuous.push([...interval]);
+  }
+  const along = run.beds.map(bed => (bed.wall.x - run.wall.x) * tx + (bed.wall.z - run.wall.z) * tz);
+  for (const [a, b] of roomRuns) for (const [c, d] of continuous) {
+    const start = Math.max(a, c), end = Math.min(b, d);
+    if (along.every(t => t - .68 >= start && t + .68 <= end)) return [start, end];
+  }
+  throw new Error('整墙设备带跨越房间边界或门洞');
+}
+
+// Each actual head wall has one full-length casing. Only the bed positions
+// receive service modules; the rest of the same casing stays blank.
 export function wardHeadwallRuns(floor, room) {
   const groups = [];
   for (const bed of room.beds) {
@@ -137,10 +177,11 @@ export function wardHeadwallRuns(floor, room) {
   return groups.map(run => {
     const tx = Math.cos(run.yaw), tz = -Math.sin(run.yaw);
     const along = run.beds.map(bed => (bed.wall.x - run.wall.x) * tx + (bed.wall.z - run.wall.z) * tz);
-    const middle = (Math.min(...along) + Math.max(...along)) / 2;
-    const width = Math.max(...along) - Math.min(...along) + 1.36;
+    const ends = wholeWallInterval(floor, run, tx, tz);
+    const middle = (ends[0] + ends[1]) / 2;
+    const width = ends[1] - ends[0] - .030; // 15 mm end caps clear each wall return.
     const wall = { x: run.wall.x + tx * middle, z: run.wall.z + tz * middle };
-    return { room: room.code, yaw: run.yaw, wall, width, belowWindow: headwallFacesWindow(floor, wall, width),
+    return { room: room.code, yaw: run.yaw, wall, width, fullWall: true, belowWindow: headwallFacesWindow(floor, wall, width),
       beds: run.beds.map((bed, index) => ({ ...bed, along: along[index] - middle })) };
   });
 }
@@ -168,11 +209,11 @@ function markHeadwall(root) {
 
 export function mountWardHeadwall(rig, run) {
   const root = new THREE.Group(), { wall, yaw, belowWindow } = run;
-  root.name = `${run.room}房 · 连续床头设备带`;
+  root.name = `${run.room}房 · 整墙连续床头设备带`;
   root.position.set(wall.x + Math.sin(yaw) * .042, belowWindow ? .72 : 1.32, wall.z + Math.cos(yaw) * .042);
   root.rotation.y = yaw;
   const data = root.userData.bedHeadwall = { zone: 'ward', room: run.room, width: run.width,
-    belowWindow, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
+    belowWindow, fullWall: run.fullWall, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
   root.add(serviceHousing(run.width));
   for (const bed of run.beds) {
     const item = rig.group.children.find(o => o.userData.patientBed?.room === run.room && o.userData.patientBed.number === bed.number);

@@ -2,11 +2,11 @@
 export async function checkWardHeadwalls(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { patientHeadWall } = await import('/src/bed-layout.js');
-  const { inPolygon } = await import('/src/geometry.js');
+  const { boundaryDistanceSq, inPolygon } = await import('/src/geometry.js');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, serviceModules: 0, terminals: 0, callKeys: 0, screenRays: 0,
-    sillUnits: 0, raisedTerminals: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0 };
+    sillUnits: 0, raisedTerminals: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0 };
   h.scene.updateMatrixWorld(true);
   for (const index of [1, 2]) {
     const world = h.built[index], units = [], terminals = [], beds = [], keys = new Set();
@@ -50,7 +50,18 @@ export async function checkWardHeadwalls(h) {
         const hits = new T.Raycaster(point, normal.clone().negate(), 0, .25).intersectObject(band, true);
         assert(hits.length > 0, '连续设备带中间出现缺口：' + unit.name); result.continuitySamples++;
       }
-      if (data.zone === 'ward') assert(data.numbers.length >= 2 && data.width > 2.8, '同墙多床不得独立分段：' + unit.name);
+      if (data.zone === 'ward') {
+        assert(data.fullWall && data.numbers.length >= 2 && data.width > 2.8, '同墙设备带须延伸到整墙：' + unit.name);
+        const poly = world.floor.rooms.find(poly => inPolygon(poly, ...data.beds[0].bed));
+        for (const side of [-1, 1]) {
+          const p = unit.localToWorld(new T.Vector3(side * data.width / 2, 0, .078));
+          const beyond = unit.localToWorld(new T.Vector3(side * (data.width / 2 + .045), 0, .458));
+          const backing = patientHeadWall(world.floor, beyond.x, beyond.z, data.yaw);
+          assert(inPolygon(poly, p.x, p.z) && (boundaryDistanceSq(poly, p.x, p.z) < .026 ** 2 || Math.abs(backing.distance - .5) > .025),
+            '设备带端部没有延伸到墙角或墙垛：' + unit.name); result.fullWallEnds++;
+        }
+        result.blankLength += data.width - data.numbers.length * 1.36;
+      }
       for (let j = i + 1; j < units.length; j++) assert(!box.intersectsBox(boxes[j]),
         '相邻床头设备带重叠：' + unit.name + ' / ' + units[j].name);
       if (data.zone !== 'ward') assert(!unit.children.some(o => o.userData.bedsideTerminal), '监护/恢复设备带不应配床头机');
