@@ -103,7 +103,7 @@ function controlPanel(group, width, low, high, title, lightLabel) {
 
 // Only the insert is modelled here. building.js cuts its aperture in the
 // measured thick wall, so the back/reveals occupy the existing wall depth.
-export function clinicalInset(spec, { title = '手术间 01 · 综合控制',
+export function clinicalInset(spec, { title = '急诊手术室 · 综合控制',
   roomLabel = '手术间 01', lightLabel = '无影灯' } = {}) {
   const { width, low, high, depth, kind } = spec;
   const g = new THREE.Group(), back = -depth + .022;

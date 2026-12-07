@@ -11,7 +11,7 @@ export function installClinicalInsets(rig, floor, id) {
   let control;
   for (const spec of specs) {
     const object = spec.kind === 'warming' ? warmingCabinet({ depth: spec.depth, inset: true })
-      : clinicalInset(spec, dsa ? { title: 'DSA介入间 · 综合控制', roomLabel: 'DSA介入间', lightLabel: '术野照明' } : {});
+      : clinicalInset(spec, dsa ? { title: 'DSA手术室 · 综合控制', roomLabel: 'DSA介入间', lightLabel: '术野照明' } : {});
     object.userData.clinicalInset = spec;
     object.position.set(spec.x, 0, spec.z); object.rotation.y = spec.yaw;
     if (['warming', 'supplies', 'anesthesia'].includes(spec.kind)) {
