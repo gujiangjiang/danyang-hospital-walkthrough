@@ -37,6 +37,7 @@ import { furnishSurgicalRecovery } from './recovery-room.js';
 import { furnishChangingRooms } from './changing-rooms.js';
 import { patientHeadWall } from './bed-layout.js';
 import { furnishChangingBathrooms } from './changing-bathrooms.js';
+import { triageCounter } from './triage-counter.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -404,28 +405,6 @@ function posterBank(signs, x, z, yaw, names) {
     signs.mounted(prop.poster({ w: .66, h: .85, title, tint: i % 2 ? '#f3eadb' : '#e5ede5' }),
       x + Math.cos(yaw) * shift, 1.69, z - Math.sin(yaw) * shift, yaw, .66);
   });
-}
-
-function triageCounter() {
-  const group = new THREE.Group();
-  group.name = '预检分诊 · 双层工作台';
-  const width = 4.03, worktop = .75, ledge = .96;
-  rounded(group, MAT.corian, 0, worktop - .0225, -.093, width, .045, .608, .035);
-  rounded(group, MAT.corian, 0, ledge - .025, .244, width, .050, .308, .035);
-  block(group, finish.quartz, 0, (worktop + ledge - .05) / 2, .125, width - .09, ledge - .05 - worktop, .046);
-  rounded(group, finish.greige, 0, .513, .334, width - .10, .802, .060, .015);
-  rounded(group, finish.clay, 0, .862, .369, width - .14, .063, .017, .008);
-  block(group, finish.skirting, 0, .061, .331, width - .16, .122, .067);
-  for (const x of [-1.949, 1.949]) rounded(group, finish.quartz, x, .455, -.002, .066, .91, .738, .018);
-  rounded(group, finish.quartz, 0, (worktop - .045) / 2, -.069, .055, worktop - .045, .465, .012);
-  sign(group, 0, .56, .382, 0, 1.58, .25, '预检分诊', '', { kind: 'room', theme: 'emergency' });
-
-  for (const x of [-.75, .75]) {
-    onObject(group, prop.computer({ scale: .84 }), x, worktop, -.085, Math.PI);
-    onObject(group, prop.officeChair(), x, 0, -.70);
-  }
-  placePhone(group, 'counter-预检分诊-1', -.30, worktop, -.18, Math.PI);
-  return finishEquipment(group);
 }
 
 function triageBackdrop() {
