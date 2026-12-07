@@ -44,6 +44,7 @@ import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
 import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
+import { furnishWardStorage } from './ward-storage.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -959,6 +960,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);
   showcase(rig, floor, taskPanels);
+  furnishWardStorage(rig, floor);
   if (defer) yield;
   yield* areaGateSigns(signs, floor, !!defer);
   fitRooms(rig, floor, furnishedClinics);
