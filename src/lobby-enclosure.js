@@ -1,5 +1,5 @@
 import source from './plan-data.json';
-import { facadeSegments, inPolygon, polygonEdges, rectangle } from './geometry.js';
+import { boundaryDistanceSq, facadeSegments, inPolygon, polygonEdges, rectangle } from './geometry.js';
 
 const bounds = polygon => {
   const xs = polygon[0].map(p => p[0]), zs = polygon[0].map(p => p[1]);
@@ -68,13 +68,34 @@ export function lobbyWindowRecesses(floor) {
   })));
 }
 
+// Visibility through these windows is reciprocal. Derive all adjoining rooms
+// from their measured room-side edges, including the changing room at the
+// east end, rather than depending on room names or the observer's floor.
+const upperRooms = source.floors[1].rooms.filter(polygon => polygonEdges(polygon).some(([a, b]) =>
+  source.floors[1].windows.filter(window => window.lobbyWindow).some(window => {
+    const roomSide = window.a[1] + lobbyWindowReveal(window).near;
+    return Math.abs(a[1] - roomSide) < .10 && Math.abs(b[1] - roomSide) < .10
+      && Math.max(a[0], b[0]) > window.a[0] && Math.min(a[0], b[0]) < window.b[0];
+  })));
+const atrium = [source.floors[0].atrium], atriumBounds = bounds(atrium);
+const lowerRoom = source.floors[0].rooms.find(polygon => inPolygon(polygon, ...centre(atriumBounds))) ?? atrium;
+const lobbyRooms = { 1: [lowerRoom], 2: upperRooms };
+const upperBounds = upperRooms.map(bounds);
+// Include the open reception area north of the void: it and its guide desk
+// can be seen when looking down from an upper window.
+const lobbyTaskBounds = { 1: [[atriumBounds[0], Math.min(...upperBounds.map(box => box[1])),
+  atriumBounds[2], atriumBounds[3]]], 2: upperBounds };
+
 export function lobbyVisibleFrom(floor, position) {
-  return floor === 1 && inPolygon([source.floors[0].atrium], position.x, position.z);
+  // Prepare before crossing the room entrance. Keep the whole connected
+  // volume while inside so turning the camera cannot uncover unloaded detail.
+  return lobbyRooms[floor]?.some(polygon => inPolygon(polygon, position.x, position.z)
+    || boundaryDistanceSq(polygon, position.x, position.z) <= .8 ** 2) ?? false;
 }
 
 export function visibleThroughLobbyWindow(task) {
   const [x, z, X, Z] = task.bounds;
-  return task.world.floor.id === 2 && x < 48.84 && X > 34.75 && z < 22.84 && Z > 16.5;
+  return lobbyTaskBounds[task.world.floor.id]?.some(box => x < box[2] && X > box[0] && z < box[3] && Z > box[1]) ?? false;
 }
 
 // 建筑14探视门厅 / 建筑15门厅上空. The inner windows and the separate

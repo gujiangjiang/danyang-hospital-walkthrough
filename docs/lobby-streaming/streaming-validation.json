@@ -1,0 +1,194 @@
+{
+  "version": "1.17.6",
+  "date": "2026-12-07",
+  "streamingRegression": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "visits": 112,
+      "offlineViewpoints": 56,
+      "navigation": {
+        "stairRoutes": 6,
+        "stairSteps": 6728,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "visibility": {
+        "visibleGroups": 79,
+        "furnishingPixels": 8066,
+        "hiddenParentDetected": true,
+        "partialShellRecovered": true,
+        "transientFailureRecovered": true,
+        "persistentFailureAttempts": 2,
+        "manualRetryRecovered": true
+      },
+      "controlStateRetained": true,
+      "initial": {
+        "geometries": 2101,
+        "textures": 242,
+        "geometryBytes": 29691460,
+        "canvasBytes": 222696144,
+        "resources": 2775,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "visible": 45,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 542,
+        "unloads": 497
+      },
+      "final": {
+        "geometries": 2100,
+        "textures": 242,
+        "geometryBytes": 29687260,
+        "canvasBytes": 222696144,
+        "resources": 2774,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "visible": 45,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 3157,
+        "unloads": 3112
+      }
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "visits": 112,
+      "offlineViewpoints": 56,
+      "navigation": {
+        "stairRoutes": 6,
+        "stairSteps": 6728,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "visibility": {
+        "visibleGroups": 53,
+        "furnishingPixels": 8463,
+        "hiddenParentDetected": true,
+        "partialShellRecovered": true,
+        "transientFailureRecovered": true,
+        "persistentFailureAttempts": 2,
+        "manualRetryRecovered": true
+      },
+      "controlStateRetained": true,
+      "initial": {
+        "geometries": 1858,
+        "textures": 238,
+        "geometryBytes": 26732356,
+        "canvasBytes": 54626208,
+        "resources": 2507,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "visible": 32,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 373,
+        "unloads": 341
+      },
+      "final": {
+        "geometries": 1859,
+        "textures": 238,
+        "geometryBytes": 26733196,
+        "canvasBytes": 54626208,
+        "resources": 2508,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "visible": 32,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 2735,
+        "unloads": 2703
+      }
+    }
+  ],
+  "build": "npm run build passed; single HTML, no blueprint PDFs",
+  "sha256": {
+    "src/lobby-enclosure.js": "165896627fc3e269c344f721aa6f0c16df9cf8507ac4b3e98df18196a61ab305",
+    "src/streaming.js": "ef99573a19ce1e89fc249e0f8e67035701d55e98d4155c0c871546feaa375494",
+    "src/plan-data.json": "284faa3eed5b8c30787bd9e33917a85d1040f165845f25d86a9e817028eaeb5e",
+    "src/ceiling-plans.json": "233b76c5b3eaadb109382dfb4fe92e4e9114ae6bc3ef061b872daaa2fa18b93e",
+    "scripts/check_lobby_stream_visibility.mjs": "7a044c8231386aeba744593657fff67c20f0264926a7592778abe40018cb9ead",
+    "scripts/check_lobby_streaming_browser.mjs": "c5a117134c5f483e8106f46d920296ad497b9af65fe8bf1fdbdefea514bd82cd",
+    "dist/index.html": "140dc32328f2968278de724e12c176646b1e365f1331de6b1244fc34b10cefce"
+  }
+}

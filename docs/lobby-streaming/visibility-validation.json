@@ -1,0 +1,374 @@
+[
+  {
+    "mobile": false,
+    "browser": "Chrome/158.0.8127.108",
+    "checks": {
+      "views": [
+        {
+          "name": "meeting",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 39.5,
+            "z": 22.1
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        },
+        {
+          "name": "duty",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 46.09168051743243,
+            "z": 21.14390096630006
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        },
+        {
+          "name": "changing",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 48.18,
+            "z": 22.05
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        }
+      ],
+      "entrances": [
+        "meeting",
+        "duty",
+        "changing"
+      ],
+      "upward": {
+        "changedPixels": 0,
+        "referenceTasks": 218
+      },
+      "hiddenRemoteDetected": true,
+      "remoteShellDetected": true,
+      "remoteFailureAttempts": 2,
+      "manualRetryRecovered": true,
+      "resourcesReleased": true
+    },
+    "resources": {
+      "initial": {
+        "geometries": 2101,
+        "textures": 242,
+        "geometryBytes": 29691460,
+        "canvasBytes": 222696144,
+        "resources": 2775,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "visible": 45,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 2586,
+        "unloads": 2541
+      },
+      "final": {
+        "geometries": 2101,
+        "textures": 242,
+        "geometryBytes": 29688100,
+        "canvasBytes": 222696144,
+        "resources": 2775,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 45,
+            "total": 160,
+            "visible": 45,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 3543,
+        "unloads": 3498
+      },
+      "rounds": 3
+    },
+    "visibility": {
+      "visibleGroups": 82,
+      "furnishingPixels": 8066,
+      "hiddenParentDetected": true,
+      "partialShellRecovered": true,
+      "transientFailureRecovered": true,
+      "persistentFailureAttempts": 2,
+      "manualRetryRecovered": true
+    },
+    "errors": [],
+    "version": "1.17.6"
+  },
+  {
+    "mobile": true,
+    "browser": "Chrome/158.0.8127.108",
+    "checks": {
+      "views": [
+        {
+          "name": "meeting",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 39.5,
+            "z": 22.1
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        },
+        {
+          "name": "duty",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 46.09168051743243,
+            "z": 21.14390096630006
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        },
+        {
+          "name": "changing",
+          "ceilingRays": 12,
+          "chandeliers": 1,
+          "grilles": 3,
+          "tasks": 14,
+          "position": {
+            "x": 48.18,
+            "z": 22.05
+          },
+          "gpu": [
+            {
+              "pitch": 0.16,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -0.55,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            },
+            {
+              "pitch": -1.02,
+              "changedPixels": 0,
+              "referenceTasks": 160
+            }
+          ]
+        }
+      ],
+      "entrances": [
+        "meeting",
+        "duty",
+        "changing"
+      ],
+      "upward": {
+        "changedPixels": 0,
+        "referenceTasks": 218
+      },
+      "hiddenRemoteDetected": true,
+      "remoteShellDetected": true,
+      "remoteFailureAttempts": 2,
+      "manualRetryRecovered": true,
+      "resourcesReleased": true
+    },
+    "resources": {
+      "initial": {
+        "geometries": 1859,
+        "textures": 238,
+        "geometryBytes": 26732356,
+        "canvasBytes": 54626208,
+        "resources": 2508,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "visible": 32,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 2253,
+        "unloads": 2221
+      },
+      "final": {
+        "geometries": 1859,
+        "textures": 238,
+        "geometryBytes": 26734036,
+        "canvasBytes": 54626208,
+        "resources": 2508,
+        "loaded": [
+          {
+            "floor": 1,
+            "loaded": 32,
+            "total": 160,
+            "visible": 32,
+            "detailedShell": true
+          },
+          {
+            "floor": 2,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          },
+          {
+            "floor": 3,
+            "loaded": 0,
+            "total": 0,
+            "visible": 0,
+            "detailedShell": false
+          }
+        ],
+        "queued": 0,
+        "loads": 2892,
+        "unloads": 2860
+      },
+      "rounds": 3
+    },
+    "visibility": {
+      "visibleGroups": 58,
+      "furnishingPixels": 8463,
+      "hiddenParentDetected": true,
+      "partialShellRecovered": true,
+      "transientFailureRecovered": true,
+      "persistentFailureAttempts": 2,
+      "manualRetryRecovered": true
+    },
+    "errors": [],
+    "version": "1.17.6"
+  }
+]

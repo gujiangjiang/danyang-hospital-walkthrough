@@ -125,7 +125,7 @@ export class DetailStream {
     this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent };
     const lobby = !overview && lobbyVisibleFrom(floor, position);
     for (const world of this.worlds) {
-      if (world.floor.id === floor || world.floor.id === adjacent || lobby && world.floor.id === 2) this.ensureShell(world);
+      if (world.floor.id === floor || world.floor.id === adjacent || lobby && [1, 2].includes(world.floor.id)) this.ensureShell(world);
       else if (world.detailRoot || world.shellBuild) this.releaseShell(world);
     }
     const wanted = [];
@@ -176,9 +176,17 @@ export class DetailStream {
 
   nearReady(floor, position, radius = 4, overview = false) {
     if (floor === 0) return true; // The basement shell is always loaded.
-    const world = this.worlds[floor - 1];
-    return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
-      && world.tasks.every(task => !overview && distance(task, position.x, position.z) > radius || this.taskReady(task));
+    const lobby = !overview && lobbyVisibleFrom(floor, position);
+    return this.worlds.every(world => {
+      const onFloor = world.floor.id === floor;
+      if (!onFloor && !(lobby && [1, 2].includes(world.floor.id))) return true;
+      // The destination includes everything visible through a cross-floor
+      // opening. An unfinished remote shell or hidden furnishing group must
+      // keep the loading cover and participate in the normal retry flow.
+      return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
+        && world.tasks.every(task => !(onFloor && (overview || distance(task, position.x, position.z) <= radius)
+          || lobby && visibleThroughLobbyWindow(task)) || this.taskReady(task));
+    });
   }
 
   async prepare(floor, position, options) {

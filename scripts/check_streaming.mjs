@@ -24,7 +24,7 @@ for (const mobile of [false, true]) {
         assert(world.collision.clear(h.player.position.x,h.player.position.z),'Blocked viewpoint: '+view.name);
         const lobby=lobbyVisibleFrom(world.floor.id,h.player.position);
         for(const other of h.built.filter(b=>b!==world)){
-          if(lobby&&other.floor.id===2){
+           if(lobby&&[1,2].includes(other.floor.id)){
             assert(other.detailRoot&&other.tasks.filter(t=>t.group).every(visibleThroughLobbyWindow),'内窗可见房间未按范围加载');
           }else assert(other.detailGroups.size===0&&!other.detailRoot,'不在视野内的楼层未释放');
         }
