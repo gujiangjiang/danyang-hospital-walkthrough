@@ -23,6 +23,7 @@ function injectorDisplay(width, height) {
 
 export function contrastInjector(ceiling) {
   const g = new THREE.Group(); g.name = 'CT · 吊装双筒造影剂注射器';
+  g.userData.ceilingAttachment = 'medical';
 
   // The booms stay above the walking band; the final drop is beside the bed.
   const shoulder = [1.67, ceiling - .468, .76];

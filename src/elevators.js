@@ -4,6 +4,7 @@ import { finish, sign } from './finishes.js';
 import { block, rectangle } from './geometry.js';
 import { drawIcon } from './icons.js';
 import { LIFT_STOPS, STOREY, floorElevation, floorLabel } from './plan.js';
+import { buildCeilingTray } from './ceiling.js';
 
 const LIFT_HEIGHT = 2.42;
 const approach = (car, distance) => [car.x + car.nx * distance, car.z + car.nz * distance];
@@ -85,7 +86,10 @@ class Car {
     const w = this.cabinWidth;
     const d = this.depth;
     block(g, MAT.stone, 0, -.034, -d / 2, w, .075, d);
-    block(g, MAT.steel, 0, 2.47, -d / 2, w, .12, d);
+    block(g, MAT.steel, 0, 2.51, -d / 2, w, .04, d);
+    const panels = [-.40, .40].flatMap(x => [.30, .60].map(at => ['panel', x, -d * at, .60, .30]));
+    buildCeilingTray(g, [rectangle(0, -d / 2, w, d)], 2.41, 2.49, MAT.steel,
+      [...panels, ['return', 0, -d * .83, .60, .30]]);
     block(g, MAT.steel, 0, 1.2, -d, w, 2.41, .065);
     block(g, finish.greige, 0, 1.61, -d + .047, w * .74, .87, .035);
     block(g, MAT.mirror, 0, 1.67, -d + .068, w * .67, .69, .009);
@@ -98,7 +102,6 @@ class Car {
       block(g, MAT.steel, jamb, 1.21, -.07, (w - this.width) / 2 + .026, LIFT_HEIGHT, .135);
     }
     block(g, MAT.steel, 0, .94, -d + .115, w - .2, .047, .060);
-    block(g, finish.led, 0, 2.395, -d / 2, w * .75, .018, d * .54);
     const directions = `${this.stops[0] === 0 ? 'B1 / ' : ''}1–${this.stops.at(-1)}F`;
     sign(g, 0, 1.0, -d + .071, 0, Math.min(w - .18, 1.12), .206, '丹阳市人民医院', directions,
       { theme: 'light', kind: 'room' });

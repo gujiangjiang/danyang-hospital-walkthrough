@@ -161,6 +161,7 @@ function table() {
 
 function gantry(ceiling) {
   const g = new THREE.Group();
+  g.userData.ceilingAttachment = 'medical';
   for (const x of [-.96, -.50]) {
     component(block(g, MAT.aluminium, x, ceiling - .055, -.15, .09, .11, 3.25), 'C臂吊轨');
     block(g, MAT.plasticDark, x, ceiling - .108, -.15, .026, .008, 3.12);
@@ -217,6 +218,7 @@ function gantry(ceiling) {
 
 function display(ceiling) {
   const g = new THREE.Group();
+  g.userData.ceilingAttachment = 'medical';
   g.userData.fixtureMount = 'ceiling';
   rounded(g, MAT.plasticWhite, .40, ceiling - .035, -.50, .40, .07, .40);
   pivot(g, .40, ceiling - .17, -.50, .09, .24);
@@ -244,6 +246,7 @@ function display(ceiling) {
 
 function radiationShield(ceiling) {
   const g = new THREE.Group();
+  g.userData.ceilingAttachment = 'medical';
   rounded(g, MAT.plasticWhite, 1.03, ceiling - .035, .40, .30, .07, .30);
   pivot(g, 1.03, ceiling - .15, .40, .075, .22);
   beam(g, [1.03, ceiling - .21, .40], [.55, 2.62, .22], .075, .09);
@@ -287,6 +290,7 @@ function injector() {
 
 function anesthesia(ceiling) {
   const g = anesthesiaWorkstation();
+  g.userData.ceilingAttachment = 'medical';
   rounded(g, MAT.plasticWhite, -.45, ceiling - .04, -.35, .34, .08, .34);
   pivot(g, -.45, ceiling - .20, -.35, .085, .24);
   beam(g, [-.45, ceiling - .26, -.35], [-.14, 2.70, -.15], .10, .12);
@@ -302,31 +306,22 @@ function anesthesia(ceiling) {
   return g;
 }
 
-function roomDetails(rig, floor) {
-  const { group } = rig;
-  const top = floor.ceiling;
-  // Flush clean-room air supply and paired task lights over the procedure
-  // zone; source CAD wall, window and doorway geometry remains authoritative.
-  block(group, MAT.plasticGrey, 17.95, top - .013, 39.25, 2.55, .022, 3.20);
-  for (const x of [17.12, 17.95, 18.78]) for (const z of [38.18, 39.25, 40.32]) {
-    block(group, MAT.plasticWhite, x, top - .027, z, .79, .018, 1.02);
-    for (let i = 0; i < 10; i++) block(group, MAT.plasticGrey, x, top - .038, z - .43 + i * .095, .70, .002, .010);
-  }
-  const panel = MAT.lightPanel.clone(), lamps = [];
-  for (const x of [16.44, 19.46]) {
-    block(group, panel, x, top - .04, 39.25, .35, .055, 2.80);
-    const light = new THREE.PointLight(0xf1fff9, 1.7, 5, 2);
-    light.position.set(x, top - .16, 39.25); group.add(light); lamps.push(light);
-  }
-  const intensity = panel.emissiveIntensity;
-  group.userData.dsaRoomLighting = { brightness: 1, lamps, material: panel, baseIntensity: intensity,
+function installDsaLighting(group, floor, { material, locations, baseIntensity }) {
+  const lamps = locations.map(({ x, z }) => {
+    const light = new THREE.SpotLight(0xf1fff9, 1.7, 5, 1.04, .65);
+    light.position.set(x, floor.ceiling - .16, z);
+    light.target.position.set(x, 0, z);
+    group.add(light, light.target);
+    return light;
+  });
+  group.userData.dsaRoomLighting = { brightness: 1, lamps, material, baseIntensity,
     setBrightness(value) {
-      this.brightness = value; panel.emissiveIntensity = intensity * value;
+      this.brightness = value; material.emissiveIntensity = baseIntensity * value;
       lamps.forEach(light => { light.intensity = 1.7 * value; });
     } };
 }
 
-export function furnishDsa(rig, floor) {
+export function furnishDsa(rig, floor, taskPanels) {
   if (floor.id !== 2) return;
   const { place, group, collision } = rig;
   const put = (object, kind, x, z, size, yaw = 0) => {
@@ -351,7 +346,7 @@ export function furnishDsa(rig, floor) {
   put(injector(), '双筒高压注射器', 19.65, 37.70, [.50, .92]);
   put(anesthesia(floor.ceiling), '床头麻醉监护', 16.96, 37.70, [.80, 1.12], -.10);
   put(prop.supplyTrolley(), '无菌器械推车', 20.44, 41.05, [.72, .54], -Math.PI / 2);
-  roomDetails(rig, floor);
+  installDsaLighting(group, floor, taskPanels);
   furnishDsaFittings(rig, floor);
 
   // 建筑15 FF symbols: operator sits west of the FHC1814 window and looks

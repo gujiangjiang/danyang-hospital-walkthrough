@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { finish, lamp } from './finishes.js';
+import { finish } from './finishes.js';
 import { batch, block, boundaryDistanceSq, prism, rectangle, surface, verticalFace } from './geometry.js';
+import { buildCeilingTray } from './ceiling.js';
 import ward from './ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 
@@ -49,25 +50,27 @@ export function buildExterior(scene, floors) {
     block(shell, MAT.grass, x, .336, z, 1.35, .065, .54);
   }
   block(shell, MAT.aluminium, 17.35, 3.61, 44.85, 10.66, .16, 3.24);
-  block(shell, finish.fixture, 17.35, 3.507, 44.85, 10.53, .071, 3.20);
+  const entrance = floors[0].doors.find(door => door.type === 'entrance' && door.a[1] > 43);
+  const doorAxis = (entrance.a[0] + entrance.b[0]) / 2;
+  buildCeilingTray(shell, [rectangle(17.35, 44.85, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
+    [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]));
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
-  for (const x of [14.8, 17.32, 19.84]) lamp(shell, x, 45.28, 3.46, 1.62, .18);
   for (const canopy of floors[0].exteriorCanopies ?? []) {
     const xs = canopy.polygon[0].map(p => p[0]), zs = canopy.polygon[0].map(p => p[1]);
     const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
     const width = Math.max(...xs) - Math.min(...xs), depth = Math.max(...zs) - Math.min(...zs);
     block(shell, finish.cladding, x, (canopy.top + canopy.underside) / 2, z,
       width, canopy.top - canopy.underside, depth);
-    block(shell, MAT.ceiling, x, (canopy.underside + canopy.ceiling) / 2, z,
-      width, canopy.underside - canopy.ceiling, depth);
+    const doors = floors[0].doors.filter(door => door.type === 'entrance' && door.a[1] > 29 && door.a[1] < 31);
+    const axis = (Math.min(...doors.map(door => door.a[0])) + Math.max(...doors.map(door => door.b[0]))) / 2;
+    const panels = [-4.5, -1.5, 1.5, 4.5].flatMap(dx => [32, 34.4].map(lz => ['panel', axis + dx, lz, .60, .60]));
+    buildCeilingTray(shell, canopy.polygon, canopy.ceiling, canopy.underside, MAT.ceiling, panels, [axis, 31.7, .60]);
     for (const [ring] of canopy.columns) {
       const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
       block(shell, finish.cladding, (Math.min(...cx) + Math.max(...cx)) / 2,
         (canopy.ceiling - .04) / 2, (Math.min(...cz) + Math.max(...cz)) / 2,
         Math.max(...cx) - Math.min(...cx), canopy.ceiling + .04, Math.max(...cz) - Math.min(...cz));
     }
-    for (const lx of [37.2, 40.4, 43.6, 46.8]) for (const lz of [32.0, 34.4])
-      lamp(shell, lx, lz, canopy.ceiling - .015, 1.3, .18);
   }
 
   const courtBase = court.y;

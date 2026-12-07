@@ -54,7 +54,6 @@ export function finishMaterials() {
   finish.imagingDoor = paint(0x728eab, .43);
   finish.resusDoor = paint(0xcedbd5, .48);
   finish.fixture = paint(0xe5e5df, .52);
-  finish.led = new THREE.MeshBasicMaterial({ color: 0xfffbef });
   finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });
   finish.glazingSeal = paint(0x465a55, .68);
   finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .12,
@@ -77,17 +76,6 @@ export function finishMaterials() {
   finish.shadow = new THREE.MeshBasicMaterial({ map: shadow, depthWrite: false, transparent: true });
   finish.shadow.mergeOK = true;
   finish.shadow.userData.order = 1;
-  const glow = canvasTex(64, 64, (g, w, h) => {
-    const fade = g.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2);
-    fade.addColorStop(0, 'rgba(255,251,235,.12)');
-    fade.addColorStop(.4, 'rgba(255,248,220,.055)');
-    fade.addColorStop(1, 'rgba(255,248,220,0)');
-    g.fillStyle = fade;
-    g.fillRect(0, 0, w, h);
-  });
-  finish.glow = new THREE.MeshBasicMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-  finish.glow.mergeOK = true;
-  finish.glow.userData.order = 1;
 }
 
 const signMaterials = new WeakCache();
@@ -424,13 +412,4 @@ export function sign(group, x, y, z, yaw, width, height, title, sub, options = {
   }
   group.add(frame);
   return frame;
-}
-
-export function lamp(group, x, z, height, width = 1.34, depth = .24, yaw = 0) {
-  block(group, finish.fixture, x, height - .024, z, width + .075, .048, depth + .052, yaw);
-  block(group, finish.led, x, height - .051, z, width, .009, depth, yaw);
-  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.7, Math.max(.65, depth * 2)), finish.glow);
-  sheen.rotation.set(-Math.PI / 2, 0, yaw);
-  sheen.position.set(x, .007, z);
-  group.add(sheen);
 }

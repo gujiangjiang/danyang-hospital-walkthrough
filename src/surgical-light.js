@@ -46,6 +46,7 @@ function lightHead(ledMaterial) {
 export function surgicalLightRig(ceiling) {
   const g = new THREE.Group();
   g.name = '手术室 · 双头LED无影灯与屏幕吊臂';
+  g.userData.ceilingAttachment = 'medical';
   const led = new THREE.MeshStandardMaterial({ color: 0xf4f7ec, emissive: 0xfff7df, emissiveIntensity: 1.1, roughness: .22 });
   led.name = '手术无影灯LED透镜';
   cylinder(g, MAT.plasticWhite, 0, ceiling - .035, 0, .21, .07);

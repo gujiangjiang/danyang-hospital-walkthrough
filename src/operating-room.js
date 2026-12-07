@@ -34,13 +34,6 @@ export function furnishOperatingRoom(rig, floor) {
   block(suction, MAT.plasticGrey, 0, .10, 0, .40, .12, .28);
   for (const x of [-.16, .16]) for (const z of [-.10, .10]) cylinder(suction, MAT.rubber, x, .02, z, .020, .04);
   put(suction, '备用双瓶吸引器', .60, 29.80, Math.PI / 2);
-  // Flush laminar canopy and clean-room luminaires remain above walking height.
-  block(group, MAT.aluminium, 2.70, floor.ceiling - .018, 28.05, 2.18, .030, 2.62);
-  for (const x of [2.00, 2.70, 3.40]) for (const z of [27.18, 28.05, 28.92]) {
-    block(group, MAT.plasticWhite, x, floor.ceiling - .040, z, .67, .017, .83);
-    for (let i = 0; i < 7; i++) block(group, MAT.plasticGrey, x, floor.ceiling - .051, z - .31 + i * .10, .58, .002, .007);
-  }
-  for (const x of [1.48, 3.92]) block(group, MAT.lightPanel, x, floor.ceiling - .038, 28.05, .26, .045, 2.46);
   const controls = [
     { ...targets[0], type: 'roomControl', label: '无影灯亮度 · 切换',
       activate() {

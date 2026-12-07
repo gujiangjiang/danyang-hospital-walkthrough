@@ -953,6 +953,7 @@ export function ceilingArm({ length = 1.6, monitor = true } = {}) {
 export function resuscitationPendant(ceiling, bedNumber) {
   const g = new THREE.Group();
   g.name = `抢救床 ${bedNumber} · 吊塔与心电监护`;
+  g.userData.ceilingAttachment = 'medical';
   const beamY = ceiling - .69;
   const beamZ = -.80;
   const mountX = -.37;
@@ -1444,6 +1445,7 @@ export function medCart() {
 
 export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12, opaque = false } = {}) {
   const g = new THREE.Group();
+  g.name = '床旁帘轨'; g.userData.ceilingAttachment = 'curtain';
   put(g, box(len, .035, .045, MAT.aluminium), 0, y, 0);
   for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
   const width = (1 - retracted) * (len - .10);

@@ -89,6 +89,7 @@ function hanger(parent, x, y, z) {
 
 export function ceilingDryingRails({ ceiling = 3.1 } = {}) {
   const g = new THREE.Group(), height = 2.48;
+  g.userData.ceilingAttachment = 'drying';
   g.userData.overheadDrying = { height, rails: 2, hangers: 8, ceiling };
   for (const z of [-.245, .245]) {
     const rail = part(g, '不锈钢吊装晾衣杆', 'dryingRail');

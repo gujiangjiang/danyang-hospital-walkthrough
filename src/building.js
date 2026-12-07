@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { finish, lamp, sign } from './finishes.js';
+import { finish, sign } from './finishes.js';
 import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
   prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
@@ -14,13 +14,13 @@ import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
-import stairs from './stairs.json';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
 import { buildColonnade } from './colonnade.js';
 import { bordersLobby, lobbyFaces, lobbyWallFaces, lobbyWindowRecesses } from './lobby-enclosure.js';
 import { buildLobbySupplyGrilles, lobbySupplyGrilles } from './lobby-fittings.js';
+import { buildFloorCeilings } from './ceiling.js';
 
 const publicHalls = {
   1: [
@@ -666,41 +666,6 @@ function walkDecks(group, floor) {
   return decks;
 }
 
-function fitOutCeiling(group, floor, collision) {
-  const lights = [];
-  const h = floor.ceiling;
-  const stairBases = stairs.filter(stair => stair.firstFloor === floor.id);
-  for (let x = -.15; x < 66; x += 2.86) {
-    for (let z = -.3; z < 44; z += 2.71) {
-      if (!floor.slab.some(p => inPolygon(p, x, z)) || !collision.clear(x, z, .48, false)) continue;
-      if (stairBases.some(s => x >= s.start && inPolygon([s.enclosures[floor.id - 1]], x, z))) continue;
-      if (floor.id === 1 && ((x >= 9 && x <= 27.6 && z > 35.3) || inPolygon([floor.atrium], x, z))) continue;
-      const wide = floor.id !== 3 && x > 12 && x < 48;
-      lamp(group, x, z, h, wide ? 1.28 : .62, wide ? .27 : .58, (Math.round(x) + Math.round(z)) % 2 ? 0 : Math.PI / 2);
-      lights.push([x, h - .30, z]);
-      if ((Math.floor(x + z * 4)) % 5 === 0) {
-        block(group, finish.fixture, x + .5, h - .024, z - .38, .49, .045, .48);
-        for (let j = 0; j < 5; j++) block(group, MAT.wallDark, x + .5, h - .047, z - .52 + j * .067, .40, .009, .009);
-      }
-    }
-  }
-  if (floor.id === 1) {
-    // Linear fittings and suspended soffit over the real emergency waiting zone.
-    for (const x of [10.3, 13.85, 17.35, 20.85, 24.4]) {
-      const z = x > 23 ? 39.25 : 39.65;
-      block(group, finish.cladding, x, 3.069, z, .49, .20, 6.03);
-      for (const shift of [-1.75, 0, 1.75]) lamp(group, x, z + shift, 2.967, 1.62, .148, Math.PI / 2);
-      lights.push([x, 2.65, z - 1], [x, 2.65, z + 2.45]);
-    }
-    for (const x of [36.2, 39.0, 42.2, 45.15, 47.6]) {
-      const z = 25.84;
-      for (const shift of [-2.25, 0, 2.25]) lamp(group, x, z + shift, 7.47, 1.75, .21, Math.PI / 2);
-      lights.push([x, 3.0, 23.4], [x, 3.1, 27.5]);
-    }
-  }
-  return lights;
-}
-
 function addCourtyardObstacles(floor, collision) {
   if (floor.id !== 1) return;
   for (const [x, z, w, d] of COURT_PLANTERS) collision.add([rectangle(x, z, w, d)]);
@@ -741,8 +706,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
     surface(still, room.poly, .003, material, 2.3);
     finishes.add(room.poly);
   }
-  for (const soffit of floor.soffit ?? floor.slab) surface(overhead, soffit, floor.ceiling, MAT.ceiling, .615, true);
-  if (floor.id === 1) surface(overhead, [floor.atrium], 7.54, MAT.ceiling, .72, true);
+  const { lights, taskPanels } = buildFloorCeilings(overhead, floor);
   yield group;
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor), ...lobbyWindowRecesses(floor)];
   walls(still, floor, collision, recesses);
@@ -753,10 +717,9 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
   yield group;
-  const lights = fitOutCeiling(overhead, floor, collision);
   const tasks = [];
-  const exhibits = furnish(still, floor, collision, signs, streaming
-    ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null);
+  const exhibits = furnish(still, floor, collision, signs, { taskPanels,
+    defer: streaming ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null });
   floorWayfinding(still, floor, collision);
   yield group;
   batch(still);

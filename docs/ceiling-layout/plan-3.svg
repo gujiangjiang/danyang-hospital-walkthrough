@@ -1,0 +1,1894 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1120" role="img">
+<title>3F 吊顶、灯具与风口布置</title>
+<rect width="1500" height="1120" fill="#f8faf8"/>
+<g font-family="PingFang SC,Microsoft YaHei,sans-serif" fill="#264b43">
+<text x="48" y="44" font-size="26" font-weight="600">3F · 房间与空间吊顶方案</text>
+<text x="48" y="75" font-size="16">单位：米　｜　300 / 600 mm 整格排布　｜　鼠标停留可查看空间及部件名称</text>
+<text x="48" y="1086" font-size="15">预览装修方案；墙柱、门窗与挑空范围沿用原建筑数据。洁净区采用专用无缝吊顶。</text>
+<text x="1385" y="44" font-size="18">北 ↑</text>
+</g>
+<defs>
+<pattern id="grid-0" x="17.8" y="19.35" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-1" x="6.915" y="6.83" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-2" x="8.49" y="-8.13" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-3" x="14.965" y="-7.5" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-4" x="7.34" y="33.85" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-5" x="9.755" y="-22.79" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-6" x="9.095" y="-29.43" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-7" x="12.49" y="15.39" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-8" x="26.64285" y="46.794819" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-9" x="9.33" y="-55.19" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-10" x="4.415" y="-55.2" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(90.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-11" x="57.0795" y="4.3505" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-12" x="32.235446" y="9.835" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-13" x="9.35" y="15.35" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-14" x="20.715" y="9.41" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-15" x="-0.885" y="20.136" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-16" x="22.335" y="35.684" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-17" x="25.2" y="18.282024" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-18" x="40.15675" y="8.849778" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-19" x="57.8935" y="6.12" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.6" height="0.6" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-20" x="61.194" y="11.685" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-21" x="12.450705" y="17.829866" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-22" x="-0.435" y="4.815" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-23" x="58.988528" y="-0.435" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-24" x="40.04955" y="-0.4345" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-25" x="36.45" y="-0.4345" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-26" x="-0.585" y="16.541" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-27" x="50.7" y="18.282" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-28" x="32.7" y="18.281962" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-29" x="43.5" y="18.282" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-30" x="40.203" y="18.282" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-31" x="36.45" y="18.282" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-32" x="58.1995" y="11.181043" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-33" x="25.65" y="9.749999" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-34" x="47.4" y="18.2825" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-35" x="4.65" y="37.334" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-36" x="7.563" y="1.365" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-37" x="50.85" y="1.594966" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-38" x="47.25" y="1.595" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-39" x="43.5" y="1.594963" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-40" x="33.0" y="1.5945" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-41" x="54.601454" y="14.997877" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-42" x="18.9" y="37.334" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-43" x="54.447" y="-0.285" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-44" x="22.05" y="1.991" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-45" x="29.25" y="1.991" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-46" x="25.5" y="1.990963" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-47" x="17.469964" y="27.879" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-48" x="18.315" y="1.991" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-49" x="17.427" y="24.582" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-50" x="0.015435" y="8.4" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-51" x="0.0155" y="12.300039" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-52" x="10.2" y="37.185" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-53" x="46.509773" y="9.831" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-54" x="13.872" y="9.750296" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-55" x="15.6" y="37.185" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-56" x="19.575" y="12.24" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-57" x="11.253" y="3.96525" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-58" x="4.6505" y="28.05" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-59" x="4.65" y="32.499" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-60" x="25.634" y="30.099" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-61" x="3.899565" y="7.75" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-62" x="3.899564" y="12.951" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-63" x="13.05" y="36.135" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-64" x="25.634" y="25.8" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-65" x="16.425" y="12.675052" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-66" x="25.634" y="33.849" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-67" x="58.05" y="1.996282" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-68" x="18.66" y="9.2405" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-69" x="12.806" y="31.0465" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-70" x="58.05" y="-0.27" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-71" x="25.671" y="23.492565" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-72" x="4.698" y="10.353" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-73" x="4.65" y="17.351565" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-74" x="15.749978" y="9.525" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-75" x="10.65" y="31.0465" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-76" x="30.018296" y="-0.054" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-77" x="19.218796" y="-0.053953" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-78" x="26.4195" y="-0.053953" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-79" x="21.2795" y="-0.054" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-80" x="51.7085" y="23.477565" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-81" x="60.768462" y="9.15" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-82" x="57.471" y="8.8195" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-83" x="2.751" y="10.052" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-84" x="28.54975" y="23.4774" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-85" x="46.57125" y="23.4775" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-86" x="33.528" y="23.477444" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-87" x="44.33025" y="23.477565" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-88" x="39.373705" y="23.4775" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-89" x="37.137" y="23.477565" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-90" x="23.04" y="-0.054" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-91" x="24.6585" y="-0.05393" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-92" x="32.17225" y="-0.449957" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-93" x="46.57125" y="-0.449957" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-94" x="51.5285" y="-0.45" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-95" x="44.33025" y="-0.45" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-96" x="55.179" y="13.3195" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-97" x="28.259704" y="-0.353995" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-98" x="4.35" y="15.342" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-99" x="17.475204" y="-0.05393" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-100" x="24.519" y="27.22825" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-101" x="24.519" y="32.6685" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-102" x="24.519" y="28.871" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-103" x="31.47225" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-104" x="49.77225" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-105" x="42.57175" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-106" x="41.12925" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-107" x="30.32925" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-108" x="48.32975" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-109" x="49.772204" y="-0.45" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-110" x="42.57175" y="-0.449964" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-111" x="48.329796" y="-0.75" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-112" x="33.929958" y="-0.75" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+<pattern id="grid-113" x="35.37625" y="23.478" width="0.3" height="0.3" patternUnits="userSpaceOnUse" patternTransform="rotate(0.0)"><rect width="0.3" height="0.3" fill="#f7f7f1" stroke="#d6ddd7" stroke-width=".009"/></pattern>
+</defs>
+<g transform="translate(78,135) scale(19.5)">
+<g><title>医生办公室 · 9 个部件</title><path d="M16.85500,16.93000L14.05700,19.72800L16.35200,22.02300L16.35200,21.34600L16.93000,21.34600L16.93000,22.97000L19.95800,22.97000L19.95800,22.24800L20.83800,22.24800L20.83800,22.97000L21.17000,22.97000L21.16900,16.93000Z" fill="url(#grid-0)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="16.0" y="18.15" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="16.0" y="20.55" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="17.8" y="18.15" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="17.8" y="20.55" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="19.599999999999998" y="18.15" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="19.599999999999998" y="20.55" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 送风 · 0.6 × 0.6 m</title>
+<rect x="16.599999999999998" y="19.349999999999998" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 回风 · 0.6 × 0.6 m</title>
+<rect x="19.0" y="19.349999999999998" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室 · 新风 · 0.6 × 0.6 m</title>
+<rect x="17.8" y="19.349999999999998" width="0.6" height="0.6" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>急诊留观北走廊 · 31 个部件</title><path d="M53.65000,5.38000L53.65000,5.83200L6.13000,5.83200L6.13000,8.58000L9.83000,8.58000L9.83000,8.15200L10.01000,8.15200L10.01000,7.97000L21.43000,7.97000L21.43000,8.23000L20.53000,8.23000L20.53000,8.58000L23.87000,8.58000L23.87000,8.15200L24.04800,8.15200L24.04800,7.97000L27.54800,7.97000L27.54800,8.15200L27.73000,8.15200L27.73000,8.58000L33.80000,8.58000L33.80000,8.15200L33.97800,8.15200L33.97800,7.97000L53.63000,7.97000L53.63000,8.21000L53.87200,8.21000L53.87200,8.58000L56.27000,8.58000L56.27000,5.75200L56.33000,5.75200L56.33000,5.38000Z" fill="url(#grid-1)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="6.915" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="9.315" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="11.715" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="14.114999999999998" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="16.515" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="18.915" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="21.314999999999998" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="23.715" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="26.115" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="28.515" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="30.915" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="33.315000000000005" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="35.715" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="38.115" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="40.515" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="42.915000000000006" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="45.315000000000005" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="47.715" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="50.115" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="52.515" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="54.915000000000006" y="6.83" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="8.415" y="7.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="12.915" y="7.13" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="17.715" y="7.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="22.515" y="7.13" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="27.315" y="7.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="32.115" y="7.13" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="37.215" y="7.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="42.015" y="7.13" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="46.515" y="7.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊留观北走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="51.315000000000005" y="7.13" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>急诊电梯走廊 · 4 个部件</title><path d="M6.13000,8.58000L6.13000,13.85000L6.52200,13.85000L6.52200,14.33000L9.10800,14.33000L9.10800,13.54800L9.83000,13.54800L9.83000,13.05000L9.73500,13.05000L9.73500,11.57000L9.83000,11.57000L9.83000,10.21000L9.73500,10.21000L9.73500,8.73000L9.83000,8.73000L9.83000,8.58000Z" fill="url(#grid-2)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>急诊电梯走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="8.79" y="-8.13" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊电梯走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="10.889999999999999" y="-8.13" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊电梯走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="13.29" y="-8.13" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊电梯走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="9.99" y="-7.83" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>EICU西侧走廊 · 12 个部件</title><path d="M6.52200,14.33000L6.52200,14.53000L6.13200,14.53000L6.13000,20.25000L5.95000,20.25000L5.91200,20.83800L5.91400,22.56200L6.13200,22.56200L6.13000,33.02000L8.95000,33.02000L8.95000,32.83000L8.74800,32.83000L8.74800,32.65000L8.57000,32.65000L8.57000,23.73800L8.46800,23.73800L8.46800,18.86200L8.57000,18.86200L8.57000,16.64000L8.81200,16.64000L8.81200,16.46000L8.95000,16.46000L8.95000,14.33000Z" fill="url(#grid-3)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="15.565" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="17.365" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="19.765" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="22.165" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="24.564999999999998" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="26.965" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="29.365" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="31.764999999999997" y="-7.5" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="16.465" y="-7.2" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="21.265" y="-7.2" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="25.765" y="-7.2" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU西侧走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="30.565" y="-7.2" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>EICU及医生办公室南走廊 · 12 个部件</title><path d="M8.95000,33.02000L6.13000,33.02000L6.13000,35.27000L14.56000,35.27000L14.56000,35.21500L15.64000,35.21500L15.64000,35.27000L23.87000,35.27000L23.87000,32.55000L21.43000,32.55000L21.43000,32.65000L21.24800,32.65000L21.24800,32.83000L8.95000,32.83000Z" fill="url(#grid-4)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="7.34" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="9.44" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="11.54" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="13.639999999999999" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="15.739999999999998" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="17.84" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="19.939999999999998" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="22.04" y="33.85" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="8.54" y="34.15" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="12.74" y="34.15" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="16.94" y="34.15" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU及医生办公室南走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="21.14" y="34.15" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>医生办公室与病房之间走廊 · 16 个部件</title><path d="M21.19000,8.58000L21.19000,10.55000L21.24800,10.55000L21.24800,10.73000L21.43000,10.73000L21.43000,32.55000L23.87000,32.55000L23.87000,16.85000L24.04800,16.85000L24.04800,16.67000L24.09000,16.67000L24.09000,14.53000L24.04800,14.53000L24.04800,14.34800L23.87000,14.34800L23.87000,8.58000Z" fill="url(#grid-5)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="9.754999999999999" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="11.854999999999999" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="13.955" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="16.055" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="18.154999999999998" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="20.255" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="22.355" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="24.455" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="26.555" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="28.654999999999998" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="30.755" y="-22.79" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="10.955" y="-22.49" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="15.155" y="-22.49" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="19.355" y="-22.49" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="23.555" y="-22.49" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>医生办公室与病房之间走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="27.755000000000003" y="-22.49" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>留观与病房连接走廊 · 4 个部件</title><path d="M27.73000,8.58000L27.73000,13.54800L28.09000,13.54800L28.09000,14.53000L27.58000,14.53000L27.58000,15.53000L30.98000,15.53000L30.98000,8.58000Z" fill="url(#grid-6)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>留观与病房连接走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="9.094999999999999" y="-29.43" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>留观与病房连接走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="11.495" y="-29.43" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>留观与病房连接走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="13.895" y="-29.43" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>留观与病房连接走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="10.594999999999999" y="-29.13" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>急诊病房主走廊 · 23 个部件</title><path d="M27.58000,14.53000L24.09000,14.53000L24.09000,16.67000L51.23000,16.66900L51.23000,14.09000L50.32000,14.09000L49.88000,14.53000L33.97800,14.53000L33.97800,14.34800L33.80000,14.34800L33.80000,14.09000L30.98000,14.09000L30.98000,15.53000L27.58000,15.53000Z M10.55200,14.45000L10.73200,14.45000L10.75500,16.81500L10.87800,16.69400L11.17500,16.99000L16.42700,16.99000L16.67000,16.74700L16.67000,14.53000L13.09200,14.53000L13.09200,14.34800L12.90800,14.34800L12.90800,14.09000L10.09000,14.09000L10.09000,14.27000L10.55200,14.27000Z M10.47200,16.64000L10.47200,14.53000L10.05000,14.53000L10.05000,16.46000L10.09000,16.46000L10.09000,16.64000Z M16.93000,16.29900L16.93000,16.67000L21.17000,16.67000L21.17000,14.53000L16.93000,14.53000Z" fill="url(#grid-7)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="12.489999999999998" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="14.59" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="17.29" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="18.79" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="20.29" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="25.09" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="26.89" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="31.39" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="33.49" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="35.59" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="37.690000000000005" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="39.790000000000006" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="41.89" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="43.99" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="46.09" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="48.190000000000005" y="15.389999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="13.69" y="15.69" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="26.290000000000003" y="15.69" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="30.490000000000002" y="15.69" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="34.690000000000005" y="15.69" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="38.89" y="15.69" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 回风 · 0.3 × 0.3 m</title>
+<rect x="43.09" y="15.69" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>急诊病房主走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="47.29" y="15.69" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>东侧斜走廊 · 3 个部件</title><path d="M56.16600,12.47600L55.66300,11.97300L55.16200,12.47600Z M51.23000,15.32000L52.45800,16.54800L52.67000,16.33600L52.67000,14.59700L55.48100,11.79100L53.87200,10.18200L53.87200,10.46600L53.68500,10.46600L53.81900,10.59800L53.36000,11.05900L53.22900,10.92800L53.22800,11.18500L50.32000,14.09000L51.23000,14.09000Z" fill="url(#grid-8)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(-45.0)">
+<g><title>东侧斜走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="26.64285" y="46.794819000000004" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>东侧斜走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="29.042849999999998" y="46.794819000000004" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>东侧斜走廊 · 送风 · 0.3 × 0.3 m</title>
+<rect x="28.142850000000003" y="47.094819" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>东端留观连接走廊 · 1 个部件</title><path d="M55.04000,11.35000L55.92300,11.35000L56.04200,11.23100L56.16100,11.35000L56.27000,11.35000L56.27000,8.58000L53.87200,8.58000L53.87200,10.18200Z" fill="url(#grid-9)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>东端留观连接走廊 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="9.33" y="-55.19" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>东端北侧前室 · 1 个部件</title><path d="M56.33000,5.38000L56.33000,5.75200L56.45000,5.75200L56.45000,5.57000L56.90000,5.57000L56.90000,3.43100L53.20000,3.43000L53.20000,4.85000L53.65000,4.85000L53.65000,5.38000Z" fill="url(#grid-10)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(90.0)">
+<g><title>东端北侧前室 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="4.415" y="-55.199999999999996" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>护士站 · 【急诊交通核】 · 1 个部件</title><path d="M56.90000,5.57000L57.56600,5.57000L57.56800,3.43100L56.90000,3.43100Z" fill="url(#grid-11)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>护士站 · 【急诊交通核】 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="57.0795" y="4.350499999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>护士站 · 【急诊交通核】 · 5 个部件</title><path d="M30.98000,8.58000L30.98000,14.09000L33.80000,14.09000L33.80000,8.58000Z" fill="url(#grid-12)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>护士站 · 【急诊交通核】 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="32.235446" y="9.834999999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>护士站 · 【急诊交通核】 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="32.235446" y="12.235" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>护士站 · 【急诊交通核】 · 送风 · 0.3 × 0.3 m</title>
+<rect x="31.635446" y="11.035" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>护士站 · 【急诊交通核】 · 回风 · 0.3 × 0.3 m</title>
+<rect x="32.835446000000005" y="11.035" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>护士站 · 【急诊交通核】 · 新风 · 0.3 × 0.3 m</title>
+<rect x="32.235446" y="11.035" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>护士站 · 【急诊交通核】 · 1 个部件</title><path d="M8.95000,14.33000L8.95000,16.46000L10.05000,16.46000L10.05000,14.53000L9.10800,14.53000L9.10800,14.33000Z" fill="url(#grid-13)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>护士站 · 【急诊交通核】 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="9.35" y="15.35" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>护士站 · 【急诊交通核】 · 1 个部件</title><path d="M21.19000,8.58000L20.53000,8.58000L20.53000,10.55000L21.19000,10.55000Z" fill="url(#grid-14)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>护士站 · 【急诊交通核】 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="20.715" y="9.41" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>EICU · 护士站 · 23 个部件</title><path d="M0.32000,39.28000L0.32000,39.44000L3.47000,39.44000L3.47000,27.29000L3.59200,27.29000L3.59200,27.17000L5.87000,27.17100L5.87000,23.04000L5.65000,23.04000L5.64800,20.43400L5.00200,20.43400L5.00200,20.25000L4.82000,20.25000L4.82000,18.83200L0.32000,18.83200L0.32000,18.94200L-0.15800,18.94200L-0.15800,18.83200L-1.64000,18.83200L-1.64000,39.44000L-0.15800,39.44000L-0.15800,39.28000Z M-0.15800,35.27000L0.32000,35.27000L0.32000,35.74800L-0.15800,35.74800Z M0.32000,29.83000L-0.15800,29.83000L-0.15800,29.35200L0.32000,29.35200Z M0.32000,23.04000L-0.15800,23.04000L-0.15800,22.56200L0.32000,22.56200Z" fill="url(#grid-15)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="20.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="23.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="26.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="29.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="32.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="35.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="-0.885" y="38.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="20.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="23.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="26.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="29.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="32.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="35.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="2.115" y="38.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="5.115" y="23.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="5.115" y="26.136" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 送风 · 0.6 × 0.6 m</title>
+<rect x="-0.285" y="21.336" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 回风 · 0.6 × 0.6 m</title>
+<rect x="3.915" y="21.936" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 送风 · 0.6 × 0.6 m</title>
+<rect x="0.315" y="28.535999999999998" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 回风 · 0.6 × 0.6 m</title>
+<rect x="2.7150000000000003" y="27.936" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 送风 · 0.6 × 0.6 m</title>
+<rect x="-0.285" y="36.336000000000006" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 回风 · 0.6 × 0.6 m</title>
+<rect x="2.7150000000000003" y="36.336000000000006" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 护士站 · 新风 · 0.6 × 0.6 m</title>
+<rect x="1.515" y="27.936" width="0.6" height="0.6" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>风机房 · 7 个部件</title><path d="M24.50400,43.64000L24.50400,43.47800L24.99300,43.47800L27.43800,41.03300L27.44000,39.76200L27.27800,39.76200L27.27800,39.28000L27.44000,39.28000L27.44000,35.74800L27.27400,35.74800L27.27400,35.53000L21.43000,35.53000L21.43000,43.17200L21.43000,43.64000Z" fill="url(#grid-16)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="22.335" y="35.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="22.335" y="38.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="22.335" y="41.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="25.335" y="35.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="25.335" y="38.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="25.335" y="41.684000000000005" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>风机房 · 排风 · 0.6 × 0.6 m</title>
+<rect x="24.134999999999998" y="37.484" width="0.6" height="0.6" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>5人间 · 7 个部件</title><path d="M25.44800,17.74800L25.44800,17.93200L24.13000,17.93200L24.13000,22.63400L27.16000,22.63400L27.16000,22.24800L28.04000,22.24800L28.04000,22.63400L31.07000,22.63400L31.07000,16.93000L25.63000,16.93000L25.63000,17.74800Z" fill="url(#grid-17)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>5人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="25.2" y="18.282024" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="25.2" y="21.282024" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="28.2" y="18.282024" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="28.2" y="21.282024" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 送风 · 0.6 × 0.6 m</title>
+<rect x="27.0" y="18.282024" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 回风 · 0.6 × 0.6 m</title>
+<rect x="27.0" y="20.682024" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>5人间 · 新风 · 0.6 × 0.6 m</title>
+<rect x="27.599999999999998" y="19.482024" width="0.6" height="0.6" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>病员电梯厅 · 合用前室 · 5 个部件</title><path d="M38.89000,13.54800L38.89000,14.21000L42.92600,14.21000L42.92600,12.63400L43.08200,12.63400L43.08200,11.73500L42.92600,11.73500L42.92600,10.35500L43.08200,10.35500L43.08200,9.90000L43.31800,9.90000L43.31800,9.65600L45.43800,9.65600L45.43800,8.29000L38.50600,8.29000L38.48500,10.08200L38.48500,13.54800Z" fill="url(#grid-18)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>病员电梯厅 · 合用前室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="40.15675" y="8.849777999999999" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>病员电梯厅 · 合用前室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="40.15675" y="11.849777999999999" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>病员电梯厅 · 合用前室 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="43.15675" y="8.849777999999999" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>病员电梯厅 · 合用前室 · 送风 · 0.6 × 0.6 m</title>
+<rect x="41.356750000000005" y="9.449777999999998" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>病员电梯厅 · 合用前室 · 回风 · 0.6 × 0.6 m</title>
+<rect x="41.356750000000005" y="12.449777999999998" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 7 个部件</title><path d="M61.78800,7.97000L61.78800,8.15200L61.88800,8.15200L61.88800,10.37000L65.85800,10.37000L65.85800,6.76000L65.17800,6.76000L65.17800,6.52200L64.94000,6.52200L64.94000,5.83200L64.57800,5.83200L64.57800,5.47000L63.16600,5.47000L63.16600,5.65000L62.92600,5.65000L62.92600,5.83000L56.53000,5.83000L56.53000,7.30200L56.53000,7.97000Z" fill="url(#grid-19)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="57.8935" y="6.12" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="60.8935" y="6.12" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="63.8935" y="6.12" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.6 × 0.6 m</title>
+<rect x="63.8935" y="9.12" width="0.6" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.6 × 0.6 m</title>
+<rect x="59.6935" y="6.12" width="0.6" height="0.6" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.6 × 0.6 m</title>
+<rect x="62.093500000000006" y="9.12" width="0.6" height="0.6" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.6 × 0.6 m</title>
+<rect x="62.093500000000006" y="7.32" width="0.6" height="0.6" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>4人间 · 7 个部件</title><path d="M64.94000,14.86000L64.57800,14.86000L64.57800,14.18000L65.85800,14.24000L65.85800,10.63000L60.13000,10.63000L60.13000,14.18000L60.45000,14.18000L60.45000,15.44000L60.94800,15.44000L64.94000,15.44000Z" fill="url(#grid-20)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>4人间 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="61.194" y="11.685" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="61.194" y="14.084999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="63.594" y="11.685" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="63.594" y="14.084999999999999" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="62.694" y="11.685" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="62.694" y="14.084999999999999" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>4人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="62.694" y="12.885" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>抢救 · 2 个部件</title><path d="M11.17500,16.99000L11.42400,17.23900L11.49200,17.17100L13.45700,19.13600L13.39200,19.20100L13.80200,19.61700L16.42700,16.99000Z" fill="url(#grid-21)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>抢救 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="14.850705" y="17.829866000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>抢救 · 送风 · 0.3 × 0.3 m</title>
+<rect x="13.650705" y="17.529866000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>污物暂存 · 4 个部件</title><path d="M0.37400,3.46000L0.37400,3.67200L-0.15400,3.67200L-0.15400,3.46000L-1.64000,3.46000L-1.64000,6.47000L5.87000,6.47000L5.81000,5.05000L5.81000,3.46000Z M0.37400,5.80600L-0.15400,5.80600L-0.15400,5.27800L0.37400,5.27800Z" fill="url(#grid-22)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>污物暂存 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="-0.43499999999999994" y="4.8149999999999995" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物暂存 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="1.9650000000000003" y="4.8149999999999995" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物暂存 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="4.364999999999999" y="4.8149999999999995" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物暂存 · 排风 · 0.3 × 0.3 m</title>
+<rect x="1.9650000000000003" y="4.215" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>新风 · 机房 · 5 个部件</title><path d="M60.34000,0.43800L60.34000,1.12000L60.13000,1.12000L60.13000,3.24800L59.95000,3.24800L59.95000,3.43000L57.83100,3.43000L57.83200,5.57000L59.51000,5.57000L59.51000,4.85000L60.48800,4.85000L60.48800,5.57000L62.84600,5.57000L62.84600,-1.04000L60.13000,-1.04000L60.13000,0.43800Z" fill="url(#grid-23)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>新风 · 机房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="58.988528" y="4.365" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>新风 · 机房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="61.388528" y="-0.435" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>新风 · 机房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="61.388528" y="1.965" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>新风 · 机房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="61.388528" y="4.365" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>新风 · 机房 · 排风 · 0.3 × 0.3 m</title>
+<rect x="60.488528" y="0.46499999999999997" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>避难间 · 配餐 · 6 个部件</title><path d="M38.89000,4.85000L38.89000,5.56900L41.87000,5.57000L41.87000,-1.04000L41.43800,-1.04000L41.43800,-0.78200L38.95800,-0.78200L38.95800,-1.04000L38.53000,-1.04000L38.53000,0.43800L38.74200,0.43800L38.74200,1.12000L38.53000,1.12000L38.53000,3.37800L38.53000,4.85000Z" fill="url(#grid-24)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>避难间 · 配餐 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="40.04955" y="-0.4345" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>避难间 · 配餐 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="40.04955" y="1.9654999999999998" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>避难间 · 配餐 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="40.04955" y="4.3655" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>避难间 · 配餐 · 送风 · 0.3 × 0.3 m</title>
+<rect x="39.149550000000005" y="1.9655" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>避难间 · 配餐 · 回风 · 0.3 × 0.3 m</title>
+<rect x="40.94955" y="1.9655" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>避难间 · 配餐 · 新风 · 0.3 × 0.3 m</title>
+<rect x="40.04955" y="2.8655" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>器械室 · 避难间 · 6 个部件</title><path d="M37.90800,5.56900L37.90800,4.85000L38.27000,4.85000L38.27000,1.12000L38.06000,1.12000L38.06000,0.43800L38.27000,0.43800L38.27000,-1.04000L37.84000,-1.04000L37.84000,-0.78200L35.36000,-0.78200L35.36000,-1.04000L34.93000,-1.04000L34.93200,1.12000L34.96000,5.57000Z" fill="url(#grid-25)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>器械室 · 避难间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="36.45" y="-0.4345" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>器械室 · 避难间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="36.45" y="1.9654999999999998" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>器械室 · 避难间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="36.45" y="4.3655" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>器械室 · 避难间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="35.550000000000004" y="1.9655" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>器械室 · 避难间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="37.35" y="1.9655" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>器械室 · 避难间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="36.45" y="2.8655" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>隔离 · 5 个部件</title><path d="M-0.15800,18.46000L0.32000,18.46000L0.32000,18.57200L3.47000,18.57000L3.47000,14.81200L0.32000,14.81200L0.32000,15.03000L-0.15800,15.03000L-0.15800,14.81200L-1.64000,14.81200L-1.64000,18.57200L-0.15800,18.57200Z" fill="url(#grid-26)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>隔离 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="-0.585" y="16.541" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>隔离 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="1.8150000000000002" y="16.541" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>隔离 · 送风 · 0.3 × 0.3 m</title>
+<rect x="0.615" y="15.641" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>隔离 · 回风 · 0.3 × 0.3 m</title>
+<rect x="0.615" y="17.441000000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>隔离 · 新风 · 0.3 × 0.3 m</title>
+<rect x="0.9149999999999999" y="16.541" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>3人间 · 5 个部件</title><path d="M52.37600,22.24800L52.67000,22.24800L52.67000,16.93100L49.33000,16.93000L49.33000,22.63400L52.23900,22.63400L52.37600,22.63400Z" fill="url(#grid-27)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="50.7" y="18.282" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="50.7" y="20.682" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="50.1" y="19.782" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="51.6" y="19.782" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="50.7" y="19.782" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>3人间 · 5 个部件</title><path d="M34.35200,22.24800L34.67000,22.24800L34.67000,16.93100L31.33000,16.93000L31.33000,22.63400L34.24400,22.63400L34.35200,22.63400Z" fill="url(#grid-28)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="32.7" y="18.281962" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="32.7" y="20.681962" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="32.1" y="19.781962" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="33.6" y="19.781962" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="32.7" y="19.781962" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>3人间 · 5 个部件</title><path d="M45.15400,22.63400L45.15400,22.24800L45.47000,22.24800L45.47000,16.93000L42.13000,16.93000L42.13000,22.63400Z" fill="url(#grid-29)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="43.5" y="18.282" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="43.5" y="20.682" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="42.9" y="19.782" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="44.4" y="19.782" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="43.5" y="19.782" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>3人间 · 5 个部件</title><path d="M41.87000,16.93000L38.53600,16.93100L38.53600,22.24800L38.83800,22.24800L38.83800,22.63400L40.23800,22.63400L41.87000,22.63400Z" fill="url(#grid-30)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="40.203" y="18.282" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="40.203" y="20.682" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="39.303000000000004" y="19.782" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="40.803000000000004" y="19.782" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="39.903" y="19.782" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>3人间 · 5 个部件</title><path d="M35.23200,22.24800L35.23200,22.63400L37.95800,22.63400L37.95800,22.24800L38.27600,22.24800L38.27600,16.93100L34.92400,16.93000L34.92400,22.24800Z" fill="url(#grid-31)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="36.45" y="18.282" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="36.45" y="20.682" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="35.550000000000004" y="19.782" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="37.35" y="19.782" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>3人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="36.45" y="19.782" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M59.87000,15.47000L59.87000,9.89200L56.53100,9.89200L56.53000,11.37400L56.53000,15.47000Z" fill="url(#grid-32)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="58.1995" y="11.181042999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="58.1995" y="13.581043" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="57.2995" y="12.381043" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="58.7995" y="12.381043" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="57.8995" y="12.381043" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>治疗室 · 5 个部件</title><path d="M27.47000,9.23200L26.15200,9.23200L26.15200,9.04800L25.97000,9.04800L25.97000,8.23000L24.13000,8.23000L24.13000,14.27000L27.10800,14.26900L27.10800,13.54800L27.47000,13.54800Z" fill="url(#grid-33)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>治疗室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.650000000000002" y="9.749998999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.650000000000002" y="12.149999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 送风 · 0.3 × 0.3 m</title>
+<rect x="24.75" y="10.949999" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 回风 · 0.3 × 0.3 m</title>
+<rect x="26.55" y="10.949999" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 新风 · 0.3 × 0.3 m</title>
+<rect x="25.650000000000002" y="10.949999" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M45.73000,22.24800L46.03600,22.24800L46.03600,22.63400L49.07000,22.63400L49.07000,17.93200L47.75000,17.93200L47.75000,17.74800L47.57000,17.74800L47.57000,16.93000L47.20800,16.93100L45.73000,16.93100Z" fill="url(#grid-34)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="47.4" y="18.2825" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="47.4" y="20.6825" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="46.5" y="19.782500000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="48.0" y="19.782500000000002" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="47.1" y="19.782500000000002" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>EICU · 准备 · 5 个部件</title><path d="M5.65000,39.28000L6.13200,39.28000L6.13200,39.44000L8.57000,39.44000L8.51500,35.53000L6.13200,35.53000L6.13000,36.15000L5.95000,36.15000L5.95000,36.32800L4.37000,36.32800L4.37000,36.44800L3.73100,36.44800L3.73000,39.44000L5.65000,39.44000Z" fill="url(#grid-35)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>EICU · 准备 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="4.65" y="37.334" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 准备 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="7.05" y="37.334" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 准备 · 送风 · 0.3 × 0.3 m</title>
+<rect x="5.85" y="36.434000000000005" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 准备 · 回风 · 0.3 × 0.3 m</title>
+<rect x="5.85" y="38.234" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>EICU · 准备 · 新风 · 0.3 × 0.3 m</title>
+<rect x="5.85" y="37.334" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>污洗 · 晾晒 · 4 个部件</title><path d="M6.49200,5.15000L6.49200,5.56900L9.16000,5.57000L9.16000,4.85000L9.29600,4.85000L9.26000,0.16000L6.49200,0.16000L6.49200,0.51800L6.13000,0.51800L6.13000,3.62200L6.13000,5.15000Z" fill="url(#grid-36)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>污洗 · 晾晒 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="7.563" y="1.365" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污洗 · 晾晒 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="8.763" y="4.965" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污洗 · 晾晒 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="6.3629999999999995" y="3.765" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污洗 · 晾晒 · 排风 · 0.3 × 0.3 m</title>
+<rect x="6.963" y="1.365" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M52.67000,5.56900L52.67000,0.62200L49.33000,0.62200L49.33000,5.57000Z" fill="url(#grid-37)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="50.85" y="1.5949659999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="50.85" y="3.994966" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="49.95" y="3.094966" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="51.75" y="3.094966" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="50.85" y="3.094966" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M49.07000,0.62200L45.93800,0.62200L45.93800,1.22200L45.73000,1.22200L45.73000,4.85000L46.09000,4.85000L46.09000,5.56900L47.49400,5.57000L49.07000,5.57000Z" fill="url(#grid-38)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="47.25" y="1.595" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="47.25" y="3.995" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="46.35" y="3.095" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="48.15" y="3.095" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="47.25" y="3.095" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M45.47000,4.85000L45.47000,1.22200L45.26000,1.22200L45.26000,0.62200L42.13000,0.62200L42.13000,5.57000L45.10800,5.56900L45.10800,4.85000Z" fill="url(#grid-39)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="43.5" y="1.594963" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="43.5" y="3.9949630000000003" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="42.9" y="2.794963" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="44.4" y="2.794963" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="43.5" y="2.794963" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>抢救室 · 5 个部件</title><path d="M33.97800,4.85000L34.67000,4.85000L34.67000,1.12000L34.25000,1.12000L34.25000,0.62200L31.33000,0.62200L31.33000,5.56900L32.91000,5.57000L33.97800,5.57000Z" fill="url(#grid-40)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>抢救室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="33.0" y="1.5945" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>抢救室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="33.0" y="3.9945000000000004" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>抢救室 · 送风 · 0.3 × 0.3 m</title>
+<rect x="32.1" y="2.7945" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>抢救室 · 回风 · 0.3 × 0.3 m</title>
+<rect x="33.6" y="2.7945" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>抢救室 · 新风 · 0.3 × 0.3 m</title>
+<rect x="32.7" y="2.7945" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 5 个部件</title><path d="M56.59800,19.18000L56.63900,19.13900L56.65000,19.12800L56.50300,18.98000L56.27000,18.98000L56.27000,14.45800L54.30800,14.45800L54.30800,14.36200L54.21200,14.36200L54.21200,13.42100L53.65000,13.98300L53.65000,15.06400L52.92700,15.06400L52.92400,19.10900L56.22000,19.11200L56.22000,19.41400L56.29400,19.48800Z" fill="url(#grid-41)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="54.601454000000004" y="14.997876999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="54.601454000000004" y="17.397876999999998" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="53.701454" y="16.497877000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="55.501454" y="16.497877000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 新风 · 0.3 × 0.3 m</title>
+<rect x="54.601454000000004" y="16.497877000000003" width="0.3" height="0.3" fill="#abd29e" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>汇流排 · 2 个部件</title><path d="M17.23000,39.44000L20.94800,39.44000L20.94800,39.28000L21.17000,39.28000L21.17000,35.74800L20.94800,35.74800L20.94800,35.53000L18.28600,35.53000L17.23000,35.53000Z" fill="url(#grid-42)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>汇流排 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="18.9" y="37.334" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>汇流排 · 排风 · 0.3 × 0.3 m</title>
+<rect x="19.200000000000003" y="36.434000000000005" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 3 个部件</title><path d="M56.27000,-1.04000L52.92400,-1.04000L52.92400,0.43800L53.35000,0.43800L53.35000,1.22200L52.92400,1.22200L52.92400,3.17000L54.76000,3.16900L56.27000,3.17000Z" fill="url(#grid-43)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="54.447" y="-0.28500000000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="54.447" y="2.115" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="54.447" y="0.31500000000000006" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 4 个部件</title><path d="M20.83800,4.85000L20.83800,5.56900L23.87000,5.57000L23.87000,1.41400L20.53000,1.41400L20.53000,4.85000Z" fill="url(#grid-44)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="22.05" y="1.9909999999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="22.05" y="4.391" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="21.150000000000002" y="3.1910000000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="22.950000000000003" y="3.1910000000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 4 个部件</title><path d="M31.07000,1.41400L27.73000,1.41400L27.73000,4.85000L28.09000,4.85000L28.09000,5.57000L30.88200,5.57000L31.07000,5.57000Z" fill="url(#grid-45)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="29.25" y="1.9909999999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="29.25" y="4.391" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="28.35" y="3.1910000000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="30.150000000000002" y="3.1910000000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 4 个部件</title><path d="M27.47000,4.85000L27.47000,1.41400L24.13000,1.41400L24.13000,5.57000L27.10800,5.56900L27.10800,4.85000Z" fill="url(#grid-46)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.5" y="1.990963" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.5" y="4.390963" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="24.900000000000002" y="3.4909630000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="26.400000000000002" y="3.4909630000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>UPS · 3 个部件</title><path d="M20.97000,29.35600L21.17000,29.35600L21.16900,26.48800L16.78000,26.48800L16.78000,29.35600L16.83800,29.35600L16.83800,29.57000L20.97000,29.57000Z" fill="url(#grid-47)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>UPS · 灯板 · 0.6 × 0.3 m</title>
+<rect x="17.469964" y="27.879" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>UPS · 灯板 · 0.6 × 0.3 m</title>
+<rect x="19.869964" y="27.879" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>UPS · 排风 · 0.3 × 0.3 m</title>
+<rect x="18.969964" y="27.279" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>2人间 · 4 个部件</title><path d="M20.27000,4.85000L20.27000,1.41400L16.96000,1.41400L16.96000,4.85000L17.34200,4.85000L17.34200,5.57000L19.95800,5.56900L19.95800,4.85000Z" fill="url(#grid-48)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="18.315" y="1.9909999999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="18.315" y="4.391" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="17.715" y="3.1910000000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>2人间 · 回风 · 0.3 × 0.3 m</title>
+<rect x="19.215" y="3.1910000000000003" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>主任 · 4 个部件</title><path d="M16.68400,26.23400L21.17000,26.23400L21.17000,25.25000L20.94800,25.25000L20.94800,24.77200L21.17000,24.77200L21.16900,23.23000L16.78000,23.23000L16.83800,25.19800L16.68400,25.19800Z" fill="url(#grid-49)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>主任 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="17.427" y="24.582" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>主任 · 灯板 · 0.6 × 0.3 m</title>
+<rect x="19.826999999999998" y="24.582" width="0.6" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>主任 · 送风 · 0.3 × 0.3 m</title>
+<rect x="18.927000000000003" y="23.982000000000003" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>主任 · 回风 · 0.3 × 0.3 m</title>
+<rect x="18.927000000000003" y="25.182000000000002" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 2 个部件</title><path d="M-1.35400,10.37000L-1.35400,8.98200L-1.25000,8.98200L-1.25000,10.37000L-0.25600,10.37000L-0.25600,8.98200L-0.15200,8.98200L-0.15200,10.37000L0.84200,10.37000L0.84200,8.98200L0.95200,8.98200L0.95200,10.37000L1.94600,10.37000L1.97000,6.73000L-1.64000,6.73000L-1.64000,7.27100L-1.64000,10.37000Z" fill="url(#grid-50)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="0.015435000000000004" y="8.4" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="0.015435000000000004" y="7.5" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 2 个部件</title><path d="M0.95200,12.01600L0.84200,12.01600L0.84200,10.63100L-0.15200,10.63100L-0.15200,12.01600L-0.25600,12.01600L-0.25600,10.63100L-1.25000,10.63200L-1.25000,12.01600L-1.35400,12.01600L-1.35400,10.63200L-1.64000,10.63000L-1.64000,14.27000L-0.15400,14.27000L-0.15400,14.00200L0.37400,14.00200L0.37400,14.27000L1.97000,14.27000L1.94600,10.63000L0.95200,10.63100Z" fill="url(#grid-51)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="0.015500000000000014" y="12.300039" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="0.015500000000000014" y="11.400039" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>值班 · 3 个部件</title><path d="M9.04800,39.28000L9.04800,39.44000L11.87000,39.44000L11.86800,35.53000L9.04800,35.53000L9.04800,35.74800L8.88300,35.74800L8.88300,36.75100L8.83000,36.75100L8.83000,39.28000Z" fill="url(#grid-52)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>值班 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="10.2" y="37.185" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>值班 · 送风 · 0.3 × 0.3 m</title>
+<rect x="9.6" y="37.185" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>值班 · 回风 · 0.3 × 0.3 m</title>
+<rect x="10.799999999999999" y="37.185" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M47.55000,8.29000L45.76000,8.29000L45.76000,11.67200L47.55000,11.67200Z" fill="url(#grid-53)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="46.509773" y="9.831" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="45.909773" y="9.831" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>库房 · 4 个部件</title><path d="M13.17400,14.27000L14.87000,14.27000L14.87000,8.23100L13.65100,8.23000L13.17400,8.23000Z" fill="url(#grid-54)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>库房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="13.872" y="9.750295999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="13.872" y="12.150295999999999" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 送风 · 0.3 × 0.3 m</title>
+<rect x="13.572" y="10.950296" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 回风 · 0.3 × 0.3 m</title>
+<rect x="14.171999999999999" y="10.950296" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>办公 · 3 个部件</title><path d="M15.61000,39.44000L16.97000,39.44000L16.97000,35.53000L14.64000,35.58300L14.64000,35.74800L14.53000,35.74800L14.53000,39.28000L14.64000,39.31900L15.61000,39.31900Z" fill="url(#grid-55)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>办公 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="15.6" y="37.185" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>办公 · 送风 · 0.3 × 0.3 m</title>
+<rect x="15.0" y="37.185" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>办公 · 回风 · 0.3 × 0.3 m</title>
+<rect x="16.200000000000003" y="37.185" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>被服 · 3 个部件</title><path d="M19.91200,14.27000L19.91200,13.54800L20.89000,13.54800L20.89000,14.27000L21.17000,14.27000L21.16700,10.81000L18.28000,10.81000L18.28000,14.27000Z" fill="url(#grid-56)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>被服 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="19.575000000000003" y="12.239999999999998" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>被服 · 送风 · 0.3 × 0.3 m</title>
+<rect x="18.975" y="12.24" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>被服 · 回风 · 0.3 × 0.3 m</title>
+<rect x="20.175" y="12.24" width="0.3" height="0.3" fill="#aebcc6" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>污物电梯厅 · 合用前室 · 2 个部件</title><path d="M13.09400,4.53900L13.09400,3.05900L13.24800,3.05900L13.24800,2.83000L9.55600,2.83000L9.55600,4.85000L10.04000,4.85000L10.04000,5.40000L13.25000,5.40000L13.25000,4.53900Z" fill="url(#grid-57)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>污物电梯厅 · 合用前室 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="11.253" y="3.9652499999999997" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物电梯厅 · 合用前室 · 排风 · 0.3 × 0.3 m</title>
+<rect x="11.253" y="3.36525" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>治疗室 · 3 个部件</title><path d="M3.73000,31.67000L5.87000,31.67000L5.87000,29.83000L5.65000,29.83000L5.65000,29.35200L5.87000,29.35200L5.87000,27.43000L4.80600,27.43000L3.73000,27.43000Z" fill="url(#grid-58)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>治疗室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="4.6505" y="28.05" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="4.6505" y="30.45" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>治疗室 · 送风 · 0.3 × 0.3 m</title>
+<rect x="4.0504999999999995" y="29.55" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>库房 · 3 个部件</title><path d="M5.87000,36.06800L5.87000,35.74800L5.65000,35.74800L5.65000,35.27000L5.87000,35.27000L5.87000,31.93000L3.73100,31.93000L3.73100,33.06800L3.73000,36.06800Z" fill="url(#grid-59)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>库房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="4.6499999999999995" y="32.499" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="4.6499999999999995" y="34.899" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 送风 · 0.3 × 0.3 m</title>
+<rect x="4.05" y="33.699" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>值班 · 2 个部件</title><path d="M27.44000,31.86800L27.44000,29.83400L27.27800,29.83400L27.27800,29.35600L27.44000,29.35600L27.44000,28.33000L25.99000,28.33000L25.99000,29.79200L25.89200,29.79200L25.88600,29.89000L24.13000,29.89000L24.12800,30.55000L24.13000,31.86800Z" fill="url(#grid-60)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>值班 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.634" y="30.099" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>值班 · 送风 · 0.3 × 0.3 m</title>
+<rect x="24.734" y="30.099" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>盥洗间 · 2 个部件</title><path d="M5.87000,9.06800L5.87000,6.73000L2.23000,6.73000L2.22900,6.93200L2.23000,9.06800Z" fill="url(#grid-61)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>盥洗间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="3.8995650000000004" y="7.75" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>盥洗间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="3.8995650000000004" y="7.1499999999999995" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>盥洗间 · W3 · 2 个部件</title><path d="M5.84000,14.27000L5.87000,11.93200L2.23000,11.93200L2.22900,13.15400L2.23000,14.27000Z" fill="url(#grid-62)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>盥洗间 · W3 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="3.8995640000000003" y="12.951" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>盥洗间 · W3 · 排风 · 0.3 × 0.3 m</title>
+<rect x="3.8995640000000003" y="12.350999999999999" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 3 个部件</title><path d="M14.15800,39.28000L14.27000,39.28000L14.27000,35.74800L14.15800,35.74800L14.15800,35.53000L12.13000,35.53000L12.13000,39.44000L14.15800,39.44000Z" fill="url(#grid-63)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="13.049999999999999" y="36.135" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="13.049999999999999" y="38.535000000000004" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="13.049999999999999" y="36.735" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>值班 · 2 个部件</title><path d="M25.89600,26.50600L25.89000,26.60800L25.99000,26.60800L25.99000,28.07000L27.44000,28.07000L27.44000,25.25000L27.27800,25.25000L27.27800,24.73000L24.13000,24.73000L24.12800,25.85000L24.13000,26.51000Z" fill="url(#grid-64)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>值班 · 灯板 · 0.3 × 0.6 m</title>
+<rect x="25.634" y="25.8" width="0.3" height="0.6" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>值班 · 送风 · 0.3 × 0.3 m</title>
+<rect x="24.734" y="26.1" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>污物间 · 2 个部件</title><path d="M16.33800,13.35000L17.21400,13.35000L17.21400,14.27000L18.02000,14.27000L18.02000,11.38000L15.13000,11.38100L15.13000,14.27000L16.33800,14.27000Z" fill="url(#grid-65)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>污物间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="16.425" y="12.675051999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="16.425" y="12.075052" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>值班 · 2 个部件</title><path d="M27.44000,35.27000L27.44000,32.12800L25.99000,32.12800L25.99000,33.59000L25.89400,33.59000L25.89400,33.68800L24.13000,33.68800L24.12800,34.05000L24.13000,35.27000Z" fill="url(#grid-66)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>值班 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="25.634" y="33.849000000000004" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>值班 · 送风 · 0.3 × 0.3 m</title>
+<rect x="26.234" y="32.649" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>开水 · 2 个部件</title><path d="M59.87000,3.17000L59.87000,1.12000L56.53000,1.12000L56.53000,3.17300Z" fill="url(#grid-67)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>开水 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="58.050000000000004" y="1.996282" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>开水 · 送风 · 0.3 × 0.3 m</title>
+<rect x="58.050000000000004" y="1.396282" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>弱电间 · 2 个部件</title><path d="M20.27000,10.55000L20.27000,8.23000L17.35000,8.23000L17.35000,10.55000Z" fill="url(#grid-68)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>弱电间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="18.66" y="9.240499999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>弱电间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="18.66" y="8.6405" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>前室 · 2 个部件</title><path d="M11.63100,29.60200L11.63100,29.74800L11.83000,29.74600L11.83000,32.57000L14.08200,32.57000L14.08400,29.82400L12.07200,29.82400L12.07200,29.60200Z" fill="url(#grid-69)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>前室 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="12.806" y="31.0465" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>前室 · 送风 · 0.3 × 0.3 m</title>
+<rect x="12.206" y="31.0465" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>晾衣 · 2 个部件</title><path d="M59.65800,0.43800L59.87000,0.43800L59.87000,-1.04000L56.53000,-1.04000L56.53000,0.79800L57.65500,0.80000L59.65800,0.80000Z" fill="url(#grid-70)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>晾衣 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="58.050000000000004" y="-0.27" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>晾衣 · 送风 · 0.3 × 0.3 m</title>
+<rect x="58.050000000000004" y="-0.87" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M24.13000,24.47000L27.51200,24.47000L27.51200,23.23000L27.16000,23.23000L27.16000,22.81600L25.90400,22.81600L24.13000,22.81600Z" fill="url(#grid-71)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="25.671000000000003" y="23.492565000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="25.071" y="23.192565000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>残厕 · 2 个部件</title><path d="M3.82600,9.33400L3.82600,11.67200L5.87000,11.67200L5.87000,9.99300L5.87000,9.33400Z" fill="url(#grid-72)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>残厕 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="4.6979999999999995" y="10.353" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>残厕 · 排风 · 0.3 × 0.3 m</title>
+<rect x="4.6979999999999995" y="9.753" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>处置 · 2 个部件</title><path d="M5.65000,18.46000L5.87000,18.46000L5.87000,16.43200L3.73000,16.43200L3.73000,18.57000L4.79000,18.57000L5.65000,18.57200Z" fill="url(#grid-73)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>处置 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="4.6499999999999995" y="17.351565" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>处置 · 送风 · 0.3 × 0.3 m</title>
+<rect x="4.05" y="17.351565" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>污物间 · 2 个部件</title><path d="M16.67000,8.23000L15.13000,8.23100L15.13000,11.11900L16.67000,11.12000Z" fill="url(#grid-74)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>污物间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="15.749978" y="9.525" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>污物间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="15.749978" y="8.924999999999999" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>库房 · 2 个部件</title><path d="M10.97000,29.93200L10.97000,29.82400L10.03000,29.82400L10.03000,32.57000L11.57000,32.56900L11.57000,29.93200Z" fill="url(#grid-75)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>库房 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="10.65" y="31.0465" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>库房 · 送风 · 0.3 × 0.3 m</title>
+<rect x="10.35" y="30.4465" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M31.07000,1.23000L31.07000,-1.04000L29.26600,-1.04000L29.26600,0.60100L29.26600,1.23200Z" fill="url(#grid-76)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="30.018296000000003" y="-0.05399999999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="29.418296" y="-0.05399999999999999" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M20.06000,1.23000L20.06000,0.43800L20.27000,0.43800L20.27000,-1.04000L18.46600,-1.04000L18.46700,-0.28100L18.46600,1.23200Z" fill="url(#grid-77)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="19.218796" y="-0.053953" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="18.618796" y="-0.053953" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M27.26000,0.43800L27.47000,0.43800L27.47000,-1.04000L25.66600,-1.04000L25.66600,1.23200L27.26000,1.23000Z" fill="url(#grid-78)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="26.419500000000003" y="-0.053953" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="25.8195" y="-0.053953" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M22.32800,-1.04000L20.53000,-1.04000L20.53000,0.43800L20.74000,0.43800L20.74000,1.23000L21.74000,1.23000L22.32800,1.23200Z" fill="url(#grid-79)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="21.279500000000002" y="-0.05399999999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="20.6795" y="-0.05399999999999999" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M53.03000,24.44000L53.03000,23.23000L52.37600,23.23000L52.37600,22.81600L50.68600,22.81600L50.69100,23.16300L50.69400,24.44000Z" fill="url(#grid-80)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="51.7085" y="23.477565000000002" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="51.1085" y="23.177565" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M60.13000,10.37000L61.70600,10.37000L61.70600,8.23000L60.13000,8.23000Z" fill="url(#grid-81)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="60.768462" y="9.15" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="60.468462" y="8.549999999999999" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M58.71200,8.23000L56.53000,8.23000L56.53000,9.71000L57.18800,9.70900L58.71200,9.71000Z" fill="url(#grid-82)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="57.471000000000004" y="8.8195" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="56.871" y="8.519499999999999" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>洁具 · 2 个部件</title><path d="M2.23000,11.67200L3.57200,11.67200L3.57200,9.33400L2.36800,9.33400L2.23000,9.33400Z" fill="url(#grid-83)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>洁具 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="2.751" y="10.052" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>洁具 · 排风 · 0.3 × 0.3 m</title>
+<rect x="2.751" y="10.652" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M28.04000,22.81600L28.04000,23.23000L27.68800,23.23000L27.68800,24.44000L29.70800,24.44000L29.70800,22.81600Z" fill="url(#grid-84)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="28.549750000000003" y="23.477400000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="29.14975" y="23.177400000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M46.03600,22.81600L46.03600,23.23000L45.73000,23.23000L45.73000,24.44000L47.70800,24.44000L47.70800,22.81600Z" fill="url(#grid-85)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="46.57125" y="23.477500000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="47.17125" y="23.177500000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M34.67000,24.44000L34.67000,23.23000L34.35200,23.23000L34.35200,22.81600L32.68600,22.81600L32.69100,23.86000L32.69200,24.44000Z" fill="url(#grid-86)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="33.528" y="23.477444000000002" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="32.928000000000004" y="23.177444" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M45.47000,24.44000L45.47000,23.23000L45.15400,23.23000L45.15400,22.81600L43.49200,22.81600L43.49200,23.86000L43.49200,24.44000Z" fill="url(#grid-87)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="44.33025" y="23.477565000000002" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="43.73025" y="23.177565" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M38.53600,23.23000L38.53600,24.44000L40.50800,24.44000L40.50800,22.81600L38.83800,22.81600L38.83800,23.23000Z" fill="url(#grid-88)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="39.373705" y="23.477500000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="39.973705" y="23.177500000000002" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 2 个部件</title><path d="M38.27600,24.44000L38.27600,23.23000L37.95800,23.23000L37.95800,22.81600L36.29800,22.81600L36.30200,23.86000L36.30400,24.44000Z" fill="url(#grid-89)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="37.137" y="23.477565000000002" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>室内空间 · 送风 · 0.3 × 0.3 m</title>
+<rect x="36.537" y="23.177565" width="0.3" height="0.3" fill="#83c1be" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M23.43000,1.23200L23.43000,0.93200L23.87000,0.93200L23.87000,-1.04000L22.51000,-1.04000L22.51100,-0.28100L22.51000,1.23200Z" fill="url(#grid-90)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="23.040000000000003" y="-0.05399999999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M24.13000,0.93200L24.56800,0.93200L24.56800,1.23200L25.48400,1.23200L25.48400,-1.04000L24.13000,-1.04000Z" fill="url(#grid-91)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="24.6585" y="-0.05392999999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M33.31200,-1.04000L31.33000,-1.04000L31.33000,0.44000L32.89100,0.43800L33.30800,0.44000Z" fill="url(#grid-92)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="32.17225" y="-0.44995699999999994" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M47.71000,-1.04000L45.73000,-1.04000L45.73000,0.43800L45.93800,0.44000L47.70800,0.43800Z" fill="url(#grid-93)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="46.57125" y="-0.44995699999999994" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M52.67000,0.44000L52.67000,-1.04000L50.69400,-1.04000L50.68600,0.09100L50.68600,0.44000Z" fill="url(#grid-94)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="51.5285" y="-0.44999999999999996" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M45.47000,0.43800L45.47000,-1.04000L43.49200,-1.04000L43.49000,0.01000L43.49200,0.44000Z" fill="url(#grid-95)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="44.33025" y="-0.44999999999999996" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M56.27000,12.65800L54.97500,12.65800L54.38800,13.24500L54.38800,14.28200L55.64900,14.28200L56.27000,14.28200Z" fill="url(#grid-96)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="55.179" y="13.3195" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>W7 · 2 个部件</title><path d="M27.73000,-1.04000L27.73000,0.43800L27.93800,0.43800L27.93800,1.03200L28.16800,1.03200L28.16800,1.23200L29.09000,1.23200L29.09000,-0.28100L29.09000,-1.04000Z" fill="url(#grid-97)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>W7 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="28.259704000000003" y="-0.353995" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>W7 · 排风 · 0.3 × 0.3 m</title>
+<rect x="28.259704000000003" y="0.246005" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>倒便 · 2 个部件</title><path d="M5.87000,15.06000L5.65000,15.06000L5.65000,14.81200L3.73000,14.81200L3.73000,16.16900L4.77300,16.16900L5.87000,16.17200Z" fill="url(#grid-98)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>倒便 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="4.35" y="15.342" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>倒便 · 排风 · 0.3 × 0.3 m</title>
+<rect x="4.949999999999999" y="15.342" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M17.15200,-0.15800L17.15200,0.93200L17.37200,0.93200L17.37400,1.23200L18.29000,1.23200L18.29000,-1.04000L16.96000,-1.04000L16.96000,-0.15800Z" fill="url(#grid-99)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="17.475204" y="-0.05392999999999999" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 2 个部件</title><path d="M24.13000,28.07000L25.80800,28.07000L25.80800,26.68600L25.32200,26.68600L24.13000,26.68600Z" fill="url(#grid-100)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="24.519000000000002" y="27.228250000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="25.119" y="27.228250000000003" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 2 个部件</title><path d="M25.80800,32.12800L24.13000,32.12800L24.13000,33.51200L25.46200,33.50800L25.80800,33.50800Z" fill="url(#grid-101)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="24.519000000000002" y="32.6685" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="25.119" y="32.6685" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · W9 · 2 个部件</title><path d="M25.80800,28.33000L24.13000,28.33000L24.13000,29.71400L25.46200,29.70600L25.80800,29.70600Z" fill="url(#grid-102)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · W9 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="24.519000000000002" y="28.871000000000002" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · W9 · 排风 · 0.3 × 0.3 m</title>
+<rect x="25.119" y="28.871000000000002" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>W6 · 2 个部件</title><path d="M31.74800,23.13400L31.33000,23.13400L31.33000,24.44000L32.51000,24.44000L32.51000,22.81600L31.75000,22.81600Z" fill="url(#grid-103)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>W6 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="31.472250000000003" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>W6 · 排风 · 0.3 × 0.3 m</title>
+<rect x="32.072250000000004" y="23.478" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M49.75000,22.81600L49.74800,23.13400L49.33000,23.13400L49.33000,24.44000L50.51000,24.44000L50.51000,22.81600Z" fill="url(#grid-104)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="49.77225" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M42.13000,24.44000L43.31000,24.44000L43.31000,22.81600L42.55200,22.81600L42.55200,23.13400L42.13000,23.13400Z" fill="url(#grid-105)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="42.57175" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M41.87000,24.44000L41.87000,23.13400L41.45000,23.13400L41.45000,22.81600L40.69000,22.81600L40.68800,23.24200L40.69000,24.44000Z" fill="url(#grid-106)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="41.12925" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M31.07000,24.44000L31.07000,23.13400L30.64800,23.13400L30.64800,22.81600L29.89000,22.81600L29.88900,23.86200L29.89000,24.44000Z" fill="url(#grid-107)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="30.329250000000002" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M49.07000,24.44000L49.07000,23.13400L48.64800,23.13400L48.64800,22.81600L47.89000,22.81600L47.88900,23.86100L47.89200,24.44000Z" fill="url(#grid-108)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="48.329750000000004" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M49.33000,-1.04000L49.33000,0.44000L50.51000,0.44000L50.51400,0.01000L50.51400,-1.04000Z" fill="url(#grid-109)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="49.772204" y="-0.44999999999999996" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M43.31000,0.44000L43.31000,-1.04000L42.13000,-1.04000L42.13000,0.44000Z" fill="url(#grid-110)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="42.57175" y="-0.44996400000000003" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>W8 · 2 个部件</title><path d="M49.07000,0.44000L49.07000,-1.04000L47.89200,-1.04000L47.89200,-0.61200L47.89000,0.44000Z" fill="url(#grid-111)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>W8 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="48.329796" y="-0.75" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>W8 · 排风 · 0.3 × 0.3 m</title>
+<rect x="48.329796" y="-0.15" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>卫生间 · 2 个部件</title><path d="M34.67000,-1.04000L33.49200,-1.04000L33.49000,0.44000L34.67000,0.43800Z" fill="url(#grid-112)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>卫生间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="33.929958" y="-0.75" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+<g><title>卫生间 · 排风 · 0.3 × 0.3 m</title>
+<rect x="33.929958" y="-0.15" width="0.3" height="0.3" fill="#c6b1c5" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<g><title>室内空间 · 1 个部件</title><path d="M36.12200,24.44000L36.12200,22.81600L35.54200,22.81600L35.54000,23.13400L35.23200,23.13400L35.23200,23.23000L34.92400,23.23000L34.92400,24.44000Z" fill="url(#grid-113)" fill-rule="evenodd" stroke="#bdc9c1" stroke-width=".025"/>
+<g transform="rotate(0.0)">
+<g><title>室内空间 · 灯板 · 0.3 × 0.3 m</title>
+<rect x="35.37625" y="23.478" width="0.3" height="0.3" fill="#ffeaa2" stroke="#60796f" stroke-width=".012"/>
+</g>
+</g></g>
+<path d="M8.69200,0.12000L9.30000,0.12000L9.30000,0.11900L9.30000,-0.11800L9.30100,-0.11800L9.30100,-0.11900L8.99600,-0.11900L8.69200,-0.12000L8.69200,-0.11900L8.69100,-0.11900L8.69100,0.11900L8.69200,0.11900Z M6.67200,-0.11900L6.45200,-0.11900L6.45200,-0.11800L6.45200,0.11900L6.45200,0.12000L6.89200,0.12000L6.89200,0.11900L6.89200,-0.11900L6.89200,-0.12000Z M5.29200,3.18000L5.29200,3.42000L5.29200,3.42100L5.85000,3.42100L5.85000,3.66200L6.09000,3.66200L6.09200,3.66200L6.09200,3.30200L6.09000,3.30300L6.09000,0.47800L5.85000,0.47800L5.85000,3.17900L5.29200,3.17900Z M9.33600,0.47800L9.33600,4.89000L9.51600,4.89000L9.51600,2.79000L10.11000,2.79000L10.11000,2.61200L10.28800,2.61200L10.29000,1.45000L10.25000,1.45000L10.25000,1.24000L10.29000,1.24000L10.29200,-0.12000L9.90200,-0.12000L9.90200,0.47800L10.11000,0.47800L10.11000,1.59000L9.51600,1.59000L9.51600,0.47800Z M9.51600,2.61000L9.51600,1.71000L10.11000,1.71000L10.11000,2.61000Z M0.33400,3.18000L0.33400,3.42000L3.48800,3.42000L3.48800,3.18000Z M-1.68000,3.18000L-1.91700,3.18000L-1.91800,3.18000L-1.91800,3.42000L-1.92000,3.42000L-1.92000,3.87000L-1.68000,3.87000L-1.68000,3.86900L-1.68000,3.42000L-1.55200,3.42000L-0.11400,3.42000L-0.11400,3.18000L-1.55200,3.18000Z M6.09000,5.19000L6.09200,5.19000L6.09200,4.66100L6.09000,4.66100L6.09000,4.66000L5.85000,4.66000L5.85000,4.66100L5.85000,5.19000Z M6.45200,5.60900L6.45200,5.61000L6.45200,5.79000L6.45200,5.79100L6.54900,5.79100L6.54900,5.60900Z M9.20000,5.79000L9.20000,5.61000L7.55200,5.61000L7.55200,5.79000Z M2.01000,6.69000L2.01000,6.89200L2.01100,6.89200L2.18900,6.89200L2.19000,6.89200L2.19000,6.69000L5.91000,6.69000L5.91000,8.01000L6.09000,8.01000L6.09000,5.79200L5.91000,5.79200L5.91000,6.51000L-1.68000,6.51000L-1.68000,5.66800L-1.68100,5.66800L-1.91800,5.66800L-1.92000,5.66800L-1.92000,7.31000L-1.91800,7.31000L-1.91800,7.31100L-1.68100,7.31100L-1.68100,7.31000L-1.68000,7.31000L-1.68000,6.69000Z M10.17900,8.19000L12.94800,8.19000L12.94800,10.80000L10.05000,10.80000L10.05000,10.19000L9.87000,10.19000L9.87000,11.59000L10.05000,11.59000L10.05000,10.98000L12.94800,10.98000L12.94800,13.59000L10.05000,13.59000L10.05000,13.77000L12.94800,13.77000L12.94800,14.18000L12.94800,14.30800L12.94800,14.49000L13.13200,14.49000L13.26100,14.49000L16.37800,14.49000L16.37800,14.31000L15.09000,14.31000L15.09000,11.34200L15.18400,11.34100L15.29100,11.34100L15.29100,11.15900L15.09200,11.15900L15.09200,11.16000L15.09000,11.16000L15.09000,8.19000L15.09100,8.19000L15.09200,8.19100L15.30300,8.19100L15.30300,8.19000L15.30400,8.19000L15.30400,8.01000L15.30300,8.01000L15.30300,8.00900L14.99900,8.00900L15.00000,8.01000L14.69000,8.01000L14.69000,8.19000L14.91000,8.19000L14.91000,14.31000L13.26100,14.31000L13.13400,14.31000L13.13400,14.18000L13.13400,8.19100L13.69100,8.19100L13.69100,8.00900L13.03900,8.00900L13.04000,8.01000L10.17900,8.01000L10.05000,8.01000L9.87000,8.01000L9.87000,8.19200L9.87000,8.77000L10.05000,8.77000L10.05000,8.19200L10.05000,8.19000Z M5.91000,11.98800L6.09000,11.98800L6.09000,11.03200L5.91000,11.03200L5.91000,11.71200L3.78600,11.71200L3.78600,9.29400L5.91000,9.29400L5.91000,10.03200L6.09000,10.03200L6.09000,9.19800L6.09200,9.19900L6.09200,9.00900L6.09000,9.00900L6.09000,9.00800L5.91000,9.00800L5.91000,9.00900L5.91000,9.10800L3.33200,9.10800L3.33200,9.29400L3.61200,9.29400L3.61200,11.71200L2.19000,11.71200L2.19000,9.29400L2.32800,9.29400L2.32800,9.10800L2.19000,9.10800L2.19000,7.89000L2.01000,7.89000L2.01000,9.02200L1.98600,9.02200L1.98600,10.41000L-1.68000,10.41000L-1.68000,10.59000L-1.31400,10.59200L1.98600,10.59000L1.98600,11.97600L2.01000,11.97600L2.01000,13.11400L2.19000,13.11400L2.19000,11.89200L5.91000,11.89200Z M10.05000,13.01000L9.87000,13.01000L9.87000,13.58800L10.05000,13.58800Z M6.09000,12.99200L5.91000,12.99200L5.91000,13.89000L6.09000,13.89000Z M10.51200,14.49000L10.51200,14.83400L10.69200,14.83400L10.69200,14.49000L10.69200,14.31000L10.51200,14.31000L10.38200,14.31000L10.05000,14.31000L10.05000,14.49000L10.38200,14.49000Z M4.73200,16.39200L5.91000,16.39200L5.91000,16.45400L5.91000,16.45500L6.09200,16.45500L6.09200,16.29800L6.09000,16.29800L6.09000,15.02000L5.91000,15.02000L5.91000,16.21200L4.73200,16.21200Z M6.09200,14.49000L5.88000,14.49000L5.88000,14.31000L2.19000,14.31000L2.19000,14.11800L2.01000,14.11800L2.01000,14.31000L0.33400,14.31000L0.33400,14.49000L-0.11400,14.49000L-0.11400,14.31000L-1.68000,14.31000L-1.68000,14.21200L-1.68100,14.21200L-1.68100,14.21100L-1.91800,14.21100L-1.91800,14.21200L-1.92000,14.21200L-1.92000,15.32000L-1.91800,15.32000L-1.68100,15.32000L-1.68000,15.32000L-1.68000,14.77200L-0.11800,14.77200L-0.11800,14.58800L0.28000,14.58800L0.28000,14.77200L3.51000,14.77200L3.51000,18.61200L3.37400,18.61200L3.37400,18.79200L3.75000,18.79200L3.75000,18.61200L3.69000,18.61200L3.69000,16.39200L3.73000,16.39200L3.73000,16.21000L3.69000,16.21000L3.69000,14.77200L5.69000,14.77200L5.69000,14.62200L6.09200,14.62200Z M8.85000,16.68000L8.61000,16.68000L8.61000,18.50000L8.76400,18.50000L8.76400,16.92000L8.85000,16.92000Z M5.91000,17.45400L5.91000,18.50000L6.09000,18.50000L6.09200,18.50000L6.09200,17.45400L6.09000,17.45400Z M5.91000,20.20800L5.17100,20.20800L5.04000,20.20800L5.04000,20.08100L5.04000,18.79200L5.69000,18.79200L5.69000,18.61200L4.75000,18.61200L4.75000,18.79200L4.86000,18.79200L4.86000,20.08100L4.86000,20.21000L4.86000,20.39400L5.04200,20.39400L5.17100,20.39400L5.68800,20.39400L5.68800,20.79800L5.87400,20.79800L5.87400,20.39400L5.91000,20.39400L5.91000,20.21000L6.09000,20.21000L6.09000,18.90200L5.91000,18.90200Z M5.87400,22.30200L5.68800,22.30200L5.68800,22.60200L5.87400,22.60200Z M-1.91800,22.97000L-1.68100,22.97000L-1.68000,22.97000L-1.68000,22.22000L-1.92000,22.22000L-1.92000,22.97000Z M5.91000,27.39000L5.91000,29.39200L6.09000,29.39200L6.09000,23.00000L5.91000,23.00000L5.91000,27.21200L5.77000,27.21000L5.77200,27.39000Z M9.00800,29.54400L9.00800,29.78400L9.00900,29.78400L9.00900,29.78600L9.79200,29.78600L9.79200,29.78400L9.79200,29.54400L9.00900,29.54400Z M8.61100,30.30200L8.78800,30.30200L8.79000,30.30200L8.79000,29.78600L8.78800,29.78600L8.61100,29.78600L8.61000,29.78600L8.61000,30.30200Z M-1.91800,30.62000L-1.68100,30.62000L-1.68000,30.62000L-1.68000,29.87000L-1.68100,29.87000L-1.91800,29.87000L-1.92000,29.87000L-1.92000,30.62000Z M6.09200,31.80100L6.09000,31.80200L6.09000,29.79000L5.91000,29.79000L5.91000,31.71000L3.69500,31.71000L3.69500,31.71600L3.51000,31.71600L3.51000,32.02600L3.69000,32.02600L3.69000,31.89000L5.91000,31.89000L5.91000,32.02500L5.91000,32.02600L6.09000,32.02600L6.09000,32.02500L6.09200,32.02500Z M8.61000,31.50400L8.61000,32.61000L8.61100,32.61000L8.61100,32.79000L8.61200,32.79000L8.78800,32.79000L8.91700,32.79000L9.90200,32.79000L9.90200,32.79100L10.41800,32.79100L10.41800,32.79000L10.41800,32.61000L10.41800,32.60900L9.99100,32.60900L9.99100,32.61000L9.99000,32.61000L9.99000,29.78400L9.81000,29.78400L9.81000,32.61000L8.91700,32.61000L8.79000,32.61000L8.79000,32.48000L8.79000,31.50400L8.78800,31.50400L8.61100,31.50400Z M5.91000,35.31000L6.09000,35.31000L6.09000,33.02800L5.91000,33.02800Z M6.09000,36.11000L6.09000,35.98100L6.09000,35.70800L5.91000,35.70800L5.91000,35.98100L5.91000,36.10800L5.78100,36.10800L3.69000,36.10800L3.69000,33.02800L3.51000,33.02800L3.51000,36.37600L3.70800,36.37600L3.70800,36.40800L4.33000,36.40800L4.33000,36.28800L5.78100,36.28800L5.91000,36.28800L6.09000,36.28800Z M6.09200,35.48800L6.09200,35.49000L6.65400,35.49000L6.65400,35.48800L6.65500,35.48800L6.65500,35.31000L6.65400,35.31000L6.09200,35.31000Z M8.15300,35.48800L8.15400,35.48800L8.15400,35.49000L8.61000,35.49000L8.61000,35.48800L8.61000,35.31000L8.15400,35.31000L8.15300,35.31000Z M8.61000,36.71200L8.61000,39.32000L8.79000,39.32000L8.79000,36.71200Z M-1.92000,39.35100L-1.92000,39.48000L-1.92000,39.72000L-1.68000,39.72000L-1.55200,39.72000L-0.11800,39.72000L-0.11800,39.48000L-1.55200,39.48000L-1.68000,39.48000L-1.68000,39.35100L-1.68000,37.52000L-1.92000,37.52000Z M5.69000,39.72000L5.69000,39.48000L3.69000,39.48000L3.69000,37.87600L3.51000,37.87600L3.51000,39.48000L0.28000,39.48000L0.28000,39.72000Z M6.09200,39.48000L6.09200,39.72000L8.61000,39.72000L8.61000,39.48000Z M15.17200,-0.11900L15.17200,0.11900L15.17200,0.12000L16.51000,0.12000L16.51000,-0.11800L16.92000,-0.11800L16.92000,-1.08000L16.92100,-1.07900L17.39900,-1.07900L17.39900,-1.08000L17.39900,-1.32000L17.39900,-1.32100L16.79800,-1.32100L16.79900,-1.32000L15.94900,-1.32000L15.82000,-1.32000L15.57600,-1.32000L15.57600,-1.08000L15.57600,-0.95000L15.57600,-0.12000L15.17200,-0.12000Z M15.82200,-0.95000L15.82200,-1.08000L15.94900,-1.08000L16.68000,-1.08000L16.68000,-0.12000L16.51000,-0.12000L15.82200,-0.12000Z M18.33000,-1.08000L18.33000,-1.07900L18.33000,-0.24200L18.33000,-0.24100L18.42800,-0.24100L18.42800,-1.07900L18.42600,-1.07900L18.42600,-1.08000Z M19.79900,-1.08000L19.79900,-1.07900L20.31000,-1.07900L20.31000,0.47800L20.49000,0.47800L20.49000,-1.07900L21.00100,-1.07900L21.00100,-1.08000L21.00200,-1.08000L21.00200,-1.32000L21.00100,-1.32000L21.00100,-1.32100L20.40000,-1.32100L19.79900,-1.32100L19.79900,-1.32000Z M12.09000,-0.12000L12.09000,0.12000L13.36800,0.12000L13.36800,-0.12000Z M13.28800,2.79000L13.28800,2.98000L13.28800,2.98200L13.53000,2.98200L13.53000,2.98000L13.53000,2.79000L16.57000,2.79000L16.57000,4.89000L16.92000,4.89000L16.92000,1.37400L19.10000,1.37400L19.10000,1.27200L18.42800,1.27200L18.42800,0.46100L18.33000,0.46100L18.33000,0.46200L18.33000,1.27000L18.33000,1.27200L17.33400,1.27200L17.33200,0.97200L17.11200,0.97200L17.11200,0.77800L16.57000,0.77800L16.57000,2.61000L11.59000,2.61000L11.59000,2.79000Z M20.10000,1.08000L20.10000,1.27200L20.10000,1.37400L20.31000,1.37400L20.31000,4.89000L20.49000,4.89000L20.49000,1.37400L20.70000,1.37400L20.70000,1.08000Z M16.40000,5.79200L16.40000,5.44000L13.53000,5.44000L13.53000,4.50000L13.29000,4.50000L13.29000,5.44000L12.43000,5.44000L12.43000,5.79200Z M10.00000,5.44000L10.00000,5.79200L10.93000,5.79200L10.93000,5.44000Z M18.69800,5.61000L17.30200,5.61000L17.30200,5.79000L18.69800,5.79000Z M21.39100,10.59000L21.20800,10.59000L21.08000,10.59000L20.49000,10.59000L20.49000,8.19100L21.39100,8.19100L21.39100,8.00900L20.40000,8.00900L19.45600,8.00900L19.45600,8.01000L19.45600,8.19000L19.45600,8.19100L20.31000,8.19100L20.31000,10.59000L17.31000,10.59000L17.31000,8.19100L18.25400,8.19100L18.25400,8.19000L18.25400,8.01000L18.25400,8.00900L17.22100,8.00900L16.79800,8.00900L16.30300,8.00900L16.30300,8.01000L16.30200,8.01000L16.30200,8.19000L16.30300,8.19000L16.30300,8.19100L16.70900,8.19100L16.71000,8.19100L16.71000,11.16000L16.70900,11.16000L16.70900,11.15900L16.29000,11.15900L16.29000,11.16000L16.29000,11.34000L16.29000,11.34100L16.79800,11.34100L16.79800,11.34000L18.06000,11.34000L18.06000,14.31000L17.17400,14.31000L17.17400,14.49000L19.95200,14.49000L19.95200,14.31000L18.24000,14.31000L18.24000,10.77000L21.08000,10.77000L21.20800,10.77000L21.20900,10.77000L21.20900,10.87100L21.21000,10.87100L21.21000,10.87200L21.39000,10.87200L21.39000,10.87100L21.39100,10.87100L21.39100,10.59200Z M17.22100,8.01000L17.21800,8.01000L17.22100,8.00900Z M18.06000,10.77000L18.06000,11.16000L17.31000,11.16000L17.31000,10.77000Z M20.85000,14.31000L20.85000,14.49000L20.84900,14.49100L21.20900,14.49100L21.20900,14.85900L21.39100,14.85900L21.39100,14.40200L21.39000,14.40200L21.39000,11.87000L21.21000,11.87000L21.21000,14.31000Z M16.70900,14.49100L16.70900,14.85900L16.89100,14.85900L16.89100,14.49100L16.89000,14.49100L16.89000,14.49000L16.71000,14.49000L16.71000,14.49100Z M10.51200,16.68000L10.51100,16.67900L10.05200,16.67900L10.05200,16.68000L10.05200,16.73000L10.05200,16.92100L10.60000,16.92100L10.53000,16.73000L10.56200,16.73000L10.70600,16.87200L10.70600,16.68000L10.69200,16.68000L10.69200,16.15800L10.51200,16.15800Z M11.42400,17.29600L10.87800,16.75000L10.80800,16.67900L10.70600,16.92100L11.25500,17.46500L11.28000,17.44000L11.42000,17.30000Z M21.20900,16.70900L21.21000,16.71000L16.89000,16.71000L16.89000,16.70900L16.89100,16.70900L16.89100,16.15900L16.89000,16.15900L16.89000,16.15800L16.71000,16.15800L16.71000,16.15900L16.70900,16.15900L16.70900,16.76400L16.71000,16.76400L13.80200,19.67400L13.80100,19.67300L13.80100,19.67200L13.44600,19.31800L13.44300,19.31500L13.34000,19.20400L13.33600,19.20800L13.20400,19.34000L13.16500,19.37900L13.69500,19.90500L13.72000,19.85100L13.79700,19.92700L13.93000,19.79400L14.00300,19.72200L14.00500,19.72300L16.83800,16.89000L21.21000,16.89000L21.21000,16.89100L21.20900,16.89100L21.20900,17.09000L21.21000,17.09000L21.39000,17.09000L21.39100,17.09000L21.39100,16.80200L21.39100,16.15900L21.39000,16.15900L21.39000,16.15800L21.21000,16.15800L21.21000,16.15900L21.20900,16.15900Z M21.39000,23.31700L21.39100,23.31700L21.39100,23.10100L21.39000,23.10100L21.39000,18.39000L21.21000,18.39000L21.21000,23.01000L20.79800,23.01000L20.79800,23.19000L21.20900,23.19000L21.20900,23.31700L21.21000,23.31700L21.21000,23.31800L21.39000,23.31800Z M16.26100,22.13300L16.25800,22.13700L16.09200,22.30300L16.30700,22.51700L16.39100,22.43200L16.39100,22.26300L16.26200,22.13400L16.33400,22.06200L16.33300,22.06100L16.26200,22.13300Z M16.89000,23.01000L16.89000,23.19000L19.99800,23.19000L19.99800,23.01000Z M16.63100,23.24700L16.64100,23.24700L16.74000,23.24700L16.74000,23.19000L16.64100,23.19000L16.40000,23.19000L16.39800,23.19000L16.39800,23.24700L16.40000,23.24700Z M21.39000,24.31600L21.21000,24.31600L21.20900,24.31600L21.20900,24.81100L21.21000,24.81100L21.21000,24.81200L21.39000,24.81200L21.39000,24.81100L21.39100,24.81100L21.39100,24.31600Z M16.40000,24.45400L16.40000,24.65900L16.40000,24.76000L16.64100,24.76000L16.74000,24.76000L16.74000,24.45400L16.64100,24.45400L16.63100,24.45400Z M21.39100,26.57700L21.39100,26.36100L21.39000,26.36100L21.39000,25.21000L21.21000,25.21000L21.21000,26.27400L16.64400,26.27400L16.64400,25.15800L16.39800,25.15800L16.39800,26.68900L16.40000,26.68900L16.63600,26.68900L16.64100,26.68900L16.74000,26.68900L16.74000,26.44800L21.21000,26.44800L21.21000,26.45000L21.20900,26.45000L21.20900,26.57700Z M16.64100,29.39600L16.74000,29.39600L16.74000,29.09300L16.65000,29.09300L16.64100,29.09300L16.40000,29.09300L16.39800,29.09300L16.39800,29.55000L16.40000,29.39600Z M11.79000,29.78600L12.11200,29.78600L12.11200,29.78400L12.11200,29.54400L11.70100,29.54400Z M11.59100,29.54400L11.59100,29.78400L11.59100,29.78600L11.61200,29.78600L11.70100,29.54400Z M16.79800,29.61000L16.79800,29.79000L21.01000,29.79000L21.01000,29.61000Z M14.30000,29.79400L14.29800,29.79400L14.19800,29.79400L14.19800,29.78900L14.19800,29.54600L14.19800,29.54400L13.91100,29.54400L13.91000,29.54400L13.91000,29.78400L13.91100,29.78400L13.91100,29.78600L14.12200,29.78600L14.12200,30.92400L14.12400,30.92400L14.29800,30.92400L14.30000,30.92400L14.30000,29.79600L14.60000,29.79600Z M14.12300,29.78400L14.12400,29.78400L14.12400,29.78600L14.12200,29.78600Z M21.39000,32.61000L21.39000,32.48000L21.39000,29.79400L21.21000,29.79400L21.21000,32.48000L21.21000,32.61000L21.20800,32.61000L21.08000,32.61000L14.30000,32.61000L14.30000,32.60900L14.30000,32.52600L14.30000,32.52500L14.12200,32.52500L14.12200,32.52600L14.12200,32.60900L13.63600,32.60900L13.63600,32.61000L13.63600,32.79000L13.63600,32.79100L14.21100,32.79100L14.21100,32.79000L21.08000,32.79000L21.20800,32.79000L21.39000,32.79000Z M11.59000,29.78800L11.59000,29.78400L11.01000,29.78400L11.01000,29.89200L11.61000,29.89200L11.61000,32.60900L11.42100,32.60900L11.42100,32.79100L11.70100,32.79100L12.04000,32.79100L12.04000,32.79000L12.04000,32.61000L12.04000,32.60900L11.79000,32.60900L11.79000,29.78600Z M20.98800,35.31000L19.74400,35.31000L19.74400,35.48800L19.74400,35.49000L20.98800,35.49000L20.98800,35.48800Z M14.19800,35.49000L14.19800,35.31000L9.00800,35.31000L9.00800,35.49000L11.90800,35.49000L11.90800,35.65200L12.09000,35.65400L12.09000,35.49000Z M14.49000,39.32000L14.49000,35.70800L14.31000,35.70800L14.31000,39.32000Z M17.01000,35.49000L17.01000,39.48000L15.60000,39.48000L15.60000,39.72000L20.98800,39.72000L20.98800,39.48000L17.19000,39.48000L17.19000,35.49000L18.24600,35.49000L18.24600,35.48800L18.24600,35.31000L17.09800,35.31000L15.60000,35.31000L15.60000,35.49000Z M12.09000,39.48000L12.09000,36.65200L11.91000,36.65200L11.91000,39.48000L9.00800,39.48000L9.00800,39.72000L14.19800,39.72000L14.19800,39.48000Z M21.15000,40.33000L21.15000,40.33100L21.39000,40.33100L21.39100,40.33100L21.39100,39.72100L21.39000,39.72100L21.39000,39.72200L21.15000,39.72200Z M21.39000,43.51900L21.39100,43.51900L21.39100,43.03200L21.39000,43.03200L21.15000,43.03200L21.15000,43.51800L21.39000,43.51800Z M33.34800,-0.65200L33.35000,-0.65200L33.44700,-0.65200L33.45200,-0.65200L33.45200,-1.08000L33.35200,-1.08000L33.35200,-1.07900L33.35000,-1.07900L33.35000,-0.86600Z M29.13000,-1.08000L29.13000,-1.07900L29.12900,-1.07900L29.12900,-0.24100L29.22700,-0.24100L29.22700,-1.07900L29.22600,-1.07900L29.22600,-1.08000Z M22.36800,-0.24200L22.36900,-0.24200L22.36900,-0.24100L22.47000,-0.24100L22.47000,-0.24200L22.47000,-1.07900L22.47000,-1.08000L22.36800,-1.08000Z M25.62900,-1.07900L25.62600,-1.07900L25.62600,-1.08000L25.52400,-1.08000L25.52400,-0.24200L25.52700,-0.24200L25.52700,-0.24100L25.62900,-0.24100Z M27.50800,-1.07900L27.50800,-1.08000L27.51000,-1.08000L27.51000,0.47800L27.69000,0.47800L27.69000,-1.07900L28.19800,-1.07900L28.19800,-1.08000L28.19800,-1.32000L28.19800,-1.32100L27.60100,-1.32100L27.00000,-1.32100L27.00000,-1.32000L27.00000,-1.08000L27.00000,-1.07900Z M32.85000,0.58200L34.29000,0.58200L34.29000,0.48000L33.45000,0.48000L33.45000,0.05000L33.34800,0.05000L33.34800,0.48000L32.85000,0.48000Z M27.30000,1.18200L27.30000,1.37400L27.51000,1.37400L27.51000,4.89000L27.69000,4.89000L27.69000,1.37400L29.90000,1.37400L29.90000,1.27200L29.22700,1.27200L29.22700,0.46100L29.12900,0.46100L29.12900,1.27000L29.13000,1.27100L29.13000,1.27200L28.12800,1.27200L28.12800,1.20000L28.12800,1.07200L28.12800,0.96900L27.89800,0.96900L27.89800,1.07200L27.89800,1.18200Z M24.09000,1.37400L26.30200,1.37400L26.30200,1.27200L25.62900,1.27200L25.62900,0.46100L25.52700,0.46100L25.52700,0.46200L25.52400,0.46200L25.52400,1.27200L24.52800,1.27200L24.52800,0.97200L24.09000,0.97200L24.09000,-1.07900L24.60000,-1.07900L24.60000,-1.08000L24.60000,-1.32000L24.60000,-1.32100L23.99900,-1.32100L23.99900,-1.32000L23.39800,-1.32000L23.39800,-1.08000L23.91000,-1.08000L23.91000,0.97200L23.47000,0.97200L23.47000,1.27200L22.47000,1.27200L22.47000,1.27000L22.47000,0.46200L22.47000,0.46100L22.36900,0.46100L22.36900,0.46200L22.36800,0.46200L22.36800,1.27200L21.70000,1.27200L21.70000,1.37400L23.91000,1.37400L23.91000,5.61000L22.09800,5.61000L22.09800,5.79000L25.84400,5.79000L25.84400,5.61000L24.09000,5.61000Z M31.80100,-1.32100L31.20000,-1.32100L31.20000,-1.32000L30.59800,-1.32000L30.59800,-1.08000L31.11000,-1.08000L31.11000,1.27200L30.90000,1.27200L30.90000,1.37400L31.11000,1.37400L31.11000,5.60900L30.74200,5.60900L30.74200,5.61000L30.74200,5.79000L30.74200,5.79100L31.20000,5.79100L31.47100,5.79100L31.47100,5.60900L31.29000,5.60900L31.29000,0.58200L31.85200,0.58200L31.85200,0.48000L31.29000,0.48000L31.29000,-1.07900L31.80100,-1.07900L31.80100,-1.08000L31.80100,-1.32000Z M29.44200,5.79000L29.44200,5.61000L28.05000,5.61000L28.05000,5.79000L28.84200,5.79000Z M34.01800,5.79000L34.01800,5.61000L34.01800,5.60900L32.77000,5.60900L32.77000,5.61000L32.77000,5.79000L32.77000,5.79100L34.01800,5.79100Z M23.91000,14.49000L24.08800,14.49000L24.21700,14.49000L26.15000,14.49000L26.15000,14.31000L24.21700,14.31000L24.09000,14.31000L24.09000,14.18000L24.09000,8.32000L24.09000,8.19000L24.21700,8.19000L26.01000,8.19000L26.01000,8.88000L26.01000,9.00800L26.01000,9.19200L26.19200,9.19200L26.32100,9.19200L27.51000,9.19200L27.51000,12.29000L27.69000,12.29000L27.69000,8.32000L27.69000,8.19200L27.69000,8.01000L27.50800,8.01000L27.37900,8.01000L24.21700,8.01000L24.08800,8.01000L23.91000,8.01000L23.91000,8.19200L23.91000,8.32000L23.91000,14.18000L23.91000,14.30800Z M26.19000,9.00600L26.19000,8.88000L26.19000,8.19000L27.37900,8.19000L27.50800,8.19000L27.51000,8.19000L27.51000,8.19200L27.51000,8.32000L27.51000,9.00600L26.32100,9.00600Z M27.50800,13.28800L27.50800,13.58800L27.51000,13.58800L27.69000,13.58800L27.69000,13.28800L27.51000,13.28800Z M24.08800,16.71000L23.91000,16.71000L23.91000,16.89000L23.91000,17.02000L23.91000,24.60000L23.91000,24.89200L24.08800,24.89200L24.09000,24.89200L24.09000,24.69000L27.31800,24.69000L27.31800,24.81200L27.72000,24.81200L27.72000,24.72000L28.19800,24.72000L28.19800,24.71800L28.19800,24.48100L28.19800,24.48000L27.64800,24.48000L27.64800,23.19000L27.55200,23.19000L27.55200,24.51000L24.09000,24.51000L24.09000,22.77600L25.90400,22.77600L25.90400,22.67400L24.09000,22.67400L24.09000,17.89200L25.27900,17.89200L25.40800,17.89200L25.59000,17.89200L25.59000,17.70800L25.59000,17.57900L25.59000,16.89100L26.84800,16.89100L26.84800,16.89000L26.84800,16.71000L26.84800,16.70900L25.50200,16.70900L25.50200,16.71000L24.21700,16.71000Z M24.09000,16.89000L24.21700,16.89000L25.41000,16.89000L25.41000,17.57900L25.41000,17.70600L25.27900,17.70600L24.09000,17.70600L24.09000,17.02000Z M31.11000,24.48000L30.59800,24.48000L30.59800,24.48100L30.59800,24.71800L30.59800,24.72000L31.80000,24.72000L31.80000,24.71800L31.80100,24.71800L31.80100,24.48100L31.80000,24.48100L31.80000,24.48000L31.29000,24.48000L31.29000,23.09400L31.70800,23.09400L31.71000,22.77600L32.55000,22.77600L32.55000,23.20200L32.55000,23.20300L32.64700,23.20300L32.64700,22.77600L32.64700,22.67400L31.29000,22.67400L31.29000,16.89000L33.22800,16.89000L33.22800,16.71000L28.35000,16.71000L28.35000,16.89000L31.11000,16.89000L31.11000,22.67400L29.74800,22.67400L29.74800,22.77600L29.74800,23.20200L29.74800,23.20300L29.84900,23.20300L29.84900,23.20200L29.85000,23.20200L29.85000,22.77600L30.68800,22.77600L30.68800,23.09400L31.11000,23.09400Z M26.90200,22.67400L26.90200,22.77600L27.20000,22.77600L27.20000,22.67400Z M32.65200,24.48000L32.65200,23.90200L32.55000,23.90600L32.55000,24.48000L32.64700,24.48000Z M29.74800,23.90600L29.74800,24.48000L29.84900,24.48000L29.85000,24.48000L29.85000,23.90200L29.75000,23.90200L29.75000,23.90600Z M25.32200,26.64900L25.84800,26.64900L25.84800,26.77800L25.84800,28.11000L24.09000,28.11000L24.09000,26.64900L24.62100,26.64900L24.62100,26.55100L24.62000,26.55100L24.62000,26.55000L24.09000,26.55000L24.09000,25.89000L23.91000,25.89000L23.91000,25.89100L23.91000,26.59800L23.91000,29.79800L23.91000,30.51000L24.08800,30.51000L24.09000,30.51000L24.09000,29.85000L24.62000,29.85000L24.62000,29.84900L24.62100,29.84900L24.62100,29.75200L24.09000,29.75200L24.09000,28.29000L25.84800,28.29000L25.84800,29.62300L25.84800,29.74600L25.32200,29.74600L25.32200,29.75200L25.32200,29.84900L25.32200,29.85000L25.84800,29.85000L25.84800,29.84900L25.95000,29.84900L25.95000,29.75200L25.95000,29.62300L25.95000,28.29000L27.48000,28.29000L27.48000,29.39600L27.72000,29.39600L27.72000,27.00800L27.48000,27.00800L27.48000,28.11000L25.95000,28.11000L25.95000,26.77800L25.95000,26.64800L25.95000,26.55100L25.85400,26.55100L25.85400,26.54600L25.32200,26.54600L25.32200,26.55100L25.32200,26.64600Z M21.39000,27.57600L21.21000,27.57600L21.21000,29.39600L21.39000,29.39600Z M27.72000,32.00000L27.72000,31.59400L27.72000,31.59300L27.48000,31.59300L27.47800,31.59300L27.47800,31.90800L24.09000,31.90800L24.09000,31.50800L23.91000,31.50800L23.91000,31.50900L23.91000,32.00000L23.91000,33.60000L23.91000,34.01000L24.08800,34.01000L24.09000,34.01000L24.09000,33.65100L24.62100,33.65100L24.62100,33.54900L24.09000,33.54900L24.09000,32.08800L25.84800,32.08800L25.84800,33.42000L25.84800,33.54800L25.32200,33.54800L25.32200,33.54900L25.32200,33.64800L25.32200,33.65100L25.95000,33.65100L25.95000,33.55000L25.95000,33.42000L25.95000,32.08800L27.48000,32.08800L27.47800,32.08900L27.47800,33.05800L27.48000,33.05800L27.72000,33.05800Z M27.71200,35.50300L27.72000,35.50900L27.72000,35.31000L27.72000,34.86200L27.72000,34.86100L27.48000,34.86100L27.47800,34.86100L27.47800,35.31000L27.48000,35.31000L27.71200,35.31000Z M23.91000,35.31000L23.34300,35.31000L23.34200,35.31000L23.34200,35.49000L27.31400,35.49000L27.31400,35.31000L24.09000,35.31000L24.09000,35.01000L24.08800,35.01000L23.91000,35.01000Z M21.39100,35.31000L21.39000,35.31000L21.39000,35.49000L21.84400,35.49000L21.84400,35.48800L21.84400,35.31000Z M27.48000,35.70800L27.48000,36.66000L27.72000,36.66000L27.72000,35.70800Z M21.39000,39.32000L21.39000,35.70800L21.21000,35.70800L21.21000,39.32000Z M27.72000,39.32000L27.72000,39.31900L27.72000,38.46000L27.48000,38.46000L27.47800,38.46000L27.47800,39.31900L27.48000,39.31900L27.48000,39.32000Z M26.99500,41.87100L26.99600,41.87200L27.64800,41.22000L27.72000,41.14800L27.72000,41.05000L27.72000,40.92200L27.72000,39.72200L27.48000,39.72200L27.47800,40.92200L27.47800,41.05000L27.47800,41.05100L26.94000,41.58800L26.82600,41.70200Z M24.94200,43.51800L24.94200,43.58600L24.94300,43.58600L24.94300,43.58700L24.95100,43.90300L25.11000,43.75400L25.25000,43.62200L25.31800,43.55800L25.72800,43.14800L25.72600,43.14600L25.72300,43.14300L25.55400,42.97500L25.01000,43.51800Z M21.39000,43.68000L21.39000,43.92000L24.54400,43.92000L24.54400,43.68000Z M47.74800,-0.65200L47.84900,-0.65200L47.85200,-0.65200L47.85200,-1.08000L47.75000,-1.08000L47.75000,-1.07900L47.74800,-1.07900Z M50.65400,-0.65200L50.65400,-1.08000L50.55400,-1.08000L50.55400,-1.07900L50.55000,-1.07900L50.55000,-0.65200L50.55400,-0.65200L50.64700,-0.65200Z M43.45200,-1.08000L43.35000,-1.08000L43.35000,-1.07900L43.34900,-1.07900L43.34900,-0.65200L43.35000,-0.65200L43.45100,-0.65200L43.45200,-0.65200Z M45.50800,-1.07900L45.50800,-1.08000L45.51000,-1.08000L45.51000,0.47800L45.69000,0.47800L45.69000,-1.07900L46.19800,-1.07900L46.19800,-1.08000L46.19800,-1.32000L46.19800,-1.32100L45.59700,-1.32100L45.00000,-1.32100L45.00000,-1.32000L45.00000,-1.08000L45.00000,-1.07900Z M35.39700,-1.32100L34.79800,-1.32100L34.20100,-1.32100L34.20100,-1.32000L34.20000,-1.32000L34.20000,-1.08000L34.20100,-1.08000L34.20100,-1.07900L34.70900,-1.07900L34.70900,-1.08000L34.71000,-1.08000L34.71000,0.47800L34.89000,0.47800L34.89000,-1.08000L34.89100,-1.08000L34.89100,-1.07900L35.39700,-1.07900L35.39700,-1.08000L35.39700,-1.32000Z M38.49000,0.47800L38.49000,-1.07900L38.99500,-1.07900L38.99500,-1.08000L38.99500,-1.32000L38.99500,-1.32100L38.40000,-1.32100L37.80100,-1.32100L37.80100,-1.32000L37.80100,-1.08000L37.80100,-1.07900L38.30700,-1.07900L38.30700,-1.08000L38.31000,-1.08000L38.31000,0.47800Z M45.89800,0.48000L45.89800,0.58200L46.30000,0.58200L46.30000,0.48000Z M45.30000,0.58200L45.30000,0.48000L44.89800,0.48000L44.89800,0.58200Z M38.49000,1.08000L38.31000,1.08000L38.31000,2.07800L38.49000,2.07800Z M42.09000,-1.07900L42.60000,-1.07900L42.60000,-1.08000L42.60000,-1.32000L42.60000,-1.32100L41.99900,-1.32100L41.40000,-1.32100L41.40000,-1.32000L41.40000,-1.08000L41.40000,-1.07900L41.91000,-1.07900L41.91000,5.61000L40.34800,5.61000L40.34800,5.79000L43.84400,5.79000L43.84400,5.61000L42.09000,5.61000L42.09000,0.58200L43.90000,0.58200L43.90000,0.48000L43.45200,0.48000L43.45200,0.05000L43.35000,0.05000L43.35000,0.05100L43.34900,0.05100L43.34900,0.47800L43.35000,0.47900L43.35000,0.48000L42.09000,0.48000Z M51.10000,0.58200L51.10000,0.48000L50.64700,0.48000L50.64700,0.05100L50.64600,0.05100L50.64600,0.05000L50.55000,0.05000L50.55000,0.05100L50.55000,0.47800L50.55000,0.48000L49.29000,0.48000L49.29000,-1.08000L49.80000,-1.08000L49.80000,-1.32000L48.59800,-1.32000L48.59800,-1.08000L49.11000,-1.08000L49.11000,0.48000L47.85000,0.48000L47.85000,0.05000L47.74800,0.05000L47.74800,0.05100L47.74800,0.47800L47.29800,0.48000L47.29800,0.58200L49.11000,0.58200L49.11000,5.61000L47.35400,5.61000L47.35400,5.79000L51.22800,5.79000L51.22800,5.61000L49.29000,5.61000L49.29000,0.58200Z M34.71000,1.08000L34.71000,4.89000L34.89000,4.89000L34.89000,1.08000Z M45.69000,4.89000L45.69000,1.18200L45.51000,1.18200L45.51000,4.89000Z M38.49000,3.37800L38.31000,3.37800L38.31000,4.89000L38.49000,4.89000Z M34.92000,5.61000L34.92000,5.79000L36.44800,5.79000L36.44800,5.61000Z M40.86400,8.01000L40.86400,8.25000L40.86400,8.25100L41.66400,8.25100L41.66400,8.25000L41.66400,8.01000L41.66400,8.00900L40.86400,8.00900Z M33.84000,9.32600L33.84100,9.32600L34.01900,9.32600L34.02000,9.32600L34.02000,8.32000L34.02000,8.19000L34.14800,8.19000L34.57000,8.19000L34.57000,13.58800L34.92000,13.58800L34.92000,11.87400L38.23100,11.87400L38.23100,12.15700L38.23200,12.15700L38.23200,12.15800L38.44500,12.15800L38.44500,12.18300L38.44600,12.18300L38.44600,12.18400L38.46600,12.18400L38.46600,12.18300L38.46800,12.18300L38.46800,11.79800L38.46800,11.43800L38.46600,11.43800L38.44600,11.43800L38.44500,11.43800L38.44500,11.44200L38.23200,11.44200L38.23100,11.44200L38.23100,11.72400L34.92000,11.72400L34.92000,9.43200L38.23100,9.43200L38.23100,10.04100L38.23200,10.04100L38.23200,10.04200L38.46600,10.04200L38.46600,10.04100L38.46800,10.04100L38.46800,9.30900L38.46600,9.31000L38.46600,8.25000L38.46800,8.25000L38.46800,8.25100L39.36600,8.25100L39.36600,8.25000L39.36600,8.01000L39.36600,8.00900L38.35000,8.00900L38.35000,8.01000L36.44900,8.01000L36.44900,8.00900L36.10600,8.00900L36.10600,8.01000L36.10600,8.25000L36.10600,8.25100L36.39000,8.25100L36.39000,9.19200L34.92000,9.19200L34.92000,8.25000L34.92100,8.25000L34.92100,8.25100L35.20400,8.25100L35.20400,8.25000L35.20400,8.01000L35.20400,8.00900L34.92100,8.00900L34.56900,8.00900L34.56900,8.01000L34.14800,8.01000L34.01800,8.01000L33.84200,8.01000L33.84100,8.01000L33.84100,8.19200L33.84000,8.19200Z M38.46600,11.79900L38.46600,11.79700L38.46800,11.79800Z M37.68000,8.25000L38.23200,8.25000L38.23200,9.19200L37.68000,9.19200Z M36.51000,8.25000L37.56000,8.25000L37.56000,9.19200L36.51000,9.19200Z M45.72000,9.82100L45.72000,9.67500L45.47900,9.67500L45.47900,9.69900Z M43.12200,10.39600L43.35600,10.39600L43.35600,10.39500L43.35800,10.39500L43.35800,9.94200L43.48700,9.94200L45.48000,9.94200L45.48000,12.15000L43.35800,12.15000L43.35800,11.69500L43.12100,11.69500L43.12100,12.22600L43.12100,12.66600L43.12200,12.66600L43.35600,12.66600L43.35800,12.66600L43.35800,12.30200L43.35600,12.30100L43.35600,12.30000L45.48000,12.30000L45.48000,13.58800L45.72000,13.58800L45.72000,11.89200L46.98000,11.89200L46.98000,14.49000L47.02800,14.49000L47.02800,14.49100L47.13400,14.49100L47.13400,14.49000L47.13400,14.25000L47.13400,14.24900L47.07900,14.24900L47.07900,14.25000L47.07600,14.25000L47.07600,11.89200L48.10800,11.89200L48.10800,14.13900L47.73500,14.13900L47.73500,14.14000L47.73400,14.14000L47.73400,14.49000L47.73500,14.49000L47.73500,14.49100L48.20100,14.49100L48.20100,14.49000L49.86400,14.49000L50.59000,13.77200L50.33800,13.52200L49.72000,14.14000L48.28800,14.14000L48.28800,11.89200L51.96800,11.89200L51.40000,12.46200L51.64600,12.70800L53.18700,11.16800L53.18800,11.16800L53.18800,11.16700L53.35700,10.99900L53.36000,11.00200L53.76200,10.59800L53.76100,10.59700L53.83200,10.52700L53.83200,10.42600L53.83200,10.29800L53.83200,8.38000L53.83200,8.25000L53.83200,8.01000L53.59000,8.01000L53.46100,8.01000L53.18700,8.01000L53.18700,8.00900L52.84000,8.00900L52.84000,8.01000L43.16200,8.01000L43.16200,8.25000L45.47800,8.25000L45.47800,8.27400L45.72000,8.27400L45.72000,8.25000L52.84000,8.25000L52.84000,11.02000L52.14800,11.71200L45.72000,11.71200L45.72000,9.94000L45.47800,9.94000L45.47800,9.69600L43.48700,9.69600L43.35800,9.69600L43.12100,9.69600L43.12100,9.69900L43.12100,10.39500L43.12200,10.39500Z M53.59000,10.42600L53.59000,10.42700L53.58800,10.42600Z M33.84000,14.30800L34.01800,14.30800L34.02000,10.52400L33.84000,10.52400Z M43.12100,13.97400L43.12100,14.24900L42.26500,14.24900L42.26500,14.49100L43.23900,14.49100L43.23900,14.49000L45.47800,14.49000L45.47800,14.25000L43.35600,14.25000L43.35600,14.24900L43.35800,14.24900L43.35800,13.97400L43.35600,13.97400L43.12200,13.97400Z M43.12200,14.24900L43.12200,14.25000L43.12100,14.25000L43.12100,14.24900Z M34.92000,14.14000L34.92000,14.49000L37.94800,14.49000L37.94800,14.14000Z M38.85000,14.24900L38.85000,14.25000L38.85000,14.49000L38.84900,14.49000L38.84900,14.49100L39.26400,14.49100L39.26400,14.49000L39.26400,14.25000L39.26400,14.24900Z M49.11000,22.67400L47.74800,22.67400L47.29800,22.67400L47.29800,22.77600L47.74800,22.77600L47.74800,23.20200L47.74800,23.20300L47.84900,23.20300L47.84900,23.20200L47.85000,23.20200L47.85000,22.77600L48.68800,22.77600L48.68800,23.09400L49.11000,23.09400L49.11000,24.48000L48.59800,24.48000L48.59800,24.72000L49.80000,24.72000L49.80000,24.71800L49.80100,24.71800L49.80100,24.48100L49.80000,24.48100L49.80000,24.48000L49.29000,24.48000L49.29000,23.09400L49.70800,23.09400L49.71000,22.77600L50.55000,22.77600L50.55000,23.20200L50.55000,23.20300L50.64700,23.20300L50.64700,22.77600L51.10000,22.77600L51.10000,22.67400L50.64700,22.67400L49.29000,22.67400L49.29000,16.89000L51.22800,16.89000L51.22800,16.71000L47.70000,16.71000L47.70100,16.70900L47.16800,16.70900L47.16800,16.71000L47.16800,16.89000L47.16800,16.89100L47.60800,16.89100L47.60900,16.89000L47.61000,16.89000L47.61000,17.57900L47.61000,17.70800L47.61000,17.89200L47.79000,17.89200L47.91900,17.89200L49.11000,17.89200Z M47.79000,17.70600L47.79000,17.57900L47.79000,16.89000L49.11000,16.89000L49.11000,17.70600L47.91900,17.70600Z M34.79700,16.71000L34.79800,16.70900L34.53100,16.70900L34.53100,16.89100L34.70900,16.89100L34.70900,16.89000L34.71000,16.89000L34.71000,22.28800L34.88400,22.28800L34.88400,16.89000L36.83800,16.89000L36.83800,16.71000Z M38.66700,16.89100L38.66700,16.89000L38.66800,16.89000L38.66800,16.71000L38.66700,16.71000L38.66700,16.70900L38.40900,16.70900L38.40000,16.70900L38.13800,16.70900L38.13800,16.71000L38.13800,16.89000L38.13800,16.89100L38.31600,16.89100L38.31600,22.28800L38.49600,22.28800L38.49600,16.89100Z M45.69000,16.89100L45.86800,16.89100L45.86800,16.89000L45.86800,16.71000L45.86800,16.70900L45.59700,16.70900L45.33000,16.70900L45.33000,16.71000L45.33000,16.89000L45.33000,16.89100L45.50800,16.89100L45.50800,16.89000L45.51000,16.89000L45.51000,22.28800L45.69000,22.28800Z M40.65000,22.77600L41.49000,22.77600L41.49000,23.09400L41.91000,23.09400L41.91000,24.48000L41.39800,24.48000L41.39800,24.48100L41.39800,24.71800L41.39800,24.72000L42.60000,24.72000L42.60000,24.71800L42.60000,24.48100L42.60000,24.48000L42.09000,24.48000L42.09000,23.09400L42.51200,23.09400L42.51200,22.77600L43.34900,22.77600L43.34900,23.20300L43.45100,23.20300L43.45100,23.20200L43.45200,23.20200L43.45200,22.77600L43.90000,22.77600L43.90000,22.67400L43.45100,22.67400L42.09000,22.67400L42.09000,16.89000L44.03000,16.89000L44.03000,16.71000L39.97200,16.71000L39.97200,16.89000L41.91000,16.89000L41.91000,22.67400L40.55100,22.67400L40.09800,22.67400L40.09800,22.77600L40.54800,22.77600L40.54800,23.20200L40.55100,23.20200L40.55100,23.20300L40.64800,23.20300L40.64800,23.20200L40.65000,23.20200Z M44.89800,22.67400L44.89800,22.77600L45.19400,22.77600L45.19400,22.67400Z M39.09800,22.77600L39.09800,22.67400L38.79800,22.67400L38.79800,22.77600Z M46.30000,22.77600L46.30000,22.67400L45.99600,22.67400L45.99600,22.77600Z M37.99800,22.77600L37.99800,22.67400L37.71000,22.67400L37.71000,22.77600Z M36.25800,22.77600L36.71200,22.77600L36.71200,22.67400L36.25800,22.67400L35.19200,22.67400L35.19200,23.09400L35.50000,23.09400L35.50200,22.77600L36.16100,22.77600L36.16100,23.20300L36.25800,23.20300L36.25800,23.20200Z M34.70900,24.48000L34.71000,24.48000L34.88400,24.48000L34.88700,24.48000L34.88700,23.19000L34.88400,23.19000L34.71000,23.19000L34.70900,23.19000Z M46.19800,24.48000L45.69000,24.48000L45.69000,23.19000L45.51000,23.19000L45.51000,24.48000L45.00000,24.48000L45.00000,24.48100L45.00000,24.71800L45.00000,24.72000L46.19800,24.72000L46.19800,24.71800L46.19800,24.48100Z M38.31600,24.48000L37.80000,24.48000L37.80000,24.48100L37.79900,24.48100L37.79900,24.71800L37.80000,24.71800L37.80000,24.72000L38.99800,24.72000L38.99800,24.48000L38.49600,24.48000L38.49600,23.19000L38.31600,23.19000Z M43.45200,23.90200L43.35200,23.90600L43.34900,23.90600L43.34900,24.48000L43.35000,24.48000L43.45100,24.48000L43.45200,24.48000Z M40.65000,24.48000L40.65000,23.90200L40.55100,23.90600L40.54800,23.90600L40.54800,24.48000L40.55100,24.48000L40.64800,24.48000Z M47.74800,23.90600L47.74800,24.48000L47.84900,24.48000L47.85200,24.48000L47.85200,23.90200Z M36.26400,24.48000L36.26400,23.90200L36.16200,23.90600L36.16100,23.90600L36.16100,24.48000L36.16200,24.48000L36.25800,24.48000Z M50.55000,23.90600L50.55000,24.48000L50.64700,24.48000L50.65400,24.48000L50.65400,23.90200Z M62.88600,-0.95000L62.88600,5.48000L62.88600,5.61000L62.75700,5.61000L60.44800,5.61000L60.44800,5.79000L62.75700,5.79000L62.88600,5.79000L63.12600,5.79000L63.12600,5.61000L63.12600,5.48000L63.12600,5.43000L64.61800,5.43000L64.61800,5.19000L63.12600,5.19000L63.12600,-0.95000L63.12600,-1.08000L63.12600,-1.32000L63.12700,-1.32100L63.12600,-1.32100L62.39900,-1.32100L62.39900,-1.32000L62.39900,-1.08000L62.39900,-1.07900L62.88600,-1.07900Z M52.88400,-1.08000L52.88700,-1.08000L52.88700,-1.07900L53.39900,-1.07900L53.39900,-1.08000L53.40000,-1.08000L53.40000,-1.32000L53.39900,-1.32000L53.39900,-1.32100L52.79800,-1.32100L52.19700,-1.32100L52.19700,-1.32000L52.19600,-1.32000L52.19600,-1.08000L52.19700,-1.08000L52.19700,-1.07900L52.70900,-1.07900L52.70900,-1.08000L52.71000,-1.08000L52.71000,0.47800L52.88400,0.47800Z M60.60000,-1.32000L60.60000,-1.32100L59.99900,-1.32100L59.39800,-1.32100L59.39800,-1.32000L59.39800,-1.08000L59.39800,-1.07900L59.91000,-1.07900L59.91000,0.47800L60.09000,0.47800L60.09000,-1.07900L60.60000,-1.07900L60.60000,-1.08000Z M52.10000,0.48000L52.10000,0.58200L52.71000,0.58200L52.71000,0.48000Z M56.49000,0.83800L56.49000,-1.07900L56.99700,-1.07900L56.99700,-1.08000L56.99800,-1.08000L56.99800,-1.32000L56.99700,-1.32000L56.99700,-1.32100L56.40100,-1.32100L55.79900,-1.32100L55.79900,-1.32000L55.79900,-1.08000L55.79900,-1.07900L56.30700,-1.07900L56.30700,-1.08000L56.31000,-1.08000L56.31000,3.20800L56.49000,3.20800L56.49000,1.08000L56.61600,1.08000L56.61600,1.07900L56.61600,0.83800Z M59.69800,0.84000L57.61600,0.84000L57.61600,1.08000L59.69800,1.08000Z M59.91000,3.21000L59.78100,3.21000L57.79000,3.21000L57.70000,3.21000L57.70000,3.20900L57.56900,3.20900L57.56900,3.39100L57.60700,3.39100L57.60700,3.43700L57.78900,3.43700L57.78900,3.43600L57.79000,3.43600L57.79000,3.39000L59.78100,3.39000L59.91000,3.39000L60.09000,3.39000L60.09000,3.20800L60.09000,3.08000L60.09000,1.08000L59.91000,1.08000L59.91000,3.08000L59.91000,3.20800Z M57.60800,3.38900L57.60800,3.39100L57.60700,3.39100Z M53.72100,3.39100L53.72100,3.20900L52.88700,3.20900L52.88700,3.21000L52.88400,3.21000L52.88400,1.18200L52.71000,1.18200L52.71000,4.89000L52.88400,4.89000L52.88400,3.39000L52.88700,3.39000L52.88700,3.39100Z M54.72000,3.39000L56.30800,3.39000L56.30800,3.21000L54.72000,3.21000Z M56.56600,3.39100L56.56600,3.20900L56.48900,3.20900L56.40100,3.39100Z M57.60600,4.93600L57.60600,5.61000L56.61800,5.61000L56.49000,5.61000L56.30800,5.61000L56.30700,5.60900L56.30700,5.61000L56.30700,6.02900L56.31000,6.02900L56.31000,6.03000L56.49000,6.03000L56.49000,6.02900L56.49000,5.79200L56.49000,5.79000L56.61800,5.79000L59.55000,5.79000L59.55000,5.61000L57.79200,5.61000L57.79200,4.93600L57.78900,4.93600L57.60700,4.93600Z M52.70900,5.60900L52.52700,5.60900L52.52700,5.79100L52.70900,5.79100L52.70900,5.79000L52.71000,5.79000L52.71000,5.61000L52.70900,5.61000Z M65.77100,6.72000L65.89800,6.72000L65.89800,6.84700L65.89800,8.70000L66.10200,8.70000L66.10200,6.84700L66.10200,6.71800L66.10200,6.48000L65.90000,6.48000L65.77100,6.48000L65.34800,6.48000L65.22000,6.48000L65.22000,6.35200L65.22000,5.79200L64.98000,5.79200L64.98000,6.35200L64.98000,6.48200L64.98000,6.72000L65.21800,6.72000L65.34800,6.72000Z M59.75800,8.00900L59.75800,8.01000L59.75800,8.19000L59.75800,8.19100L59.91000,8.19100L59.91000,9.38400L58.84800,9.38400L58.84800,8.19100L59.04200,8.19100L59.04200,8.19000L59.04200,8.01000L59.04200,8.00900L58.80100,8.00900L58.80100,8.01000L56.49000,8.01000L56.49000,7.34200L56.48900,7.34200L56.48900,7.34100L56.30700,7.34100L56.30700,8.09800L56.31000,8.09700L56.31000,9.80100L56.30700,9.80000L56.30700,9.93600L56.31000,9.93600L56.48900,9.93600L56.49000,9.93600L56.49000,9.85200L57.18800,9.85200L57.18800,9.85100L57.18800,9.75000L57.18800,9.74900L56.49000,9.74900L56.49000,8.19000L58.75200,8.19000L58.75200,9.75000L58.75100,9.75000L58.75000,9.74900L57.89100,9.74900L57.89100,9.75000L57.89000,9.75000L57.89000,9.85200L59.91000,9.85200L59.91000,14.22000L60.09000,14.22000L60.09000,10.59000L61.79900,10.59000L61.79800,10.59200L62.43700,10.59200L62.43700,10.59000L62.43800,10.59000L62.43800,10.41000L62.43700,10.41000L61.84900,10.41000L61.84900,9.71100L61.74700,9.71100L61.74700,9.71200L61.74600,9.71200L61.74600,10.41000L60.09000,10.41000L60.09000,8.19000L61.61800,8.19000L61.74600,8.19000L61.74600,9.00800L61.74600,9.00900L61.74700,9.00900L61.84900,9.00900L61.84900,8.01000L61.84800,8.01000L61.74800,8.01000L61.61800,8.01000L59.99900,8.01000L59.99900,8.00900Z M64.33600,10.59000L65.89800,10.59000L65.89800,10.41000L63.73600,10.41000L63.73600,10.59000Z M56.09100,11.23500L55.69800,11.62900L55.76100,11.69200L55.76900,11.70000L55.82200,11.75400L55.82500,11.75600L56.16800,11.41300Z M65.21800,14.82000L64.98000,14.82000L64.98000,15.35200L64.98000,15.48000L64.84800,15.48000L62.60600,15.48000L62.60600,15.72000L64.84800,15.72000L64.97800,15.72000L65.22000,15.72000L65.22000,15.48200L65.22000,15.35200L65.22000,14.52000L65.77100,14.52000L65.90000,14.52000L66.10200,14.52000L66.10200,14.27800L66.10200,14.15000L66.10200,12.30200L65.89800,12.30200L65.89800,14.15000L65.89800,14.28000L65.77100,14.28000L65.21800,14.28000Z M52.88400,15.02400L52.71000,15.02400L52.71000,14.62000L52.70900,14.61800L52.70900,15.15100L52.71000,15.15100L52.71000,15.15200L52.88400,15.15200L52.88400,15.15100L52.88700,15.15100L52.88700,15.02400Z M56.49000,18.93600L56.49000,15.69000L56.74800,15.69000L56.74800,15.68900L56.74800,15.51100L56.74800,15.51000L56.49000,15.51000L56.49000,11.41400L56.31000,11.41400L56.31000,12.51600L55.06100,12.51600L55.31700,12.26400L55.25300,12.20000L55.19200,12.13900L55.19000,12.13700L54.82100,12.50500L54.82500,12.50500L53.21600,14.11400L53.61000,14.11400L53.61000,13.96600L54.25200,13.32400L54.25200,14.32200L54.25800,14.32200L54.25000,14.41900L54.91000,14.41900L54.91000,14.41800L54.91000,14.32200L54.91000,14.32100L54.34800,14.32100L54.34800,13.22800L54.95800,12.61800L56.31000,12.61800L56.31000,14.32200L56.30700,14.32200L56.30700,14.32100L55.60900,14.32100L55.60900,14.41900L56.30700,14.41900L56.30700,14.41800L56.31000,14.41800L56.31000,18.94000L56.52000,18.94000L56.50200,18.92400Z M60.80800,15.72000L60.80800,15.48000L60.41000,15.48000L60.41000,15.48100L60.41000,15.71800L60.41000,15.72000Z M59.13100,15.51000L59.13100,15.69000L59.73600,15.69000L59.71600,15.71000L59.72400,15.71800L59.91000,15.71800L59.91000,15.51100L59.91000,15.51000Z M56.18000,19.43000L56.18000,19.24900L56.30700,19.15200L56.18000,19.15200L55.53400,19.15200L55.53300,19.15200L55.53300,19.24900L56.17700,19.24900L56.08800,19.33800Z M52.61900,16.70900L52.52700,16.70900L52.52700,16.89100L52.70900,16.89100L52.70900,16.89000L52.71000,16.89000L52.71000,22.28800L52.88400,22.28800L52.88400,19.24800L52.88700,19.24800L52.88700,19.24900L53.14900,19.24900L53.14900,19.24800L53.15000,19.24800L53.15000,19.15200L53.14900,19.15200L52.88700,19.15200L52.88400,19.15200L52.88400,16.80000L52.88700,16.80200L52.88700,16.45100L52.88400,16.45100L52.88400,16.45000L52.71000,16.45000L52.71000,16.45100L52.70900,16.45100L52.70900,16.70800Z M53.31800,22.44800L53.43000,22.33600L53.26000,22.16600L53.13800,22.28800L53.31800,22.28800Z M52.40000,22.67400L52.10000,22.67400L52.10000,22.77600L52.41600,22.77600L52.41600,22.67400Z M53.07000,23.19000L53.07000,24.35200L53.07000,24.48000L52.19700,24.48000L52.19600,24.48000L52.19600,24.72000L53.06800,24.72000L53.06800,24.71800L53.31000,24.71800L53.31000,24.48200L53.31000,24.35200L53.31000,23.19000Z" fill="#697d72" fill-rule="evenodd"/>
+<path d="M5.85000,-0.11800L5.85000,0.47800L6.45200,0.47800L6.45200,-0.11800Z M0.33400,3.63200L0.33400,3.18000L-0.11400,3.18000L-0.11400,3.63200Z M10.00000,4.89000L9.20000,4.89000L9.20000,5.79200L10.00000,5.79200Z M6.45200,5.79200L6.45200,5.19000L5.85000,5.19000L5.85000,5.79200Z M-0.11400,5.31800L-0.11400,5.76600L0.33400,5.76600L0.33400,5.31800Z M10.05000,14.49000L10.05000,13.58800L9.14800,13.58800L9.14800,14.49000Z M5.88000,14.49000L6.48200,14.49000L6.48200,13.89000L5.88000,13.89000Z M0.33400,14.04200L-0.11400,14.04200L-0.11400,14.49000L0.33400,14.49000Z M-0.11800,14.58800L-0.11800,14.99000L0.28000,14.99000L0.28000,14.58800Z M5.69000,14.62200L5.69000,15.02000L6.09200,15.02000L6.09200,14.62200Z M8.61000,18.50000L8.61000,18.90200L9.00800,18.90200L9.00800,18.50000Z M-0.11800,18.50000L-0.11800,18.90200L0.28000,18.90200L0.28000,18.50000Z M5.69000,18.50000L5.69000,18.90200L6.09200,18.90200L6.09200,18.50000Z M-0.11800,22.60200L-0.11800,23.00000L0.28000,23.00000L0.28000,22.60200Z M5.69000,22.60200L5.69000,23.00000L6.09200,23.00000L6.09200,22.60200Z M9.00800,23.00000L9.00800,22.60200L8.61000,22.60200L8.61000,23.00000Z M8.61000,29.38400L8.61000,29.78600L9.00800,29.78600L9.00800,29.38400Z M-0.11800,29.79000L0.28000,29.79000L0.28000,29.39200L-0.11800,29.39200Z M5.69000,29.79000L6.09200,29.79000L6.09200,29.39200L5.69000,29.39200Z M6.09200,35.70800L6.09200,35.31000L5.69000,35.31000L5.69000,35.70800Z M8.61000,35.70800L9.00800,35.70800L9.00800,35.31000L8.61000,35.31000Z M0.28000,35.70800L0.28000,35.31000L-0.11800,35.31000L-0.11800,35.70800Z M9.00800,39.72200L9.00800,39.32000L8.61000,39.32000L8.61000,39.72200Z M5.69000,39.72200L6.09200,39.72200L6.09200,39.32000L5.69000,39.32000Z M0.28000,39.72200L0.28000,39.32000L0.27800,39.32000L-0.11800,39.32000L-0.11800,39.72000L-0.11800,39.72200Z M9.00800,43.51400L8.61000,43.51400L8.61000,43.91600L9.00800,43.91600Z M9.30000,-0.11800L9.30000,0.47800L9.90200,0.47800L9.90200,-0.11800Z M16.51000,0.77800L17.11200,0.77800L17.11200,-0.11800L16.51000,-0.11800Z M20.10000,0.47800L20.10000,1.08000L20.70000,1.08000L20.70000,0.47800Z M16.40000,5.79200L17.30200,5.79200L17.30200,4.89000L16.40000,4.89000Z M20.79800,4.89000L19.99800,4.89000L19.99800,5.79200L20.79800,5.79200Z M16.37800,13.39000L16.37800,14.49000L17.17400,14.49000L17.17400,13.39000Z M19.95200,13.58800L19.95200,14.49000L20.85000,14.49000L20.85000,13.58800Z M27.14800,13.58800L27.14800,14.49000L28.05000,14.49000L28.05000,13.58800Z M16.89000,21.38600L16.39200,21.38600L16.39200,23.19000L16.89000,23.19000Z M20.79800,22.28800L19.99800,22.28800L19.99800,23.19000L20.79800,23.19000Z M16.79800,24.76000L16.40000,24.76000L16.40000,25.15800L16.79800,25.15800Z M20.98800,24.81200L20.98800,25.21000L21.39000,25.21000L21.39000,24.81200Z M27.31800,24.81200L27.31800,25.21000L27.72000,25.21000L27.72000,24.81200Z M16.40000,29.79400L16.79800,29.79400L16.79800,29.39600L16.40000,29.39600Z M14.60000,29.79400L14.60000,29.39600L14.19800,29.39600L14.19800,29.79400Z M21.01000,29.79400L21.41200,29.79400L21.41200,29.39600L21.01000,29.39600Z M27.72000,29.79400L27.72000,29.39600L27.31800,29.39600L27.31800,29.79400Z M14.60000,35.70800L14.60000,35.31000L14.19800,35.31000L14.19800,35.70800Z M21.39000,35.31000L20.98800,35.31000L20.98800,35.70800L21.39000,35.70800Z M27.31400,35.31000L27.31400,35.70800L27.71200,35.70800L27.71200,35.31000Z M14.19800,39.72200L14.60000,39.72200L14.60000,39.32000L14.19800,39.32000Z M21.39000,39.72200L21.39000,39.32000L20.98800,39.32000L20.98800,39.72200Z M27.72000,39.72200L27.72000,39.32000L27.31800,39.32000L27.31800,39.72200Z M14.60000,43.92000L14.60000,43.51800L14.19800,43.51800L14.19800,43.92000Z M21.39000,43.51800L20.98800,43.51800L20.98800,43.92000L21.39000,43.92000Z M24.54400,43.51800L24.54400,43.92000L24.94200,43.92000L24.94200,43.51800Z M38.70200,0.47800L38.10000,0.47800L38.10000,1.08000L38.70200,1.08000Z M60.30000,1.08000L60.30000,0.47800L59.69800,0.47800L59.69800,1.08000Z M34.29000,0.47800L34.29000,1.08000L34.89200,1.08000L34.89200,0.47800Z M27.30000,1.18200L27.89800,1.18200L27.89800,0.47800L27.30000,0.47800Z M53.31000,1.18200L53.31000,0.47800L52.71000,0.47800L52.71000,1.18200Z M45.30000,0.47800L45.30000,1.18200L45.89800,1.18200L45.89800,0.47800Z M28.05000,5.79200L28.05000,4.89000L27.14800,4.89000L27.14800,5.79200Z M38.85000,4.89000L37.94800,4.89000L37.94800,5.79200L38.85000,5.79200Z M45.14800,4.89000L45.14800,5.79200L46.05000,5.79200L46.05000,4.89000Z M34.01800,5.79200L34.92000,5.79200L34.92000,4.89000L34.01800,4.89000Z M52.71000,4.89000L52.71000,5.79200L53.61000,5.79200L53.61000,4.89000Z M60.44800,5.79200L60.44800,4.89000L59.55000,4.89000L59.55000,5.79200Z M64.61800,5.79200L65.21800,5.79200L65.21800,5.19000L64.61800,5.19000Z M37.94800,14.49000L38.85000,14.49000L38.85000,13.58800L37.94800,13.58800Z M45.48000,14.49000L46.38000,14.49000L46.38000,13.59000L46.38000,13.58800L45.47800,13.58800L45.47800,14.49000Z M34.01800,13.58800L34.01800,14.49000L34.92000,14.49000L34.92000,13.58800Z M65.21800,14.82000L65.21800,14.22000L64.61800,14.22000L64.61800,14.82000Z M52.71000,15.02400L53.61000,15.02400L53.61000,14.11400L53.20800,14.11400L52.71000,14.61400Z M60.41000,14.22000L59.91000,14.22000L59.91000,15.71800L60.41000,15.71800Z M37.99800,22.28800L37.99800,23.19000L38.79800,23.19000L38.79800,22.28800Z M34.39200,23.19000L35.19200,23.19000L35.19200,22.28800L34.39200,22.28800Z M45.99600,23.19000L45.99600,22.28800L45.19400,22.28800L45.19400,23.19000Z M52.41600,22.28800L52.41600,23.19000L53.31800,23.19000L53.31800,22.28800Z M28.00000,22.28800L27.20000,22.28800L27.20000,23.19000L28.00000,23.19000Z" fill="#697d72" fill-rule="evenodd"/>
+<path d="M3.69100,27.21200L3.69100,31.71200L3.50900,31.71200L3.50900,27.21200Z M4.76700,27.21200L4.76700,27.39000L3.69100,27.39000L3.69100,27.21200Z M-0.11800,18.61000L-0.11800,18.79200L-1.68100,18.79200L-1.68100,18.61000Z M1.87500,18.61000L1.87500,18.79200L0.27900,18.79200L0.27900,18.61000Z" fill="#94b8c1" fill-rule="evenodd"/>
+<path d="M50.463,13.646L51.524,12.586" stroke="#926b49" stroke-width=".04"/>
+<path d="M12.429,5.616L10.93,5.616" stroke="#926b49" stroke-width=".04"/>
+<path d="M14.211,32.525L14.211,30.924" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.844,35.399L23.343,35.399" stroke="#926b49" stroke-width=".04"/>
+<path d="M62.437,10.501L63.737,10.501" stroke="#926b49" stroke-width=".04"/>
+<path d="M18.246,35.399L19.744,35.399" stroke="#926b49" stroke-width=".04"/>
+<path d="M33.93,9.326L33.93,10.524" stroke="#926b49" stroke-width=".04"/>
+<path d="M40.864,8.13L39.366,8.13" stroke="#926b49" stroke-width=".04"/>
+<path d="M5.781,22.301L5.781,20.798" stroke="#926b49" stroke-width=".04"/>
+<path d="M8.699,30.302L8.699,31.504" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.655,35.399L8.153,35.399" stroke="#926b49" stroke-width=".04"/>
+<path d="M16.8,14.859L16.8,16.159" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.3,17.09L21.3,18.39" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.3,14.859L21.3,16.159" stroke="#926b49" stroke-width=".04"/>
+<path d="M45.868,16.8L47.168,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M45.33,16.8L44.031,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M38.667,16.8L39.971,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M34.531,16.8L33.227,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M28.351,16.8L26.848,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M38.138,16.8L36.838,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M52.527,16.8L51.227,16.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M52.798,15.151L52.798,16.451" stroke="#926b49" stroke-width=".04"/>
+<path d="M52.527,5.7L51.227,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M46.054,5.7L47.354,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M45.144,5.7L43.844,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M27.144,5.7L25.844,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M30.742,5.7L29.443,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M31.471,5.7L32.77,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M38.398,2.079L38.398,3.378" stroke="#926b49" stroke-width=".04"/>
+<path d="M1.875,18.701L3.374,18.701" stroke="#926b49" stroke-width=".04"/>
+<path d="M3.6,37.876L3.6,36.377" stroke="#926b49" stroke-width=".04"/>
+<path d="M18.254,8.1L19.456,8.1" stroke="#926b49" stroke-width=".04"/>
+<path d="M12.04,32.7L13.636,32.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M20.807,5.7L22.098,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M19.989,5.7L18.699,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M36.449,5.7L37.939,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M40.348,5.7L38.859,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.001,11.032L6.001,10.033" stroke="#926b49" stroke-width=".04"/>
+<path d="M5.971,3.662L5.971,4.661" stroke="#926b49" stroke-width=".04"/>
+<path d="M23.999,31.509L23.999,30.51" stroke="#926b49" stroke-width=".04"/>
+<path d="M23.999,24.892L23.999,25.891" stroke="#926b49" stroke-width=".04"/>
+<path d="M14.69,8.1L13.691,8.1" stroke="#926b49" stroke-width=".04"/>
+<path d="M15.303,8.1L16.303,8.1" stroke="#926b49" stroke-width=".04"/>
+<path d="M8.699,35.708L8.699,36.711" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.3,23.317L21.3,24.316" stroke="#926b49" stroke-width=".04"/>
+<path d="M53.721,3.3L54.72,3.3" stroke="#926b49" stroke-width=".04"/>
+<path d="M56.616,0.959L57.615,0.959" stroke="#926b49" stroke-width=".04"/>
+<path d="M27.599,13.288L27.599,12.289" stroke="#926b49" stroke-width=".04"/>
+<path d="M15.291,11.25L16.29,11.25" stroke="#926b49" stroke-width=".04"/>
+<path d="M23.999,35.01L23.999,34.01" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.3,26.577L21.3,27.576" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.001,11.989L6.001,12.992" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.549,5.7L7.552,5.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M2.1,6.892L2.1,7.891" stroke="#926b49" stroke-width=".04"/>
+<path d="M11.421,32.7L10.418,32.7" stroke="#926b49" stroke-width=".04"/>
+<path d="M2.1,14.118L2.1,13.115" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.001,16.455L6.001,17.454" stroke="#926b49" stroke-width=".04"/>
+<path d="M3.751,18.701L4.75,18.701" stroke="#926b49" stroke-width=".04"/>
+<path d="M5.77,27.301L4.767,27.301" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.001,32.025L6.001,33.028" stroke="#926b49" stroke-width=".04"/>
+<path d="M3.6,32.025L3.6,33.028" stroke="#926b49" stroke-width=".04"/>
+<path d="M11.999,35.653L11.999,36.652" stroke="#926b49" stroke-width=".04"/>
+<path d="M3.73,16.3L4.733,16.3" stroke="#926b49" stroke-width=".04"/>
+<path d="M2.328,9.201L3.332,9.201" stroke="#926b49" stroke-width=".04"/>
+<path d="M6.001,9.009L6.001,8.009" stroke="#926b49" stroke-width=".04"/>
+<path d="M14.6,35.399L15.6,35.399" stroke="#926b49" stroke-width=".04"/>
+<path d="M44.899,22.724L43.9,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M39.099,22.724L40.098,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M46.3,22.724L47.299,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M52.099,22.724L51.1,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M37.71,22.724L36.711,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M34.104,22.724L33.105,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M28.296,22.724L29.295,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M20.701,1.321L21.7,1.321" stroke="#926b49" stroke-width=".04"/>
+<path d="M20.1,1.321L19.101,1.321" stroke="#926b49" stroke-width=".04"/>
+<path d="M27.301,1.321L26.302,1.321" stroke="#926b49" stroke-width=".04"/>
+<path d="M30.899,1.321L29.9,1.321" stroke="#926b49" stroke-width=".04"/>
+<path d="M31.852,0.529L32.851,0.529" stroke="#926b49" stroke-width=".04"/>
+<path d="M44.899,0.529L43.9,0.529" stroke="#926b49" stroke-width=".04"/>
+<path d="M46.3,0.529L47.299,0.529" stroke="#926b49" stroke-width=".04"/>
+<path d="M52.099,0.529L51.1,0.529" stroke="#926b49" stroke-width=".04"/>
+<path d="M26.903,22.724L25.904,22.724" stroke="#926b49" stroke-width=".04"/>
+<path d="M27.139,14.4L26.149,14.4" stroke="#926b49" stroke-width=".04"/>
+<path d="M14.6,39.56L15.57,39.56" stroke="#926b49" stroke-width=".04"/>
+<path d="M36.106,8.13L35.204,8.13" stroke="#926b49" stroke-width=".04"/>
+<path d="M47.735,14.37L47.134,14.37" stroke="#926b49" stroke-width=".04"/>
+<path d="M59.758,8.1L59.042,8.1" stroke="#926b49" stroke-width=".04"/>
+<path d="M61.798,9.711L61.798,9.009" stroke="#926b49" stroke-width=".04"/>
+<path d="M57.891,9.8L57.188,9.8" stroke="#926b49" stroke-width=".04"/>
+<path d="M55.761,11.692L55.253,12.2" stroke="#926b49" stroke-width=".04"/>
+<path d="M18.379,0.461L18.379,-0.241" stroke="#926b49" stroke-width=".04"/>
+<path d="M22.42,0.461L22.42,-0.241" stroke="#926b49" stroke-width=".04"/>
+<path d="M25.578,0.461L25.578,-0.241" stroke="#926b49" stroke-width=".04"/>
+<path d="M29.178,0.461L29.178,-0.241" stroke="#926b49" stroke-width=".04"/>
+<path d="M46.977,14.37L46.389,14.37" stroke="#926b49" stroke-width=".04"/>
+<path d="M39.264,14.37L40.764,14.37" stroke="#926b49" stroke-width=".04"/>
+<path d="M40.764,14.37L42.264,14.37" stroke="#926b49" stroke-width=".04"/>
+<path d="M10.287,2.701L11.591,2.701" stroke="#926b49" stroke-width=".04"/>
+<path d="M45.599,8.276L45.599,9.675" stroke="#926b49" stroke-width=".04"/>
+<path d="M41.664,8.13L43.163,8.13" stroke="#926b49" stroke-width=".04"/>
+<path d="M21.298,10.871L21.298,11.87" stroke="#926b49" stroke-width=".04"/>
+<path d="M56.398,6.029L56.398,7.341" stroke="#926b49" stroke-width=".04"/>
+<path d="M56.398,9.936L56.398,11.244" stroke="#926b49" stroke-width=".04"/>
+<path d="M10.6,14.834L10.6,16.159" stroke="#926b49" stroke-width=".04"/>
+<path d="M56.57,3.302L57.569,3.302" stroke="#926b49" stroke-width=".04"/>
+<path d="M57.7,3.437L57.7,4.936" stroke="#926b49" stroke-width=".04"/>
+<path d="M55.609,14.37L54.91,14.37" stroke="#926b49" stroke-width=".04"/>
+<path d="M56.748,15.598L57.552,15.598" stroke="#926b49" stroke-width=".04"/>
+<path d="M53.149,19.198L53.954,19.198" stroke="#926b49" stroke-width=".04"/>
+<path d="M25.322,26.596L24.621,26.596" stroke="#926b49" stroke-width=".04"/>
+<path d="M25.322,29.796L24.621,29.796" stroke="#926b49" stroke-width=".04"/>
+<path d="M25.322,33.598L24.621,33.598" stroke="#926b49" stroke-width=".04"/>
+<path d="M29.8,23.203L29.8,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M32.603,23.203L32.603,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M36.214,23.203L36.214,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M40.6,23.203L40.6,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M43.402,23.203L43.402,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M47.801,23.203L47.801,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M50.603,23.203L50.603,23.901" stroke="#926b49" stroke-width=".04"/>
+<path d="M33.403,0.051L33.403,-0.652" stroke="#926b49" stroke-width=".04"/>
+<path d="M43.402,0.051L43.402,-0.652" stroke="#926b49" stroke-width=".04"/>
+<path d="M47.801,0.051L47.801,-0.652" stroke="#926b49" stroke-width=".04"/>
+<path d="M50.603,0.051L50.603,-0.652" stroke="#926b49" stroke-width=".04"/>
+</g><g font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="16" fill="#36564a">
+<rect x="56" y="1028" width="24" height="17" rx="2" fill="#ffeaa2" stroke="#60796f"/><text x="90" y="1043">灯板</text>
+<rect x="228" y="1028" width="24" height="17" rx="2" fill="#e2ab47" stroke="#60796f"/><text x="262" y="1043">筒灯</text>
+<rect x="400" y="1028" width="24" height="17" rx="2" fill="#d3a24f" stroke="#60796f"/><text x="434" y="1043">水晶吊灯</text>
+<rect x="572" y="1028" width="24" height="17" rx="2" fill="#83c1be" stroke="#60796f"/><text x="606" y="1043">送风</text>
+<rect x="744" y="1028" width="24" height="17" rx="2" fill="#aebcc6" stroke="#60796f"/><text x="778" y="1043">回风</text>
+<rect x="916" y="1028" width="24" height="17" rx="2" fill="#abd29e" stroke="#60796f"/><text x="950" y="1043">新风</text>
+<rect x="1088" y="1028" width="24" height="17" rx="2" fill="#c6b1c5" stroke="#60796f"/><text x="1122" y="1043">排风</text>
+<rect x="1260" y="1028" width="24" height="17" rx="2" fill="#96c6d2" stroke="#60796f"/><text x="1294" y="1043">洁净送风</text>
+</g></svg>

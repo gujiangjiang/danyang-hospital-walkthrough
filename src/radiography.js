@@ -87,6 +87,7 @@ function tubeHead() {
 
 function ceilingTube(ceiling) {
   const g = new THREE.Group(); g.name = 'DR · 吊轨球管';
+  g.userData.ceilingAttachment = 'medical';
   const railHeight = ceiling - .105;
   for (const x of [-.66, .66]) {
     for (const z of [-1.42, 0, 1.42]) block(g, MAT.plasticGrey, x, ceiling - .032, z, .170, .064, .18);

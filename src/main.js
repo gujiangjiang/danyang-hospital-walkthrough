@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { contactLighting } from './contact-lighting.js';
 import { buildFloor, buildFloorEnvelope, buildOverviewWalls } from './building.js';
+import { ceilingZoneAt } from './ceiling.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';
 import { buildWardStructure } from './facade.js';
@@ -129,8 +130,10 @@ async function run() {
   scene.add(fill);
   const lightingRenderer = contactLighting(renderer, scene, camera, { mobile: coarsePointer });
   const localLights = Array.from({ length: 5 }, () => {
-    const light = new THREE.PointLight(0xfff0de, 0, 5.3, 2);
-    scene.add(light);
+    // Recessed fittings emit downward; an omnidirectional source just below
+    // the surface blows out the tile seams and makes a second, false light.
+    const light = new THREE.SpotLight(0xfff5e8, 0, 5.3, 1.04, .66);
+    scene.add(light, light.target);
     return light;
   });
 
@@ -172,7 +175,6 @@ async function run() {
       for (const child of scene.children) if (child !== visible && !child.isLight) hide(child);
       if (floor === 0) for (const child of facade.children) if (child !== world.group) hide(child);
       hide(world.overhead);
-      world.group.traverse(object => { if (object.userData.clinicalCeiling) hide(object); });
       if (!overviewWalls.has(floor)) {
         const walls = buildOverviewWalls(world.floor);
         overviewWalls.set(floor, walls);
@@ -468,13 +470,17 @@ async function run() {
           traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name, p, player.yaw);
         ui.prompt(target);
       }
-      const close = world.lights.map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
+      const zone = ceilingZoneAt(floor, p.x, p.z);
+      const close = world.lights.filter(light => !zone || light[3] === zone)
+        .map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
       localLights.forEach((light, index) => {
         const spot = close[index];
         if (!spot || traveling || spot[3] > 34) { light.intensity = 0; return; }
         const [x, y, z] = spot;
         light.position.set(x, y + LEVELS[floor], z);
-        light.intensity = 7.5;
+        light.target.position.set(x, LEVELS[floor], z);
+        light.distance = y > 4 ? 9.2 : 5.3;
+        light.intensity = y > 4 ? 18 : 7.5;
       });
       // The cabin contains its own enclosure while moving; leave the building
       // stacked during the walkthrough so daylight and the light well read correctly.

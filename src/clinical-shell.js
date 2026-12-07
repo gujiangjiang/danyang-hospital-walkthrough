@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inPolygon, span, surface } from './geometry.js';
+import { inPolygon, span } from './geometry.js';
 
 export const clinicalFinish = new THREE.MeshStandardMaterial({ color: 0xe8f0ed, roughness: .37, metalness: .015 });
 const boundaries = new WeakMap();
@@ -78,8 +78,6 @@ export function buildClinicalShell(group, floor, collision) {
   for (const room of floor.clinicalRooms ?? []) {
     const shell = new THREE.Group(); shell.name = room.name + ' · 原图圆弧洁净围护';
     shell.userData.clinicalShell = room.id; group.add(shell);
-    const ceiling = surface(shell, room.inner, floor.ceiling, clinicalFinish, 1, true);
-    ceiling.userData.keepSeparate = true; ceiling.userData.clinicalCeiling = room.id;
     const { ring, normalAt } = boundary(room);
     for (const kind of ['ceiling', 'floor']) {
       const radius = kind === 'ceiling' ? room.ceilingCove : room.floorCove;

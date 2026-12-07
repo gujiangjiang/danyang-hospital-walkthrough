@@ -163,6 +163,7 @@ export function ventilator() {
 
 export function medicalPendant(ceiling, { monitor = true, suction = true } = {}) {
   const g = new THREE.Group(); g.name = '双臂医用供气吊塔';
+  g.userData.ceilingAttachment = 'medical';
   const top = [-.70, ceiling - .04, -.45], a = [-.70, ceiling - .28, -.45];
   const b = [-.13, ceiling - .28, -.45], c = [0, ceiling - .42, 0];
   rounded(g, MAT.plasticWhite, ...top, .40, .075, .40, .035);

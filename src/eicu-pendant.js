@@ -6,6 +6,7 @@ import { patientMonitor } from './props.js';
 export function eicuPendant(ceiling, number) {
   const g = new THREE.Group(), beamY = ceiling - .49, beamZ = -.84;
   g.name = `EICU ${number} · 双端悬吊桥式吊梁`;
+  g.userData.ceilingAttachment = 'medical';
   g.userData.eicuPendant = { number, suspensionPoints: 2, terminals: 2 };
   for (const x of [-.66, .66]) {
     const mount = new THREE.Group();

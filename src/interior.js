@@ -428,7 +428,7 @@ function triageBackdrop() {
   return group;
 }
 
-function showcase(rig, floor) {
+function showcase(rig, floor, taskPanels) {
   const { exhibit, signs } = rig;
   const place = (create, x, z, yaw, size, check = true) => rig.defer('室内陈设',
     [x - 2, z - 2, x + 2, z + 2], r => r.place(create(), x, z, yaw, size, check));
@@ -582,7 +582,7 @@ function showcase(rig, floor) {
     fixed(() => counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
     for (const z of [1.57, 3.07]) place(prop.sideChair, 18.55, z, TURN, [.59, .55]);
     rig.defer('急诊手术室设备', [0, 23, 6, 32], r => furnishOperatingRoom(r, floor));
-    rig.defer('DSA设备', [14, 34, 23, 45], r => furnishDsa(r, floor));
+    rig.defer('DSA设备', [14, 34, 23, 45], r => furnishDsa(r, floor, taskPanels));
     for (const x of [-.25, 1.35, 2.9, 4.44]) bed(x, 38.05, 0, false, false);
     bed(19.94, 28.49, Math.PI, true, true, 1);
     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
@@ -900,7 +900,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   return rig;
 }
 
-export function furnish(group, floor, collision, signs, defer = null) {
+export function furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
   const rig = furnishingRig(group, floor, collision, signs, defer);
   const firstChild = group.children.length;
   cadWashbasins(rig, floor);
@@ -913,7 +913,7 @@ export function furnish(group, floor, collision, signs, defer = null) {
   if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);
-  showcase(rig, floor);
+  showcase(rig, floor, taskPanels);
   areaGateSigns(signs, floor);
   fitRooms(rig, floor, furnishedClinics);
   if (floor.id === 3) rig.defer('EICU卫生间', [12, 36, 15, 40], r => furnishEicuRestroom(r, floor));

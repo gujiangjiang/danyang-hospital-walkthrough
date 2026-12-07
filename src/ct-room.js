@@ -96,6 +96,7 @@ function gantryShell(g) {
 
 function gantry(ceiling) {
   const g = new THREE.Group(); g.name = 'CT · SOMATOM Force 扫描机架';
+  g.userData.ceilingAttachment = 'medical';
   gantryShell(g);
 
   decal(g, 0, 1.865, .560, .345, .105, canvasTex(384, 118, (ctx, w) => {
