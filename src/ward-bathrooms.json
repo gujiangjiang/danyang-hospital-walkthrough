@@ -1,0 +1,20 @@
+[
+  {"id":"301","name":"301房卫生间","anchor":[17.83,0.80],"ante":[19.40,0.10],"toilet":[17.833,0.84,180,12782],"basin":{"at":[17.387,0.159],"degrees":90},"shower":{"drain":[17.308,-0.650],"degrees":90,"path":19528}},
+  {"id":"302","name":"302房卫生间","anchor":[23.00,0.80],"ante":[21.50,0.10],"toilet":[22.968,0.84,180,12663],"basin":{"at":[23.638,0.108],"degrees":-90},"shower":{"drain":[23.527,-0.650],"degrees":-90,"path":27347}},
+  {"id":"303","name":"303房卫生间","anchor":[24.80,0.10],"ante":[26.50,0.10],"toilet":[24.52,0.303,90,9493],"basin":{"at":[25.080,0.977],"degrees":180},"shower":{"drain":[24.480,-0.650],"degrees":90,"path":27412}},
+  {"id":"304","name":"304房卫生间","anchor":[28.40,0.10],"ante":[30.20,0.10],"toilet":[28.12,0.112,90,9556],"basin":{"at":[28.679,0.977],"degrees":180},"shower":{"drain":[28.078,-0.650],"degrees":90,"path":27477}},
+  {"id":"305","name":"305房卫生间","anchor":[42.70,-0.30],"ante":[44.20,-0.20],"toilet":[42.50,-0.677,90,27640],"basin":{"at":[45.286,-0.468],"degrees":-90,"path":44497,"new":true},"shower":{"drain":[42.899,0.096],"degrees":180,"path":7081}},
+  {"id":"306","name":"306房卫生间","anchor":[48.50,-0.30],"ante":[46.50,-0.20],"toilet":[48.70,-0.677,-90,27713],"basin":{"at":[45.915,-0.468],"degrees":90,"path":44551,"new":true},"shower":{"drain":[48.300,0.096],"degrees":180,"path":7071}},
+  {"id":"307","name":"307房卫生间","anchor":[49.90,-0.30],"ante":[51.70,-0.20],"toilet":[49.70,-0.677,90,27786],"basin":{"at":[52.489,-0.468],"degrees":-90,"path":44605,"new":true},"shower":{"drain":[50.100,0.096],"degrees":180,"path":7047}},
+  {"id":"east-upper","name":"东端上侧卫生间","anchor":[60.90,9.20],"toilet":[60.50,9.912,90,15947],"basin":{"at":[61.480,10.056],"degrees":-90},"shower":{"drain":[60.475,8.558],"degrees":90,"path":24670}},
+  {"id":"east-middle","name":"东端中部卫生间","anchor":[57.50,8.90],"toilet":[56.987,8.60,0,16066],"basin":{"at":[56.843,9.474],"degrees":180},"shower":{"drain":[58.384,8.575],"degrees":0,"path":24601}},
+  {"id":"east-lower","name":"东端下侧卫生间","anchor":[55.20,13.60],"toilet":[54.76,13.824,90,16185],"toiletOffset":[0,-0.26],"basin":{"at":[55.315,12.891],"degrees":0},"shower":{"drain":[55.946,13.930],"degrees":180,"path":25195}},
+  {"id":"312","name":"312房卫生间","anchor":[49.90,23.60],"ante":[51.70,23.50],"toilet":[49.70,23.984,90,26777],"basin":{"at":[52.806,23.865],"degrees":-90,"path":44221,"new":true},"shower":{"drain":[50.100,23.154],"degrees":0,"path":7007}},
+  {"id":"313","name":"313房卫生间","anchor":[48.50,23.60],"ante":[46.70,23.50],"toilet":[48.70,23.984,-90,26850],"basin":{"at":[45.915,23.865],"degrees":90,"path":44169,"new":true},"shower":{"drain":[48.300,23.154],"degrees":0,"path":7027}},
+  {"id":"314","name":"314房卫生间","anchor":[42.70,23.60],"ante":[44.30,23.50],"toilet":[42.50,23.984,90,26923],"basin":{"at":[45.288,23.865],"degrees":-90,"path":44115,"new":true},"shower":{"drain":[42.899,23.154],"degrees":0,"path":6157}},
+  {"id":"315","name":"315房卫生间","anchor":[41.30,23.60],"ante":[39.30,23.50],"toilet":[41.50,23.984,-90,26996],"basin":{"at":[38.714,23.865],"degrees":90,"path":44064,"new":true},"shower":{"drain":[41.104,23.154],"degrees":0,"path":6167}},
+  {"id":"316","name":"316房卫生间","anchor":[35.50,23.60],"ante":[37.20,23.50],"toilet":[35.30,23.984,90,27271],"basin":{"at":[38.098,23.865],"degrees":-90,"path":44264,"new":true},"shower":{"drain":[35.804,23.154],"degrees":0,"path":6747}},
+  {"id":"317","name":"317房卫生间","anchor":[31.90,23.60],"ante":[33.70,23.50],"toilet":[31.70,23.984,90,27097],"basin":{"at":[34.491,23.865],"degrees":-90,"path":44318,"new":true},"shower":{"drain":[32.100,23.154],"degrees":0,"path":6477}},
+  {"id":"318","name":"318房卫生间","anchor":[30.50,23.60],"ante":[28.70,23.50],"toilet":[30.70,23.984,-90,27170],"basin":{"at":[27.910,23.865],"degrees":90,"path":44372,"new":true},"shower":{"drain":[30.305,23.154],"degrees":0,"path":6487}},
+  {"id":"resuscitation","name":"抢救室内卫生间","anchor":[34.08,-0.26],"ante":[32.20,-0.20],"existingToilet":"ward-resuscitation-wc","basin":{"at":[31.573,-0.586],"degrees":90},"shower":{"drain":[33.903,0.096],"degrees":180,"path":7091}}
+]

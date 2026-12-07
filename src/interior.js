@@ -45,6 +45,7 @@ import { WARD_ROOMS } from './ward-layout.js';
 import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 import { furnishWardStorage } from './ward-storage.js';
+import { furnishBathroomFinishes, furnishWardBathrooms } from './ward-bathrooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -648,6 +649,7 @@ function fitRooms(rig, floor, furnishedClinics) {
     if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
     if (floor.id === 2 && room.sourceLabel === '暂存' && poly && inPolygon(poly, 21.06, 4.56)) continue;
+    if (room.wardBathroomAnte || room.wardStorage || room.restroomAnte) continue; // Dedicated CAD fixtures and cabinets.
     if (floor.id === 2 && name.includes('更衣室卫生间')) continue;
     if (floor.id === 2 && ['更值', '卫浴', '恢复区', '谈话'].includes(room.sourceLabel)) continue;
     const key = poly || room;
@@ -961,9 +963,11 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishImagingReading(rig, floor);
   showcase(rig, floor, taskPanels);
   furnishWardStorage(rig, floor);
+  furnishWardBathrooms(rig, floor);
   if (defer) yield;
   yield* areaGateSigns(signs, floor, !!defer);
   fitRooms(rig, floor, furnishedClinics);
+  furnishBathroomFinishes(rig, floor);
   if (defer) yield;
   if (floor.id === 3) rig.defer('EICU卫生间', [12, 36, 15, 40], r => furnishEicuRestroom(r, floor));
   furnishServiceRooms(rig, floor);

@@ -1,0 +1,399 @@
+{
+  "sha256": "c02c2fbade7f74f051e91ca0440b11ff24ef64378450b857e8074a55d00a5074",
+  "results": [
+    {
+      "mobile": false,
+      "storage": {
+        "banks": 19,
+        "bays": 46,
+        "rooms": 18,
+        "lowBanks": 5,
+        "boundarySamples": 76,
+        "wallSamples": 57,
+        "fronts": 19
+      },
+      "bathrooms": {
+        "toilets": 17,
+        "showers": 18,
+        "traps": 18,
+        "newBasins": 10,
+        "retainedBasins": 8,
+        "mirrors": 18,
+        "fixtureBoundarySamples": 107738,
+        "tiledRooms": 56,
+        "tilePanels": 448,
+        "windowPanels": 46,
+        "tileSamples": 1344,
+        "inventory": [
+          {
+            "floor": 1,
+            "toilets": 6,
+            "coveredDistricts": 4,
+            "tiledRooms": 6
+          },
+          {
+            "floor": 2,
+            "toilets": 13,
+            "coveredDistricts": 3,
+            "tiledRooms": 7
+          },
+          {
+            "floor": 3,
+            "toilets": 33,
+            "coveredDistricts": 26,
+            "tiledRooms": 43
+          }
+        ]
+      },
+      "headwalls": {
+        "ward": 20,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 2,
+        "raisedTerminals": 4,
+        "backingSamples": 974,
+        "continuitySamples": 974,
+        "bedClearances": 48,
+        "fullWallEnds": 40,
+        "blankLength": 30.936050169605117,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "screens": {
+        "entrances": 18,
+        "wardRooms": 18,
+        "roomSigns": 18,
+        "displayedWardBeds": 46,
+        "screenRays": 106,
+        "wallSamples": 54,
+        "corridor": 4,
+        "north": 2,
+        "south": 2,
+        "suspensionSamples": 20,
+        "approachRays": 16,
+        "nearApproaches": 2,
+        "clockChecks": 24,
+        "marqueeChecks": 8
+      },
+      "travel": {
+        "routes": 18,
+        "modes": 2,
+        "crossings": 72,
+        "steps": 2628
+      },
+      "images": [
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-whole-wall.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-opposite-wall.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-east-storage.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-storage-318.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-bath-upper.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-bath-middle.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-bath-lower.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-north-basin.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-south-basin.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-offline-storage.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-offline-bathroom.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-desktop-offline-bathroom.jpg"
+      ],
+      "streaming": {
+        "before": 7,
+        "after": 7,
+        "unloaded": true,
+        "regenerated": true
+      },
+      "offline": [
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.050000000000004,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间储物区",
+          "pose": {
+            "x": 24.6,
+            "z": 23.199999999999996,
+            "yaw": -2.0344439357957027
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 东端二人间",
+          "pose": {
+            "x": 62.8,
+            "z": 8.7,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 东端四人间",
+          "pose": {
+            "x": 62.999999999999986,
+            "z": 12.499999999999998,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端上侧",
+          "pose": {
+            "x": 61.3,
+            "z": 9.35,
+            "yaw": 0.9688781205471891
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端中部",
+          "pose": {
+            "x": 57.849999999999994,
+            "z": 9.14,
+            "yaw": 0.9905255279353645
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端下侧",
+          "pose": {
+            "x": 55.900000000000006,
+            "z": 13.399999999999999,
+            "yaw": 1.7102363838862344
+          }
+        },
+        {
+          "floor": 2,
+          "name": "恢复区",
+          "pose": {
+            "x": 4.900000000000002,
+            "z": 36.2,
+            "yaw": 2.203545161797079
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端中部",
+          "pose": {
+            "x": 57.849999999999994,
+            "z": 9.14,
+            "yaw": 0.9905255279353645
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "storage": {
+        "banks": 19,
+        "bays": 46,
+        "rooms": 18,
+        "lowBanks": 5,
+        "boundarySamples": 76,
+        "wallSamples": 57,
+        "fronts": 19
+      },
+      "bathrooms": {
+        "toilets": 17,
+        "showers": 18,
+        "traps": 18,
+        "newBasins": 10,
+        "retainedBasins": 8,
+        "mirrors": 18,
+        "fixtureBoundarySamples": 107738,
+        "tiledRooms": 56,
+        "tilePanels": 448,
+        "windowPanels": 46,
+        "tileSamples": 1344,
+        "inventory": [
+          {
+            "floor": 1,
+            "toilets": 6,
+            "coveredDistricts": 4,
+            "tiledRooms": 6
+          },
+          {
+            "floor": 2,
+            "toilets": 13,
+            "coveredDistricts": 3,
+            "tiledRooms": 7
+          },
+          {
+            "floor": 3,
+            "toilets": 33,
+            "coveredDistricts": 26,
+            "tiledRooms": 43
+          }
+        ]
+      },
+      "headwalls": {
+        "ward": 20,
+        "EICU": 0,
+        "抢救室": 2,
+        "恢复区": 0,
+        "serviceModules": 46,
+        "terminals": 46,
+        "callKeys": 46,
+        "screenRays": 184,
+        "sillUnits": 2,
+        "raisedTerminals": 4,
+        "backingSamples": 974,
+        "continuitySamples": 974,
+        "bedClearances": 48,
+        "fullWallEnds": 40,
+        "blankLength": 30.936050169605117,
+        "eicuPendants": 7,
+        "recovery": {
+          "beds": 4,
+          "monitors": 4,
+          "gasTerminals": 4,
+          "returnedSeats": 4,
+          "screenRays": 12,
+          "samples": 806
+        }
+      },
+      "screens": {
+        "entrances": 18,
+        "wardRooms": 18,
+        "roomSigns": 18,
+        "displayedWardBeds": 46,
+        "screenRays": 106,
+        "wallSamples": 54,
+        "corridor": 4,
+        "north": 2,
+        "south": 2,
+        "suspensionSamples": 20,
+        "approachRays": 16,
+        "nearApproaches": 2,
+        "clockChecks": 24,
+        "marqueeChecks": 8
+      },
+      "travel": {
+        "routes": 18,
+        "modes": 2,
+        "crossings": 72,
+        "steps": 2628
+      },
+      "images": [
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-whole-wall.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-opposite-wall.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-east-storage.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-storage-318.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-bath-upper.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-bath-middle.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-bath-lower.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-north-basin.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-south-basin.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-offline-storage.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-offline-bathroom.jpg",
+        "/private/var/folders/f6/68swls3962d8nbm00f99lz4c0000gn/T/opencode/ward-fitout-validated/fitout-touch-offline-bathroom.jpg"
+      ],
+      "streaming": {
+        "before": 7,
+        "after": 7,
+        "unloaded": true,
+        "regenerated": true
+      },
+      "offline": [
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.05,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间储物区",
+          "pose": {
+            "x": 24.6,
+            "z": 23.200000000000003,
+            "yaw": -2.0344439357957027
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 东端二人间",
+          "pose": {
+            "x": 62.79999999999999,
+            "z": 8.7,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 东端四人间",
+          "pose": {
+            "x": 62.999999999999986,
+            "z": 12.5,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端上侧",
+          "pose": {
+            "x": 61.29999999999999,
+            "z": 9.350000000000001,
+            "yaw": 0.9688781205471891
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端中部",
+          "pose": {
+            "x": 57.85000000000001,
+            "z": 9.14,
+            "yaw": 0.9905255279353645
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端下侧",
+          "pose": {
+            "x": 55.9,
+            "z": 13.399999999999999,
+            "yaw": 1.7102363838862344
+          }
+        },
+        {
+          "floor": 2,
+          "name": "恢复区",
+          "pose": {
+            "x": 4.900000000000002,
+            "z": 36.2,
+            "yaw": 2.203545161797079
+          }
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端中部",
+          "pose": {
+            "x": 57.85000000000001,
+            "z": 9.14,
+            "yaw": 0.9905255279353645
+          }
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

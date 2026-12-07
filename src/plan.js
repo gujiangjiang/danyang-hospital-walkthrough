@@ -12,6 +12,7 @@ import ward from './ward-structure.json';
 import stairwells from './stairs.json';
 import { lobbyColumns } from './lobby-enclosure.js';
 import { WARD_ROOMS } from './ward-layout.js';
+import wardBathrooms from './ward-bathrooms.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;
@@ -124,6 +125,14 @@ export const DIRECTORY = {
       viewpoint('急诊病房 · 五人间', '急诊部 · 床头设备带、屏幕呼叫一体机与围帘', 27.05, 18.81, 24.12, 18.81, 'ward', -.12),
        viewpoint('急诊留观', '急诊部 · 北侧留观病房与西段吊装信息屏', 33.4, 6.82, 29.3, 6.88, 'ward'),
        viewpoint('急诊留观 · 东走廊', '北走廊东段 · 日期时间与安静、禁烟滚动提示', 41.4, 6.9, 45.1, 6.9, 'ward', .10),
+       viewpoint('急诊病房 · 东端二人间', '整面床头墙设备带 · 按图补齐的两组储物柜', 62.8, 8.7, 65.89, 8.7, 'ward', -.12),
+       viewpoint('急诊病房 · 东端四人间', '两面整墙设备带 · 南墙四格储物柜', 63.0, 12.5, 65.89, 12.5, 'ward', -.12),
+       viewpoint('急诊病房 · 五人间储物区', '原图南侧六格柜列与盥洗入口', 24.60, 23.20, 26.50, 24.15, 'ward', -.10),
+      ]),
+      viewGroup('病房卫生间', [
+       viewpoint('病房卫生间 · 东端上侧', '坐便器、淋浴、洗手盆与防水墙地砖', 61.30, 9.35, 60.15, 8.56, 'wc', -.10),
+       viewpoint('病房卫生间 · 东端中部', '原M5入口内 · 坐便器、洗手与淋浴', 57.85, 9.14, 56.95, 8.55, 'wc', -.55),
+       viewpoint('病房卫生间 · 东端下侧', '斜墙卫生间 · 扶手、洗手盆与淋浴', 55.90, 13.40, 54.76, 13.56, 'wc', -.50),
       ]),
       viewGroup('EICU重症监护', [
       viewpoint('EICU', '电动重症病床 · 双端悬吊桥式吊梁与床旁监护', 3.12, 22.5, .58, 25.81, 'resus', -.08),
@@ -208,6 +217,17 @@ function enrich(floor) {
     const [x, z] = restroom.anchor;
     districts.push({ name: restroom.name, kind: 'wc', x, z, privateRestroom: restroom.id });
   }
+  if (floor.id === 3) for (const bathroom of wardBathrooms) {
+    if (!bathroom.existingToilet) {
+      const [x, z] = bathroom.anchor;
+      districts.push({ name: bathroom.name, kind: 'wc', x, z, wardBathroom: bathroom.id });
+    }
+    if (bathroom.ante) {
+      const [x, z] = bathroom.ante;
+      districts.push({ name: bathroom.name + ' · 盥洗前区', kind: 'wash', x, z, wardBathroomAnte: bathroom.id });
+    }
+  }
+  if (floor.id === 3) districts.push({ name: '318房 · 储物区', kind: 'ward', x: 25.7, z: 23.23, wardStorage: '318' });
   const staffRooms = clinicDutyRooms[floor.id] ?? [];
   for (const { name, anchor: [x, z] } of staffRooms) districts.push({ name, kind: 'duty', x, z, clinicDuty: true });
   for (const restroom of RESTROOMS[floor.id]) {
@@ -216,6 +236,12 @@ function enrich(floor) {
     if (!room) { room = { x, z, kind: 'wc' }; districts.push(room); }
     room.name = restroom.name;
     room.restroom = restroom.id;
+    for (const fixture of restroom.fixtures.filter(f => f.kind === 'basin')) {
+      const poly = floor.rooms.find(p => inPolygon(p, fixture.x, fixture.z));
+      if (poly && !districts.some(p => inPolygon(poly, p.x, p.z))) districts.push({
+        name: restroom.name + ' · 盥洗前区', kind: 'wash', x: fixture.x, z: fixture.z, restroomAnte: restroom.id,
+      });
+    }
   }
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
