@@ -25,6 +25,22 @@ export const AREA_GATES = {
       front: '住院部 · 病员电梯', rear: '急诊医技 · 急诊电梯', sub: '探视门厅 / 导医', backSub: 'CT / DR / 急诊诊室' },
     { id: 'imaging-east', at: [38.068, 6.9005], normal: [1, 0], width: 2.10,
       front: '急诊医技 · CT / DR', rear: '病员电梯 · 住院部', sub: '影像检查 / 急诊药房', backSub: '经电梯厅前往探视门厅' },
+    // 建筑14 M1523 east door and the paired north door. Read the campus
+    // directions while approaching from indoors; do not mirror them on return.
+    { id: 'campus-northeast', at: [59.999, 4.138], normal: [-1, 0], width: 1.35, height: .60, sides: [1],
+      front: '门诊大楼方向指引', rear: '急诊医技 · 病员电梯', sub: '', backSub: '返回本楼',
+      items: [
+        { arrow: 'arrow-left', label: 'PET-CT  高压氧  中心试验室' },
+        { arrow: 'arrow-up', label: '门诊大楼  行政办公楼' },
+        { arrow: 'arrow-right', label: '发热门诊  感染科' },
+      ] },
+    { id: 'campus-northwest', at: [7.5375, 0], normal: [0, 1], width: 2.00, height: .60, sides: [1],
+      front: '西北门院区方向指引', rear: '急诊药房 · 急诊电梯', sub: '', backSub: '返回本楼',
+      items: [
+        { arrow: 'arrow-left', label: '院内停车场  西大门' },
+        { arrow: 'arrow-up', label: '外科大楼  消供中心' },
+        { arrow: 'arrow-right', label: 'PET-CT  高压氧' },
+      ] },
   ],
   2: [
     { id: 'lift-infusion', at: [40.044, 14.37], normal: [0, -1], width: 2.60,
@@ -350,13 +366,13 @@ export function wayfinding(group, floor, decks) {
     },
     gateway(gate, edge, side) {
       const [nx, nz] = gate.normal.map(value => value * side);
-      const yaw = Math.atan2(nx, nz), height = .36, y = floor.ceiling - .27;
+      const yaw = Math.atan2(nx, nz), height = gate.height ?? .36, y = floor.ceiling - .09 - height / 2;
       const title = side > 0 ? gate.front : gate.rear;
       const sub = side > 0 ? gate.sub : gate.backSub;
       const arrow = (side > 0 ? gate.arrow : gate.backArrow) || 'arrow-up';
       const back = { title: side > 0 ? gate.rear : gate.front,
         sub: side > 0 ? gate.backSub : gate.sub,
-        arrow: (side > 0 ? gate.backArrow : gate.arrow) || 'arrow-up' };
+        arrow: (side > 0 ? gate.backArrow : gate.arrow) || 'arrow-up', kind: 'standard', items: [] };
       // Centre on the measured threshold; move only along its normal. Mount
       // above the 2.1–2.3 m leaves, below the soffit, with two readable faces.
       for (const width of [gate.width, gate.width * .88, gate.width * .76, gate.width * .68, gate.width * .56]) {
@@ -365,7 +381,8 @@ export function wayfinding(group, floor, decks) {
           if (!publicApproach(x, z) || !fits(x, z, yaw, width, true, true)) continue;
           reserve(x, z, yaw, width);
           const board = sign(group, x, y, z, yaw, width, height, title, sub,
-            { theme: hangingThemes.direction, arrow, back: { ...back, theme: hangingThemes.direction } });
+            { theme: hangingThemes.direction, kind: gate.items ? 'routes' : 'standard', items: gate.items,
+              arrow, back: { ...back, theme: hangingThemes.direction } });
           board.name = `区域导向 · ${gate.id} · ${side > 0 ? '去向' : '返回'}`;
           board.userData.hanging = { category: 'direction', theme: hangingThemes.direction, corridor: null };
           board.userData.areaGate = { id: gate.id, side, at: [edge.x, edge.z], normal: [nx, nz], offset,

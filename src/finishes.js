@@ -85,7 +85,7 @@ const colors = { wayfinding: '#2d6848', emergency: '#8d382c', inpatient: '#18686
 export function signFace(title, sub, options = {}) {
   const { theme = 'clinical', arrow = '', code = '', kind = 'standard', aspect,
     items = [], body = '', centres = [], footer = '', icons = [] } = options;
-  const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'directory' ? 560
+  const h = ['vertical', 'profile', 'plaque', 'guide'].includes(kind) ? 768 : kind === 'routes' ? 384 : kind === 'directory' ? 560
     : ['multiway', 'station'].includes(kind) ? 256 : kind === 'room' ? 176 : kind === 'tall' ? 470 : 172;
   const maxWidth = kind === 'multiway' ? 3072 : 1536;
   const w = kind === 'warning' ? 576 : aspect
@@ -182,6 +182,29 @@ export function signFace(title, sub, options = {}) {
       });
       ctx.fillStyle = '#586c5e'; ctx.font = `500 24px ${font}`;
       ctx.fillText('丹阳市人民医院 · 急诊部', 42, h - 31, w - 84);
+      return;
+    }
+    if (kind === 'routes') {
+      ctx.fillStyle = '#b98d4a'; ctx.fillRect(0, 0, w, 9);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const padding = w * .045, top = 18, rowHeight = (h - top - 12) / items.length;
+      const arrowSize = rowHeight * .60, start = padding + arrowSize * 1.45;
+      const textWidth = w - start - padding;
+      let size = rowHeight * .64;
+      ctx.font = `650 ${size}px ${font}`;
+      const widest = Math.max(1, ...items.map(item => ctx.measureText(item.label).width));
+      size *= Math.min(1, textWidth / widest);
+      ctx.font = `650 ${size}px ${font}`;
+      items.forEach((item, i) => {
+        const y = top + rowHeight * (i + .5);
+        drawIcon(ctx, item.arrow, padding + arrowSize / 2, y, arrowSize, '#fff9ef');
+        ctx.fillStyle = '#fff9ef';
+        ctx.fillText(item.label, start, y);
+        if (i < items.length - 1) {
+          ctx.fillStyle = 'rgba(255,244,220,.30)';
+          ctx.fillRect(padding, top + rowHeight * (i + 1), w - padding * 2, 1);
+        }
+      });
       return;
     }
     if (kind === 'multiway') {

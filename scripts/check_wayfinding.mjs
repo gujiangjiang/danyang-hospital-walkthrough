@@ -9,6 +9,8 @@ export function checkAreaGateSigns(h, THREE) {
     ['1:inpatient-entry', ['急救平台 · 急诊大厅', '内科住院部 · 探视门厅']],
     ['1:north-inpatient', ['住院部 · 病员电梯', '急诊医技 · 急诊电梯']],
     ['1:imaging-east', ['急诊医技 · CT / DR', '病员电梯 · 住院部']],
+    ['1:campus-northeast', ['门诊大楼方向指引', '急诊医技 · 病员电梯']],
+    ['1:campus-northwest', ['西北门院区方向指引', '急诊药房 · 急诊电梯']],
     ['2:lift-infusion', ['输液区 · 急诊手术', '病员电梯厅']],
     ['2:west-infusion', ['输液区 · 护士站', '急诊电梯 · 急诊手术']],
     ['2:surgery', ['急诊手术室', '急诊电梯 · 输液区']],
@@ -81,7 +83,7 @@ export function checkAreaGateSigns(h, THREE) {
   }
   for (const key of expected.keys()) for (const side of /hall-clinics|north-inpatient|imaging-east|lift-infusion|lift-ward/.test(key) ? [1, -1] : [1])
     assert(seen.has(key + ':' + side), 'Missing gateway approach: ' + key + '/' + side);
-  assert(signs === 19 && doorStates === 38, 'Wrong gateway or moving-door coverage');
+  assert(signs === 21 && doorStates === 42, 'Wrong gateway or moving-door coverage');
   return { thresholds: expected.size, signs, doorStates, raySamples, viewpoints };
 }
 
@@ -132,6 +134,6 @@ export function checkDirectionPlacement(h, THREE, inPolygon) {
       signs++;
     }
   }
-  assert(signs === 33 && transverse === 12, '指路牌及横跨走道牌数量不符');
+  assert(signs === 35 && transverse === 12, '指路牌及横跨走道牌数量不符');
   return { signs, transverse, sightRays, viewpoints };
 }
