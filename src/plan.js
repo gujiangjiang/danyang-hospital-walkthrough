@@ -11,6 +11,7 @@ import imagingReadingLayouts from './imaging-reading-layouts.json';
 import ward from './ward-structure.json';
 import stairwells from './stairs.json';
 import { lobbyColumns } from './lobby-enclosure.js';
+import { WARD_ROOMS } from './ward-layout.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;
@@ -218,6 +219,9 @@ function enrich(floor) {
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
     if (poly && area(poly) < 280) place.poly = poly;
+    const wardRoom = floor.id === 3 && place.kind === 'ward' && poly
+      && WARD_ROOMS.find(room => inPolygon(poly, room.beds[0].x, room.beds[0].z));
+    if (wardRoom) { place.name = wardRoom.title; place.ward = wardRoom.code; }
     const duty = place.kind === 'duty' && poly && dutyLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));
     if (duty) { place.name = duty.name; place.reviewedDuty = duty.id; }
     const office = place.kind === 'office' && poly && officeLayouts.find(p => p.floor === floor.id && inPolygon(poly, ...p.anchor));

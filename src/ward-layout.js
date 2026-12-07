@@ -1,7 +1,7 @@
 const WEST = Math.PI / 2, EAST = -WEST;
 
 // Building 16 bed centres and head directions. Room/bed identifiers are a
-// furnishing preview, shared by bedside terminals and entrance displays.
+// furnishing preview, shared by room names, door signs and bedside displays.
 const rows = (x, yaw, zs) => zs.map(z => ({ x, z, yaw }));
 export const WARD_ROOMS = [
   { code: '301', door: [19.344, 5.700], beds: rows(17.93, WEST, [2.49, 4.14]) },
@@ -22,6 +22,6 @@ export const WARD_ROOMS = [
   { code: '316', door: [37.488, 16.800], beds: rows(35.93, WEST, [18.01, 19.78, 21.45]) },
   { code: '317', door: [33.879, 16.800], beds: rows(32.28, WEST, [18.27, 19.96, 21.64]) },
   { code: '318', door: [27.5995, 16.800], beds: [...rows(25.13, WEST, [18.81, 20.93]), ...rows(30.14, EAST, [18.27, 19.96, 21.64])] },
-].map(room => ({ ...room, beds: room.beds.map((bed, index) => ({ ...bed,
+].map(room => ({ ...room, title: room.code + '房', beds: room.beds.map((bed, index) => ({ ...bed,
   room: room.code, number: String(index + 1).padStart(2, '0'), patient: `患者${String(index + 1).padStart(2, '0')}`,
 })) }));

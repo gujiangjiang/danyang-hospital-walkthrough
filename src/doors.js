@@ -3,6 +3,7 @@ import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, inPolygon, pane } from './geometry.js';
 import { shaftAtDoor } from './service-shafts.js';
+import { WARD_ROOMS } from './ward-layout.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
@@ -43,6 +44,13 @@ export function doorRoom(floor, item, edge) {
   // Internal WC doors must not consume the room plaque before its public
   // entrance is processed. Both 3F resuscitation plaques face the corridor.
   if (floor.id === 3) {
+    const ward = WARD_ROOMS.find(room => Math.hypot(edge.x - room.door[0], edge.z - room.door[1]) < .02);
+    if (ward) {
+      const room = floor.districts.find(room => room.ward === ward.code);
+      if (!room) throw new Error('普通病房入口缺少房号：' + ward.code);
+      const inward = (ward.beds[0].x - edge.x) * -edge.dz + (ward.beds[0].z - edge.z) * edge.dx;
+      return { room, outward: inward > 0 ? -1 : 1, wardEntrance: true };
+    }
     const source = Math.hypot(edge.x - 32.1205, edge.z - 5.7) < .02 ? '抢救室'
       : Math.hypot(edge.x - 10.6, edge.z - 15.4965) < .02 ? '抢救' : null;
     if (source) {

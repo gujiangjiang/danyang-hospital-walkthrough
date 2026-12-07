@@ -81,12 +81,13 @@ export async function checkWardScreens(h) {
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
   const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
-  const result = { entrances: 0, wardRooms: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0, corridor: 0, clockChecks: 0, marqueeChecks: 0 };
+  const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0, corridor: 0, clockChecks: 0, marqueeChecks: 0 };
   h.scene.updateMatrixWorld(true);
   for (const world of h.built.filter(w => w.floor.id >= 2)) {
-    const displays = [], headwalls = new Map();
+    const displays = [], roomSigns = [], headwalls = new Map();
     world.group.traverse(o => {
       if (o.userData.wardEntranceDisplay) displays.push(o);
+      if (o.userData.wardRoomSign) roomSigns.push(o);
       if (o.userData.bedsideTerminal) {
         const d = o.userData.bedsideTerminal;
         if (!headwalls.has(d.room)) headwalls.set(d.room, []);
@@ -117,6 +118,11 @@ export async function checkWardScreens(h) {
       }
       if (d.room) {
         assert(JSON.stringify(d.numbers) === JSON.stringify(headwalls.get(d.room)?.sort()), '门屏与床头机的房号床号不一致：' + d.room);
+        const signs = roomSigns.filter(o => o.userData.wardRoomSign.room === d.room);
+        const door = world.doors.find(o => Math.hypot(o.x - d.door[0], o.z - d.door[1]) < .02);
+        assert(signs.length === 1 && signs[0].userData.sign.title === d.title
+          && door?.label.startsWith(d.title + ' · '), '门牌、开门提示与门屏房号不一致：' + d.room);
+        result.roomSigns++;
         result.wardRooms++; result.displayedWardBeds += d.numbers.length;
       }
       result.entrances++;

@@ -13,7 +13,7 @@ const width = .46, height = .82;
 
 export function wardEntranceDisplaySpecs(floor) {
   if (floor.id !== 3) return [];
-  return WARD_ROOMS.map(room => ({ id: room.code, room: room.code, title: room.code + '房', door: room.door,
+  return WARD_ROOMS.map(room => ({ id: room.code, room: room.code, title: room.title, door: room.door,
     anchor: [room.beds[0].x, room.beds[0].z], beds: room.beds.map(bed => ({ ...bed, care: 'Ⅱ级护理' })) }));
 }
 
