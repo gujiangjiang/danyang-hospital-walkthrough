@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { clinicalCollision, cylinder, finishEquipment, link, pivot } from './clinical-models.js';
+import { clinicalCollision, component, cylinder, finishEquipment, link, pivot, rounded } from './clinical-models.js';
 import { cabinet, desk, hospitalBed, patientMonitor, roundStool } from './props.js';
-import { mountBedHeadwall } from './bed-headwall.js';
 
 function monitorArm(ceiling, number) {
   const root = new THREE.Group();
-  root.name = `恢复区 · ${number}床简易监护吊臂`;
+  root.name = `恢复区 · ${number}床供气监护吊臂`;
   root.userData.ceilingAttachment = 'medical';
   root.userData.recovery = { role: 'monitor', number };
   const chain = [[.62, ceiling - .02, -.80], [.62, ceiling - .27, -.80],
@@ -19,6 +18,19 @@ function monitorArm(ceiling, number) {
   monitor.position.set(...chain.at(-1));
   monitor.userData.recoveryDisplay = number;
   root.add(monitor);
+  // Gas runs through the ceiling arm to a compact terminal below the monitor.
+  // The head wall stays free of a second, redundant service band.
+  const gas = new THREE.Group();
+  gas.userData.pendantGas = { number, gases: ['O₂', 'VAC', 'AIR'] };
+  rounded(gas, MAT.plasticWhite, .62, 1.35, -.30, .24, .15, .12, .025);
+  for (const [i, material] of [MAT.greenAccent, MAT.yellow, MAT.blueAccent].entries()) {
+    const x = .54 + i * .08;
+    cylinder(gas, MAT.aluminium, x, 1.35, -.23, .026, .016, 'z');
+    cylinder(gas, material, x, 1.35, -.219, .021, .010, 'z');
+    cylinder(gas, MAT.black, x, 1.35, -.211, .009, .006, 'z', 12);
+  }
+  link(gas, [.62, 1.62, -.30], [.62, 1.35, -.30], .055, .065);
+  root.add(component(gas, '吊臂供氧、负压及空气终端'));
   root.userData.recovery.joints = chain;
   return finishEquipment(root);
 }
@@ -40,8 +52,6 @@ function recovery(rig, floor) {
     const arm = monitorArm(floor.ceiling, number);
     rig.place(arm, x, z, Math.PI);
     clinicalCollision(rig.collision, arm);
-    // The first unit ends before the projecting southwest pier return.
-    mountBedHeadwall(rig, floor, x, z, Math.PI, { zone: '恢复区', lateral: number === 1 ? .18 : 0 });
   }
 }
 

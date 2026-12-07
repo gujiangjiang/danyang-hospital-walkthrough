@@ -883,7 +883,8 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
     if (floor.id === 3) {
-      mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? resusNumber !== null ? '抢救室' : 'EICU' : 'ward', bed: wardInfo });
+      if (!icu || resusNumber !== null)
+        mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward', bed: wardInfo });
     } else if (!icu || resusNumber !== null) {
       const mount = patientHeadWall(floor, x, z, yaw);
       const panel = prop.oxygenPanel({ y: 1.27 });

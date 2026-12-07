@@ -12,7 +12,7 @@ export function checkRecoveryRoom(h, THREE, inPolygon) {
   const beds = furniture.filter(o => o.userData.recovery.role === 'bed');
   const arms = furniture.filter(o => o.userData.recovery.role === 'monitor');
   assert(beds.length === 4 && arms.length === 4, '恢复区须有四床及四套简易吊臂监护');
-  const result = { beds: beds.length, monitors: arms.length, returnedSeats: stools.length, screenRays: 0, samples: 0 };
+  const result = { beds: beds.length, monitors: arms.length, gasTerminals: 0, returnedSeats: stools.length, screenRays: 0, samples: 0 };
   for (const object of furniture) {
     const bounds = new THREE.Box3().setFromObject(object);
     for (const x of [bounds.min.x, bounds.max.x]) for (const z of [bounds.min.z, bounds.max.z])
@@ -25,6 +25,10 @@ export function checkRecoveryRoom(h, THREE, inPolygon) {
     assert(Math.abs(bounds.min.y - floor.y) < .005, '恢复病床脚轮须接地');
   }
   for (const arm of arms) {
+    let gas;
+    arm.traverse(o => { if (o.userData.pendantGas) gas = o; });
+    assert(gas?.userData.pendantGas.gases.includes('O₂'), '恢复区供氧必须集成在吊臂上');
+    result.gasTerminals++;
     const bounds = new THREE.Box3().setFromObject(arm);
     assert(Math.abs(bounds.max.y - floor.y - floor.ceiling) < .002, '监护吊臂必须接吊顶');
     let face;

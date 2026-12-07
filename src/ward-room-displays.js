@@ -11,23 +11,10 @@ const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
 const screens = new WeakCache();
 const width = .46, height = .82;
 
-const monitored = (numbers, care) => numbers.map(number => ({ number: String(number).padStart(2, '0'), patient: '床旁监护', care }));
 export function wardEntranceDisplaySpecs(floor) {
-  if (floor.id === 2) return [
-    { id: 'recovery-north', title: '恢复区', door: [4.9405, 35.399], anchor: [2.02, 37.36], beds: monitored([1, 2, 3, 4], '恢复监护') },
-    { id: 'recovery-east', title: '恢复区', door: [5.891, 38.574], anchor: [2.02, 37.36], beds: monitored([1, 2, 3, 4], '恢复监护') },
-  ];
   if (floor.id !== 3) return [];
-  return [
-    ...WARD_ROOMS.map(room => ({ id: room.code, room: room.code, title: room.code + '房', door: room.door,
-      anchor: [room.beds[0].x, room.beds[0].z], beds: room.beds.map(bed => ({ ...bed, care: 'Ⅱ级护理' })) })),
-    { id: 'eicu', title: 'EICU', door: [5.781, 21.5495], anchor: [2.0, 24.0], beds: monitored([2, 3, 4, 5, 6, 7], '特级护理') },
-    // This entrance has glazing on the left and only a 376 mm solid pier on
-    // the right. Use a compact terminal on that pier, keeping the glass clear.
-    { id: 'eicu-isolation', title: 'EICU隔离', width: .26, door: [2.6245, 18.701], anchor: [0, 16.62], beds: monitored([1], '特级护理') },
-    { id: 'resuscitation-north', title: '抢救室01', door: [32.1205, 5.700], anchor: [33.64, 2.35], beds: monitored([1], '抢救监护') },
-    { id: 'resuscitation-south', title: '抢救室02', door: [16.800, 15.509], anchor: [14.51, 17.02], beds: monitored([2], '抢救监护') },
-  ];
+  return WARD_ROOMS.map(room => ({ id: room.code, room: room.code, title: room.code + '房', door: room.door,
+    anchor: [room.beds[0].x, room.beds[0].z], beds: room.beds.map(bed => ({ ...bed, care: 'Ⅱ级护理' })) }));
 }
 
 // Resolve all displays together before streaming individual entrances. This
@@ -148,7 +135,7 @@ function roomDisplay(spec) {
 }
 
 export function furnishWardEntranceDisplays(rig, floor) {
-  if (![2, 3].includes(floor.id)) return;
+  if (floor.id !== 3) return;
   for (const spec of wardEntranceDisplayMounts(floor)) {
     const { x, z, yaw } = spec.mount;
     rig.defer('病房门口信息屏', [x - .40, z - .40, x + .40, z + .40], r => {

@@ -64,9 +64,13 @@ export async function checkWardHeadwalls(h) {
       result.terminals++; result.callKeys++;
     }
   }
-  assert(result.ward === 46 && result.EICU === 7 && result.抢救室 === 2 && result.恢复区 === 4, '逐床设备带数量不匹配：' + JSON.stringify(result));
+  assert(result.ward === 46 && result.EICU === 0 && result.抢救室 === 2 && result.恢复区 === 0, '病区设备带配置不匹配：' + JSON.stringify(result));
   assert(result.terminals === 46 && result.callKeys === 46, '46张普通病床须逐床配一体机');
-  assert(result.sillUnits === 12 && result.raisedTerminals === 2, '12段临窗设备带须避开窗洞，两台临窗床头机须抬高');
+  assert(result.sillUnits === 2 && result.raisedTerminals === 2, '两段普通病房临窗设备带须避开窗洞，床头机须抬高');
+  const pendants = [];
+  h.built[2].group.traverse(o => { if (o.userData.eicuPendant) pendants.push(o); });
+  assert(pendants.length === 7, 'EICU七套供气监护吊梁须保留');
+  result.eicuPendants = pendants.length;
   result.recovery = checkRecoveryRoom(h, T, inPolygon);
   return result;
 }
@@ -118,7 +122,7 @@ export async function checkWardScreens(h) {
       result.entrances++;
     }
   }
-  assert(result.entrances === 24 && result.wardRooms === 18 && result.displayedWardBeds === 46, '门屏覆盖或床位信息不完整');
+  assert(result.entrances === 18 && result.wardRooms === 18 && result.displayedWardBeds === 46, '门屏仅应覆盖18间普通病房');
   h.built[2].group.traverse(o => {
     if (!o.userData.wardCorridorDisplay) return;
     const box = new T.Box3().setFromObject(o);
@@ -157,11 +161,13 @@ export async function checkWardStreaming(h) {
     return result;
   };
   const inventory = index => {
-    const result = { terminals: [], entrances: [], headwalls: [] };
+    const result = { terminals: [], entrances: [], headwalls: [], recoveryArms: 0, gasTerminals: 0 };
     h.built[index].group.traverseVisible(o => {
       if (o.userData.bedsideTerminal) result.terminals.push(o.userData.bedsideTerminal);
       if (o.userData.wardEntranceDisplay) result.entrances.push(o.userData.wardEntranceDisplay.id);
       if (o.userData.bedHeadwall) result.headwalls.push(o.userData.bedHeadwall.zone);
+      if (o.userData.recovery?.role === 'monitor') result.recoveryArms++;
+      if (o.userData.pendantGas) result.gasTerminals++;
       if (o.userData.wardBedsideScreen || o.userData.wardEntranceScreen)
         assert(o.material.map.image.width > 1, '重载后的屏幕纹理未恢复');
     });
@@ -175,8 +181,8 @@ export async function checkWardStreaming(h) {
   assert(offset !== old.marquee.map.offset.x, '真实渲染循环未更新滚动提示');
   await h.go(2, 4.9, 36.2, 1.9, 38.4, 4.5, -.12);
   const recovery = inventory(1);
-  assert(recovery.headwalls.filter(zone => zone === '恢复区').length === 4
-    && recovery.entrances.includes('recovery-north') && recovery.entrances.includes('recovery-east'), '恢复区设备或入口屏未按需加载');
+  assert(recovery.headwalls.length === 0 && recovery.entrances.length === 0 && recovery.terminals.length === 0
+    && recovery.recoveryArms === 4 && recovery.gasTerminals === 4, '恢复区应仅加载四套供气监护吊臂');
   assert(old.clock.map.image.width === 1 && old.marquee.map.image.width === 1, '远离后吊屏纹理未释放');
   const version = old.clock.map.version;
   updateWardDisplays(new Date(2040, 0, 1));
@@ -188,7 +194,7 @@ export async function checkWardStreaming(h) {
   updateWardDisplays(new Date(2040, 0, 1));
   await nextFrame(); await nextFrame();
   assert(restored.clock.text === wardDateTime(new Date()), '返回后实际渲染循环未恢复本地日期时间');
-  return { before: before.terminals.length, restored: after.terminals.length, recovery: recovery.headwalls.filter(z => z === '恢复区').length,
+  return { before: before.terminals.length, restored: after.terminals.length, recoveryArms: recovery.recoveryArms, recoveryGasTerminals: recovery.gasTerminals,
     actualMarqueeLoop: true, actualClockLoop: true, texturesReleased: true, callbacksRemoved: true, regenerated: true };
 }
 
