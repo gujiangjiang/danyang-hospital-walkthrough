@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Keep 建筑15 sampling-column casing opaque and its adjacent panes clear."""
+"""Check the original sampling column and the three single-line service bays."""
 
 import json
 
 import fitz
 from shapely import union_all
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 from extract_plans import ROOT, METRES_PER_POINT, ORIGIN
 
@@ -35,15 +35,20 @@ def check(floor, page):
                    for w in floor['windows']), '结构柱表面不得生成假窗'
     adjacent = [w for w in floor['windows'] if 19.95 < w['a'][0] < 20.82
                 and w['a'][0] == w['b'][0] and w['a'][1] < 4.1 and w['b'][1] > -1.1]
-    assert len(adjacent) == 4, '保留柱两侧原有四段真实采样窗／传递窗'
+    assert [w['number'] for w in adjacent if w['type'] == 'sampling'] == [1, 2, 3] and len(adjacent) == 3
+    west = (drawings[5223]['rect'].x0 - ORIGIN[0]) * METRES_PER_POINT
+    east = (drawings[6819]['rect'].x0 - ORIGIN[0]) * METRES_PER_POINT
+    workroom, = [Polygon(p[0], p[1:]) for p in floor['rooms'] if Polygon(p[0], p[1:]).covers(Point(22.56, 1.461))]
     for w in adjacent:
+        assert abs(w['a'][0] - (west + east) / 2) < .002, '三处窗口须沿原候诊侧同一条线'
         for t in (.2, .5, .8):
             a, b = w['a'], w['b']
             z = a[1] + (b[1] - a[1]) * t
-            through = LineString([(a[0] - w['depth'] / 2 - .004, z),
-                                  (a[0] + w['depth'] / 2 + .004, z)])
-            assert through.intersection(walls).length < .003, '真实采样窗内不应留有实墙'
-    print('2F采样：原COLUMN1951、完整实体柱包边及四段真实窗通过；取消两段假玻璃')
+            through = LineString([(west - .004, z), (21.01, z)])
+            assert through.intersection(walls).length < .003, '真实采样窗至工作台内侧不得留有背墙'
+            assert workroom.covers(Point(20.48, z)), '原双窗之间的窄单元须并入采样工作区'
+            assert sum(Polygon(p[0], p[1:]).covers(Point(20.48, z)) for p in floor['rooms']) == 1
+    print('2F采样：原结构柱和实体包边、同轴三处服务窗、柜台贯通及工作区单元通过')
 
 
 if __name__ == '__main__':

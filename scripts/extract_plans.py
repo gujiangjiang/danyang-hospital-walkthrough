@@ -24,7 +24,7 @@ from cad_wall_junctions import restore_wall_junctions
 from cad_wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces
 from cad_exterior_windows import restore_exterior_windows
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
-                        GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
+                        GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE, SAMPLING_WINDOWS,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
 
 
@@ -621,6 +621,23 @@ def courtyard_glazing_end_finish(floor, page):
     return floor
 
 
+def sampling_frontage(floor):
+    # Preserve the original vectors in reference.glass and the structural
+    # casing between bays 01 and 02. Replace the two extracted frame rows by
+    # one service line after the global wall and room simplifications.
+    floor['windows'] = [w for w in floor['windows'] if w.get('evidence', [])[1:2] != ['采样窗原图线迹']]
+    floor['windows'] += [dict(w, a=list(w['a']), b=list(w['b'])) for w in SAMPLING_WINDOWS]
+    west = SAMPLING_WINDOWS[0]['a'][0] + SAMPLING_WINDOWS[0]['depth'] / 2 + .04
+    room = next(p for p in floor['rooms'] if Polygon(p[0], p[1:]).covers(Point(22.56, 1.461)))
+    old = Polygon(room[0], room[1:])
+    x, z, _, Z = old.bounds
+    extension = box(west, z, x + .001, Z).difference(box(*SAMPLING_COLUMN_CASE).buffer(.04, join_style=2))
+    combined = old.union(extension)
+    covered = combined.buffer(.003)
+    floor['rooms'] = [encode(combined)[0] if p is room else p for p in floor['rooms']
+                      if p is room or not covered.covers(Polygon(p[0], p[1:]))]
+
+
 def review_glazing(candidates, number, doors, columns):
     """Require a plan note/window symbol; all other spans become masonry."""
     windows, masonry, discarded = [], [], []
@@ -628,8 +645,8 @@ def review_glazing(candidates, number, doors, columns):
         axis = LineString([window['a'], window['b']])
         # WINDOW includes the sampling column's closed casing rectangle.
         # Keep the column and its measured finish solid, without false panes
-        # or metal window frames on either face. The four true panes beside
-        # it terminate at the original casing ends and remain unchanged.
+        # or metal window frames on either face. The window candidates beside
+        # it establish the original clearance for the final service fit-out.
         if number == 2 and box(*SAMPLING_COLUMN_CASE).buffer(.003).covers(axis):
             continue
         # WINDOW also carries the open leaf parallel to the threshold, 128 mm
@@ -1184,6 +1201,7 @@ def build_floor(page, number):
                                     'depth': .0339,
                                     'evidence': ['建筑14', 'A-CURTWALL21547–21555固定玻璃框接头']}]
     if number == 2:
+        sampling_frontage(result)
         # CURTWALL17918–17922 ends 30 mm before the M1023 threshold.
         # Its sill and the band above the door transom also need a sealed
         # frame connection; the original opening and leaf stay unchanged.

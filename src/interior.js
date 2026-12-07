@@ -8,6 +8,7 @@ import { furnishClinics } from './clinics.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
+import { furnishLaboratory } from './laboratory.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishCt } from './ct-room.js';
@@ -369,13 +370,15 @@ function cadWashbasins(rig, floor) {
     rig.defer('图纸洗手池', [basin.at[0] - 1, basin.at[1] - 1, basin.at[0] + 1, basin.at[1] + 1], rig => {
     // One 建筑14 symbol sits beside the east face of a structural column
     // rather than a wall. Rotate it onto that column so its backsplash and
-    // the floor-reaching drain both have a real fixing point. The remaining
-    // CAD symbols already align with a wall face and retain their surveyed
-    // coordinates and orientation.
+    // the floor-reaching drain both have a real fixing point. In the laboratory,
+    // close the small gap between the drawn basin and the finished wall face.
     const columnMount = floor.id === 1
       && Math.abs(basin.at[0] - 21.558) < .01
       && Math.abs(basin.at[1] - 13.766) < .01;
-    const [x, z] = columnMount ? [21.13, 13.95] : basin.at;
+    const [x, sourceZ] = columnMount ? [21.13, 13.95] : basin.at;
+    const samplingWall = floor.id === 2 && Math.abs(x - 23.34) < .01 && Math.abs(sourceZ - 3.704) < .01;
+    const labSouthWall = floor.id === 2 && x > 26 && x < 52.10 && Math.abs(sourceZ - 5.333) < .01;
+    const z = samplingWall ? 3.774 : labSouthWall ? 5.382 : sourceZ;
     const yaw = columnMount ? TURN : basin.yaw;
     const item = prop.handWashBasin();
     item.name = columnMount ? '图纸圆形洗手池 · 柱面固定' : '图纸圆形洗手池 · 墙面固定';
@@ -581,19 +584,10 @@ function showcase(rig, floor, taskPanels) {
     place(prop.binPair, 21.0, 25.66, 0, [.70, .42]);
     place(prop.plant, 30.35, 24.95, 0, [.53, .55]);
     for (const [x, z, yaw] of [[29.92, 9.07, E], [29.89, 11.09, E], [29.92, 13.02, E], [15.33, 10.19, Math.PI]]) bed(x, z, yaw, false, false);
-    for (const z of [.85, 2.66, 5.02]) {
-      const stations = z > 4 ? [27.65, 30.92, 34.2, 37.5, 40.74, 43.92, 49.72, 51.9] : [26.0, 30.3, 34.7, 39.0, 43.5, 47.75, 51.2];
-      for (const x of stations)
-        place(() => prop.labBench({ w: 2.65, d: .77 }), x, z, z > 4 ? Math.PI : 0, [2.65, .80]);
-    }
-    for (const [x, z] of [[31.5, 2.66], [38.4, .81], [41.18, 4.95], [47.1, 2.67], [23.76, .04]])
-      place(prop.analyzer, x, z, 0, [.93, .63]);
-    fixed(() => counter(2.37, '采样', 'clinical', 2), 20.73, 1.77, -TURN, [2.48, .83]);
-    for (const z of [1.57, 3.07]) place(prop.sideChair, 18.55, z, TURN, [.59, .55]);
     rig.defer('急诊手术室设备', [0, 23, 6, 32], r => furnishOperatingRoom(r, floor));
     rig.defer('DSA设备', [14, 34, 23, 45], r => furnishDsa(r, floor, taskPanels));
     bed(19.94, 28.49, Math.PI, true, true, 1);
-    exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '沿图纸核对检验大厅隔墙、采样窗和人员、耗材、污物出入口。室内有工作台、分析仪与样本架。', 39.65, 3.83);
+     exhibit('急诊检验 · 样本工作台', '二层 / 急诊检验', '检验大厅按原图布置生化、免疫、血液分析工作台、冷藏柜和洗手池；采样室一侧保留暂存、灭菌和污物出口。', 39.65, 3.83);
     exhibit('DSA 介入设备', '二层 / 手术与 DSA', '吊装C臂围绕检查床中心布置，球管与平板探测器上下对准；配悬吊影像屏、铅玻璃防护屏、床侧铅帘、高压注射器及麻醉监护与供气吊塔。西侧控制室透过整块防护观察窗监控检查。', 20.05, 41.25);
      exhibit('急诊手术室', '二层 / 急诊手术区', '分段电动手术床、双头LED无影灯、独立屏幕吊臂、麻醉与外科供气吊塔；移动 C 臂沿西墙停靠，床旁保留通路。靠墙设玻璃门储物格、护理电脑和手术中控，配保温柜、呼吸机、麻醉工作台、器械托盘车、抢救车及吸引与止血设备。', 2.8, 28.72);
   } else {
@@ -642,6 +636,7 @@ function fitRooms(rig, floor, furnishedClinics) {
     if (imagingReadingLayout(floor, poly)) continue;
     if (floor.id === 2 && name === '急诊示教会议') continue;
     if (floor.id === 2 && name === '急诊儿科') continue;
+    if (floor.id === 2 && room.sourceLabel === '暂存' && poly && inPolygon(poly, 21.06, 4.56)) continue;
     if (floor.id === 2 && name.includes('更衣室卫生间')) continue;
     if (floor.id === 2 && ['更值', '卫浴', '恢复区', '谈话'].includes(room.sourceLabel)) continue;
     const key = poly || room;
@@ -937,6 +932,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   if (defer) yield;
   rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
   if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
+  furnishLaboratory(rig, floor);
   furnishGastricLavage(rig, floor);
   furnishDsaSupportRooms(rig, floor);
   furnishChangingRooms(rig, floor);

@@ -1156,7 +1156,7 @@ export function ultrasound() {
 /* laboratory                                                          */
 /* ------------------------------------------------------------------ */
 
-export function labBench({ w = 2.4, h = 0.9, d = 0.75 } = {}) {
+export function labBench({ w = 2.4, h = 0.9, d = 0.75, equipped = true } = {}) {
   const g = new THREE.Group();
   g.name = '检验科 · 落地实验工作台';
   g.userData.labBench = { width: w, height: h, depth: d };
@@ -1167,20 +1167,28 @@ export function labBench({ w = 2.4, h = 0.9, d = 0.75 } = {}) {
   for (let i = 0; i < Math.floor(w / 1.2); i++) {
     put(g, box(0.9, 0.03, 0.02, MAT.darkMetal), -w / 2 + 0.6 + i * 1.2, h - 0.3, d / 2 - 0.05);
   }
-  // analyser + glassware
+  if (!equipped) return g;
+  // Bench analyser and sample rack.
   put(g, cushion(.58, .42, .46, .035, MAT.plasticWhite), w / 2 - .50, h + .21, -.05);
   put(g, box(.55, .085, .425, MAT.plasticGrey), w / 2 - .50, h + .076, -.05);
   put(g, box(.50, .025, .399, MAT.darkMetal), w / 2 - .50, h + .321, -.05);
   const led = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), MAT.screen);
   led.position.set(w / 2 - 0.5, h + 0.28, d / 2 - 0.27);
   g.add(led);
-  put(g, box(.18, .028, .11, MAT.plasticDark), -w / 2 + .49, h + .035, .145);
+  put(g, sampleTubeRack(), -w / 2 + .49, h + .025, .145);
+  return g;
+}
+
+export function sampleTubeRack() {
+  const g = new THREE.Group();
+  g.name = '样本试管架';
+  put(g, box(.22, .025, .108, MAT.plasticGrey), 0, .0125, 0);
+  put(g, box(.22, .018, .103, MAT.plasticDark), 0, .049, 0);
+  const tubeMaterial = MAT.glass;
   for (let i = 0; i < 5; i++) {
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.11, 8),
-      new THREE.MeshPhysicalMaterial({ color: 0xd8eef2, transparent: true, opacity: 0.55, roughness: 0.1 }));
-    tube.position.set(-w / 2 + .412 + i * .040, h + .087, .145);
-    g.add(tube);
-    put(g, cyl(.017, .022, i % 2 ? MAT.blueAccent : MAT.red, 8), tube.position.x, h + .145, .145);
+    const x = (i - 2) * .040;
+    put(g, cyl(.012, .096, tubeMaterial, 10), x, .064, 0);
+    put(g, cyl(.015, .021, i % 2 ? MAT.blueAccent : MAT.red, 10), x, .112, 0);
   }
   return g;
 }
@@ -1913,7 +1921,7 @@ function kioskPrint(key, width, height, draw, transparent = false) {
   return material;
 }
 
-function kioskMenu(c, w, h) {
+function kioskMenu(c, w, h, area, services) {
   c.fillStyle = '#edf4ef'; c.fillRect(0, 0, w, h);
   c.fillStyle = '#245951'; c.fillRect(0, 0, w, 150);
   c.fillStyle = '#bfe2d6'; c.font = `500 24px ${kioskFont}`;
@@ -1922,8 +1930,6 @@ function kioskMenu(c, w, h) {
   c.fillText('便民自助服务', 29, 113);
   c.fillStyle = '#2a5651'; c.font = `600 25px ${kioskFont}`;
   c.fillText('请选择办理事项', 29, 203);
-  const services = [['挂号', '就诊登记'], ['缴费', '门诊费用'], ['打印', '检验报告'],
-    ['查询', '费用明细'], ['医保', '凭证服务'], ['指引', '院内导览']];
   services.forEach(([label, detail], i) => {
     const x = 28 + i % 2 * 218, y = 227 + Math.floor(i / 2) * 129;
     c.fillStyle = i === 0 ? '#2a6c61' : '#fbfdfb'; c.fillRect(x, y, 206, 112);
@@ -1934,12 +1940,16 @@ function kioskMenu(c, w, h) {
     c.fillText(detail, x + 31, y + 83);
   });
   c.fillStyle = '#52726d'; c.font = `500 21px ${kioskFont}`;
-  c.fillText('急诊大厅 · 自助服务区', 29, 670);
+  c.fillText(`${area} · 自助服务区`, 29, 670);
 }
 
-export function selfKiosk() {
+const generalKioskServices = [['挂号', '就诊登记'], ['缴费', '门诊费用'], ['打印', '检验报告'],
+  ['查询', '费用明细'], ['医保', '凭证服务'], ['指引', '院内导览']];
+
+export function selfKiosk({ area = '急诊大厅', services = generalKioskServices } = {}) {
   const g = new THREE.Group();
   g.name = '自助服务终端';
+  g.userData.selfKiosk = { area };
   for (const x of [-.197, .197]) for (const z of [-.15, .15])
     put(g, cyl(.029, .030, MAT.rubber, 14), x, .015, z);
   put(g, cushion(.556, .082, .492, .024, MAT.plasticGrey), 0, .069, -.009);
@@ -1956,7 +1966,8 @@ export function selfKiosk() {
   g.add(housing);
   put(housing, cushion(.536, .748, .146, .037, MAT.plasticWhite), 0, 0, 0);
   put(housing, cushion(.487, .667, .030, .009, MAT.black), 0, -.005, .076);
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(.426, .639), kioskPrint('menu', 480, 720, kioskMenu));
+  const menu = kioskPrint(JSON.stringify([area, services]), 480, 720, (c, w, h) => kioskMenu(c, w, h, area, services));
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(.426, .639), menu);
   display.name = '自助终端 · 竖屏';
   put(housing, display, 0, -.005, .092);
   put(housing, cushion(.058, .010, .009, .003, MAT.black), 0, .349, .067);

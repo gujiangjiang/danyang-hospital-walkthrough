@@ -92,6 +92,8 @@ export const DIRECTORY = {
        ...dutyViews(2),
       ]),
       viewGroup('检验采样', [
+       viewpoint('采样大厅', '三处采血窗口 · 自助取号与候诊', 18.13, 4.55, 20.05, 1.39, 'sampling', -.035),
+       viewpoint('采样工作区', '窗内独立工位 · 洗手、暂存与灭菌配套', 22.64, 3.34, 20.14, 1.58, 'sampling', -.10),
        viewpoint('急诊检验', '检验大厅 · 采样窗口、分析仪与工作台', 39.1, 4.12, 44.0, 1.4, 'lab'),
       ]),
       viewGroup('手术与介入', [
@@ -262,6 +264,8 @@ export function currentRoom(floor, x, z) {
     && z > pharmacy.a[1] && z < pharmacy.b[1]) {
     return { name: '急诊药房 · 取药窗口', kind: 'pharmacy' };
   }
+  if (floor.id === 2 && x > 17.12 && x < 19.95 && z > -1.08 && z < 4.89)
+    return { name: '采样大厅', kind: 'sampling' };
   const ranked = floor.districts.map(p => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
     .sort((a, b) => a.d - b.d);
   const enclosed = ranked.find(({ p, d }) => p.poly && d < 8.0 && inPolygon(p.poly, x, z));

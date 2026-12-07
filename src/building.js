@@ -12,6 +12,7 @@ import { floorWayfinding } from './routes.js';
 import { bordersStair, stairFaces } from './stair-enclosure.js';
 import { restroomAtDoor } from './restrooms.js';
 import { buildPharmacyWindow } from './pharmacy.js';
+import { buildSamplingWindow } from './laboratory.js';
 import { footSwitch, footSwitchRecesses, medicalDoorDimensions, medicalDoorSeals, medicalDoorTrack, medicalPullHandles } from './medical-doors.js';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
@@ -309,6 +310,10 @@ function* glazing(group, floor, collision, incremental = false) {
     }
     if (w.type === 'pharmacy') {
       buildPharmacyWindow(group, floor, w, collision);
+      continue;
+    }
+    if (w.type === 'sampling') {
+      buildSamplingWindow(group, floor, w, collision);
       continue;
     }
     const profile = windowProfile(floor, w);
@@ -713,7 +718,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
     if (!room.poly || finishes.has(room.poly)) continue;
     const material = ['ward', 'duty', 'office'].includes(room.kind) ? finish.warmVinyl
       : ['ct', 'dr', 'ecg', 'control', 'dsa'].includes(room.kind) ? finish.blueVinyl
-      : ['or', 'resus', 'lab'].includes(room.kind) ? finish.greenVinyl
+      : ['or', 'resus', 'lab', 'sampling'].includes(room.kind) ? finish.greenVinyl
       : ['wc', 'wash', 'scrub'].includes(room.kind) ? MAT.tileFloor : null;
     if (!material) continue;
     surface(still, room.poly, .003, material, 2.3);

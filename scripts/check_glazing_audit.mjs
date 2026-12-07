@@ -17,7 +17,7 @@ export function checkAllGlazing(h, THREE, source) {
     return contained;
   };
   const counts = { windows: 0, serviceWindows: 0, glassPartitions: 0, addedFireWindows: 0,
-    sightlines: 0, clearSightlines: 0, retainedJunctionHits: 0, radiationClosureHits: 0,
+    sightlines: 0, samplingRays: 0, clearSightlines: 0, retainedJunctionHits: 0, radiationClosureHits: 0,
     furnitureHits: 0, clinicalEquipmentHits: 0 };
   const junctions = new Set(), furnishings = new Set();
   h.scene.updateMatrixWorld(true);
@@ -80,6 +80,26 @@ export function checkAllGlazing(h, THREE, source) {
     };
     for (const [index, w] of b.floor.windows.entries()) {
       counts.windows++;
+      if (w.type === 'sampling') {
+        const number = String(w.number).padStart(2, '0');
+        const bay = b.group.getObjectByName(`检验科 · ${number}号采血窗口`);
+        const pc = bay?.getObjectByName(`${number} · 采样工位电脑`);
+        assert(pc && new THREE.Box3().setFromObject(pc).min.x > w.a[0] + .30,
+          '采样电脑和外设须位于员工侧：' + number);
+        assert(bay.getObjectByName(`${number} · 采样叫号屏`), '采样窗口缺少对应叫号屏：' + number);
+        const z = (w.a[1] + w.b[1]) / 2;
+        for (const offset of [-.065, 0, .065]) for (const y of [1.02, 1.28, 1.62, 2.18]) {
+          const hits = new THREE.Raycaster(new THREE.Vector3(w.a[0] - .55, b.floor.y + y, z + offset),
+            new THREE.Vector3(1, 0, 0), 0, 1.43).intersectObject(b.group, true);
+          const panes = new Set(hits.filter(hit => hit.object.userData.architecturalGlass?.kind === 'sampling').map(hit => hit.object));
+          assert(hits.every(hit => hit.object.material.transparent) && panes.size === (y < 1.36 ? 0 : 1),
+            '采样窗口下部须实际贯通、上部只保留一道玻璃：' + [number, offset, y]);
+          counts.samplingRays++;
+        }
+        assert(!b.collision.clear(w.a[0], z, .235, false), '采样台须阻止人物从窗口穿越');
+        counts.serviceWindows++;
+        continue;
+      }
       if (['cashier', 'pharmacy'].includes(w.type)) { counts.serviceWindows++; continue; }
       const single = w.type === 'vision' && w.evidence?.some(s => /^(CT|DR|DSA) 防护观察窗$/.test(s));
       scan(w.a, w.b, w.type, 'window ' + index, false, single);
@@ -96,7 +116,7 @@ export function checkAllGlazing(h, THREE, source) {
         'window', 'partition ' + index, true);
     }
   }
-  assert(counts.windows === 183 && counts.serviceWindows === 2 && counts.glassPartitions === 4
+  assert(counts.windows === 182 && counts.serviceWindows === 5 && counts.samplingRays === 36 && counts.glassPartitions === 4
     && counts.addedFireWindows === 20, 'Full glazing inventory changed without review');
   return { ...counts, retainedJunctions: [...junctions].sort(), furnishings: [...furnishings].sort() };
 }

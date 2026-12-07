@@ -9,8 +9,10 @@ export function checkWindowAssemblies(h, THREE) {
     .intersectObject(b.group, true);
   for (const b of h.built) {
     const panes = [];
-    b.group.traverse(o => { if (o.userData.architecturalGlass) panes.push(o); });
-    const windows = b.floor.windows.filter(w => !['cashier', 'pharmacy'].includes(w.type));
+    b.group.traverse(o => {
+      if (['window', 'partition'].includes(o.userData.architecturalGlass?.kind)) panes.push(o);
+    });
+    const windows = b.floor.windows.filter(w => !['cashier', 'pharmacy', 'sampling'].includes(w.type));
     assert(panes.length === windows.length + b.floor.glassPartitions.length, 'Incomplete glazing inventory: ' + b.floor.id);
     for (const glass of panes) {
       const spec = glass.userData.architecturalGlass, frame = glass.parent.userData.glazingAssembly;
@@ -127,8 +129,8 @@ export function checkWindowAssemblies(h, THREE) {
       counts.clearWindowEndRays++;
     }
   }
-  // 183 reviewed spans minus the two service windows; includes the restored
+  // 182 reviewed spans minus the five service windows; includes the restored
   // exterior frames, with the old overlapping waiting-hall preview removed.
-  assert(counts.windows === 181 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
+  assert(counts.windows === 177 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
   return counts;
 }
