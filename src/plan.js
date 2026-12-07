@@ -10,7 +10,7 @@ import officeLayouts from './office-layouts.json';
 import imagingReadingLayouts from './imaging-reading-layouts.json';
 import ward from './ward-structure.json';
 import stairwells from './stairs.json';
-import { lobbyColumnFootprint } from './lobby-enclosure.js';
+import { lobbyColumns } from './lobby-enclosure.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;
@@ -228,8 +228,7 @@ function enrich(floor) {
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }
   return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor),
-    columns: floor.columns.map((polygon, index) => lobbyColumnFootprint(floor, polygon, index)),
-    y: LEVELS[floor.id], districts, staffRooms };
+    ...lobbyColumns(floor), y: LEVELS[floor.id], districts, staffRooms };
 }
 
 export const FLOORS = source.floors.map((floor, index) => enrich({ ...floor, ...ward.podiumCuts[index],

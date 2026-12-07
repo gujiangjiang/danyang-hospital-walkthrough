@@ -24,8 +24,35 @@ export const LOBBY_PIERS = source.floors[0].columns.flatMap((polygon, index) => 
     polygon: [rectangle(...centre(box), box[2] - box[0], box[3] - box[1])] }];
 });
 
-export function lobbyColumnFootprint(floor, polygon, index) {
-  return LOBBY_PIERS.find(pier => pier.indices[floor.id] === index)?.polygon ?? polygon;
+// 建筑14 PM-完成面13382–13399: each outer outline wraps the main column
+// together with its smaller south projection. The rounded finish stops at
+// the first-storey spandrel; the original upper window jambs remain clear.
+export const LOBBY_COLUMN_SLEEVES = [
+  { name: '探视门厅 · 西侧整体圆角包柱', bounds: [37.753, 22.081, 39.044, 23.897] },
+  { name: '探视门厅 · 东侧整体圆角包柱', bounds: [44.903, 22.030, 46.296, 23.948] },
+].map(spec => {
+  const [x, z, X, Z] = spec.bounds, r = .059;
+  const corners = [[X - r, Z - r], [x + r, Z - r], [x + r, z + r], [X - r, z + r]];
+  const polygon = [corners.flatMap(([a, b], corner) => Array.from({ length: 13 }, (_, i) => {
+    const angle = (corner + i / 12) * Math.PI / 2;
+    return [a + r * Math.cos(angle), b + r * Math.sin(angle)];
+  }))];
+  const indices = source.floors[0].columns.flatMap((column, i) =>
+    inPolygon(polygon, ...centre(bounds(column))) ? [i] : []);
+  if (indices.length !== 2) throw new Error('门厅包柱须覆盖图纸大柱及其相邻小柱：' + spec.name);
+  return { ...spec, polygon, indices };
+});
+
+export function lobbyColumns(floor) {
+  const columns = [], canopyColumnIndices = [];
+  for (const [i, polygon] of floor.columns.entries()) {
+    const sleeve = floor.id === 1 && LOBBY_COLUMN_SLEEVES.find(spec => spec.indices.includes(i));
+    if (sleeve && sleeve.indices[0] !== i) continue;
+    const pier = LOBBY_PIERS.find(spec => spec.indices[floor.id] === i);
+    if (floor.canopyColumnIndices?.includes(i)) canopyColumnIndices.push(columns.length);
+    columns.push(sleeve?.polygon ?? pier?.polygon ?? polygon);
+  }
+  return { columns, canopyColumnIndices };
 }
 
 // Trim wall skins covered by a continuous pier, including coincident faces.
@@ -34,7 +61,8 @@ export function lobbyColumnFootprint(floor, polygon, index) {
 export function lobbyWallFaces(floor, face) {
   if (![1, 2].includes(floor?.id)) return [face];
   let pieces = [face];
-  for (const { bounds: [x, z, X, Z] } of LOBBY_PIERS) pieces = pieces.flatMap(part => {
+  const finishes = floor.id === 1 ? [...LOBBY_PIERS, ...LOBBY_COLUMN_SLEEVES] : LOBBY_PIERS;
+  for (const { bounds: [x, z, X, Z] } of finishes) pieces = pieces.flatMap(part => {
     const delta = part.b.map((v, i) => v - part.a[i]), cuts = [0, 1];
     for (const [axis, values] of [[0, [x, X]], [1, [z, Z]]]) {
       if (Math.abs(delta[axis]) < 1e-9) continue;

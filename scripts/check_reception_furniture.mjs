@@ -15,7 +15,8 @@ export function checkReceptionFurniture(h, THREE) {
     vec(...axis).applyQuaternion(counter.getWorldQuaternion(new THREE.Quaternion())), length);
   const near = (actual, expected) => Math.abs(actual - expected) < .008;
   const result = { nurseStations: 0, finishedEnds: 0, highReturns: 0, wallJoints: 0, kneePaths: 0, shelfPaths: 0,
-    triageCorners: 0, patientDevices: 0, triageWindowPaths: 0, kiosks: 0, wheelchairs: 0 };
+    triageCorners: 0, patientDevices: 0, triageWindowPaths: 0, kiosks: 0, inpatientKiosks: 0,
+    inpatientSeats: 0, wheelchairs: 0 };
 
   h.scene.updateMatrixWorld(true);
   const stations = [[1, '抢救大厅', 2, 5.31, 2.10, 1.60], [3, 'EICU', 2, 4.98, 1.96, 2.198, [-1, 2.198]],
@@ -133,18 +134,31 @@ export function checkReceptionFurniture(h, THREE) {
   for (const y of [.52, 2.82]) assert(throughWindow(0, y, .6).some(opaque), '采光口上下须保留背景墙');
 
   first.traverse(o => {
+    if (o.name.startsWith('探视门厅 · ') && o.userData.waitingBenchRow) {
+      assert(o.children.filter(bench => bench.userData.waitingBench?.seats === 3).length === 2,
+        '探视门厅每处候诊须有两把独立三座椅');
+      result.inpatientSeats += o.userData.waitingBenchRow.seats;
+    }
     if (o.name !== '自助服务终端') return;
     const screen = o.getObjectByName('自助终端 · 竖屏');
     const logo = o.getObjectByName('丹阳市人民医院院徽');
     const name = o.getObjectByName('自助终端 · 丹阳市人民医院');
     assert(screen?.geometry.parameters.height > screen?.geometry.parameters.width && logo && name
       && logo.position.y < .8 && name.position.y < logo.position.y, '自助终端须有竖屏及下部院徽与院名');
-    const bounds = new THREE.Box3().setFromObject(o, true);
+    const model = o.clone();
+    model.rotation.y = 0;
+    const bounds = new THREE.Box3().setFromObject(model, true);
     assert(near(bounds.min.y, 0) && bounds.max.x - bounds.min.x < .61 && bounds.max.z - bounds.min.z < .53,
       '自助终端须落地且不超出原停放范围');
     result.kiosks++;
+    if (o.userData.selfKiosk?.area === '住院部门厅') {
+      assert(h.built[0].collision.clear(o.position.x + .68 * Math.sin(o.rotation.y),
+        o.position.z + .68 * Math.cos(o.rotation.y), .235, false), '自助终端前方须有可站立空间');
+      result.inpatientKiosks++;
+    }
   });
-  assert(result.kiosks === 4, '四处自助终端停放点都须使用新模型');
+  assert(result.kiosks === 9 && result.inpatientKiosks === 5, '急诊4台、探视门厅5台自助终端须全部落位');
+  assert(result.inpatientSeats === 24, '探视门厅西北两排及南侧两处合计应有24席');
 
   const model = wheelchair();
   const bounds = new THREE.Box3().setFromObject(model);

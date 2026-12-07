@@ -19,7 +19,7 @@ import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
 import { buildColonnade } from './colonnade.js';
-import { bordersLobby, lobbyFaces, lobbyWallFaces, lobbyWindowRecesses } from './lobby-enclosure.js';
+import { bordersLobby, lobbyFaces, lobbyWallFaces, lobbyWindowRecesses, LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
 import { buildLobbySupplyGrilles, lobbySupplyGrilles } from './lobby-fittings.js';
 import { buildFloorCeilings } from './ceiling.js';
 
@@ -183,6 +183,22 @@ function lobbySpandrel(group, floor) {
   buildLobbySupplyGrilles(group, floor);
 }
 
+function buildLobbyColumnSleeve(parent, floor, polygon) {
+  const spec = floor.id === 1 && LOBBY_COLUMN_SLEEVES.find(item => item.polygon === polygon);
+  if (!spec) return false;
+  const group = new THREE.Group();
+  group.name = spec.name;
+  parent.add(group);
+  const faces = polygonEdges(polygon).map(([a, b]) => ({ a, b }));
+  drawSides(group, faces, 0, .105, finish.skirting);
+  drawSides(group, faces, .105, .955, finish.quartz);
+  drawSides(group, faces, .955, .979, finish.greige);
+  drawSides(group, faces, .979, STOREY, finish.cladding);
+  surface(group, polygon, STOREY - .002, finish.cladding);
+  for (const mesh of group.children) mesh.userData.keepSeparate = true;
+  return true;
+}
+
 function* walls(group, floor, collision, recesses, incremental) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
@@ -221,6 +237,7 @@ function* walls(group, floor, collision, recesses, incremental) {
     if (incremental && ++processed % 8 === 0) yield;
     if (floor.canopyColumnIndices?.includes(index)) continue;
     if (floor.openColonnade?.columnIndices.includes(index)) { collision.add(poly); continue; }
+    if (buildLobbyColumnSleeve(group, floor, poly)) { collision.add(poly); continue; }
     const exterior = onExterior(poly, materialEnvelope);
     const top = bordersStair(poly) || bordersLobby(floor, poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
     const flush = [], other = [];
@@ -774,6 +791,7 @@ export function buildFloorEnvelope(floor) {
   }
   for (const [key, polygons] of [['walls', floor.walls], ['columns', floor.columns.filter((p, i) => !floor.canopyColumnIndices?.includes(i)
     && !floor.openColonnade?.columnIndices.includes(i))]]) for (const poly of polygons) {
+    if (key === 'columns' && buildLobbyColumnSleeve(envelope, floor, poly)) continue;
     const faces = enclosureFaces(poly, facade, floor).flatMap(face => key === 'walls' ? lobbyWallFaces(floor, face) : [face])
       .filter(face => face.outside || face.stair || face.lobby);
     const top = faces.some(face => face.stair || face.lobby) ? STOREY : skinTop;

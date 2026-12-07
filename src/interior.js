@@ -9,6 +9,7 @@ import { RESTROOMS, fixtureSize } from './restrooms.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { furnishPharmacy } from './pharmacy.js';
 import { furnishLaboratory } from './laboratory.js';
+import { furnishInpatientLobby } from './lobby-fittings.js';
 import { areaGateSigns } from './wayfinding.js';
 import { furnishDsa } from './dsa.js';
 import { furnishCt } from './ct-room.js';
@@ -483,9 +484,6 @@ function showcase(rig, floor, taskPanels) {
     fixed(prop.plant, 9.22, 36.36, 0, [.51, .52]);
     fixed(prop.binPair, 14.37, 43.35, 0, [.72, .34]);
     fixed(prop.sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
-    fixed(prop.benchRow, 34.02, 17.83, TURN, prop.benchRowSize());
-    // Keep the treatment entrance clear and offset its south bench past the column face.
-    for (const [x, z] of [[35.45, 25.25], [35.13, 27.08]]) fixed(prop.benchRow, x, z, TURN, prop.benchRowSize());
     for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
     fixed(prop.wheelchair, 47.9, 24.62, TURN, [.68, .82]);
     fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
@@ -933,6 +931,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
   if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
   furnishLaboratory(rig, floor);
+  furnishInpatientLobby(rig, floor);
   furnishGastricLavage(rig, floor);
   furnishDsaSupportRooms(rig, floor);
   furnishChangingRooms(rig, floor);

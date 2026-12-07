@@ -13,7 +13,7 @@ export function checkLobbyDetails(h, THREE, geometry) {
   });
   const ray = (from, direction, far) => new THREE.Raycaster(new THREE.Vector3(...from),
     new THREE.Vector3(...direction), 0, far).intersectObjects(meshes, false);
-  const result = { clearPaneRays: 0, pierFaceRays: 0, pierJunctionRays: 0, grilleRays: 0, plenumRays: 0 };
+  const result = { clearPaneRays: 0, pierFaceRays: 0, pierJunctionRays: 0, sleeveFaceRays: 0, grilleRays: 0, plenumRays: 0 };
   for (const window of h.built[1].floor.windows.filter(w => w.lobbyWindow)) {
     const width = window.b[0] - window.a[0], divisions = Math.ceil(width / 1.30);
     for (let pane = 0; pane < divisions; pane++) for (const t of [.25, .75]) {
@@ -47,6 +47,30 @@ export function checkLobbyDetails(h, THREE, geometry) {
           result.pierFaceRays++;
           if (y > 4.4 && y < 4.6) result.pierJunctionRays++;
         }
+      }
+    }
+  }
+  const lobby = h.built[0];
+  for (const [side, left, north, right, south] of [['西', 37.753, 22.081, 39.044, 23.897],
+    ['东', 44.903, 22.030, 46.296, 23.948]]) {
+    let sleeve;
+    lobby.group.traverseVisible(object => {
+      if (object.name === `探视门厅 · ${side}侧整体圆角包柱`) sleeve = object;
+    });
+    assert(sleeve, '图纸装饰包柱缺失：' + side);
+    const fit = new THREE.Box3().setFromObject(sleeve);
+    assert([fit.min.x - left, fit.min.z - north, fit.max.x - right, fit.max.z - south].every(d => Math.abs(d) < .002),
+      '包柱外缘须与建筑14完成面一致：' + side);
+    assert(lobby.collision.clear(left + .006, north + .006, .002, false)
+      && !lobby.collision.clear(left + .10, north + .10, .002, false), '圆角轮廓与碰撞须一致：' + side);
+    const x = (left + right) / 2, z = (north + south) / 2;
+    for (const y of [.055, .52, .967, 1.55, 3.24, 4.46]) {
+      const rays = [[left - .07, z, 1, 0], [right + .07, z, -1, 0],
+        [x, north - .07, 0, 1], [x, south + .07, 0, -1]];
+      for (const [px, pz, dx, dz] of rays) {
+        const hit = ray([px, y, pz], [dx, 0, dz], .09).find(value => value.object.parent === sleeve);
+        assert(hit && Math.abs(hit.distance - .07) < .002, '包柱完成面须连续围合：' + [side, y, dx, dz]);
+        result.sleeveFaceRays++;
       }
     }
   }
