@@ -1,0 +1,582 @@
+{
+  "version": "1.17.5",
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "full": {
+        "cad": {
+          "faces": 55,
+          "wallRays": 1218,
+          "slabRays": 28,
+          "collisionSamples": 28,
+          "maxErrorMm": 1.8813712340455813,
+          "duplicateFaces": 0,
+          "frameJambSamples": 43
+        },
+        "returns": {
+          "floors": 3,
+          "faceRays": 192,
+          "slabRays": 72,
+          "maxFaceError": 0.0005068261336400037,
+          "collisionSamples": 9,
+          "walkingSamples": 43
+        },
+        "windows": {
+          "bays": 29,
+          "throughSamples": 522,
+          "solidSamples": 189,
+          "innerFireWindows": 18,
+          "collisionSamples": 195
+        }
+      },
+      "streamed": [
+        {
+          "floor": 1,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 5,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 2,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 10,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 3,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 13,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 1,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 5,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        }
+      ],
+      "offline": [],
+      "cadMap": true,
+      "screenshots": [
+        "courtyard-return-desktop-1f.jpg",
+        "courtyard-upper-desktop-upward.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "full": {
+        "cad": {
+          "faces": 55,
+          "wallRays": 1218,
+          "slabRays": 28,
+          "collisionSamples": 28,
+          "maxErrorMm": 1.8813712340455813,
+          "duplicateFaces": 0,
+          "frameJambSamples": 43
+        },
+        "returns": {
+          "floors": 3,
+          "faceRays": 192,
+          "slabRays": 72,
+          "maxFaceError": 0.0005068261336400037,
+          "collisionSamples": 9,
+          "walkingSamples": 43
+        },
+        "windows": {
+          "bays": 29,
+          "throughSamples": 522,
+          "solidSamples": 189,
+          "innerFireWindows": 18,
+          "collisionSamples": 195
+        }
+      },
+      "streamed": [
+        {
+          "floor": 1,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 5,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 2,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 10,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 3,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 13,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        },
+        {
+          "floor": 1,
+          "cad": {
+            "faces": 55,
+            "wallRays": 1218,
+            "slabRays": 28,
+            "collisionSamples": 5,
+            "maxErrorMm": 1.8813712340455813,
+            "duplicateFaces": 0,
+            "frameJambSamples": 43
+          },
+          "returns": {
+            "floors": 3,
+            "faceRays": 192,
+            "slabRays": 72,
+            "maxFaceError": 0.0005068261336400037,
+            "collisionSamples": 0,
+            "walkingSamples": 0
+          }
+        }
+      ],
+      "offline": [],
+      "cadMap": true,
+      "screenshots": [
+        "courtyard-return-mobile-1f.jpg",
+        "courtyard-upper-mobile-upward.jpg"
+      ],
+      "errors": []
+    }
+  ],
+  "negativeCad": {
+    "samples": 217,
+    "maxErrorMm": 141.4007245451036,
+    "failures": [
+      {
+        "floor": 1,
+        "path": 2987,
+        "at": [
+          8.851871168890952,
+          17.094275209940616
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 1,
+        "path": 2987,
+        "at": [
+          8.851871168890952,
+          17.37850039875667
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 1,
+        "path": 2987,
+        "at": [
+          8.851871168890952,
+          17.72588674064296
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 1,
+        "path": 2987,
+        "at": [
+          8.851871168890952,
+          18.073273082529248
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 1,
+        "path": 2987,
+        "at": [
+          8.851871168890952,
+          18.325917694810187
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 2,
+        "path": 3711,
+        "at": [
+          10.758685548514192,
+          16.972736791758813
+        ],
+        "errorMm": 33.85042776361935,
+        "slabErrorMm": 33.850380677292755
+      },
+      {
+        "floor": 2,
+        "path": 3711,
+        "at": [
+          10.844791268477561,
+          17.058080932641
+        ],
+        "errorMm": 34.052639893578736,
+        "slabErrorMm": 34.05259252597364
+      },
+      {
+        "floor": 2,
+        "path": 3711,
+        "at": [
+          10.950031592877233,
+          17.16239043816368
+        ],
+        "errorMm": 34.29978805242498,
+        "slabErrorMm": 34.299740341031374
+      },
+      {
+        "floor": 2,
+        "path": 3711,
+        "at": [
+          11.055271917276906,
+          17.26669994368636
+        ],
+        "errorMm": 34.54693621126745,
+        "slabErrorMm": 34.54688815608791
+      },
+      {
+        "floor": 2,
+        "path": 3711,
+        "at": [
+          11.131810335022122,
+          17.342561402248304
+        ],
+        "errorMm": 34.72668032678719,
+        "slabErrorMm": 34.726632021582866
+      },
+      {
+        "floor": 2,
+        "path": 3730,
+        "at": [
+          8.851871168890952,
+          17.094275209940616
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 2,
+        "path": 3730,
+        "at": [
+          8.851871168890952,
+          17.37850039875667
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 2,
+        "path": 3730,
+        "at": [
+          8.851871168890952,
+          17.72588674064296
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 2,
+        "path": 3730,
+        "at": [
+          8.851871168890952,
+          18.073273082529248
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 2,
+        "path": 3730,
+        "at": [
+          8.851871168890952,
+          18.325917694810187
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 3999,
+        "at": [
+          8.851871168890952,
+          17.094275209940616
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 3999,
+        "at": [
+          8.851871168890952,
+          17.37850039875667
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 3999,
+        "at": [
+          8.851871168890952,
+          17.72588674064296
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 3999,
+        "at": [
+          8.851871168890952,
+          18.073273082529248
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 3999,
+        "at": [
+          8.851871168890952,
+          18.325917694810187
+        ],
+        "errorMm": 87.8711688909523,
+        "slabErrorMm": 87.87116889095259
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.701773672194424,
+          19.912057176804044
+        ],
+        "errorMm": 56.25985135204367,
+        "slabErrorMm": 9.781941496504192
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.713203947136964,
+          19.923487451746585
+        ],
+        "errorMm": 56.365503965413176,
+        "slabErrorMm": 25.945511431606878
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.727174283177849,
+          19.93745778778747
+        ],
+        "errorMm": 56.49463493730777,
+        "slabErrorMm": 44.100785548985094
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.741144619218733,
+          19.951428123828354
+        ],
+        "errorMm": 56.6237659092011,
+        "slabErrorMm": 24.343746849056608
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.751304863612104,
+          19.961588368221722
+        ],
+        "errorMm": 56.71767934330621,
+        "slabErrorMm": 9.974991430928275
+      },
+      {
+        "floor": 3,
+        "path": 4191,
+        "at": [
+          13.776916830554276,
+          19.949946737320435
+        ],
+        "errorMm": 99.30244742309047,
+        "slabErrorMm": 0.09647208096403093
+      },
+      {
+        "floor": 3,
+        "path": 35928,
+        "at": [
+          10.61187400902212,
+          16.920582038997473
+        ],
+        "errorMm": 141.4007245451036,
+        "slabErrorMm": 11.881362786188829
+      },
+      {
+        "floor": 3,
+        "path": 35928,
+        "at": [
+          10.630923950496953,
+          16.920582038997473
+        ],
+        "errorMm": 122.61536559075353,
+        "slabErrorMm": 30.92677490036216
+      },
+      {
+        "floor": 3,
+        "path": 35928,
+        "at": [
+          10.654207212299529,
+          16.920582038997473
+        ],
+        "errorMm": 99.65548242432448,
+        "slabErrorMm": 51.79447411824628
+      },
+      {
+        "floor": 3,
+        "path": 35928,
+        "at": [
+          10.677490474102104,
+          16.920582038997473
+        ],
+        "errorMm": 76.69559925789898,
+        "slabErrorMm": 28.51258947066034
+      },
+      {
+        "floor": 3,
+        "path": 35928,
+        "at": [
+          10.694423755413068,
+          16.920582038997473
+        ],
+        "errorMm": 59.99750240958662,
+        "slabErrorMm": 11.583787383066975
+      }
+    ]
+  },
+  "deterministicExtraction": true,
+  "standardChecks": [
+    "check_plans.py",
+    "check_scene.py",
+    "check_windows.py",
+    "check_columns.py"
+  ],
+  "baselineFailure": {
+    "check": "check_wall_projections.py",
+    "sameInBaseline": true,
+    "floor": 2,
+    "window": 52,
+    "face": [
+      [
+        35.230000000000004,
+        22.83
+      ],
+      [
+        37.967999999999996,
+        22.83
+      ]
+    ]
+  }
+}

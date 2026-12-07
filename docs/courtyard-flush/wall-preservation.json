@@ -1,0 +1,266 @@
+{
+  "version": "1.17.5",
+  "baseline": "2781ad4ca5a5793894a304abf742ae9c4babe7a9",
+  "floors": [
+    {
+      "floor": 1,
+      "changed": [
+        "walls",
+        "facade",
+        "structureSlab"
+      ],
+      "newFields": [
+        "courtyardWallRepairs",
+        "exteriorFinishJoints"
+      ],
+      "areas": {
+        "walls": {
+          "addedArea": 0.1459336087195466,
+          "removedArea": 0.0
+        },
+        "structureSlab": {
+          "addedArea": 0.1463905061791981,
+          "removedArea": 4.200617919634193e-05
+        },
+        "terraceRoofs": {
+          "addedArea": 0.0,
+          "removedArea": 0.0
+        }
+      },
+      "unchangedFields": [
+        "id",
+        "outline",
+        "slab",
+        "soffit",
+        "court",
+        "atrium",
+        "columns",
+        "partitions",
+        "glassPartitions",
+        "windows",
+        "doors",
+        "passages",
+        "lifts",
+        "washbasins",
+        "basinBanks",
+        "exteriorAccess",
+        "exteriorCanopies",
+        "rooms",
+        "labels",
+        "reference",
+        "glazingJoints",
+        "terraceRoofs",
+        "exteriorPlazas",
+        "canopyColumnIndices"
+      ],
+      "repairs": [
+        {
+          "source": "WALL2987",
+          "face": [
+            [
+              8.851871168890952,
+              16.920582038997473
+            ],
+            [
+              8.851871168890952,
+              18.49961086575333
+            ]
+          ],
+          "addedArea": 0.13875110871954652,
+          "maxRecess": 0.08787116889095259
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "changed": [
+        "walls",
+        "facade",
+        "structureSlab"
+      ],
+      "newFields": [
+        "courtyardWallRepairs"
+      ],
+      "areas": {
+        "walls": {
+          "addedArea": 0.16184410613552636,
+          "removedArea": 0.0
+        },
+        "structureSlab": {
+          "addedArea": 0.16268441257189117,
+          "removedArea": 0.0014819125718903655
+        },
+        "terraceRoofs": {
+          "addedArea": 0.0,
+          "removedArea": 0.0
+        }
+      },
+      "unchangedFields": [
+        "id",
+        "outline",
+        "slab",
+        "soffit",
+        "court",
+        "atrium",
+        "columns",
+        "partitions",
+        "glassPartitions",
+        "windows",
+        "doors",
+        "passages",
+        "lifts",
+        "washbasins",
+        "basinBanks",
+        "exteriorAccess",
+        "exteriorCanopies",
+        "rooms",
+        "labels",
+        "reference",
+        "clinicalRooms",
+        "glazingJoints",
+        "terraceRoofs",
+        "canopyColumnIndices"
+      ],
+      "repairs": [
+        {
+          "source": "WALL3711",
+          "face": [
+            [
+              10.706065386314355,
+              16.920582038997473
+            ],
+            [
+              11.184430497221959,
+              17.394716155009643
+            ]
+          ],
+          "addedArea": 0.023092997415979814,
+          "maxRecess": 0.03472663202158287
+        },
+        {
+          "source": "WALL3730",
+          "face": [
+            [
+              8.851871168890952,
+              16.920582038997473
+            ],
+            [
+              8.851871168890952,
+              18.49961086575333
+            ]
+          ],
+          "addedArea": 0.13875110871954652,
+          "maxRecess": 0.08787116889095259
+        }
+      ]
+    },
+    {
+      "floor": 3,
+      "changed": [
+        "walls",
+        "facade",
+        "structureSlab",
+        "terraceRoofs"
+      ],
+      "newFields": [
+        "courtyardWallRepairs",
+        "exteriorFinishJoints"
+      ],
+      "areas": {
+        "walls": {
+          "addedArea": 0.1618801443931876,
+          "removedArea": 3.469446951953614e-18
+        },
+        "structureSlab": {
+          "addedArea": 0.17285870378946763,
+          "removedArea": 0.0011057037894668458
+        },
+        "terraceRoofs": {
+          "addedArea": 0.17285870378946763,
+          "removedArea": 0.0011057037894668458
+        }
+      },
+      "unchangedFields": [
+        "id",
+        "outline",
+        "slab",
+        "soffit",
+        "court",
+        "atrium",
+        "columns",
+        "partitions",
+        "glassPartitions",
+        "windows",
+        "doors",
+        "passages",
+        "lifts",
+        "washbasins",
+        "basinBanks",
+        "exteriorAccess",
+        "exteriorCanopies",
+        "rooms",
+        "labels",
+        "reference",
+        "glazingJoints",
+        "canopyColumnIndices",
+        "openColonnade"
+      ],
+      "repairs": [
+        {
+          "source": "WALL3999",
+          "face": [
+            [
+              8.851871168890952,
+              16.920582038997473
+            ],
+            [
+              8.851871168890952,
+              18.49961086575333
+            ]
+          ],
+          "addedArea": 0.13875110871954652,
+          "maxRecess": 0.08787116889095259
+        },
+        {
+          "source": "WALL4191",
+          "face": [
+            [
+              13.694788504173982,
+              19.905072008783602
+            ],
+            [
+              13.758290031632546,
+              19.968573536242165
+            ]
+          ],
+          "addedArea": 0.005281958254094547,
+          "maxRecess": 0.05671646793183523
+        },
+        {
+          "source": "WALL35928",
+          "face": [
+            [
+              10.600232378120833,
+              16.920582038997473
+            ],
+            [
+              10.706065386314355,
+              16.920582038997473
+            ]
+          ],
+          "addedArea": 0.010664577419546364,
+          "maxRecess": 0.05179447411824628
+        }
+      ]
+    }
+  ],
+  "wardChanged": [
+    "podiumCuts",
+    "podiumRoof"
+  ],
+  "sha256": {
+    "src/plan-data.json": "284faa3eed5b8c30787bd9e33917a85d1040f165845f25d86a9e817028eaeb5e",
+    "src/ward-structure.json": "9972fdbcab68fe586172ae2885bed8f40d3374be1db14dc8603e54a6f8457002",
+    "dist/index.html": "494516c876a3ab8cfe0938587c0dee56d57177b12723a2caa1ea28a8e6d41fb4"
+  }
+}

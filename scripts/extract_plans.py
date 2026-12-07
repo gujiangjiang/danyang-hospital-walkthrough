@@ -21,6 +21,7 @@ from cad_openings import detect_doors, overlap, swings
 from cad_annotations import annotation_paths
 from cad_clinical import restore_clinical_rooms
 from cad_wall_junctions import restore_wall_junctions
+from cad_wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces
 from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLASS, EICU_TREATMENT_GLASS, FINAL_GLASS_SCREENS,
                         GLASS_BANDS, GLASS_SPANS, LOBBY_WINDOWS, OPEN_PASSAGES, PEDIATRIC_DUTY_SCREEN, SAMPLING_COLUMN_CASE,
                         THRESHOLD_APPROACHES, VISION_SPANS, WALL_NOTES, WALL_RETURNS, reviewed_doors)
@@ -1335,7 +1336,18 @@ def main():
     for i, file in enumerate(files, 1):
         with fitz.open(file) as doc:
             floor = build_floor(doc[0], i)
+            # The coarse court clearance at build_floor's start is not a
+            # measured facade. Restore original WALL faces that project into
+            # it, after room/opening extraction, without restoring note glyphs.
+            restore_courtyard_wall_faces(floor, doc[0], metres)
         floor['facade'] = facade_envelope(floor)
+        # The source keeps the short end caps at 建筑14 WALL2967 and
+        # 建筑16 WALL4192 beside FC甲5. Continue the preview's stone finish
+        # to the existing column as a mitre, matching the continuous 2F return.
+        # This happens after room extraction and keeps the original PDF/CAD
+        # reference, all columns, window axes and opening widths unchanged.
+        if finish_exterior_returns(floor):
+            floor['facade'] = facade_envelope(floor)
         floors.append(floor)
         print(f'{i}F: {len(floor["walls"])} wall polygons, {len(floor["windows"])} glazed spans, '
               f'{len(floor["doors"])} doors, {len(floor["lifts"])} lift symbols, {len(floor["rooms"])} cells', flush=True)
