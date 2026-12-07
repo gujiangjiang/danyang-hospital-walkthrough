@@ -34,7 +34,8 @@ for (const mobile of [false, true]) {
       const checks=await import('/scripts/check_ward_fitout.mjs'),h=window.__hospital;
       const part=${JSON.stringify(part)},result={};
       if(part==='storage'||part==='all')result.storage=await checks.checkWardStorage(h);
-      if(part!=='storage')result.bathrooms=await checks.checkWardBathrooms(h);
+      if(part!=='storage'&&part!=='support-signs')result.bathrooms=await checks.checkWardBathrooms(h);
+      if(part==='support-signs'||part==='all')result.supportSigns=await checks.checkWardSupportSigns(h);
       if(part==='glazing'||part==='all')result.anteGlazing=await checks.checkWardAnteGlazing(h);
       if(part==='all'){
         const old=await import('/scripts/check_ward_systems.mjs');

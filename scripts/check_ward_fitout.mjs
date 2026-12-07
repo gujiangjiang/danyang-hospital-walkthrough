@@ -280,6 +280,55 @@ export async function checkWardBalconies(h) {
   return result;
 }
 
+export async function checkWardSupportSigns(h) {
+  const T = await import('/node_modules/three/build/three.module.js');
+  const assert = (ok, text) => { if (!ok) throw Error(text); };
+  const world = h.built[2], plates = [];
+  world.group.updateMatrixWorld(true);
+  world.group.traverse(o => { if (o.userData.wardSupportSign) plates.push(o); });
+  const expected = [
+    ['器械室', 37.194, 5.7, 0, 1], ['配餐间', 39.6035, 5.7, 0, 1],
+    ['配餐间', 38.398, 2.7285, -1, 0], ['器械室', 38.398, 2.7285, 1, 0],
+  ];
+  assert(plates.length === expected.length, '病区配套间应有两块走廊门牌和两块连通门牌');
+  let sightlines = 0, walkingSamples = 0;
+  for (const [title, x, z, nx, nz] of expected) {
+    const plate = plates.find(o => {
+      const [px, pz] = o.userData.wardSupportSign.at;
+      return o.userData.sign.title === title && Math.hypot(px - x, pz - z) < .002;
+    });
+    assert(plate, '缺少配套间门牌：' + title);
+    const face = new T.Vector3(0, 0, 1).transformDirection(plate.matrixWorld);
+    const center = plate.getWorldPosition(new T.Vector3());
+    assert(face.x * nx + face.z * nz > .999 && (center.x - x) * nx + (center.z - z) * nz > .10,
+      '门牌未朝向进入对应房间的一侧：' + title);
+    const eye = new T.Vector3(x + nx * 1.10, world.floor.y + 1.62, z + nz * 1.10);
+    for (const fraction of [-.32, 0, .32]) {
+      const target = plate.localToWorld(new T.Vector3(plate.userData.sign.width * fraction, 0, .021));
+      const offset = target.clone().sub(eye);
+      const ray = new T.Raycaster(eye, offset.clone().normalize(), 0, offset.length() + .01);
+      // Static meshes are batched; check the hit against the printed face.
+      const hit = ray.intersectObject(world.group, true)[0];
+      assert(hit && hit.point.distanceTo(target) < .001, '配套间门牌视线被遮挡：' + title);
+      sightlines++;
+    }
+  }
+  const shared = world.doors.find(d => Math.hypot(d.x - 38.398, d.z - 2.7285) < .002);
+  assert(shared, '器械室和配餐间之间缺少连通门');
+  for (const mode of ['manual', 'auto']) {
+    try {
+      if (mode === 'manual') { shared.activate(); shared.update(1, null, mode); }
+      else shared.update(1, { x: shared.x - .7, z: shared.z }, mode);
+      assert(shared.open > .99, '配套间连通门无法开启：' + mode);
+      for (let i = -14; i <= 14; i++) {
+        assert(world.collision.clear(shared.x + i * .05, shared.z, .235), '配套间连通门洞不可通行');
+        walkingSamples++;
+      }
+    } finally { shared.hold = 0; shared.update(10, null, 'manual'); }
+  }
+  return { plates: plates.length, sightlines, walkingSamples };
+}
+
 export async function checkWardAnteGlazing(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { span } = await import('/src/geometry.js');
@@ -328,8 +377,6 @@ export async function checkWardAnteGlazing(h) {
     }
   }
   const signs = []; world.group.traverse(o => { if (o.userData.sign?.kind === 'room') signs.push(o); });
-  const supportSigns = signs.filter(o => o.userData.wardSupportSign).map(o => o.userData.sign.title);
-  assert(supportSigns.length === 2 && supportSigns.includes('器械室') && supportSigns.includes('配餐间'), '三楼配套间门牌不完整');
   assert(!signs.some(o => o.userData.sign.title.includes('卫生间 · 盥洗前区')), '病房前区不应挂详细卫生间名称');
   const { doorRoom } = await import('/src/doors.js');
   let bathroomSigns = 0;
@@ -343,7 +390,7 @@ export async function checkWardAnteGlazing(h) {
     bathroomSigns++;
   }
   assert(bathroomSigns === 17, '17处普通病房卫生间门牌未全覆盖');
-  return { ...result, bathroomSigns, supportSigns };
+  return { ...result, bathroomSigns };
 }
 
 export async function checkWardRoomStreaming(h) {
