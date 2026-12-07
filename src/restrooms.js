@@ -1,3 +1,5 @@
+import { SEATED_TOILET_SIZE } from './seated-toilet.js';
+
 // 装修方案遵循建筑14–16的卫生间入口、隔间和洁具朝向；坐标为米。
 // 保留原有墙窗与洗手设施，公共男厕为蹲位+小便器，女厕全蹲位，
 // 独立无障碍间为坐便器+扶手。未标性别的独立卫生间保留通用入口。
@@ -56,7 +58,7 @@ export function restroomAtDoor(floor, item) {
 export function fixtureSize(fixture) {
   return fixture.kind === 'basin' ? [.56, .45]
     : fixture.kind === 'accessible' ? [.86, .82]
-    : fixture.kind === 'seated' ? [.43, .70]
+    : fixture.kind === 'seated' ? SEATED_TOILET_SIZE
     : fixture.kind === 'urinal' ? [.46, .38]
     : fixture.cubicle ? [.96, 1.24] : [.58, .76];
 }

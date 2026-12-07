@@ -4,7 +4,8 @@ import { MAT } from './materials.js';
 import { block, inPolygon, onSpan, pane, polygonEdges, span } from './geometry.js';
 import { clinicalCollision, cylinder, finishEquipment, tube } from './clinical-models.js';
 import { patientHeadWall } from './bed-layout.js';
-import { handWashBasin, seatedToilet } from './props.js';
+import { handWashBasin } from './props.js';
+import { SEATED_TOILET_SIZE, seatedToilet, toiletGrabRails } from './seated-toilet.js';
 
 function tag(item, layout, role) {
   item.name = `${layout.name} · ${role}`;
@@ -56,14 +57,10 @@ function toilet(rig, floor, layout) {
   // move it 260 mm along the same wall, keeping the original door and fixtures.
   const x = sourceX + (layout.toiletOffset?.[0] ?? 0), z = sourceZ + (layout.toiletOffset?.[1] ?? 0);
   const item = tag(seatedToilet(), layout, '坐便器');
-  if (!rig.place(finishEquipment(item), x, z, yaw, [.43, .70])) throw new Error('病房坐便器无法安装：' + layout.id);
+  if (!rig.place(item, x, z, yaw, SEATED_TOILET_SIZE)) throw new Error('病房坐便器无法安装：' + layout.id);
   const wall = patientHeadWall(floor, x, z, yaw), back = -wall.distance + .055;
-  const rails = tag(new THREE.Group(), layout, '扶手与纸巾架');
   const railOffset = ['304', 'east-lower'].includes(layout.id) ? .28 : .31;
-  for (const side of [-1, 1]) {
-    tube(rails, [[side * railOffset, .72, back], [side * railOffset, .72, .20], [side * railOffset, .63, .20]], .014, MAT.chrome);
-    cylinder(rails, MAT.chrome, side * railOffset, .72, back, .033, .016, 'z');
-  }
+  const rails = tag(toiletGrabRails({ offset: railOffset, back }), layout, '扶手与纸巾架');
   const paper = ['304', '306'].includes(layout.id) ? railOffset : -railOffset;
   block(rails, MAT.plasticWhite, paper, 1.0, back + .035, .12, .13, .06);
   cylinder(rails, MAT.bedSheet, paper, .965, back + .075, .046, .085, 'x');

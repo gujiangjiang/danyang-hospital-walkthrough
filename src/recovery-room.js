@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { clinicalCollision, component, cylinder, finishEquipment, link, pivot, rounded } from './clinical-models.js';
-import { cabinet, desk, hospitalBed, patientMonitor, roundStool } from './props.js';
+import { desk, hospitalBed, patientMonitor, roundStool } from './props.js';
+import { bedsideCabinet } from './bedside-cabinet.js';
 
 function monitorArm(ceiling, number) {
   const root = new THREE.Group();
@@ -45,10 +46,11 @@ function recovery(rig, floor) {
     bed.name = `恢复区 · ${number}床`;
     bed.userData.recovery = { role: 'bed', number };
     if (!rig.place(bed, x, z, Math.PI, [1.03, 2.14])) throw new Error('恢复床侵入原墙或门洞：' + number);
-    const bedside = finishEquipment(cabinet({ w: .38, h: .67, d: .38 }));
+    const bedside = bedsideCabinet();
+    bedside.scale.set(.86, 1, .90); // Compact footprint beside the original recovery beds/column.
     bedside.name = `恢复区 · ${number}床床头柜`;
     bedside.userData.recovery = { role: 'bedside', number };
-    if (!rig.place(bedside, x - .73, 38.95, Math.PI, [.38, .38])) throw new Error('恢复区床头柜无法安装：' + number);
+    if (!rig.place(bedside, x - .73, 38.95, Math.PI, [.38, .42])) throw new Error('恢复区床头柜无法安装：' + number);
     const arm = monitorArm(floor.ceiling, number);
     rig.place(arm, x, z, Math.PI);
     clinicalCollision(rig.collision, arm);

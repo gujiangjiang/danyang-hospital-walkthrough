@@ -52,3 +52,20 @@ with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
                       (min(r[1] for r in rects) + max(r[3] for r in rects)) / 2]
             assert max(abs(a - b) for a, b in zip(centre, basin['at'])) < .002, room['id']
     print('建筑16：17处新增坐便器、18处淋浴/地漏、10处原识别遗漏的分段椭圆洗手盆与原图一致。')
+
+    floor = json.loads((ROOT / 'src/plan-data.json').read_text())['floors'][2]
+    balconies = [w for w in floor['windows'] if 'MLC1 阳台门联固定玻璃' in w.get('evidence', [])]
+    doors = [d for d in floor['doors'] if d.get('evidence') == ['建筑16', 'MLC1']]
+    assert len(balconies) == len(doors) == 2
+    for start in (4636, 4763):
+        frame = paths[start:start + 6]
+        assert all(p['layer'] == 'WINDOW' for p in frame)
+        left, near, right, _ = bounds(frame[0])
+        _, far, _, _ = bounds(frame[1])
+        match, = [w for w in balconies if abs(w['a'][0] - left) < .006]
+        assert match['type'] == 'glass' and match['low'] == .065 and match['high'] == 2.22
+        assert abs(match['b'][0] - right) < .002 and abs(match['a'][1] - (near + far) / 2) < .002
+        assert abs(match['depth'] - (far - near)) < .002
+        door, = [d for d in doors if abs(d['b'][0] - left) < .006]
+        assert door['glazed'] and abs(door['b'][1] - match['a'][1]) < .005
+    print('建筑16：南北两处MLC1门联玻璃与WINDOW4636–4641/4763–4768原框、门垛及窗宽一致。')

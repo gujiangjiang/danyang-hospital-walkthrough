@@ -1,6 +1,7 @@
 import layouts from './private-restrooms.json';
 import * as prop from './props.js';
 import { finishEquipment } from './clinical-models.js';
+import { SEATED_TOILET_SIZE } from './seated-toilet.js';
 
 export function furnishPrivateRestrooms(rig, floor) {
   const audit = [];
@@ -10,7 +11,7 @@ export function furnishPrivateRestrooms(rig, floor) {
     const item = kind === 'seated' ? prop.seatedToilet() : prop.squatToilet();
     item.name = `${room.name} · ${kind === 'seated' ? '坐便器' : '蹲便器'}`;
     item.userData.privateRestroom = { id: room.id, kind };
-    const size = kind === 'seated' ? [.43, .70] : [.58, .76];
+    const size = kind === 'seated' ? SEATED_TOILET_SIZE : [.58, .76];
     const placed = rig.place(finishEquipment(item), x, z, degrees * Math.PI / 180, size);
     audit.push({ id: room.id, kind, at: [x, z], degrees, placed });
     });

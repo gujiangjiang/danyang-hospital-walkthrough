@@ -5,6 +5,8 @@ import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 export { infusionChair, ivPole } from './infusion-furniture.js';
 export { benchRow, benchRowSize } from './waiting-benches.js';
 export { wallClock } from './wall-clocks.js';
+import { seatedToilet } from './seated-toilet.js';
+export { seatedToilet };
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';
 import { finishEquipment } from './clinical-models.js';
@@ -1291,10 +1293,7 @@ export function toiletStall() {
   const door = box(0.05, 1.9, 0.68, MAT.laminate);
   put(g, door, 0.6, 0.95, -0.75);
   put(g, box(0.03, 1.9, 0.03, MAT.aluminium), 0.6, 0.95, -1.1);
-  put(g, box(0.38, 0.4, 0.55, MAT.plasticWhite), 0, 0.2, 0.1);
-  put(g, box(0.4, 0.05, 0.55, MAT.plasticWhite), 0, 0.42, 0.1);
-  put(g, box(0.06, 0.04, 0.55, MAT.chrome), 0.35, 0.75, 0.1);
-  put(g, box(0.16, 0.42, 0.16, MAT.plasticWhite), 0, 0.6, -0.25);
+  put(g, seatedToilet(), 0, 0, .1);
   return g;
 }
 
@@ -1332,46 +1331,6 @@ export function urinal() {
   put(g, box(.035, .035, .025, MAT.chrome), 0, 1.16, -.12);
   put(g, cyl(.018, .22, MAT.chrome, 8), 0, .29, -.07);
   put(g, box(.018, .72, .34, MAT.laminate), -.22, .85, -.015);
-  return g;
-}
-
-export function seatedToilet() {
-  const g = new THREE.Group();
-  g.name = '坐式便器';
-  put(g, box(.27, .025, .35, MAT.plasticWhite), 0, .0125, .03);
-  put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
-  const seat = new THREE.Shape();
-  seat.absellipse(0, 0, .205, .285, 0, Math.PI * 2, false);
-  const opening = new THREE.Path();
-  opening.absellipse(0, .015, .132, .203, 0, Math.PI * 2, true);
-  seat.holes.push(opening);
-  const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(seat, { depth: .035, bevelEnabled: false, curveSegments: 32 }), MAT.plasticWhite);
-  rim.rotation.x = -Math.PI / 2;
-  put(g, rim, 0, .43, .035);
-  put(g, cushion(.245, .025, .38, .07, MAT.plasticGrey), 0, .405, .02);
-  put(g, box(.37, .42, .14, MAT.plasticWhite), 0, .59, -.31);
-  put(g, box(.08, .014, .035, MAT.chrome), .10, .806, -.31);
-  for (const child of g.children) child.position.z += .03;
-  return g;
-}
-
-export function accessibleToilet() {
-  const g = new THREE.Group();
-  g.name = '无障碍坐便器与双侧扶手';
-  put(g, box(.27, .025, .35, MAT.plasticWhite), 0, .0125, .03);
-  put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
-  put(g, cushion(.39, .08, .57, .09, MAT.plasticWhite), 0, .43, .04);
-  put(g, cushion(.23, .012, .36, .08, MAT.plasticDark), 0, .475, .05);
-  put(g, box(.37, .42, .14, MAT.plasticWhite), 0, .59, -.31);
-  put(g, box(.08, .014, .035, MAT.chrome), .10, .806, -.31);
-  for (const side of [-1, 1]) {
-    put(g, box(.034, .034, .72, MAT.chrome), side * .39, .73, .015);
-    put(g, cyl(.017, .71, MAT.chrome, 10), side * .39, .37, .34);
-    put(g, cyl(.025, .02, MAT.chrome, 12), side * .39, .01, .34);
-    put(g, box(.08, .10, .025, MAT.chrome), side * .39, .73, -.365);
-  }
-  put(g, box(.07, .10, .04, MAT.red), -.38, 1.05, -.35);
-  put(g, cyl(.005, .72, MAT.red, 6), -.38, .65, -.32);
   return g;
 }
 

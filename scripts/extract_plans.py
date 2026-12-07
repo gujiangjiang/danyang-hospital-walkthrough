@@ -66,6 +66,8 @@ PHARMACY_DESKS = [(836.52, 710.12, 849.24, 740.72), (836.52, 740.72, 849.24, 771
 # 建筑14 CURTWALL3504/3505: z=43.6794/43.9207, flush with COLUMN1280/1304.
 # Retain the preview opening width, centred on the complete facade assembly.
 WAITING_WINDOW = ((10.00, 43.800), (12.40, 43.800))
+# 建筑16 MLC1 门与固定玻璃同高；低槛沿用南侧装修做法。
+BALCONY_LIGHT = {'type': 'glass', 'low': .065, 'high': 2.22}
 
 
 def metres(point):
@@ -425,9 +427,10 @@ def reviewed_windows(number):
                                 'A-CURTWALL 17437–17442']}
                   for a, b in (screen[:2], screen[2:])]]
     if number == 3:
-        # 建筑16 MLC1: the fixed light is continuous with the balcony jamb.
-        return [{'a': (53.949, 19.200), 'b': (55.533, 19.200), 'depth': .097,
-                 'type': 'glass', 'outside': False, 'low': .065, 'high': 2.22}]
+        # The south fixed light is continuous with the MLC1 balcony jamb.
+        return [dict(a=(53.949, 19.200), b=(55.533, 19.200), depth=.097, frameDepth=.0296,
+                     outside=False, evidence=['建筑16', 'MLC1 阳台门联固定玻璃', 'WINDOW4763–4768'],
+                     **BALCONY_LIGHT)]
     return []
 
 
@@ -1209,6 +1212,12 @@ def build_floor(page, number):
                                     'depth': .0635,
                                     'evidence': ['建筑15', '注射间CURTWALL17918–17922至M1023框接头']}]
     if number == 3:
+        # Finish the WINDOW-layer frame before setting the low sill. Otherwise
+        # the CURTWALL detector mistakes its first two strokes for a thin wall.
+        balcony_light, = [w for w in result['windows'] if w['type'] == 'vision'
+                          and 'MLC1 阳台门联固定玻璃' in w.get('evidence', [])]
+        balcony_light.update(BALCONY_LIGHT)
+        balcony_light['evidence'].append('WINDOW4636–4641')
         # The 12.8 mm column-to-frame junction is covered by the end post at
         # glass height. Continue its narrow closure above the fixed head too.
         result['glazingJoints'] = [{'a': [27.9992, 22.724], 'b': [28.012, 22.724],

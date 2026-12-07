@@ -2,23 +2,26 @@ export async function checkWardStorage(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon, rectangle } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
+  const { WARD_ROOMS } = await import('/src/ward-layout.js');
   const layouts = (await import('/src/ward-storage.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
-  const world = h.built[2], cabinets = [], heads = [], beds = [];
+  const world = h.built[2], cabinets = [], heads = [], beds = [], bedside = [];
+  const clearances = openingClearances(world.floor);
   world.group.updateMatrixWorld(true);
   world.group.traverse(o => {
     if (o.userData.wardStorage) cabinets.push(o);
     if (o.userData.bedHeadwall) heads.push(o);
     if (o.userData.patientBed) beds.push(o);
+    if (o.userData.bedsideCabinet?.room) bedside.push(o);
   });
-  const result = { banks: 0, bays: 0, rooms: 0, lowBanks: 0, boundarySamples: 0, wallSamples: 0, fronts: 0 };
+  const result = { banks: 0, bays: 0, rooms: 0, lowBanks: 0, boundarySamples: 0, wallSamples: 0, fronts: 0, bedside: 0 };
   assert(cabinets.length === layouts.length, '原图病房柜列缺失或重复');
   for (const layout of layouts) {
     const bank = cabinets.filter(o => o.userData.wardStorage.id === layout.id);
     assert(bank.length === 1, '柜列编号不唯一：' + layout.id);
     const item = bank[0], d = item.userData.wardStorage, n = item.getWorldDirection(new T.Vector3());
     const box = new T.Box3().setFromObject(item);
-    assert(!blocksOpening(rectangle(item.position.x, item.position.z, d.width, d.depth, item.rotation.y), openingClearances(world.floor)),
+    assert(!blocksOpening(rectangle(item.position.x, item.position.z, d.width, d.depth, item.rotation.y), clearances),
       '柜列侵入原图入口或门扇：' + layout.id);
     const poly = world.floor.rooms.find(poly => inPolygon(poly, item.position.x, item.position.z));
     for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z]) {
@@ -40,6 +43,31 @@ export async function checkWardStorage(h) {
   }
   result.rooms = new Set(cabinets.map(o => o.userData.wardStorage.room)).size;
   assert(result.rooms === 18 && result.banks === 19 && result.bays === 46, '病房柜列总量错误');
+  const boxes = new Map([...beds, ...cabinets, ...bedside].map(item => [item, new T.Box3().setFromObject(item)]));
+  for (const room of WARD_ROOMS) {
+    const poly = world.floor.rooms.find(poly => inPolygon(poly, room.beds[0].x, room.beds[0].z));
+    const items = bedside.filter(o => o.userData.bedsideCabinet.room === room.code);
+    assert(items.length === room.beds.length, '病房未逐床安装床头柜：' + room.code);
+    for (const info of room.beds) {
+      const matches = items.filter(o => o.userData.bedsideCabinet.number === info.number);
+      assert(matches.length === 1, '床头柜床号缺失或重复：' + room.code + '/' + info.number);
+      const item = matches[0], box = boxes.get(item), { doors, drawers } = item.userData.bedsideCabinet;
+      assert(!box.isEmpty() && doors === 1 && drawers === 1 && Math.abs(box.min.y - world.floor.y) < .005,
+        '床头柜必须为落地单门抽屉型号：' + item.name);
+      for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z])
+        assert(inPolygon(poly, x, z), '床头柜越过病房边界：' + item.name);
+      const footprint = rectangle((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2,
+        box.max.x - box.min.x, box.max.z - box.min.z);
+      assert(!blocksOpening(footprint, clearances), '床头柜侵入门洞：' + item.name);
+      assert([...boxes].every(([other, bounds]) => other === item || !bounds.intersectsBox(box)),
+        '床头柜与床或相邻柜相交：' + item.name);
+      for (const head of heads.filter(o => o.userData.bedHeadwall.room === room.code)) head.traverse(mesh => {
+        if (mesh.isMesh) assert(!new T.Box3().setFromObject(mesh).intersectsBox(box), '床头柜与设备带相交：' + item.name);
+      });
+      result.bedside++;
+    }
+  }
+  assert(result.bedside === 46, '46张普通病床均须配置新床头柜');
   return result;
 }
 
@@ -47,6 +75,7 @@ export async function checkWardBathrooms(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon, rectangle, span } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
+  const { WARD_ROOMS } = await import('/src/ward-layout.js');
   const layouts = (await import('/src/ward-bathrooms.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], fixtures = [], finishes = [];
@@ -59,6 +88,8 @@ export async function checkWardBathrooms(h) {
     fixtureBoundarySamples: 0, tiledRooms: 0, tilePanels: 0, windowPanels: 0, tileSamples: 0, inventory: [] };
   for (const layout of layouts) {
     const items = fixtures.filter(o => o.userData.wardBathroom.id === layout.id);
+    assert(items.filter(o => o.userData.toiletGrabRails).length === (layout.toilet ? 1 : 0),
+      '普通病房扶手缺失或重复：' + layout.id);
     for (const [role, count, key] of [['坐便器', layout.toilet ? 1 : 0, 'toilets'], ['淋浴', 1, 'showers'],
       ['地漏', 1, 'traps'], ['洗手盆', layout.basin.new ? 1 : 0, 'newBasins'], ['镜子', 1, 'mirrors']]) {
       assert(items.filter(o => o.userData.wardBathroom.role === role).length === count, '卫生间设备缺失或重复：' + layout.id + '/' + role);
@@ -120,6 +151,17 @@ export async function checkWardBathrooms(h) {
       assert([...visited].some(j => occupied.has(j)), '卫生间区域仍无厕位：' + world.floor.id + '/' + district.name);
       assert(tiled.some(o => o.userData.bathroomFinish.poly === district.poly), '卫生间墙面仍未装修：' + district.name); covered++;
     }
+    if (world.floor.id === 3) {
+      const east = { 308: 'east-upper', 309: 'east-upper', 310: 'east-middle', 311: 'east-lower' };
+      for (const ward of WARD_ROOMS) {
+        const bed = ward.beds[0], start = rooms.findIndex(p => inPolygon(p, bed.x, bed.z));
+        const layout = layouts.find(b => b.id === (east[ward.code] ?? ward.code));
+        const target = rooms.findIndex(p => inPolygon(p, ...layout.anchor));
+        assert(occupied.has(target) && [...adjacency[start]].some(cell => cell === target || adjacency[cell].has(target)),
+          '病房没有通往对应患者卫生间的原门洞：' + ward.code);
+      }
+      result.wardRoomsCovered = WARD_ROOMS.length;
+    }
     result.inventory.push({ floor: world.floor.id, toilets: sanitary.length, coveredDistricts: covered, tiledRooms: tiled.length });
   }
   for (const finish of finishes) {
@@ -146,6 +188,113 @@ export async function checkWardBathrooms(h) {
     }
     result.tiledRooms++; result.tilePanels += d.panels; result.windowPanels += d.windowPanels;
   }
+  return result;
+}
+
+export async function checkSeatedToilets(h) {
+  const T = await import('/node_modules/three/build/three.module.js');
+  const { inPolygon } = await import('/src/geometry.js');
+  const { checkPrivateRestrooms } = await import('/scripts/check_private_restrooms.mjs');
+  const layouts = (await import('/src/private-restrooms.json')).default;
+  const assert = (ok, text) => { if (!ok) throw Error(text); };
+  const result = { seated: 0, rails: 0, bowls: 0, byFloor: [], private: checkPrivateRestrooms(h, T, layouts, inPolygon) };
+  for (const world of h.built) {
+    const fixtures = [], rails = [];
+    world.group.updateMatrixWorld(true);
+    world.group.traverse(o => {
+      const d = o.userData;
+      if (d.wardBathroom?.role === '坐便器' || d.privateRestroom?.kind === 'seated'
+        || d.dsaSupport?.role === 'toilet' || ['accessible', 'seated'].includes(d.restroomFixture?.kind)) fixtures.push(o);
+      if (d.toiletGrabRails) rails.push(o);
+    });
+    for (const item of fixtures) {
+      const d = item.userData, pool = item.getObjectByName('便池内水面');
+      assert(d.seatedToilet && pool?.isMesh && !d.toiletGrabRails, '坐便器未使用独立共享模型：' + item.name);
+      const from = item.localToWorld(new T.Vector3(0, .70, .025));
+      const hits = new T.Raycaster(from, new T.Vector3(0, -1, 0), 0, .60).intersectObject(item, true);
+      assert(hits[0]?.object === pool && hits[0].point.y - world.floor.y < .30 && hits.some(hit => hit.distance > .48),
+        '便池没有从座圈深入到真实凹腔及排水口：' + item.name);
+      result.bowls++;
+      const mount = rails.find(rail => rail.parent === item.parent && rail.position.distanceTo(item.position) < .001);
+      assert(Boolean(mount) === Boolean(d.wardBathroom || d.restroomFixture?.kind === 'accessible'),
+        '坐便器扶手不符合房间用途：' + item.name);
+      if (d.restroomFixture?.kind === 'accessible') assert(mount.userData.restroomRails?.id === d.restroomFixture.id,
+        '无障碍扶手与卫生间编号不对应：' + item.name);
+      if (mount) result.rails++;
+      result.seated++;
+    }
+    result.byFloor.push(fixtures.length);
+    assert(rails.length === fixtures.filter(o => o.userData.wardBathroom || o.userData.restroomFixture?.kind === 'accessible').length,
+      '有未对应的坐便器扶手：' + world.floor.id);
+  }
+  assert(JSON.stringify(result.byFloor) === '[1,2,23]' && result.rails === 20 && result.private.seated === 4,
+    '楼层坐便器及独立扶手清单不全：' + JSON.stringify(result));
+  return result;
+}
+
+export async function checkWardBalconies(h) {
+  const T = await import('/node_modules/three/build/three.module.js');
+  const { inPolygon, span } = await import('/src/geometry.js');
+  const assert = (ok, text) => { if (!ok) throw Error(text); };
+  const world = h.built[2], result = { panes: 0, rays: 0, entries: 0 };
+  const balconies = world.floor.windows.filter(w => w.evidence?.includes('MLC1 阳台门联固定玻璃'));
+  assert(balconies.length === 2, '南北阳台应各有一块门联固定玻璃');
+  world.group.updateMatrixWorld(true);
+  for (const window of balconies) {
+    const edge = span(window.a, window.b), index = world.floor.windows.indexOf(window);
+    const room = world.floor.districts.find(r => r.ward === (edge.z < 17 ? '310' : '311'));
+    assert(room && inPolygon(room.poly, edge.x, edge.z - .30), '阳台玻璃装入错误病房');
+    for (const y of [.30, .68, 1.55, 2.04]) {
+      const ray = new T.Raycaster(new T.Vector3(edge.x - .31, world.floor.y + y, edge.z - .25),
+        new T.Vector3(0, 0, 1), 0, .34);
+      const hit = ray.intersectObject(world.group, true)[0];
+      assert(hit?.object.userData.architecturalGlass?.index === index, '门联玻璃被墙体或高窗台遮挡：' + room.name);
+      result.rays++;
+    }
+    assert(!world.collision.clear(edge.x, edge.z, .10, false), '固定玻璃不应穿行：' + room.name);
+    const source = world.floor.doors.find(d => d.evidence?.[1] === 'MLC1' && Math.hypot(d.b[0] - window.a[0], d.b[1] - edge.z) < .008);
+    const at = source && span(source.a, source.b);
+    const door = at && world.doors.find(d => Math.hypot(d.x - at.x, d.z - at.z) < .001);
+    assert(door && source.glazed && !world.collision.clear(at.x, at.z, .235), '原玻璃门扇未正确封闭：' + room.name);
+    try {
+      door.activate(); door.update(1, null, 'manual');
+      for (let dz = -.34; dz <= .341; dz += .02)
+        assert(world.collision.clear(at.x, at.z + dz, .235), '阳台原入口打开后不可达：' + room.name);
+    } finally { door.hold = 0; door.update(10, null, 'manual'); }
+    result.panes++; result.entries++;
+  }
+  return result;
+}
+
+export async function checkWardRoomStreaming(h) {
+  const { WARD_ROOMS } = await import('/src/ward-layout.js');
+  const { inPolygon, span } = await import('/src/geometry.js');
+  const storage = (await import('/src/ward-storage.json')).default;
+  const assert = (ok, text) => { if (!ok) throw Error(text); };
+  const world = h.built[2], result = [];
+  for (const room of WARD_ROOMS) {
+    const bed = room.beds[0], poly = world.floor.rooms.find(p => inPolygon(p, bed.x, bed.z));
+    const entry = world.floor.doors.map(d => span(d.a, d.b)).find(e => Math.hypot(e.x - room.door[0], e.z - room.door[1]) < .025);
+    const inside = entry && [-1, 1].map(side => [entry.x - entry.dz * .60 * side, entry.z + entry.dx * .60 * side])
+      .find(p => inPolygon(poly, ...p));
+    assert(inside && await h.go(3, ...inside, bed.x, bed.z), '病房正常入口加载失败：' + room.code);
+    assert(inPolygon(poly, h.player.position.x, h.player.position.z), '查看点落到病房外：' + room.code);
+    const data = { room: room.code, beds: 0, bedside: 0, banks: 0, bays: 0, terminals: 0, entrance: 0 };
+    world.group.traverseVisible(o => {
+      const d = o.userData;
+      if (d.patientBed?.room === room.code) data.beds++;
+      if (d.bedsideCabinet?.room === room.code) data.bedside++;
+      if (d.wardStorage?.room === room.code) { data.banks++; data.bays += d.wardStorage.bays; }
+      if (d.bedsideTerminal?.room === room.code) data.terminals++;
+      if (d.wardEntranceDisplay?.room === room.code) data.entrance++;
+    });
+    const banks = storage.filter(s => s.room === room.code);
+    assert(data.beds === room.beds.length && data.bedside === data.beds && data.terminals === data.beds
+      && data.banks === banks.length && data.bays === banks.reduce((sum, b) => sum + b.bays, 0) && data.entrance === 1,
+    '实际漫游病房设备或柜子不完整：' + JSON.stringify(data));
+    result.push(data);
+  }
+  assert(!h.stream.failures.size, '逐房访问发现流式加载错误');
   return result;
 }
 

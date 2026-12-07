@@ -19,6 +19,10 @@ const views = [
   ['bath-lower', [3, 55.90, 13.40, 54.76, 13.56, 9, -.50]],
   ['north-basin', [3, 44.4, -.1, 45.48, -.47, 9, -.28]],
   ['south-basin', [3, 28.85, 23.55, 27.69, 23.865, 9, -.28]],
+  ['north-bedside', [3, 18.47, 3.39, 17.27, 1.90, 9, -.24]],
+  ['east-headboards', [3, 63.50, 8.80, 66.25, 9.57, 9, -.30]],
+  ['north-balcony', [3, 57.45, 14.06, 58.00, 15.60, 9, -.12]],
+  ['south-balcony', [3, 53.35, 17.47, 54.36, 19.20, 9, -.12]],
 ];
 for (const mobile of [false, true]) {
   const browser = await browserSession({ mobile });
@@ -34,12 +38,14 @@ for (const mobile of [false, true]) {
       if(part==='all'){
         const old=await import('/scripts/check_ward_systems.mjs');
         result.headwalls=await old.checkWardHeadwalls(h);result.screens=await old.checkWardScreens(h);
+        result.toilets=await checks.checkSeatedToilets(h);result.balconies=await checks.checkWardBalconies(h);
       }return result;
       })()`));
     }
     if (part === 'travel' || part === 'all' || part === 'experience') {
       await browser.navigate(origin);
       if (part !== 'experience') result.travel = await browser.evaluate(`(async()=>{const {checkWardBathroomTravel}=await import('/scripts/check_ward_fitout.mjs');return checkWardBathroomTravel(window.__hospital)})()`);
+      if (part === 'all') result.rooms = await browser.evaluate(`(async()=>{const {checkWardRoomStreaming}=await import('/scripts/check_ward_fitout.mjs');return checkWardRoomStreaming(window.__hospital)})()`);
     }
     if (part === 'all' || part === 'experience') {
       result.images = [];

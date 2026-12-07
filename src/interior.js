@@ -44,8 +44,11 @@ import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
 import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
-import { furnishWardStorage } from './ward-storage.js';
+import { furnishWardStorage, wardStorageBounds } from './ward-storage.js';
 import { furnishBathroomFinishes, furnishWardBathrooms } from './ward-bathrooms.js';
+import { mountBedsideCabinet } from './bedside-cabinet.js';
+import { toiletGrabRails } from './seated-toilet.js';
+import { reusableModel } from './resources.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -611,10 +614,11 @@ function showcase(rig, floor, taskPanels) {
     for (const room of WARD_ROOMS) {
       const xs = room.beds.map(bed => bed.x), zs = room.beds.map(bed => bed.z);
       const runs = wardHeadwallRuns(floor, room);
-      // Load a room's beds and the full rail together, so streaming never
-      // leaves a missing section between independently loaded beds.
-      rig.defer(`${room.title} · 病床与连续设备带`, [Math.min(...xs) - 2, Math.min(...zs) - 2,
-        Math.max(...xs) + 2, Math.max(...zs) + 2], r => {
+      const storage = wardStorageBounds(room.code);
+      // Both sides of the ward load the complete room fit-out atomically,
+      // including cabinets in the CAD anteroom rather than only the beds.
+      rig.defer(`${room.title} · 病床、柜列与连续设备带`, [Math.min(...xs, storage[0]) - 2, Math.min(...zs, storage[1]) - 2,
+        Math.max(...xs, storage[2]) + 2, Math.max(...zs, storage[3]) + 2], r => {
         for (const run of runs) {
           for (const info of run.beds) {
             if (!r.bed(info.x, info.z, info.yaw, false, true, null, 0, { ...info, headwallBelowWindow: run.belowWindow }))
@@ -622,6 +626,11 @@ function showcase(rig, floor, taskPanels) {
           }
           mountWardHeadwall(r, run);
         }
+        for (const info of room.beds) {
+          const bed = r.group.children.find(o => o.userData.patientBed?.room === room.code && o.userData.patientBed.number === info.number);
+          mountBedsideCabinet(r, floor, bed, info);
+        }
+        furnishWardStorage(r, floor, room.code);
       });
     }
     bed(33.64, 2.35, E, true, true, 1);
@@ -782,15 +791,20 @@ function fitRooms(rig, floor, furnishedClinics) {
   for (const restroom of RESTROOMS[floor.id]) {
     for (const fixture of restroom.fixtures) {
       rig.defer(restroom.name, [fixture.x - 1, fixture.z - 1, fixture.x + 1, fixture.z + 1], rig => {
-      const { place } = rig;
-      const item = fixture.kind === 'basin' ? prop.handWashBasin()
-        : fixture.kind === 'accessible' ? prop.accessibleToilet()
-        : fixture.kind === 'seated' ? prop.seatedToilet()
-        : fixture.kind === 'urinal' ? prop.urinal() : prop.squatToilet({ cubicle: fixture.cubicle });
-      item.name = `${restroom.name} · ${item.name}`;
-      item.userData.restroomFixture = { id: restroom.id, kind: fixture.kind };
-      const placed = place(item, fixture.x, fixture.z, fixture.yaw, fixtureSize(fixture));
-      if (import.meta.env.DEV) rig.restroomAudit.push({ room: restroom.id, kind: fixture.kind, placed });
+        const { x, z, yaw, kind } = fixture;
+        const item = kind === 'basin' ? prop.handWashBasin()
+          : kind === 'accessible' || kind === 'seated' ? prop.seatedToilet()
+          : kind === 'urinal' ? prop.urinal() : prop.squatToilet({ cubicle: fixture.cubicle });
+        item.name = `${restroom.name} · ${item.name}`;
+        item.userData.restroomFixture = { id: restroom.id, kind };
+        const placed = rig.place(item, x, z, yaw, fixtureSize(fixture));
+        if (placed && kind === 'accessible') {
+          const rails = finishEquipment(toiletGrabRails({ offset: .39, back: -.365, accessible: true }));
+          rails.name = `${restroom.name} · ${rails.name}`;
+          rails.userData.restroomRails = { id: restroom.id };
+          onObject(rig.group, rails, x, 0, z, yaw);
+        }
+        if (import.meta.env.DEV) rig.restroomAudit.push({ room: restroom.id, kind, placed });
       });
     }
   }
@@ -880,22 +894,23 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
   let intensiveBeds = 0;
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0, wardInfo = null) => {
-    const item = prop.hospitalBed({ icu });
+    const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(prop.hospitalBed())) : prop.hospitalBed({ icu });
+    if (wardInfo?.lengthScale) item.scale.z = wardInfo.lengthScale;
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     const wall = patientHeadWall(floor, x, z, yaw);
     // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
     // bed's 1.005 m end fittings; geometry must not sit on the room boundary.
-    // Every bed on a sill-mounted continuous rail needs space behind the
-    // headboard for the equipment thickness and a small cleaning gap.
+    // The sill band projects about 112 mm from its CAD wall. Measure the
+    // actual bed end, including the headboard, and keep 80 mm beyond the band.
     const sillBand = wardInfo && (wardInfo.headwallBelowWindow ?? headwallFacesWindow(floor, wall));
-    const headDepth = icu ? 1.05 : sillBand ? 1.22 : 1.12;
+    const headDepth = icu ? 1.05 : sillBand ? -new THREE.Box3().setFromObject(item).min.z + .192 : 1.12;
     const againstWall = floor.id === 3 && resusNumber !== null;
     if (wall.distance < headDepth || againstWall && wall.distance < 3) {
       const offset = headDepth - wall.distance;
       x += Math.sin(yaw) * offset; z += Math.cos(yaw) * offset;
     }
     item.userData.patientBed = { headDepth, resusNumber, yaw, room: wardInfo?.room, number: wardInfo?.number };
-    if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
+    if (!place(item, x, z, yaw, [1.03, 2.14 * item.scale.z], fitted, !sillBand)) return false;
     if (icu) clinicalCollision(collision, item);
     x = item.position.x; z = item.position.z;
     const setup = new THREE.Group();
@@ -921,8 +936,6 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
       // independently; verify their final world directions, not local angles.
       pendant.rotation.y = pendantYaw;
       setup.add(pendant);
-    } else {
-      if (!icu) onObject(setup, prop.cabinet({ w: .38, h: .67, d: .38 }), .73, 0, -.70);
     }
     if (icu && resusNumber === null) {
       const pendant = eicuPendant(floor.ceiling, rig.intensiveBedNumber ?? ++intensiveBeds);
@@ -934,6 +947,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     }
     onObject(setup, prop.curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
     onObject(group, setup, x, 0, z, yaw);
+    if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
     return true;
   };
   const rig = { group, place, exhibit, exhibits, bed, collision, signs, reserve, placedObjects, basinAudit: audit.basins, restroomAudit: audit.restrooms,
@@ -962,7 +976,6 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);
   showcase(rig, floor, taskPanels);
-  furnishWardStorage(rig, floor);
   furnishWardBathrooms(rig, floor);
   if (defer) yield;
   yield* areaGateSigns(signs, floor, !!defer);
