@@ -29,7 +29,10 @@ function chair() {
   const back = rounded(g, MAT.fabricGrey, 0, .78, -.255, .48, .55, .085, .04);
   back.rotation.x = -.10;
   for (const x of [-.25, .25]) {
-    for (const z of [-.23, .23]) link(g, [x, .035, z], [x * .89, .425, z * .86], .025, .025, MAT.aluminium);
+    for (const z of [-.23, .23]) {
+      link(g, [x, .035, z], [x * .89, .425, z * .86], .025, .025, MAT.aluminium);
+      rounded(g, MAT.rubber, x, .019, z, .035, .038, .035, .006);
+    }
     link(g, [x, .40, -.21], [x, .65, -.21], .024, .024, MAT.aluminium);
     link(g, [x, .64, -.20], [x, .64, .20], .025, .025, MAT.aluminium);
     rounded(g, MAT.plasticDark, x, .66, -.005, .06, .035, .42, .015);

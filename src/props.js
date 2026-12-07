@@ -454,6 +454,7 @@ export function instrumentWorkCabinet() {
   // Open carcasses rather than an opaque wardrobe block: supplies remain
   // visible through framed glass doors both above and below the counter.
   put(g, box(w, .08, d, MAT.aluminium), 0, .06, 0);
+  put(g, box(w - .06, .025, d - .06, MAT.plasticDark), 0, .0125, 0);
   for (const side of [-1, 1]) {
     put(g, box(.025, .80, d, shell), side * (w / 2 - .0125), .50, 0);
     put(g, box(.025, h - 1.30, upperDepth, shell), side * (w / 2 - .0125), (h + 1.30) / 2, -.14);
@@ -601,6 +602,7 @@ export function examBed({ width = .68, length = 1.90 } = {}) {
   for (const s of [-1, 1]) {
     put(g, box(0.04, 0.62, 0.04, MAT.chrome), s * 0.3, 0.34, -0.7);
     put(g, box(0.04, 0.62, 0.04, MAT.chrome), s * 0.3, 0.34, 0.7);
+    for (const z of [-.7, .7]) put(g, box(.05, .035, .05, MAT.rubber), s * .3, .0175, z);
   }
   put(g, box(0.6, 0.05, 0.06, MAT.chrome), 0, 0.18, 0);
   g.scale.set(width / .68, 1, length / 1.90);
@@ -680,6 +682,7 @@ export function dentalChair() {
   };
   // Low, stable plinth and a shrouded lift, rather than four chair legs.
   put(g, cushion(.69, .10, 1.15, .045, MAT.plasticGrey), 0, .075, .22);
+  put(g, box(.61, .03, 1.07, MAT.rubber), 0, .015, .22);
   put(g, cushion(.64, .27, .70, .11, MAT.plasticWhite), 0, .24, .37);
   link([0, .28, .36], [0, .55, -.14], .13);
   put(g, cyl(.105, .31, MAT.steel, 20), 0, .47, -.12);
@@ -755,6 +758,7 @@ export function dentalChair() {
       [x + .035, .23 + i * .014, .43], [x + .04, .91, .28]], .009, hoseMat);
   }
   put(g, cushion(.20, .045, .15, .018, MAT.plasticGrey), .48, .04, .49);
+  put(g, box(.18, .022, .13, MAT.rubber), .48, .011, .49);
   for (const x of [.437, .523]) put(g, cushion(.071, .023, .10, .010, MAT.plasticDark), x, .072, .49);
   tube(g, [[.48, .04, .44], [.41, .035, .29], [.28, .10, .16]], .010, MAT.plasticDark);
   return g;
@@ -773,8 +777,10 @@ export function gynecologyBed() {
   tray.rotation.x = .08;
   put(g, cyl(.13, .58, MAT.steel, 18), 0, .31, .04);
   put(g, box(.58, .10, .72, MAT.darkMetal), 0, .08, .04);
+  put(g, box(.54, .035, .68, MAT.rubber), 0, .0175, .04);
   for (const s of [-1, 1]) {
     put(g, box(.045, .58, .045, MAT.chrome), s * .30, .34, -.67);
+    put(g, box(.055, .055, .055, MAT.rubber), s * .30, .0275, -.67);
     put(g, box(.128, .105, .21, MAT.corianBlue), s * .252, .79, .365);
     const arm = put(g, box(.040, .43, .040, MAT.chrome), s * .365, .850, .56);
     arm.rotation.z = -s * .29;
@@ -790,6 +796,7 @@ export function gynecologyBed() {
 export function clinicalExamChair() {
   const g = new THREE.Group();
   put(g, cushion(.62, .075, .66, .035, MAT.plasticGrey), 0, .064, 0);
+  put(g, box(.56, .032, .60, MAT.rubber), 0, .016, 0);
   put(g, cyl(.115, .46, MAT.steel, 20), 0, .29, 0);
   put(g, cushion(.55, .12, .52, .045, MAT.corianBlue), 0, .59, 0);
   put(g, cushion(.53, .66, .13, .045, MAT.corianBlue), 0, .945, -.26).rotation.x = -.13;
@@ -809,6 +816,7 @@ function opticalStand() {
   put(g, box(.53, .045, .54, MAT.plasticWhite), 0, .755, 0);
   put(g, box(.23, .67, .29, MAT.plasticGrey), 0, .378, -.028);
   put(g, box(.47, .055, .46, MAT.darkMetal), 0, .058, 0);
+  put(g, box(.43, .035, .42, MAT.rubber), 0, .0175, 0);
   return g;
 }
 
@@ -1146,8 +1154,12 @@ export function ultrasound() {
 
 export function labBench({ w = 2.4, h = 0.9, d = 0.75 } = {}) {
   const g = new THREE.Group();
+  g.name = '检验科 · 落地实验工作台';
+  g.userData.labBench = { width: w, height: h, depth: d };
   put(g, box(w, 0.05, d, MAT.corian), 0, h, 0);
-  put(g, box(w - 0.06, 0.7, d - 0.1, MAT.laminate), 0, h - 0.38, 0);
+  const plinth = .12, underside = h - .025;
+  put(g, box(w - .06, underside - plinth, d - .1, MAT.laminate), 0, (underside + plinth) / 2, 0);
+  put(g, box(w - .12, plinth + .004, d - .16, MAT.plasticDark), 0, (plinth + .004) / 2, 0);
   for (let i = 0; i < Math.floor(w / 1.2); i++) {
     put(g, box(0.9, 0.03, 0.02, MAT.darkMetal), -w / 2 + 0.6 + i * 1.2, h - 0.3, d / 2 - 0.05);
   }
@@ -1289,6 +1301,7 @@ export function squatToilet({ cubicle = false } = {}) {
 export function urinal() {
   const g = new THREE.Group();
   g.name = '壁挂小便器';
+  g.userData.fixtureMount = 'wall';
   put(g, cushion(.32, .64, .18, .065, MAT.plasticWhite), 0, .78, -.07);
   put(g, cushion(.29, .10, .30, .04, MAT.plasticWhite), 0, .47, .015);
   put(g, box(.20, .40, .035, MAT.plasticDark), 0, .75, .025);
@@ -1301,6 +1314,7 @@ export function urinal() {
 export function seatedToilet() {
   const g = new THREE.Group();
   g.name = '坐式便器';
+  put(g, box(.27, .025, .35, MAT.plasticWhite), 0, .0125, .03);
   put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
   const seat = new THREE.Shape();
   seat.absellipse(0, 0, .205, .285, 0, Math.PI * 2, false);
@@ -1320,6 +1334,7 @@ export function seatedToilet() {
 export function accessibleToilet() {
   const g = new THREE.Group();
   g.name = '无障碍坐便器与双侧扶手';
+  put(g, box(.27, .025, .35, MAT.plasticWhite), 0, .0125, .03);
   put(g, cushion(.32, .34, .43, .07, MAT.plasticWhite), 0, .19, .03);
   put(g, cushion(.39, .08, .57, .09, MAT.plasticWhite), 0, .43, .04);
   put(g, cushion(.23, .012, .36, .08, MAT.plasticDark), 0, .475, .05);
@@ -1328,6 +1343,7 @@ export function accessibleToilet() {
   for (const side of [-1, 1]) {
     put(g, box(.034, .034, .72, MAT.chrome), side * .39, .73, .015);
     put(g, cyl(.017, .71, MAT.chrome, 10), side * .39, .37, .34);
+    put(g, cyl(.025, .02, MAT.chrome, 12), side * .39, .01, .34);
     put(g, box(.08, .10, .025, MAT.chrome), side * .39, .73, -.365);
   }
   put(g, box(.07, .10, .04, MAT.red), -.38, 1.05, -.35);
@@ -1457,6 +1473,10 @@ export function privacyScreen() {
     p.position.set(0, 0.9, -0.55 + i * 0.55);
     p.rotation.y = (i % 2 ? 1 : -1) * 0.5;
     g.add(p);
+    for (const side of [-1, 1]) {
+      const x = Math.sin(p.rotation.y) * side * .23, z = p.position.z + Math.cos(p.rotation.y) * side * .23;
+      put(g, box(.11, .06, .10, MAT.plasticGrey), x, .03, z);
+    }
   }
   return g;
 }

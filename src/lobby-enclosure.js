@@ -1,7 +1,84 @@
-import { facadeSegments, polygonEdges, rectangle } from './geometry.js';
+import source from './plan-data.json';
+import { facadeSegments, inPolygon, polygonEdges, rectangle } from './geometry.js';
+
+const bounds = polygon => {
+  const xs = polygon[0].map(p => p[0]), zs = polygon[0].map(p => p[1]);
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+};
+const centre = ([a, b, c, d]) => [(a + c) / 2, (b + d) / 2];
+
+// 建筑14 COLUMN1278/1334/1336/1175 and 建筑15 COLUMN2010/2060/2068/2062.
+// The two drawings differ by 30–62 mm at the side piers, and the upper SE
+// corner has a wider return. Box the existing outlines in one continuous
+// finish instead of extruding two incompatible, open-ended skins. The source
+// CAD column fills remain untouched in plan-data.json.
+export const LOBBY_PIERS = source.floors[0].columns.flatMap((polygon, index) => {
+  const lower = bounds(polygon), [x, z] = centre(lower);
+  if (z < 24 || z > 30 || Math.min(Math.abs(x - 34.864), Math.abs(x - 48.764)) > .5) return [];
+  const upper = source.floors[1].columns.map((p, i) => ({ index: i, bounds: bounds(p) }))
+    .find(p => Math.hypot(...centre(p.bounds).map((v, i) => v - [x, z][i])) < .35);
+  if (!upper) throw new Error('门厅跨层柱缺少相接的原图轮廓');
+  const box = [Math.min(lower[0], upper.bounds[0]), Math.min(lower[1], upper.bounds[1]),
+    Math.max(lower[2], upper.bounds[2]), Math.max(lower[3], upper.bounds[3])];
+  return [{ indices: { 1: index, 2: upper.index }, bounds: box,
+    polygon: [rectangle(...centre(box), box[2] - box[0], box[3] - box[1])] }];
+});
+
+export function lobbyColumnFootprint(floor, polygon, index) {
+  return LOBBY_PIERS.find(pier => pier.indices[floor.id] === index)?.polygon ?? polygon;
+}
+
+// Trim wall skins covered by a continuous pier, including coincident faces.
+// Keeping the old skin under its new finish would leave a second coplanar
+// surface along the return. Split at the measured rectangle boundaries.
+export function lobbyWallFaces(floor, face) {
+  if (![1, 2].includes(floor?.id)) return [face];
+  let pieces = [face];
+  for (const { bounds: [x, z, X, Z] } of LOBBY_PIERS) pieces = pieces.flatMap(part => {
+    const delta = part.b.map((v, i) => v - part.a[i]), cuts = [0, 1];
+    for (const [axis, values] of [[0, [x, X]], [1, [z, Z]]]) {
+      if (Math.abs(delta[axis]) < 1e-9) continue;
+      for (const value of values) {
+        const t = (value - part.a[axis]) / delta[axis];
+        if (t > 0 && t < 1) cuts.push(t);
+      }
+    }
+    cuts.sort((a, b) => a - b);
+    const at = t => part.a.map((v, i) => v + delta[i] * t);
+    return cuts.slice(0, -1).flatMap((start, i) => {
+      const end = cuts[i + 1], [a, b] = at((start + end) / 2);
+      if (end - start < 1e-8 || a >= x - 1e-7 && a <= X + 1e-7 && b >= z - 1e-7 && b <= Z + 1e-7) return [];
+      return [{ ...part, a: at(start), b: at(end) }];
+    });
+  });
+  return pieces;
+}
+
+// The user confirmed that these are see-through interior windows. Carry the
+// preview aperture through the separate room-side AAC line too, keeping the
+// original masonry below/above it. This is a fit-out override, not a change
+// to the CAD source or a claim about the glazing's fire rating.
+export function lobbyWindowReveal(window) {
+  return window.lobbyWindow ? { near: 22.648 - window.a[1], far: window.depth / 2 } : null;
+}
+
+export function lobbyWindowRecesses(floor) {
+  return floor.windows.filter(w => w.lobbyWindow).flatMap(w => [22.648, 22.830].map(z => ({
+    x: (w.a[0] + w.b[0]) / 2, z, width: Math.abs(w.b[0] - w.a[0]), low: 0, high: 4.5,
+  })));
+}
+
+export function lobbyVisibleFrom(floor, position) {
+  return floor === 1 && inPolygon([source.floors[0].atrium], position.x, position.z);
+}
+
+export function visibleThroughLobbyWindow(task) {
+  const [x, z, X, Z] = task.bounds;
+  return task.world.floor.id === 2 && x < 48.84 && X > 34.75 && z < 22.84 && Z > 16.5;
+}
 
 // 建筑14探视门厅 / 建筑15门厅上空. The inner windows and the separate
-// fire wall are both visible across this void, even from an inactive floor.
+// window reveals are visible across this void, even from an inactive floor.
 // Include the 0.54 m-deep north assembly and its column/jamb returns.
 export function lobbyFaces(floor, a, b) {
   if (![1, 2].includes(floor?.id)) return [{ a, b }];

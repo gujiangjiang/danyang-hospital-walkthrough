@@ -110,7 +110,7 @@ export function dryingRack() {
   for (const x of [-.54, .54]) {
     for (const z of [-.29, .29]) {
       link(g, [x, .055, z], [x, 1.59, 0], .025, .025, MAT.chrome);
-      cylinder(g, MAT.plasticGrey, x, .031, z, .026, .045);
+      cylinder(g, MAT.plasticGrey, x, .030, z, .026, .060);
     }
     cylinder(g, MAT.chrome, x, .075, 0, .018, .60, 'z');
     cylinder(g, MAT.chrome, x, 1.02, 0, .012, .48, 'z');

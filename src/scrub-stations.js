@@ -83,7 +83,7 @@ export function scrubStation({ width = 1.6, depth = .55, taps = 2, name = '' } =
     block(g, steel(), side * (width / 2 - .016), .835, 0, .032, .24, depth);
     soft(g, MAT.chrome, side * (width / 2 - .018), .95, 0, .035, .018, depth, .006);
     cylinder(g, side * (width / 2 - .095), .398, back + .065, .024, .65, MAT.steel);
-    cylinder(g, side * (width / 2 - .095), .070, back + .065, .037, .035, MAT.plasticGrey);
+    cylinder(g, side * (width / 2 - .095), .044, back + .065, .037, .088, MAT.plasticGrey);
   }
   block(g, steel(), 0, .95, front, innerW, .024, .043);
   block(g, steel(), 0, .575, front - .052, innerW, .29, .025);

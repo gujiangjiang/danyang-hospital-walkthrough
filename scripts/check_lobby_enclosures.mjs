@@ -59,11 +59,15 @@ export function checkLobbyEnclosures(h, THREE, geometry) {
   }
   for (const w of floor.windows.filter(w => w.lobbyWindow)) for (const t of [.2, .5, .8]) {
     const x = w.a[0] + (w.b[0] - w.a[0]) * t;
-    for (const y of [.4, 1.3, 2.8, 4.4]) {
-      const hits = new THREE.Raycaster(new THREE.Vector3(x, 4.5 + y, 22.98), new THREE.Vector3(0, 0, -1), 0, .20)
-        .intersectObjects(meshes, false);
-      if (!hits.some(v => !v.object.material.transparent && Math.abs(v.point.z - 22.83) < .008))
-        failures.push({ x, y, kind: '现状内窗后方3h防火墙缺失' });
+    // The preview now has full-depth sills/heads and an aperture at window
+    // height. Probe from outside the assembly on both sides, not from the
+    // former air gap which is now inside its solid sill/head lining.
+    for (const y of [.4, 2.8, 4.4]) for (const side of [-1, 1]) {
+      const expected = side > 0 ? 23.190 : 22.648;
+      const hits = new THREE.Raycaster(new THREE.Vector3(x, 4.5 + y, expected + side * .14),
+        new THREE.Vector3(0, 0, -side), 0, .20).intersectObjects(meshes, false);
+      if (!hits.some(v => !v.object.material.transparent && Math.abs(v.point.z - expected) < .008))
+        failures.push({ x, y, side, kind: '内窗上下实墙或洞口封边缺失' });
       result.fireWallRays++;
     }
   }

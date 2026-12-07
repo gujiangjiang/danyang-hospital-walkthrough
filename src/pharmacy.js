@@ -80,6 +80,7 @@ function medicationShelf(title) {
   g.name = `急诊药房 · ${title}药架`;
   g.userData.pharmacyFixture = 'shelf';
   const w = 1.16, d = .42;
+  block(g, MAT.plasticGrey, 0, .025, 0, w - .045, .05, d - .04);
   block(g, finish.panel, 0, 1.02, -.197, w, 1.96, .026);
   for (const side of [-1, 1]) block(g, MAT.plasticWhite, side * .568, 1.02, 0, .024, 1.96, d);
   for (const y of [.12, .48, .84, 1.20, 1.56, 1.93]) {
@@ -100,6 +101,7 @@ function medicationFridge() {
   const g = new THREE.Group();
   g.name = '急诊药房 · 药品冷藏柜';
   g.userData.pharmacyFixture = 'fridge';
+  block(g, MAT.plasticDark, 0, .0125, 0, .60, .025, .57);
   block(g, MAT.plasticWhite, 0, .88, 0, .65, 1.72, .62);
   block(g, MAT.plasticGrey, 0, .90, .317, .60, 1.47, .028);
   block(g, MAT.plasticWhite, 0, .90, .336, .54, 1.40, .015);

@@ -19,7 +19,8 @@ import { clinicalOpening, clinicalRecesses } from './clinical-layout.js';
 import { buildClinicalShell, clinicalFinish, clinicalWallFace } from './clinical-shell.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
 import { buildColonnade } from './colonnade.js';
-import { bordersLobby, lobbyFaces } from './lobby-enclosure.js';
+import { bordersLobby, lobbyFaces, lobbyWallFaces, lobbyWindowRecesses } from './lobby-enclosure.js';
+import { buildLobbySupplyGrilles, lobbySupplyGrilles } from './lobby-fittings.js';
 
 const publicHalls = {
   1: [
@@ -159,8 +160,21 @@ function lobbySpandrel(group, floor) {
   // the band above the lower soffit: continue the void edge to +4.500 m.
   for (let i = 0; i < floor.atrium.length; i++) {
     const edge = span(floor.atrium[i], floor.atrium[(i + 1) % floor.atrium.length]);
-    onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, floor.ceiling - .012, STOREY, .215);
+    const low = floor.ceiling - .012;
+    if (i !== 0) { onSpan(group, i === 2 ? finish.cladding : MAT.wall, edge, low, STOREY, .215); continue; }
+    let start = edge.x - edge.length / 2;
+    for (const grille of lobbySupplyGrilles(floor)) {
+      const left = grille.x - grille.width / 2, right = grille.x + grille.width / 2;
+      onSpan(group, MAT.wall, { ...edge, x: (start + left) / 2, length: left - start }, low, STOREY, .215);
+      const bay = { ...edge, x: grille.x, length: grille.width };
+      onSpan(group, MAT.wall, bay, low, grille.low, .215);
+      onSpan(group, MAT.wall, bay, grille.high, STOREY, .215);
+      start = right;
+    }
+    const end = edge.x + edge.length / 2;
+    onSpan(group, MAT.wall, { ...edge, x: (start + end) / 2, length: end - start }, low, STOREY, .215);
   }
+  buildLobbySupplyGrilles(group, floor);
 }
 
 function walls(group, floor, collision, recesses) {
@@ -187,7 +201,7 @@ function walls(group, floor, collision, recesses) {
   const continuesWall = wallContinuity([...floor.walls, ...openingPlanes, ...floor.glassPartitions || []], { tolerance: .025 });
   for (const poly of floor.walls) {
     const exterior = onExterior(poly, materialEnvelope);
-    const faces = enclosureFaces(poly, materialEnvelope, floor).map(face =>
+    const faces = enclosureFaces(poly, materialEnvelope, floor).flatMap(face => lobbyWallFaces(floor, face)).map(face =>
       ({ ...face, clinical: clinicalWallFace(floor, face.a, face.b) }));
     // There is no suspended ceiling inside a shaft. Continue to the next
     // floor, including the slab-height band at the edge of the stair opening.
@@ -209,8 +223,11 @@ function walls(group, floor, collision, recesses) {
         faces.push(face);
       }
     }
-    wallFinish(group, [...flush, ...other.filter(face => face.clinical)], top, recesses);
-    const ordinary = other.filter(face => !face.clinical);
+    wallFinish(group, [...flush.filter(face => !face.lobby), ...other.filter(face => face.clinical)], top, recesses);
+    // A double-height pier has one continuous painted finish. Per-storey
+    // skirtings/metal guards would otherwise float 4.5 m above the floor.
+    drawSides(group, [...flush, ...other].filter(face => face.lobby && !face.clinical), 0, top, MAT.wall);
+    const ordinary = other.filter(face => !face.clinical && !face.lobby);
     drawSides(group, ordinary, 0, .12, finish.skirting);
     drawSides(group, ordinary, .12, 1.02, finish.columnGuard);
     drawSides(group, ordinary, 1.02, top, finish.cladding);
@@ -727,7 +744,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   for (const soffit of floor.soffit ?? floor.slab) surface(overhead, soffit, floor.ceiling, MAT.ceiling, .615, true);
   if (floor.id === 1) surface(overhead, [floor.atrium], 7.54, MAT.ceiling, .72, true);
   yield group;
-  const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor)];
+  const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor), ...lobbyWindowRecesses(floor)];
   walls(still, floor, collision, recesses);
   buildColonnade(still, floor, collision);
   yield group;
@@ -770,10 +787,16 @@ export function buildFloorEnvelope(floor) {
     sides(envelope, poly, -.29, 0, finish.cladding);
     surface(envelope, poly, -.29, finish.cladding, 2, true);
   }
-  for (const poly of [...floor.walls, ...floor.columns.filter((p, i) => !floor.canopyColumnIndices?.includes(i)
-    && !floor.openColonnade?.columnIndices.includes(i))]) {
-    const faces = enclosureFaces(poly, facade, floor).filter(face => face.outside || face.stair || face.lobby);
-    drawSides(envelope, faces, 0, faces.some(face => face.stair || face.lobby) ? STOREY : skinTop, MAT.wall);
+  for (const [key, polygons] of [['walls', floor.walls], ['columns', floor.columns.filter((p, i) => !floor.canopyColumnIndices?.includes(i)
+    && !floor.openColonnade?.columnIndices.includes(i))]]) for (const poly of polygons) {
+    const faces = enclosureFaces(poly, facade, floor).flatMap(face => key === 'walls' ? lobbyWallFaces(floor, face) : [face])
+      .filter(face => face.outside || face.stair || face.lobby);
+    const top = faces.some(face => face.stair || face.lobby) ? STOREY : skinTop;
+    // Use the same reveal cutouts as the active floor. The distant shell must
+    // never put a solid backing into a window as its room is unloaded.
+    const recesses = lobbyWindowRecesses(floor);
+    if (recesses.length) wallFinish(envelope, faces, top, recesses);
+    else drawSides(envelope, faces, 0, top, MAT.wall);
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
   addCourtyardObstacles(floor, collision);

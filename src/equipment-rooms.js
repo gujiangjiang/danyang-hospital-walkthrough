@@ -27,7 +27,7 @@ function vent(g, x, y, z, width, height, count = 12) {
 
 function rack(type) {
   const g = new THREE.Group(), server = type === 'server';
-  block(g, MAT.darkMetal, 0, .11, 0, .66, .18, .82);
+  block(g, MAT.darkMetal, 0, .11, 0, .66, .22, .82);
   for (const s of [-1, 1]) {
     block(g, MAT.darkMetal, s * .307, 1.11, 0, .045, 2.06, .81);
     block(g, MAT.darkMetal, 0, 1.11, s * .389, .61, 2.06, .025);
@@ -108,7 +108,7 @@ function fan(g, x, y, z, radius) {
 
 function air(type, ceiling) {
   const g = new THREE.Group(), [w, d] = sizes[type], h = type === 'fresh' ? 1.75 : 1.50;
-  for (const s of [-1, 1]) block(g, MAT.darkMetal, 0, .11, s * (d / 2 - .13), w + .06, .18, .10);
+  for (const s of [-1, 1]) block(g, MAT.darkMetal, 0, .11, s * (d / 2 - .13), w + .06, .22, .10);
   block(g, paint, 0, h / 2 + .2, 0, w, h, d);
   const panels = type === 'fresh' ? 3 : 2;
   for (let i = 1; i < panels; i++) block(g, MAT.aluminium, -w / 2 + w * i / panels, h / 2 + .2, d / 2 + .012, .018, h - .04, .023);
@@ -130,6 +130,7 @@ function air(type, ceiling) {
 
 function auxiliary(type) {
   const g = new THREE.Group(), [w, d] = sizes[type];
+  block(g, MAT.darkMetal, 0, .015, 0, w - .04, .03, d - .04);
   block(g, MAT.plasticGrey, 0, .75, 0, w, 1.45, d);
   vent(g, 0, .64, d / 2 + .015, w - .12, .63);
   block(g, MAT.screen, -.18, 1.29, d / 2 + .02, .20, .12, .025);

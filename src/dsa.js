@@ -217,6 +217,7 @@ function gantry(ceiling) {
 
 function display(ceiling) {
   const g = new THREE.Group();
+  g.userData.fixtureMount = 'ceiling';
   rounded(g, MAT.plasticWhite, .40, ceiling - .035, -.50, .40, .07, .40);
   pivot(g, .40, ceiling - .17, -.50, .09, .24);
   beam(g, [.40, ceiling - .22, -.50], [.08, 2.68, -.28], .12, .14);

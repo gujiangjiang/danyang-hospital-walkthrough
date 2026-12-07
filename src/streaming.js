@@ -4,6 +4,7 @@ import { furnishingRig } from './interior.js';
 import { wayfinding } from './wayfinding.js';
 import { SceneResources } from './resources.js';
 import { buildFloorPhases } from './building.js';
+import { lobbyVisibleFrom, visibleThroughLobbyWindow } from './lobby-enclosure.js';
 
 export const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 const distance = (task, x, z) => Math.hypot(Math.max(task.bounds[0] - x, 0, x - task.bounds[2]),
@@ -122,8 +123,9 @@ export class DetailStream {
 
   select(floor, position, { overview = false, adjacent = null } = {}) {
     this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent };
+    const lobby = !overview && lobbyVisibleFrom(floor, position);
     for (const world of this.worlds) {
-      if (world.floor.id === floor || world.floor.id === adjacent) this.ensureShell(world);
+      if (world.floor.id === floor || world.floor.id === adjacent || lobby && world.floor.id === 2) this.ensureShell(world);
       else if (world.detailRoot || world.shellBuild) this.releaseShell(world);
     }
     const wanted = [];
@@ -131,7 +133,7 @@ export class DetailStream {
       const onFloor = world.floor.id === floor;
       const near = distance(task, position.x, position.z);
       const required = onFloor && (overview || near <= this.radius)
-        || world.floor.id === adjacent && near <= 7;
+        || world.floor.id === adjacent && near <= 7 || lobby && visibleThroughLobbyWindow(task);
       if (required && !this.taskReady(task)) {
         if (task.group) this.unload(task);
         wanted.push(task);

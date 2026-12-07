@@ -10,6 +10,7 @@ import officeLayouts from './office-layouts.json';
 import imagingReadingLayouts from './imaging-reading-layouts.json';
 import ward from './ward-structure.json';
 import stairwells from './stairs.json';
+import { lobbyColumnFootprint } from './lobby-enclosure.js';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;
@@ -101,7 +102,7 @@ export const DIRECTORY = {
       ]),
       viewGroup('医护生活与教学', [
       viewpoint('男更衣室', '医护换装与储物柜', 54.0, 16.60, 54.9, 16.8, 'staff', -.10),
-      viewpoint('急诊值班室', '两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌', 47.23, 17.46, 44.92, 20.00, 'duty', -.26),
+       viewpoint('急诊值班室', '原图四床 · 一张电脑桌与入口侧两个窄柜', 45.85, 17.50, 45.85, 21.20, 'duty', -.28),
       viewpoint('东侧急诊值班室', '医护休息 · 普通值班床与原斜角围护', 55.40, 13.40, 58.60, 14.30, 'duty', -.16),
        viewpoint('急诊示教会议室', '中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏', 35.94, 21.77, 43.60, 20.00, 'meeting', -.06),
       ]),
@@ -218,7 +219,9 @@ function enrich(floor) {
     if (place.sourceLabel === '机房' && poly && floor.labels.some(([name, xy]) => name === '新风' && inPolygon(poly, ...xy)))
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }
-  return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor), y: LEVELS[floor.id], districts, staffRooms };
+  return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor),
+    columns: floor.columns.map((polygon, index) => lobbyColumnFootprint(floor, polygon, index)),
+    y: LEVELS[floor.id], districts, staffRooms };
 }
 
 export const FLOORS = source.floors.map((floor, index) => enrich({ ...floor, ...ward.podiumCuts[index],

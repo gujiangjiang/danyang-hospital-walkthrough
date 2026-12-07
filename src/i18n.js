@@ -115,7 +115,7 @@ const names = new Map(Object.entries({
   '分段电动床 · 无影灯、吊塔与移动 C 臂': 'Segmented powered table · surgical lights, pendants and mobile C-arm',
   '原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾': 'Three-position scrub trough · touchless soap, sanitizer, mirrors and towels',
   '医护换装与储物柜': 'Staff changing area and lockers',
-  '两张并排值班床 · 柱两侧通高衣柜与床尾电脑桌': 'Two side-by-side beds · fitted wardrobe and desk between the bed ends',
+  '原图四床 · 一张电脑桌与入口侧两个窄柜': 'CAD layout · four beds, one workstation and two cupboards by the entrance',
   '医护休息 · 普通值班床与原斜角围护': 'Staff rest · ordinary beds within the original angled room',
   '中央长桌与14席 · 东墙讲台、院徽讲话桌及大屏': 'Central table with 14 seats · east-wall platform, hospital lectern and large display',
   '电动重症病床 · 双端悬吊桥式吊梁与床旁监护': 'Powered ICU beds · double-suspended bridge pendants and bedside monitoring',

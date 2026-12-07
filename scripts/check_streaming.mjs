@@ -13,7 +13,8 @@ for (const mobile of [false, true]) {
     const result = await browser.evaluate(`(async()=>{
       const h=window.__hospital,assert=(ok,message)=>{if(!ok)throw new Error(message)};
       assert(h.stream,'Default application must stream');
-      const THREE=await import('/node_modules/three/build/three.module.js');
+       const THREE=await import('/node_modules/three/build/three.module.js');
+       const {lobbyVisibleFrom,visibleThroughLobbyWindow}=await import('/src/lobby-enclosure.js');
       const {checkStreamVisibility}=await import('/scripts/check_stream_visibility.mjs');
       const visibility=await checkStreamVisibility(h,THREE);
       const initial=h.stream.stats(),visits=[];
@@ -21,7 +22,12 @@ for (const mobile of [false, true]) {
         await h.go(world.floor.id,view.x,view.z,view.lookX,view.lookZ);
         assert(h.stream.nearReady(world.floor.id,h.player.position),'Missing nearby tasks: '+view.name);
         assert(world.collision.clear(h.player.position.x,h.player.position.z),'Blocked viewpoint: '+view.name);
-        assert(h.built.filter(b=>b!==world).every(b=>b.detailGroups.size===0&&!b.detailRoot),'Inactive floor retained');
+        const lobby=lobbyVisibleFrom(world.floor.id,h.player.position);
+        for(const other of h.built.filter(b=>b!==world)){
+          if(lobby&&other.floor.id===2){
+            assert(other.detailRoot&&other.tasks.filter(t=>t.group).every(visibleThroughLobbyWindow),'内窗可见房间未按范围加载');
+          }else assert(other.detailGroups.size===0&&!other.detailRoot,'不在视野内的楼层未释放');
+        }
         assert(world.doors.length===world.floor.doors.length,'Active floor door count changed');
         const visible=new Set();h.scene.traverseVisible(o=>visible.add(o));
         assert([...world.detailGroups].every(g=>visible.has(g)),'Loaded furniture has a hidden parent: '+view.name);

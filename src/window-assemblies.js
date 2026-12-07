@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { finish } from './finishes.js';
 import { block, onSpan, pane, span } from './geometry.js';
 import { clinicalOpening } from './clinical-layout.js';
+import { lobbyWindowReveal } from './lobby-enclosure.js';
 
 // The masonry envelope comes from the CAD opening and its finished jambs.
 // Fire ratings and the source retrofit-frame strokes never enlarge that wall.
@@ -16,8 +17,9 @@ export function windowProfile(floor, window) {
   }
   low = window.low ?? low; high = window.high ?? high;
   const clinical = clinicalOpening(floor, window);
-  const near = Math.min(-window.depth / 2, clinical?.near ?? Infinity);
-  const far = Math.max(window.depth / 2, clinical?.far ?? -Infinity);
+  const reveal = lobbyWindowReveal(window);
+  const near = Math.min(-window.depth / 2, clinical?.near ?? Infinity, reveal?.near ?? Infinity);
+  const far = Math.max(window.depth / 2, clinical?.far ?? -Infinity, reveal?.far ?? -Infinity);
   const body = { ...edge, x: edge.x - edge.dz * (near + far) / 2,
     z: edge.z + edge.dx * (near + far) / 2 };
   return { edge, body, low, high, depth: far - near, clinical, feature, courtyard,

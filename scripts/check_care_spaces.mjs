@@ -8,10 +8,10 @@ export function checkCareSpaces(h, THREE) {
   const all = [], wardrobes = [];
   b.group.traverse(o => {
     if (o.userData.staffBed) all.push(o);
-    if (o.name.startsWith('急诊值班室 · 连体衣柜')) wardrobes.push(o);
+    if (o.name.startsWith('急诊值班室 · 入口窄柜')) wardrobes.push(o);
   });
   const dutyBeds = all.filter(o => o.name.startsWith('急诊值班室 · 值班木床')).sort((a, z) => a.position.z - z.position.z);
-  assert(dutyBeds.length === 2, '南侧急诊值班室须有两张值班床');
+  assert(dutyBeds.length === 4, '南侧急诊值班室须按原图有四张值班床');
   const otherBeds = [all.find(o => Math.hypot(o.position.x - 57.616, o.position.z - 14.271) < 1.4),
     ...all.filter(o => o.userData.reviewedDuty?.role === 'bed')];
   assert(otherBeds.filter(o => o?.userData.reviewedDuty?.id === 'lab-duty').length === 2,
@@ -23,25 +23,43 @@ export function checkCareSpaces(h, THREE) {
       '普通床不应保留病床护栏或宽轮架');
     result.staffBeds++;
   }
-  const [northBed, southBed] = dutyBeds.map(o => new THREE.Box3().setFromObject(o));
-  assert(dutyBeds.every(o => o.getWorldDirection(new THREE.Vector3()).x > .999)
-    && Math.abs(northBed.min.x - southBed.min.x) < .01 && southBed.min.z - northBed.max.z >= .80,
-    '两张床须并排靠西墙，保留床间通路');
-  const desk = b.group.getObjectByName('急诊值班室 · 床尾电脑桌');
+  const westBeds = dutyBeds.filter(o => o.position.x < 45.85), eastBeds = dutyBeds.filter(o => o.position.x > 45.85);
+  assert(westBeds.length === 2 && eastBeds.length === 2, '四张床须左右各两张');
+  const bounds = dutyBeds.map(o => new THREE.Box3().setFromObject(o));
+  for (const pair of [westBeds, eastBeds]) {
+    const [north, south] = pair.map(o => new THREE.Box3().setFromObject(o));
+    assert(pair[0].getWorldDirection(new THREE.Vector3()).z > .999
+      && pair[1].getWorldDirection(new THREE.Vector3()).z < -.999
+      && Math.abs(north.min.x - south.min.x) < .01 && south.min.z >= north.max.z,
+      '每侧两床须脚对脚，床头分朝北、南，实际床架不得重叠');
+  }
+  result.dutyAisleWidth = Math.min(...eastBeds.map(o => new THREE.Box3().setFromObject(o).min.x))
+    - Math.max(...westBeds.map(o => new THREE.Box3().setFromObject(o).max.x));
+  assert(result.dutyAisleWidth > 1.6, '左右床列之间须保留中央通道');
+  const desk = b.group.getObjectByName('急诊值班室 · 电脑桌');
   assert(desk?.children.some(o => o.userData.desktopComputer)
-    && new THREE.Box3().setFromObject(desk).min.x > northBed.max.x
-    && Math.abs(desk.position.z - (dutyBeds[0].position.z + dutyBeds[1].position.z) / 2) < .01,
-    '电脑桌须安装在两张床尾之间');
-  const banks = wardrobes.map(o => new THREE.Box3().setFromObject(o)).sort((a, z) => a.min.x - z.min.x);
-  assert(banks.length === 3, '南墙须有两侧挂衣柜和柱前浅柜');
-  const [west, shallow, east] = banks;
-  assert(banks.every(box => Math.abs(box.min.z - 22.01) < .01 && box.max.y > y0 + 2.98)
-    && Math.abs(west.max.x - shallow.min.x) < .01 && Math.abs(shallow.max.x - east.min.x) < .01,
-    '三段衣柜须组成齐平的通高柜面');
-  assert(west.max.z - west.min.z >= .60 && east.max.z - east.min.z >= .60
-    && shallow.max.z - shallow.min.z > .23 && shallow.max.z < 22.288,
-    '两侧须有足够挂衣深度，柱前柜不得吃进原柱');
+    && Math.abs(desk.position.x - 45.849) < .01 && desk.position.z > 21.8,
+    '南端中央须设一张完整电脑桌');
+  const dutyDesktop = new THREE.Box3().setFromObject(desk);
+  assert(dutyDesktop.max.z < 22.248 && bounds.every(box => !box.intersectsBox(dutyDesktop)),
+    '电脑桌不得侵入原柱或四张床');
+  const chair = b.group.getObjectByName('急诊值班室 · 电脑椅');
+  assert(chair && chair.position.z < desk.position.z, '电脑椅须位于中央通道可到达的一侧');
+  const banks = wardrobes.map(o => new THREE.Box3().setFromObject(o)).sort((a, z) => a.min.z - z.min.z);
+  assert(banks.length === 2, '入口东侧实墙须有两个独立窄柜');
+  assert(banks.every(box => box.min.x >= 47.04 && box.max.x < 47.57
+    && box.min.z > 17.47 && box.max.z < 18.30 && box.max.y < y0 + 1.90
+    && bounds.every(bed => !box.intersectsBox(bed)))
+    && banks[0].max.z < banks[1].min.z
+    && wardrobes.every(o => o.getWorldDirection(new THREE.Vector3()).x < -.999),
+    '两个窄柜须贴东墙、朝向室内，并避开入口、床头和南侧内窗');
   result.dutyWardrobes = banks.length;
+  result.dutyWindowRays = 0;
+  for (const x of [46.12, 46.70, 47.27]) for (const y of [1.45, 1.95, 2.35]) {
+    const hits = new THREE.Raycaster(new THREE.Vector3(x, y0 + y, 23.5), new THREE.Vector3(0, 0, -1), 0, 3.1)
+      .intersectObjects([...dutyBeds, ...wardrobes, desk], true).filter(hit => !hit.object.material.transparent);
+    assert(hits.length === 0, '急诊值班室家具不可遮挡南侧内窗'); result.dutyWindowRays++;
+  }
   const room = b.group.getObjectByName('急诊示教会议室');
   assert(room && room.userData.meetingRoom, '缺少专用示教会议室');
   const table = room.children.find(o => o.userData.meetingFurniture === 'table');
@@ -151,8 +169,10 @@ export function checkCareSpaces(h, THREE) {
   const dutyDoor = b.doors.find(d => Math.hypot(d.x - 46.173, d.z - 16.58) < .01);
   assert(dutyDoor, '急诊值班室原双扇门须保留');
   result.dutyTravel = verifyTravel(b, '急诊值班室', [
-    [[46.173, 16], [46.173, 17.093], [46.814, 17.093], [46.814, 18.25], [46.447, 18.745],
-      [45.95, 19.29], [46.431, 19.86], [46.891, 20.29], [46.876, 21.545], [44.56, 21.545]],
+    [[46.173, 16], [46.173, 17.50], [45.85, 17.80], [45.85, 20.80], [45.85, 20.95]],
+    [[45.85, 17.80], [46.60, 17.80]],
+    [[45.85, 19.29], [45.44, 19.29]], [[45.85, 19.29], [46.25, 19.29]],
+    [[45.85, 20.80], [45.44, 20.80]], [[45.85, 20.80], [46.25, 20.80]],
   ], [dutyDoor]);
 
   const ground = h.built[0], name = '医务人员休息室';

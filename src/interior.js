@@ -194,9 +194,9 @@ function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
   }
 }
 
-function furnishDutyDesk(rig, name, x, z, yaw, width) {
+function furnishDutyDesk(rig, name, x, z, yaw, width, label = '床尾电脑桌') {
   const desk = prop.desk({ w: width, d: .56, drawers: false });
-  desk.name = `${name} · 床尾电脑桌`;
+  desk.name = `${name} · ${label}`;
   onObject(desk, prop.computer({ scale: .84 }), 0, .7525, -.09);
   rig.place(finishEquipment(desk), x, z, yaw, [width, .56]);
   const chair = finishEquipment(prop.sideChair());
@@ -250,29 +250,31 @@ function furnishReviewedDutyRoom(rig, floor, layout) {
   rig.place(cabinet, x, z, degrees * Math.PI / 180, [width, depth]);
 }
 
-function furnishEmergencyDutyRoom(rig, floor) {
+function furnishEmergencyDutyRoom(rig) {
   const name = '急诊值班室';
-  // 建筑15: the south wall is at z=22.650; the original column face is at
-  // z=22.288 (x=45.20–46.00). Vary the depth behind one continuous door plane.
-  const front = 22.01;
-  for (const [label, left, right, back] of [
-    ['西侧挂衣', 44.111, 45.177, 22.628],
-    ['柱前浅收纳', 45.177, 46.026, 22.266],
-    ['东侧挂衣', 46.026, 47.588, 22.628],
-  ]) {
-    const width = right - left, depth = back - front;
-    const wardrobe = finishEquipment(prop.staffWardrobe(width, floor.ceiling - .02, depth));
-    wardrobe.name = `${name} · 连体衣柜 · ${label}`;
-    rig.place(wardrobe, (left + right) / 2, (front + back) / 2, Math.PI, [width, depth]);
+  // 建筑15 FF-活动家具11105–11328: two beds along each side, with the
+  // northern heads facing north and the southern heads facing south. Inset
+  // their CAD centres by about 30 mm to clear the finished wall faces.
+  for (const [side, x] of [['西侧', 44.570], ['东侧', 47.128]]) {
+    for (const [row, z, yaw] of [['北床', 19.289, 0], ['南床', 21.289, Math.PI]]) {
+      const bed = dutyBed(.884, 1.99);
+      bed.name = `${name} · 值班木床 · ${side}${row}`;
+      rig.place(bed, x, z, yaw, [.884, 1.99]);
+    }
   }
 
-  const rows = [17.96, 20.62];
-  for (const [index, z] of rows.entries()) {
-    const bed = dutyBed(.90, 2.02);
-    bed.name = `${name} · 值班木床 ${index + 1}`;
-    rig.place(bed, 45.143, z, W, [.90, 2.02]);
+  // FF-活动家具13300–13309: two separate 400 × 500 mm cupboards on the
+  // entrance's east wall, ahead of the beds and away from the south window.
+  for (const [index, z] of [17.680, 18.080].entries()) {
+    const cabinet = finishEquipment(prop.staffWardrobe(.39, 1.85, .50));
+    cabinet.name = `${name} · 入口窄柜 ${index + 1}`;
+    rig.place(cabinet, 47.300, z, E, [.39, .50]);
   }
-  furnishDutyDesk(rig, name, 47.31, (rows[0] + rows[1]) / 2, E, 1.04);
+
+  // 工艺清河…$0$fur11819–11946: one workstation at the south end of the
+  // central aisle. Keep the top clear of the column's z=22.248 finish and
+  // the chair on the accessible aisle side, below the existing inner window.
+  furnishDutyDesk(rig, name, 45.849, 21.940, Math.PI, 1.14, '电脑桌');
 }
 
 function furnishClinicDutyRooms(rig, floor) {
@@ -732,7 +734,7 @@ function fitRooms(rig, floor, furnishedClinics) {
           break;
         }
         if (floor.id === 2 && name === '急诊值班' && poly && inPolygon(poly, 45.851, 19.212)) {
-          furnishEmergencyDutyRoom(rig, floor);
+          furnishEmergencyDutyRoom(rig);
           fitted = true;
           break;
         }
@@ -798,7 +800,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   const exhibits = [];
   const placedObjects = new Set();
   const clearances = openingClearances(floor);
-  const audit = { placed: [], relocated: [], rejected: [], basins: [], restrooms: [] };
+  const audit = { placed: [], relocated: [], rejected: [], basins: [], restrooms: [], floorItems: [] };
   if (import.meta.env.DEV) group.userData.furnitureClearance = audit;
   const reserve = (polygon, name) => {
     if (blocksOpening(polygon, clearances)) {
@@ -850,6 +852,11 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
       reserve(footprint(x, z), item.name || '室内家具');
       collision.add([rectangle(x, z, ...size, yaw)]);
       groundShadow(group, x, z, ...size, yaw);
+    }
+    if (import.meta.env.DEV && size) {
+      const bounds = new THREE.Box3().setFromObject(item);
+      audit.floorItems.push({ name: item.name || '室内家具', x, z, low: bounds.min.y, high: bounds.max.y,
+        mount: item.userData.fixtureMount ?? 'floor' });
     }
     onObject(group, item, x, 0, z, yaw);
     placedObjects.add(item);

@@ -424,7 +424,7 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
   const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, sharedCanopyRecords: 0, colonnadeRecords: 0, exterior: 0, stairFaces: 0, clinicalFaces: 0,
+  const counts = { columns: 0, sharedCanopyRecords: 0, colonnadeRecords: 0, exterior: 0, stairFaces: 0, lobbyFaces: 0, clinicalFaces: 0,
     flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
@@ -469,6 +469,7 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
           const stair = stairs.some(s => inside(s.enclosures[b.floor.id - 1], x + normal.x * .4, z + normal.z * .4));
           const clinical = (b.floor.clinicalRooms ?? []).some(room => inside(room.inner[0], px, pz)
             && !inside(room.inner[0], x - normal.x * .008, z - normal.z * .008));
+          const lobby = b.floor.id < 3 && px > 34.144 && px < 49.484 && pz > 22.462 && pz < 30.534;
           for (const [band, y] of [.06, .55, 1.5].entries()) {
             const at = new THREE.Vector3(x, b.floor.y + y, z);
             const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, .012),
@@ -489,6 +490,10 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
               assert(hits.every(hit => hit.object.material.color.getHex() === 0xe8f0ed && !hit.object.material.map),
                 '原柱在洁净完成面上须连续使用手术区墙面：' + b.floor.id + 'F / ' + x + ',' + z);
               counts.clinicalFaces++;
+            } else if (lobby) {
+              assert(hits.every(hit => hit.object.material.color.getHex() === 0xf3f1ea && hit.object.material.metalness === 0),
+                '通高门厅柱应连续刷白，不可出现悬空的金属护板：' + b.floor.id + 'F / ' + x + ',' + z);
+              counts.lobbyFaces++;
             } else {
               const expected = (flush ? wallColors : guardColors)[band];
               assert(hits.some(hit => hit.object.material.color.getHex() === expected),

@@ -127,6 +127,7 @@ export function checkWindowAssemblies(h, THREE) {
       counts.clearWindowEndRays++;
     }
   }
-  assert(counts.windows === 164 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
+  // Includes the three existing lobby windows restored in 1.16.21.
+  assert(counts.windows === 167 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
   return counts;
 }
