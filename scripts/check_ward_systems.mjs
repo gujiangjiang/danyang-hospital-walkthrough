@@ -2,11 +2,11 @@
 export async function checkWardHeadwalls(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { patientHeadWall } = await import('/src/bed-layout.js');
-  const { boundaryDistanceSq, inPolygon } = await import('/src/geometry.js');
+  const { boundaryDistanceSq, inPolygon, span } = await import('/src/geometry.js');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, serviceModules: 0, terminals: 0, callKeys: 0, screenRays: 0,
-    sillUnits: 0, sillBedGaps: [], raisedTerminals: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0 };
+    sillUnits: 0, sillBedGaps: [], raisedTerminals: 0, sideUnits: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0 };
   h.scene.updateMatrixWorld(true);
   for (const index of [1, 2]) {
     const world = h.built[index], units = [], terminals = [], beds = [], keys = new Set();
@@ -20,6 +20,10 @@ export async function checkWardHeadwalls(h) {
     for (const [i, unit] of units.entries()) {
       const data = unit.userData.bedHeadwall, box = boxes[i];
       result[data.zone]++;
+      if (data.sideMounted) {
+        assert(['308', '309'].includes(data.room) && Math.abs(unit.position.y - 1.32) < .001, '临窗床侧设备带须保持常规高度');
+        result.sideUnits++;
+      }
       const normal = unit.getWorldDirection(new T.Vector3());
       const origin = unit.getWorldPosition(new T.Vector3());
       assert(Math.abs((origin.x - data.wall[0]) * normal.x + (origin.z - data.wall[1]) * normal.z - .042) < .001,
@@ -35,6 +39,10 @@ export async function checkWardHeadwalls(h) {
         const bedBox = new T.Box3().setFromObject(bed);
         // A batched-away bed has an empty group and cannot prove clearance.
         assert(data.zone !== 'ward' || !bedBox.isEmpty(), '缺少实际参与净距检查的病床模型：' + unit.name);
+        if (data.zone === 'ward') {
+          const size = bedBox.getSize(new T.Vector3());
+          assert(bed.scale.z === 1 && Math.max(size.x, size.z) > 2.14, '病房应保留完整长度床架：' + unit.name);
+        }
         let gap = Infinity;
         unit.traverse(mesh => {
           if (!mesh.isMesh) return;
@@ -62,13 +70,19 @@ export async function checkWardHeadwalls(h) {
         assert(hits.length > 0, '连续设备带中间出现缺口：' + unit.name); result.continuitySamples++;
       }
       if (data.zone === 'ward') {
-        assert(data.fullWall && data.numbers.length >= 2 && data.width > 2.8, '同墙设备带须延伸到整墙：' + unit.name);
+        assert(data.fullWall && data.numbers.length >= 1 && data.width > 1.36, '同墙设备带须延伸到连续实墙两端：' + unit.name);
         const poly = world.floor.rooms.find(poly => inPolygon(poly, ...data.beds[0].bed));
         for (const side of [-1, 1]) {
           const p = unit.localToWorld(new T.Vector3(side * data.width / 2, 0, .078));
           const beyond = unit.localToWorld(new T.Vector3(side * (data.width / 2 + .045), 0, .458));
           const backing = patientHeadWall(world.floor, beyond.x, beyond.z, data.yaw);
-          assert(inPolygon(poly, p.x, p.z) && (boundaryDistanceSq(poly, p.x, p.z) < .026 ** 2 || Math.abs(backing.distance - .5) > .025),
+          const windowJamb = world.floor.windows.some(window => {
+            const e = span(window.a, window.b), along = (p.x - e.x) * e.dx + (p.z - e.z) * e.dz;
+            const across = Math.abs((p.x - e.x) * -e.dz + (p.z - e.z) * e.dx);
+            return Math.abs(Math.cos(data.yaw - e.yaw)) > .99 && Math.abs(Math.abs(along) - e.length / 2) < .026
+              && across < window.depth / 2 + .14;
+          });
+          assert(inPolygon(poly, p.x, p.z) && (boundaryDistanceSq(poly, p.x, p.z) < .026 ** 2 || Math.abs(backing.distance - .5) > .025 || windowJamb),
             '设备带端部没有延伸到墙角或墙垛：' + unit.name); result.fullWallEnds++;
         }
         result.blankLength += data.width - data.numbers.length * 1.36;
@@ -96,11 +110,11 @@ export async function checkWardHeadwalls(h) {
       result.terminals++; result.callKeys++;
     }
   }
-  assert(result.ward === 20 && result.serviceModules === 46 && result.EICU === 0 && result.抢救室 === 2 && result.恢复区 === 0,
+  assert(result.ward === 22 && result.serviceModules === 46 && result.EICU === 0 && result.抢救室 === 2 && result.恢复区 === 0,
     '病区设备带配置不匹配：' + JSON.stringify(result));
   assert(result.terminals === 46 && result.callKeys === 46, '46张普通病床须逐床配一体机');
-  assert(result.sillUnits === 2 && result.raisedTerminals === 4 && result.sillBedGaps.length === 4,
-    '两条临窗连续设备带须避开窗洞，四台床头机须抬高、四个床头须与设备带分离');
+  assert(result.sillUnits === 0 && result.raisedTerminals === 0 && result.sideUnits === 2,
+    '两张临窗床应侧墙供气，普通病房设备带均保持常规高度');
   const pendants = [];
   h.built[2].group.traverse(o => { if (o.userData.eicuPendant) pendants.push(o); });
   assert(pendants.length === 7, 'EICU七套供气监护吊梁须保留');

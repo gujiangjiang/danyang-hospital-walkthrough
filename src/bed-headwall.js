@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { block, inPolygon, polygonEdges, rectangle, span } from './geometry.js';
+import { block, inPolygon, polygonEdges, span } from './geometry.js';
 import { cylinder, finishEquipment, rounded } from './clinical-models.js';
 import { patientHeadWall } from './bed-layout.js';
 import { reusableModel, WeakCache } from './resources.js';
@@ -142,10 +142,7 @@ function wholeWallInterval(floor, run, tx, tz) {
   if (!room) throw new Error('整墙设备带缺少病房边界');
   const nx = Math.sin(run.yaw), nz = Math.cos(run.yaw);
   const roomRuns = lineIntervals(room, run.wall.x + nx * .12, run.wall.z + nz * .12, nx, nz, tx, tz);
-  const solids = [...floor.walls, ...floor.columns, ...floor.windows.map(window => {
-    const edge = span(window.a, window.b);
-    return [rectangle(edge.x, edge.z, edge.length, window.depth, edge.yaw)];
-  })];
+  const solids = [...floor.walls, ...floor.columns];
   const backing = solids.flatMap(poly => lineIntervals(poly, run.wall.x - nx * .005, run.wall.z - nz * .005, nx, nz, tx, tz))
     .sort((a, b) => a[0] - b[0]);
   const continuous = [];
@@ -167,11 +164,12 @@ function wholeWallInterval(floor, run, tx, tz) {
 export function wardHeadwallRuns(floor, room) {
   const groups = [];
   for (const bed of room.beds) {
-    const wall = patientHeadWall(floor, bed.x, bed.z, bed.yaw);
+    const yaw = bed.headwallYaw ?? bed.yaw;
+    const wall = patientHeadWall(floor, bed.x, bed.z, yaw);
     if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('病房设备带缺少床头墙：' + room.code);
-    let run = groups.find(run => Math.abs(run.yaw - bed.yaw) < .001
-      && Math.abs((wall.x - run.wall.x) * Math.sin(bed.yaw) + (wall.z - run.wall.z) * Math.cos(bed.yaw)) < .025);
-    if (!run) { run = { yaw: bed.yaw, wall, beds: [] }; groups.push(run); }
+    let run = groups.find(run => Math.abs(run.yaw - yaw) < .001
+      && Math.abs((wall.x - run.wall.x) * Math.sin(yaw) + (wall.z - run.wall.z) * Math.cos(yaw)) < .025);
+    if (!run) { run = { yaw, wall, beds: [], sideMounted: bed.headwallYaw !== undefined }; groups.push(run); }
     run.beds.push({ ...bed, wall });
   }
   return groups.map(run => {
@@ -181,7 +179,7 @@ export function wardHeadwallRuns(floor, room) {
     const middle = (ends[0] + ends[1]) / 2;
     const width = ends[1] - ends[0] - .030; // 15 mm end caps clear each wall return.
     const wall = { x: run.wall.x + tx * middle, z: run.wall.z + tz * middle };
-    return { room: room.code, yaw: run.yaw, wall, width, fullWall: true, belowWindow: headwallFacesWindow(floor, wall, width),
+    return { room: room.code, yaw: run.yaw, wall, width, fullWall: true, belowWindow: false, sideMounted: run.sideMounted,
       beds: run.beds.map((bed, index) => ({ ...bed, along: along[index] - middle })) };
   });
 }
@@ -213,7 +211,7 @@ export function mountWardHeadwall(rig, run) {
   root.position.set(wall.x + Math.sin(yaw) * .042, belowWindow ? .72 : 1.32, wall.z + Math.cos(yaw) * .042);
   root.rotation.y = yaw;
   const data = root.userData.bedHeadwall = { zone: 'ward', room: run.room, width: run.width,
-    belowWindow, fullWall: run.fullWall, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
+    belowWindow, sideMounted: run.sideMounted, fullWall: run.fullWall, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
   root.add(serviceHousing(run.width));
   for (const bed of run.beds) {
     const item = rig.group.children.find(o => o.userData.patientBed?.room === run.room && o.userData.patientBed.number === bed.number);

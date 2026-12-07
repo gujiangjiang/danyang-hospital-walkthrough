@@ -895,7 +895,6 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   let intensiveBeds = 0;
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0, wardInfo = null) => {
     const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(prop.hospitalBed())) : prop.hospitalBed({ icu });
-    if (wardInfo?.lengthScale) item.scale.z = wardInfo.lengthScale;
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     const wall = patientHeadWall(floor, x, z, yaw);
     // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
