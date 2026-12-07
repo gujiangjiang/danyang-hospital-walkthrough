@@ -749,6 +749,8 @@ export function buildFloorEnvelope(floor) {
   const group = new THREE.Group(), envelope = new THREE.Group();
   group.name = `${floor.id}F floor model`; envelope.name = `${floor.id}F 远景建筑外壳`;
   group.position.y = floor.y; group.add(envelope);
+  // Exterior paving and steps remain visible through windows on other floors.
+  walkDecks(envelope, floor);
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   for (const poly of floor.structureSlab ?? floor.slab) {
     surface(envelope, poly, 0, MAT.terrazzo, 2.65);

@@ -19,7 +19,11 @@ export function outdoorSurfaces(floor) {
       ...access.platform.map(polygon => ({ polygon, y: access.y })),
       ...access.steps,
       access.landing,
-    ]).concat(floor.exteriorPlazas ?? [], floor.id === 1 ? entranceAprons : []));
+    ]).concat(floor.exteriorPlazas ?? [], floor.id === 1 ? entranceAprons : [],
+      floor.openColonnade ? [{ id: 'eicu-terrace', name: '三楼室外平台', kind: 'balcony',
+        polygon: floor.openColonnade.deck, y: 0, ground: true },
+      { id: 'eicu-terrace-threshold', name: '平台门槛', kind: 'balcony',
+        polygon: [rectangle(15.10, 39.72, 1.00, .12)], y: 0, ground: true }] : []));
   return surfaces.get(floor);
 }
 

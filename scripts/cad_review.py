@@ -111,6 +111,11 @@ def reviewed_doors(number):
         ]
 
     return doors + [
+        # 建筑16 WINDOW4829/4830: the 999 mm M1023 opening is centred
+        # between the actual 241 mm wall faces. The detected swing envelope
+        # was 402 mm deep and 30 mm short, opening a light slit at the jamb.
+        opening('M1023', (14.6007, 39.6006), (15.5998, 39.6006), .2413, 1,
+                room='EICU办公室'),
         opening('FMZ1023', (21.298, 10.871), (21.298, 11.870), .182, 1, room='被服'),
         opening('M6', (56.398, 6.029), (56.398, 7.341), .182, -1, .75),
         opening('M6', (56.398, 9.936), (56.398, 11.244), .182, -1, .75),

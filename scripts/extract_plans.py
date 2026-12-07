@@ -319,6 +319,10 @@ def washroom_partitions(lines, number):
         return union_all([])
     # The west washrooms are drawn as thin cubicle panels instead of masonry.
     stalls = box(-1.65, 7.2, 1.28, 13.18)
+    if number == 2:
+        # 建筑15 PM-成品隔断9380–9584: independent female/male shower
+        # and toilet cubicles behind the changing rooms, including 45° runs.
+        stalls = stalls.union(box(49, 17.2, 57.7, 24.8))
     stroke = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]]
     runs = axis_runs([edge for edge in stroke if stalls.covers(LineString(edge))], .16)
     pieces = []
@@ -1202,6 +1206,11 @@ def facade_envelope(floor, *, seal_core=True):
     nominal = Polygon(floor['slab'][0][0], [floor['court']])
     court = Polygon(floor['court'])
     solids = [nominal.buffer(-.65, join_style=2)]
+    if seal_core:
+        # Finished room cells are indoor evidence too. A stepped facade,
+        # imperfectly detected door or 650 mm core inset must never classify
+        # a room-facing wall as exterior stone. This changes materials only.
+        solids += [Polygon(p[0], p[1:]) for p in floor['rooms']]
     solids += [Polygon(p[0], p[1:]) for key in ('walls', 'columns') for p in floor[key]]
     for w in floor['windows'] + floor['doors'] + floor['passages']:
         body = span_box(w['a'], w['b'], w.get('depth', .18))
@@ -1242,6 +1251,10 @@ def exterior_structure(floors):
         floor['structureSlab'] = encode(plate.difference(voids))
     for i, floor in enumerate(floors):
         plate = union_all([Polygon(p[0], p[1:]) for p in floor['structureSlab']])
+        if floor['id'] == 2:
+            # 建筑15 门厅上空 is a void in the 2F walking slab, but its
+            # enclosing roof at +9.000 is solid when seen from 3F windows.
+            plate = plate.union(Polygon(floor['atrium']))
         if i + 1 < len(floors):
             above = union_all([Polygon(p[0]) for p in floors[i + 1]['structureSlab']])
             plate = plate.difference(above)
