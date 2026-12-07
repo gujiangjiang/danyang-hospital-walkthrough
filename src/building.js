@@ -411,7 +411,7 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
     const lavageEntrance = lavageDoor && !lavageDoor.internal;
     const suiteEntrance = suiteRoomEntrance(floor, edge);
     const doorSign = surgicalDoorSign(floor, edge);
-    const { room: nearest, outward: roomOutward, primaryEntrance, wardEntrance } = lavageDoor || doorRoom(floor, item, edge);
+    const { room: nearest, outward: roomOutward, primaryEntrance, wardEntrance, wardSupportEntrance } = lavageDoor || doorRoom(floor, item, edge);
     const restroom = restroomAtDoor(floor.id, item);
     // Public toilet entries pass through washrooms, which are not always
     // matched by doorRoom. Face their own entrance away from the toilet anchor.
@@ -419,6 +419,7 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
       : restroom ? ((restroom.anchor[0] - edge.x) * -edge.dz
       + (restroom.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1) : roomOutward;
     const design = doorDesign(floor, item, edge, nearest);
+    const roomTitle = nearest?.wardBathroom ? '卫生间' : nearest?.name;
     const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
     const node = new THREE.Group();
     node.rotation.y = edge.yaw;
@@ -574,12 +575,16 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
     }
     if (!doorSign && !restroom && !lavageDoor?.internal && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
-      && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
-      const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : nearest.name;
+      && (primaryEntrance || wardEntrance || wardSupportEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
+      const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : roomTitle;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
       const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) {
+        if (wardSupportEntrance) {
+          plate.name = `${name} · 病区配套入口门牌`;
+          plate.userData.wardSupportSign = { at: [edge.x, edge.z], outward, title: name };
+        }
         if (wardEntrance) {
           plate.name = `${name} · 病房入口门牌`;
           plate.userData.wardRoomSign = { room: nearest.ward, at: [edge.x, edge.z], outward };
@@ -597,6 +602,7 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
       }
       if (suiteEntrance && !plate) throw new Error('二层配套用房门牌无可用净空：' + name);
       if (wardEntrance && !plate) throw new Error('普通病房门牌无可用净空：' + name);
+      if (wardSupportEntrance && !plate) throw new Error('病区配套门牌无可用净空：' + name);
     }
     if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
@@ -616,7 +622,7 @@ function* doors(group, moving, floor, collision, signs, recesses, incremental) {
       label: doorSign ? `${doorSign.title} · ${item.medicalSlide ? '拉手开门' : '开门'}`
         : restroom ? `${restroom.name} · 开门`
         : item.medicalSlide ? `${nearest.name} · 拉手开门`
-        : nearest ? `${nearest.name} · 开门` : glazed ? '打开玻璃门' : '开门',
+        : nearest ? `${roomTitle} · 开门` : glazed ? '打开玻璃门' : '开门',
       activate() { this.hold = 3.5; },
       canReach(pos) {
         for (const t of [.25, .5, .75, .93]) {

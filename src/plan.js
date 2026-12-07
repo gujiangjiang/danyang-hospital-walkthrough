@@ -210,7 +210,7 @@ function enrich(floor) {
   const labelled = floor.labels.flatMap(([name, [x, z]]) => {
     if (preparation && ['EICU', '准备'].includes(name) && inPolygon(preparation, x, z)) return [];
     const kind = roomKinds[name] ?? (/^[2345]人间$/.test(name) ? 'ward' : null);
-    return kind ? [{ name: displayNames[name] ?? name, sourceLabel: name, kind, x, z }] : [];
+    return kind ? [{ name: floor.id === 3 && name === '配餐' ? '配餐间' : displayNames[name] ?? name, sourceLabel: name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
   for (const restroom of privateRestrooms.filter(r => r.floor === floor.id)) {

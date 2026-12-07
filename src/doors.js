@@ -44,6 +44,15 @@ export function doorRoom(floor, item, edge) {
   // Internal WC doors must not consume the room plaque before its public
   // entrance is processed. Both 3F resuscitation plaques face the corridor.
   if (floor.id === 3) {
+    // 建筑16 DOOR_FIRE5272 / 5299 are the corridor entrances. The earlier
+    // WINDOW5314 door joins the rooms and must not consume their headers.
+    const support = [['器械室', 37.194, 5.700], ['配餐', 39.6035, 5.700]]
+      .find(([, x, z]) => Math.hypot(edge.x - x, edge.z - z) < .02);
+    if (support) {
+      const room = floor.districts.find(room => room.sourceLabel === support[0]);
+      if (!room) throw new Error('病区配套入口缺少原图房间：' + support[0]);
+      return { room, outward: (room.z - edge.z) * edge.dx > 0 ? -1 : 1, wardSupportEntrance: true };
+    }
     const ward = WARD_ROOMS.find(room => Math.hypot(edge.x - room.door[0], edge.z - room.door[1]) < .02);
     if (ward) {
       const room = floor.districts.find(room => room.ward === ward.code);
