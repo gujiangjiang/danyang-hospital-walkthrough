@@ -34,6 +34,7 @@ import { placePhone, placePrinter } from './office-devices.js';
 import { furnishGastricLavage } from './gastric-lavage.js';
 import { furnishDsaSupportRooms } from './dsa-support-rooms.js';
 import { furnishSurgicalRecovery } from './recovery-room.js';
+import { furnishChangingRooms } from './changing-rooms.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -718,11 +719,7 @@ function fitRooms(rig, floor, furnishedClinics) {
           }
         }
         break;
-      case 'locker':
-        fitted = put(prop.lockers(4), service, [1.69, .48], Math.PI);
-        put(prop.lockers(3), tall, [1.26, .47], TURN);
-        put(prop.benchRow(), [[.22, .29], [0, 0]], prop.benchRowSize());
-        break;
+      case 'locker': break; // 柜列由原图沿墙方案统一安装。
       case 'duty': {
         const layout = dutyLayouts.find(p => p.floor === floor.id && poly && inPolygon(poly, ...p.anchor));
         if (layout) {
@@ -913,6 +910,7 @@ export function furnish(group, floor, collision, signs, { defer = null, taskPane
   if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
   furnishGastricLavage(rig, floor);
   furnishDsaSupportRooms(rig, floor);
+  furnishChangingRooms(rig, floor);
   furnishSurgicalRecovery(rig, floor);
   if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
   furnishOffices(rig, floor);

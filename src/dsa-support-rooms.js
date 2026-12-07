@@ -20,6 +20,7 @@ function dutyRoom(rig, id, south) {
   cabinet.scale.x = 1.60 / 1.68;
   cabinet.name = 'DSA值班室/更衣室 · 四格金属更衣柜';
   cabinet.userData.dsaSupport = { id, role: 'lockers', compartments: 4 };
+  cabinet.userData.changingLocker = { id: `dsa-${id}`, row: 0, compartments: 4 };
   if (!rig.place(finishEquipment(cabinet), 24.375, south - .28, Math.PI, [1.60, .50]))
     throw new Error('DSA金属更衣柜无法按原图安装：' + id);
 }

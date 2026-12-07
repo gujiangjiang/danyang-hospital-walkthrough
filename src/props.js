@@ -514,6 +514,7 @@ export function shelving({ w = 1.2, h = 1.9, d = 0.5, levels = 4 } = {}) {
 
 export function lockers(n = 4, { h = 1.9 } = {}) {
   const g = new THREE.Group();
+  g.userData.lockerBank = { compartments: n, front: [0, 0, 1] };
   const w = 0.42;
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * w;
