@@ -58,7 +58,26 @@ export async function browserSession({ mobile = false } = {}) {
   return {
     command, browserCommand: send, evaluate, errors, version, output,
     async navigate(url) {
-      await command('Page.navigate', { url });
+      // Page.navigate returns before the new execution context exists. Wait
+      // for its load event so the ready probe never runs in the old document.
+      let timer, loaded;
+      const ready = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('Page load timed out: ' + url)), 90000);
+        loaded = resolve;
+      });
+      let navigated = false;
+      const onLoad = ({ data }) => {
+        const message = JSON.parse(data);
+        if (message.sessionId !== sessionId) return;
+        if (message.method === 'Page.frameNavigated' && !message.params.frame.parentId) navigated = true;
+        if (navigated && message.method === 'Page.loadEventFired') loaded();
+      };
+      socket.addEventListener('message', onLoad);
+      try {
+        const navigation = await command('Page.navigate', { url });
+        if (navigation.errorText) throw new Error(navigation.errorText);
+        await ready;
+      } finally { clearTimeout(timer); socket.removeEventListener('message', onLoad); }
       return evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+90000;function check(){
         const button=document.getElementById('enter');
         if(button&&!button.disabled)return resolve(true);

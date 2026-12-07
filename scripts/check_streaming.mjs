@@ -24,8 +24,12 @@ for (const mobile of [false, true]) {
         assert(world.collision.clear(h.player.position.x,h.player.position.z),'Blocked viewpoint: '+view.name);
         const lobby=lobbyVisibleFrom(world.floor.id,h.player.position);
         for(const other of h.built.filter(b=>b!==world)){
-           if(lobby&&[1,2].includes(other.floor.id)){
-            assert(other.detailRoot&&other.tasks.filter(t=>t.group).every(visibleThroughLobbyWindow),'内窗可见房间未按范围加载');
+          const boxes=h.stream.view?.get(other.floor.id);
+          const required=task=>lobby&&visibleThroughLobbyWindow(task)
+            ||h.stream.visibility.taskVisible(task,boxes);
+          if(lobby&&[1,2].includes(other.floor.id)||boxes){
+            assert(other.detailRoot&&other.tasks.filter(required).every(t=>h.stream.taskReady(t)),'透窗可见房间未按范围加载');
+            assert(other.tasks.filter(t=>h.stream.taskReady(t)).every(required),'加载了透窗不可见的远处陈设');
           }else assert(other.detailGroups.size===0&&!other.detailRoot,'不在视野内的楼层未释放');
         }
         assert(world.doors.length===world.floor.doors.length,'Active floor door count changed');
@@ -79,7 +83,7 @@ for (const mobile of [false, true]) {
       }
       return visited;
     })()`);
-    assert.equal(offline, 56);
+    assert.equal(offline, catalog.reduce((count, names) => count + names.length, 0));
     assert.deepEqual(browser.errors, []);
     results.push({ mobile, browser: browser.version.product, ...result, offlineViewpoints: offline });
   } finally { await browser.close(); }
