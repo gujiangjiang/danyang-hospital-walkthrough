@@ -41,6 +41,8 @@ import { patientHeadWall } from './bed-layout.js';
 import { furnishChangingBathrooms } from './changing-bathrooms.js';
 import { triageCounter } from './triage-counter.js';
 import { furnishWardCorridorDisplays } from './ward-displays.js';
+import { WARD_ROOMS } from './ward-layout.js';
+import { mountBedHeadwall } from './bed-headwall.js';
 
 const TURN = Math.PI / 2;
 const W = TURN;
@@ -603,17 +605,8 @@ function showcase(rig, floor, taskPanels) {
       { title: '急诊电梯 · 病房', sub: 'LIFTS / WARDS', arrow: 'arrow-up' });
     banner(7.35, 26.31, 0, 2.05, 'EICU · 医护通道', 'INTENSIVE CARE UNIT', 'arrow-up', 'x',
       { title: 'EICU · 医护准备', sub: 'STAFF PREPARATION', arrow: 'arrow-up' });
-    // Traced bed centres and head-wall orientation, grouped by room/row.
-    const wardBeds = [
-      [17.93, W, [2.49, 4.14]], [22.92, E, [2.49, 4.14]], [25.09, W, [2.49, 4.14]], [28.89, W, [2.49, 4.14]],
-      [43.21, W, [1.91, 3.50]], [47.91, E, [1.91, 3.50]], [50.55, W, [1.91, 3.50]],
-      [64.88, E, [7.72, 9.57]], [58.91, E, [12.28, 14.26]], [55.32, E, [16.36, 17.97]],
-      [61.13, W, [11.61, 13.30]], [64.88, E, [11.61, 13.30]],
-      [25.13, W, [18.81, 20.93]], [30.14, E, [18.27, 19.96, 21.64]], [32.28, W, [18.27, 19.96, 21.64]],
-      [35.93, W, [18.01, 19.78, 21.45]], [40.90, E, [18.27, 19.96, 21.64]], [43.12, W, [18.27, 19.96, 21.64]],
-      [48.02, E, [19.45, 21.68]], [50.28, W, [18.27, 19.96, 21.64]],
-    ];
-    for (const [x, yaw, row] of wardBeds) for (const z of row) bed(x, z, yaw);
+    for (const room of WARD_ROOMS) for (const info of room.beds)
+      bed(info.x, info.z, info.yaw, false, true, null, 0, info);
     bed(33.64, 2.35, E, true, true, 1);
     // 建筑16: the diagonal resuscitation bed's pillow is at the SE wall.
     bed(14.51, 17.02, 5 * Math.PI / 4, true, true, 2);
@@ -868,7 +861,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   };
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
   let intensiveBeds = 0;
-  const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0) => {
+  const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0, wardInfo = null) => {
     const item = prop.hospitalBed({ icu });
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     const wall = patientHeadWall(floor, x, z, yaw);
@@ -880,13 +873,15 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
       const offset = headDepth - wall.distance;
       x += Math.sin(yaw) * offset; z += Math.cos(yaw) * offset;
     }
-    item.userData.patientBed = { headDepth, resusNumber, yaw };
+    item.userData.patientBed = { headDepth, resusNumber, yaw, room: wardInfo?.room, number: wardInfo?.number };
     if (!place(item, x, z, yaw, [1.03, 2.14], fitted, true)) return false;
     if (icu) clinicalCollision(collision, item);
     x = item.position.x; z = item.position.z;
     const setup = new THREE.Group();
     const head = icu ? -1.17 : -1.10;
-    if (!icu || resusNumber !== null) {
+    if (floor.id === 3) {
+      mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? resusNumber !== null ? '抢救室' : 'EICU' : 'ward', bed: wardInfo });
+    } else if (!icu || resusNumber !== null) {
       const mount = patientHeadWall(floor, x, z, yaw);
       const panel = prop.oxygenPanel({ y: 1.27 });
       // Keep exact triangle provenance in the development audit after batching;

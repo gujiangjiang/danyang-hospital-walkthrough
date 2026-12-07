@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { clinicalCollision, cylinder, finishEquipment, link, pivot } from './clinical-models.js';
 import { cabinet, desk, hospitalBed, patientMonitor, roundStool } from './props.js';
+import { mountBedHeadwall } from './bed-headwall.js';
 
 function monitorArm(ceiling, number) {
   const root = new THREE.Group();
@@ -39,6 +40,8 @@ function recovery(rig, floor) {
     const arm = monitorArm(floor.ceiling, number);
     rig.place(arm, x, z, Math.PI);
     clinicalCollision(rig.collision, arm);
+    // The first unit ends before the projecting southwest pier return.
+    mountBedHeadwall(rig, floor, x, z, Math.PI, { zone: '恢复区', lateral: number === 1 ? .18 : 0 });
   }
 }
 
