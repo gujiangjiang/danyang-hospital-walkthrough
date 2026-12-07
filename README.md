@@ -1,10 +1,12 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.17.7](https://img.shields.io/badge/version-1.17.7-256d4a)](changelog.md#1177)
+[![版本 1.17.8](https://img.shields.io/badge/version-1.17.8-256d4a)](changelog.md#1178)
 
 `danyang-hospital-walkthrough` 是丹阳市人民医院急诊部与内科住院楼的第一人称建筑预览，使用 Three.js 展示科室布局、就医动线、导视、室内设备和住院楼框架。
 
 **离线试玩：下载 [`dist/index.html`](dist/index.html) 的原始文件，在 Chrome、Edge 或 Safari 中打开。** 场景、地图和材质已打包进同一个 HTML，无需安装 Node.js 或启动服务器。
+
+**1.17.8 优化手术室护理电脑窗格。** 上下两层净空按3:1分配，上层放通用显示器，下层放主机、键盘、鼠标垫和鼠标；完整外设均由实际台面承托。查看[效果图与专项复核](docs/nursing-workstation-review.md)。
 
 **1.17.7 核正二层门牌，完善DSA生活用房与恢复区。** 输液区使用“休息室”，DSA两间“值班室/更衣室”各设一张床及四格金属更衣柜，补齐“卫生间/淋浴间”的隔间与装修；手术室南侧使用“谈话间”，恢复区两个入口均有门牌。恢复区四床床头朝南靠墙，每床配简易吊臂监护；手术室与DSA中控并列显示当前、手术、麻醉三个时间，当前时间同步浏览器本地时钟。中控屏标题统一为“急诊手术室 · 综合控制”和“DSA手术室 · 综合控制”。查看[CAD对照、效果及专项验证](docs/suite-refinements-review.md)。
 
