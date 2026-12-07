@@ -475,7 +475,9 @@ function showcase(rig, floor, taskPanels) {
     // 建筑14: centre on the 3.802 m open entrance to the lift lobby.
     banner(40.949, 16.65, 0, 3.88, '内科住院部 · 病员电梯', 'INPATIENT ELEVATORS', 'arrow-up', { axis: 'x', x: 40.949, z: 14.4 });
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
-    for (const z of [38.73, 40.47, 42.40]) fixed(() => prop.benchRow(2), 11.17, z, Math.PI, prop.benchRowSize(2));
+     // 建筑14 FF-活动家具12761–12886: keep all three rows at the
+     // drawn south waiting area, clear of the wall and the cashier approach.
+     for (const z of [40.41, 41.91, 43.41]) fixed(() => prop.benchRow(2), 11.17, z, Math.PI, prop.benchRowSize(2));
     fixed(prop.selfKiosk, 18.82, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.62, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.58, 43.41, Math.PI, [.61, .55]);
