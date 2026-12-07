@@ -152,7 +152,8 @@ async function run() {
   const staircases = createStaircases(scene, basement);
   const worldAt = id => id === 0 ? basement : built[id - 1];
   let floor = 1, traveling = null, target = null, foot = 0;
-  let overview = false, transition = false;
+  let overview = false, destination = null, failedDestination = null;
+  let statusTime = 0, streamTime = 0, lastStreamStep = 0;
   const hiddenForOverview = new Map();
   const overviewWalls = new Map();
   const walkthroughBackground = scene.background;
@@ -164,6 +165,7 @@ async function run() {
       ui.toast('请在楼层停稳后切换俯视');
       return;
     }
+    if (active && stream && !shellReady(floor)) return;
     overview = active;
     player.resetInput();
     document.exitPointerLock?.();
@@ -194,16 +196,18 @@ async function run() {
     }
     scene.background = active ? overviewBackground : walkthroughBackground;
     ui.overview(active ? floor : null);
-    if (!active && stream) stream.select(floor, player.position);
+    streamTime = 0;
   }
   let doorMode = 'auto';
   try {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, () => !traveling && !overview && !transition && !ui.modalOpen());
+  const player = new Player(camera, surface, () => !traveling && !overview && !ui.modalOpen());
   const lifts = createElevators(scene, [...built, basement], text => ui.toast(text));
   const stream = streaming ? new DetailStream(built, { mobile: coarsePointer, scene }) : null;
+  const shellReady = id => id === 0 || !stream || !!worldAt(id).detailRoot;
+  const canArrive = car => shellReady(car.stop);
   const ui = addUI({
     doorMode,
     setDoorMode(mode) {
@@ -216,7 +220,7 @@ async function run() {
       start();
     },
     jump(id, viewpoint) {
-      if (traveling || transition) { ui.toast('正在前往目的地，请稍候'); return false; }
+      if (traveling) { ui.toast('正在前往目的地，请稍候'); return false; }
       if (stream) return visit(id, viewpoint);
       const state = worldAt(id);
       const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
@@ -228,80 +232,58 @@ async function run() {
       start();
       return true;
     },
-    toggleOverview() {
-      if (transition) return;
-      if (!stream || overview) { setOverview(!overview); return; }
-      return withTransition(async () => {
-        await stream.prepare(floor, player.position, { overview: true });
-        setOverview(true);
-      });
-    },
+    toggleOverview() { setOverview(!overview); },
     ride(car, id) {
       if (traveling || lifts.inside(floor, player.position) !== car) return false;
       if (!car.request(id, id !== floor)) return false;
       if (id === floor) { ui.toast(`已在 ${floorLabel(floor)}，电梯开门`); return true; }
+      destination?.resolve(false);
+      destination = failedDestination = null;
+      streamTime = 0;
       traveling = car;
       player.resetInput();
       ui.toast(`电梯 ${car.id} · 前往 ${floorLabel(id)}`);
       return true;
     },
+    retryStream() {
+      stream.retry();
+      if (failedDestination) void visit(failedDestination.id, failedDestination.viewpoint);
+    },
     modal() { player.resetInput(); document.exitPointerLock?.(); },
     activate,
   });
 
-  async function withTransition(action) {
-    transition = true;
-    player.resetInput();
-    fade.classList.add('loading');
-    fade.classList.remove('failed');
-    const english = document.documentElement.lang === 'en';
-    const message = document.getElementById('loadMessage'), retry = document.getElementById('retryLoad');
-    message.textContent = english ? 'Loading rooms and furnishings…' : '正在加载房间与室内陈设…';
-    retry.hidden = true;
-    retry.onclick = () => withTransition(action);
-    fade.setAttribute('aria-hidden', 'false');
+  function visit(id, viewpoint) {
+    if (traveling) return Promise.resolve(false);
+    destination?.resolve(false);
+    failedDestination = null;
+    streamTime = 0;
     surface.setAttribute('aria-busy', 'true');
-    // Give the opaque loading screen a paint before constructing the room.
-    await nextFrame(); await nextFrame();
-    try {
-      const result = await action();
-      if (result === false) throw new Error('目的地暂不可用');
-      // Submit a frame with the new visible scene before revealing it.
-      sky.update(0);
-      if (overview) renderer.render(scene, overviewCamera);
-      else lightingRenderer.draw();
-      await nextFrame();
-      transition = false;
-      fade.classList.remove('loading');
-      fade.setAttribute('aria-hidden', 'true');
-      surface.removeAttribute('aria-busy');
-      retry.onclick = null;
-      return result;
-    } catch (error) {
-      console.error(error);
-      fade.classList.add('failed');
-      message.textContent = english ? 'This area could not load. Please retry.' : '该区域加载未完成，请重试。';
-      retry.textContent = english ? 'Retry loading' : '重试加载';
-      retry.hidden = false;
-      // Keep the incomplete scene covered and movement paused until a retry
-      // succeeds; a failed load must never reveal an empty room.
-      return false;
-    } finally { clock.getDelta(); }
+    return new Promise(resolve => { destination = { id, viewpoint, resolve }; });
   }
 
-  async function visit(id, viewpoint) {
-    return withTransition(async () => {
-      setOverview(false);
-      await stream.prepare(id, viewpoint);
-      const state = worldAt(id);
-      const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
-      if (!at) throw new Error('该观察点暂不可站立');
-      floor = id; target = null;
-      player.moveTo(...at, viewpoint.y ?? outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
-      await stream.prepare(id, player.position, { camera });
-      start();
-      return true;
-    });
+  function finishVisit() {
+    const { id, viewpoint, resolve } = destination;
+    const readiness = stream.arrivalStatus(id, viewpoint);
+    if (readiness === 'loading') return;
+    destination = null;
+    if (readiness === 'failed') {
+      failedDestination = { id, viewpoint };
+      selectStream();
+      resolve(false);
+      return;
+    }
+    const state = worldAt(id);
+    const at = state.collision.closest(viewpoint.x, viewpoint.z, 2.3);
+    if (!at) { ui.toast('该观察点暂不可站立'); selectStream(); resolve(false); return; }
+    setOverview(false);
+    floor = id; target = null; statusTime = 0;
+    ui.prompt(null);
+    player.moveTo(...at, viewpoint.y ?? outdoorHeight(state.floor, ...at) ?? LEVELS[id], viewpoint.lookX, viewpoint.lookZ, viewpoint.pitch);
+    start();
+    // Peripheral work can join on the next scan. Show the new pose now.
+    selectStream(false);
+    resolve(true);
   }
 
   function flash() {
@@ -374,6 +356,7 @@ async function run() {
     floor = car.floor;
     player.position.y = LEVELS[floor];
     traveling = null;
+    streamTime = statusTime = 0;
     sound('bell');
     ui.toast(`已到达 ${floorLabel(floor)} · ${worldAt(floor).floor.title}`);
   }
@@ -407,48 +390,54 @@ async function run() {
   const at = built[0].collision.closest(first.x, first.z) || [first.x, first.z];
   player.moveTo(...at, 0, first.lookX, first.lookZ);
   resize();
-  let statusTime = 0, streamTime = 0;
 
-  function render() {
-    requestAnimationFrame(render);
-    if (document.hidden) { clock.getDelta(); return; }
-    const dt = Math.min(.085, clock.getDelta());
-    updateWallClocks();
-    updateNursingClocks();
-    if (overview) {
-      renderer.setRenderTarget(null);
-      renderer.render(scene, overviewCamera);
-      return;
+  function selectStream(preload = !overview && !traveling) {
+    const p = player.position;
+    const stair = !overview && !traveling && floor !== 0 ? staircases.at(p.x, p.z) : null;
+    const lower = THREE.MathUtils.clamp(Math.floor(p.y / STOREY) + 1, 1, 3);
+    const upper = THREE.MathUtils.clamp(Math.ceil(p.y / STOREY) + 1, 1, 3);
+    const nextStairFloor = floor < built.length ? floor + 1 : floor - 1;
+    const adjacent = stair ? lower === upper ? nextStairFloor : floor === lower ? upper : lower : null;
+    const nearStair = !stair && preload && floor !== 0 && staircases.near(p.x, p.z, 5) ? nextStairFloor : null;
+    const landing = traveling ? { floor: traveling.stop, position: p }
+      : destination ? { floor: destination.id, position: destination.viewpoint } : null;
+    stream.select(floor, p, { overview, adjacent, nearStair, camera: traveling || overview ? null : camera,
+      preload, landing, discardCache: !preload });
+    streamTime = .12;
+  }
+
+  function updateStream(dt) {
+    if (!stream) return;
+    if (!stream.preparing) {
+      streamTime -= dt;
+      if (streamTime <= 0) selectStream();
+      if (destination) finishVisit();
     }
+    const state = destination ? 'loading' : failedDestination ? 'failed' : player.playing ? stream.status : null;
+    const busy = state === 'loading';
+    if (busy !== surface.hasAttribute('aria-busy')) {
+      if (busy) surface.setAttribute('aria-busy', 'true');
+      else surface.removeAttribute('aria-busy');
+    }
+    ui.streaming(state);
+  }
+
+  function updateWalk(dt) {
     updateSignAnimations(dt);
     const p = player.position;
-    if (stream && !transition) {
-      streamTime -= dt;
-      if (streamTime <= 0) {
-        streamTime = .2;
-        const lower = THREE.MathUtils.clamp(Math.floor(p.y / STOREY) + 1, 1, 3);
-        const upper = THREE.MathUtils.clamp(Math.ceil(p.y / STOREY) + 1, 1, 3);
-        const adjacent = floor !== 0 && staircases.at(p.x, p.z) ? lower === upper
-          ? floor < built.length ? floor + 1 : floor - 1
-          : floor === lower ? upper : lower : null;
-        stream.select(traveling?.stop ?? floor, p, { adjacent, camera });
-      }
-      const prepareCurrent = () => stream.prepare(floor, { x: p.x, z: p.z }, { adjacent: stream.selection?.adjacent, camera });
-      try { stream.step(); }
-      catch (error) { console.error(error); void withTransition(prepareCurrent); }
-      if (!transition && player.playing && !traveling && !stream.nearReady(floor, p)) void withTransition(prepareCurrent);
-    }
-    lifts.update(dt, floor, p, arrive);
-    const world = worldAt(floor);
+    lifts.update(dt, floor, p, arrive, canArrive);
+    let world = worldAt(floor);
     updateEquipmentRooms(world, clock.elapsedTime);
     if (traveling) p.y = traveling.y;
     for (const entry of built) {
       const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
-    if (!transition && (!stream || traveling || stream.nearReady(floor, p)))
-      foot += player.update(dt, staircases.navigation(world, p), traveling);
-    if (!traveling && floor !== 0 && staircases.at(p.x, p.z)) floor = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, 1, 3);
+    foot += player.update(dt, staircases.navigation(world, p), traveling);
+    if (!traveling && floor !== 0 && staircases.at(p.x, p.z)) {
+      const level = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, 1, 3);
+      if (level !== floor) { floor = level; world = worldAt(floor); streamTime = statusTime = 0; }
+    }
     if (foot > .74) { sound('step'); foot %= .74; }
     if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world);
     else target = null;
@@ -489,8 +478,32 @@ async function run() {
       // stacked during the walkthrough so daylight and the light well read correctly.
       built.forEach((entry, i) => { entry.group.visible = !traveling || i === floor - 1 || i === traveling.stop - 1; });
     }
-    sky.update(dt);
-    lightingRenderer.draw();
+  }
+
+  function render() {
+    requestAnimationFrame(render);
+    if (document.hidden) { clock.getDelta(); return; }
+    const started = performance.now(), dt = Math.min(.085, clock.getDelta());
+    updateWallClocks();
+    updateNursingClocks();
+    if (!overview) updateWalk(dt);
+    updateStream(dt);
+    if (overview) {
+      renderer.setRenderTarget(null);
+      renderer.render(scene, overviewCamera);
+    } else {
+      sky.update(dt);
+      lightingRenderer.draw();
+    }
+    if (stream && !stream.preparing) {
+      // Submit the current view first. Keep an escape hatch for busy frames
+      // so a slow device still makes progress without building every frame.
+      const budget = Math.min(coarsePointer ? 2.5 : 4, 14 - (performance.now() - started));
+      if (budget >= 1 || started - lastStreamStep >= 65) {
+        stream.step(Math.max(1, budget), budget >= 1);
+        lastStreamStep = started;
+      }
+    }
   }
 
   surface.addEventListener('webglcontextlost', event => {
@@ -501,8 +514,12 @@ async function run() {
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
     built, basement, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream, lightingRenderer,
-    go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
-      if (stream) return visit(id, { x, z, lookX, lookZ, pitch, y });
+    async go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
+      if (stream) {
+        if (!await visit(id, { x, z, lookX, lookZ, pitch, y })) return false;
+        try { await stream.prepare(id, player.position, { camera }); return true; }
+        catch { return false; }
+      }
       setOverview(false); floor = id; traveling = null; player.moveTo(x, z, y, lookX, lookZ, pitch); start();
     },
   };

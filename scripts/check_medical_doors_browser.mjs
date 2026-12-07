@@ -151,7 +151,7 @@ for (const mobile of [false, true]) {
         const b=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
         if(!b)throw new Error('离线地图缺少'+${JSON.stringify(name)});
         b.closest('details').open=true;b.click();
-        await new Promise(r=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return r();requestAnimationFrame(tick);}tick();});
+        await new Promise(r=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return r();requestAnimationFrame(tick);}tick();});
       })()`);
       offline.push({ name, pose: await browser.evaluate('({...window.__auditMapPose})') });
     }

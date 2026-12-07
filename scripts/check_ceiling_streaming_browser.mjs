@@ -28,8 +28,7 @@ for (const mobile of [false, true]) {
   const stableFrame = () => browser.evaluate(`new Promise((resolve, reject) => {
     const deadline = performance.now() + 30000;
     function frame() {
-      const fade = document.getElementById('entryFade');
-      if (!fade.classList.contains('loading') && +getComputedStyle(fade).opacity < .01)
+      if (!document.getElementById('scene').hasAttribute('aria-busy'))
         return requestAnimationFrame(() => requestAnimationFrame(resolve));
       if (performance.now() > deadline) return reject(new Error('Scene transition did not finish'));
       requestAnimationFrame(frame);

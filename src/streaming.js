@@ -8,6 +8,9 @@ import { lobbyVisibleFrom, visibleThroughLobbyWindow } from './lobby-enclosure.j
 import { WindowVisibility } from './view-visibility.js';
 
 export const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+const ENTRY_RADIUS = 4;
+const CACHE_MS = 1600;
+const NAVIGATION_SHELL = 0, NEARBY = 1, VISIBLE_SHELL = 2, DETAIL = 3, PREFETCH = 4;
 const distance = (task, x, z) => Math.hypot(Math.max(task.bounds[0] - x, 0, x - task.bounds[2]),
   Math.max(task.bounds[1] - z, 0, z - task.bounds[3]));
 
@@ -23,6 +26,11 @@ export class DetailStream {
     this.worlds = worlds;
     this.resources = new SceneResources();
     this.radius = mobile ? 14 : 18;
+    this.prefetchLimit = mobile ? 6 : 12;
+    this.viewMargin = mobile ? .24 : .35;
+    this.queue = [];
+    this.shells = [];
+    this.failures = new Map();
     this.loads = 0; this.unloads = 0;
     this.visibility = new WindowVisibility(worlds);
     if (scene) this.resources.retain(scene);
@@ -39,7 +47,7 @@ export class DetailStream {
 
   advanceShell(world) {
     const build = world.shellBuild, next = build.phases.next();
-    if (!next.done) { build.root = next.value; return; }
+    if (!next.done) { build.root ??= next.value; return; }
     const detail = next.value;
     detail.group.position.y = 0;
     world.group.add(detail.group);
@@ -57,6 +65,7 @@ export class DetailStream {
     if (!world.envelope) return;
     for (const task of world.tasks) {
       this.unload(task);
+      this.failures.delete(task);
       if (task.state && Object.keys(task.state).length) world.taskStates.set(task.order, task.state);
     }
     if (world.detailRoot) this.resources.release(world.detailRoot);
@@ -114,73 +123,143 @@ export class DetailStream {
     controls(task.group, (name, control) => { task.state[name] = { ...control.state }; });
     const world = task.world, exhibits = new Set(task.exhibits);
     world.exhibits = world.exhibits.filter(item => !exhibits.has(item));
-    world.collision.removeOwner(task);
-    world.collision.detail?.removeOwner(task);
+    (world.collision.detail || world.collision).removeOwner(task);
     world.detailGroups.delete(task.group);
     this.resources.release(task.group);
     task.group = null; task.exhibits = null;
     this.unloads++;
   }
 
-  select(floor, position, { overview = false, adjacent = null, camera = null } = {}) {
-    const changedFloor = this.selection?.floor !== floor;
-    this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent, camera };
-    const view = camera && !overview ? this.visibility.select(camera) : new Map();
-    this.view = view;
+  select(floor, position, { overview = false, adjacent = null, camera = null, preload = false,
+    nearStair = null, landing = null, discardCache = false } = {}) {
+    const keepCache = camera && this.selection?.floor === floor && !discardCache;
+    this.selection = { floor, position: { x: position.x, z: position.z }, overview, adjacent, camera, preload, nearStair, landing, discardCache };
+    const now = performance.now();
+    const expired = item => !keepCache || now - (item.lastViewNeeded ?? 0) >= CACHE_MS;
+    const view = this.view = camera && !overview ? this.visibility.select(camera, preload ? this.viewMargin : 0) : new Map();
+    const peripheral = preload && camera && !overview ? this.visibility.peripheral : null;
     const lobby = !overview && lobbyVisibleFrom(floor, position);
+    const approachingLobby = preload && !lobby && lobbyVisibleFrom(floor, position, 4);
+    const shown = id => id === floor || id === adjacent || view.has(id) || lobby && (id === 1 || id === 2);
+    // Build at most one off-screen floor ahead of a stair, the lobby or a turn.
+    const prefetchFloor = preload ? [nearStair, approachingLobby ? 3 - floor : null, ...(peripheral?.keys() ?? [])]
+      .find(id => id != null && id !== landing?.floor && !shown(id)) : null;
+    const shells = [], wanted = [], speculative = [];
     for (const world of this.worlds) {
-      if (world.floor.id === floor || world.floor.id === adjacent || view.has(world.floor.id) || lobby && [1, 2].includes(world.floor.id)) {
-        world.lastViewNeeded = performance.now();
+      const id = world.floor.id, onFloor = id === floor, nextFloor = id === landing?.floor;
+      const showShell = shown(id), keepShell = showShell || nextFloor || id === prefetchFloor;
+      if (keepShell) {
+        world.lastViewNeeded = now;
         this.ensureShell(world);
-        if (world.detailRoot) { world.detailRoot.visible = true; world.envelope.visible = false; }
+        if (world.shellBuild) {
+          world.priority = onFloor || nextFloor || id === adjacent ? NAVIGATION_SHELL : showShell ? VISIBLE_SHELL : PREFETCH;
+          shells.push(world);
+        }
+      } else if ((world.shellBuild || world.detailRoot) && expired(world)) {
+        this.releaseShell(world);
       }
-      else if (world.detailRoot || world.shellBuild) {
-        if (camera && !changedFloor && performance.now() - (world.lastViewNeeded || 0) < 1600) {
-          if (world.detailRoot) world.detailRoot.visible = false;
-          world.envelope.visible = true;
-        } else this.releaseShell(world);
+      if (world.detailRoot) {
+        world.detailRoot.visible = showShell;
+        world.envelope.visible = !showShell;
+      }
+      for (const task of world.tasks) {
+        const near = distance(task, position.x, position.z);
+        const local = onFloor && (overview || near <= this.radius);
+        const throughLobby = lobby && visibleThroughLobbyWindow(task);
+        const throughPortal = this.visibility.taskVisible(task, view.get(id));
+        const entry = nextFloor && distance(task, landing.position.x, landing.position.z) <= ENTRY_RADIUS;
+        const host = world.detailRoot || world.group;
+        if (task.group && task.group.parent !== host) this.unload(task);
+        task.show = local || id === adjacent && near <= 7 || throughLobby || throughPortal;
+        task.priority = null;
+        if (task.show || entry) {
+          task.lastViewNeeded = now;
+          task.priority = entry || onFloor && near <= ENTRY_RADIUS ? NEARBY : DETAIL;
+          if (!task.group) wanted.push(task);
+        } else if (preload && keepShell && (id === nearStair && near <= 7
+          || approachingLobby && id !== floor && visibleThroughLobbyWindow(task)
+          || this.visibility.taskVisible(task, peripheral?.get(id), true))) {
+          speculative.push({ task, near });
+        }
+        if (task.group) task.group.visible = task.show;
       }
     }
-    const wanted = [];
+
+    // Nearby buffered objects and off-axis portal candidates share a small cap.
+    speculative.sort((a, b) => a.near - b.near);
+    for (const { task } of speculative.slice(0, this.prefetchLimit)) {
+      task.lastViewNeeded = now;
+      task.priority = PREFETCH;
+      if (!task.group) wanted.push(task);
+    }
     for (const world of this.worlds) for (const task of world.tasks) {
-      const onFloor = world.floor.id === floor;
-      const near = distance(task, position.x, position.z);
-      const required = onFloor && (overview || near <= this.radius)
-        || world.floor.id === adjacent && near <= 7 || lobby && visibleThroughLobbyWindow(task)
-        || this.visibility.taskVisible(task, view.get(world.floor.id));
-      if (required) { task.lastViewNeeded = performance.now(); if (task.group) task.group.visible = true; }
-      if (required && !this.taskReady(task)) {
-        if (task.group) this.unload(task);
-        wanted.push(task);
-      }
-      if (task.group && !required) {
-        task.group.visible = false;
-        if (!camera || changedFloor || performance.now() - (task.lastViewNeeded || 0) > 1600) this.unload(task);
-      }
+      if (task.group && task.priority === null && expired(task)) this.unload(task);
     }
-    // Keep the original placement order for neighbours with shared clearances.
-    this.queue = wanted;
+    this.shells = shells.sort((a, b) => a.priority - b.priority);
+    // Keep the original placement order within each floor and priority.
+    this.queue = wanted.sort((a, b) => a.priority - b.priority || a.world.floor.id - b.world.floor.id || a.order - b.order);
+    const requested = new Set([...shells, ...wanted]);
+    for (const job of this.failures.keys()) if (!requested.has(job)) this.failures.delete(job);
   }
 
-  step(budget = 5) {
+  step(budget = 5, allowPrefetch = true) {
     const end = performance.now() + budget;
     while (performance.now() < end) {
-      const shell = this.worlds.find(world => world.shellBuild);
-      if (shell) {
-        try { this.advanceShell(shell); }
-        catch (error) {
-          // A failed generator cannot resume. Dispose its partial shell so
-          // the next preparation can rebuild it without keeping stale tasks.
-          this.releaseShell(shell);
-          this.queue = (this.queue || []).filter(task => task.world !== shell);
-          throw error;
+      const now = performance.now();
+      const available = job => (allowPrefetch || job.priority < PREFETCH) && (this.failures.get(job)?.retryAt ?? 0) <= now;
+      const shell = this.shells.find(available), task = this.queue.find(available);
+      const buildShell = shell && (!task || shell.priority <= task.priority);
+      const job = buildShell ? shell : task;
+      if (!job) break;
+      try {
+        if (buildShell) this.advanceShell(shell);
+        else {
+          this.load(task);
+          task.group.visible = task.show;
+          this.queue.splice(this.queue.indexOf(task), 1);
         }
-      } else if (this.queue?.length) {
-        // Keep failed work queued: an exception is never a completed load.
-        this.load(this.queue[0]);
-        this.queue.shift();
-      } else break;
+        if (!job.shellBuild) this.failures.delete(job);
+      } catch (error) {
+        if (buildShell) {
+          // A failed generator cannot resume; dispose the partial shell first.
+          this.releaseShell(shell);
+          this.ensureShell(shell);
+        }
+        const retryAt = this.failures.has(job) ? Infinity : now + 250;
+        this.failures.set(job, { retryAt, error });
+        if (retryAt === Infinity) console.error(error);
+      }
     }
+  }
+
+  failure(job) {
+    const failure = this.failures.get(job);
+    return failure?.retryAt === Infinity ? failure.error : null;
+  }
+
+  get status() {
+    let loading = false;
+    for (const jobs of [this.shells, this.queue]) for (const job of jobs) {
+      if (job.priority === PREFETCH) break;
+      if (this.failure(job)) return 'failed';
+      loading = true;
+    }
+    return loading ? 'loading' : null;
+  }
+
+  retry() { this.failures.clear(); }
+
+  arrivalStatus(floor, position) {
+    const world = this.worlds.find(world => world.floor.id === floor);
+    if (!world?.envelope) return 'ready'; // B1 is always present.
+    if (!world.detailRoot) return this.failure(world) ? 'failed' : 'loading';
+    let pending = false;
+    for (const task of world.tasks) {
+      if (task.group || distance(task, position.x, position.z) > ENTRY_RADIUS) continue;
+      if (this.failure(task)) return 'failed';
+      pending = true;
+    }
+    return pending ? 'loading' : 'ready';
   }
 
   taskReady(task) {
@@ -200,8 +279,7 @@ export class DetailStream {
       const onFloor = world.floor.id === floor;
       if (!onFloor && !view?.has(world.floor.id) && !(lobby && [1, 2].includes(world.floor.id))) return true;
       // The destination includes everything visible through a cross-floor
-      // opening. An unfinished remote shell or hidden furnishing group must
-      // keep the loading cover and participate in the normal retry flow.
+      // opening. A hidden group or unfinished shell is still pending work.
       return (!world.envelope || world.detailRoot?.parent === world.group && world.detailRoot.visible)
         && world.tasks.every(task => !(onFloor && (overview || distance(task, position.x, position.z) <= radius)
           || lobby && visibleThroughLobbyWindow(task)
@@ -210,17 +288,17 @@ export class DetailStream {
   }
 
   async prepare(floor, position, options) {
-    for (let attempt = 0; ; attempt++) {
+    this.preparing = true;
+    try {
       this.select(floor, position, options);
-      try {
-        while (this.queue.length || this.worlds.some(world => world.shellBuild)) { this.step(6); await nextFrame(); }
-        if (!this.nearReady(floor, position, this.radius, options?.overview)) throw new Error('目的地区域尚未可见');
-        return;
-      } catch (error) {
-        if (attempt >= 1) throw error;
+      while (this.status === 'loading') {
+        this.step(6);
         await nextFrame();
       }
-    }
+      if (!this.nearReady(floor, position, this.radius, options?.overview)) {
+        throw [...this.failures.values()].find(failure => failure.retryAt === Infinity)?.error ?? new Error('目的地区域尚未可见');
+      }
+    } finally { this.preparing = false; }
   }
 
   stats() {

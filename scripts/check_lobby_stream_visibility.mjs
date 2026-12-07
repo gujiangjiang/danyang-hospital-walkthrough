@@ -94,17 +94,18 @@ export async function checkLobbyStreamVisibility(h, THREE) {
     return load.call(this, task);
   };
   try {
-    assert(await h.go(2, 39.5, 22.1, 42, 28) === false, '跨层持续加载失败未中止跳转');
-    const overlay = document.getElementById('entryFade');
-    assert(attempts === 2 && overlay.classList.contains('failed') && overlay.getAttribute('aria-hidden') === 'false',
-      '跨层失败未重试或提前暴露缺失场景');
+    assert(await h.go(2, 39.5, 22.1, 42, 28) === false, '跨层失败被误判为场景完整');
+    assert(attempts === 2 && h.player.canMove() && h.player.position.y === 4.5,
+      '跨层背景失败未重试或打断了当前楼层漫游');
     assert(h.stream.queue.some(task => task.world.floor.id === 1 && task.name === '原图工作台'), '失败的跨层任务被丢弃');
   } finally { h.stream.load = load; }
+  await new Promise(requestAnimationFrame);
+  assert(document.getElementById('streamStatus').dataset.state === 'failed', '缺少跨层失败提示');
   document.getElementById('retryLoad').click();
   await new Promise((resolve, reject) => {
     const end = performance.now() + 30000;
     function check() {
-      if (!document.getElementById('entryFade').classList.contains('loading')) return resolve();
+      if (h.stream.nearReady(2, h.player.position)) return resolve();
       if (performance.now() > end) return reject(new Error('跨层重试超时'));
       requestAnimationFrame(check);
     } check();

@@ -246,6 +246,24 @@ export function addUI(actions) {
     toastTimer = window.setTimeout(() => { box.hidden = true; }, 3200);
   }
 
+  const streamStatus = $('streamStatus'), loadMessage = $('loadMessage'), retryLoad = $('retryLoad');
+  let streamShown = null, pendingSince = null, shownAt = 0;
+  retryLoad.addEventListener('click', actions.retryStream);
+  function streaming(state) {
+    const now = performance.now();
+    pendingSince = state === 'loading' ? pendingSince ?? now : null;
+    if (state === streamShown || (state === 'loading' && !streamShown && now - pendingSince < 150)
+      || (!state && streamShown === 'loading' && now - shownAt < 300)) return;
+    streamShown = state;
+    streamStatus.hidden = !state;
+    if (!state) { delete streamStatus.dataset.state; return; }
+    streamStatus.dataset.state = state;
+    loadMessage.dataset.i18n = state === 'failed' ? 'streamFailed' : 'streamingScene';
+    loadMessage.textContent = text(loadMessage.dataset.i18n, language);
+    retryLoad.hidden = state !== 'failed';
+    shownAt = now;
+  }
+
   function guide(floor = currentFloor) {
     displayed = floor;
     modal('guide');
@@ -267,8 +285,7 @@ export function addUI(actions) {
       };
       const result = actions.jump(f.id, view);
       if (result?.then) {
-        // A modal dialog is above the loading overlay. Close it immediately
-        // so preparation and any retry state remain visible during the jump.
+        // Return to the walkthrough while the destination is prepared.
         $('guide').close();
         result.then(complete);
       }
@@ -459,6 +476,7 @@ export function addUI(actions) {
     elevator,
     examine,
     toast,
+    streaming,
     prompt(target) {
       selected = target;
       $('interact').hidden = !target;

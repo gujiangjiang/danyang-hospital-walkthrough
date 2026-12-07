@@ -10,8 +10,8 @@ const results = [];
 for (const mobile of [false, true]) {
   const browser = await browserSession({ mobile });
   const stableFrame = () => browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function check(){
-    if(+getComputedStyle(document.getElementById('entryFade')).opacity<.01)return requestAnimationFrame(resolve);
-    if(performance.now()>end)return reject(new Error('场景切换遮罩未退场'));requestAnimationFrame(check);}check();})`);
+    if(!document.getElementById('scene').hasAttribute('aria-busy'))return requestAnimationFrame(resolve);
+    if(performance.now()>end)return reject(new Error('场景加载超时'));requestAnimationFrame(check);}check();})`);
   try {
     let full, streaming;
     const screenshots = [];
@@ -74,9 +74,9 @@ for (const mobile of [false, true]) {
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
         if(!button)throw new Error('离线目录缺少房间：'+${JSON.stringify(name)});button.click();})()`);
       const at = await browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function check(){
-        const p=window.__auditMapPose,fade=document.getElementById('entryFade');
-        if(fade.classList.contains('failed'))return reject(new Error('离线房间加载失败'));
-        if(p&&Math.hypot(p.x-${x},p.z-${z})<.05&&!fade.classList.contains('loading')&&+getComputedStyle(fade).opacity<.01)return resolve(p);
+         const p=window.__auditMapPose;
+         if(document.getElementById('streamStatus').dataset.state==='failed')return reject(new Error('离线房间加载失败'));
+         if(p&&Math.hypot(p.x-${x},p.z-${z})<.05&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve(p);
         if(performance.now()>end)return reject(new Error('离线房间跳转超时'));requestAnimationFrame(check);}check();})`);
       offline.push({ floor, name, at });
     }

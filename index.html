@@ -26,6 +26,11 @@
       <button id="overviewToggle" class="toolButton" type="button" aria-pressed="false"><span id="overviewAction">本层俯视</span></button>
       <span id="overviewLevel" role="status" hidden></span>
     </div>
+    <div id="streamStatus" class="streamStatus" hidden>
+      <span class="loadingSpinner" aria-hidden="true"></span>
+      <span id="loadMessage" role="status"></span>
+      <button id="retryLoad" class="chip" type="button" data-i18n="retryLoading" hidden>重试</button>
+    </div>
   </header>
 
   <main id="hud" class="hud" hidden>
@@ -129,13 +134,7 @@
     <h2 id="exhibitTitle"></h2><p id="exhibitDetail"></p>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <div id="entryFade" class="entryFade" aria-hidden="true">
-    <div class="loadingCard">
-      <span class="loadingSpinner" aria-hidden="true"></span>
-      <p id="loadMessage" role="status"></p>
-      <button id="retryLoad" class="primary" type="button" hidden>重试加载</button>
-    </div>
-  </div>
+  <div id="entryFade" class="entryFade" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

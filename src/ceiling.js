@@ -161,12 +161,13 @@ export function buildCeilingTray(group, polygon, low, high, material, fixtures, 
   buildCeilingZone(group, { polygons: [polygon], grid, fixtures }, low, material);
 }
 
-export function buildFloorCeilings(group, floor) {
+export function* buildFloorCeilings(group, floor, incremental) {
   const plan = plans[floor.id - 1];
   const lights = [];
   let taskPanels;
   for (const polygon of plan.infill) ceilingSurface(group, polygon, floor.ceiling, plaster);
-  for (const zone of plan.zones) {
+  for (const [index, zone] of plan.zones.entries()) {
+    if (incremental && index % 8 === 0) yield;
     const y = zone.kind === 'atrium' ? ATRIUM_CEILING : floor.ceiling;
     const clinical = zone.kind === 'or' || zone.kind === 'dsa';
     const material = clinical ? clinicalFinish : zone.grid ? MAT.ceiling : plaster;

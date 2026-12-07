@@ -35,8 +35,7 @@ for (const mobile of [false, true]) {
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
       const settle = async () => {
         for (let i = 0; i < 600; i++) {
-          if (!document.getElementById('entryFade').classList.contains('loading') && !h.stream.queue.length
-            && !h.built.some(w => w.shellBuild)) return;
+          if (!document.getElementById('scene').hasAttribute('aria-busy')) return;
           await frame();
         }
         throw new Error('Stream did not settle');

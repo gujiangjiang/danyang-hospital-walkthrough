@@ -81,12 +81,13 @@ export function surgicalDoorSign(floor, edge) {
   return floor.id === 2 ? surgicalDoorSigns.find(spec => Math.hypot(edge.x - spec.at[0], edge.z - spec.at[1]) < .02) : null;
 }
 
-export function areaGateSigns(signs, floor) {
+export function* areaGateSigns(signs, floor, incremental) {
   for (const gate of AREA_GATES[floor.id]) {
     const door = floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - gate.at[0],
       (d.a[1] + d.b[1]) / 2 - gate.at[1]) < .02);
     if (!door) throw new Error(`区域导向缺少原图门洞：${floor.id}F / ${gate.id}`);
     for (const side of gate.sides || [1, -1]) signs.gateway(gate, span(door.a, door.b), side);
+    if (incremental) yield;
   }
 }
 

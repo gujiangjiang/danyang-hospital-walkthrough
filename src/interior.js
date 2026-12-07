@@ -923,13 +923,14 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   return rig;
 }
 
-export function furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
+export function* furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
   const rig = furnishingRig(group, floor, collision, signs, defer);
   const firstChild = group.children.length;
   cadWashbasins(rig, floor);
   furnishPrivateRestrooms(rig, floor);
   furnishClinicDutyRooms(rig, floor);
   const furnishedClinics = furnishClinics(rig, floor);
+  if (defer) yield;
   rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
   if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
   furnishGastricLavage(rig, floor);
@@ -941,13 +942,15 @@ export function furnish(group, floor, collision, signs, { defer = null, taskPane
   furnishOffices(rig, floor);
   furnishImagingReading(rig, floor);
   showcase(rig, floor, taskPanels);
-  areaGateSigns(signs, floor);
+  if (defer) yield;
+  yield* areaGateSigns(signs, floor, !!defer);
   fitRooms(rig, floor, furnishedClinics);
+  if (defer) yield;
   if (floor.id === 3) rig.defer('EICU卫生间', [12, 36, 15, 40], r => furnishEicuRestroom(r, floor));
   furnishServiceRooms(rig, floor);
   furnishServiceShafts(rig, floor);
   furnishEquipmentRooms(rig, floor);
-  if (floor.id === 3) rig.defer('病员扶手', [6, 5, 54, 17], r => furnishWardHandrails(r, floor));
+  furnishWardHandrails(rig, floor);
   if (import.meta.env.DEV && !defer) {
     const audit = group.userData.furnitureClearance;
     const placedObjects = rig.placedObjects;

@@ -257,21 +257,25 @@ export function createStaircases(scene, basement) {
   return {
     group,
     at: stairAt,
+    near(x, z, range) {
+      return stairwells.find(({ bounds: [a, b, c, d] }) => x >= a - range && x <= c + range && z >= b - range && z <= d + range);
+    },
     navigation(world, pos) {
       if (world.floor.id === 0) return { clear: (x, z) => world.collision.clear(x, z), height: () => world.floor.y };
+      const floorClear = (x, z) => (!world.envelope || world.detailRoot) && world.collision.clear(x, z, .235, true, 0, pos);
       return {
         clear(x, z) {
           const s = stairAt(x, z), current = stairAt(pos.x, pos.z);
           const outdoor = outdoorHeight(world.floor, x, z);
           const fromOutdoor = outdoorHeight(world.floor, pos.x, pos.z);
           if (!s && (outdoor !== null || fromOutdoor !== null))
-            return outdoorClear(world.floor, x, z, pos.y) && world.collision.clear(x, z);
+            return outdoorClear(world.floor, x, z, pos.y) && floorClear(x, z);
           if (!s) return (!current || Math.abs(pos.y / STOREY - Math.round(pos.y / STOREY)) < .025 && pos.y >= 0 && pos.y <= 9)
-            && world.collision.clear(x, z);
+            && floorClear(x, z);
           const hit = stairSurface(x, z, pos.y);
           if (!hit) return false;
           const onFloor = (x <= s.start || s.firstFloor > 0 && hit.y === floorElevation(s.firstFloor)) && hit.y >= 0 && hit.y <= 9;
-          return !onFloor || world.collision.clear(x, z);
+          return !onFloor || floorClear(x, z);
         },
         height(x, z) { return stairSurface(x, z, pos.y)?.y ?? outdoorHeight(world.floor, x, z) ?? world.floor.y; },
       };

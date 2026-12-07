@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish } from './finishes.js';
-import { batch, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
+import { batch, batchPhases, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
   prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
@@ -182,7 +182,7 @@ function lobbySpandrel(group, floor) {
   buildLobbySupplyGrilles(group, floor);
 }
 
-function walls(group, floor, collision, recesses) {
+function* walls(group, floor, collision, recesses, incremental) {
   // The lightwell is an exterior facade too. Its walls and columns must meet
   // the next slab instead of stopping above the interior suspended ceiling.
   const facade = [floor.slab[0][0], floor.court];
@@ -204,7 +204,9 @@ function walls(group, floor, collision, recesses) {
   // duty rooms. Keep that real offset; shallow (<=25 mm) returns use the wall
   // finish rather than exaggerating it with a full-height contrasting wrap.
   const continuesWall = wallContinuity([...floor.walls, ...openingPlanes, ...floor.glassPartitions || []], { tolerance: .025 });
+  let processed = 0;
   for (const poly of floor.walls) {
+    if (incremental && ++processed % 8 === 0) yield;
     const exterior = onExterior(poly, materialEnvelope);
     const faces = enclosureFaces(poly, materialEnvelope, floor).flatMap(face => lobbyWallFaces(floor, face)).map(face =>
       ({ ...face, clinical: clinicalWallFace(floor, face.a, face.b) }));
@@ -215,6 +217,7 @@ function walls(group, floor, collision, recesses) {
     collision.add(poly);
   }
   for (const [index, poly] of floor.columns.entries()) {
+    if (incremental && ++processed % 8 === 0) yield;
     if (floor.canopyColumnIndices?.includes(index)) continue;
     if (floor.openColonnade?.columnIndices.includes(index)) { collision.add(poly); continue; }
     const exterior = onExterior(poly, materialEnvelope);
@@ -271,7 +274,7 @@ function walls(group, floor, collision, recesses) {
   }
 }
 
-function glazing(group, floor, collision) {
+function* glazing(group, floor, collision, incremental = false) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const jambs = floor.walls.flat(2);
@@ -299,6 +302,7 @@ function glazing(group, floor, collision) {
     collision.add([rectangle(edge.x, edge.z, edge.length, joint.depth, edge.yaw)]);
   }
   for (const [index, w] of floor.windows.entries()) {
+    if (incremental && index % 8 === 0) yield;
     if (w.type === 'cashier') {
       buildCashierWindow(group, floor, w, collision);
       continue;
@@ -353,7 +357,7 @@ function glazing(group, floor, collision) {
   }
 }
 
-function doors(group, moving, floor, collision, signs, recesses) {
+function* doors(group, moving, floor, collision, signs, recesses, incremental) {
   const live = [], controls = [];
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const assigned = new Set();
@@ -371,7 +375,9 @@ function doors(group, moving, floor, collision, signs, recesses) {
     cladOpening(group, MAT.wall, openingFootprint(edge, opening.depth, facade), opening.height,
       bordersStair(polygon) || bordersLobby(floor, polygon) ? STOREY : floor.ceiling + .09, facade);
   }
+  let processed = 0;
   for (const item of floor.doors) {
+    if (incremental && ++processed % 8 === 0) yield;
     const edge = span(item.a, item.b);
     const depth = item.depth || .18;
     edge.depth = depth;
@@ -712,24 +718,25 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
     surface(still, room.poly, .003, material, 2.3);
     finishes.add(room.poly);
   }
-  const { lights, taskPanels } = buildFloorCeilings(overhead, floor);
+  const { lights, taskPanels } = yield* buildFloorCeilings(overhead, floor, streaming);
   yield group;
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor), ...lobbyWindowRecesses(floor)];
-  walls(still, floor, collision, recesses);
+  yield* walls(still, floor, collision, recesses, streaming);
   buildColonnade(still, floor, collision);
   yield group;
-  glazing(still, floor, collision);
+  yield* glazing(still, floor, collision, streaming);
   buildClinicalShell(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
-  const { live: liveDoors, controls: doorControls } = doors(still, moving, floor, collision, signs, recesses);
+  const { live: liveDoors, controls: doorControls } = yield* doors(still, moving, floor, collision, signs, recesses, streaming);
   yield group;
   const tasks = [];
-  const exhibits = furnish(still, floor, collision, signs, { taskPanels,
+  const exhibits = yield* furnish(still, floor, collision, signs, { taskPanels,
     defer: streaming ? (name, bounds, build) => tasks.push({ name, bounds, build, order: tasks.length }) : null });
-  floorWayfinding(still, floor, collision);
+  if (streaming) yield group;
+  yield* floorWayfinding(still, floor, collision, streaming);
   yield group;
-  batch(still);
-  batch(overhead);
+  yield* batchPhases(still, streaming);
+  yield* batchPhases(overhead, streaming);
   group.position.y = floor.y;
   return { group, overhead, collision, doors: liveDoors, doorControls, lights, exhibits, floor, tasks, decks,
     ...(streaming ? { detailGroups: new Set() } : {}) };
@@ -753,6 +760,7 @@ export function buildFloorEnvelope(floor) {
   // Exterior paving and steps remain visible through windows on other floors.
   walkDecks(envelope, floor);
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
+  const recesses = lobbyWindowRecesses(floor);
   for (const poly of floor.structureSlab ?? floor.slab) {
     surface(envelope, poly, 0, MAT.terrazzo, 2.65);
     sides(envelope, poly, -.29, 0, finish.cladding);
@@ -765,7 +773,6 @@ export function buildFloorEnvelope(floor) {
     const top = faces.some(face => face.stair || face.lobby) ? STOREY : skinTop;
     // Use the same reveal cutouts as the active floor. The distant shell must
     // never put a solid backing into a window as its room is unloaded.
-    const recesses = lobbyWindowRecesses(floor);
     if (recesses.length) wallFinish(envelope, faces, top, recesses);
     else drawSides(envelope, faces, 0, top, MAT.wall, skinTop);
   }
@@ -778,7 +785,7 @@ export function buildFloorEnvelope(floor) {
   }
   buildColonnade(envelope, floor, collision);
   lobbySpandrel(envelope, floor);
-  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside || window.lobbyWindow), glazingJoints: [] }, new CollisionMap(floor.slab));
+  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside || window.lobbyWindow), glazingJoints: [] }, new CollisionMap(floor.slab)).next();
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
     const lobby = bordersLobby(floor, [rectangle(edge.x, edge.z, edge.length, item.depth || .18, edge.yaw)]);

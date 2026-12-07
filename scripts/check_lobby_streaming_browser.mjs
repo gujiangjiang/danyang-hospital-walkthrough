@@ -13,8 +13,7 @@ for (const mobile of [false, true]) {
   const stable = () => browser.evaluate(`new Promise((resolve, reject) => {
     const end = performance.now() + 30000;
     function check() {
-      const fade = document.getElementById('entryFade');
-      if (!fade.classList.contains('loading') && +getComputedStyle(fade).opacity < .01)
+      if (!document.getElementById('scene').hasAttribute('aria-busy'))
         return requestAnimationFrame(() => requestAnimationFrame(resolve));
       if (performance.now() > end) return reject(new Error('Scene transition timeout'));
       requestAnimationFrame(check);

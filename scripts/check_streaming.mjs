@@ -30,11 +30,11 @@ for (const mobile of [false, true]) {
           if(lobby&&[1,2].includes(other.floor.id)||boxes){
             assert(other.detailRoot&&other.tasks.filter(required).every(t=>h.stream.taskReady(t)),'透窗可见房间未按范围加载');
             assert(other.tasks.filter(t=>h.stream.taskReady(t)).every(required),'加载了透窗不可见的远处陈设');
-          }else assert(other.detailGroups.size===0&&!other.detailRoot,'不在视野内的楼层未释放');
+          }else assert(!other.detailRoot?.visible&&other.tasks.every(t=>!h.stream.taskReady(t)),'不在视野内的楼层仍在绘制');
         }
         assert(world.doors.length===world.floor.doors.length,'Active floor door count changed');
         const visible=new Set();h.scene.traverseVisible(o=>visible.add(o));
-        assert([...world.detailGroups].every(g=>visible.has(g)),'Loaded furniture has a hidden parent: '+view.name);
+        assert(world.tasks.filter(t=>t.show).every(t=>visible.has(t.group)),'Required furniture has a hidden parent: '+view.name);
         visits.push({floor:world.floor.id,name:view.name,round,...h.stream.stats()});
       }
       await h.go(2,2.8,28.72,2.7,28.05);
@@ -61,7 +61,7 @@ for (const mobile of [false, true]) {
       return checkStreamNavigation(window.__hospital,stairs);
     })()`);
     await browser.evaluate(`document.getElementById('overviewToggle').click()`);
-    await browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function tick(){if(document.body.classList.contains('floor-overview'))return resolve(true);if(performance.now()>end)return reject(new Error('Overview timeout'));requestAnimationFrame(tick);}tick();})`);
+    await browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function tick(){if(document.body.classList.contains('floor-overview')&&window.__hospital.built[0].tasks.every(t=>t.group))return resolve(true);if(performance.now()>end)return reject(new Error('Overview timeout'));requestAnimationFrame(tick);}tick();})`);
     assert.equal(await browser.evaluate(`window.__hospital.built[0].tasks.every(t=>t.group)`), true);
     result.overview = await browser.capture(mobile ? 'stream-mobile-overview' : 'stream-desktop-overview');
     await browser.evaluate(`document.getElementById('overviewToggle').click()`);
@@ -78,7 +78,7 @@ for (const mobile of [false, true]) {
         document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[floor].click();
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
         if(!button)throw new Error('Missing offline viewpoint: '+name);button.click();
-         await new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();if(performance.now()>end)return reject(new Error('Offline jump timeout: '+name));requestAnimationFrame(tick);}tick();});
+         await new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();if(performance.now()>end)return reject(new Error('Offline jump timeout: '+name));requestAnimationFrame(tick);}tick();});
         visited++;
       }
       return visited;

@@ -64,7 +64,7 @@ for (const mobile of [false, true]) {
           await new Promise((r,reject)=>{const end=performance.now()+30000;function tick(){
             const p=window.__auditMapPose;
             if(p&&Math.hypot(p.x-${target[0]},p.z-${target[1]})<.025&&!document.getElementById('guide').open
-              &&+getComputedStyle(document.getElementById('entryFade')).opacity<.01)return r();
+              &&!document.getElementById('scene').hasAttribute('aria-busy'))return r();
             if(performance.now()>end)return reject(new Error('离线跳转未到达目标位置'));
             requestAnimationFrame(tick);}tick();});
         })()`);

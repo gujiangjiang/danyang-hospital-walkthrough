@@ -39,7 +39,7 @@ for (const mobile of [false, true]) {
     })) {
       await browser.evaluate(`window.__hospital.go(...${JSON.stringify(pose)})`);
       await browser.evaluate(`new Promise(resolve=>{function check(){
-        if(+getComputedStyle(document.getElementById('entryFade')).opacity<.01)return requestAnimationFrame(resolve);
+        if(!document.getElementById('scene').hasAttribute('aria-busy'))return requestAnimationFrame(resolve);
         requestAnimationFrame(check);}check();})`);
       screenshots.push(await browser.capture(prefix + '-' + name));
     }

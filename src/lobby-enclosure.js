@@ -86,11 +86,11 @@ const upperBounds = upperRooms.map(bounds);
 const lobbyTaskBounds = { 1: [[atriumBounds[0], Math.min(...upperBounds.map(box => box[1])),
   atriumBounds[2], atriumBounds[3]]], 2: upperBounds };
 
-export function lobbyVisibleFrom(floor, position) {
+export function lobbyVisibleFrom(floor, position, margin = .8) {
   // Prepare before crossing the room entrance. Keep the whole connected
   // volume while inside so turning the camera cannot uncover unloaded detail.
   return lobbyRooms[floor]?.some(polygon => inPolygon(polygon, position.x, position.z)
-    || boundaryDistanceSq(polygon, position.x, position.z) <= .8 ** 2) ?? false;
+    || boundaryDistanceSq(polygon, position.x, position.z) <= margin ** 2) ?? false;
 }
 
 export function visibleThroughLobbyWindow(task) {

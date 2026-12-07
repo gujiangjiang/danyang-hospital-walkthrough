@@ -165,10 +165,12 @@ export function furnishEquipmentRooms(rig, floor) {
     if (!rooms.has(r.poly)) rooms.set(r.poly, []);
     rooms.get(r.poly).push(r);
   }
+  const windowSamples = floor.windows.flatMap(({ a, b }) => [a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]);
   const audits = [];
   for (const [poly, labels] of rooms) {
     const ring = poly[0], xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), north = Math.min(...zs), south = Math.max(...zs);
+    const nearbyWindows = windowSamples.filter(([x, z]) => x > left - .14 && x < right + .14 && z > north - .14 && z < south + .14);
     rig.defer(labels.map(r => r.name).join('/'), [left, north, right, south], rig => {
     const audit = { names: labels.map(r => r.name), anchor: [labels[0].x, labels[0].z], units: [], missing: [] };
     const bays = [];
@@ -189,9 +191,7 @@ export function furnishEquipmentRooms(rig, floor) {
           if (!inPolygon(poly, ...front) || !rig.collision.clear(...front, .40, false)) continue;
           const aisle = rectangle(...front, Math.max(.80, w), .82, yaw);
           if (bays.some(b => footprintsOverlap(footprint, b.aisle) || footprintsOverlap(aisle, b.footprint))) continue;
-          const nearWindow = floor.windows.some(window => [window.a, window.b,
-            [(window.a[0] + window.b[0]) / 2, (window.a[1] + window.b[1]) / 2]]
-            .some(([a, b]) => inPolygon([footprint], a, b) || boundaryDistanceSq([footprint], a, b) < .14 ** 2));
+          const nearWindow = nearbyWindows.some(([a, b]) => inPolygon([footprint], a, b) || boundaryDistanceSq([footprint], a, b) < .14 ** 2);
           if (nearWindow) continue;
           const back = [x - Math.sin(yaw) * d / 2, z - Math.cos(yaw) * d / 2];
           const score = boundaryDistanceSq(poly, ...back) * 12 + Math.hypot(x - labels[0].x, z - labels[0].z) * .025;
@@ -213,7 +213,7 @@ export function furnishEquipmentRooms(rig, floor) {
 
 export function updateEquipmentRooms(world, seconds) {
   if (world.detailGroups) {
-    for (const group of world.detailGroups) updateEquipmentRooms({ group }, seconds);
+    for (const group of world.detailGroups) if (group.visible) updateEquipmentRooms({ group }, seconds);
     return;
   }
   let lamps = ledCache.get(world.group);

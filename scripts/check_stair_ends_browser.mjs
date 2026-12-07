@@ -55,7 +55,7 @@ for (const mobile of [false, true]) {
           pose[1], pose[2], pose[5], pose[3], pose[4], pose[6],
         ])})`);
       await browser.evaluate(`new Promise(resolve=>{function check(){
-        if(+getComputedStyle(document.getElementById('entryFade')).opacity<.01)return requestAnimationFrame(resolve);
+        if(!document.getElementById('scene').hasAttribute('aria-busy'))return requestAnimationFrame(resolve);
         requestAnimationFrame(check);}check();})`);
       screenshots.push(await browser.capture(prefix + '-' + name));
     }

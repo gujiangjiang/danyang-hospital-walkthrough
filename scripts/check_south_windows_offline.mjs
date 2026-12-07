@@ -46,7 +46,7 @@ for (const mobile of [false, true]) {
         if(!button)throw new Error('Offline map viewpoint missing: '+${JSON.stringify(room)});
         button.click();
         await new Promise((resolve,reject)=>{const end=performance.now()+45000;function tick(){
-          if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();
+          if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();
           if(performance.now()>end)return reject(new Error('Offline room preparation timed out'));
           requestAnimationFrame(tick)}tick()});
       })()`);

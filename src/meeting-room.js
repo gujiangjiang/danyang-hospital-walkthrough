@@ -4,6 +4,7 @@ import { finish } from './finishes.js';
 import { block } from './geometry.js';
 import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
 import { computer, hospitalLogo } from './props.js';
+import { reusableModel } from './resources.js';
 
 const tableX = 39.443 - .75;
 const tableZ = 19.575;
@@ -70,9 +71,14 @@ export function furnishMeetingRoom(rig, floor) {
   if (floor.id !== 2) return;
   const root = new THREE.Group(); root.name = '急诊示教会议室'; root.userData.meetingRoom = true;
   rig.group.add(root);
-  const install = (g, name, x, z, yaw = 0, y = 0) => {
+  const install = (g, name, x, z, yaw = 0, y = 0, footprint = null) => {
     g.name = '示教会议 · ' + name; g.position.set(x, y, z); g.rotation.y = yaw;
-    root.add(g); finishEquipment(g); clinicalCollision(rig.collision, g); return g;
+    root.add(g); finishEquipment(g);
+    if (footprint) {
+      const outline = footprint.outline.map(([a, b]) => [a + x - footprint.x, b + z - footprint.z]);
+      rig.collision.add([outline]); g.userData.clinicalFootprint = outline;
+    } else clinicalCollision(rig.collision, g);
+    return g;
   };
   const [tx, tz, tw, td] = MEETING.table, table = new THREE.Group();
   rounded(table, MAT.wood, 0, .755, 0, tw, .075, td, .09);
@@ -92,7 +98,13 @@ export function furnishMeetingRoom(rig, floor) {
       [side * 1.28, 1.02, side * .25]], .006, MAT.plasticDark);
   }
   table.userData.meetingFurniture = 'table'; install(table, '中央长桌', tx, tz);
-  for (const [x, z, yaw] of MEETING.chairs) install(chair(), '软包会议椅', x, z, yaw);
+  // Identical chairs in a row share the exact projected outline.
+  const chairFootprints = new Map();
+  for (const [x, z, yaw] of MEETING.chairs) {
+    const reference = chairFootprints.get(yaw);
+    const seat = install(reusableModel('meeting-chair', chair), '软包会议椅', x, z, yaw, 0, reference);
+    if (!reference) chairFootprints.set(yaw, { x, z, outline: seat.userData.clinicalFootprint });
+  }
 
   const [sx, sz, sw, sd] = MEETING.stage, stage = new THREE.Group();
   rounded(stage, MAT.wood, 0, .09, 0, sw, .18, sd, .018);

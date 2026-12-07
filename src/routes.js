@@ -183,7 +183,7 @@ function footprintClear(collision, polygon, corridor) {
   return true;
 }
 
-export function floorWayfinding(group, floor, collision) {
+export function* floorWayfinding(group, floor, collision, incremental) {
   const guides = FLOOR_GUIDES[floor.id];
   const waiting = pharmacyWaitingArea(floor);
   const reserved = waiting ? [waiting.line, waiting.label, waiting.collection, waiting.turn] : [];
@@ -206,6 +206,7 @@ export function floorWayfinding(group, floor, collision) {
       group.add(decal);
       result.push(decal.userData.floorGuide);
       reserved.push(polygon);
+      if (incremental) yield;
     }
   }
   if (conflicts.length) throw new Error(`${floor.id}F 地贴侵入墙柱、家具或其他标识：${conflicts.join('、')}`);

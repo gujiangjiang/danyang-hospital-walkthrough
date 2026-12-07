@@ -9,8 +9,8 @@ export async function checkStreamVisibility(h, THREE) {
       await frame();
     }
   };
-  const overlay = document.getElementById('entryFade');
-  const ready = () => !overlay.classList.contains('loading');
+  const scene = document.getElementById('scene'), status = document.getElementById('streamStatus');
+  const ready = () => !scene.hasAttribute('aria-busy');
   const first = h.built[0].floor.views[0];
   const lab = h.built[1].floor.views.find(view => view.name === '急诊检验');
   const go = (floor, view) => h.go(floor, view.x, view.z, view.lookX, view.lookZ);
@@ -20,11 +20,9 @@ export async function checkStreamVisibility(h, THREE) {
       .find(button => button.querySelector('strong')?.textContent === lab.name);
     assert(button, 'Missing lab map destination');
     button.click();
-    assert(!document.getElementById('guide').open, 'Map hides the destination loading screen');
-    assert(overlay.classList.contains('loading') && overlay.getAttribute('aria-hidden') === 'false',
-      'Map jump must show loading before preparing the destination');
-    assert(document.getElementById('scene').getAttribute('aria-busy') === 'true', 'Missing busy state');
-    assert(getComputedStyle(document.querySelector('.loadingSpinner')).animationName !== 'none', 'Missing loading animation');
+    assert(!document.getElementById('guide').open, 'Map did not return to the walkthrough');
+    assert(scene.getAttribute('aria-busy') === 'true' && h.player.canMove(), 'Map preparation blocked the current walkthrough');
+    assert(getComputedStyle(status).pointerEvents === 'none', 'Loading status intercepts scene input');
   };
   const checkVisible = () => {
     const world = h.built[1], visible = new Set();
@@ -32,7 +30,7 @@ export async function checkStreamVisibility(h, THREE) {
     h.scene.traverseVisible(object => visible.add(object));
     assert(world.detailGroups.size > 0, 'Lab has no furnishings');
     for (const group of world.detailGroups) {
-      assert(visible.has(group), 'Loaded furniture is invisible: ' + group.name);
+      assert(group.parent === world.detailRoot && visible.has(group) === group.visible, 'Furniture is on the wrong shell: ' + group.name);
       assert(Math.abs(group.getWorldPosition(new THREE.Vector3()).y - 4.5) < .0001, 'Incorrect furniture floor height');
     }
     assert(world.envelope.children.every(child => !world.detailGroups.has(child)), 'Distant envelope owns active furnishings');
@@ -40,7 +38,10 @@ export async function checkStreamVisibility(h, THREE) {
   };
 
   // The first destination is cold: 2F has not been built on this visit.
+  document.getElementById('enter').click();
   mapJump();
+  await wait(() => status.dataset.state === 'loading');
+  assert(getComputedStyle(status.querySelector('.loadingSpinner')).animationName !== 'none', 'Missing loading animation');
   await wait(ready);
   const visibleGroups = checkVisible();
   const world = h.built[1], target = new THREE.WebGLRenderTarget(192, 192);
@@ -100,17 +101,15 @@ export async function checkStreamVisibility(h, THREE) {
   };
   try {
     mapJump();
-    await wait(() => overlay.classList.contains('failed'));
+    await wait(() => status.dataset.state === 'failed');
     assert(attempts === 2, 'Expected one automatic retry');
-    assert(h.stream.queue.some(task => task.name === '检验大厅'), 'Failed work was discarded');
     assert(!document.getElementById('retryLoad').hidden, 'Missing manual retry');
-    assert(overlay.getAttribute('aria-hidden') === 'false' && getComputedStyle(overlay).opacity === '1',
-      'Failed load exposed the incomplete scene');
+    assert(h.player.canMove() && h.player.position.y === 0, 'Failed destination interrupted or moved the player');
   } finally { h.stream.load = load; }
   document.getElementById('retryLoad').click();
   await wait(ready);
   checkVisible();
-  assert(!document.getElementById('scene').hasAttribute('aria-busy'), 'Successful retry left the scene busy');
+  assert(ready(), 'Successful retry left the scene busy');
   await go(1, first);
   return { visibleGroups, furnishingPixels, hiddenParentDetected: true, partialShellRecovered: true,
     transientFailureRecovered: true, persistentFailureAttempts: attempts, manualRetryRecovered: true };

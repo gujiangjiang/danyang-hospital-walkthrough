@@ -1128,14 +1128,14 @@ try {
         if(!button)return null;button.closest('details').open=true;button.scrollIntoView({block:'center'});const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
       })()`);
       assert.ok(point,'触屏房间目录缺少：'+name); await frames(50); await tap(point);
-      await evaluate(`new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();requestAnimationFrame(tick);}tick();})`);
+       await evaluate(`new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();requestAnimationFrame(tick);}tick();})`);
       assert.equal(await evaluate('document.getElementById("guide").open'),false,'触屏房间跳转失败：'+name);
     } else {
       assert.equal(await evaluate(`(async()=>{
         document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[${floor-1}].click();
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
         if(!button)return false;button.click();
-        await new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();requestAnimationFrame(tick);}tick();});
+         await new Promise(resolve=>{function tick(){if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();requestAnimationFrame(tick);}tick();});
         return true;
       })()`),true,'楼层地图房间不可用：'+name);
     }
@@ -1554,7 +1554,7 @@ try {
   const offline = await evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+25000;function check(){const button=document.getElementById('enter');if(button&&!button.disabled){button.click();return resolve(!document.getElementById('hud').hidden&&document.getElementById('scene').width>0)}if(performance.now()>end)return reject(new Error('Offline build did not initialize'));requestAnimationFrame(check)}check()})`);
   assert.equal(offline, true, 'Offline single-file build must initialize without a server');
   assert.equal(await evaluate('typeof window.__hospital'),'undefined','Production must not expose its development scene interface');
-  await evaluate(`window.__waitRoomJump=()=>new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open&&!document.getElementById('entryFade').classList.contains('loading'))return resolve();if(performance.now()>end)return reject(new Error('Room preparation timeout'));requestAnimationFrame(tick);}tick();})`);
+   await evaluate(`window.__waitRoomJump=()=>new Promise((resolve,reject)=>{const end=performance.now()+20000;function tick(){if(!document.getElementById('guide').open&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();if(performance.now()>end)return reject(new Error('Room preparation timeout'));requestAnimationFrame(tick);}tick();})`);
   await evaluate(`(${installReviewMapProbe.toString()})([-3.1,-2.75,70.4,49.9])`);
   offlineReview=true;
   const miniMapImage = () => evaluate('document.getElementById("miniCanvas").toDataURL()');

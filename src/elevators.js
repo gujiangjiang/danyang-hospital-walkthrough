@@ -189,7 +189,7 @@ class Car {
     return floor <= 3 && this.stops.includes(floor);
   }
 
-  update(dt, playerFloor, position, onArrival) {
+  update(dt, playerFloor, position, onArrival, canArrive = () => true) {
     const threshold = playerFloor === this.floor &&
       Math.hypot(position.x - this.x, position.z - this.z) < 1.08;
     switch (this.state) {
@@ -224,7 +224,7 @@ class Car {
         const q = this.time / this.duration;
         this.y = THREE.MathUtils.lerp(this.departure, floorElevation(this.stop), q * q * (3 - 2 * q));
         this.cabin.position.y = this.y;
-        if (q === 1) {
+        if (q === 1 && (!this.passenger || canArrive(this))) {
           this.floor = this.stop;
           this.state = 'opening';
           this.hold = 7.5;
@@ -258,6 +258,6 @@ export function createElevators(scene, floors, notify) {
       return { x, z, label: `呼叫 ${car.id} · ${car.name}`, car, type: 'lift', range: 1.8, targetHeight: 1.40 };
     }),
     inside: (floor, { x, z }) => cars.find(car => car.floor === floor && car.inside(x, z) && car.state !== 'travel'),
-    update: (dt, floor, position, onArrival) => cars.forEach(car => car.update(dt, floor, position, onArrival)),
+    update: (dt, floor, position, onArrival, canArrive) => cars.forEach(car => car.update(dt, floor, position, onArrival, canArrive)),
   };
 }

@@ -87,9 +87,8 @@ for (const mobile of [false, true]) {
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===name);
         if(!button)throw new Error('Missing offline room: '+name);button.click();
         await new Promise((resolve,reject)=>{const end=performance.now()+20000;function check(){
-          const overlay=document.getElementById('entryFade');
-          if(overlay.classList.contains('failed'))return reject(new Error('Offline room load failed: '+name));
-          if(!overlay.classList.contains('loading'))return resolve();
+          if(document.getElementById('streamStatus').dataset.state==='failed')return reject(new Error('Offline room load failed: '+name));
+          if(!document.getElementById('scene').hasAttribute('aria-busy'))return resolve();
           if(performance.now()>end)return reject(new Error('Offline room load timeout: '+name));
           requestAnimationFrame(check);}check();});
         views++;
