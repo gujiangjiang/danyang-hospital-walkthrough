@@ -21,6 +21,7 @@ try {
     const {checkDutyLayouts}=await load('duty_layouts'),{checkEquipmentRooms}=await load('equipment_rooms');
     const {checkScrubStations}=await load('scrub_stations'),{checkPrivateRestrooms}=await load('private_restrooms');
     const {checkServiceRooms}=await load('service_rooms'),{checkUltrasoundRest}=await load('ultrasound_rest');
+    const {checkReceptionFurniture}=await load('reception_furniture');
     const {checkWindowAssemblies}=await load('window_assemblies'),{checkColumnCladding}=await load('surfaces');
     const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
     const json=async file=>fetch('/src/'+file+'.json').then(r=>r.json());
@@ -32,6 +33,7 @@ try {
       privateRestrooms:checkPrivateRestrooms(h,THREE,await json('private-restrooms'),geometry.inPolygon),
       service:checkServiceRooms(h,THREE,await json('service-room-layouts'),geometry.inPolygon),
       ultrasoundRest:checkUltrasoundRest(h,THREE),windows:checkWindowAssemblies(h,THREE),
+      reception:checkReceptionFurniture(h,THREE),
       columns:checkColumnCladding(h,THREE,geometry.wallContinuity,stairs),
     };
   })()`);

@@ -18,7 +18,7 @@ import { clinicalCollision, finishEquipment, rounded } from './clinical-models.j
 import { furnishMeetingRoom } from './meeting-room.js';
 import { furnishInfusion } from './infusion-layout.js';
 import { furnishWardHandrails } from './ward-handrails.js';
-import { dressNurseStation } from './nurse-stations.js';
+import { dressNurseStation, furnishNurseStation } from './nurse-stations.js';
 import { eicuPendant } from './eicu-pendant.js';
 import { furnishServiceShafts } from './service-shafts.js';
 import dutyLayouts from './duty-room-layouts.json';
@@ -345,13 +345,7 @@ function furnishPediatrics({ group, place }, floor) {
 
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
-    // 原图护士站与 PM-固定家具：工作台长边及两端回折，保留内侧工位。
-    tracedWorktop(rig, [[24.56, 19.62, 26.24, 20.37], [24.56, 20.37, 25.36, 24.63],
-      [24.56, 24.63, 25.73, 24.93]], [[25.07, 21.07, W], [25.07, 23.22, W]],
-    null, true);
-    dressNurseStation(rig.group, floor, 'resuscitation');
-    placePrinter(rig.group, 'station-resuscitation', 25.82, 1.055, 19.995);
-    placePhone(rig.group, 'station-resuscitation', 24.95, 1.055, 19.995);
+    furnishNurseStation(rig, floor, 'resuscitation');
     tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
       [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
   } else if (floor.id === 2) {
@@ -364,18 +358,8 @@ function cadWorkplaces(rig, floor) {
     placePrinter(rig.group, 'station-infusion', 20.40, 1.055, 17.04);
     placePhone(rig.group, 'station-infusion', 20.42, 1.055, 18.20, E);
   } else {
-    // 建筑16：急诊病房与 EICU 两处护士站各自按原图转角和工位朝向。
-    tracedWorktop(rig, [[27.69, 8.009, 30.391, 8.759], [29.591, 8.759, 30.391, 14.491]],
-      [[28.76, 8.44, 0], [29.85, 9.50, E], [29.85, 11.65, E], [29.85, 13.74, E]],
-    null, true);
-    dressNurseStation(rig.group, floor, 'ward');
-    placePrinter(rig.group, 'station-ward', 30.04, 1.055, 8.38);
-    placePhone(rig.group, 'station-ward', 29.99, 1.055, 10.50, E);
-    tracedWorktop(rig, [[3.49, 22.48, 5.95, 23.24], [3.49, 23.24, 4.24, 27.46]],
-      [[3.98, 24.06, W], [3.98, 26.20, W]], null, true);
-    dressNurseStation(rig.group, floor, 'eicu');
-    placePrinter(rig.group, 'station-eicu', 5.25, 1.055, 22.86);
-    placePhone(rig.group, 'station-eicu', 4.55, 1.055, 22.86);
+    furnishNurseStation(rig, floor, 'ward');
+    furnishNurseStation(rig, floor, 'eicu');
   }
 }
 
@@ -422,14 +406,54 @@ function posterBank(signs, x, z, yaw, names) {
   });
 }
 
+function triageCounter() {
+  const group = new THREE.Group();
+  group.name = '预检分诊 · 双层工作台';
+  const width = 4.03, worktop = .75, ledge = .96;
+  rounded(group, MAT.corian, 0, worktop - .0225, -.093, width, .045, .608, .035);
+  rounded(group, MAT.corian, 0, ledge - .025, .244, width, .050, .308, .035);
+  block(group, finish.quartz, 0, (worktop + ledge - .05) / 2, .125, width - .09, ledge - .05 - worktop, .046);
+  rounded(group, finish.greige, 0, .513, .334, width - .10, .802, .060, .015);
+  rounded(group, finish.clay, 0, .862, .369, width - .14, .063, .017, .008);
+  block(group, finish.skirting, 0, .061, .331, width - .16, .122, .067);
+  for (const x of [-1.949, 1.949]) rounded(group, finish.quartz, x, .455, -.002, .066, .91, .738, .018);
+  rounded(group, finish.quartz, 0, (worktop - .045) / 2, -.069, .055, worktop - .045, .465, .012);
+  sign(group, 0, .56, .382, 0, 1.58, .25, '预检分诊', '', { kind: 'room', theme: 'emergency' });
+
+  for (const x of [-.75, .75]) {
+    onObject(group, prop.computer({ scale: .84 }), x, worktop, -.085, Math.PI);
+    onObject(group, prop.officeChair(), x, 0, -.70);
+  }
+  placePhone(group, 'counter-预检分诊-1', -.30, worktop, -.18, Math.PI);
+  return finishEquipment(group);
+}
+
 function triageBackdrop() {
   const group = new THREE.Group();
-  block(group, finish.quartz, 0, 1.48, -.040, 3.23, 2.62, .077);
-  for (const side of [-1, 1]) block(group, finish.panel, side * 1.49, .13, -.043, .15, .26, .22);
-  for (let i = 0; i < 23; i++) block(group, MAT.wood, (i - 11) * .133, 1.52, .023, .035, 2.42, .045);
-  onObject(group, prop.hospitalLogo(), -1.30, 2.31, .12);
-  sign(group, .19, 2.31, .080, 0, 2.45, .59, '丹阳市人民医院', '急诊部 · 预检分诊', { theme: 'emergency', kind: 'tall' });
-  onObject(group, prop.tvDisplay({ w: 1.12, title: '急诊叫号', sub: '请在候诊区等候' }), .64, 1.60, .092);
+  group.name = '预检分诊 · 采光背景墙';
+  // 建筑14：装饰墙开口对准后方原外窗，院牌和叫号屏固定在实墙部分。
+  const width = 3.23, sill = .87, head = 2.54, top = 2.99;
+  const left = -1.37, right = .645;
+  const jambHeight = head - sill, jambY = (sill + head) / 2;
+  const pierX = (right + width / 2) / 2;
+  block(group, finish.quartz, 0, (sill + .08) / 2, 0, width, sill - .08, .10);
+  block(group, finish.skirting, 0, .04, 0, width - .026, .08, .083);
+  block(group, finish.quartz, 0, (top + head) / 2, 0, width, top - head, .10);
+  block(group, finish.quartz, (left - width / 2) / 2, jambY, 0, left + width / 2, jambHeight, .10);
+  block(group, finish.quartz, pierX, jambY, 0, width / 2 - right, jambHeight, .10);
+
+  const openingWidth = right - left, openingX = (left + right) / 2;
+  block(group, MAT.corian, openingX, sill + .016, 0, openingWidth, .032, .174);
+  block(group, finish.frame, openingX, head - .013, 0, openingWidth, .026, .108);
+  for (const x of [left + .013, right - .013])
+    block(group, finish.frame, x, (sill + .032 + head - .026) / 2, 0, .026, jambHeight - .058, .108);
+  for (let i = 0; i < 25; i++) block(group, MAT.wood, (i - 12) * .127, .470, .057, .036, .748, .023);
+  for (const x of [-1.511, -1.42, .715, .82, 1.443, 1.548])
+    block(group, MAT.wood, x, jambY, .057, .031, jambHeight, .023);
+
+  onObject(group, prop.hospitalLogo(), -1.30, 2.761, .081).scale.setScalar(.64);
+  sign(group, .19, 2.761, .065, 0, 2.37, .375, '丹阳市人民医院', '急诊部 · 预检分诊', { theme: 'emergency', kind: 'tall' });
+  onObject(group, prop.tvDisplay({ w: .84, title: '急诊叫号', sub: '请在候诊区等候' }), pierX, 1.65, .088);
   return group;
 }
 
@@ -445,8 +469,9 @@ function showcase(rig, floor, taskPanels) {
     back: back || { title: floor.id === 1 ? '急救大厅 · 出入口' : '电梯 · 楼层导览', sub: 'LIFT / EXIT', arrow: 'arrow-up' },
   });
   if (floor.id === 1) {
-    fixed(() => counter(3.93, '预检分诊', 'emergency'), 24.41, 41.18, -2.32, [4.14, .85]);
-    fixed(triageBackdrop, 25.40, 42.10, -2.32, [3.23, .16]);
+    const triageYaw = -3 * Math.PI / 4;
+    fixed(triageCounter, 24.41, 41.18, triageYaw, [4.14, .85]);
+    fixed(triageBackdrop, 25.40, 42.10, triageYaw, [3.23, .18]);
     // Centre the board on the M2421 entrance axis (x = 17.157), so its
     // complete single-line message is visible immediately after entering.
     signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {
