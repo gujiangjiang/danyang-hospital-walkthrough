@@ -1,21 +1,28 @@
 export function checkOfficeDevices(h, THREE, inPolygon) {
   const result = { printers: 0, supportRays: 0, separationChecks: 0, inventory: [], phones: 0,
     phoneSupportRays: 0, phoneSeparationChecks: 0, phoneInventory: [] };
-  const required = new Set([
-    ...['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '清创室', '急诊创伤科', '急诊综合科', '超声科']
-      .map(name => `clinic-${name}-1`), 'clinic-急诊综合科-2', 'pediatrics-west', 'pediatrics-east',
+  const clinicWorkstations = ['急诊妇科', '心电图室', '急诊口腔科', '胸痛卒中', '急诊眼科', '急诊耳鼻喉科', '清创室', '急诊创伤科', '急诊综合科', '超声科']
+    .map(name => `clinic-${name}-1`);
+  const requiredPrinters = new Set([
+    ...clinicWorkstations, 'clinic-急诊综合科-2', 'pediatrics-west', 'pediatrics-east',
     'station-resuscitation', 'station-infusion', 'station-ward', 'station-eicu', 'cashier-accessible', 'cashier-main',
-    'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office',
+    'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office', 'counter-导医',
   ]);
-  const sharedPhones = ['shared-office', 'clinic-急诊综合科-2', 'pediatrics-east', 'cashier-accessible'];
-  const requiredPhones = new Set([...required].filter(id => !sharedPhones.includes(id)));
-  for (const id of ['office-physicians-1', 'office-eicu-office-1', 'counter-预检分诊-1', 'counter-采样-1'])
-    requiredPhones.add(id);
+  // The surgical consultation room now has the CAD table and four stools.
+  // Its former generic workstation is absent from the current phone inventory.
+  const phoneLocations = {
+    1: [...clinicWorkstations, 'station-resuscitation', 'cashier-main', 'counter-预检分诊-1', 'counter-导医',
+      'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report'],
+    2: ['pediatrics-west', 'station-infusion', 'counter-采样-1', 'counter-护士站-1',
+      'office-lab-office-north-1', 'office-lab-office-south-1'],
+    3: ['station-ward', 'station-eicu', 'office-director-1', 'office-physicians-1', 'office-eicu-office-1'],
+  };
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
     const devices = [], computers = [], phones = [];
     const phoneSpaces = new Map();
+    const requiredPhones = new Set(phoneLocations[b.floor.id]);
     b.group.traverse(o => {
       if (o.userData.desktopPrinter) devices.push(o);
       if (o.userData.desktopComputer) computers.push(o);
@@ -23,7 +30,7 @@ export function checkOfficeDevices(h, THREE, inPolygon) {
     });
     for (const item of devices) {
       const { id, placement } = item.userData.desktopPrinter, pos = item.getWorldPosition(new THREE.Vector3());
-      required.delete(id);
+      assert(requiredPrinters.delete(id), `计划外或重复的打印机：${id}`);
       const inverse = item.matrixWorld.clone().invert();
       for (const x of [-.22, .22]) for (const z of [-.14, .14]) {
         const from = item.localToWorld(new THREE.Vector3(x, .015, z));
@@ -52,7 +59,7 @@ export function checkOfficeDevices(h, THREE, inPolygon) {
     }
     for (const phone of phones) {
       const { id } = phone.userData.deskPhone, pos = phone.getWorldPosition(new THREE.Vector3());
-      requiredPhones.delete(id);
+      assert(requiredPhones.delete(id), `${b.floor.id}F 计划外或重复的固定电话：${id}`);
       const room = b.floor.rooms.findIndex(poly => inPolygon(poly, pos.x, pos.z));
       // Cashier and sampling phones sit on fitted counters outside the extracted room polygons.
       const space = room >= 0 ? `room-${room}` : id.startsWith('cashier-') ? 'cashier'
@@ -86,9 +93,8 @@ export function checkOfficeDevices(h, THREE, inPolygon) {
       result.phones++;
       result.phoneInventory.push({ floor: b.floor.id, id, space, at: pos.toArray().map(n => +n.toFixed(4)) });
     }
-    assert(phones.length === [17, 7, 5][b.floor.id - 1], '各层固定电话数量应为17、7、5台：' + b.floor.id);
+    assert(requiredPhones.size === 0, `${b.floor.id}F 缺少固定电话：${[...requiredPhones].join('、')}`);
   }
-  assert(required.size === 0, '缺少要求区域的打印机：' + [...required].join(', '));
-  assert(requiredPhones.size === 0, '缺少要求区域的固定电话：' + [...requiredPhones].join(', '));
+  assert(requiredPrinters.size === 0, `缺少要求区域的打印机：${[...requiredPrinters].join('、')}`);
   return result;
 }
