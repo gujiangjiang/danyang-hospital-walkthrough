@@ -3,6 +3,20 @@ const WEST = Math.PI / 2, EAST = -WEST;
 // Building 16 bed centres and head directions. Room/bed identifiers are a
 // furnishing preview, shared by room names, door signs and bedside displays.
 const rows = (x, yaw, zs, cabinetSide = 1) => zs.map(z => ({ x, z, yaw, cabinetSide }));
+
+// Beds on the same headwall and facing the same way form one visual row.
+// Opposite rows in a room keep their own cabinet-side choice.
+export function wardBedRows(room) {
+  const groups = new Map();
+  for (const bed of room.beds) {
+    const wall = bed.x * Math.sin(bed.yaw) + bed.z * Math.cos(bed.yaw);
+    const key = `${bed.yaw.toFixed(4)}/${wall.toFixed(2)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(bed);
+  }
+  return [...groups.values()];
+}
+
 export const WARD_ROOMS = [
   { code: '301', door: [19.344, 5.700], beds: rows(17.93, WEST, [2.49, 4.14]) },
   { code: '302', door: [21.4525, 5.700], beds: rows(22.92, EAST, [2.49, 4.14]) },
@@ -24,7 +38,9 @@ export const WARD_ROOMS = [
   { code: '313', door: [46.518, 16.800], beds: rows(48.02, EAST, [19.45, 21.68]) },
   { code: '314', door: [44.6805, 16.800], beds: rows(43.12, WEST, [18.27, 19.96, 21.64]) },
   { code: '315', door: [39.319, 16.800], beds: rows(40.90, EAST, [18.27, 19.96, 21.64]) },
-  { code: '316', door: [37.488, 16.800], beds: rows(35.93, WEST, [18.01, 19.78, 21.45]) },
+  // The entrance already shifts 316-01 south. Shift the middle bed 150 mm
+  // south to balance both gaps for full-size cabinets on one side of the row.
+  { code: '316', door: [37.488, 16.800], beds: rows(35.93, WEST, [18.01, 19.93, 21.45]) },
   { code: '317', door: [33.879, 16.800], beds: rows(32.28, WEST, [18.27, 19.96, 21.64]) },
   { code: '318', door: [27.5995, 16.800], beds: [...rows(25.13, WEST, [18.81, 20.93]), ...rows(30.14, EAST, [18.27, 19.96, 21.64])] },
 ].map(room => ({ ...room, title: room.code + '房', beds: room.beds.map((bed, index) => ({ ...bed,

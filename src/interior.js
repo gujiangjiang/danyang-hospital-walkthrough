@@ -47,7 +47,7 @@ import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallR
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 import { furnishWardStorage, wardStorageBounds } from './ward-storage.js';
 import { furnishBathroomFinishes, furnishWardBathrooms } from './ward-bathrooms.js';
-import { mountBedsideCabinet } from './bedside-cabinet.js';
+import { mountBedsideCabinet, mountWardBedsideCabinets } from './bedside-cabinet.js';
 import { toiletGrabRails } from './seated-toilet.js';
 import { reusableModel } from './resources.js';
 
@@ -626,10 +626,7 @@ function showcase(rig, floor, taskPanels) {
           }
           mountWardHeadwall(r, run);
         }
-        for (const info of room.beds) {
-          const bed = r.group.children.find(o => o.userData.patientBed?.room === room.code && o.userData.patientBed.number === info.number);
-          mountBedsideCabinet(r, floor, bed, info);
-        }
+        mountWardBedsideCabinets(r, floor, room);
         furnishWardStorage(r, floor, room.code);
       });
     }

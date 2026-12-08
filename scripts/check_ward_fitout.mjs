@@ -2,7 +2,7 @@ export async function checkWardStorage(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon, rectangle } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
-  const { WARD_ROOMS } = await import('/src/ward-layout.js');
+  const { WARD_ROOMS, wardBedRows } = await import('/src/ward-layout.js');
   const layouts = (await import('/src/ward-storage.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], cabinets = [], heads = [], beds = [], bedside = [];
@@ -14,7 +14,7 @@ export async function checkWardStorage(h) {
     if (o.userData.patientBed) beds.push(o);
     if (o.userData.bedsideCabinet?.room) bedside.push(o);
   });
-  const result = { banks: 0, bays: 0, rooms: 0, lowBanks: 0, boundarySamples: 0, wallSamples: 0, fronts: 0, bedside: 0 };
+  const result = { banks: 0, bays: 0, rooms: 0, lowBanks: 0, boundarySamples: 0, wallSamples: 0, fronts: 0, bedside: 0, cabinetRows: [] };
   assert(cabinets.length === layouts.length, '原图病房柜列缺失或重复');
   for (const layout of layouts) {
     const bank = cabinets.filter(o => o.userData.wardStorage.id === layout.id);
@@ -65,6 +65,18 @@ export async function checkWardStorage(h) {
         if (mesh.isMesh) assert(!new T.Box3().setFromObject(mesh).intersectsBox(box), '床头柜与设备带相交：' + item.name);
       });
       result.bedside++;
+    }
+    for (const row of wardBedRows(room)) {
+      const placements = row.map(info => {
+        const bed = beds.find(o => o.userData.patientBed?.room === room.code && o.userData.patientBed.number === info.number);
+        const cabinet = items.find(o => o.userData.bedsideCabinet.number === info.number);
+        const dx = cabinet.position.x - bed.position.x, dz = cabinet.position.z - bed.position.z;
+        const offset = dx * Math.cos(bed.rotation.y) - dz * Math.sin(bed.rotation.y);
+        assert(Math.abs(Math.abs(offset) - .745) < .001, '床头柜须位于所属床位侧边：' + cabinet.name);
+        return { number: info.number, side: Math.sign(offset) };
+      });
+      assert(new Set(placements.map(o => o.side)).size === 1, '同排床头柜不得逐床换边：' + room.code);
+      result.cabinetRows.push({ room: room.code, beds: placements.map(o => o.number), side: placements[0].side });
     }
   }
   assert(result.bedside === 46, '46张普通病床均须配置新床头柜');
