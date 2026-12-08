@@ -3,14 +3,13 @@ import { MAT } from '../../../../render/materials/palette.js';
 import { cylinder, rounded, tube } from '../../../../render/geometry/component-primitives.js';
 import { component, finishEquipment } from '../../../../render/geometry/finish-model.js';
 import { reusableModel } from '../../../../render/resources.js';
-import { gasOutlet, powerOutlet } from '../service-outlets.js';
+import { gasOutlet } from '../service-outlets.js';
+import { pendantServiceColumn, pendantTray } from './bedside-pendant-parts.js';
 import { hook } from '../infusion/iv-bag.js';
 import { infusionPump } from '../infusion/infusion-pump.js';
 import { patientMonitor } from '../monitoring/patient-monitor.js';
 import { ventilator } from '../surgery/ventilator.js';
 
-const COLUMN_DEPTH = .196;
-const TRAY_Z = .257;
 const RIGHT_BOTTOM = 1.06;
 const RIGHT_IV_TOP = 2.30;
 const IV_CAP_HEIGHT = .030;
@@ -44,22 +43,20 @@ function buildBranch({ side, top, columnX, width, supports }) {
   branch.userData.criticalCareBranch = left ? 'left' : 'right';
   const bottom = left ? 1.11 : RIGHT_BOTTOM;
   const columnTop = left ? top - .04 : 2.11;
-  const column = new THREE.Group();
-  rounded(column, MAT.plasticWhite, columnX, (bottom + columnTop) / 2, 0,
-    width, columnTop - bottom, COLUMN_DEPTH, .028);
-  for (const y of [bottom + .009, columnTop])
-    rounded(column, MAT.plasticDark, columnX, y, 0, width + .016, .038, COLUMN_DEPTH + .016, .015);
-  addColumnOutlets(column, columnX, width, side);
-  branch.add(component(column, '三面气电接口立柱'));
+  const column = pendantServiceColumn({ side, width, bottom, top: columnTop,
+    frontSockets: left ? [1.978, 1.477, 1.37] : [1.956, 1.608, 1.284] });
+  column.position.x = columnX;
+  branch.add(column);
 
   if (left) {
     rounded(branch, MAT.plasticGrey, 0, top - .022, 0, .20, .049, .18, .015);
     for (const x of supports)
       rounded(branch, MAT.aluminium, x, 1.576, .099, .015, .856, .014, .004);
-    addTray(branch, '输液泵托盘', .032, 1.19, .48, supports, infusionPump());
     const breathing = ventilator({ mount: 'shelf' });
     breathing.scale.setScalar(.90);
-    addTray(branch, '呼吸机托盘', .032, 1.61, .48, supports, breathing);
+    const tray = { x: .032, width: .48, supports };
+    branch.add(pendantTray('输液泵托盘', { ...tray, y: 1.19, device: infusionPump() }),
+      pendantTray('呼吸机托盘', { ...tray, y: 1.61, device: breathing }));
     addSuctionBottle(branch);
     addIvStand(branch, width / 2, .203, 2.20);
   } else {
@@ -68,53 +65,16 @@ function buildBranch({ side, top, columnX, width, supports }) {
       rounded(branch, MAT.plasticDark, x, top - .039, 0, .038, .093, .192, .018);
     rounded(branch, MAT.plasticWhite, supports[0], 1.59, .022, .052, 1.06, .134, .017);
     rounded(branch, MAT.aluminium, supports[0], 1.59, .090, .020, 1.02, .014, .004);
-    addTray(branch, '下层置物工作台', 0, 1.13, .47, supports);
-    addTray(branch, '中层置物工作台', 0, 1.44, .47, supports);
+    const tray = { width: .47, supports };
     const monitor = patientMonitor({ mount: 'shelf' });
     monitor.name = '监护仪';
     monitor.position.y = .21;
-    addTray(branch, '监护仪托盘', 0, 1.77, .47, supports, monitor);
+    branch.add(pendantTray('下层置物工作台', { ...tray, y: 1.13 }),
+      pendantTray('中层置物工作台', { ...tray, y: 1.44 }),
+      pendantTray('监护仪托盘', { ...tray, y: 1.77, device: monitor }));
     addIvStand(branch, supports[0] - .026, -.267, RIGHT_IV_TOP);
   }
   return finishEquipment(branch);
-}
-
-function addColumnOutlets(column, x, width, side) {
-  const front = side === -1 ? [1.978, 1.477, 1.37] : [1.956, 1.608, 1.284];
-  for (const y of front) {
-    const socket = powerOutlet();
-    socket.position.set(x, y, COLUMN_DEPTH / 2);
-    column.add(socket);
-  }
-  for (const [kind, y] of [['oxygen', 1.912], ['suction', 1.707], ['air', 1.526]]) {
-    const port = gasOutlet(kind);
-    port.position.set(x - side * width / 2, y, .026);
-    port.rotation.y = -side * Math.PI / 2;
-    column.add(port);
-  }
-  for (const y of [1.916, 1.757, 1.414, 1.244]) {
-    const socket = powerOutlet();
-    socket.position.set(x + side * width / 2, y, .026);
-    socket.rotation.y = side * Math.PI / 2;
-    column.add(socket);
-  }
-}
-
-function addTray(branch, name, x, y, width, supports, device) {
-  const tray = new THREE.Group();
-  tray.position.set(x, y, TRAY_Z);
-  rounded(tray, MAT.plasticWhite, 0, -.017, 0, width, .034, .346, .013);
-  rounded(tray, MAT.aluminium, 0, -.020, .157, width - .070, .024, .030, .008);
-  for (const side of [-1, 1]) {
-    rounded(tray, MAT.plasticGrey, side * (width / 2 - .012), 0, -.012, .018, .015, .258, .005);
-    rounded(tray, MAT.plasticDark, side * (width / 2 - .025), -.015, .148, .062, .041, .057, .013);
-  }
-  for (const at of supports) {
-    rounded(tray, MAT.plasticGrey, at - x, -.034, -.166, .043, .101, .061, .010);
-    rounded(tray, MAT.aluminium, at - x, -.040, -.109, .044, .034, .144, .009);
-  }
-  branch.add(component(tray, name, 'pendantTray'));
-  if (device) tray.add(finishEquipment(device));
 }
 
 function addIvStand(branch, mountX, poleX, top) {

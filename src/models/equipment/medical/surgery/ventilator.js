@@ -5,7 +5,7 @@ import { panelMaterial } from '../../../../render/screens/equipment-panel.js';
 import { screen } from '../../../displays/equipment-screen.js';
 import { wheels } from '../../mobility/caster-base.js';
 
-export function ventilator({ mount = 'cart' } = {}) {
+export function ventilator({ mount = 'cart', showCircuit = true } = {}) {
   const g = new THREE.Group(); g.name = '呼吸机';
   const shelf = mount === 'shelf';
   if (mount === 'cart') {
@@ -18,8 +18,10 @@ export function ventilator({ mount = 'cart' } = {}) {
     panelMaterial('呼吸支持', ['压力 / 流速 / 容量', '待机   回路自检']), '呼吸机 · 控制屏');
   if (shelf) {
     rounded(g, MAT.plasticGrey, 0, .026, .018, .40, .052, .29, .014);
-    cylinder(g, MAT.glass, .164, .111, .105, .037, .124);
-    tube(g, [[.150, .228, .075], [.204, .203, .132], [.209, .139, .142], [.174, .119, .115]], .012, MAT.plasticGrey);
+    if (showCircuit) {
+      cylinder(g, MAT.glass, .164, .111, .105, .037, .124);
+      tube(g, [[.150, .228, .075], [.204, .203, .132], [.209, .139, .142], [.174, .119, .115]], .012, MAT.plasticGrey);
+    }
     return g;
   }
   link(g, [0, mount === 'cart' ? .15 : .98, 0], [0, 1.18, 0], .055, .07, MAT.aluminium);
