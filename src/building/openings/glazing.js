@@ -8,6 +8,7 @@ import { bordersStair } from '../vertical/stair-enclosure.js';
 import { buildPharmacyWindow } from '../../spaces/pharmacy/assemble.js';
 import { buildSamplingWindow } from '../../spaces/laboratory/assemble.js';
 import { windowFrame, windowProfile } from './window-assemblies.js';
+import { windowFrameMiters } from './frame-miters.js';
 import { bordersLobby } from '../structure/lobby-enclosure.js';
 import { ceilingHeight } from '../ceilings/height-at.js';
 import { openingFootprint, cladOpening } from './opening-returns.js';
@@ -17,6 +18,7 @@ export function* glazing(group, floor, collision, incremental = false) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const jambs = floor.walls.flat(2);
+  const miters = windowFrameMiters(floor);
   for (const joint of floor.glazingJoints ?? []) {
     const edge = span(joint.a, joint.b);
     const ends = [joint.a, joint.b].map((point, index) => {
@@ -83,7 +85,7 @@ export function* glazing(group, floor, collision, incremental = false) {
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
       w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
-      { kind: 'window', index, a: w.a, b: w.b, glassThickness,
+      { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miters.get(w),
         count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
         fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
           : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });

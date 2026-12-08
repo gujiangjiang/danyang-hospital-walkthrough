@@ -7,7 +7,8 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   const { clinicalOpening } = await import('../../../../src/building/clinical/layout.js');
   const { doorDesign, doorRoom } = await import('../../../../src/building/openings/door-specs.js');
   const { finish } = await import('../../../../src/render/materials/finishes.js');
-  const counts = { doors: 0, windows: 0, glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0 };
+  const counts = { doors: 0, windows: 0, samplingWindows: 0, miteredEnds: 0,
+    glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = (root, material) => {
     const result = []; root.traverse(o => { if (o.isMesh && o.material === material) result.push(o); }); return result;
@@ -54,17 +55,47 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
       }
       counts.doors++;
     }
+    let samplingWindows = 0, miteredEnds = 0;
     b.group.traverse(glass => {
-      if (glass.userData.architecturalGlass) {
+      const kind = glass.userData.architecturalGlass?.kind;
+      if (kind === 'window' || kind === 'partition') {
         const frame = glass.parent.userData.glazingAssembly, width = glass.scale.x + .04;
+        if (!frame) throw new Error(`${b.floor.id}F 缺少窗框总成：${glass.name}`);
+        const corner = frame.miter?.start ?? frame.miter?.end;
+        if (corner) miteredEnds++;
+        const along = new THREE.Vector3(1, 0, 0).transformDirection(glass.matrixWorld);
         for (const side of [-1, 1]) for (const end of [-1, 1]) for (const inset of [-1, 1]) for (const face of [-1, 1]) {
-          const at = glass.localToWorld(new THREE.Vector3((side * (width / 2 + inset * .0101)) / glass.scale.x,
-            ((end < 0 ? frame.low + .0231 : frame.high - .0221) - glass.position.y) / glass.scale.y,
-            face * frame.frameDepth / 2));
+          const y = end < 0 ? frame.low + .0231 : frame.high - .0221;
+          const joint = (side < 0 ? frame.miter?.start : frame.miter?.end)?.[face < 0 ? 0 : 1];
+          const at = joint
+            ? glass.parent.localToWorld(new THREE.Vector3(joint[0], y, joint[1]))
+              .addScaledVector(along, -side * (inset < 0 ? .0031 : .0171))
+            : glass.localToWorld(new THREE.Vector3((side * (width / 2 + inset * .0101)) / glass.scale.x,
+              (y - glass.position.y) / glass.scale.y, face * frame.frameDepth / 2));
           surface(windowFrames, at, glass.getWorldDirection(new THREE.Vector3()).multiplyScalar(face),
             `${b.floor.id}F/窗/${frame.index}/${side},${end},${inset},${face}`);
+          if (joint && inset < 0) {
+            // Verify the exposed post also reaches the same corner line.
+            at.y = b.floor.y + (end < 0 ? frame.low + .14 : frame.high - .13);
+            surface(windowFrames, at, glass.getWorldDirection(new THREE.Vector3()).multiplyScalar(face),
+              `${b.floor.id}F/斜拼竖框/${frame.index}/${side},${end},${face}`);
+          }
         }
         counts.windows++;
+      }
+      if (kind === 'sampling') {
+        const bay = glass.parent, window = bay.userData.samplingWindow;
+        if (!window) throw new Error('缺少采血窗的专用框体');
+        // The upper glass half has rails inset between deeper outer jambs.
+        const height = [window.glassBottom + .015, glass.position.y + glass.scale.y / 2 + .015];
+        for (const side of [-1, 1]) for (const y of height) for (const face of [-1, 1]) {
+          for (const [offset, depth] of [[-.0121, .0305], [.0265, .0345]]) {
+            const at = bay.localToWorld(new THREE.Vector3(side * (glass.scale.x / 2 + offset), y, face * depth));
+            surface(windowFrames, at, new THREE.Vector3(0, 0, face).transformDirection(bay.matrixWorld),
+              `${b.floor.id}F/采血窗/${window.number}/${side},${y},${face}`);
+          }
+        }
+        samplingWindows++;
       }
       if (glass.userData.doorGlass === 'leaf') {
         const leaf = glass.parent, width = glass.scale.x + .072, height = glass.scale.y + .095;
@@ -75,6 +106,11 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
         counts.glazedLeaves++;
       }
     });
+    if (samplingWindows !== b.floor.windows.filter(w => w.type === 'sampling').length
+      || miteredEnds !== b.floor.windows.filter(w => w.frameCorner).length)
+      throw new Error(`${b.floor.id}F 采血窗或斜拼框检查覆盖不完整`);
+    counts.samplingWindows += samplingWindows;
+    counts.miteredEnds += miteredEnds;
   }
   if (!structure) return counts;
   h.scene.traverse(door => {

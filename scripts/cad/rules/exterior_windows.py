@@ -87,9 +87,13 @@ def restore_exterior_windows(floor, page, metres):
     if floor['id'] == 2:
         # 建筑15 CURTWALL17938–17941: the four sloping faces join the
         # already recovered 900 mm-sill injection-room screen at its west end.
+        straight, = [w for w in floor['windows'] if w['type'] == 'glass'
+                     and any('CURTWALL17945–17948' in note for note in w['evidence'])]
+        straight['frameCorner'] = {'id': 'injection-west', 'end': 'a'}
         merged.append(dict(a=(11.3538, 17.2254), b=(11.8448, 16.7386), depth=.1814,
-                           frameDepth=.0605, low=.9, type='glass', outside=True,
-                           evidence=['建筑15', '注射间900mm窗台玻璃连续斜回折；CURTWALL17938–17941']))
+                            frameDepth=.0605, low=.9, type='glass', outside=True,
+                            frameCorner={'id': 'injection-west', 'end': 'b'},
+                            evidence=['建筑15', '注射间900mm窗台玻璃连续斜回折；CURTWALL17938–17941']))
 
     open_windows = [w for w in merged if not w.get('radiationProtection')]
     patches = [LineString([w['a'], w['b']]).buffer(w['depth'] / 2 + .004, cap_style=2) for w in open_windows]

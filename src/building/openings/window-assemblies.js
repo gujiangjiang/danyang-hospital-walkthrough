@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { finish } from '../../render/materials/finishes.js';
-import { block, onSpan, pane } from '../../render/geometry/mesh-primitives.js';
+import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitives.js';
 import { span } from '../../scene/spatial/polygons.js';
 import { clinicalOpening } from '../clinical/layout.js';
 import { lobbyWindowReveal } from '../structure/lobby-enclosure.js';
@@ -31,6 +31,15 @@ export function windowProfile(floor, window) {
       && window.evidence?.some(note => /^(CT|DR|DSA) 防护观察窗$/.test(note)) };
 }
 
+function frameCrossSection(edge, along, depth) {
+  return [-1, 1].map(side => [edge.x + edge.dx * along - edge.dz * side * depth / 2,
+    edge.z + edge.dz * along + edge.dx * side * depth / 2]);
+}
+
+function frameSegment(group, start, end, low, high) {
+  prism(group, [[start[0], end[0], end[1], start[1]]], low, high, finish.frame);
+}
+
 // One optical surface avoids double blending and widely separated reflections.
 // The compact profile and glazing seals show the composite unit's edge depth.
 export function windowFrame(parent, edge, low, high, frameDepth, material, options = {}) {
@@ -41,13 +50,23 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
     low, high, frameDepth, glassThickness: thickness, divisions: count };
   const bottom = low + .046, top = high - .045, clearHeight = top - bottom;
   const cap = { ...edge, length: edge.length + .043 };
-  onSpan(group, finish.frame, cap, low, bottom, frameDepth);
-  onSpan(group, finish.frame, cap, top, high, frameDepth);
+  const { miter } = options;
+  const section = along => frameCrossSection(edge, along, frameDepth);
+  if (miter) {
+    const start = miter.start ?? section(-cap.length / 2), end = miter.end ?? section(cap.length / 2);
+    frameSegment(group, start, end, low, bottom);
+    frameSegment(group, start, end, top, high);
+  } else {
+    onSpan(group, finish.frame, cap, low, bottom, frameDepth);
+    onSpan(group, finish.frame, cap, top, high, frameDepth);
+  }
   for (const y of [bottom + .003, top - .003])
     onSpan(group, finish.glazingSeal, { ...edge, length: edge.length - .043 }, y - .003, y + .003, thickness + .004);
   for (let i = 0; i <= count; i++) {
     const shift = (i / count - .5) * edge.length;
-    block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
+    if (i === 0 && miter?.start) frameSegment(group, miter.start, section(shift + .0215), bottom, top);
+    else if (i === count && miter?.end) frameSegment(group, section(shift - .0215), miter.end, bottom, top);
+    else block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
       edge.z + edge.dz * shift, .043, clearHeight, frameDepth, edge.yaw);
     for (const side of i === 0 ? [1] : i === count ? [-1] : [-1, 1]) {
       const along = shift + side * .023;

@@ -378,8 +378,10 @@ export function checkCourtyardWindows(h, THREE) {
       counts.solidSamples++;
     }
   }
-  assert(counts.bays === 29 && counts.innerFireWindows === 18 && counts.throughSamples === 522,
-    'Courtyard window coverage is incomplete');
+  // The recovered diagonal end of the 2F injection-room screen is also
+  // inside these courtyard bounds and must pass the same opening probes.
+  assert(counts.bays === 30 && counts.innerFireWindows === 18 && counts.throughSamples === 540,
+    'Courtyard window coverage is incomplete: ' + JSON.stringify(counts));
   return counts;
 }
 

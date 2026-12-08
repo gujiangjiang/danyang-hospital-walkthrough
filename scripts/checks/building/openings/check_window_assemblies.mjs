@@ -129,8 +129,7 @@ export function checkWindowAssemblies(h, THREE) {
       counts.clearWindowEndRays++;
     }
   }
-  // 182 reviewed spans minus the five service windows; includes the restored
-  // exterior frames, with the old overlapping waiting-hall preview removed.
-  assert(counts.windows === 177 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
+  // 202 current spans include the ward-side glazing and five service windows.
+  assert(counts.windows === 197 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
   return counts;
 }

@@ -46,7 +46,9 @@ export function buildFloorEnvelope(floor) {
   buildTerraceRoofs(envelope, floor);
   buildColonnade(envelope, floor, collision);
   lobbySpandrel(envelope, floor);
-  glazing(envelope, { ...floor, windows: floor.windows.filter(window => window.outside || window.lobbyWindow), glazingJoints: [] }, new CollisionMap(floor.slab)).next();
+  const facadeCorners = new Set(floor.windows.filter(w => w.outside && w.frameCorner).map(w => w.frameCorner.id));
+  const windows = floor.windows.filter(w => w.outside || w.lobbyWindow || facadeCorners.has(w.frameCorner?.id));
+  glazing(envelope, { ...floor, windows, glazingJoints: [] }, new CollisionMap(floor.slab)).next();
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
     const lobby = bordersLobby(floor, [rectangle(edge.x, edge.z, edge.length, item.depth || .18, edge.yaw)]);
