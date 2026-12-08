@@ -167,5 +167,66 @@ export function checkReceptionFurniture(h, THREE) {
     && axle.min.x > bounds.min.x + .02 && axle.max.x < bounds.max.x - .02, '轮椅后轴须收在后轮内，轮胎须落地');
   for (const b of h.built) b.group.traverse(o => { if (o.name === '轮椅') result.wheelchairs++; });
   assert(result.wheelchairs === 3, '原轮椅停放点须使用修正后的模型');
+  result.guideCounter = checkGuideCounter(h, THREE);
+  return result;
+}
+
+export function checkGuideCounter(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const scene = h.built[0].group, counter = scene.getObjectByName('导医 · 圆角高低工作台');
+  assert(counter, '导医台未加载'); h.scene.updateMatrixWorld(true);
+  const result = { cornerRays: 0, itemSupports: 0, kneePaths: 0, travelSamples: 0 };
+  const ray = (point, direction, distance, root = counter) => new THREE.Raycaster(
+    counter.localToWorld(vec(...point)), vec(...direction).transformDirection(counter.matrixWorld), 0, distance)
+    .intersectObject(root, true).filter(hit => !hit.object.material.transparent);
+  const heightAt = (x, z) => ray([x, 1.3, z], [0, -1, 0], 1.4)[0]?.point.y;
+  for (const x of [.5, 2.95, 4.15]) {
+    assert(Math.abs(heightAt(x, -.12) - .96) < .002 && Math.abs(heightAt(x, -.60) - .75) < .002,
+      '导医台高低两层台面须有实际可使用的水平面');
+  }
+  // Sample actual surfaces through the CAD bend, including trim and plinth.
+  for (let i = 0; i <= 16; i++) {
+    const angle = i * Math.PI / 32, cx = 4.5487, cz = -.5016;
+    const s = Math.sin(angle), c = Math.cos(angle);
+    assert(Math.abs(heightAt(cx + s * .38, cz + c * .38) - .96) < .002, '导医高台转角须连续等高');
+    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [.885, finish.teal]]) {
+      const hit = ray([cx + s * .62, y, cz + c * .62], [-s, 0, -c], .20)[0];
+      assert(hit?.object.material === material, '导医台圆角饰面、饰条及踢脚不得断开'); result.cornerRays++;
+    }
+  }
+  for (const z of [-1.05, -1.6, -2.60])
+    assert(Math.abs(heightAt(4.88, z) - .96) < .002, '导医高台短边须连续延伸至东墙');
+  for (const [y, x] of [[.03, 4.9853], [.46, 5.0063], [.885, 5.0323]]) {
+    const casing = ray([x, y, -2.78], [0, 0, 1], .16)[0];
+    const wall = ray([x, y, -2.64], [0, 0, -1], .10, scene)
+      .find(hit => { for (let o = hit.object; o; o = o.parent) if (o === counter) return false; return true; });
+    assert(casing && wall && casing.point.distanceTo(wall.point) < .002, '导医台短边必须收至原东墙');
+  }
+  const supported = counter.children.filter(o => o.userData.countertopItem || o.userData.desktopComputer
+    || o.userData.deskPhone || o.userData.desktopPrinter);
+  assert(counter.children.filter(o => o.userData.countertopItem).length === 4, '导医高台缺少日常用品');
+  for (const item of supported) {
+    const parts = new Set(); item.traverse(o => parts.add(o));
+    const box = new THREE.Box3().setFromObject(item), centre = box.getCenter(vec());
+    const support = new THREE.Raycaster(vec(centre.x, box.min.y + .002, centre.z), vec(0, -1, 0), 0, .012)
+      .intersectObject(counter, true).find(hit => !parts.has(hit.object) && !hit.object.material.transparent);
+    assert(support && box.min.y - support.point.y < .005, '导医台物品须落在台面内：' + item.name);
+    result.itemSupports++;
+  }
+  const chairs = []; scene.traverse(o => { if (o.name === '导医 · 工位椅') chairs.push(o); });
+  assert(chairs.length === 2, '导医台须保留两个原图工位');
+  for (const chair of chairs) for (const x of [-.20, 0, .20]) for (const y of [.3, .6]) {
+    const from = chair.localToWorld(vec(x, y, .16));
+    assert(!new THREE.Raycaster(from, chair.getWorldDirection(vec()), 0, .58).intersectObject(counter, true).length,
+      '导医台工位须保留腿部净空'); result.kneePaths++;
+  }
+  for (const [a, b] of [[[45.7, 16.9], [45.7, 21.4]], [[48.6, 16.6], [48.6, 20.4]]]) {
+    const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .05);
+    for (let i = 0; i <= steps; i++) {
+      assert(h.built[0].collision.clear(a[0] + (b[0] - a[0]) * i / steps,
+        a[1] + (b[1] - a[1]) * i / steps, .235, false), '导医台内外通路受阻'); result.travelSamples++;
+    }
+  }
   return result;
 }

@@ -40,6 +40,7 @@ import { furnishChangingRooms } from './changing-rooms.js';
 import { patientHeadWall } from './bed-layout.js';
 import { furnishChangingBathrooms } from './changing-bathrooms.js';
 import { triageCounter } from './triage-counter.js';
+import { furnishGuideCounter } from './guide-counter.js';
 import { furnishWardCorridorDisplays } from './ward-displays.js';
 import { WARD_ROOMS } from './ward-layout.js';
 import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
@@ -359,8 +360,7 @@ function furnishPediatrics({ group, place }, floor) {
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
     furnishNurseStation(rig, floor, 'resuscitation');
-    tracedWorktop(rig, [[46.41, 16.68, 47.21, 20.98], [46.41, 20.98, 48.38, 21.73]],
-      [[46.91, 17.92, W], [46.91, 20.05, W]], [46.397, 19.0, E, '导医', 'inpatient']);
+    furnishGuideCounter(rig);
   } else if (floor.id === 2) {
     furnishPediatrics(rig, floor);
     // 建筑15：护士站、穿刺共用 L 台，外侧 3600 / 6550 mm。
