@@ -63,12 +63,15 @@ def check(floor, page):
         door, = [d for d in floor['doors'] if math.dist(d['a'], (15.68, 17.547)) < .003]
         assert door.get('glazed') and math.dist(door['b'], (15.68, 18.487)) < .003
     if floor['id'] == 3:
+        expected = {str(n) for n in [*range(301, 305), *range(312, 319)]}
         entries = [d for d in floor['doors'] if d.get('privacy')]
-        assert len(entries) == 2 and all(d.get('glazed') for d in entries)
+        assert len(entries) == len(expected) and {d.get('wardBathroomAnte') for d in entries} == expected
+        obstacles = walls.union(glass)
         for d in entries:
-            assert LineString([d['a'], d['b']]).intersection(walls.union(glass)).length < .003, '玻璃不可封住入口'
+            assert d.get('glazed') and d['height'] == 2.30, '前区M1023应使用统一门扇和上亮'
+            assert LineString([d['a'], d['b']]).intersection(obstacles).length < .003, '玻璃不可封住入口'
         wc = [w for w, _ in fixed if w.get('privacy')]
-        assert len(wc) == 4 and all(w['low'] == .065 for w in wc)
+        assert len(wc) == 24 and all(w['low'] == .065 for w in wc)
         for x in (29.8, 32.603):
             m5, = [d for d in floor['doors'] if math.dist(d['a'], (x, 23.203)) < .003]
             assert not m5.get('glazed'), 'M5厕位门不在玻璃圈注范围'

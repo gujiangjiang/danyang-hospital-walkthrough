@@ -1,6 +1,6 @@
 # 整墙设备带、病房柜列与卫生间复核
 
-本页按版本记录建筑16三层主平面的复核结果。当前效果见[1.24.1 三楼病房五项修正](#1241-三楼病房五项修正)；以下为1.23.0的记录，卫生间覆盖核查包括目前开放漫游的1–3F。
+本页按版本记录建筑16三层主平面的复核结果。当前连通门牌和玻璃隔断见[1.24.2](#1242-病区连通门牌与前区玻璃隔断)，其他病房修正见[1.24.1](#1241-三楼病房五项修正)。以下为1.23.0的记录，卫生间覆盖核查包括目前开放漫游的1–3F。
 
 ## 整面床头墙连续铺设
 
@@ -122,3 +122,24 @@ FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/check_ward_fitout_
 - **离线文件：** `npm run build`和Cloudflare单文件产物检查通过。桌面和触屏各完成9次断网地图访问，跨层返回时东端柜列及卫浴正常重建，两端均无浏览器错误。见[跨层与断网结果](ward-fitout/ward-fitout-experience.json)。
 
 受测离线文件`dist/index.html`的SHA-256为`6619fe7d4903d88eb713398ddd39f70544bf46aa60c6b968fccf22af257b1d04`，与玻璃及离线专项记录一致。
+
+## 1.24.2 病区连通门牌与前区玻璃隔断
+
+建筑16的`WINDOW5314`为器械室与配餐间之间的连通门。站在器械室一侧可读到「配餐间」，站在配餐间一侧可读到「器械室」。`DOOR_FIRE5272`、`DOOR_FIRE5299`对应的两个走廊入口也各自挂牌。
+
+北排301–304和南排312–318的11处盥洗前区采用同一种`M1023`玻璃隔断：2.30米高的玻璃门扇，上方为固定玻璃，顶部框线与两侧固定玻璃对齐。做法参照317、318房既有隔断和诊室值班室的上亮玻璃。原门洞、合页朝向和两侧四线框尺寸沿用建筑16。前区玻璃门不设门牌，独立厕间门上仍写「卫生间」。
+
+| 北排304房 | 南排317房 | 诊室值班室样式参考 |
+| --- | --- | --- |
+| ![304房修复后的门扇与门上玻璃](ward-fitout/partition-304-glass.jpg) | ![317房既有玻璃隔断](ward-fitout/partition-317-glass.jpg) | ![创伤科诊室与值班室间的玻璃隔断](ward-fitout/partition-clinic-reference.jpg) |
+
+连通门两面：[器械室看向配餐间](ward-fitout/partition-support-to-pantry.jpg)、[配餐间看向器械室](ward-fitout/partition-support-to-equipment.jpg)。
+
+离线单文件中，从地图进入北侧走廊并走到304房，门扇和门上固定玻璃同样可透视。见[离线画面](ward-fitout/partition-304-offline.jpg)。
+
+- `check_plans.py`、`check_glass_screens.py`和`check_ward_fitout_cad.py`通过。重新提取的平面数据仅更新三层11樘门的玻璃属性，墙柱、原门洞与地图平面一致。
+- 桌面和390×844触屏各核对4块配套间门牌、12条门牌视线和58个连通门通行采样点。见[门牌专项记录](ward-fitout/partition-support-validation.json)。
+- 桌面和触屏各验证11樘玻璃门的门扇与上亮共132条双侧视线，确认前区没有门牌，17处厕间仍有「卫生间」门牌。两端同时通过24片门侧固定玻璃的透视、碰撞和原入口手动／自动通行检查。见[玻璃专项记录](ward-fitout/partition-glazing-validation.json)。
+- 最终离线文件经桌面和触屏各9次断网地图访问，跨层卸载和重建正常，均无浏览器错误。见[离线及跨层记录](ward-fitout/partition-offline-validation.json)。生产构建与Cloudflare单文件产物检查通过。
+
+本轮受测`dist/index.html`的SHA-256为`96e3c76b73d857c8b214e52ef5eac20459e3e47e454727bbd8df304feccaf78a`，与本节三份专项记录一致。

@@ -333,9 +333,11 @@ export async function checkWardAnteGlazing(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { span } = await import('/src/geometry.js');
   const assert = (ok, text) => { if (!ok) throw Error(text); };
-  const world = h.built[2], result = { panes: 0, sightlines: 0, collisions: 0, doorModes: 0, walkingSamples: 0 };
+  const world = h.built[2];
+  const result = { panes: 0, sightlines: 0, collisions: 0, glazedDoors: 0, doorSightlines: 0, doorModes: 0, walkingSamples: 0 };
   const panels = world.floor.windows.filter(w => w.wardAnteGlazing);
   assert(panels.length === 24, '12处前区入口应各有两片固定玻璃');
+  const signs = []; world.group.traverse(o => { if (o.userData.sign?.kind === 'room') signs.push(o); });
   world.group.updateMatrixWorld(true);
   for (const panel of panels) {
     const edge = span(panel.a, panel.b), index = world.floor.windows.indexOf(panel);
@@ -356,27 +358,46 @@ export async function checkWardAnteGlazing(h) {
   }
   const entries = panels.filter(w => w.wardAnteGlazing.side === 0);
   for (const panel of entries) {
-    const [x, z] = panel.wardAnteGlazing.door, source = world.floor.doors.find(d => {
+    const { room, door: [x, z] } = panel.wardAnteGlazing;
+    const source = world.floor.doors.find(d => {
       const e = span(d.a, d.b); return Math.hypot(e.x - x, e.z - z) < .002;
     });
-    const edge = span(source.a, source.b), door = world.doors.find(d => Math.hypot(d.x - x, d.z - z) < .002);
-    assert(door, '玻璃前区原入口丢失');
+    const door = world.doors.find(d => Math.hypot(d.x - x, d.z - z) < .002);
+    assert(source && door, '玻璃前区原入口丢失：' + room);
+    const edge = span(source.a, source.b);
+    if (room !== '318-storage') {
+      assert(source.wardBathroomAnte === room && door.label === '打开玻璃门', '前区门未使用玻璃隔断做法：' + room);
+      assert(!signs.some(o => Math.hypot(o.position.x - x, o.position.z - z) < .39), '前区玻璃门上不应挂牌：' + room);
+      door.hold = 0; door.update(10, null, 'manual');
+      assert(!world.collision.clear(x, z, .235), '关闭的前区玻璃门应阻挡通行：' + room);
+      world.group.updateMatrixWorld(true);
+      for (const face of [-1, 1]) for (const t of [-.32, 0, .32]) for (const [y, kind] of [[1.55, 'leaf'], [2.58, 'transom']]) {
+        const a = edge.x + edge.dx * edge.length * t, b = edge.z + edge.dz * edge.length * t;
+        const ray = new T.Raycaster(new T.Vector3(a - edge.dz * .10 * face, world.floor.y + y, b + edge.dx * .10 * face),
+          new T.Vector3(edge.dz * face, 0, -edge.dx * face), 0, .20);
+        const hits = ray.intersectObject(world.group, true);
+        assert(hits[0]?.object.userData.doorGlass === kind && hits.every(hit => hit.object.material.transparent),
+          '前区门扇或上亮未通透：' + room + '/' + kind);
+        result.doorSightlines++;
+      }
+      result.glazedDoors++;
+    }
     for (const mode of ['manual', 'auto']) {
       try {
         door.hold = 0; door.update(10, null, 'manual');
         if (mode === 'manual') { door.activate(); door.update(1, null, mode); }
         else door.update(1, { x, z: z < 6 ? z + .55 : z - .55 }, mode);
-        assert(door.open > .99, '前区原门无法打开：' + panel.wardAnteGlazing.room + '/' + mode);
+        assert(door.open > .99, '前区原门无法打开：' + room + '/' + mode);
         for (let i = 0; i <= 20; i++) {
           const distance = -.32 + i * .032, a = x - edge.dz * distance, b = z + edge.dx * distance;
-          assert(world.collision.clear(a, b, .235), '玻璃或家具封住前区原门洞：' + panel.wardAnteGlazing.room);
+          assert(world.collision.clear(a, b, .235), '玻璃或家具封住前区原门洞：' + room);
           result.walkingSamples++;
         }
         result.doorModes++;
       } finally { door.hold = 0; door.update(10, null, 'manual'); }
     }
   }
-  const signs = []; world.group.traverse(o => { if (o.userData.sign?.kind === 'room') signs.push(o); });
+  assert(result.glazedDoors === 11, '南北排11处盥洗前区都应有玻璃门和上亮');
   assert(!signs.some(o => o.userData.sign.title.includes('卫生间 · 盥洗前区')), '病房前区不应挂详细卫生间名称');
   const { doorRoom } = await import('/src/doors.js');
   let bathroomSigns = 0;

@@ -17,13 +17,14 @@ FRAME_GROUPS = {
 
 
 def restore_ward_ante_glazing(floor, page, metres):
-    """Cut measured sidelights after wall recovery, preserving other geometry."""
+    """Restore the measured side frames and the M1023 glass doors between them."""
     if floor['id'] != 3:
         return floor
     drawings = page.get_drawings()
     columns = [Polygon(p[0], p[1:]) for p in floor['columns']]
     panels, cutouts = [], []
     for room, first in FRAME_GROUPS.items():
+        frame_paths = f'WALL-增加{first}–{first + 5}'
         strokes = defaultdict(list)
         for index in range(first, first + 6):
             path = drawings[index]
@@ -47,6 +48,12 @@ def restore_ward_ante_glazing(floor, page, metres):
             jamb = right if side == 0 else left
             door, = [door for door in floor['doors']
                      if any(math.dist(end, (jamb, z)) < .003 for end in (door['a'], door['b']))]
+            if side == 0 and room != '318-storage':
+                # Match the 2.30 m M1023 leaf and transom in the annotated
+                # south partitions. Keep the original hinge and swing.
+                door.update(wardBathroomAnte=room, glazed=True, privacy=True, height=2.30)
+                door['evidence'].append('建筑16：31889–32004玻璃隔墙详内装设计' if room in ('317', '318')
+                                        else f'建筑16：M1023与{frame_paths}组成玻璃隔断')
             door_at = [round((a + b) / 2, 4) for a, b in zip(door['a'], door['b'])]
             panel = dict(a=[left, round(z, 4)], b=[right, round(z, 4)],
                          depth=round(offsets[-1] - offsets[0], 4),
@@ -54,8 +61,7 @@ def restore_ward_ante_glazing(floor, page, metres):
                          type='glass', outside=False, low=.065, privacy=True,
                          wardAnteGlazing=dict(room=room, side=side, door=door_at,
                                               paths=sorted({i for _, i in lines})),
-                         evidence=['建筑16', 'M1023门两侧四线固定玻璃；玻璃隔墙详内装设计',
-                                   f'WALL-增加{first}–{first + 5}'])
+                         evidence=['建筑16', 'M1023门两侧四线固定玻璃；玻璃隔墙详内装设计', frame_paths])
             panels.append(panel)
             near = offsets[0] - .004
             # At the narrow north sidelights, the old wall-joint recovery

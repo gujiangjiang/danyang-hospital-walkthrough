@@ -1,0 +1,23 @@
+{
+  "sha256": "96e3c76b73d857c8b214e52ef5eac20459e3e47e454727bbd8df304feccaf78a",
+  "results": [
+    {
+      "mobile": false,
+      "supportSigns": {
+        "plates": 4,
+        "sightlines": 12,
+        "walkingSamples": 58
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "supportSigns": {
+        "plates": 4,
+        "sightlines": 12,
+        "walkingSamples": 58
+      },
+      "errors": []
+    }
+  ]
+}

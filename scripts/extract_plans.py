@@ -387,10 +387,6 @@ def determine_doors(records, lines, wall, columns, floor):
         evidence = door.get('evidence', [])
         if evidence[:2] == ['DOOR', 'leaf+jambs'] and evidence[2] in staff_doors:
             door.update(room=staff_doors[evidence[2]], height=2.30, glazed=True)
-        if floor == 3 and evidence[:2] == ['WINDOW', 'leaf+jambs'] and evidence[2] in (44337, 44391):
-            # 圈注31889双引线正落在两组M1023入口；M5厕位门和侧墙保留。
-            door.update(glazed=True, privacy=True, height=2.30,
-                        evidence=[*evidence, '建筑16：31889–32004玻璃隔墙详内装设计'])
     return doors, used_segments
 
 

@@ -41,6 +41,9 @@ function radiationMaterial() {
 }
 
 export function doorRoom(floor, item, edge) {
+  // The M1023 partition is inside the ward. Only the separate WC door
+  // has a room plaque.
+  if (item.wardBathroomAnte) return { room: null, outward: 1 };
   // Internal WC doors must not consume the room plaque before its public
   // entrance is processed. Both 3F resuscitation plaques face the corridor.
   if (floor.id === 3) {
