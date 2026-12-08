@@ -1,5 +1,6 @@
 from shapely import set_precision, union_all
 from shapely.geometry import LineString, Polygon, box
+from shapely.ops import snap
 from scripts.cad.geometry import encode, polies, span_box
 
 def facade_envelope(floor, *, seal_core=True):
@@ -64,7 +65,10 @@ def exterior_structure(floors):
             plate = plate.union(Polygon(floor['atrium']))
         if i + 1 < len(floors):
             above = union_all([Polygon(p[0]) for p in floors[i + 1]['structureSlab']])
-            plate = plate.difference(above)
+            # Match coincident slab edges before subtracting the upper floor.
+            # Independent millimetre rounding can leave a hairline strip with
+            # its own fascia just in front of the slab's existing fascia.
+            plate = snap(plate, above, .002).difference(above, grid_size=.001)
         floor['terraceRoofs'] = encode(plate)
 
 def inpatient_plaza(floors):

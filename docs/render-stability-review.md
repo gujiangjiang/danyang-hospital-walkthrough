@@ -108,3 +108,9 @@ node scripts/checks/browser/check_browser.mjs
 node scripts/checks/building/exterior/check_facade_flicker_browser.mjs
 node scripts/checks/building/exterior/check_facade_flicker_browser.mjs --offline
 ```
+
+## 1.27.2 裙楼露台与楼板接边
+
+二楼露台与三楼楼板在同一标高接合。南侧 `x=22.3–24.3 m` 附近，两次独立取整留下了小于 1 mm 的外侧窄条；旧模型在 `+8.710–9.000 m` 同时绘制了这条窄条和楼板的饰带。提取器现在先将露台裁切边与上层板边按 2 mm 容差接齐，再扣除上层占地。修正写入露台屋面数据，原始 CAD、墙柱、窗洞和行走楼板边界沿用现有数据。
+
+同位射线确认原重叠位置仅有一层外露板边。桌面和触屏仿真分别通过六处板边接缝和 143 处毫米级外墙面的检查，完整模型与四次按需加载状态均未检出外墙透点。两端完整场景各通过 4,968 条饰带射线及 15 帧天井 GPU 对照，未检出共面覆盖或透空；断网直接打开交付 HTML 后，各完成四次地图跳转。

@@ -61,25 +61,31 @@ for (const mobile of [false, true]) {
         screenshots.push(await browser.capture('flicker-desktop-portrait'));
       }
     }
+    await browser.command('Network.enable');
+    await browser.command('Network.emulateNetworkConditions', { offline: true, latency: 0,
+      downloadThroughput: 0, uploadThroughput: 0 });
     await browser.navigate(new URL('../../../../dist/index.html', import.meta.url).href);
     assert.equal(await browser.evaluate('typeof window.__hospital'), 'undefined');
     await browser.evaluate(`(${installReviewMapProbe.toString()})([-3.1,-2.75,70.4,49.9]);document.getElementById('enter').click()`);
     const offline = [];
     for (const [floor, name, x, z] of [
-      [1, '抢救室谈话间', 10.32, 31.5], [2, '成人输液区', 25.38, 23.7],
-      [3, '医生办公室', 19.91, 18.48], [1, '抢救室谈话间', 10.32, 31.5],
+      [1, '抢救室谈话间', 11.24, 30.925], [2, '成人输液区', 25.38, 23.7],
+      [3, '医生办公室', 19.91, 18.48], [1, '抢救室谈话间', 11.24, 30.925],
     ]) {
       await browser.evaluate(`(()=>{document.getElementById('openGuide').click();
         document.querySelectorAll('#guideTabs button')[${floor - 1}].click();
         const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
-        if(!button)throw new Error('离线目录缺少房间：'+${JSON.stringify(name)});button.click();})()`);
+         if(!button)throw new Error('离线目录缺少房间：'+${JSON.stringify(name)});
+         button.closest('details').open=true;button.click();})()`);
       const at = await browser.evaluate(`new Promise((resolve,reject)=>{const end=performance.now()+30000;function check(){
          const p=window.__auditMapPose;
          if(document.getElementById('streamStatus').dataset.state==='failed')return reject(new Error('离线房间加载失败'));
-         if(p&&Math.hypot(p.x-${x},p.z-${z})<.05&&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve(p);
-        if(performance.now()>end)return reject(new Error('离线房间跳转超时'));requestAnimationFrame(check);}check();})`);
+         if(p&&Math.hypot(p.x-${x},p.z-${z})<.05&&!document.getElementById('guide').open
+           &&!document.getElementById('scene').hasAttribute('aria-busy'))return resolve(p);
+         if(performance.now()>end)return reject(new Error('离线房间跳转超时：'+${JSON.stringify(name)}));requestAnimationFrame(check);}check();})`);
       offline.push({ floor, name, at });
     }
+    assert.equal(await browser.evaluate('navigator.onLine'), false);
     screenshots.push(await browser.capture(`flicker-${mobile ? 'mobile' : 'desktop'}-offline`));
     assert.deepEqual(browser.errors, []);
     results.push({ mobile, browser: browser.version.product, full, streaming, offline, screenshots, errors: browser.errors });
