@@ -639,7 +639,7 @@ function showcase(rig, floor, taskPanels) {
     fixed(prop.medCart, 4.52, 27.95, TURN, [.59, .55]);
     fixed(prop.wheelchair, 42.88, 14.99, TURN, [.68, .83]);
     posterBank(signs, 37.0, 14.16, 0, ['病区探视', '安静护理']);
-    exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、监护屏、床旁吊臂、隐私围帘和护士站的布置。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
+    exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、桥式吊梁上的呼吸机和监护屏、床旁隐私围帘与护士站。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
   }
 }
 

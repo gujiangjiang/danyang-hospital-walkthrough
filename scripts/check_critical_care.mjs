@@ -139,9 +139,26 @@ export function checkRoomDirectory(h) {
 export function checkCriticalHeadPanels(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const result = { beds: 0, legacyPanels: 0, eicuBridges: 0, resuscitationPendants: 0,
-    suspensionRays: 0, monitorSupports: 0 };
+    suspensionRays: 0, monitorSupports: 0, eicuVentilators: 0, ventilatorScreenRays: 0 };
   h.scene.updateMatrixWorld(true);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const checkVentilator = (device, pendant, world) => {
+    const mount = device.parent.getObjectByName('呼吸机托架');
+    const contact = device.localToWorld(vec(0, 1.0, .024));
+    assert(mount && new THREE.Raycaster(contact, vec(0, -1, 0), 0, .055).intersectObject(mount, true).length,
+      '呼吸机托盘须实际接到承托臂：' + pendant.name);
+    const display = device.getObjectByName('呼吸机 · 控制屏');
+    assert(display?.material.map, '呼吸机须有控制屏：' + pendant.name);
+    const front = display.getWorldDirection(vec());
+    assert(front.dot(pendant.getWorldDirection(vec())) > .99, '呼吸机屏须朝向床尾：' + pendant.name);
+    for (const dx of [-.11, 0, .11]) {
+      const target = display.localToWorld(vec(dx, 0, 0));
+      const hit = new THREE.Raycaster(target.clone().addScaledVector(front, .65), front.clone().negate(), 0, .655)
+        .intersectObject(world.group, true).find(hit => !hit.object.material.transparent);
+      assert(hit?.object === display, '呼吸机屏被其他设备遮挡：' + pendant.name);
+      result.ventilatorScreenRays++;
+    }
+  };
   for (const world of h.built) {
     const beds = [], panels = [], pendants = [];
     world.group.traverse(o => {
@@ -175,6 +192,11 @@ export function checkCriticalHeadPanels(h, THREE) {
         const monitor = pendant.getObjectByName('监护终端与屏幕后承托臂');
         assert(monitor && !new THREE.Box3().setFromObject(monitor).isEmpty(), 'EICU监护屏须保留承托臂');
         result.monitorSupports++;
+        const devices = pendant.getObjectsByProperty('name', '呼吸机');
+        assert(devices.length === 1 && devices[0].parent.userData.eicuTerminal
+          && devices[0].parent.getObjectByName('负压吸引瓶与连接管'), 'EICU吊梁供气侧须配置一台呼吸机并保留吸引瓶');
+        checkVentilator(devices[0], pendant, world);
+        result.eicuVentilators++;
       } else {
         const p = pendant.localToWorld(vec(-.37, world.floor.ceiling - .15, -.57));
         const hits = new THREE.Raycaster(p, vec(0, 1, 0), 0, .16).intersectObject(world.group, true);

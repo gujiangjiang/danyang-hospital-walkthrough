@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT, signMaterial } from './materials.js';
 import { component, cylinder, finishEquipment, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
 import { patientMonitor } from './props.js';
+import { ventilator } from './surgical-equipment.js';
 
 export function eicuPendant(ceiling, number) {
   const g = new THREE.Group(), beamY = ceiling - .49, beamZ = -.84;
@@ -55,6 +56,16 @@ export function eicuPendant(ceiling, number) {
       cylinder(jar, MAT.blueAccent, 0, 1.665, beamZ+.15, .054,.025);
       tube(jar, [[0,1.66,beamZ+.15],[.07,1.74,beamZ+.19],[.08,1.83,beamZ+.12],[0,1.86,beamZ+.11]], .006,MAT.plasticGrey);
       terminal.add(jar); component(jar,'负压吸引瓶与连接管','eicuSuction');
+
+      // Mount on the inward face of the wet terminal, beside its outlets and trays.
+      const trayX = .32, trayY = 1.51, trayZ = beamZ + .17, scale = .84;
+      const support = link(terminal, [.065, trayY - .035, beamZ],
+        [trayX, trayY - .035, trayZ], .051, .075, MAT.aluminium);
+      component(support, '呼吸机托架');
+      const breathing = ventilator({ mount: 'arm' });
+      breathing.scale.setScalar(scale);
+      breathing.position.set(trayX, trayY - .98 * scale, trayZ - .05 * scale);
+      terminal.add(finishEquipment(breathing));
     }
     terminal.position.x = x; g.add(terminal); component(terminal, '干湿分置床旁终端', 'eicuTerminal');
   }
