@@ -7,7 +7,7 @@ import { browserSession } from './browser-session.mjs';
 
 async function collect() {
   const THREE = await import('/node_modules/three/build/three.module.js');
-  const { buildFloorPhases } = await import('/src/building.js');
+  const { buildFloorPhases } = await import('/src/scene/floors/assemble.js');
   const point = new THREE.Vector3();
   const clip = (vertices, plane, side) => vertices.flatMap((a, i) => {
     const b = vertices[(i + 1) % vertices.length];

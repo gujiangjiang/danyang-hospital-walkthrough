@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { contactLighting } from './contact-lighting.js';
-import { buildFloor, buildFloorEnvelope, buildOverviewWalls } from './building.js';
+import { buildFloor } from './scene/floors/assemble.js';
+import { buildFloorEnvelope } from './scene/floors/envelope.js';
+import { buildOverviewWalls } from './scene/floors/overview-walls.js';
 import { ceilingZoneAt } from './building/ceilings/layout.js';
 import { createElevators } from './elevators.js';
 import { buildExterior } from './exterior.js';

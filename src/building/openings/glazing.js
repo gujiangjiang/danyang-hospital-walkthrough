@@ -1,0 +1,101 @@
+import { MAT } from '../../render/materials/palette.js';
+import { finish } from '../../render/materials/finishes.js';
+import { block, onSpan } from '../../render/geometry/mesh-primitives.js';
+import { rectangle, span } from '../../scene/spatial/polygons.js';
+import { buildCashierWindow } from '../../interior.js';
+import { STOREY } from '../../plan.js';
+import { bordersStair } from '../../stair-enclosure.js';
+import { buildPharmacyWindow } from '../../pharmacy.js';
+import { buildSamplingWindow } from '../../laboratory.js';
+import { windowFrame, windowProfile } from '../../window-assemblies.js';
+import { bordersLobby } from '../../lobby-enclosure.js';
+import { ceilingHeight } from '../ceilings/height-at.js';
+import { openingFootprint, cladOpening } from './opening-returns.js';
+import { skinTop } from '../structure/level-height.js';
+
+export function* glazing(group, floor, collision, incremental = false) {
+  const pale = finish.manifest;
+  const facade = floor.facade ?? [floor.slab[0][0], floor.court];
+  const jambs = floor.walls.flat(2);
+  for (const joint of floor.glazingJoints ?? []) {
+    const edge = span(joint.a, joint.b);
+    const ends = [joint.a, joint.b].map((point, index) => {
+      const window = floor.windows.find(w => [w.a, w.b].some(p => Math.hypot(p[0] - point[0], p[1] - point[1]) < .002));
+      if (!window) return null;
+      const end = [window.a, window.b].find(p => Math.hypot(p[0] - point[0], p[1] - point[1]) < .002);
+      const { low, high } = windowProfile(floor, window);
+      return { low, high, inset: .0215 + (index ? -1 : 1)
+        * ((end[0] - point[0]) * edge.dx + (end[1] - point[1]) * edge.dz) };
+    });
+    // Only the frame's height occupies the outer half of each jamb. Beyond
+    // its sill/head the joint still needs its full width up to the ceiling.
+    const levels = [...new Set([0, floor.ceiling, ...ends.filter(Boolean).flatMap(end => [end.low, end.high])])]
+      .filter(y => y >= 0 && y <= floor.ceiling).sort((a, b) => a - b);
+    for (let i = 1; i < levels.length; i++) {
+      const low = levels[i - 1], high = levels[i], y = (low + high) / 2;
+      const [left, right] = ends.map(end => end && y > end.low && y < end.high ? end.inset : 0);
+      const mesh = onSpan(group, finish.frame, { ...edge, length: edge.length - left - right,
+        x: edge.x + edge.dx * (left - right) / 2, z: edge.z + edge.dz * (left - right) / 2 }, low, high, joint.depth);
+      if (mesh) mesh.name = joint.evidence[1];
+    }
+    collision.add([rectangle(edge.x, edge.z, edge.length, joint.depth, edge.yaw)]);
+  }
+  for (const [index, w] of floor.windows.entries()) {
+    if (incremental && index % 8 === 0) yield;
+    if (w.type === 'cashier') {
+      buildCashierWindow(group, floor, w, collision);
+      continue;
+    }
+    if (w.type === 'pharmacy') {
+      buildPharmacyWindow(group, floor, w, collision);
+      continue;
+    }
+    if (w.type === 'sampling') {
+      buildSamplingWindow(group, floor, w, collision);
+      continue;
+    }
+    const profile = windowProfile(floor, w);
+    const { edge, body, low, high, depth: bodyDepth, frameDepth, clinical,
+      feature, courtyard, singlePane, glassThickness } = profile;
+    const ceil = ceilingHeight(floor, edge.x, edge.z);
+    const inner = w.innerFireWindow;
+    const sillTop = low > .3 ? low - .028 : low;
+    const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : []);
+    if (low > .3) {
+      cladOpening(group, finish.skirting, lining, 0, .105, facade);
+      cladOpening(group, finish.panel, lining, .105, sillTop, facade);
+      cladOpening(group, MAT.corian, lining, sillTop, low, facade);
+    } else {
+      cladOpening(group, finish.panel, lining, 0, low, facade);
+    }
+    const windowBody = [rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)];
+    const windowTop = bordersStair(windowBody) || bordersLobby(floor, windowBody)
+      ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
+    // Interior glass screens have one continuous outer frame up to the
+    // ceiling. Door-leaf trim may differ, but the fixed top band must not.
+    cladOpening(group, feature && !w.outside ? finish.frame : MAT.wall, lining, high, windowTop, facade);
+    // Finish the original opening's jambs, including oblique window ends.
+    // These narrow reveals stay inside the CAD wall thickness.
+    if (!feature) for (const side of [-1, 1]) {
+      const shift = side * (body.length / 2 + .003);
+      block(group, MAT.wall, body.x + body.dx * shift, (low + high) / 2,
+        body.z + body.dz * shift, .012, high - low, bodyDepth, body.yaw);
+    }
+    const glass = windowFrame(group, edge, low, high, frameDepth,
+      w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
+      { kind: 'window', index, a: w.a, b: w.b, glassThickness,
+        count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
+        fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
+          : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });
+    if (singlePane) glass.userData.protectiveWindow = w.evidence[1];
+    if (!singlePane && (feature || w.type === 'vision')) {
+      onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);
+      onSpan(group, pale, edge, Math.max(low + .08, 1.217), 1.245, .019);
+    }
+    collision.add(lining);
+    if (inner) {
+      glass.userData.addedFireWindow = { code: inner.evidence[1], low, high };
+      if (courtyard) glass.userData.courtyardFireWindow = glass.userData.addedFireWindow;
+    }
+  }
+}

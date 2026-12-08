@@ -32,7 +32,7 @@ import { toiletGrabRails } from '../src/models/sanitary/toilet-grab-rails.js';
 // furniture meshes. Ceiling/wall fittings use their own mounting paths.
 export async function checkFurnitureGrounding(THREE) {
   const { FLOORS } = await import('../src/plan.js');
-  const { buildFloorPhases } = await import('../src/building.js');
+  const { buildFloorPhases } = await import('../src/scene/floors/assemble.js');
   const result = { floors: [], families: [], supportRays: 0 };
   for (const floor of FLOORS) {
     const build = buildFloorPhases(floor); let step;
