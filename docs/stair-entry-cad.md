@@ -14,7 +14,7 @@
 
 ![建筑16：三层污物电梯厅合用前室及FMZ1321](stair-entry/cad-3-lt2.png)
 
-本次不调整原门洞、门扇形式、墙柱、标高或楼梯平面。`src/plan-data.json`、`src/stairs.json`与1.8.26逐字节一致，三张原始PDF保留。
+本次不调整原门洞、门扇形式、墙柱、标高或楼梯平面。`src/data/generated/plan-data.json`、`src/data/config/stairs.json`与1.8.26逐字节一致，三张原始PDF保留。
 
 ## 无法进入的原因与修复
 

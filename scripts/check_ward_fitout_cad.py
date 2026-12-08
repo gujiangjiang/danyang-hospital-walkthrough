@@ -19,7 +19,7 @@ def bounds(path):
 
 with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
     paths = doc[0].get_drawings()
-    storage = json.loads((ROOT / 'src/ward-storage.json').read_text())
+    storage = json.loads((ROOT / 'src/spaces/ward/storage/layouts.json').read_text())
     for bank in storage:
         source = [paths[i] for i in bank['paths']]
         assert all(p['layer'] == 'FF-活动家具' for p in source), bank['id']
@@ -55,7 +55,7 @@ with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
             assert max(abs(a - b) for a, b in zip(centre, basin['at'])) < .002, room['id']
     print('建筑16：17处新增坐便器、18处淋浴/地漏、10处原识别遗漏的分段椭圆洗手盆与原图一致。')
 
-    floor = json.loads((ROOT / 'src/plan-data.json').read_text())['floors'][2]
+    floor = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors'][2]
     balconies = [w for w in floor['windows'] if 'MLC1 阳台门联固定玻璃' in w.get('evidence', [])]
     doors = [d for d in floor['doors'] if d.get('evidence') == ['建筑16', 'MLC1']]
     assert len(balconies) == len(doors) == 2

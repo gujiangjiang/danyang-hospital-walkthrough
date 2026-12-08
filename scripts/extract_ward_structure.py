@@ -286,7 +286,7 @@ def extract(pdf_dir, podium):
     court = Polygon(podium[0]['court'])
     refs, profiles, roofs = {}, [], {}
     podium_columns = [Polygon(ring, holes) for ring, *holes in podium[2]['columns']]
-    stairs = json.loads((ROOT / 'src/stairs.json').read_text())
+    stairs = json.loads((ROOT / 'src/data/config/stairs.json').read_text())
     tower_stairs = [s for s in stairs if s['id'] != 'LT3']
     stair_cuts = union_all([stair_opening(s) for s in tower_stairs])
     stair_walls, stair_doors = zip(*(stair_core(s) for s in tower_stairs))
@@ -368,20 +368,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--pdf-dir', type=Path, help='Folder containing the 2019 reference drawings')
     mode.add_argument('--podium-only', action='store_true', help='Refresh the lower slab, roof and shaft cuts from the current plan')
-    parser.add_argument('--plan', type=Path, default=ROOT / 'src/plan-data.json')
-    parser.add_argument('--output', type=Path, default=ROOT / 'src/ward-structure.json')
+    parser.add_argument('--plan', type=Path, default=ROOT / 'src/data/generated/plan-data.json')
+    parser.add_argument('--output', type=Path, default=ROOT / 'src/data/generated/ward-structure.json')
     args = parser.parse_args()
     podium = json.loads(args.plan.read_text())['floors']
     if args.podium_only:
-        data = json.loads((ROOT / 'src/ward-structure.json').read_text())
-        stairs = json.loads((ROOT / 'src/stairs.json').read_text())
+        data = json.loads((ROOT / 'src/data/generated/ward-structure.json').read_text())
+        stairs = json.loads((ROOT / 'src/data/config/stairs.json').read_text())
         shafts = {lift['id']: shaft(lift) for lift in podium[0]['lifts']}
         by_floor = {id: profile for _, ids, profile in contours(Polygon(podium[0]['court'])) for id in ids}
         data.update(podium_connections(podium, by_floor[4], shafts, stairs))
         data['roofs']['0'] = basement_roof(podium, by_floor[0])
     else:
         data = extract(args.pdf_dir, podium)
-    data = align_stair_end_walls(data, json.loads((ROOT / 'src/stairs.json').read_text()))
+    data = align_stair_end_walls(data, json.loads((ROOT / 'src/data/config/stairs.json').read_text()))
     args.output.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     for profile in data['profiles']:
         print(f'{profile["floors"]}: {shape(profile["footprint"]).area:.1f} m² · {len(profile["columns"])}柱')

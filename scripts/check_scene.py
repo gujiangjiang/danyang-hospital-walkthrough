@@ -8,8 +8,8 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
-plan = json.loads((ROOT / 'src' / 'plan-data.json').read_text(encoding='utf-8'))
-stairs = json.loads((ROOT / 'src' / 'stairs.json').read_text(encoding='utf-8'))
+plan = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text(encoding='utf-8'))
+stairs = json.loads((ROOT / 'src/data/config/stairs.json').read_text(encoding='utf-8'))
 assert [s['id'] for s in stairs] == ['LT1', 'LT2', 'LT3']
 
 for floor in plan['floors']:

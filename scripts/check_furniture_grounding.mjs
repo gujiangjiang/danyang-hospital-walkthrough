@@ -24,14 +24,14 @@ import { medCart } from '../src/models/equipment/medical/carts/medical-cart.js';
 import { privacyScreen } from '../src/models/fixtures/privacy-screen.js';
 import { supplyTrolley } from '../src/models/equipment/medical/carts/supply-trolley.js';
 import { seatedToilet } from '../src/models/sanitary/seated-toilet.js';
-import { scrubStation as scrubSink } from '../src/scrub-stations.js';
-import { dutyBed } from '../src/staff-furniture.js';
+import { scrubStation as scrubSink } from '../src/models/sanitary/scrub-station.js';
+import { dutyBed } from '../src/models/furniture/beds/staff-duty-bed.js';
 import { toiletGrabRails } from '../src/models/sanitary/toilet-grab-rails.js';
 
 // Inspect floor placements before spatial batching removes the individual
 // furniture meshes. Ceiling/wall fittings use their own mounting paths.
 export async function checkFurnitureGrounding(THREE) {
-  const { FLOORS } = await import('../src/plan.js');
+  const { FLOORS } = await import('../src/data/plan.js');
   const { buildFloorPhases } = await import('../src/scene/floors/assemble.js');
   const result = { floors: [], families: [], supportRays: 0 };
   for (const floor of FLOORS) {

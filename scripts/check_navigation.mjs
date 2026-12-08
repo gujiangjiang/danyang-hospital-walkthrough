@@ -4,8 +4,8 @@ import { createServer } from 'vite';
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { stairSurface, stairAt } = await server.ssrLoadModule('/src/stairs.js');
-  const stairs = JSON.parse(fs.readFileSync(new URL('../src/stairs.json', import.meta.url)));
+  const { stairSurface, stairAt } = await server.ssrLoadModule('/src/building/vertical/stairs.js');
+  const stairs = JSON.parse(fs.readFileSync(new URL('../src/data/config/stairs.json', import.meta.url)));
   let samples = 0;
   for (const s of stairs) {
     const lowLane = s.ascending;

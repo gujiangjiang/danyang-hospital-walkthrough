@@ -56,7 +56,7 @@
 
 `scripts/collect_ceiling_mounts.mjs` 在实际家具安装完成、空间合批前采集帘轨吊杆、吊牌、医用安装座、CT定位相机、CT注射器和DR／DSA吊轨等范围，保存到 `scripts/ceiling-mounts.json`。采集使用模型的最终位置，包含因门洞避让而移动的床位，防止只按原始床位估算吊点。房间方案在构建前统一生成，所以局部家具尚未加载时也会预留这些位置。
 
-`scripts/layout_ceilings.py` 根据实际房间、原吊顶范围、这些吊点和各空间设计规则生成 `src/ceiling-plans.json`；运行时只构建已生成的吊顶几何，不在漫游途中解算排布。若移动家具或吊牌，先重新采集吊点，再生成并检查：
+`scripts/layout_ceilings.py` 根据实际房间、原吊顶范围、这些吊点和各空间设计规则生成 `src/data/generated/ceiling-plans.json`；运行时只构建已生成的吊顶几何，不在漫游途中解算排布。若移动家具或吊牌，先重新采集吊点，再生成并检查：
 
 ```sh
 node scripts/collect_ceiling_mounts.mjs

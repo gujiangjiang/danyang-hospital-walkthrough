@@ -1,5 +1,5 @@
 import { handWashBasin } from '../../models/sanitary/hand-wash-basin.js';
-import { scrubStation as scrubSink } from '../../scrub-stations.js';
+import { scrubStation as scrubSink } from '../../models/sanitary/scrub-station.js';
 import { vanityBank } from '../../models/sanitary/vanity-bank.js';
 import { TURN } from '../../scene/spatial/headings.js';
 

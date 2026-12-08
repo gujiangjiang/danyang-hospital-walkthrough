@@ -1,7 +1,7 @@
 // Focused checks of the real furnishings and their visible screen surfaces.
 export async function checkWardHeadwalls(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { patientHeadWall } = await import('/src/bed-layout.js');
+  const { patientHeadWall } = await import('/src/scene/spatial/wall-mount.js');
   const { boundaryDistanceSq, inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
@@ -127,7 +127,7 @@ export async function checkWardScreens(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { rectangle, inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
-  const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
+  const { updateWardDisplays, wardDateTime } = await import('/src/render/screens/ward-corridor.js');
   const { ceilingZoneAt, ceilingFittings } = await import('/src/building/ceilings/layout.js');
   const { footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
@@ -245,7 +245,7 @@ export async function checkWardScreens(h) {
 }
 
 export async function checkWardStreaming(h) {
-  const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
+  const { updateWardDisplays, wardDateTime } = await import('/src/render/screens/ward-corridor.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const states = () => {

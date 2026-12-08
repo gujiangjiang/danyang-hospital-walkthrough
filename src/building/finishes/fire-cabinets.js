@@ -1,6 +1,6 @@
 import { inPolygon } from '../../scene/spatial/polygons.js';
 import { fireCabinet } from '../../models/fixtures/fire-cabinet.js';
-import { fireCabinetMounts } from '../../wall-fixtures.js';
+import { fireCabinetMounts } from './wall-fixture-mounts.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 
 export function furnishFireCabinets(rig, floor) {

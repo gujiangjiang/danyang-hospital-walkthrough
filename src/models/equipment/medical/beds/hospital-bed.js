@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
-import { criticalCareBed } from '../../../../critical-care-bed.js';
+import { criticalCareBed } from './critical-care-bed.js';
 import { put, box, cushion, cyl } from '../../../../render/geometry/model-parts.js';
 
 export function hospitalBed({ icu = false, blanket = true } = {}) {

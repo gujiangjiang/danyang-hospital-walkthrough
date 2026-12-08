@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import plans from '../../ceiling-plans.json';
-import { clinicalFinish } from '../../clinical-shell.js';
+import plans from '../../data/generated/ceiling-plans.json';
+import { clinicalFinish } from '../clinical/shell.js';
 import { finish } from '../../render/materials/finishes.js';
 import { inPolygon, polygonEdges } from '../../scene/spatial/polygons.js';
 import { verticalFace } from '../../render/geometry/mesh-primitives.js';

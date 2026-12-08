@@ -15,7 +15,7 @@ try {
   await browser.navigate(new URL('?scene=full', origin).href);
   const suites = await browser.evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const geometry=await import('/scripts/checks/shared/scene-geometry.mjs'),stairs=await fetch('/src/stairs.json').then(r=>r.json());
+    const geometry=await import('/scripts/checks/shared/scene-geometry.mjs'),stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
     const load=async name=>import('/scripts/check_'+name+'.mjs');
     const {checkCareSpaces}=await load('care_spaces'),{checkClinicRoutes}=await load('clinic_routes');
     const {checkDutyLayouts}=await load('duty_layouts'),{checkEquipmentRooms}=await load('equipment_rooms');
@@ -23,15 +23,15 @@ try {
     const {checkServiceRooms}=await load('service_rooms'),{checkUltrasoundRest}=await load('ultrasound_rest');
     const {checkReceptionFurniture}=await load('reception_furniture');
     const {checkWindowAssemblies}=await load('window_assemblies'),{checkColumnCladding}=await load('surfaces');
-    const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
-    const json=async file=>fetch('/src/'+file+'.json').then(r=>r.json());
+    const {updateEquipmentRooms}=await import('/src/render/screens/network-leds.js');
+    const json=async file=>fetch(file).then(r=>r.json());
     return {
       care:checkCareSpaces(h,THREE),clinics:checkClinicRoutes(h,geometry),
-      duty:checkDutyLayouts(h,THREE,await json('duty-room-layouts'),geometry.inPolygon),
+      duty:checkDutyLayouts(h,THREE,await json('/src/spaces/staff/duty-layouts.json'),geometry.inPolygon),
       equipment:checkEquipmentRooms(h,THREE,geometry.inPolygon,updateEquipmentRooms),
       scrub:checkScrubStations(h,THREE),
-      privateRestrooms:checkPrivateRestrooms(h,THREE,await json('private-restrooms'),geometry.inPolygon),
-      service:checkServiceRooms(h,THREE,await json('service-room-layouts'),geometry.inPolygon),
+      privateRestrooms:checkPrivateRestrooms(h,THREE,await json('/src/spaces/restrooms/private-layouts.json'),geometry.inPolygon),
+      service:checkServiceRooms(h,THREE,await json('/src/spaces/service/support/layouts.json'),geometry.inPolygon),
       ultrasoundRest:checkUltrasoundRest(h,THREE),windows:checkWindowAssemblies(h,THREE),
       reception:checkReceptionFurniture(h,THREE),
       columns:checkColumnCladding(h,THREE,geometry.wallContinuity,stairs),

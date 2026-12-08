@@ -1,5 +1,5 @@
-import { clinicalOpening } from '../src/clinical-layout.js';
-import { clinicalFinish } from '../src/clinical-shell.js';
+import { clinicalOpening } from '../src/building/clinical/layout.js';
+import { clinicalFinish } from '../src/building/clinical/shell.js';
 import { OBB } from 'three/addons/math/OBB.js';
 
 // Run in the actual browser scene, after batching and with both door modes.

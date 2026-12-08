@@ -8,7 +8,7 @@ from shapely import union_all
 from shapely.geometry import Point, Polygon
 
 root = Path(__file__).resolve().parents[1]
-data = json.loads((root / 'src/plan-data.json').read_text())
+data = json.loads((root / 'src/data/generated/plan-data.json').read_text())
 floor = data['floors'][2]
 model = floor['openColonnade']
 scale = 65.1 / (2527.08 - 681.72)

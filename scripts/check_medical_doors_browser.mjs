@@ -46,9 +46,9 @@ for (const mobile of [false, true]) {
     console.error(`${mode}: checking all five medical doors and adjacent doors`);
     const checks = await browser.evaluate(`(async()=>{
       const THREE=await import('/node_modules/three/build/three.module.js');
-      const {doorRoom}=await import('/src/doors.js');
-      const {default:source}=await import('/src/plan-data.json');
-      const {medicalDoorDimensions}=await import('/src/medical-doors.js');
+      const {doorRoom}=await import('/src/building/openings/door-specs.js');
+      const {default:source}=await import('/src/data/generated/plan-data.json');
+      const {medicalDoorDimensions}=await import('/src/building/openings/medical-door-fitouts.js');
       const {checkMedicalDoors,checkMedicalTrackRendering}=await import('/scripts/check_medical_doors.mjs');
       const dimensions=[];
       for(const limit of [undefined,0,.35,.92,1,-.2,1.2,NaN,Infinity]) {

@@ -4,7 +4,7 @@ import { canvasTex } from '../../../../../render/materials/canvas-texture.js';
 import { block } from '../../../../../render/geometry/mesh-primitives.js';
 import { cylinder, rounded } from '../../../../../render/geometry/component-primitives.js';
 import { screen } from '../../../../displays/equipment-screen.js';
-import { TURN } from '../../../../../ct-room.js';
+import { TURN } from '../../../../../spaces/imaging/ct/assemble.js';
 import { touchDisplay } from '../../../../../render/screens/ct-console.js';
 
 const BORE_Y = 1.085;

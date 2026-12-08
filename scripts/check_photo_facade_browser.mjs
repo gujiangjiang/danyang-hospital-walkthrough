@@ -29,7 +29,7 @@ for (const mobile of [false, true]) {
       const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
       const {checkPhotoFacade}=await import('/scripts/check_photo_facade.mjs');
       const {checkColumnCladding}=await import('/scripts/check_surfaces.mjs');
-      const stairs=await fetch('/src/stairs.json').then(r=>r.json());
+      const stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
       return {photo:checkPhotoFacade(h,THREE),
         joints:checkExteriorJoints(h,THREE,geometry.polygonEdges,geometry.facadeSegments,geometry.inPolygon),
         tower:checkUpperFacade(h,THREE,geometry.polygonEdges),
@@ -58,7 +58,7 @@ for (const mobile of [false, true]) {
       assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map failed');
       document.getElementById('guide').close();
       const {checkStreamNavigation}=await import('/scripts/check_stream_navigation.mjs');
-      const stairs=await fetch('/src/stairs.json').then(r=>r.json());
+      const stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
       const navigation=await checkStreamNavigation(h,stairs);
       const car=h.lifts.cars.find(c=>c.id==='DT1');h.ui.elevator(car);
       assert([...document.querySelectorAll('#liftButtons [aria-disabled="true"]')].filter(b=>+b.dataset.floor>=4).length===13,'Reserved floor UI unlocked');

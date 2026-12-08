@@ -17,7 +17,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(new URL('?scene=full', origin).href);
     const checks = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-      const {contactLighting}=await import('/src/contact-lighting.js');
+      const {contactLighting}=await import('/src/render/environment/contact-lighting.js');
       const {polygonEdges,inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs');
       const {checkPlanarLighting,checkOutdoorJoints,checkFacadeCoverage,checkShortFacadeFaces}=await import('/scripts/check_render_stability.mjs');
       const {checkPharmacyAccess,checkEntranceLink}=await import('/scripts/check_outdoor.mjs');

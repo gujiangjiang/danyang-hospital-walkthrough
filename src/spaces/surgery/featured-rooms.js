@@ -1,5 +1,5 @@
-import { furnishDsa } from '../../dsa.js';
-import { furnishOperatingRoom } from '../../operating-room.js';
+import { furnishDsa } from './dsa/assemble.js';
+import { furnishOperatingRoom } from './operating-room/assemble.js';
 
 export function furnishSurgicalShowcase(rig, floor, taskPanels, { bed }) {
   const { exhibit } = rig;

@@ -9,8 +9,8 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[1]
 target = ROOT / 'docs/ceiling-layout'
 target.mkdir(parents=True, exist_ok=True)
-plans = json.loads((ROOT / 'src/ceiling-plans.json').read_text())
-floors = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
+plans = json.loads((ROOT / 'src/data/generated/ceiling-plans.json').read_text())
+floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 colors = {'panel': '#ffeaa2', 'task': '#ffeaa2', 'downlight': '#e2ab47', 'chandelier': '#d3a24f',
           'supply': '#83c1be', 'return': '#aebcc6', 'fresh': '#abd29e', 'exhaust': '#c6b1c5', 'hepa': '#96c6d2'}
 names = {'panel': '灯板', 'downlight': '筒灯', 'chandelier': '水晶吊灯', 'supply': '送风',

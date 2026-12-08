@@ -2,8 +2,8 @@ export async function checkWardStorage(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon, rectangle } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
-  const { WARD_ROOMS, wardBedRows } = await import('/src/ward-layout.js');
-  const layouts = (await import('/src/ward-storage.json')).default;
+  const { WARD_ROOMS, wardBedRows } = await import('/src/spaces/ward/layout.js');
+  const layouts = (await import('/src/spaces/ward/storage/layouts.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], cabinets = [], heads = [], beds = [], bedside = [];
   const clearances = openingClearances(world.floor);
@@ -87,7 +87,7 @@ export async function checkWardBathrooms(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon, rectangle, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
-  const { WARD_ROOMS } = await import('/src/ward-layout.js');
+  const { WARD_ROOMS } = await import('/src/spaces/ward/layout.js');
   const layouts = (await import('/src/spaces/ward/patient-bathroom/layout.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], fixtures = [], finishes = [];
@@ -221,7 +221,7 @@ export async function checkSeatedToilets(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkPrivateRestrooms } = await import('/scripts/check_private_restrooms.mjs');
-  const layouts = (await import('/src/private-restrooms.json')).default;
+  const layouts = (await import('/src/spaces/restrooms/private-layouts.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const result = { seated: 0, rails: 0, bowls: 0, byFloor: [], private: checkPrivateRestrooms(h, T, layouts, inPolygon) };
   for (const world of h.built) {
@@ -437,7 +437,7 @@ export async function checkWardAnteGlazing(h) {
   }
   assert(result.glazedDoors === 12, '11处盥洗前区及318储物区都应有玻璃门和上亮');
   assert(!signs.some(o => o.userData.sign.title.includes('卫生间 · 盥洗前区')), '病房前区不应挂详细卫生间名称');
-  const { doorRoom } = await import('/src/doors.js');
+  const { doorRoom } = await import('/src/building/openings/door-specs.js');
   let bathroomSigns = 0;
   for (const source of world.floor.doors) {
     const edge = span(source.a, source.b), { room } = doorRoom(world.floor, source, edge);
@@ -453,9 +453,9 @@ export async function checkWardAnteGlazing(h) {
 }
 
 export async function checkWardRoomStreaming(h) {
-  const { WARD_ROOMS } = await import('/src/ward-layout.js');
+  const { WARD_ROOMS } = await import('/src/spaces/ward/layout.js');
   const { inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
-  const storage = (await import('/src/ward-storage.json')).default;
+  const storage = (await import('/src/spaces/ward/storage/layouts.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], result = [];
   for (const room of WARD_ROOMS) {

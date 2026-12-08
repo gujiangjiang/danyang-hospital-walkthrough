@@ -3,9 +3,9 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { onSpan, surface } from '../../render/geometry/mesh-primitives.js';
 import { polygonEdges, span } from '../../scene/spatial/polygons.js';
-import { STOREY } from '../../plan.js';
-import { LOBBY_COLUMN_SLEEVES } from '../../lobby-enclosure.js';
-import { buildLobbySupplyGrilles, lobbySupplyGrilles } from '../../lobby-fittings.js';
+import { STOREY } from '../../data/plan.js';
+import { LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
+import { buildLobbySupplyGrilles, lobbySupplyGrilles } from '../../spaces/public/lobby/assemble.js';
 import { drawSides } from './wall-faces.js';
 
 export function lobbySpandrel(group, floor) {

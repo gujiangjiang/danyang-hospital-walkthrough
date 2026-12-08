@@ -10,7 +10,7 @@ from shapely.geometry import LineString, Polygon, box
 from cad_annotations import annotation_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-floors = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
+floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 scale = 65.1 / (2527.08 - 681.72)
 metres = lambda p: ((p.x - 681.72) * scale, (p.y - 544.88) * scale)
 shape = lambda floor, key: union_all([Polygon(ring, holes) for ring, *holes in floor[key]])

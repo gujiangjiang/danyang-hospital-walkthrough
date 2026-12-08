@@ -8,7 +8,7 @@ import { desk as deskModel } from '../../models/furniture/desks/office-desk.js';
 import { computer as computerModel } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { rounded } from '../../render/geometry/component-primitives.js';
-import { placePhone, placePrinter } from '../../office-devices.js';
+import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 
 export function workPod(name, width = 1.4) {

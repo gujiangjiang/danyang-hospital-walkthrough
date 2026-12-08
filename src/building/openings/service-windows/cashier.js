@@ -6,7 +6,7 @@ import { block, pane } from '../../../render/geometry/mesh-primitives.js';
 import { rectangle, span } from '../../../scene/spatial/polygons.js';
 import { computer as computerModel } from '../../../models/equipment/office/computer.js';
 import { officeChair } from '../../../models/furniture/seating/office-chair.js';
-import { placePhone, placePrinter } from '../../../office-devices.js';
+import { placePhone, placePrinter } from '../../../scene/placement/office-devices.js';
 import { TURN } from '../../../scene/spatial/headings.js';
 import { onObject } from '../../../scene/placement/mount-object.js';
 

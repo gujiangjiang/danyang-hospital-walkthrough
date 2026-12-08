@@ -1,6 +1,6 @@
 # 诊室设备与通行复核
 
-建筑14、15的原始矢量 PDF 是工作台、椅位、检查区和门洞位置的核对依据。主工作台沿图纸轮廓布置；原图为直台的诊室在可用端增加短回折。专科设备外观、床椅及活动家具的调整属于室内预览，坐标集中在 `src/clinics.js`，儿科布局见 [`src/spaces/clinics/pediatrics.js`](../src/spaces/clinics/pediatrics.js)。
+建筑14、15的原始矢量 PDF 是工作台、椅位、检查区和门洞位置的核对依据。主工作台沿图纸轮廓布置；原图为直台的诊室在可用端增加短回折。专科设备外观、床椅及活动家具的调整属于室内预览，坐标集中在 `src/spaces/clinics/assemble.js`，儿科布局见 [`src/spaces/clinics/pediatrics.js`](../src/spaces/clinics/pediatrics.js)。
 
 ## 逐间配置
 

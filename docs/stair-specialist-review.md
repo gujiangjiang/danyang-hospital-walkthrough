@@ -25,7 +25,7 @@ LT1真实内墙在`x=52.840 m`转折，由`(52.840,11.020)`斜接至`(52.148,11.
 
 建筑14中LT2北墙的WALL1554/1555在`z=±0.1185 m`，接至原柱`x≈16.510 m`。原主楼轮廓在这一区域向南退约0.516 m，不能直接作为楼梯的裁切边界。现先纳入实测围护，再保留原始矢量墙线，不凭窗洞或截图新增开口。
 
-`src/stairs.json`新增逐层围护轮廓；原`bounds/start/end/north/south/ascending/turn/separator`导航和梯段字段保留。原门窗、结构柱、门厅挑空、天井、入口平台及门廊保留，4–15F内部和电梯选层继续锁定。
+`src/data/config/stairs.json`新增逐层围护轮廓；原`bounds/start/end/north/south/ascending/turn/separator`导航和梯段字段保留。原门窗、结构柱、门厅挑空、天井、入口平台及门廊保留，4–15F内部和电梯选层继续锁定。
 
 ![建筑14：三处楼梯原图](stair-specialist/cad-1-stairs.jpg)
 

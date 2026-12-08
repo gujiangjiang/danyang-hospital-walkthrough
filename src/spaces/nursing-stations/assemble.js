@@ -6,7 +6,7 @@ import { sign } from '../../models/signage/framed-sign.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { computer } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
-import { placePhone, placePrinter } from '../../office-devices.js';
+import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { nurseStationCounter, NURSE_STATION_WORKTOP } from '../../models/furniture/counters/nurse-station-counter.js';
 import { nursingDisplay } from '../../models/displays/nursing-display.js';
 import { nursingSummaryMaterial } from '../../render/screens/nursing-summary.js';

@@ -409,14 +409,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify the committed layout matches the source')
     args = parser.parse_args()
-    floors = json.loads((SRC / 'plan-data.json').read_text())['floors']
-    cuts = json.loads((SRC / 'ward-structure.json').read_text())['podiumCuts']
-    restrooms = json.loads((SRC / 'private-restrooms.json').read_text())
+    floors = json.loads((SRC / 'data/generated/plan-data.json').read_text())['floors']
+    cuts = json.loads((SRC / 'data/generated/ward-structure.json').read_text())['podiumCuts']
+    restrooms = json.loads((SRC / 'spaces/restrooms/private-layouts.json').read_text())
     mounts = json.loads((SRC.parent / 'scripts/ceiling-mounts.json').read_text())
     layouts = [make_floor(floor, cut, [r['anchor'] for r in restrooms if r['floor'] == floor['id']],
                           mounts[floor['id'] - 1])
                for floor, cut in zip(floors, cuts)]
-    output = SRC / 'ceiling-plans.json'
+    output = SRC / 'data/generated/ceiling-plans.json'
     def compact(value):
         return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 

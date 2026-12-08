@@ -1,11 +1,11 @@
-import ward from '../src/ward-structure.json';
+import ward from '../src/data/generated/ward-structure.json';
 
 // Probe the actual batched surfaces, including the outer half of each jamb.
 // Mid-span reveal checks cannot detect a short cap or two coplanar corner faces.
 export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   const { span } = await import('./checks/shared/scene-geometry.mjs');
-  const { clinicalOpening } = await import('../src/clinical-layout.js');
-  const { doorDesign, doorRoom } = await import('../src/doors.js');
+  const { clinicalOpening } = await import('../src/building/clinical/layout.js');
+  const { doorDesign, doorRoom } = await import('../src/building/openings/door-specs.js');
   const { finish } = await import('../src/render/materials/finishes.js');
   const counts = { doors: 0, windows: 0, glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0 };
   h.scene.updateMatrixWorld(true);

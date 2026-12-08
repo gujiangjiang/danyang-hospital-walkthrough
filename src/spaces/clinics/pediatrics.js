@@ -6,7 +6,7 @@ import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { roundStool } from '../../models/furniture/seating/round-stool.js';
 import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
-import { placePhone, placePrinter } from '../../office-devices.js';
+import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { W, TURN } from '../../scene/spatial/headings.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 

@@ -1,6 +1,6 @@
 import { dressNurseStation, furnishNurseStation } from '../nursing-stations/assemble.js';
-import { placePhone, placePrinter } from '../../office-devices.js';
-import { furnishGuideCounter } from '../../guide-counter.js';
+import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
+import { furnishGuideCounter } from '../public/lobby/guide-counter.js';
 import { furnishPediatrics } from '../clinics/pediatrics.js';
 import { tracedWorktop } from './counter-workspaces.js';
 import { E } from '../../scene/spatial/headings.js';

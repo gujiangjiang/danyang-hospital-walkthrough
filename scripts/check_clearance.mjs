@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../src/scene/spatial/opening-clearance.js';
 import { boundaryDistanceSq, rectangle, span } from '../src/scene/spatial/polygons.js';
 
-const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
+const floors = JSON.parse(fs.readFileSync(new URL('../src/data/generated/plan-data.json', import.meta.url))).floors;
 const unit = rectangle(0, 0, 2, 2);
 assert.ok(footprintsOverlap(unit, rectangle(0, 0, .2, .2)), 'A fully enclosed footprint overlaps');
 assert.ok(footprintsOverlap(unit, rectangle(1.5, 0, 2, .2, Math.PI / 4)), 'Rotated furniture edge overlaps');

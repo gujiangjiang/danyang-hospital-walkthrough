@@ -32,7 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write-report', action='store_true')
     args = parser.parse_args()
-    floors = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
+    floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
     sections = []
     for floor in floors:
         number = floor['id']

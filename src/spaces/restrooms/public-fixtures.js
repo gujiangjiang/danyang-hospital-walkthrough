@@ -2,7 +2,7 @@ import { seatedToilet } from '../../models/sanitary/seated-toilet.js';
 import { handWashBasin } from '../../models/sanitary/hand-wash-basin.js';
 import { urinal } from '../../models/sanitary/urinal.js';
 import { squatToilet } from '../../models/sanitary/squat-toilet.js';
-import { RESTROOMS, fixtureSize } from '../../restrooms.js';
+import { RESTROOMS, fixtureSize } from './public-layouts.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { toiletGrabRails } from '../../models/sanitary/toilet-grab-rails.js';
 import { onObject } from '../../scene/placement/mount-object.js';

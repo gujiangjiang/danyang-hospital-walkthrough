@@ -4,7 +4,7 @@ import { sideChair } from '../../models/furniture/seating/side-chair.js';
 import { staffWardrobe } from '../../models/furniture/storage/staff-wardrobe.js';
 import { cabinet as cabinetModel } from '../../models/furniture/storage/cabinet.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
-import { dutyBed } from '../../staff-furniture.js';
+import { dutyBed } from '../../models/furniture/beds/staff-duty-bed.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { W, E } from '../../scene/spatial/headings.js';
 

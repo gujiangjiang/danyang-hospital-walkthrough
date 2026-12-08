@@ -73,7 +73,7 @@ def check(floor, page):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--plan', type=Path, default=ROOT / 'src/plan-data.json')
+    cli.add_argument('--plan', type=Path, default=ROOT / 'src/data/generated/plan-data.json')
     cli.add_argument('--output', type=Path)
     args = cli.parse_args()
     faces, failures = [], []

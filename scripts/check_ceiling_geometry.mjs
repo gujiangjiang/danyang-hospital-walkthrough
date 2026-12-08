@@ -6,7 +6,7 @@ import { MAT } from '../src/render/materials/palette.js';
 import { finish } from '../src/render/materials/finishes.js';
 
 export async function checkCeilings(h, floors = [1, 2, 3]) {
-  const plans = await fetch('/src/ceiling-plans.json').then(response => response.json());
+  const plans = await fetch('/src/data/generated/ceiling-plans.json').then(response => response.json());
   const assert = (value, message) => { if (!value) throw new Error(message); };
   const up = new THREE.Vector3(0, 1, 0);
   const at = ({ x, z, yaw }, u, v) => [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw)];

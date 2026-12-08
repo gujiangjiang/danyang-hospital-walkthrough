@@ -275,5 +275,5 @@ def check(floor):
 
 
 if __name__ == '__main__':
-    for floor in json.loads((ROOT / 'src' / 'plan-data.json').read_text(encoding='utf-8'))['floors']:
+    for floor in json.loads((ROOT / 'src/data/generated/plan-data.json').read_text(encoding='utf-8'))['floors']:
         check(floor)

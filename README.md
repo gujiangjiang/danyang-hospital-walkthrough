@@ -222,7 +222,7 @@ npm run dev
 npm run build
 ```
 
-构建产物为 `dist/index.html`。仓库已包含 `src/plan-data.json`，一般开发无需重新提取图纸。需要更新提取数据时，在 Python 环境中运行：
+构建产物为 `dist/index.html`。仓库已包含 `src/data/generated/plan-data.json`，一般开发无需重新提取图纸。需要更新提取数据时，在 Python 环境中运行：
 
 ```sh
 python3 -m pip install PyMuPDF 'Shapely>=2,<3'
@@ -250,9 +250,9 @@ node scripts/check_navigation.mjs
 npm run build
 ```
 
-提取脚本默认读取 `blueprints/`、写出 `src/plan-data.json`；用 `--pdf-dir` 和 `--output` 可指定其他路径。
+提取脚本默认读取 `blueprints/`、写出 `src/data/generated/plan-data.json`；用 `--pdf-dir` 和 `--output` 可指定其他路径。
 
-住院楼框架数据独立生成：`python3 scripts/extract_ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。输出为 `src/ward-structure.json`，并引用已提取的新版 1–3F 柱网与外窗。
+住院楼框架数据独立生成：`python3 scripts/extract_ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。输出为 `src/data/generated/ward-structure.json`，并引用已提取的新版 1–3F 柱网与外窗。
 
 启动开发预览后，可用本机 Google Chrome 运行实际键鼠、触屏设备仿真、场景及离线文件验收：
 

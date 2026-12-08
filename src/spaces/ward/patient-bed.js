@@ -6,10 +6,10 @@ import { resuscitationPendant } from '../../models/equipment/medical/suspended/r
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { clinicalCollision } from '../../scene/spatial/mesh-collision.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
-import { eicuPendant } from '../../eicu-pendant.js';
-import { patientHeadWall } from '../../bed-layout.js';
-import { headwallFacesWindow, mountBedHeadwall } from '../../bed-headwall.js';
-import { mountBedsideCabinet } from '../../bedside-cabinet.js';
+import { eicuPendant } from '../../models/equipment/medical/suspended/eicu-pendant.js';
+import { patientHeadWall } from '../../scene/spatial/wall-mount.js';
+import { headwallFacesWindow, mountBedHeadwall } from './headwall.js';
+import { mountBedsideCabinet } from './bedside-cabinet.js';
 import { reusableModel } from '../../render/resources.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';

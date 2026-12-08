@@ -8,8 +8,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
-stairs = json.loads((ROOT / 'src/stairs.json').read_text())
-floors = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
+stairs = json.loads((ROOT / 'src/data/config/stairs.json').read_text())
+floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 scale = 65.1 / (2527.08 - 681.72)
 samples = 0
 for index, pdf in enumerate(sorted((ROOT / 'blueprints').glob('*.pdf'))):

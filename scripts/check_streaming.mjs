@@ -14,7 +14,7 @@ for (const mobile of [false, true]) {
       const h=window.__hospital,assert=(ok,message)=>{if(!ok)throw new Error(message)};
       assert(h.stream,'Default application must stream');
        const THREE=await import('/node_modules/three/build/three.module.js');
-       const {lobbyVisibleFrom,visibleThroughLobbyWindow}=await import('/src/lobby-enclosure.js');
+       const {lobbyVisibleFrom,visibleThroughLobbyWindow}=await import('/src/building/structure/lobby-enclosure.js');
       const {checkStreamVisibility}=await import('/scripts/check_stream_visibility.mjs');
       const visibility=await checkStreamVisibility(h,THREE);
       const initial=h.stream.stats(),visits=[];
@@ -57,7 +57,7 @@ for (const mobile of [false, true]) {
     })()`);
     result.navigation = await browser.evaluate(`(async()=>{
       const {checkStreamNavigation}=await import('/scripts/check_stream_navigation.mjs');
-      const stairs=await fetch('/src/stairs.json').then(r=>r.json());
+      const stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
       return checkStreamNavigation(window.__hospital,stairs);
     })()`);
     await browser.evaluate(`document.getElementById('overviewToggle').click()`);

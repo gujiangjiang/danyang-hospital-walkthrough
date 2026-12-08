@@ -5,7 +5,7 @@ import { block, pane } from '../../../render/geometry/mesh-primitives.js';
 import { clinicalCollision } from '../../../scene/spatial/mesh-collision.js';
 import { cylinder } from '../../../render/geometry/component-primitives.js';
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
-import { patientHeadWall } from '../../../bed-layout.js';
+import { patientHeadWall } from '../../../scene/spatial/wall-mount.js';
 import { handWashBasin } from '../../../models/sanitary/hand-wash-basin.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { SEATED_TOILET_SIZE, seatedToilet } from '../../../models/sanitary/seated-toilet.js';

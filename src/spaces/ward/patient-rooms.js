@@ -1,7 +1,7 @@
-import { WARD_ROOMS } from '../../ward-layout.js';
-import { mountWardHeadwall, wardHeadwallRuns } from '../../bed-headwall.js';
-import { furnishWardStorage, wardStorageBounds } from '../../ward-storage.js';
-import { mountWardBedsideCabinets } from '../../bedside-cabinet.js';
+import { WARD_ROOMS } from './layout.js';
+import { mountWardHeadwall, wardHeadwallRuns } from './headwall.js';
+import { furnishWardStorage, wardStorageBounds } from './storage/assemble.js';
+import { mountWardBedsideCabinets } from './bedside-cabinet.js';
 
 export function furnishWardRooms(rig, floor) {
   for (const room of WARD_ROOMS) {

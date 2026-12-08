@@ -7,7 +7,7 @@ import { browserSession } from './browser-session.mjs';
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
 const inspect = `(async () => {
-  const { updateWallClocks, wallClock } = await import('/src/wall-clocks.js');
+  const { updateWallClocks, wallClock } = await import('/src/models/fixtures/wall-clock.js');
   const { batch } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const THREE = await import('/node_modules/three/build/three.module.js');
   const h = window.__hospital, installed = [];
@@ -72,7 +72,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(origin);
     const streamed = await browser.evaluate(inspect);
     const rebuild = await browser.evaluate(`(async () => {
-      const h = window.__hospital, { updateWallClocks } = await import('/src/wall-clocks.js');
+      const h = window.__hospital, { updateWallClocks } = await import('/src/models/fixtures/wall-clock.js');
       const old = window.__oldWallClock;
       const angles = object => ['时针', '分针', '秒针'].map(name => object.getObjectByName(name).rotation.z);
       const visits = [];

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { RESTROOMS, fixtureSize, restroomAtDoor } from '../src/restrooms.js';
+import { RESTROOMS, fixtureSize, restroomAtDoor } from '../src/spaces/restrooms/public-layouts.js';
 import { CollisionMap } from '../src/scene/spatial/collision-map.js';
 import { rectangle, span } from '../src/scene/spatial/polygons.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../src/scene/spatial/opening-clearance.js';
 
-const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
+const floors = JSON.parse(fs.readFileSync(new URL('../src/data/generated/plan-data.json', import.meta.url))).floors;
 for (const floor of floors) {
   const collision = new CollisionMap(floor.slab);
   for (const poly of [...floor.walls, ...floor.columns, ...floor.partitions, ...floor.glassPartitions]) collision.add(poly);

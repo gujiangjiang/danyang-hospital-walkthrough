@@ -30,7 +30,7 @@ canvas.requestPointerLock = () => { lockRequests++; };
 document.exitPointerLock = () => { document.pointerLockElement = null; };
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { Player, keyCode } = await server.ssrLoadModule('/src/player.js');
+  const { Player, keyCode } = await server.ssrLoadModule('/src/interaction/navigation/player.js');
   let now = 0;
   mock.method(performance, 'now', () => now);
   let modal = false;

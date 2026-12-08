@@ -8,7 +8,7 @@ from shapely.ops import unary_union
 
 from extract_plans import ROOT, metres
 
-floors = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
+floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 floor = floors[0]
 access, = floor['exteriorAccess']
 with fitz.open(next((ROOT / 'blueprints').glob('建筑_14_*.pdf'))) as doc:

@@ -8,7 +8,7 @@
 ## 图纸与代码
 
 - `blueprints/` 保存未经改写的原始矢量 PDF。修正墙体、门窗、房间或标高前，对照大幅主平面图、轴网和尺寸标注；室内装修与设备摆位属于预览方案。
-- `scripts/extract_plans.py` 负责从图纸生成 `src/plan-data.json`。几何纠错优先记录在提取逻辑中，并保留对应的图号、门窗编号或尺寸依据，以便重新生成。平面基准为 ①—⑮ 轴 65.100 m，1–3F 标高为 0、4.500、9.000 m。楼梯井位置、台阶和预留门集中在 `src/stairs.json`，须与 CAD 墙柱和门扇净空一起复核。
+- `scripts/extract_plans.py` 负责从图纸生成 `src/data/generated/plan-data.json`。几何纠错优先记录在提取逻辑中，并保留对应的图号、门窗编号或尺寸依据，以便重新生成。平面基准为 ①—⑮ 轴 65.100 m，1–3F 标高为 0、4.500、9.000 m。楼梯井位置、台阶和预留门集中在 `src/data/config/stairs.json`，须与 CAD 墙柱和门扇净空一起复核。
 - `scripts/extract_ward_structure.py` 读取 2019 参考图和低层数据，生成 B1、4–16F 框架、外窗及楼板开洞。旧图按共用承重柱对齐，外观以实拍优先；依据和停靠表见 `docs/ward-structure-review.md`。
 - `src/render/geometry/` 保存建模与合批工具，`src/scene/spatial/` 保存平面查询、碰撞和开口净空。模型放在 `src/models/`，以 `src/scene/placement/furnish-floor.js` 和 `src/spaces/` 的房间级装配接入场景。
 - 调整建筑开口时，同时核对三维墙线、通行碰撞和楼层地图；调整吊牌、门牌时检查视线、墙柱和门扇的净空。挂号收费处保留图号 C2815 的窗洞及低位服务台。

@@ -14,13 +14,13 @@ for (const mobile of [false, true]) {
     const full = await browser.evaluate(`(async () => {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
       const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
-      const { currentRoom } = await import('/src/plan.js');
+      const { currentRoom } = await import('/src/data/plan.js');
       const { checkOffices } = await import('/scripts/check_offices.mjs');
       const { checkDutyLayouts } = await import('/scripts/check_duty_layouts.mjs');
       const { checkChangingRooms } = await import('/scripts/check_changing_rooms.mjs');
       const { checkCriticalCare } = await import('/scripts/check_critical_care.mjs');
-      const officeLayouts = await fetch('/src/office-layouts.json').then(r => r.json());
-      const dutyLayouts = await fetch('/src/duty-room-layouts.json').then(r => r.json());
+      const officeLayouts = await fetch('/src/spaces/staff/offices/layouts.json').then(r => r.json());
+      const dutyLayouts = await fetch('/src/spaces/staff/duty-layouts.json').then(r => r.json());
       return { offices: checkOffices(h, T, officeLayouts, inPolygon, currentRoom),
         duty: checkDutyLayouts(h, T, dutyLayouts, inPolygon),
         changing: checkChangingRooms(h, T, inPolygon), critical: checkCriticalCare(h, T, inPolygon) };
@@ -28,8 +28,8 @@ for (const mobile of [false, true]) {
     await browser.navigate(origin);
     const streamed = await browser.evaluate(`(async () => {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
-      const { patientHeadWall } = await import('/src/bed-layout.js');
-      const { CHANGING_BATHROOMS } = await import('/src/changing-bathrooms.js');
+      const { patientHeadWall } = await import('/src/scene/spatial/wall-mount.js');
+      const { CHANGING_BATHROOMS } = await import('/src/spaces/staff/changing/bathrooms.js');
       const { updateNursingClocks } = await import('/src/render/screens/nursing-summary.js');
       const assert = (ok, message) => { if (!ok) throw new Error(message); };
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));

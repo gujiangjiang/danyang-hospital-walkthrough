@@ -11,9 +11,9 @@ from shapely.geometry import LineString, Polygon, box
 
 
 ROOT = Path(__file__).resolve().parents[1]
-source = json.loads((ROOT / 'src/plan-data.json').read_text())['floors']
-cuts = json.loads((ROOT / 'src/ward-structure.json').read_text())['podiumCuts']
-plans = json.loads((ROOT / 'src/ceiling-plans.json').read_text())
+source = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
+cuts = json.loads((ROOT / 'src/data/generated/ward-structure.json').read_text())['podiumCuts']
+plans = json.loads((ROOT / 'src/data/generated/ceiling-plans.json').read_text())
 mounts = json.loads((ROOT / 'scripts/ceiling-mounts.json').read_text())
 
 

@@ -3,7 +3,7 @@ import { MAT } from '../../../../../render/materials/palette.js';
 import { block } from '../../../../../render/geometry/mesh-primitives.js';
 import { component } from '../../../../../render/geometry/finish-model.js';
 import { rounded, tube } from '../../../../../render/geometry/component-primitives.js';
-import { TURN } from '../../../../../ct-room.js';
+import { TURN } from '../../../../../spaces/imaging/ct/assemble.js';
 import { satin } from './gantry.js';
 
 const pad = new THREE.MeshStandardMaterial({ color: 0x647986, roughness: .60 });

@@ -2,7 +2,7 @@ import { supplyTrolley } from '../../models/equipment/medical/carts/supply-troll
 import { plant } from '../../models/fixtures/potted-plant.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
 import { binPair } from '../../models/fixtures/waste-bin-pair.js';
-import { furnishInfusion } from '../../infusion-layout.js';
+import { furnishInfusion } from './seating-layout.js';
 import { TURN, E } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 

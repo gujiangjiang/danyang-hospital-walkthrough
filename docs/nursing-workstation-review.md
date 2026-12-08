@@ -4,7 +4,7 @@
 
 上层放置带边框、支架和底座的通用显示器，使用其他普通电脑相同的演示画面。下层从左到右布置小型主机、键盘、深灰鼠标垫和浅色鼠标；主机与输入区分开，所有设备落在实际台面内，鼠标底面贴合鼠标垫。
 
-实现位于`src/nursing-workstation.js`，复用`src/props.js`的电脑模型；`src/clinical-wall.js`负责安装到手术室护理窗格。显示器独立分组移至上层，屏面和外壳保持原有比例。
+实现位于`src/spaces/surgery/shared/nursing-workstation.js`，复用`src/props.js`的电脑模型；`src/building/clinical/wall-profile.js`负责安装到手术室护理窗格。显示器独立分组移至上层，屏面和外壳保持原有比例。
 
 ![手术室双层护理电脑工位](nursing-workstation/desktop.jpg)
 

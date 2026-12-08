@@ -10,7 +10,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
-source = json.loads((ROOT / 'src/plan-data.json').read_text())
+source = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())
 floor = source['floors'][1]
 wall = unary_union([Polygon(p[0], p[1:]) for p in floor['walls']])
 columns = unary_union([Polygon(p[0], p[1:]) for p in floor['columns']])
@@ -19,8 +19,8 @@ drawings = pdf[0].get_drawings()
 scale = 65.1 / (2527.08 - 681.72)
 metres = lambda p: ((p.x - 681.72) * scale, (p.y - 544.88) * scale)
 layouts = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    "import fs from 'node:fs';import {clinicalLayout} from './src/clinical-layout.js';"
-    "const f=JSON.parse(fs.readFileSync('src/plan-data.json')).floors[1];"
+    "import fs from 'node:fs';import {clinicalLayout} from './src/building/clinical/layout.js';"
+    "const f=JSON.parse(fs.readFileSync('src/data/generated/plan-data.json')).floors[1];"
     "console.log(JSON.stringify(['or','dsa'].flatMap(id=>clinicalLayout(f,id))));"], cwd=ROOT, text=True))
 assert len(floor['clinicalRooms']) == 2
 curves = samples = 0

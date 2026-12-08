@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import { CollisionMap } from '../src/scene/spatial/collision-map.js';
 import { inPolygon, rectangle, span } from '../src/scene/spatial/polygons.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../src/scene/spatial/opening-clearance.js';
-import { pharmacyWaitingArea, FLOOR_GUIDES } from '../src/routes.js';
-import { displayName } from '../src/i18n.js';
+import { pharmacyWaitingArea, FLOOR_GUIDES } from '../src/spaces/wayfinding/floor-routes.js';
+import { displayName } from '../src/ui/i18n.js';
 
-const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
+const floors = JSON.parse(fs.readFileSync(new URL('../src/data/generated/plan-data.json', import.meta.url))).floors;
 const floor = floors[0], windows = floor.windows.filter(w => w.type === 'pharmacy');
 assert.equal(windows.length, 1, '建筑14仅应恢复原位的发药服务窗');
 const window = windows[0], edge = span(window.a, window.b);

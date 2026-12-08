@@ -471,7 +471,7 @@ try {
     const {inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs');
     return planReviewRoutes(window.__hospital,REVIEW_VIEWS,inPolygon);
   })()`);
-  const iconContract = await evaluate(`import('/src/icons.js').then(({ICON_NAMES})=>({
+  const iconContract = await evaluate(`import('/src/ui/icons.js').then(({ICON_NAMES})=>({
     names:ICON_NAMES,pending:document.querySelectorAll('[data-icon]').length,
     rendered:document.querySelectorAll('svg[data-vector-icon]').length,
     inline:document.querySelectorAll('svg:not([data-vector-icon])').length,
@@ -648,7 +648,7 @@ try {
     const h=window.__hospital;
     const {rectangle,wallContinuity,inPolygon,boundaryDistanceSq}=await import('/scripts/checks/shared/scene-geometry.mjs');
     const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/scene/spatial/opening-clearance.js');
-    const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
+    const {fireCabinetMounts}=await import('/src/building/finishes/wall-fixture-mounts.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
     let fixtures=0,boards=0,doors=0,departmentDisplays=0;
     for(const b of h.built){
@@ -699,9 +699,9 @@ try {
     assert(pharmacy.fixtures.filter(o=>o.userData.pharmacyFixture==='shelf').length===3,'Missing medication shelving');
     assert(pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='fridge')&&pharmacy.fixtures.some(o=>o.userData.pharmacyFixture==='checking-bench'),'Missing pharmacy storage or checking bench');
     const THREE=await import('/node_modules/three/build/three.module.js');
-    const {default:source}=await import('/src/plan-data.json');
-    const {doorRoom}=await import('/src/doors.js');
-    const {currentRoom}=await import('/src/plan.js');
+    const {default:source}=await import('/src/data/generated/plan-data.json');
+    const {doorRoom}=await import('/src/building/openings/door-specs.js');
+    const {currentRoom}=await import('/src/data/plan.js');
     const checkMedicalDisplays=(${checkMedicalDisplays.toString()});
     const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
     medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
@@ -709,19 +709,19 @@ try {
     const clinicalSuite={scrub:(${checkScrubStations.toString()})(h,THREE),
       operating:(${checkOperatingRoom.toString()})(h,THREE),dsaFittings:(${checkDsaFittings.toString()})(h,THREE),
       shell:(${checkClinicalShell.toString()})(h,THREE)};
-    const {shaftAtDoor}=await import('/src/service-shafts.js');
-    const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
-    const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
-    const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
-    const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
-    const {drawIcon}=await import('/src/icons.js');
+    const {shaftAtDoor}=await import('/src/building/structure/service-shafts.js');
+    const dutyLayouts=await (await fetch('/src/spaces/staff/duty-layouts.json')).json();
+    const privateRestrooms=await (await fetch('/src/spaces/restrooms/private-layouts.json')).json();
+    const {updateEquipmentRooms}=await import('/src/render/screens/network-leds.js');
+    const {RESTROOMS,restroomAtDoor}=await import('/src/spaces/restrooms/public-layouts.js');
+    const {drawIcon}=await import('/src/ui/icons.js');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
-      serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/spaces/service/support/layouts.json')).json(),inPolygon),
       computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
       officeDevices:(${checkOfficeDevices.toString()})(h,THREE,inPolygon),
-      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
+      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/spaces/imaging/reading/layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
-      offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
+      offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/spaces/staff/offices/layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),
@@ -745,7 +745,7 @@ try {
     const windowAssemblies=(${checkWindowAssemblies.toString()})(h,THREE);
     const courtyardReturns=(${checkCourtyardReturns.toString()})(h,THREE);
     const eicuGlazing=(${checkEicuGlazing.toString()})(h,THREE);
-    const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity,(await import('/src/stairs.json')).default);
+    const columnCladding=(${checkColumnCladding.toString()})(h,THREE,wallContinuity,(await import('/src/data/config/stairs.json')).default);
     const hallFinishes=(${checkHallFinishes.toString()})(h,THREE);
     const wallJunctions=(${checkWallJunctions.toString()})(h,THREE);
     // The old column-only check missed WALL-增加 note strokes extruded as
@@ -959,7 +959,7 @@ try {
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     const geometry=await import('/scripts/checks/shared/scene-geometry.mjs');
     const {polygonEdges,facadeSegments,inPolygon}=geometry;
-    const {default:stairs}=await import('/src/stairs.json');
+    const {default:stairs}=await import('/src/data/config/stairs.json');
     const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
     const {checkPhotoFacade}=await import('/scripts/check_photo_facade.mjs');
     const {checkEntranceLink}=await import('/scripts/check_outdoor.mjs');
@@ -1424,21 +1424,21 @@ try {
   })()`, 180000);
   scene.mobileCareSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const {currentRoom}=await import('/src/plan.js');
+    const {currentRoom}=await import('/src/data/plan.js');
     const {inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs'),{footprintsOverlap}=await import('/src/scene/spatial/opening-clearance.js');
-    const {shaftAtDoor}=await import('/src/service-shafts.js');
-    const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
-    const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
-    const {updateEquipmentRooms}=await import('/src/equipment-rooms.js');
-    const {RESTROOMS,restroomAtDoor}=await import('/src/restrooms.js');
-    const {drawIcon}=await import('/src/icons.js');
+    const {shaftAtDoor}=await import('/src/building/structure/service-shafts.js');
+    const dutyLayouts=await (await fetch('/src/spaces/staff/duty-layouts.json')).json();
+    const privateRestrooms=await (await fetch('/src/spaces/restrooms/private-layouts.json')).json();
+    const {updateEquipmentRooms}=await import('/src/render/screens/network-leds.js');
+    const {RESTROOMS,restroomAtDoor}=await import('/src/spaces/restrooms/public-layouts.js');
+    const {drawIcon}=await import('/src/ui/icons.js');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
-      serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/service-room-layouts.json')).json(),inPolygon),
+      serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/spaces/service/support/layouts.json')).json(),inPolygon),
       computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
       officeDevices:(${checkOfficeDevices.toString()})(h,THREE,inPolygon),
-      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/imaging-reading-layouts.json')).json(),inPolygon,currentRoom),
+      imagingReading:(${checkImagingReading.toString()})(h,THREE,await (await fetch('/src/spaces/imaging/reading/layouts.json')).json(),inPolygon,currentRoom),
       eicuRestroom:(${checkEicuRestroom.toString()})(h,THREE,RESTROOMS),
-      offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/office-layouts.json')).json(),inPolygon,currentRoom),
+      offices:(${checkOffices.toString()})(h,THREE,await (await fetch('/src/spaces/staff/offices/layouts.json')).json(),inPolygon,currentRoom),
       privateRestrooms:(${checkPrivateRestrooms.toString()})(h,THREE,privateRestrooms,inPolygon),
       accessibleIcon:(${checkAccessibleIcon.toString()})(drawIcon),
       restroomSigns:(${checkRestroomSigns.toString()})(h,THREE,RESTROOMS,restroomAtDoor),

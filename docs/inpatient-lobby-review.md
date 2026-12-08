@@ -60,7 +60,7 @@ LT2地下端部同样使用简化边界，东侧与真实内墙线相差约90–
 
 LT2还存在共享墙叠加：B1框架北外墙内表面位于 `z=0.176 m`，比楼梯原净空边界 `z=0.120 m` 多伸入约56毫米；南侧楼梯墙与DT5电梯井墙的实体厚度重叠。B1参考图见[LT2裁图](inpatient-lobby/cad-b1-lt2.png)。
 
-`src/stairs.js` 现以 `enclosures` 中真实内墙线生成140毫米厚的连续拼角围护，B1采用建筑14、4F采用建筑16的轮廓；地下半平台也按该轮廓接至墙面。原梯段和较保守的导航边缘保留。地下墙在一层门口不再生成与楼面重合的向上封顶面，保持单层门底。
+`src/building/vertical/stairs.js` 现以 `enclosures` 中真实内墙线生成140毫米厚的连续拼角围护，B1采用建筑14、4F采用建筑16的轮廓；地下半平台也按该轮廓接至墙面。原梯段和较保守的导航边缘保留。地下墙在一层门口不再生成与楼面重合的向上封顶面，保持单层门底。
 
 `scripts/extract_ward_structure.py` 同步裁齐B1与4F共享的框架墙、柱及井壁，并保留裁切前 `endStairReference`，重复生成不会继续侵蚀墙体。`endStairWalls` 将相同的楼梯墙轮廓同步至框架地图。B1原框架侵入楼梯净空的面积由0.35284平方米降至零；裁切范围以外的原墙体保持一致。
 
@@ -79,7 +79,7 @@ LT2还存在共享墙叠加：B1框架北外墙内表面位于 `z=0.176 m`，比
 
 ## 验证
 
-原图检查通过 `check_plans.py`、`check_scene.py`、`check_lobby_cad.py` 与 `check_stair_cad.py`。门厅检查直接核对三跨四线窗框、80处防火墙及39段原墙线；楼梯检查覆盖建筑14–16共283处原PDF墙线采样。`extract_plans.py` 重新提取与当前 `src/plan-data.json` 逐字节一致；框架数据使用 `--podium-only` 重建，也与当前 `src/ward-structure.json` 逐字节一致。
+原图检查通过 `check_plans.py`、`check_scene.py`、`check_lobby_cad.py` 与 `check_stair_cad.py`。门厅检查直接核对三跨四线窗框、80处防火墙及39段原墙线；楼梯检查覆盖建筑14–16共283处原PDF墙线采样。`extract_plans.py` 重新提取与当前 `src/data/generated/plan-data.json` 逐字节一致；框架数据使用 `--podium-only` 重建，也与当前 `src/data/generated/ward-structure.json` 逐字节一致。
 
 浏览器专项使用桌面Chrome及390×844、DPR 3的触屏设备仿真。下表计数为每端的覆盖范围，两端均通过。
 

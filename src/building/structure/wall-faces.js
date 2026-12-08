@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { facadeSegments, polygonEdges, span } from '../../scene/spatial/polygons.js';
-import { stairFaces } from '../../stair-enclosure.js';
-import { clinicalFinish } from '../../clinical-shell.js';
-import { lobbyFaces } from '../../lobby-enclosure.js';
+import { stairFaces } from '../vertical/stair-enclosure.js';
+import { clinicalFinish } from '../clinical/shell.js';
+import { lobbyFaces } from './lobby-enclosure.js';
 import { skinTop } from './level-height.js';
 
 export function drawSides(group, faces, low, high, material, exteriorTop = Infinity) {

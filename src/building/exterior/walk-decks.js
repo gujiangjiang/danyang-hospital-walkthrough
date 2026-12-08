@@ -2,7 +2,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
 import { rectangle } from '../../scene/spatial/polygons.js';
-import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from '../../outdoor-access.js';
+import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from '../../scene/spatial/outdoor-surfaces.js';
 
 export function walkDecks(group, floor) {
   const decks = [];

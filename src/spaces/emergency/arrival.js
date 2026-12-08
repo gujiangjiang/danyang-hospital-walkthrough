@@ -1,12 +1,12 @@
-import { benchRow, benchRowSize } from '../../waiting-benches.js';
-import { wallClock } from '../../wall-clocks.js';
+import { benchRow, benchRowSize } from '../../models/furniture/seating/waiting-bench.js';
+import { wallClock } from '../../models/fixtures/wall-clock.js';
 import { wheelchair } from '../../models/equipment/medical/mobility/wheelchair.js';
 import { selfKiosk } from '../../models/equipment/office/self-service-kiosk.js';
 import { plant } from '../../models/fixtures/potted-plant.js';
 import { sanitizerStand } from '../../models/fixtures/sanitizer-stand.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
 import { binPair } from '../../models/fixtures/waste-bin-pair.js';
-import { triageCounter } from '../../triage-counter.js';
+import { triageCounter } from '../../models/furniture/counters/triage-counter.js';
 import { triageBackdrop } from '../../models/fixtures/triage-backdrop.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';

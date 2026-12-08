@@ -3,10 +3,10 @@ import { desk as deskModel } from '../../models/furniture/desks/office-desk.js';
 import { computer as computerModel } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
-import { furnishCt } from '../../ct-room.js';
-import { contrastConsole } from '../../contrast-injector.js';
-import { furnishRadiography } from '../../radiography.js';
-import { placePhone, placePrinter } from '../../office-devices.js';
+import { furnishCt } from './ct/assemble.js';
+import { contrastConsole } from '../../models/equipment/medical/imaging/contrast-injector.js';
+import { furnishRadiography } from './dr/assemble.js';
+import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
 

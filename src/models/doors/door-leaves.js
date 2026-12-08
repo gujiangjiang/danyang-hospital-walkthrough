@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
-import { doorLeaf } from '../../doors.js';
-import { medicalPullHandles } from '../../medical-doors.js';
+import { doorLeaf } from './leaf.js';
+import { medicalPullHandles } from './medical-track.js';
 
 export function buildDoorLeaves(node, item, design, { depth, frame, high, jambFace, medicalSize, outward, side, sliding, width }) {
   const { glazed } = design;

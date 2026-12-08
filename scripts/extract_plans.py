@@ -30,8 +30,8 @@ from cad_review import (BASIN_BANKS, COURTYARD_GLAZING_ENDS, EICU_ISOLATION_GLAS
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STAIRWELLS = json.loads((ROOT / 'src' / 'stairs.json').read_text(encoding='utf-8'))
-CLINIC_DUTY_ROOMS = json.loads((ROOT / 'src' / 'clinic-duty-rooms.json').read_text(encoding='utf-8'))
+STAIRWELLS = json.loads((ROOT / 'src/data/config/stairs.json').read_text(encoding='utf-8'))
+CLINIC_DUTY_ROOMS = json.loads((ROOT / 'src/spaces/clinics/duty-layouts.json').read_text(encoding='utf-8'))
 ORIGIN = (681.72, 544.88)  # ① / P grid intersection, common to all sheets
 METRES_PER_POINT = 65.100 / (2527.08 - ORIGIN[0])  # dimension ①–⑮
 DIRECTIONS = [(1, 0), (0, 1), (2 ** -.5, 2 ** -.5), (2 ** -.5, -2 ** -.5)]
@@ -1366,7 +1366,7 @@ def main():
     default_pdf_dir = ROOT / 'blueprints'
     cli.add_argument('--pdf-dir', type=Path, default=default_pdf_dir if default_pdf_dir.is_dir() else ROOT,
                      help='directory containing the three original PDFs (default: %(default)s)')
-    cli.add_argument('--output', type=Path, default=ROOT / 'src' / 'plan-data.json')
+    cli.add_argument('--output', type=Path, default=ROOT / 'src/data/generated/plan-data.json')
     args = cli.parse_args()
     files = []
     for sheet in (14, 15, 16):
