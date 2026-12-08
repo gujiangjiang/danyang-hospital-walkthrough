@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { batch } from './render/geometry/batch.js';
-import { furnishingRig } from './interior.js';
+import { furnishingRig } from './scene/placement/furnishing-rig.js';
 import { wayfinding } from './wayfinding.js';
 import { SceneResources } from './render/resources.js';
 import { buildFloorPhases } from './scene/floors/assemble.js';

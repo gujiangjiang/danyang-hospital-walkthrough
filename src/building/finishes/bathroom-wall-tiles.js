@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { inPolygon, polygonEdges, span } from '../../scene/spatial/polygons.js';
-import { onSpan } from '../../render/geometry/mesh-primitives.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 
 export function addWallTileRun(group, edge, bottom, top) {
-  return onSpan(group, MAT.wallTile, edge, bottom, top, .012);
+  return block(group, MAT.wallTile, edge.x, (bottom + top) / 2, edge.z, edge.length, top - bottom, .012, edge.yaw);
 }
 
 // Tile the existing room faces only, splitting at the actual door/window jambs.

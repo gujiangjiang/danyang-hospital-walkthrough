@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import { rectangle } from '../spatial/polygons.js';
+import { blocksOpening, openingClearances } from '../spatial/opening-clearance.js';
+import { furnishClinics } from '../../clinics.js';
+import { furnishPharmacy } from '../../pharmacy.js';
+import { furnishLaboratory } from '../../laboratory.js';
+import { furnishInpatientLobby } from '../../lobby-fittings.js';
+import { areaGateSigns } from '../../wayfinding.js';
+import { furnishMeetingRoom } from '../../meeting-room.js';
+import { furnishWardHandrails } from '../../ward-handrails.js';
+import { furnishServiceShafts } from '../../service-shafts.js';
+import { furnishEquipmentRooms } from '../../equipment-rooms.js';
+import { furnishPrivateRestrooms } from '../../private-restrooms.js';
+import { furnishOffices } from '../../offices.js';
+import { furnishEicuRestroom } from '../../eicu-restroom.js';
+import { furnishServiceRooms } from '../../service-rooms.js';
+import { furnishImagingReading } from '../../imaging-reading.js';
+import { furnishGastricLavage } from '../../gastric-lavage.js';
+import { furnishDsaSupportRooms } from '../../dsa-support-rooms.js';
+import { furnishSurgicalRecovery } from '../../recovery-room.js';
+import { furnishChangingRooms } from '../../changing-rooms.js';
+import { furnishChangingBathrooms } from '../../changing-bathrooms.js';
+import { furnishWardCorridorDisplays } from '../../ward-displays.js';
+import { furnishWardEntranceDisplays } from '../../ward-room-displays.js';
+import { furnishWardBathrooms } from '../../spaces/ward/patient-bathroom/assemble.js';
+import { furnishBathroomFinishes } from '../../building/finishes/bathroom-wall-tiles.js';
+import { furnishingRig } from './furnishing-rig.js';
+import { cadWashbasins } from '../../spaces/restrooms/cad-washbasins.js';
+import { furnishClinicDutyRooms } from '../../spaces/staff/duty-rooms.js';
+import { furnishFeaturedSpaces } from './featured-spaces.js';
+import { fitRooms } from '../../spaces/shared/default-fitout.js';
+import { furnishPublicRestrooms } from '../../spaces/restrooms/public-fixtures.js';
+import { furnishFireCabinets } from '../../building/finishes/fire-cabinets.js';
+import { cadWorkplaces } from '../../spaces/shared/cad-workplaces.js';
+
+export function* furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
+  const rig = furnishingRig(group, floor, collision, signs, defer);
+  const firstChild = group.children.length;
+  cadWashbasins(rig, floor);
+  furnishPrivateRestrooms(rig, floor);
+  furnishClinicDutyRooms(rig, floor);
+  const furnishedClinics = furnishClinics(rig, floor);
+  if (defer) yield;
+  rig.defer('原图工作台', floor.id === 1 ? [24, 16, 49, 25] : floor.id === 2 ? [0, 16, 22, 23] : [3, 8, 31, 28], r => cadWorkplaces(r, floor));
+  if (floor.id === 1) rig.defer('急诊药房', [0, 3, 7, 9], r => furnishPharmacy(r, floor));
+  furnishLaboratory(rig, floor);
+  furnishInpatientLobby(rig, floor);
+  furnishGastricLavage(rig, floor);
+  furnishDsaSupportRooms(rig, floor);
+  furnishChangingRooms(rig, floor);
+  furnishChangingBathrooms(rig, floor);
+  furnishSurgicalRecovery(rig, floor);
+  if (floor.id === 2) rig.defer('示教会议室', [34, 16, 44, 23], r => furnishMeetingRoom(r, floor));
+  furnishOffices(rig, floor);
+  furnishImagingReading(rig, floor);
+  furnishFeaturedSpaces(rig, floor, taskPanels);
+  furnishWardBathrooms(rig, floor);
+  if (defer) yield;
+  yield* areaGateSigns(signs, floor, !!defer);
+  fitRooms(rig, floor, furnishedClinics);
+  furnishPublicRestrooms(rig, floor);
+  furnishFireCabinets(rig, floor);
+  furnishBathroomFinishes(rig, floor);
+  if (defer) yield;
+  if (floor.id === 3) rig.defer('EICU卫生间', [12, 36, 15, 40], r => furnishEicuRestroom(r, floor));
+  furnishServiceRooms(rig, floor);
+  furnishServiceShafts(rig, floor);
+  furnishEquipmentRooms(rig, floor);
+  furnishWardHandrails(rig, floor);
+  furnishWardCorridorDisplays(rig, floor);
+  furnishWardEntranceDisplays(rig, floor);
+  if (import.meta.env.DEV && !defer) {
+    const audit = group.userData.furnitureClearance;
+    const placedObjects = rig.placedObjects;
+    const clearances = openingClearances(floor);
+    audit.attachments = [];
+    for (const item of group.children.slice(firstChild)) {
+      if (!item.isGroup || placedObjects.has(item)) continue;
+      item.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const box = new THREE.Box3().setFromObject(mesh);
+        if (box.min.y >= 2.1 || box.max.y < .08 || box.isEmpty()) return;
+        const polygon = rectangle((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2,
+          box.max.x - box.min.x, box.max.z - box.min.z);
+        if (blocksOpening(polygon, clearances)) audit.attachments.push({ name: item.name, polygon });
+      });
+    }
+  }
+  return rig.exhibits;
+}

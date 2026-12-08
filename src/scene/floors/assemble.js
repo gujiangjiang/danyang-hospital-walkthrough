@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { batchPhases } from '../../render/geometry/batch.js';
 import { CollisionMap } from '../spatial/collision-map.js';
-import { furnish } from '../../interior.js';
+import { furnish } from '../placement/furnish-floor.js';
 import { wayfinding } from '../../wayfinding.js';
 import { floorWayfinding } from '../../routes.js';
 import { footSwitchRecesses } from '../../medical-doors.js';

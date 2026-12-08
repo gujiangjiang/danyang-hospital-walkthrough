@@ -2,7 +2,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { block, onSpan } from '../../render/geometry/mesh-primitives.js';
 import { rectangle, span } from '../../scene/spatial/polygons.js';
-import { buildCashierWindow } from '../../interior.js';
+import { buildCashierWindow } from './service-windows/cashier.js';
 import { STOREY } from '../../plan.js';
 import { bordersStair } from '../../stair-enclosure.js';
 import { buildPharmacyWindow } from '../../pharmacy.js';
