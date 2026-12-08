@@ -73,19 +73,19 @@ export function createViewport(surface) {
     const { id, y: floorY } = world.floor;
     const zone = stairLights ? null : ceilingZoneAt(id, p.x, p.z);
     const fittings = stairLights
-      ? stairLights.filter(({ targetY, z, flight }) => Math.abs(p.y - targetY) <= 1.6 && (!flight || Math.abs(p.z - z) < .95))
+      ? stairLights.filter(({ targetY }) => Math.abs(p.y - targetY) <= 1.6)
       : world.lights.filter(light => !zone || light[3] === zone).map(([x, y, z]) => ({ x, y: y + floorY, z, targetY: floorY }));
     const close = fittings.map(spot => ({ ...spot, distanceSq: (p.x - spot.x) ** 2 + (p.z - spot.z) ** 2 }))
       .sort((a, b) => a.distanceSq - b.distanceSq);
     localLights.forEach((light, index) => {
       const spot = close[index];
       if (!spot || traveling || spot.distanceSq > 34) { light.intensity = 0; return; }
-      const { x, y, z, targetY, flight } = spot;
+      const { x, y, z, targetY } = spot;
       const tall = y - targetY > 4;
       light.position.set(x, y, z);
       light.target.position.set(x, targetY, z);
       light.distance = tall ? 9.2 : stairLights ? 6.3 : 5.3;
-      light.intensity = tall ? 18 : flight ? 5.5 : stairLights ? 11 : 7.5;
+      light.intensity = tall ? 18 : stairLights ? 11 : 7.5;
     });
   }
 

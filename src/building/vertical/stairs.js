@@ -130,15 +130,18 @@ function flight(group, s, lane, base) {
   const solid = new THREE.ExtrudeGeometry(profile, { depth: high - low, bevelEnabled: false, steps: 1 });
   solid.translate(0, 0, low);
   const positions = solid.getAttribute('position'), normals = solid.getAttribute('normal'), uv = solid.getAttribute('uv');
-  const bins = [[], []];
-  for (let i = 0; i < positions.count; i += 3) bins[normals.getY(i) > .9 ? 0 : 1].push(i, i + 1, i + 2);
+  const bins = [[], [], []], materials = [MAT.stone, finish.cladding, MAT.wall];
+  for (let i = 0; i < positions.count; i += 3) {
+    const y = normals.getY(i);
+    bins[y > .9 ? 0 : y < -.5 ? 2 : 1].push(i, i + 1, i + 2);
+  }
   for (const [bin, indices] of bins.entries()) {
     const geometry = new THREE.BufferGeometry();
     for (const [name, source] of [['position', positions], ['normal', normals], ['uv', uv]]) {
       const values = indices.flatMap(i => Array.from(source.array.slice(i * source.itemSize, (i + 1) * source.itemSize)));
       geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, source.itemSize));
     }
-    group.add(new THREE.Mesh(geometry, bin === 0 ? MAT.stone : finish.cladding));
+    group.add(new THREE.Mesh(geometry, materials[bin]));
   }
   solid.dispose();
 }

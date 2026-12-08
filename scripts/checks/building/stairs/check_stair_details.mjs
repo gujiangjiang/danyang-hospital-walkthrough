@@ -87,11 +87,13 @@ export function checkStairSoffits(h, THREE, stairs) {
       for (const t of [.03, .13, .26, .42, .58, .74, .87, .97]) {
         const x = s.start + (s.end - s.start) * t, y = nearY + (farY - nearY) * t - .22;
         const hit = new THREE.Raycaster(new THREE.Vector3(x, y - .08, z), new THREE.Vector3(0, 1, 0), 0, .12)
-          .intersectObject(assembly, true)[0];
+          .intersectObject(h.staircases.group, true)[0];
         const normal = hit?.face.normal;
         assert(hit && Math.abs(hit.point.y - y) < .001 && normal.y < -.5
           && Math.abs(normal.z) < .001 && Math.abs(normal.x / normal.y + (farY - nearY) / (s.end - s.start)) < .002,
-        '梯底必须为同一连续斜面，不能保留逐级薄块'); result.soffitSamples++;
+        '梯底必须保留连续斜面，不得安装凸出的灯具或吊顶');
+        assert(hit.object.material.color.getHex() === 0xf3f1ea, '斜梯底须使用与墙面相同的白色涂层');
+        result.soffitSamples++;
       }
       result.flights++;
     }
@@ -105,26 +107,30 @@ export function checkStairSoffits(h, THREE, stairs) {
 }
 
 export function checkStairCeilings(h, THREE, stairs) {
-  const result = { panels: 0, strips: 0, finishes: 0 };
+  const result = { panels: 0, finishes: 0, paintedRoofs: 0 };
   h.scene.updateMatrixWorld(true);
-  for (const { id } of stairs) {
+  for (const { id, start, end, bounds } of stairs) {
     const lights = h.staircases.lights.get(id);
-    const strips = lights.filter(light => light.flight).length;
-    if (lights.length - strips !== (id === 'LT3' ? 7 : 33) || strips !== (id === 'LT3' ? 5 : 30))
-      throw new Error(`${id} 楼梯平台、梯段或井顶缺灯`);
-    for (const { x, y, z, targetY, flight } of lights) {
+    if (lights.length !== (id === 'LT3' ? 7 : 33) || lights.some(({ x }) => x > start && x < end))
+      throw new Error(`${id} 吊顶灯具必须只出现在平台上方`);
+    for (const { x, y, z, targetY } of lights) {
       const hitAt = x => new THREE.Raycaster(new THREE.Vector3(x, targetY + 1.67, z),
         new THREE.Vector3(0, 1, 0), 0, 6).intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);
       const panel = hitAt(x);
       if (!panel || Math.abs(panel.point.y - y - .16) > .002 || !panel.object.material.emissive?.getHex())
         throw new Error(`${id} 楼梯没有可见灯具：${[x, y, z]}`);
-      if (flight) { result.strips++; continue; }
       const finish = hitAt(x + .34);
       if (!finish || Math.abs(finish.point.y - panel.point.y) > .002 || !finish.object.material.map || finish.object.material.emissive?.getHex())
         throw new Error(`${id} 灯板未与装饰吊顶齐平：${[x, y, z]}`);
       result.panels++;
       result.finishes++;
     }
+    const roof = Math.max(...lights.map(({ y }) => y));
+    const centre = new THREE.Vector3((start + end) / 2, roof - 1, (bounds[1] + bounds[3]) / 2);
+    const paint = new THREE.Raycaster(centre, new THREE.Vector3(0, 1, 0), 0, 2).intersectObject(h.scene, true)[0];
+    if (!paint || paint.object.material.color.getHex() !== 0xf3f1ea || paint.point.y <= roof + .16)
+      throw new Error(`${id} 井顶梯段上方须保留白色涂层`);
+    result.paintedRoofs++;
   }
   return result;
 }
