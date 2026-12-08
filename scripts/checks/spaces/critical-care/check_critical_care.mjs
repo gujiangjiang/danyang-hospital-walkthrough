@@ -98,7 +98,7 @@ export function checkRoomDirectory(h) {
   const expectedGroups = {
     1: ['接诊与候诊', '急诊诊室', '抢救与治疗', '医技检查', '影像阅片与值班', '急诊药房', '医护值班', '住院入口与交通'],
     2: ['输液护理', '儿科诊疗与值班', '检验采样', '手术与介入', '医护生活与教学'],
-    3: ['急诊病房与留观', 'EICU重症监护', '病区办公'],
+    3: ['急诊病房与留观', '病房卫生间', 'EICU重症监护', '病区办公'],
   };
   const removed = ['急诊四联玻璃入口', '药房北门平台', '住院部入口门廊', '急诊至住院入口平台', '住院楼15层外观', '天井侧外立面'];
   for (const b of h.built) {
@@ -130,7 +130,7 @@ export function checkRoomDirectory(h) {
     result.groups+=groups.length; result.rooms+=views.length;
     result.perFloor.push({ floor: b.floor.id, groups: groups.length, rooms: views.length });
   }
-  assert(result.groups === 16 && result.rooms === 56, '房间目录须保留16个功能区、56处有效房间观察点');
+  assert(result.groups === 17 && result.rooms === 73, '房间目录须保留17个功能区、73处有效房间观察点');
   return result;
 }
 
