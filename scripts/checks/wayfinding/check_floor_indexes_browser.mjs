@@ -28,7 +28,7 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
           'stair-west': [1, 4], 'stair-east': [0, 16] };
         const result = { boards: 0, maps: 0, printedRows: 0, faceRays: 0, backingRays: 0,
           serviceLiftBoards: 0, serviceStairBoards: 0, liftCoverage: 0, stairCoverage: 0,
-          mixedBasementBoards: 0, roofBoards: 0 };
+          mixedBasementBoards: 0, roofBoards: 0, fixedRowPitches: 0, boardHeights: {} };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
           const boards = [], maps = [];
@@ -129,8 +129,22 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
                 result.roofBoards++;
               }
               if (printed.some(p => /您在此处|本层平面|当前位置|北 ↑/.test(p.text))) throw new Error('索引仍包含位置地图');
-              if (data.height < 2 || board.position.y - data.height / 2 < .5 || board.position.y + data.height / 2 > 2.75)
-                throw new Error('索引高度或安装净高不合适');
+              const expectedHeight = { 4: .695, 16: 1.715, 17: 1.80 }[labels.length];
+              // The back may already be merged into floor geometry. The
+              // separate print face retains the size plus its 4 mm edge frame.
+              const actualHeight = new THREE.Box3().setFromObject(face).getSize(new THREE.Vector3()).y + .008;
+              if (Math.abs(actualHeight - expectedHeight) > .001 || Math.abs(data.height - actualHeight) > .001
+                || Math.abs(board.position.y - 1.65) > .001)
+                throw new Error(board.name + ' 牌体未随内容行数缩短或安装中心改变');
+              const faceHeight = face.geometry.parameters.height, imageHeight = face.material.map.image.height;
+              for (let i = 1; i < labels.length; i++) {
+                const pitch = (labels[i].y - labels[i - 1].y) / imageHeight * faceHeight;
+                if (Math.abs(pitch - .085) > .0002) throw new Error(board.name + ' 实际印刷行高未固定为85毫米');
+                result.fixedRowPitches++;
+              }
+              if (labels.some(p => Math.abs(p.size / imageHeight * faceHeight - .041) > .0002))
+                throw new Error(board.name + ' 楼层字号随行数缩放');
+              result.boardHeights[labels.length] = Math.round(actualHeight * 1000) / 1000;
               result.printedRows += labels.length;
             }
             for (const x of [-.48, -.24, 0, .24, .48]) for (const y of [-.48, -.24, 0, .24, .48]) {
@@ -176,6 +190,7 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
           }
         }
         if (result.boards !== 21 || result.maps !== 9 || result.printedRows !== 312
+          || result.fixedRowPitches !== 291
           || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
           || result.liftCoverage !== 21 || result.stairCoverage !== 9
           || result.mixedBasementBoards !== 3 || result.roofBoards !== 3)
