@@ -16,13 +16,13 @@ for (const mobile of [false, true]) {
       const {checkStairEnclosures}=await import('/scripts/checks/building/stairs/check_stair_enclosures.mjs');
       const {checkLandingEnclosureJoints,checkStairTravel}=await import('/scripts/checks/building/stairs/check_stair_travel.mjs');
       const {checkStairEntries,checkStairEntryRendering}=await import('/scripts/checks/building/stairs/check_stair_entries.mjs');
-      const {checkHandrailJoints,checkWallSideRails,checkStairSoffits}=await import('/scripts/checks/building/stairs/check_stair_details.mjs');
+      const {checkHandrailJoints,checkWallSideRails,checkStairSoffits,checkStairCeilings}=await import('/scripts/checks/building/stairs/check_stair_details.mjs');
       return {ends:checkStairEndEnclosures(h,THREE,stairs),
         enclosure:checkStairEnclosures(h,THREE,stairs,geometry),
         landings:checkLandingEnclosureJoints(h,THREE,stairs),travel:checkStairTravel(h,THREE,stairs),
         entries:checkStairEntries(h,THREE),thresholds:checkStairEntryRendering(h,THREE),
         rails:checkHandrailJoints(h,THREE),wallRails:checkWallSideRails(h,THREE,stairs),
-        solids:checkStairSoffits(h,THREE,stairs)};
+        solids:checkStairSoffits(h,THREE,stairs),ceilings:checkStairCeilings(h,THREE,stairs)};
     })()`);
     await browser.navigate(origin);
     const streamed = await browser.evaluate(`(async()=>{
@@ -41,6 +41,7 @@ for (const mobile of [false, true]) {
       lt2: [1, 11.12, .7, 16.2, 2.4, 0, -.55],
       lt1Top: [3, 48.4, 10.8, 52.3, 10.7, 13.5, -.48],
       lt3Top: [3, 15.2, 31.7, 20.8, 30.4, 13.5, -.48],
+      lt3Ceiling: [2, 15.2, 31.7, 20.8, 31.15, 4.5, .66],
       lobbyNorth: [1, 42, 27, 42, 23, 0, .6],
       lobbyEast: [1, 47.5, 27.8, 48.8, 25.5, 0, .6],
       lobbyWest: [1, 36.3, 27.9, 34.4, 26, 0, .72],
@@ -57,6 +58,16 @@ for (const mobile of [false, true]) {
       await browser.evaluate(`new Promise(resolve=>{function check(){
         if(!document.getElementById('scene').hasAttribute('aria-busy'))return requestAnimationFrame(resolve);
         requestAnimationFrame(check);}check();})`);
+      if (name === 'lt3Ceiling') {
+        const illuminated = await browser.evaluate(`new Promise(resolve=>{
+          const h=window.__hospital,end=performance.now()+2000;
+          function check(){
+            if(h.scene.children.some(l=>l.isSpotLight&&l.intensity>0&&l.target.position.y===4.5&&l.position.z>29.79))return resolve(true);
+            if(performance.now()>end)return resolve(false);
+            requestAnimationFrame(check);
+          }check();})`);
+        assert(illuminated, '按需场景的 LT3 二层平台须由实际灯具照亮');
+      }
       screenshots.push(await browser.capture(prefix + '-' + name));
     }
     assert.deepEqual(browser.errors, []);

@@ -246,7 +246,8 @@ export async function runWalkthrough(surface, fade) {
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
     foot += player.update(dt, staircases.navigation(world, p), traveling);
-    if (!traveling && floor !== 0 && staircases.at(p.x, p.z)) {
+    const stair = floor !== 0 ? staircases.at(p.x, p.z) : null;
+    if (!traveling && stair) {
       const level = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, 1, 3);
       if (level !== floor) { floor = level; world = worldAt(floor); streamTime = statusTime = 0; }
     }
@@ -266,7 +267,6 @@ export async function runWalkthrough(surface, fade) {
           updateDsa(world, clock.elapsedTime);
         }
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
-        const stair = floor !== 0 && staircases.at(p.x, p.z);
         const reserved = stair && (p.y < -.2 || p.y > 9.2);
         const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
         const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–4F`;
@@ -274,7 +274,7 @@ export async function runWalkthrough(surface, fade) {
           traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name, p, player.yaw);
         ui.prompt(target);
       }
-      viewport.trackLights(world, floor, p, traveling);
+      viewport.trackLights(world, p, traveling, stair ? staircases.lights.get(stair.id) : null);
       // The cabin contains its own enclosure while moving; leave the building
       // stacked during the walkthrough so daylight and the light well read correctly.
       built.forEach((entry, i) => { entry.group.visible = !traveling || i === floor - 1 || i === traveling.stop - 1; });

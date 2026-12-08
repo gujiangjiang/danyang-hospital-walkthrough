@@ -42,8 +42,8 @@ export function* walls(group, floor, collision, recesses, incremental) {
     const exterior = onExterior(poly, materialEnvelope);
     const faces = enclosureFaces(poly, materialEnvelope, floor).flatMap(face => lobbyWallFaces(floor, face)).map(face =>
       ({ ...face, clinical: clinicalWallFace(floor, face.a, face.b) }));
-    // There is no suspended ceiling inside a shaft. Continue to the next
-    // floor, including the slab-height band at the edge of the stair opening.
+    // Stair landing ceilings stop at the slab edges. Keep the full-height
+    // enclosure behind them and through the open stair and atrium volumes.
     const top = faces.some(face => face.stair || face.lobby) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
     wallFinish(group, faces, top, recesses);
     collision.add(poly);

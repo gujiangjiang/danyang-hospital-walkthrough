@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MAP_VIEW, LEVELS } from '../../data/floor-levels.js';
+import { MAP_VIEW } from '../../data/floor-levels.js';
 import { ceilingZoneAt } from '../../building/ceilings/layout.js';
 import { contactLighting } from '../environment/contact-lighting.js';
 import { createSky, SKY_HORIZON } from '../environment/sky.js';
@@ -69,18 +69,23 @@ export function createViewport(surface) {
     overviewCamera.updateProjectionMatrix();
   }
 
-  function trackLights(world, floor, p, traveling) {
-    const zone = ceilingZoneAt(floor, p.x, p.z);
-    const close = world.lights.filter(light => !zone || light[3] === zone)
-      .map(([x, y, z]) => [x, y, z, (p.x - x) ** 2 + (p.z - z) ** 2]).sort((a, b) => a[3] - b[3]);
+  function trackLights(world, p, traveling, stairLights) {
+    const { id, y: floorY } = world.floor;
+    const zone = stairLights ? null : ceilingZoneAt(id, p.x, p.z);
+    const fittings = stairLights
+      ? stairLights.filter(({ targetY, z, flight }) => Math.abs(p.y - targetY) <= 1.6 && (!flight || Math.abs(p.z - z) < .95))
+      : world.lights.filter(light => !zone || light[3] === zone).map(([x, y, z]) => ({ x, y: y + floorY, z, targetY: floorY }));
+    const close = fittings.map(spot => ({ ...spot, distanceSq: (p.x - spot.x) ** 2 + (p.z - spot.z) ** 2 }))
+      .sort((a, b) => a.distanceSq - b.distanceSq);
     localLights.forEach((light, index) => {
       const spot = close[index];
-      if (!spot || traveling || spot[3] > 34) { light.intensity = 0; return; }
-      const [x, y, z] = spot;
-      light.position.set(x, y + LEVELS[floor], z);
-      light.target.position.set(x, LEVELS[floor], z);
-      light.distance = y > 4 ? 9.2 : 5.3;
-      light.intensity = y > 4 ? 18 : 7.5;
+      if (!spot || traveling || spot.distanceSq > 34) { light.intensity = 0; return; }
+      const { x, y, z, targetY, flight } = spot;
+      const tall = y - targetY > 4;
+      light.position.set(x, y, z);
+      light.target.position.set(x, targetY, z);
+      light.distance = tall ? 9.2 : stairLights ? 6.3 : 5.3;
+      light.intensity = tall ? 18 : flight ? 5.5 : stairLights ? 11 : 7.5;
     });
   }
 

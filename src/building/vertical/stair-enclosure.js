@@ -3,6 +3,16 @@ import { facadeSegments, polygonEdges } from '../../scene/spatial/polygons.js';
 
 const footprints = stairwells.flatMap(({ id, enclosures }) => enclosures.map(ring => ({ id, polygon: [ring] })));
 
+export const HALF_LANDING_THICKNESS = .22;
+
+export function stairEnclosure(stair, floorId) {
+  return stair.enclosures[Math.max(0, Math.min(floorId - 1, 2))];
+}
+
+export function halfLandingRing(stair, enclosure) {
+  return [[stair.end, enclosure[0][1]], ...enclosure.slice(1, -1), [stair.end, enclosure.at(-1)[1]]];
+}
+
 // CAD walls/columns can sit outside the nominal walkable shaft by their
 // thickness (LT3's west doorway is 299 mm away). Classify the face looking
 // toward the shaft, splitting long edges at its limits. Opposite room and

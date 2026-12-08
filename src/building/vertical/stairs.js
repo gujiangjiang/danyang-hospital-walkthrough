@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import stairwells from '../../data/config/stairs.json';
 import { batch } from '../../render/geometry/batch.js';
-import { block, prism, surface } from '../../render/geometry/mesh-primitives.js';
+import { block, prism } from '../../render/geometry/mesh-primitives.js';
 import { distanceToSegmentSq, inPolygon } from '../../scene/spatial/polygons.js';
 import { finish } from '../../render/materials/finishes.js';
 import { sign } from '../../models/signage/framed-sign.js';
@@ -9,6 +9,8 @@ import { MAT } from '../../render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { STOREY, floorElevation } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
+import { halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
+import { buildStairCeilings } from './stair-ceilings.js';
 
 const HALF = STOREY / 2, STEPS = 14;
 const LEVELS = [0, 1, 2, 3, 4].map(floorElevation);
@@ -117,8 +119,8 @@ function flight(group, s, lane, base) {
   const nearY = base + (ascending ? 0 : STOREY), farY = base + HALF;
   const stepY = i => base + (ascending ? i + 1 : 2 * STEPS - i) * HALF / STEPS;
   const profile = new THREE.Shape();
-  profile.moveTo(s.start, nearY - .22);
-  profile.lineTo(s.end, farY - .22);
+  profile.moveTo(s.start, nearY - HALF_LANDING_THICKNESS);
+  profile.lineTo(s.end, farY - HALF_LANDING_THICKNESS);
   profile.lineTo(s.end, stepY(STEPS - 1));
   for (let i = STEPS - 1; i >= 0; i--) {
     profile.lineTo(s.start + i * tread, stepY(i));
@@ -174,7 +176,7 @@ function reservedRoom(group, s, y, top) {
     }
   };
   if (standalone && top) {
-    surface(room, [rect([x, z, s.start, Z])], 0, MAT.stone);
+    prism(room, [rect([x, z, s.start, Z])], -.29, 0, MAT.stone);
     prism(room, [outer], height, STOREY, MAT.concrete);
   }
   const southDoor = middle + doorW / 2, northDoor = middle - doorW / 2;
@@ -211,9 +213,8 @@ function stairFlight(s, base, enclosure) {
     const inner = lane === 'north' ? high - .035 : low + .035;
     rail(assembly, s, base + (ascending ? 0 : STOREY), base + HALF, inner, ascending);
   }
-  const landing = enclosure ? [[s.end, enclosure[0][1]], ...enclosure.slice(1, -1),
-    [s.end, enclosure.at(-1)[1]]] : s.turn;
-  prism(assembly, [landing], base + HALF - .22, base + HALF, MAT.stone);
+  const landing = halfLandingRing(s, enclosure);
+  prism(assembly, [landing], base + HALF - HALF_LANDING_THICKNESS, base + HALF, MAT.stone);
   // Half landings terminate against the shaft walls. Guard the open edge
   // between the two flights, which meet at the same elevation here.
   railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
@@ -231,20 +232,23 @@ function landingRail(group, s, y) {
 export function createStaircases(scene, basement) {
   const group = new THREE.Group(); group.name = 'LT1、LT2 · B1起；LT3 · 1F起';
   const upper = new THREE.Group(); upper.name = 'LT1、LT2 · 4–16F 连续楼梯';
-  group.add(upper);
+  const overhead = new THREE.Group(); overhead.name = '楼梯间 · 平台吊顶与井顶灯具';
+  const lights = new Map();
+  group.add(upper, overhead);
   scene.add(group);
   for (const s of stairwells) {
     const firstFloor = s.firstFloor ?? 0;
+    const tower = ward.towerStairs.includes(s.id);
+    lights.set(s.id, buildStairCeilings(overhead, s, tower ? 16 : 4));
     for (const base of LEVELS.slice(firstFloor, -1)) {
-      const enclosure = s.enclosures[Math.max(0, Math.round(base / STOREY))];
-      group.add(stairFlight(s, base, enclosure));
+      group.add(stairFlight(s, base, stairEnclosure(s, Math.round(base / STOREY) + 1)));
     }
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
     group.add(mainRails);
     for (const y of LEVELS.slice(firstFloor + 1, -1)) landingRail(mainRails, s, y);
     if (firstFloor === 0) reservedRoom(group, s, -STOREY, false);
     reservedRoom(group, s, STOREY * 3, true);
-    if (ward.towerStairs.includes(s.id)) {
+    if (tower) {
       basement.collision.add([rect(s.bounds)]);
       const template = stairFlight(s, 0, s.enclosures[2]);
       for (let floor = 4; floor < 16; floor++) {
@@ -257,8 +261,9 @@ export function createStaircases(scene, basement) {
     }
     batch(mainRails);
   }
+  batch(overhead);
   return {
-    group,
+    group, lights,
     at: stairAt,
     near(x, z, range) {
       return stairwells.find(({ bounds: [a, b, c, d] }) => x >= a - range && x <= c + range && z >= b - range && z <= d + range);
