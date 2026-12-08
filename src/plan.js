@@ -12,7 +12,7 @@ import ward from './ward-structure.json';
 import stairwells from './stairs.json';
 import { lobbyColumns } from './lobby-enclosure.js';
 import { WARD_ROOMS } from './ward-layout.js';
-import wardBathrooms from './ward-bathrooms.json';
+import wardBathrooms from './spaces/ward/patient-bathroom/layout.json';
 
 export const GRID_SPAN = source.gridSpan;
 export const STOREY = 4.5;

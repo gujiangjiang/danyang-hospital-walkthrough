@@ -1,4 +1,4 @@
-import { SEATED_TOILET_SIZE } from './seated-toilet.js';
+import { SEATED_TOILET_SIZE } from './models/sanitary/seated-toilet.js';
 
 // 装修方案遵循建筑14–16的卫生间入口、隔间和洁具朝向；坐标为米。
 // 保留原有墙窗与洗手设施，公共男厕为蹲位+小便器，女厕全蹲位，

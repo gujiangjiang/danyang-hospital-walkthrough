@@ -3,6 +3,7 @@ import { MAT } from './materials.js';
 import { block, rectangle } from './geometry.js';
 import { cylinder, finishEquipment, tube } from './clinical-models.js';
 import { squatToilet } from './props.js';
+import { addSlottedFloorDrain } from './models/sanitary/floor-drain.js';
 
 const diagonal = -3 * Math.PI / 4;
 // 建筑15: PM-成品隔断9380–9584, sanitary outlines9389–9434 /
@@ -30,8 +31,7 @@ function shower() {
   const head = cylinder(root, MAT.chrome, 0, 2.075, .28, .085, .025); head.rotation.x = .25;
   tube(root, [[.04, 1.15, .02], [.16, .74, .08], [.26, 1.27, .02]], .009, MAT.chrome);
   block(root, MAT.corian, .30, 1.12, .08, .20, .025, .18);
-  block(root, MAT.steel, 0, .014, .22, .12, .018, .12);
-  for (let i = 0; i < 5; i++) block(root, MAT.darkMetal, -.04 + i * .02, .024, .22, .008, .002, .085);
+  addSlottedFloorDrain(root, 0, .014, .22);
   return finishEquipment(root);
 }
 

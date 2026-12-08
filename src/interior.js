@@ -46,9 +46,10 @@ import { WARD_ROOMS } from './ward-layout.js';
 import { headwallFacesWindow, mountBedHeadwall, mountWardHeadwall, wardHeadwallRuns } from './bed-headwall.js';
 import { furnishWardEntranceDisplays } from './ward-room-displays.js';
 import { furnishWardStorage, wardStorageBounds } from './ward-storage.js';
-import { furnishBathroomFinishes, furnishWardBathrooms } from './ward-bathrooms.js';
+import { furnishWardBathrooms } from './spaces/ward/patient-bathroom/assemble.js';
+import { furnishBathroomFinishes } from './building/finishes/bathroom-wall-tiles.js';
 import { mountBedsideCabinet, mountWardBedsideCabinets } from './bedside-cabinet.js';
-import { toiletGrabRails } from './seated-toilet.js';
+import { toiletGrabRails } from './models/sanitary/toilet-grab-rails.js';
 import { reusableModel } from './resources.js';
 
 const TURN = Math.PI / 2;

@@ -5,7 +5,7 @@ import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 export { infusionChair, ivPole } from './infusion-furniture.js';
 export { benchRow, benchRowSize } from './waiting-benches.js';
 export { wallClock } from './wall-clocks.js';
-import { seatedToilet } from './seated-toilet.js';
+import { seatedToilet } from './models/sanitary/seated-toilet.js';
 export { seatedToilet };
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';

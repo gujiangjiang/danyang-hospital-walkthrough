@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block, pane, rectangle } from './geometry.js';
 import { cylinder, finishEquipment, tube } from './clinical-models.js';
-import { lockers, seatedToilet } from './props.js';
+import { lockers } from './props.js';
 import { dutyBed } from './staff-furniture.js';
+import { addWallTileRun } from './building/finishes/bathroom-wall-tiles.js';
+import { addSlottedFloorDrain } from './models/sanitary/floor-drain.js';
+import { seatedToilet } from './models/sanitary/seated-toilet.js';
 
 const HALF = Math.PI / 2;
 
@@ -78,8 +81,7 @@ function bathroom(rig) {
   tube(shower, [[25.57, 1.15, 37.30], [25.69, .74, 37.24], [25.79, 1.27, 37.30]], .009, MAT.chrome);
   block(shower, MAT.corian, 26.03, 1.14, 37.20, .20, .025, .25);
   block(shower, MAT.plasticWhite, 26.03, 1.23, 37.23, .055, .15, .065);
-  block(shower, MAT.steel, 26.00, .014, 37.29, .12, .018, .12);
-  for (let i = 0; i < 5; i++) block(shower, MAT.darkMetal, 25.96 + i * .02, .024, 37.29, .008, .002, .085);
+  addSlottedFloorDrain(shower, 26.00, .014, 37.29);
   root.add(finishEquipment(shower));
   block(root, MAT.plasticWhite, 27.395, 1.0, 36.62, .055, .13, .13);
   cylinder(root, MAT.bedSheet, 27.35, 1.0, 36.62, .05, .09, 'x');
@@ -88,7 +90,7 @@ function bathroom(rig) {
   // exterior window. No new masonry or changed room boundaries.
   for (const [x, z, width, yaw] of [[25.485, 37.36, 3.79, 0], [23.54, 36.70, 1.30, HALF],
     [27.43, 36.57, 1.59, HALF], [25.925, 34.737, 3.0, 0]]) {
-    block(root, MAT.wallTile, x, 1.20, z, width, 2.40, .012, yaw);
+    addWallTileRun(root, { x, z, length: width, yaw }, 0, 2.40);
   }
   rig.group.add(finishEquipment(root));
 }

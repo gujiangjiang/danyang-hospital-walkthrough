@@ -1,14 +1,14 @@
 import layouts from './private-restrooms.json';
 import * as prop from './props.js';
 import { finishEquipment } from './clinical-models.js';
-import { SEATED_TOILET_SIZE } from './seated-toilet.js';
+import { SEATED_TOILET_SIZE, seatedToilet } from './models/sanitary/seated-toilet.js';
 
 export function furnishPrivateRestrooms(rig, floor) {
   const audit = [];
   for (const room of layouts.filter(r => r.floor === floor.id)) {
     const { kind, at: [x, z], degrees } = room.toilet;
     rig.defer(room.name, [x - 1, z - 1, x + 1, z + 1], rig => {
-    const item = kind === 'seated' ? prop.seatedToilet() : prop.squatToilet();
+    const item = kind === 'seated' ? seatedToilet() : prop.squatToilet();
     item.name = `${room.name} · ${kind === 'seated' ? '坐便器' : '蹲便器'}`;
     item.userData.privateRestroom = { id: room.id, kind };
     const size = kind === 'seated' ? SEATED_TOILET_SIZE : [.58, .76];

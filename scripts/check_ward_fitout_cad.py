@@ -29,7 +29,7 @@ with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
         assert max(abs(a - b) for a, b in zip(measured, bank['bounds'])) < .0002, bank['id']
         assert len(source) == bank['bays'], bank['id']
     print(f'建筑16：{len(storage)}组柜列、{sum(b["bays"] for b in storage)}个CAD柜格与原矢量路径一致。')
-    bathrooms = json.loads((ROOT / 'src/ward-bathrooms.json').read_text())
+    bathrooms = json.loads((ROOT / 'src/spaces/ward/patient-bathroom/layout.json').read_text())
     for room in bathrooms:
         shower = room['shower']
         p = paths[shower['path']]

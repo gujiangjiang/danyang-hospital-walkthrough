@@ -88,7 +88,7 @@ export async function checkWardBathrooms(h) {
   const { inPolygon, rectangle, span } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
   const { WARD_ROOMS } = await import('/src/ward-layout.js');
-  const layouts = (await import('/src/ward-bathrooms.json')).default;
+  const layouts = (await import('/src/spaces/ward/patient-bathroom/layout.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], fixtures = [], finishes = [];
   world.group.updateMatrixWorld(true);
@@ -486,7 +486,7 @@ export async function checkWardRoomStreaming(h) {
 
 export async function checkWardBathroomTravel(h) {
   const { inPolygon, span } = await import('/src/geometry.js');
-  const layouts = (await import('/src/ward-bathrooms.json')).default;
+  const layouts = (await import('/src/spaces/ward/patient-bathroom/layout.json')).default;
   const result = { routes: 0, modes: 2, crossings: 0, steps: 0 };
   try {
     for (const mode of ['manual', 'auto']) for (const layout of layouts) {
