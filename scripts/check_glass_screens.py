@@ -63,9 +63,9 @@ def check(floor, page):
         door, = [d for d in floor['doors'] if math.dist(d['a'], (15.68, 17.547)) < .003]
         assert door.get('glazed') and math.dist(door['b'], (15.68, 18.487)) < .003
     if floor['id'] == 3:
-        expected = {str(n) for n in [*range(301, 305), *range(312, 319)]}
+        expected = {str(n) for n in [*range(301, 305), *range(312, 319)]} | {'318-storage'}
         entries = [d for d in floor['doors'] if d.get('privacy')]
-        assert len(entries) == len(expected) and {d.get('wardBathroomAnte') for d in entries} == expected
+        assert len(entries) == len(expected) and {d.get('wardAntePartition') for d in entries} == expected
         obstacles = walls.union(glass)
         for d in entries:
             assert d.get('glazed') and d['height'] == 2.30, '前区M1023应使用统一门扇和上亮'

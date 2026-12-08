@@ -48,10 +48,12 @@ def restore_ward_ante_glazing(floor, page, metres):
             jamb = right if side == 0 else left
             door, = [door for door in floor['doors']
                      if any(math.dist(end, (jamb, z)) < .003 for end in (door['a'], door['b']))]
-            if side == 0 and room != '318-storage':
+            if side == 0:
                 # Match the 2.30 m M1023 leaf and transom in the annotated
                 # south partitions. Keep the original hinge and swing.
-                door.update(wardBathroomAnte=room, glazed=True, privacy=True, height=2.30)
+                door.update(wardAntePartition=room, glazed=True, privacy=True, height=2.30)
+                if room != '318-storage':
+                    door['wardBathroomAnte'] = room
                 door['evidence'].append('建筑16：31889–32004玻璃隔墙详内装设计' if room in ('317', '318')
                                         else f'建筑16：M1023与{frame_paths}组成玻璃隔断')
             door_at = [round((a + b) / 2, 4) for a, b in zip(door['a'], door['b'])]

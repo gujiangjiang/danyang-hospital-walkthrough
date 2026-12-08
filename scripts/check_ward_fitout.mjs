@@ -329,6 +329,32 @@ export async function checkWardSupportSigns(h) {
   return { plates: plates.length, sightlines, walkingSamples };
 }
 
+export async function checkGlazedDoorAudit(h) {
+  const T = await import('/node_modules/three/build/three.module.js');
+  const { span } = await import('/src/geometry.js');
+  const assert = (ok, text) => { if (!ok) throw Error(text); };
+  const result = [];
+  h.scene.updateMatrixWorld(true);
+  for (const world of h.built) {
+    const transoms = [];
+    world.group.traverse(o => { if (o.userData.doorGlass === 'transom') transoms.push(o); });
+    let doors = 0, sideGlazingDoors = 0;
+    const panes = world.floor.windows.filter(w => w.type === 'glass' && !w.outside);
+    for (const source of world.floor.doors) {
+      const e = span(source.a, source.b);
+      const alongsideGlass = panes.some(w => [source.a, source.b].some(p => [w.a, w.b].some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < .006)));
+      assert(!alongsideGlass || source.glazed, '固定玻璃隔断中的门仍遗漏玻璃属性：' + world.floor.id + '/' + e.x + ',' + e.z);
+      if (alongsideGlass) sideGlazingDoors++;
+      if (!source.glazed) continue;
+      const matching = transoms.filter(o => { const p = o.getWorldPosition(new T.Vector3()); return Math.hypot(p.x - e.x, p.z - e.z) < .02; });
+      assert(matching.length === 1, '玻璃门缺少上方固定玻璃：' + world.floor.id + '/' + e.x + ',' + e.z);
+      doors++;
+    }
+    result.push({ floor: world.floor.id, glazedDoors: doors, sideGlazingDoors });
+  }
+  return result;
+}
+
 export async function checkWardAnteGlazing(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { span } = await import('/src/geometry.js');
@@ -365,8 +391,8 @@ export async function checkWardAnteGlazing(h) {
     const door = world.doors.find(d => Math.hypot(d.x - x, d.z - z) < .002);
     assert(source && door, '玻璃前区原入口丢失：' + room);
     const edge = span(source.a, source.b);
-    if (room !== '318-storage') {
-      assert(source.wardBathroomAnte === room && door.label === '打开玻璃门', '前区门未使用玻璃隔断做法：' + room);
+    {
+      assert(source.wardAntePartition === room && door.label === '打开玻璃门', '前区门未使用玻璃隔断做法：' + room);
       assert(!signs.some(o => Math.hypot(o.position.x - x, o.position.z - z) < .39), '前区玻璃门上不应挂牌：' + room);
       door.hold = 0; door.update(10, null, 'manual');
       assert(!world.collision.clear(x, z, .235), '关闭的前区玻璃门应阻挡通行：' + room);
@@ -397,7 +423,7 @@ export async function checkWardAnteGlazing(h) {
       } finally { door.hold = 0; door.update(10, null, 'manual'); }
     }
   }
-  assert(result.glazedDoors === 11, '南北排11处盥洗前区都应有玻璃门和上亮');
+  assert(result.glazedDoors === 12, '11处盥洗前区及318储物区都应有玻璃门和上亮');
   assert(!signs.some(o => o.userData.sign.title.includes('卫生间 · 盥洗前区')), '病房前区不应挂详细卫生间名称');
   const { doorRoom } = await import('/src/doors.js');
   let bathroomSigns = 0;
