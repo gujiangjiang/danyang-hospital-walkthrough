@@ -1,6 +1,7 @@
 export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { entries: 0, headers: 0, badges: 0, readableFaces: 0, womenPublicEntries: 0 };
+  const result = { entries: 0, headers: 0, badges: 0, readableFaces: 0, womenPublicEntries: 0,
+    outerVisionWindows: 0, solidInnerDoors: 0 };
   for (const world of h.built) {
     world.group.updateMatrixWorld(true);
     const signs = [];
@@ -9,6 +10,24 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       const source = world.floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - x,
         (d.a[1] + d.b[1]) / 2 - z) < .035);
       assert(source && restroomAtDoor(world.floor.id, source) === room, '卫生间原门洞关联丢失：' + room.id);
+      const nodes = [];
+      world.group.traverse(o => {
+        if (o.isGroup && o.name.endsWith(' 门') && Math.hypot(o.position.x - x, o.position.z - z) < .035) nodes.push(o);
+      });
+      assert(nodes.length === 1, '卫生间实际门模型缺失：' + room.id);
+      const panes = [];
+      nodes[0].traverse(o => { if (o.userData.doorGlass) panes.push(o); });
+      const internal = room.innerEntries?.some(([a, b]) => Math.hypot(a - x, b - z) < .035);
+      if (internal) {
+        assert(panes.length === 0, '卫生间内门不能带玻璃：' + room.id); result.solidInnerDoors++;
+      } else {
+        assert(panes.length === 1 && panes[0].userData.doorGlass === 'vision'
+          && Math.abs(panes[0].geometry.parameters.width * panes[0].scale.x - .16) < .001
+          && Math.abs(panes[0].geometry.parameters.height * panes[0].scale.y - .54) < .001, '卫生间外门观察窗样式不一致：' + room.id);
+        if (['accessible', 'common'].includes(room.type))
+          assert(panes[0].name === '磨砂观察窗', '直接入厕的外门观察窗须使用磨砂玻璃：' + room.id);
+        result.outerVisionWindows++;
+      }
       assert(!signs.some(o => o.name === `${room.id} · 入口标识`), '卫生间门扇不应重复贴牌：' + room.id);
       for (const [kind, name] of [['headers', room.name]]) {
         const mounted = signs.filter(o => o.name === `${room.id} · ${name}`
@@ -33,6 +52,7 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
     }
   }
   assert(result.entries === 17 && result.headers === 17 && result.badges === 0
-    && result.womenPublicEntries === 2, '卫生间入口标识覆盖变化');
+    && result.womenPublicEntries === 2 && result.outerVisionWindows === 11 && result.solidInnerDoors === 6,
+  '卫生间入口标识或门型覆盖变化');
   return result;
 }

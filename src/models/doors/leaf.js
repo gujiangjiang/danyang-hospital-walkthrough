@@ -71,8 +71,8 @@ export function doorLeaf(parent, design, x, width, height, text = '') {
         trim, openingTop - openingBottom, .057);
     }
     for (const y of [bottom - trim / 2, top + trim / 2]) block(g, frame, 0, y, 0, paneW, trim, .057);
-    const glass = pane(g, finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH);
-    glass.name = '透明观察窗';
+    const glass = pane(g, design.privacy ? finish.privacyGlass : finish.glass, 0, (top + bottom) / 2, 0, paneW, paneH);
+    glass.name = design.privacy ? '磨砂观察窗' : '透明观察窗';
     glass.userData.doorGlass = 'vision';
     const stickerGap = .02;
     if (design.medicalSlide && height > openingTop + 2 * stickerGap) {

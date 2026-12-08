@@ -3,6 +3,7 @@ import { inPolygon } from '../../scene/spatial/polygons.js';
 import { shaftAtDoor } from '../structure/service-shafts.js';
 import { WARD_ROOMS } from '../../spaces/ward/layout.js';
 import privateRestrooms from '../../spaces/restrooms/private-layouts.json';
+import { restroomAtDoor } from '../../spaces/restrooms/public-layouts.js';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
@@ -120,6 +121,21 @@ function resusEntrance(floor, edge) {
 
 export function doorDesign(floor, item, edge, room) {
   if (room?.kind === 'shaft') return { kind: 'shaft', body: finish.fireDoorLeaf };
+  // Public entrances follow the first-floor narrow-window style. Classify
+  // the washroom's inner privacy door explicitly, independently of CAD fire /
+  // swing symbols and the nearest room label. Direct WC entries use frost.
+  const restroom = restroomAtDoor(floor.id, item);
+  if (restroom) {
+    const internal = restroom.innerEntries?.some(([x, z]) => Math.hypot(edge.x - x, edge.z - z) < .035);
+    return internal ? { kind: 'service', body: finish.doorLeaf }
+      : { kind: 'passage', body: finish.fireDoorLeaf, vision: [.16, .54],
+        privacy: ['accessible', 'common'].includes(restroom.type) };
+  }
+  // Bedrooms, duty rooms and resuscitation rooms have private solid WC doors;
+  // retain separate glass partitions in their washbasin vestibules.
+  if (room?.kind === 'wc' || room?.privateRestroom || room?.wardBathroom
+    || room?.kind === 'wash' && /卫生间|淋浴/.test(room.name))
+    return { kind: 'service', body: finish.doorLeaf };
   if (item.type === 'entrance' || item.type === 'auto') return { kind: 'entrance', glazed: true };
   // 建筑14 抢救室面向急救大厅和急救平台的患者出入口。
   if (resusEntrance(floor, edge)) {
