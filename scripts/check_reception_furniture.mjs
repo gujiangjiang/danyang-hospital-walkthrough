@@ -90,41 +90,9 @@ export function checkReceptionFurniture(h, THREE) {
   }
 
   const first = h.built[0].group;
-  const triage = first.getObjectByName('预检分诊 · 双层工作台');
-  assert(triage, '预检分诊缺少双层工作台');
-  for (const x of [-1.5, 0, 1.5]) {
-    assert(near(heightAt(triage, x, -.24), .75) && near(heightAt(triage, x, .25), .96),
-      '预检分诊内外两层台面须各自保持水平');
-  }
-  for (const side of [-1, 1]) {
-    assert([.25, -.13, -.34].every(z => near(heightAt(triage, side * 1.87, z), .96)),
-      '分诊高台须绕过前角并沿两个侧面连续延伸');
-    assert(Number.isNaN(heightAt(triage, side * 1.99, .382)), '分诊台外角必须有真实弧形轮廓');
-    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [.885, finish.clay]]) {
-      const hit = counterRay(triage, triage, [side * 2.09, y, -.22], [-side, 0, 0]).find(opaque);
-      assert(hit?.object.material === material, '分诊台饰面、饰条和踢脚须在侧面连续回包');
-    }
-    const hit = counterRay(triage, triage, [side * 1.67, .85, -.22], [side, 0, 0], .35).find(opaque);
-    assert(hit?.distance > .25 && hit.distance < .30, '分诊高台回折下方须留出储物空间');
-    result.shelfPaths++;
-    result.triageCorners++;
-  }
-  const computers = triage.children.filter(o => o.userData.desktopComputer);
-  assert(computers.length === 2 && computers.every(pc => near(pc.position.y, .75)
-    && new THREE.Box3().setFromObject(pc).max.y > .96), '分诊电脑须由内侧低台承托且露出屏幕');
-  for (const x of [-1.47, 1.47]) for (const y of [.81, .87]) {
-    const hit = frontHit(triage, x, y, .045, 1);
-    assert(hit?.distance > .25 && hit.distance < .32, '分诊高台下须有员工侧开口的收纳格');
-    result.shelfPaths++;
-  }
-  for (const name of ['扫码拍卡一体机', '电子血压计', '分诊登记纸笔']) {
-    const device = triage.getObjectByName(name);
-    assert(device?.parent === triage && near(device.position.y, .96), `患者设备须放在外侧高台：${name}`);
-    const support = cast(triage, device.localToWorld(vec(0, .004, 0)), vec(0, -1, 0), .022)
-      .find(hit => opaque(hit) && hit.point.y <= .9601);
-    assert(support && near(support.point.y, .96), `患者设备缺少台面支撑：${name}`);
-    result.patientDevices++;
-  }
+  result.triage = checkTriageCounter(h, THREE);
+  result.triageCorners = result.triage.corners;
+  result.patientDevices = result.triage.patientDevices;
 
   const diagonal = Math.SQRT1_2, normal = vec(diagonal, 0, diagonal);
   const throughWindow = (offset, y, length) => cast(first,
@@ -229,7 +197,7 @@ function checkReceptionHeader(h, THREE, title) {
 function counterBody(hit, counter) {
   for (let o = hit.object; o && o !== counter; o = o.parent) {
     if (o.userData.desktopComputer || o.userData.countertopItem || o.userData.deskPhone
-      || o.userData.desktopPrinter || o.userData.sign) return false;
+      || o.userData.desktopPrinter || o.userData.sign || ['扫码拍卡一体机', '电子血压计', '分诊登记纸笔'].includes(o.name)) return false;
   }
   return !hit.object.material.transparent;
 }
@@ -250,6 +218,58 @@ function checkCompleteCounterFront(THREE, counter, { start, end, front }) {
     }
   }
   return { fasciaRays };
+}
+
+export function checkTriageCounter(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const counter = h.built[0].group.getObjectByName('预检分诊 · 双层工作台');
+  assert(counter, '预检分诊缺少工作台'); h.scene.updateMatrixWorld(true);
+  const ray = (point, direction, length) => new THREE.Raycaster(counter.localToWorld(vec(...point)),
+    vec(...direction).transformDirection(counter.matrixWorld), 0, length).intersectObject(counter, true)
+    .filter(hit => counterBody(hit, counter));
+  const heightAt = (x, z) => ray([x, 1.4, z], [0, -1, 0], 1.5)[0]?.point.y;
+  const near = (a, b) => Math.abs(a - b) < .002;
+  for (const x of [-1.50, -.75, -.10]) assert(near(heightAt(x, .34), .96) && near(heightAt(x, -.24), .75),
+    '分诊站立服务区与员工低工作台须各自水平');
+  for (const x of [.66, 1.16, 1.65]) for (const z of [.34, .10, -.24])
+    assert(near(heightAt(x, z), .75), '分诊患者侧低台须与内侧台面连成实际水平服务面');
+  const transition = Array.from({ length: 29 }, (_, i) => heightAt(-.02 + .56 * i / 28, .34));
+  assert(near(transition[0], .96) && near(transition.at(-1), .75)
+    && transition.slice(1).every((y, i) => y <= transition[i] + .0001 && transition[i] - y < .014),
+  '分诊高低服务面须平顺下降，无台阶或中间凸起');
+  assert(transition[1] > .959 && transition.at(-2) < .751, '分诊过渡弧线须平顺接入两端平台');
+  let corners = 0, patientDevices = 0, supports = 0, staffKneeRays = 0;
+  for (const side of [-1, 1]) {
+    const top = side < 0 ? .96 : .75;
+    assert([.25, -.13, -.34].every(z => near(heightAt(side * 1.87, z), top)), '分诊两端高低台须连续转过圆角');
+    assert(heightAt(side * 1.99, .382) === undefined, '分诊台外角须保留真实弧形轮廓');
+    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [top - .028, finish.clay]]) {
+      const hit = ray([side * 2.09, y, -.22], [-side, 0, 0], .20)[0];
+      assert(hit?.object.material === material, '分诊侧面饰面、踢脚及高低饰条须连续回包');
+    }
+    corners++;
+  }
+  for (const [name, top] of [['扫码拍卡一体机', .75], ['电子血压计', .96], ['分诊登记纸笔', .75]]) {
+    const device = counter.getObjectByName(name);
+    assert(device?.parent === counter && near(device.position.y, top), '分诊患者设备须落在对应的高低台上：' + name);
+    assert(near(heightAt(device.position.x, device.position.z), top), '分诊患者设备缺少台面承托：' + name);
+    patientDevices++;
+  }
+  const computers = counter.children.filter(o => o.userData.desktopComputer);
+  assert(computers.length === 2, '分诊须保留两套电脑');
+  for (const pc of computers) {
+    assert(near(pc.position.y, .75), '分诊电脑须落在员工低台');
+    for (const item of pc.children.filter(o => o.userData.computerPeripheral && o.userData.computerPeripheral !== 'mouse')) {
+      const box = new THREE.Box3().setFromObject(item), p = counter.worldToLocal(box.getCenter(vec()));
+      assert(near(heightAt(p.x, p.z), .75), '分诊电脑外设缺少低台承托'); supports++;
+    }
+  }
+  for (const x of [-.75, .75]) for (const dx of [-.20, 0, .20]) for (const y of [.18, .45, .68]) {
+    assert(!ray([x + dx, y, -.48], [0, 0, 1], .36).length, '分诊员工工位腿部空间受阻'); staffKneeRays++;
+  }
+  return { transitionRays: transition.length, corners, patientDevices, supports, staffKneeRays,
+    front: checkCompleteCounterFront(THREE, counter, { start: -1.70, end: 1.70, front: .40 }) };
 }
 
 export function checkGuideCounter(h, THREE) {

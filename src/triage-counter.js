@@ -5,6 +5,7 @@ import { pane, prism } from './geometry.js';
 import { block, counterCorner, cylinder, finishEquipment, panelMaterial, rounded, tube } from './clinical-models.js';
 import { computer, officeChair } from './props.js';
 import { placePhone } from './office-devices.js';
+import { clipCounterOutline, counterHeightProfile, profiledCounterPrism } from './reception-counter.js';
 
 function cardAndCodeReader() {
   const g = new THREE.Group();
@@ -78,36 +79,44 @@ export function triageCounter() {
   const half = 2.015, front = .400, back = -.392, radius = .255;
   const faceInset = .018, faceThickness = .052, returnWidth = .295;
   const worktop = .75, ledge = .96;
-  const underside = ledge - .05;
+  const profile = counterHeightProfile(-.02, .54);
+  const underside = ledge - .045;
+  group.userData.triageCounter = { low: worktop, high: ledge, front,
+    transition: [profile.start, profile.end] };
   const outer = inset => counterOutline(half - inset, front - inset, back, radius - inset);
-  const wrap = (material, inset, thickness, low, high) =>
-    prism(group, [[...outer(inset), ...outer(inset + thickness).reverse()]], low, high, material);
+  const wrap = (material, inset, thickness, low, high) => {
+    const outline = [...outer(inset), ...outer(inset + thickness).reverse()];
+    profiledCounterPrism(group, outline, low, high, profile, material);
+  };
 
-  // The plinth, fascia and red strip follow the same curved outside corners.
-  // The one-piece upper ledge follows both returns with open storage below it.
-  wrap(finish.skirting, .038, .056, 0, .066);
-  wrap(finish.cladding, faceInset, faceThickness, .066, underside);
-  wrap(finish.clay, .014, .008, .873, .900);
+  // The high left and low right tops keep one complete public fascia and
+  // plinth; both rounded ends and the coloured edge follow the same profile.
+  wrap(finish.skirting, .038, .056, () => 0, () => .066);
+  wrap(finish.cladding, faceInset, faceThickness, () => .066, x => profile.at(x) - .045);
+  wrap(finish.clay, -.001, .008, x => profile.at(x) - .036, x => profile.at(x) - .020);
   const innerFace = faceInset + faceThickness;
-  prism(group, [outer(innerFace - .002)], worktop - .045, worktop, MAT.corian);
   const innerShelf = counterOutline(half - returnWidth, .078, back, .10);
-  prism(group, [[...outer(0), ...innerShelf.reverse()]], underside, ledge, MAT.corian);
+  prism(group, [innerShelf], worktop - .045, worktop, MAT.corian);
+  profiledCounterPrism(group, [...outer(0), ...[...innerShelf].reverse()], x => profile.at(x) - .045,
+    profile.at, profile, MAT.corian);
+  const shelf = [...outer(innerFace - .002), ...[...innerShelf].reverse()];
+  prism(group, [clipCounterOutline(shelf, -Infinity, profile.start)], worktop - .045, worktop, MAT.corian);
 
   const shelfClearance = underside - worktop;
   const cheek = half - (returnWidth + innerFace) / 2;
-  block(group, finish.quartz, 0, worktop + shelfClearance / 2, .211, .024, shelfClearance, .266);
-  for (const x of [-cheek, cheek]) block(group, finish.quartz, x, worktop + shelfClearance / 2, back + .012,
+  block(group, finish.quartz, -.58, worktop + shelfClearance / 2, .211, .024, shelfClearance, .266);
+  block(group, finish.quartz, -cheek, worktop + shelfClearance / 2, back + .012,
     returnWidth - innerFace, shelfClearance, .022);
   rounded(group, finish.quartz, 0, (worktop - .045) / 2, -.069, .055, worktop - .045, .465, .012);
-  sign(group, 0, .55, .401, 0, 1.52, .234, '预检分诊', '', { kind: 'room', theme: 'emergency' });
+  sign(group, -1.03, .55, .401, 0, 1.36, .234, '预检分诊', '', { kind: 'room', theme: 'emergency' });
 
-  for (const x of [-1.18, 1.22]) {
+  for (const x of [-1.18, -.30]) {
     block(group, MAT.wardrobeUpper, x, worktop + .009, .201, .302, .018, .183);
     block(group, MAT.bedSheet, x, worktop + .023, .208, .267, .011, .168);
   }
-  for (const [item, x, z, yaw] of [[cardAndCodeReader(), -.46, .255, 0], [bloodPressureMonitor(), .44, .247, 0],
-    [writingBoard(), 1.20, .238, .09]]) {
-    item.position.set(x, ledge, z);
+  for (const [item, x, z, yaw, y] of [[cardAndCodeReader(), .85, .255, 0, worktop],
+    [bloodPressureMonitor(), -.84, .247, 0, ledge], [writingBoard(), 1.38, .238, .09, worktop]]) {
+    item.position.set(x, y, z);
     item.rotation.y = yaw;
     group.add(finishEquipment(item));
   }
