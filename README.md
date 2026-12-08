@@ -226,22 +226,22 @@ npm run build
 
 ```sh
 python3 -m pip install PyMuPDF 'Shapely>=2,<3'
-python3 scripts/extract_plans.py
-python3 scripts/check_plans.py
-python3 scripts/check_columns.py
-python3 scripts/check_annotations.py
-python3 scripts/check_walls.py
-python3 scripts/check_courtyard.py
-python3 scripts/check_windows.py
-python3 scripts/check_eicu_glazing.py
-python3 scripts/check_glass_screens.py
-python3 scripts/check_sampling_column.py
-python3 scripts/check_window_envelopes.py
-python3 scripts/check_glazing_junctions.py
-python3 scripts/check_scene.py
-python3 scripts/check_stair_cad.py
-python3 scripts/check_photo_facade_cad.py
-python3 scripts/check_clinical_cad.py
+python3 -m scripts.cad.extract.floor_plans
+python3 -m scripts.cad.checks.structure.plans
+python3 -m scripts.cad.checks.structure.columns
+python3 -m scripts.cad.checks.annotations.annotations
+python3 -m scripts.cad.checks.structure.walls
+python3 -m scripts.cad.checks.structure.courtyard
+python3 -m scripts.cad.checks.glazing.windows
+python3 -m scripts.cad.checks.glazing.eicu_glazing
+python3 -m scripts.cad.checks.glazing.glass_screens
+python3 -m scripts.cad.checks.spaces.sampling_column
+python3 -m scripts.cad.checks.glazing.window_envelopes
+python3 -m scripts.cad.checks.glazing.glazing_junctions
+python3 -m scripts.cad.checks.structure.scene
+python3 -m scripts.cad.checks.structure.stair_cad
+python3 -m scripts.cad.checks.structure.photo_facade_cad
+python3 -m scripts.cad.checks.spaces.clinical_cad
 node scripts/check_clearance.mjs
 node scripts/check_restrooms.mjs
 node scripts/check_pharmacy.mjs
@@ -252,7 +252,7 @@ npm run build
 
 提取脚本默认读取 `blueprints/`、写出 `src/data/generated/plan-data.json`；用 `--pdf-dir` 和 `--output` 可指定其他路径。
 
-住院楼框架数据独立生成：`python3 scripts/extract_ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。输出为 `src/data/generated/ward-structure.json`，并引用已提取的新版 1–3F 柱网与外窗。
+住院楼框架数据独立生成：`python3 scripts/cad/extract/ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。输出为 `src/data/generated/ward-structure.json`，并引用已提取的新版 1–3F 柱网与外窗。
 
 启动开发预览后，可用本机 Google Chrome 运行实际键鼠、触屏设备仿真、场景及离线文件验收：
 
@@ -286,7 +286,7 @@ node scripts/check_memory.mjs
 
 输入回归覆盖首次进入后的所有方向、Shift 释放顺序、持续快走、丢失松键和重复事件、反向切换及键盘与屏幕按钮交替操作；Chrome 验收还包含鼠标多键释放、触屏方向按钮和离线单文件中的快走停止。键盘在首次按下后 1.6 秒、开始重复后 0.6 秒收不到后续方向事件时自动停止，过期输入须重新按下才能恢复。
 
-楼梯专项直接检查实际网格和行走逻辑，覆盖三座楼梯的围护、原门窗、贴墙无栏杆、临空扶手、平台接墙及实体梯底；LT1、LT2从B1完整走至4F并原路返回，LT3从1F起步，检查每段踏面承托和上方净空。楼梯入口另验证自动、手动开门、双向通行与单层门底渲染，原PDF内墙线由独立脚本核对。门厅专项运行 `python3 scripts/check_lobby_cad.py`、`node scripts/check_lobby_browser.mjs`；楼梯端部专项运行 `node scripts/check_stair_ends_browser.mjs`，覆盖真实墙线与跨层对齐、单道内墙、地下半平台及按需加载导航，见[门厅与端部复核](docs/inpatient-lobby-review.md)。
+楼梯专项直接检查实际网格和行走逻辑，覆盖三座楼梯的围护、原门窗、贴墙无栏杆、临空扶手、平台接墙及实体梯底；LT1、LT2从B1完整走至4F并原路返回，LT3从1F起步，检查每段踏面承托和上方净空。楼梯入口另验证自动、手动开门、双向通行与单层门底渲染，原PDF内墙线由独立脚本核对。门厅专项运行 `python3 scripts/cad/checks/structure/lobby_cad.py`、`node scripts/check_lobby_browser.mjs`；楼梯端部专项运行 `node scripts/check_stair_ends_browser.mjs`，覆盖真实墙线与跨层对齐、单道内墙、地下半平台及按需加载导航，见[门厅与端部复核](docs/inpatient-lobby-review.md)。
 
 手术区专项独立读取原PDF的8条圆弧及实际加厚完成面，检查13处嵌件的墙内深度、避柱与背层；实际场景核对墙厚截面、平滑墙角、墙顶和墙地圆弧。4组8工位刷手台、两间房在两种门模式下的实际往返、0.80米连续通路、柜前操作、全部低位设备外伸碰撞，以及灯臂承托、屏面和玻璃柜空腔均纳入浏览器回归。桌面、触屏仿真及离线版分别操作4个灯光与计时中控；离线版从公开房间目录进入后，以实际键盘行走至面板。设备摆位、装修、竖向圆弧半径和屏幕内容属于场景预览。
 

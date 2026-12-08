@@ -67,7 +67,7 @@ B1和4–16F仍按项目阶段展示结构框架，尚未配置室内卫浴装�
 受测离线产物`dist/index.html`的SHA-256为`c02c2fbade7f74f051e91ca0440b11ff24ef64378450b857e8074a55d00a5074`，与归档验证结果一致。截图供人工查看，本轮依据CAD原矢量、几何采样与浏览器行为验证，未完成截图人工目检。
 
 ```sh
-python3 scripts/check_ward_fitout_cad.py
+python3 -m scripts.cad.checks.spaces.ward_fitout_cad
 npm run build
 FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/check_ward_fitout_browser.mjs
 ```
@@ -103,7 +103,7 @@ FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/check_ward_fitout_
 
 ### 门侧玻璃的CAD依据
 
-建筑16在`M1023`门两侧绘制四线玻璃框，并注明「玻璃隔墙详内装设计」。`scripts/cad_ward_glazing.py`直接读取PDF的`WALL-增加`路径：北排四组在35067–35092之间，南排七组为32005–32046，318房储物区为61114–61119。每片玻璃的宽度、中心线和101.6毫米外框进深取自原图。北排窄玻璃后清除旧墙线补出的遮挡，开口止于原结构柱面。三维模型、行走碰撞与楼层地图使用同一份门窗和墙体数据。
+建筑16在`M1023`门两侧绘制四线玻璃框，并注明「玻璃隔墙详内装设计」。`scripts/cad/rules/ward_glazing.py`直接读取PDF的`WALL-增加`路径：北排四组在35067–35092之间，南排七组为32005–32046，318房储物区为61114–61119。每片玻璃的宽度、中心线和101.6毫米外框进深取自原图。北排窄玻璃后清除旧墙线补出的遮挡，开口止于原结构柱面。三维模型、行走碰撞与楼层地图使用同一份门窗和墙体数据。
 
 ### 漫游效果
 
@@ -116,7 +116,7 @@ FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/check_ward_fitout_
 
 ### 验收结果
 
-- **CAD与楼层数据：** `python3 scripts/check_plans.py`和`python3 scripts/check_ward_fitout_cad.py`通过。24片固定玻璃逐片与原矢量匹配，120条开口截面无实墙遮挡；提取数据的变化仅涉及三层的墙体和窗。
+- **CAD与楼层数据：** `python3 scripts/cad/checks/structure/plans.py`和`python3 scripts/cad/checks/spaces/ward_fitout_cad.py`通过。24片固定玻璃逐片与原矢量匹配，120条开口截面无实墙遮挡；提取数据的变化仅涉及三层的墙体和窗。
 - **玻璃、原门与门牌：** 桌面与390×844触屏仿真各通过438条玻璃双侧视线、24处固定玻璃碰撞、12扇原门的手动与自动开门及504个通行采样点。两端均核对了17处卫生间门牌、两处配套间门牌和15处前区的墙地面。见[专项结果](ward-fitout/ward-fitout-glazing.json)。
 - **病床与柜具：** 桌面与触屏均通过22条病房设备带、46套床旁接口和终端、44个端部收口及床架净距检查；19组柜列、46格储物柜和46个床头柜净空通过。308、309连通门另行确认可手动、自动打开并通行。见侧墙安装完成时的[设备带专项](ward-fitout/ward-headwalls-validation.json)和[柜具专项](ward-fitout/ward-fitout-storage.json)。
 - **离线文件：** `npm run build`和Cloudflare单文件产物检查通过。桌面和触屏各完成9次断网地图访问，跨层返回时东端柜列及卫浴正常重建，两端均无浏览器错误。见[跨层与断网结果](ward-fitout/ward-fitout-experience.json)。

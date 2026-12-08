@@ -62,7 +62,7 @@ LT2还存在共享墙叠加：B1框架北外墙内表面位于 `z=0.176 m`，比
 
 `src/building/vertical/stairs.js` 现以 `enclosures` 中真实内墙线生成140毫米厚的连续拼角围护，B1采用建筑14、4F采用建筑16的轮廓；地下半平台也按该轮廓接至墙面。原梯段和较保守的导航边缘保留。地下墙在一层门口不再生成与楼面重合的向上封顶面，保持单层门底。
 
-`scripts/extract_ward_structure.py` 同步裁齐B1与4F共享的框架墙、柱及井壁，并保留裁切前 `endStairReference`，重复生成不会继续侵蚀墙体。`endStairWalls` 将相同的楼梯墙轮廓同步至框架地图。B1原框架侵入楼梯净空的面积由0.35284平方米降至零；裁切范围以外的原墙体保持一致。
+`scripts/cad/extract/ward_structure.py` 同步裁齐B1与4F共享的框架墙、柱及井壁，并保留裁切前 `endStairReference`，重复生成不会继续侵蚀墙体。`endStairWalls` 将相同的楼梯墙轮廓同步至框架地图。B1原框架侵入楼梯净空的面积由0.35284平方米降至零；裁切范围以外的原墙体保持一致。
 
 | LT1从一楼向B1看 | 画面 |
 | --- | --- |
@@ -99,8 +99,8 @@ LT2还存在共享墙叠加：B1框架北外墙内表面位于 `z=0.176 m`，比
 专项入口：
 
 ```sh
-python3 scripts/check_lobby_cad.py
-python3 scripts/check_stair_cad.py
+python3 -m scripts.cad.checks.structure.lobby_cad
+python3 -m scripts.cad.checks.structure.stair_cad
 TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_browser.mjs
 TEST_ARTIFACTS='<输出目录>' node scripts/check_stair_ends_browser.mjs
 ```

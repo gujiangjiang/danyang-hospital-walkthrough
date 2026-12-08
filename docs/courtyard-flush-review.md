@@ -27,7 +27,7 @@
 
 ## 全楼同类核查
 
-[独立CAD检查](../scripts/check_wall_projections.py)扫描三层全部166段窗，查找窗洞旁480 mm范围内、伸入窗段超过300 mm的平行整高墙面，再逐一核对原始路径。除本次三处外，剩余九个平行面均有独立依据：
+[独立CAD检查](../scripts/cad/checks/structure/wall_projections.py)扫描三层全部166段窗，查找窗洞旁480 mm范围内、伸入窗段超过300 mm的平行整高墙面，再逐一核对原始路径。除本次三处外，剩余九个平行面均有独立依据：
 
 | 范围 | 保留依据 |
 | --- | --- |
@@ -79,4 +79,4 @@
 
 `npm run build`生成1.17.5离线单文件并通过产物检查；原样`file:`打开后，桌面和触屏均通过正常地图控件跳转至1F抢救室、2F儿童输液区和3F EICU，等待小地图的实际位置抵达目标，并逐层切换CAD对照。生产文件不提供开发调试入口，离线检查范围为启动、楼层加载、实际到达位置与CAD地图，未声称在生产文件中运行开发网格探针。结果及截图见[离线记录](courtyard-flush/wall-offline-validation.json)。再次提取的平面和裙房数据逐字节一致，产物指纹归入保护记录。
 
-复核命令：`python3 scripts/check_courtyard_wall_faces.py`；`node scripts/check_courtyard_wall_returns_browser.mjs`；`node scripts/check_courtyard_wall_returns_browser.mjs --offline`。本次按受影响的墙体、门窗、柱、楼板与加载链路验收，没有重跑全部设备和房间回归。
+复核命令：`python3 scripts/cad/checks/structure/courtyard_wall_faces.py`；`node scripts/check_courtyard_wall_returns_browser.mjs`；`node scripts/check_courtyard_wall_returns_browser.mjs --offline`。本次按受影响的墙体、门窗、柱、楼板与加载链路验收，没有重跑全部设备和房间回归。

@@ -1104,7 +1104,7 @@
 
 ### 验收
 
-- `scripts/check_plans.py`、`scripts/check_scene.py`、`scripts/check_clearance.mjs`、`scripts/check_navigation.mjs` 与 `npm run build` 全部通过；新增检查覆盖全部 67 个圆形池的墙/柱支撑以及清创室三件新设施的门口净空。
+- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/check_clearance.mjs`、`scripts/check_navigation.mjs` 与 `npm run build` 全部通过；新增检查覆盖全部 67 个圆形池的墙/柱支撑以及清创室三件新设施的门口净空。
 - Chromium 场景复核清创室床、推车、到顶柜、围帘及洗手池支撑；开发审计确认清创室新增家具未被拒绝或移动，67 个圆形池均记录墙面/柱面固定方式。
 - 现有楼层门洞、门扇开启、楼梯和 Cloudflare 单文件产物检查均通过。iPhone Safari 的改动依据设备像素比上限与多重渲染通道问题实施；当前环境未连接实体 iPhone，仍建议发布后用目标机型实测帧率与细节。
 
@@ -1145,7 +1145,7 @@
 
 ### 验收
 
-- `scripts/check_plans.py`、`scripts/check_scene.py`、`scripts/check_navigation.mjs` 与 `npm run build` 通过；312 个门洞与 6696 个楼梯移动采样通过检查。
+- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/check_navigation.mjs` 与 `npm run build` 通过；312 个门洞与 6696 个楼梯移动采样通过检查。
 - 浏览器复核急诊入口单行导视、CT/DR 操作台与整块玻璃、窗边报告工位及门牌清理；40 个观察点均可定位，两扇防护观察窗的 12 个视线采样点无遮挡。
 - 复测普通门靠近自动开启与按 `E` 开启、`M` 地图及 CAD 对照、JZ1 实际到达 2F（+4.500 m）和 3F（+9.000 m）并出梯；4–15F 的 12 个选层按钮保持锁定。
 - 直接打开 `dist/index.html` 可进入三维漫游，未请求外部网络资源，浏览器控制台无错误；Cloudflare 产物检查确认未包含图纸 PDF。
@@ -1173,7 +1173,7 @@
 - 统一“急诊口腔科”和“心电图室”等显示名称，完善诊室玻璃隔间上框、CT/DR 推拉门洞和三层墙柱窗短接缝。
 - 重建 LT1–LT3 楼梯、楼板和吊顶开洞，支持 B1–4F 连续步行，保留 B1 与 4F 锁定外门及 4–15F 电梯锁定状态。
 - 补齐 Cloudflare Workers / Pages 配置、离线构建产物检查和部署说明。
-- 验收：`scripts/check_plans.py`、`scripts/check_scene.py` 与 `npm run build` 通过；浏览器复核综合吊牌、妇科与心电/超声帘、影像控制台、辐射标识及嵌墙消火栓，并确认状态屏滚动更新。
+- 验收：`scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py` 与 `npm run build` 通过；浏览器复核综合吊牌、妇科与心电/超声帘、影像控制台、辐射标识及嵌墙消火栓，并确认状态屏滚动更新。
 
 ## 1.4.0
 
@@ -1193,7 +1193,7 @@
 
 ### 复测
 
-- 按项目脚本重新从三张原始 PDF 提取数据；`scripts/check_plans.py` 通过三层开口、墙体、洗手池与流线检查。
+- 按项目脚本重新从三张原始 PDF 提取数据；`scripts/cad/checks/structure/plans.py` 通过三层开口、墙体、洗手池与流线检查。
 - `npm run build` 成功生成离线单文件；浏览器核对候诊窗、院名牌与科室宣传栏，并检查控制台无错误。
 
 ## 1.3.0
@@ -1231,7 +1231,7 @@
 - 对照建筑 14–16 三张主平面图及轴网，按门垛、墙面和成对门扇重建开口，复核墙体、结构柱、门窗和玻璃隔断。修复把开启门扇识别成另一道门、短墙垛缺失、CAD 注释笔画被建成走廊墙块等问题。
 - 一层急诊创伤科与急诊综合科分别恢复一樘 **FMZ1523** 双扇门，保留 **M1023** 内连门、创伤科后侧带门玻璃隔间、原位结构柱及明确标注的封堵墙。还原 **DK1521** 无扇门洞、CT/DR 防护推拉门和住院部三樘入口门。
 - 二层检验走廊恢复实墙，保留图纸的采样窗、人员和污物出入口；修复更衣与办公区隔墙。三层恢复病房卫生间短隔墙、EICU 标注的玻璃隔断及 **MLC1** 阳台门侧窗。
-- 加入诊室入口、值班隔间与五人间入口观察点。楼层地图与漫游共用楼层几何；新增 `scripts/check_plans.py` 检查三层门洞重叠、门垛支撑、急诊走廊净空和两科房间闭合。
+- 加入诊室入口、值班隔间与五人间入口观察点。楼层地图与漫游共用楼层几何；新增 `scripts/cad/checks/structure/plans.py` 检查三层门洞重叠、门垛支撑、急诊走廊净空和两科房间闭合。
 
 ### 室内与设备
 

@@ -42,8 +42,8 @@
 ## 验证入口
 
 ```sh
-python3 scripts/check_lobby_cad.py
-python3 scripts/check_columns.py
+python3 -m scripts.cad.checks.structure.lobby_cad
+python3 -m scripts.cad.checks.structure.columns
 TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_browser.mjs
 TEST_ARTIFACTS='<输出目录>' node scripts/check_furniture_browser.mjs
 ```

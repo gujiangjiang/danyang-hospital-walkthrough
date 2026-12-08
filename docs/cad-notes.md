@@ -10,7 +10,7 @@
 
 ![检验通道注记与修复前后墙体覆盖](images/cad-note-lab-review.webp)
 
-使用 `python3 scripts/check_annotations.py --write-report` 重新生成下表；源清单在 `scripts/cad_annotations.py`，源路径若换图须重新核对。
+使用 `python3 scripts/cad/checks/annotations/annotations.py --write-report` 重新生成下表；源清单在 `scripts/cad/rules/annotations.py`，源路径若换图须重新核对。
 
 ## 1F / 建筑14
 
