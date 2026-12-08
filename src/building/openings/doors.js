@@ -191,7 +191,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       plate.userData.wardSupportSign = { at: [edge.x, edge.z], outward, title: room.name };
       assigned.add(room);
     }
-    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && !nearest.noDoorSign && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)
       && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
       const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : roomTitle;

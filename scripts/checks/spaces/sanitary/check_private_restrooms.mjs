@@ -21,7 +21,9 @@ export function checkPrivateRestrooms(h, THREE, layouts, inPolygon) {
     for (const a of [bounds.min.x, bounds.max.x]) for (const b of [bounds.min.z, bounds.max.z]) {
       assert(inPolygon(rooms[0].poly, a, b), '整件洁具越过隔断边界：' + layout.id); result.boundSamples++;
     }
-    const audit = world.group.children.flatMap(o => o.userData.privateRestrooms || []).find(r => r.id === layout.id);
+    const audits = [];
+    world.group.traverse(o => audits.push(...o.userData.privateRestrooms || []));
+    const audit = audits.find(r => r.id === layout.id);
     assert(audit?.placed, '独立厕位被门洞或墙体检查拒绝：' + layout.id);
     result.rooms++; result[layout.toilet.kind]++;
   }

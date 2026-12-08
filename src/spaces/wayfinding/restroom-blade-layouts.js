@@ -5,7 +5,6 @@ const E = Math.PI / 2, W = -Math.PI / 2;
 export const RESTROOM_BLADE_LAYOUTS = {
   1: [
     { id: 'north-restrooms', at: [42.85, 5.798], yaw: 0, rooms: ['1-men', '1-accessible', '1-women'] },
-    { id: 'resuscitation-restroom', at: [20.858, 13.75], yaw: E, rooms: ['1-common'] },
   ],
   2: [
     { id: 'west-restrooms', at: [6.098, 11.49], yaw: E, rooms: ['2-men', '2-accessible', '2-women'] },

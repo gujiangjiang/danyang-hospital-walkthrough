@@ -51,7 +51,7 @@ const roomKinds = {
 
 const manualRooms = {
   1: [ ['内科住院部入口', 'inpatient', 42.2, 29.15], ['护士站', 'nurse', 26.25, 22.06],
-    ['急诊交通核', 'lift', 8.8, 10.5], ['急救平台', 'hall', 29.0, 34.1] ],
+    ['急诊交通核', 'lift', 8.8, 10.5], ['急救平台', 'hall', 29.0, 34.1], ['缓冲', 'corridor', 14.144, 13.378] ],
   2: [ ['儿童隔离', 'resus', 15.15, 9.58],
     ['大型输液库', 'store', 17.8, 23.45], ['检验科值班', 'duty', 62.4, 13.01],
     ['检验科办公', 'office', 63.9, 7.75], ['检验科办公', 'office', 64.5, 12.64],
@@ -87,7 +87,10 @@ function enrich(floor) {
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
   for (const restroom of privateRestrooms.filter(r => r.floor === floor.id)) {
     const [x, z] = restroom.anchor;
-    districts.push({ name: restroom.name, kind: 'wc', x, z, privateRestroom: restroom.id });
+    const existing = districts.find(room => room.kind === 'wc' && Math.hypot(room.x - x, room.z - z) < .3);
+    const room = existing ?? { x, z, kind: 'wc' };
+    Object.assign(room, { name: restroom.name, privateRestroom: restroom.id, noDoorSign: restroom.noDoorSign });
+    if (!existing) districts.push(room);
   }
   if (floor.id === 3) for (const bathroom of wardBathrooms) {
     if (!bathroom.existingToilet) {

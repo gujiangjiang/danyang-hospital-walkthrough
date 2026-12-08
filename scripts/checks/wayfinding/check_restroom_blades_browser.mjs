@@ -77,7 +77,7 @@ for (const mobile of [false, true]) {
         }
         // The existing header check needs every floor loaded at the same time.
         if (!h.stream) result.headers = checkRestroomSigns(h,T,RESTROOMS,restroomAtDoor).headers;
-        if (result.blades !== 6 || result.publicRooms !== 12 || result.accessibleGroups !== 3) throw new Error('侧牌数量错误');
+        if (result.blades !== 5 || result.publicRooms !== 11 || result.accessibleGroups !== 3) throw new Error('侧牌数量错误');
         return result;
       })()`);
       results.push({ mobile, streaming, ...result });

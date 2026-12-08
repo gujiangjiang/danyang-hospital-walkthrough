@@ -35,8 +35,6 @@ export const RESTROOMS = {
       fixtures: [squat(42.84, 1.22, HALF, true), squat(42.84, 2.40, HALF, true),
         urinal(45.18, 1.58, -HALF), urinal(45.18, 2.43, -HALF),
         ...[3.64, 4.34].map(z => ({ kind: 'basin', x: 45.15, z, yaw: -HALF }))] },
-    { id: '1-common', type: 'common', anchor: [18.28, 13.26], name: '卫生间', icons: ['male', 'female'],
-      entries: [[19.649, 13.164]], fixtures: [squat(19.10, 13.88, -HALF)] },
   ],
   2: west(2),
   3: [

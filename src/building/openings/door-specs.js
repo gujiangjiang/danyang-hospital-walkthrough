@@ -2,6 +2,7 @@ import { finish } from '../../render/materials/finishes.js';
 import { inPolygon } from '../../scene/spatial/polygons.js';
 import { shaftAtDoor } from '../structure/service-shafts.js';
 import { WARD_ROOMS } from '../../spaces/ward/layout.js';
+import privateRestrooms from '../../spaces/restrooms/private-layouts.json';
 
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
@@ -10,6 +11,14 @@ export function doorRoom(floor, item, edge) {
   // Internal M1023 glass partitions, including 318's storage alcove, have
   // no plaque. The separate WC door retains its own room sign.
   if (item.wardAntePartition || item.wardBathroomAnte) return { room: null, outward: 1 };
+  // 建筑14 W2两侧原门及建筑16抢救室M5属于内部卫浴，不参与公共门牌分配。
+  const internal = privateRestrooms.find(room => room.floor === floor.id && room.noDoorSign
+    && room.entries.some(([x, z]) => Math.hypot(edge.x - x, edge.z - z) < .02));
+  if (internal) {
+    const room = floor.districts.find(room => room.privateRestroom === internal.id);
+    return { room, outward: (internal.anchor[0] - edge.x) * -edge.dz
+      + (internal.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1 };
+  }
   // Internal WC doors must not consume the room plaque before its public
   // entrance is processed. Both 3F resuscitation plaques face the corridor.
   if (floor.id === 3) {

@@ -32,7 +32,7 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       result.entries++;
     }
   }
-  assert(result.entries === 18 && result.headers === 18 && result.badges === 0
+  assert(result.entries === 17 && result.headers === 17 && result.badges === 0
     && result.womenPublicEntries === 2, '卫生间入口标识覆盖变化');
   return result;
 }
