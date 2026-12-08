@@ -116,7 +116,7 @@ export function checkAllGlazing(h, THREE, source) {
         'window', 'partition ' + index, true);
     }
   }
-  assert(counts.windows === 182 && counts.serviceWindows === 5 && counts.samplingRays === 36 && counts.glassPartitions === 4
+  assert(counts.windows === 207 && counts.serviceWindows === 5 && counts.samplingRays === 36 && counts.glassPartitions === 4
     && counts.addedFireWindows === 20, 'Full glazing inventory changed without review');
   return { ...counts, retainedJunctions: [...junctions].sort(), furnishings: [...furnishings].sort() };
 }

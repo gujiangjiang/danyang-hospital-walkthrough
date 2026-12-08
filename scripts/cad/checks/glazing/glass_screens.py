@@ -24,7 +24,8 @@ def check(floor, page):
     glass = union_all([p for _, p in fixed] + [Polygon(p[0], p[1:]) for p in floor['glassPartitions']])
     # These source IDs are independent of the extraction review constants.
     paths = {1: (19711, 19713, 19715),
-             2: (17918, 17920, 17922, 17945, 17946, 17947, 17948),
+              2: (17828, 17829, 17830, 17831, 17832, 17833, 17834, 17835, 17836,
+                  *range(17910, 17918), 17918, 17920, 17922, 17945, 17946, 17947, 17948),
              3: (32017, 32018, 32019, 32020, 32022, 32023, 32024, 32025, 32026, 32028,
                  5539, 5540, 5541, 5542, 5544, 5546)}[floor['id']]
     source_samples = 0
@@ -36,6 +37,8 @@ def check(floor, page):
             line = LineString([a, b])
             if line.length < .15:
                 continue
+            if index in (17832, 17833) and abs(a[1] - b[1]) < .001:
+                continue  # 大型输液库的门洞端盖，单独核对 M1023。
             # The north injection screen has mitred corner faces; sample its
             # central run, leaving the corner for explicit full-depth probes.
             for t in (.15, .3, .5, .7, .85):
@@ -47,7 +50,10 @@ def check(floor, page):
 
     probes = {1: [((1.4055, z), (1, 0), .1016) for z in (32.85, 33.0, 33.12)],
               2: [*((((x, 16.7386), (0, 1), .1777)) for x in (12.2, 13.2, 14.2, 15.3)),
-                  *((((15.6485, z), (1, 0), .182)) for z in (16.95, 17.2, 17.4))],
+                   *((((15.6485, z), (1, 0), .182)) for z in (16.95, 17.2, 17.4)),
+                   *[((x, 21.4778), (0, 1), .182) for x in (17.1, 17.7, 18.2)],
+                   *[((18.4996, z), (1, 0), .1778) for z in (21.63, 22.95, 23.57, 24.66)],
+                   *[((x, 25.1798), (0, 1), .1778) for x in (17.0, 17.6, 18.2)]],
               3: [*((((x, 22.7245), (0, 1), .1016)) for x in (28.15, 29.5, 32.8, 34.25)),
                   *((((x, 18.7007), (0, 1), .182)) for x in (-1.3, -.4, .6, 1.4, 1.86))]}[floor['id']]
     for (x, z), (nx, nz), depth in probes:
@@ -63,6 +69,13 @@ def check(floor, page):
         assert walls.covers(Point(15.58, 18.60)), '保留注射间门南侧原实墙'
         door, = [d for d in floor['doors'] if math.dist(d['a'], (15.68, 17.547)) < .003]
         assert door.get('glazed') and math.dist(door['b'], (15.68, 18.487)) < .003
+        store, = [d for d in floor['doors'] if math.dist(d['a'], (18.4996, 21.7127)) < .002]
+        assert store['glazed'] and store['height'] == 2.30 and math.dist(store['b'], (18.4996, 22.716)) < .002
+        assert walls.union(glass).intersection(LineString([store['a'], store['b']])).length < .002
+        west, = [w for w in floor['windows'] if math.dist(w['a'], (16.521, 23.461)) < .002]
+        assert west['innerFireWindow']['evidence'][1] == 'FC甲3', '保留西侧庭院防火窗'
+        columns = union_all([Polygon(p[0], p[1:]) for p in floor['columns']])
+        assert columns.covers(Point(16.65, 22.5)) and columns.covers(Point(16.60, 25.01)), '保留西侧原结构柱'
     if floor['id'] == 3:
         expected = {str(n) for n in [*range(301, 305), *range(312, 319)]} | {'318-storage'}
         entries = [d for d in floor['doors'] if d.get('privacy')]

@@ -24,6 +24,8 @@ from scripts.cad.rules.review import (
     EICU_TREATMENT_GLASS,
     FINAL_GLASS_SCREENS,
     GLASS_BANDS,
+    INFUSION_STORE_DOOR,
+    INFUSION_STORE_WALL_CUTOUTS,
     LOBBY_WINDOWS,
     OPEN_PASSAGES,
     WALL_RETURNS,
@@ -232,13 +234,16 @@ def build_floor(page, number):
         wall = wall.difference(union_all(measured_glass).buffer(.004, join_style=2))
 
     screens = [dict(w, type='glass', outside=False) for w in FINAL_GLASS_SCREENS.get(number, [])]
+    screen_cutouts = [span_box(w['a'], w['b'], w['depth'] + .008) for w in screens]
+    if number == 2:
+        screen_cutouts += [box(*bounds) for bounds in INFUSION_STORE_WALL_CUTOUTS]
     if screens:
         replace = union_all([span_box(w['a'], w['b'], w['depth'] + .15) for w in screens])
         windows = [w for w in windows if not (w['type'] == 'glass'
                    and replace.buffer(.07).covers(LineString([w['a'], w['b']])))]
         # Clear the complete measured thickness, including rounding, only
         # after wall joints/returns. Square ends retain the adjoining cross wall.
-        wall = wall.difference(union_all([span_box(w['a'], w['b'], w['depth'] + .008) for w in screens]))
+        wall = wall.difference(union_all(screen_cutouts))
         windows += screens
 
     # Parallel-face boxes stop at the shorter face. At a turn that omits the
@@ -249,7 +254,7 @@ def build_floor(page, number):
         wall_supports, final_passages, stair_guards, open_leaf_cutout, *fire_cutouts,
         *[span_box(w['a'], w['b'], max(w['depth'], .09)) for w in windows],
         *[span_box(w['a'], w['b'], w['depth'] + .18) for w in service_windows],
-        *[span_box(w['a'], w['b'], w['depth'] + .008) for w in screens],
+        *screen_cutouts,
         union_all(measured_glass).buffer(.004, join_style=2),
     ])
     strokes = [edge for layer in sorted(WALL_LAYERS) for edge in lines[layer]]
@@ -271,6 +276,11 @@ def build_floor(page, number):
         cutouts = union_all([span_box(w['a'], w['b'], w['cutoutDepth']) for w in LOBBY_WINDOWS])
         wall = wall.difference(cutouts).union(box(48.7382, 29.7899, 48.9795, 30.0608))
         windows += LOBBY_WINDOWS
+        # The fixed screens clear the actual M1023 threshold. Widen the
+        # detected leaf to its CAD jambs here, without reordering room cells.
+        store_door, = [d for d in doors if d.get('evidence') == ['WALL-增加', 'leaf+jambs', 17839]]
+        store_door.update(INFUSION_STORE_DOOR)
+        store_door['evidence'] += ['建筑15', 'M1023；CURTWALL17832–17833 两端止口']
 
     def openings(items):
         return [{**i, 'a': points([i['a']])[0], 'b': points([i['b']])[0]}
@@ -319,9 +329,12 @@ def build_floor(page, number):
         # CURTWALL17918–17922 ends 30 mm before the M1023 threshold.
         # Its sill and the band above the door transom also need a sealed
         # frame connection; the original opening and leaf stay unchanged.
-        result['glazingJoints'] = [{'a': [15.649, 17.517], 'b': [15.68, 17.547],
-                                    'depth': .0635,
-                                    'evidence': ['建筑15', '注射间CURTWALL17918–17922至M1023框接头']}]
+        result['glazingJoints'] = [
+            {'a': [15.649, 17.517], 'b': [15.68, 17.547], 'depth': .0635,
+             'evidence': ['建筑15', '注射间CURTWALL17918–17922至M1023框接头']},
+            {'a': [18.5, 23.19], 'b': [18.5, 23.292], 'depth': .0593,
+             'evidence': ['建筑15', '大型输液库东侧玻璃变形缝接头；CURTWALL17833–17836']},
+        ]
     if number == 3:
         # Finish the WINDOW-layer frame before setting the low sill. Otherwise
         # the CURTWALL detector mistakes its first two strokes for a thin wall.

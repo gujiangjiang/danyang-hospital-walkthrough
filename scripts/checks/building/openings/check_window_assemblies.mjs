@@ -90,11 +90,12 @@ export function checkWindowAssemblies(h, THREE) {
       counts.collisionSamples++;
     }
   }
-  // The three short CAD junctions merit dense checks across the actual gap,
+  // The short CAD junctions merit dense checks across the actual gap,
   // above and below the door head as well as at normal eye height.
   for (const [id, a, end, normal, metal] of [
     [1, [1.4055, 14.4907], [1.4055, 14.588], [1, 0], true],
     [2, [15.649, 17.517], [15.68, 17.547], [1, 0], false],
+    [2, [18.5, 23.19], [18.5, 23.292], [1, 0], true],
     [3, [27.9992, 22.724], [28.012, 22.724], [0, 1], false],
   ]) {
     const b = h.built[id - 1], steps = Math.ceil(Math.hypot(end[0] - a[0], end[1] - a[1]) / .002);
@@ -129,7 +130,7 @@ export function checkWindowAssemblies(h, THREE) {
       counts.clearWindowEndRays++;
     }
   }
-  // 202 current spans include the ward-side glazing and five service windows.
-  assert(counts.windows === 197 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
+  // 207 current spans include the ward-side glazing and five service windows.
+  assert(counts.windows === 202 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
   return counts;
 }

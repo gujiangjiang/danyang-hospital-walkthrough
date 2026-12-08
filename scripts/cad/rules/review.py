@@ -188,7 +188,31 @@ EICU_TREATMENT_GLASS = [(3.509, 27.212, 3.691, 31.712),
 # 建筑16 WALL-增加5539–5546：隔离玻璃的完整框厚及门端。
 # 原粗范围在东端少35mm，不能把该段留成白墙。
 EICU_ISOLATION_GLASS = [(-1.6806, 18.6097, -.1185, 18.7917),
-                        (.2794, 18.6097, 1.8754, 18.7917)]
+                         (.2794, 18.6097, 1.8754, 18.7917)]
+
+# 建筑15大型输液库：北、东、南三面为四线玻璃框，西面原 FC甲3 及两端
+# 柱垛保留。轴线止于原柱、M1023 门框和 z=23.1901–23.2917 变形缝。
+INFUSION_STORE_DOOR = dict(a=(18.4996, 21.7127), b=(18.4996, 22.716), depth=.1778, height=2.30)
+INFUSION_STORE_GLASS = [
+    dict(a=(16.891, 21.4778), b=(18.4996, 21.4778), depth=.182, frameDepth=.0593,
+         frameCorner={'id': 'infusion-store-north', 'end': 'b'},
+         evidence=['建筑15', '大型输液库北侧四线玻璃；CURTWALL17910–17913']),
+    dict(a=(18.4996, 21.4778), b=INFUSION_STORE_DOOR['a'], depth=.1778, frameDepth=.0593,
+         frameCorner={'id': 'infusion-store-north', 'end': 'a'},
+         evidence=['建筑15', '大型输液库门北侧四线玻璃；CURTWALL17828/17830/17832']),
+    dict(a=INFUSION_STORE_DOOR['b'], b=(18.4996, 23.1901), depth=.1778, frameDepth=.0593,
+         evidence=['建筑15', '大型输液库门南侧四线玻璃；CURTWALL17829/17831/17833']),
+    dict(a=(18.4996, 23.2917), b=(18.4996, 25.1798), depth=.1778, frameDepth=.0593,
+         frameCorner={'id': 'infusion-store-south', 'end': 'b'},
+         evidence=['建筑15', '大型输液库东侧四线玻璃；CURTWALL17834–17836']),
+    dict(a=(18.4996, 25.1798), b=(16.7978, 25.1798), depth=.1778, frameDepth=.0593,
+         frameCorner={'id': 'infusion-store-south', 'end': 'a'},
+         evidence=['建筑15', '大型输液库南侧四线玻璃；CURTWALL17914–17917']),
+]
+# 旧模型把向外偏约60 mm的玻璃轴线扩为整高墙。清除该背板及转角假墙，
+# 清理范围以柱边和与治疗室外墙相邻的框角为界。
+INFUSION_STORE_WALL_CUTOUTS = [(18.405, 21.4778, 18.655, 25.331),
+                              (16.7978, 25.087, 18.655, 25.331)]
 
 # 已由圈注及四线框逐段核定的隔断，在最终墙体处理后替换。
 # 仅替换同处的玻璃候选，保留门洞、横墙与结构柱。
@@ -198,7 +222,8 @@ FINAL_GLASS_SCREENS = {
     2: [dict(a=(11.8448, 16.7386), b=(15.6485, 16.7386), depth=.1777, frameDepth=.0593, low=.9,
              evidence=['建筑15', '注射间窗台900玻璃；圈注23463–23621、31621–31743；CURTWALL17945–17948']),
         dict(a=(15.6485, 16.7386), b=(15.6485, 17.5175), depth=.182, frameDepth=.0635, low=.9,
-             evidence=['建筑15', '注射间连续玻璃回折；CURTWALL17918/17920/17922；止于M1023门垛'])],
+              evidence=['建筑15', '注射间连续玻璃回折；CURTWALL17918/17920/17922；止于M1023门垛']),
+        *INFUSION_STORE_GLASS],
     3: [dict(a=(a, 22.7245), b=(b, 22.7245), depth=.1016, frameDepth=.0339,
              low=.065, privacy=True, evidence=['建筑16', '玻璃隔墙详内装设计；圈注31889–32004；WALL-增加32017–32028'])
         for a, b in [(28.0119, 28.2955), (29.2946, 29.7475),
