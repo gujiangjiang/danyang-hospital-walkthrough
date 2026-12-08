@@ -9,7 +9,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { STOREY, floorElevation } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
-import { halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
+import { flightEdges, halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
 import { buildStairCeilings } from './stair-ceilings.js';
 
 const HALF = STOREY / 2, STEPS = 14;
@@ -113,8 +113,8 @@ function rail(group, s, nearY, farY, z, ascending) {
   }
 }
 
-function flight(group, s, lane, base) {
-  const [low, high] = s[lane], ascending = lane === s.ascending;
+function flight(group, s, lane, base, enclosure) {
+  const [low, high] = flightEdges(s, lane, enclosure), ascending = lane === s.ascending;
   const tread = (s.end - s.start) / STEPS;
   const nearY = base + (ascending ? 0 : STOREY), farY = base + HALF;
   const stepY = i => base + (ascending ? i + 1 : 2 * STEPS - i) * HALF / STEPS;
@@ -203,10 +203,10 @@ function stairFlight(s, base, enclosure) {
   const assembly = new THREE.Group();
   assembly.name = `${s.id} · ${base.toFixed(2)}–${(base + STOREY).toFixed(2)}m`;
   for (const lane of ['north', 'south']) {
-    const [low, high] = s[lane];
+    const [low, high] = flightEdges(s, lane, enclosure);
     const ascending = lane === s.ascending;
     const tread = (s.end - s.start) / STEPS;
-    flight(assembly, s, lane, base);
+    flight(assembly, s, lane, base, enclosure);
     for (let i = 0; i < STEPS; i++) {
       const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * HALF / STEPS;
       const x = s.start + (i + .5) * tread;

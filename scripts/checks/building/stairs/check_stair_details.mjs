@@ -106,6 +106,35 @@ export function checkStairSoffits(h, THREE, stairs) {
   return result;
 }
 
+export function checkFlightWallJoints(h, THREE, stairs) {
+  const result = { flights: 0, treads: 0, wallFaces: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const s of stairs) for (const [index, ring] of s.enclosures.entries()) {
+    const base = index * 4.5;
+    const assembly = h.staircases.group.getObjectByName(`${s.id} · ${base.toFixed(2)}–${(base + 4.5).toFixed(2)}m`);
+    for (const lane of ['north', 'south']) {
+      const north = lane === 'north', wallZ = north ? ring[0][1] : ring.at(-1)[1];
+      const z = wallZ + (north ? .006 : -.006), direction = new THREE.Vector3(0, 0, north ? -1 : 1);
+      for (let i = 0; i < 14; i++) {
+        const x = s.start + (s.end - s.start) * (i + .5) / 14;
+        const y = base + (lane === s.ascending ? i + 1 : 28 - i) * 2.25 / 14;
+        const tread = new THREE.Raycaster(new THREE.Vector3(x, y + .04, z), new THREE.Vector3(0, -1, 0), 0, .06)
+          .intersectObject(assembly, true)[0];
+        if (!tread || Math.abs(tread.point.y - y) > .001)
+          throw new Error(`${s.id} ${index + 1}F ${lane} 第${i + 1}踏步与墙之间存在裂缝`);
+        const wallY = Math.min(y + .09, base + 4.5 - .01);
+        const wall = new THREE.Raycaster(new THREE.Vector3(x, wallY, wallZ - direction.z * .10), direction, 0, .12)
+          .intersectObject(h.built[index].group, true)[0];
+        if (!wall || Math.abs(wall.point.z - wallZ) > .009)
+          throw new Error(`${s.id} ${index + 1}F 踏步接边偏离真实CAD墙面`);
+        result.treads++; result.wallFaces++;
+      }
+      result.flights++;
+    }
+  }
+  return result;
+}
+
 export function checkStairCeilings(h, THREE, stairs) {
   const result = { panels: 0, finishes: 0, paintedRoofs: 0 };
   h.scene.updateMatrixWorld(true);

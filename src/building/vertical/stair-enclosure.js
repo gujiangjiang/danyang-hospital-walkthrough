@@ -13,6 +13,14 @@ export function halfLandingRing(stair, enclosure) {
   return [[stair.end, enclosure[0][1]], ...enclosure.slice(1, -1), [stair.end, enclosure.at(-1)[1]]];
 }
 
+export function flightEdges(stair, lane, enclosure) {
+  // 建筑14–16: render the outer tread/soffit to the CAD inner wall, with
+  // 8 mm embedded for rounded extraction coordinates. The narrower lane
+  // remains the navigation clearance; the inner edge and handrail stay put.
+  return lane === 'north' ? [enclosure[0][1] - .008, stair.north[1]]
+    : [stair.south[0], enclosure.at(-1)[1] + .008];
+}
+
 // CAD walls/columns can sit outside the nominal walkable shaft by their
 // thickness (LT3's west doorway is 299 mm away). Classify the face looking
 // toward the shaft, splitting long edges at its limits. Opposite room and
