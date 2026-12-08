@@ -1,0 +1,194 @@
+{
+  "sha256": "7c4d5b635d1235594ecfec880a06b9510e269113a23fc01977d3c2803a0c5467",
+  "bytes": 2061485,
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "counter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "clearance": 2.72
+        },
+        "critical": {
+          "beds": 26,
+          "legacyPanels": 5,
+          "eicuBridges": 7,
+          "resuscitationPendants": 19,
+          "suspensionRays": 33,
+          "monitorSupports": 7
+        }
+      },
+      "streaming": {
+        "counter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "clearance": 2.72
+        },
+        "wheelchairDirection": [
+          -1,
+          0,
+          2.220446049250313e-16
+        ],
+        "wheelchairClearance": 3,
+        "disposed": true,
+        "reloaded": true
+      },
+      "offline": [
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.70000000000001,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 1,
+          "name": "抢救室",
+          "pose": {
+            "x": 19.730000000000004,
+            "z": 26.28,
+            "yaw": 0.39331706416361767
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU",
+          "pose": {
+            "x": 3.1199999999999974,
+            "z": 22.5,
+            "yaw": 2.487066104705462
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.70000000000001,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        }
+      ],
+      "images": [
+        "desktop-wheelchair.jpg",
+        "desktop-counter.jpg",
+        "desktop-corner.jpg",
+        "desktop-staff.jpg",
+        "desktop-resuscitation.jpg",
+        "desktop-eicu.jpg",
+        "desktop-offline-lobby.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "counter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "clearance": 2.72
+        },
+        "critical": {
+          "beds": 26,
+          "legacyPanels": 5,
+          "eicuBridges": 7,
+          "resuscitationPendants": 19,
+          "suspensionRays": 33,
+          "monitorSupports": 7
+        }
+      },
+      "streaming": {
+        "counter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "clearance": 2.72
+        },
+        "wheelchairDirection": [
+          -1,
+          0,
+          2.220446049250313e-16
+        ],
+        "wheelchairClearance": 3,
+        "disposed": true,
+        "reloaded": true
+      },
+      "offline": [
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.7,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 1,
+          "name": "抢救室",
+          "pose": {
+            "x": 19.730000000000004,
+            "z": 26.28,
+            "yaw": 0.39331706416361767
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU",
+          "pose": {
+            "x": 3.1199999999999974,
+            "z": 22.5,
+            "yaw": 2.487066104705462
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.7,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        }
+      ],
+      "images": [
+        "touch-wheelchair.jpg",
+        "touch-counter.jpg",
+        "touch-corner.jpg",
+        "touch-staff.jpg",
+        "touch-resuscitation.jpg",
+        "touch-eicu.jpg",
+        "touch-offline-lobby.jpg"
+      ],
+      "errors": []
+    }
+  ]
+}
