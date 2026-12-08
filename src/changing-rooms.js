@@ -1,6 +1,6 @@
 import { finishEquipment } from './clinical-models.js';
 import { span } from './geometry.js';
-import { lockers } from './props.js';
+import { lockers } from './models/furniture/storage/lockers.js';
 
 // 建筑14 FF-活动家具11584–11621：南、东两排，入口位于西南角。
 // 建筑15 FF-活动家具11336–11391 / 11415–11475：女更衣室沿西墙和

@@ -4,8 +4,10 @@ import { cylinder, finishEquipment, panelMaterial, rounded, screen, tube } from 
 import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { placePhone } from './office-devices.js';
-import { analyzer, benchRow, benchRowSize, biosafetyCabinet, computer, handWashBasin, labBench, officeChair,
-  sampleTubeRack, selfKiosk } from './props.js';
+import { analyzer, biosafetyCabinet, handWashBasin, labBench, sampleTubeRack, selfKiosk } from './props.js';
+import { benchRow, benchRowSize } from './waiting-benches.js';
+import { computer } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
 import { reusableModel } from './resources.js';
 
 const EAST = Math.PI / 2, WEST = -EAST;

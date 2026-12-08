@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, pane, rectangle, span } from './geometry.js';
-import { computer, desk, officeChair } from './props.js';
+import { computer } from './models/equipment/office/computer.js';
+import { desk } from './models/furniture/desks/office-desk.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
 
 const TURN = Math.PI / 2;
 const COUNTER = .86;

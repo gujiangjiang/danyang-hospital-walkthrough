@@ -3,7 +3,8 @@ import { MAT, canvasTex } from './materials.js';
 import { finish } from './finishes.js';
 import { block } from './geometry.js';
 import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
-import { computer, hospitalLogo } from './props.js';
+import { computer } from './models/equipment/office/computer.js';
+import { hospitalLogo } from './props.js';
 import { reusableModel } from './resources.js';
 
 const tableX = 39.443 - .75;

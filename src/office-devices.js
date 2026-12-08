@@ -1,4 +1,5 @@
-import { deskPhone, multifunctionPrinter } from './props.js';
+import { deskPhone } from './models/equipment/office/desk-phone.js';
+import { multifunctionPrinter } from './models/equipment/office/multifunction-printer.js';
 
 export function placePhone(parent, id, x, y, z, yaw = 0) {
   const item = deskPhone({ id }); item.name = `固定电话机 · ${id}`;

@@ -3,7 +3,8 @@ import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { pane, prism } from './geometry.js';
 import { block, counterCorner, cylinder, finishEquipment, panelMaterial, rounded, tube } from './clinical-models.js';
-import { computer, officeChair } from './props.js';
+import { computer } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
 import { placePhone } from './office-devices.js';
 import { clipCounterOutline, counterHeightProfile, hangReceptionSign, profiledCounterPrism } from './reception-counter.js';
 

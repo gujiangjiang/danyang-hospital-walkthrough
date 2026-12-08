@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block, pane, rectangle } from './geometry.js';
 import { cylinder, finishEquipment, tube } from './clinical-models.js';
-import { lockers } from './props.js';
+import { lockers } from './models/furniture/storage/lockers.js';
 import { dutyBed } from './staff-furniture.js';
 import { addWallTileRun } from './building/finishes/bathroom-wall-tiles.js';
 import { addSlottedFloorDrain } from './models/sanitary/floor-drain.js';

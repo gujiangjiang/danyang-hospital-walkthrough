@@ -1,3 +1,7 @@
+import { roundStool } from './models/furniture/seating/round-stool.js';
+import { desk as deskModel } from './models/furniture/desks/office-desk.js';
+import { computer as computerModel } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
 import * as prop from './props.js';
 import { dutyBed } from './staff-furniture.js';
 import { placePhone, placePrinter } from './office-devices.js';
@@ -38,7 +42,7 @@ const clinics = {
       // foot south. Leave the south aisle clear of the CAD washbasin.
       ['截石位检查床', prop.gynecologyBed, 2.03, 9.64, SOUTH, 1.14, 1.91],
       ['妇科检查设备车', prop.medCart, 5.25, 8.99, SOUTH, .60, .46],
-      ['就诊圆凳', prop.roundStool, 5.10, 9.98, SOUTH, .35, .35],
+      ['就诊圆凳', roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
     // Close the entrance-facing side and its south return, so an open clinic
     // door does not expose the patient. Keep the aisle outside the curtain.
@@ -68,7 +72,7 @@ const clinics = {
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
       // Spare seat behind the south entrance leaf, outside its swing and the
       // main aisle. Keep its complete footprint clear of both adjacent walls.
-      ['诊疗圆凳', prop.roundStool, 5.66, 18.29, SOUTH, .35, .35],
+      ['诊疗圆凳', roundStool, 5.66, 18.29, SOUTH, .35, .35],
     ],
   },
   胸痛卒中: {
@@ -77,7 +81,7 @@ const clinics = {
       yaw: WEST, computer: [3.095, 19.677], seat: [2.23, 19.677] }],
     fixtures: [
       ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 4.544, 19.701, SOUTH, .60, 1.80],
-      ['就诊圆凳', prop.roundStool, 2.948, 20.674, SOUTH, .35, .35],
+      ['就诊圆凳', roundStool, 2.948, 20.674, SOUTH, .35, .35],
     ],
     curtain: [4.116, 19.75, WEST, 1.83],
   },
@@ -90,7 +94,7 @@ const clinics = {
       ['裂隙灯显微镜', prop.slitLamp, 3.86, 25.714, NORTH, .54, .55],
       ['电脑验光仪', prop.autorefractor, 5.497, 25.746, NORTH, .54, .55],
       ['眼科检查椅', prop.clinicalExamChair, 4.822, 25.604, NORTH, .79, 1.06],
-      ['检查圆凳', prop.roundStool, 4.10, 24.858, SOUTH, .35, .35],
+      ['检查圆凳', roundStool, 4.10, 24.858, SOUTH, .35, .35],
     ],
     wallItems: [['E字视力表', prop.eyeChart, 3.85, 1.62, 22.82, SOUTH, .60]],
   },
@@ -101,7 +105,7 @@ const clinics = {
     fixtures: [
       ['电子喉镜检查工作站', prop.entScope, 3.892, 26.714, SOUTH, .70, .54],
       ['耳鼻喉科检查椅', prop.clinicalExamChair, 4.822, 26.895, SOUTH, .79, 1.06],
-      ['检查圆凳', prop.roundStool, 4.126, 27.44, SOUTH, .35, .35],
+      ['检查圆凳', roundStool, 4.126, 27.44, SOUTH, .35, .35],
     ],
   },
   清创室: {
@@ -116,7 +120,7 @@ const clinics = {
       yaw: WEST, computer: [3.423, 34.54], seat: [2.54, 34.54] }],
     // Keep the north passage between the basin and desk free all the way
     // to the staff-room door; the patient sits on the east side of the desk.
-    fixtures: [['就诊圆凳', prop.roundStool, 4.35, 33.60, SOUTH, .35, .35]],
+    fixtures: [['就诊圆凳', roundStool, 4.35, 33.60, SOUTH, .35, .35]],
   },
   急诊综合科: {
     // 00家具 4728–4729 / 4770–4771: two separate mirrored L-shaped desks.
@@ -128,8 +132,8 @@ const clinics = {
     ],
     fixtures: [
       ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 2.661, 39.086, EAST, .60, 1.80],
-      ['就诊圆凳', prop.roundStool, 1.886, 37.48, SOUTH, .35, .35],
-      ['就诊圆凳', prop.roundStool, 2.610, 37.48, SOUTH, .35, .35],
+      ['就诊圆凳', roundStool, 1.886, 37.48, SOUTH, .35, .35],
+      ['就诊圆凳', roundStool, 2.610, 37.48, SOUTH, .35, .35],
     ],
   },
   超声科: {
@@ -156,7 +160,7 @@ function deskPart([left, north, right, south], yaw) {
   const x = (left + right) / 2, z = (north + south) / 2;
   const w = right - left, d = south - north;
   const size = Math.abs(Math.sin(yaw)) > .5 ? [d, w] : [w, d];
-  return { x, z, size, model: prop.desk({ w: size[0], d: size[1], drawers: false }) };
+  return { x, z, size, model: deskModel({ w: size[0], d: size[1], drawers: false }) };
 }
 
 function onDesk(desk, item, x, z, yaw) {
@@ -170,7 +174,7 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
   const desk = deskPart(top, yaw), wing = deskPart(turn, yaw);
   desk.model.name = `${name} · L形诊桌`;
   wing.model.name = `${name} · 诊桌回折`;
-  const pc = prop.computer({ scale: .84 });
+  const pc = computerModel({ scale: .84 });
   pc.name = `${name} · 电脑`;
   onDesk(desk, pc, ...computer, yaw);
   const [px, pz, printerYaw, surface] = printerPositions[name][index];
@@ -194,7 +198,7 @@ function installWorkstation(place, name, { top, turn, yaw, computer, seat, instr
   // the bounding box of the L (which would fill the open chair/leg space).
   place(desk.model, desk.x, desk.z, yaw, desk.size, false);
   place(wing.model, wing.x, wing.z, yaw, wing.size, false);
-  const chair = prop.officeChair();
+  const chair = officeChair();
   chair.name = `${name} · 工位椅`;
   chair.scale.set(.84, 1, .84);
   place(chair, ...seat, yaw + Math.PI, [.54, .55]);

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
 import { batch, block, pane, rectangle } from './geometry.js';
+import { desk } from './models/furniture/desks/office-desk.js';
+import { computer as computerModel } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
 import * as prop from './props.js';
 import { clinicalCollision } from './clinical-models.js';
 import { anesthesiaWorkstation } from './surgical-equipment.js';
@@ -351,16 +354,16 @@ export function furnishDsa(rig, floor, taskPanels) {
 
   // 建筑15 FF symbols: operator sits west of the FHC1814 window and looks
   // east into the DSA room. Dedicated fittings replace an arbitrary workPod.
-  const console = prop.desk({ w: 1.64, d: .62, h: .75, mat: MAT.laminate });
+  const console = desk({ w: 1.64, d: .62, h: .75, mat: MAT.laminate });
   for (const x of [-.36, .36]) {
-    const computer = prop.computer({ scale: .82 });
+    const computer = computerModel({ scale: .82 });
     const screen = computer.children.find(child => child.isMesh && child.material.emissiveMap);
     screen.material = angiographyMaterial(); screen.name = 'DSA · 控制室影像屏';
     screen.userData = { dsaConsoleDisplay: true, keepSeparate: true };
     computer.position.set(x, .75, -.10); console.add(computer);
   }
   put(console, '控制室双屏操作台', 14.02, 37.20, [1.64, .62], -Math.PI / 2);
-  put(prop.officeChair(), '控制室座椅', 13.12, 37.20, [.60, .60], Math.PI / 2);
+  put(officeChair(), '控制室座椅', 13.12, 37.20, [.60, .60], Math.PI / 2);
 }
 
 export function updateDsa(world, seconds) {

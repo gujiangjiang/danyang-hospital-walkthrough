@@ -1,140 +1,21 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
-export { infusionChair, ivPole } from './infusion-furniture.js';
-export { benchRow, benchRowSize } from './waiting-benches.js';
-export { wallClock } from './wall-clocks.js';
 import { seatedToilet } from './models/sanitary/seated-toilet.js';
-export { seatedToilet };
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';
 import { component, finishEquipment, link } from './clinical-models.js';
 import { ventilator } from './surgical-equipment.js';
 import { finish } from './finishes.js';
 import { WeakCache } from './resources.js';
-
-const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
-};
-
-const cyl = (r, h, mat, seg = 18, rTop = r) => {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, r, h, seg), mat);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
-};
-
-const put = (parent, mesh, x, y, z) => {
-  mesh.position.set(x, y, z);
-  parent.add(mesh);
-  return mesh;
-};
-
-const cushion = (w, h, d, radius, material) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, radius), material);
-
-/* ------------------------------------------------------------------ */
-/* screens                                                             */
-/* ------------------------------------------------------------------ */
-
-let emrTex = null;
-function emrTexture() {
-  if (emrTex) return emrTex;
-  emrTex = canvasTex(512, 320, (g, w, h) => {
-    g.fillStyle = '#eef4f8';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#0f5f86';
-    g.fillRect(0, 0, w, 34);
-    g.fillStyle = '#fff';
-    g.font = '600 17px "PingFang SC",sans-serif';
-    g.fillText('丹阳市人民医院 · 急诊工作站', 12, 23);
-    g.fillStyle = '#ffffff';
-    g.fillRect(10, 44, 150, h - 54);
-    g.fillStyle = '#dbe6ec';
-    for (let i = 0; i < 9; i++) g.fillRect(18, 56 + i * 26, 118, 12);
-    g.fillStyle = '#fff';
-    g.fillRect(168, 44, w - 178, 150);
-    g.fillStyle = '#2b5064';
-    g.font = '600 14px "PingFang SC",sans-serif';
-    g.fillText('就诊工作列表', 180, 68);
-    g.fillText('丹阳市人民医院 · 演示界面', 180, 90);
-    g.fillText('预检  /  挂号  /  检查', 180, 112);
-    g.fillStyle = '#cfe0e8';
-    for (let i = 0; i < 4; i++) g.fillRect(180, 126 + i * 16, 200 - i * 22, 8);
-    g.fillStyle = '#fff';
-    g.fillRect(168, 202, w - 178, 100);
-    g.strokeStyle = '#2f9e7e';
-    g.lineWidth = 2;
-    g.beginPath();
-    for (let x = 0; x < 300; x++) {
-      const y = 250 + Math.sin(x * 0.22) * 6 + (x % 42 < 3 ? -16 : 0);
-      x === 0 ? g.moveTo(180 + x, y) : g.lineTo(180 + x, y);
-    }
-    g.stroke();
-    g.fillStyle = '#0f5f86';
-    g.font = '600 12px monospace';
-    g.fillText('HR 88   SpO2 97%   NIBP 132/84', 180, 292);
-  }, { repeat: [1, 1] });
-  return emrTex;
-}
-
-const imagingTex = new Map();
-function imagingTexture(modality) {
-  if (imagingTex.has(modality)) return imagingTex.get(modality);
-  const title = modality === 'CT' ? 'CT 扫描控制' : 'DR 摄影控制';
-  const tex = canvasTex(512, 320, (g, w, h) => {
-    g.fillStyle = '#101b26'; g.fillRect(0, 0, w, h);
-    g.fillStyle = modality === 'CT' ? '#17647b' : '#75623e'; g.fillRect(0, 0, w, 38);
-    g.fillStyle = '#f3f7f8'; g.font = '600 19px "PingFang SC",sans-serif'; g.fillText(title, 18, 26);
-    g.fillStyle = '#1b2a36'; g.fillRect(15, 52, 145, 205);
-    g.fillStyle = '#243c4b';
-    for (let i = 0; i < 6; i++) g.fillRect(25, 67 + i * 29, 122, 13);
-    g.fillStyle = '#e5ebee'; g.fillRect(174, 52, 323, 205);
-    g.fillStyle = modality === 'CT' ? '#152936' : '#202a2c'; g.fillRect(185, 63, 301, 183);
-    if (modality === 'CT') {
-      g.strokeStyle = '#74c7cf'; g.lineWidth = 5;
-      for (const radius of [38, 58, 78]) { g.beginPath(); g.arc(335, 154, radius, 0, Math.PI * 2); g.stroke(); }
-      g.fillStyle = '#e7f0f2'; g.font = '500 15px monospace'; g.fillText('AXIAL  ·  120 kV', 202, 227);
-    } else {
-      g.fillStyle = '#cbd4d4'; g.fillRect(285, 83, 99, 143);
-      g.fillStyle = '#53666a'; g.fillRect(299, 96, 71, 117);
-      g.strokeStyle = '#d8a84e'; g.lineWidth = 4; g.strokeRect(263, 75, 143, 160);
-      g.fillStyle = '#e7f0f2'; g.font = '500 15px monospace'; g.fillText('EXPOSURE  ·  READY', 202, 227);
-    }
-    g.fillStyle = '#d7e1e4'; g.font = '500 15px monospace';
-    g.fillText(modality === 'CT' ? 'GANTRY / TABLE' : 'TUBE / DETECTOR', 18, 286);
-    g.fillStyle = '#75d2a1'; g.fillText('SYSTEM READY', 352, 286);
-  }, { repeat: [1, 1] });
-  imagingTex.set(modality, tex);
-  return tex;
-}
-
-let pharmacyTex;
-function pharmacyTexture() {
-  if (pharmacyTex) return pharmacyTex;
-  pharmacyTex = canvasTex(512, 320, (g, w, h) => {
-    g.fillStyle = '#eef4f1'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#27776a'; g.fillRect(0, 0, w, 42);
-    g.fillStyle = '#fff'; g.font = '600 21px "PingFang SC",sans-serif';
-    g.fillText('急诊药房 · 调剂发药', 18, 29);
-    for (const [i, title] of ['处方审核', '药品核对', '发药确认'].entries()) {
-      g.fillStyle = '#fff'; g.fillRect(16, 57 + i * 71, 480, 61);
-      g.fillStyle = '#27584d'; g.font = '600 18px "PingFang SC",sans-serif';
-      g.fillText(title, 29, 81 + i * 71);
-      g.fillStyle = '#b6d1c5'; g.fillRect(30, 91 + i * 71, 260 - i * 35, 9);
-      g.fillStyle = '#27776a'; g.fillRect(421, 75 + i * 71, 52, 24);
-    }
-    g.fillStyle = '#526e65'; g.font = '15px "PingFang SC",sans-serif';
-    g.fillText('演示界面 · 无真实处方或患者信息', 18, 303);
-  });
-  return pharmacyTex;
-}
+import { put, box, cushion, cyl } from './render/geometry/model-parts.js';
+import { computer } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
+import { scrMat } from './render/screens/screen-material.js';
+import { emrTexture } from './render/screens/workstation.js';
 
 let vitalsTex = null;
+
 function vitalsTexture() {
   if (vitalsTex) return vitalsTex;
   vitalsTex = canvasTex(512, 320, (g, w, h) => {
@@ -207,167 +88,6 @@ export function updateBedsideDisplay(seconds) {
   vitalsTex.needsUpdate = true;
 }
 
-const screenMaterials = new WeakMap();
-function scrMat(tex, glow = 1) {
-  if (!screenMaterials.has(tex)) screenMaterials.set(tex, new Map());
-  const levels = screenMaterials.get(tex);
-  if (!levels.has(glow)) levels.set(glow, new THREE.MeshStandardMaterial({
-    map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: glow, roughness: .22,
-  }));
-  return levels.get(glow);
-}
-
-/* ------------------------------------------------------------------ */
-/* office / reception                                                  */
-/* ------------------------------------------------------------------ */
-
-export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
-  const g = new THREE.Group();
-  g.userData.desktopComputer = true;
-  if (modality) g.name = `${modality} 影像控制电脑`;
-  const m = scrMat(pharmacy ? pharmacyTexture() : modality ? imagingTexture(modality) : emrTexture(), 0.8);
-  const panelWidth = .52, panelHeight = .32, panelY = .32;
-  const bezel = .015, rearZ = -.0355, frontZ = .015;
-  const panelZ = frontZ - .0025, backplateZ = panelZ - .001;
-  const caseWidth = panelWidth + 2 * bezel, caseHeight = panelHeight + 2 * bezel;
-  // Keep the replaceable image on one front surface, seated inside the bezel.
-  put(g, new THREE.Mesh(new THREE.PlaneGeometry(panelWidth, panelHeight), m), 0, panelY, panelZ);
-  put(g, box(caseWidth, caseHeight, backplateZ - rearZ, MAT.plasticDark), 0, panelY, (rearZ + backplateZ) / 2);
-  const rimDepth = frontZ - backplateZ, rimZ = (frontZ + backplateZ) / 2;
-  for (const side of [-1, 1]) {
-    put(g, box(bezel, caseHeight, rimDepth, MAT.plasticDark), side * (panelWidth + bezel) / 2, panelY, rimZ);
-    put(g, box(panelWidth, bezel, rimDepth, MAT.plasticDark), 0, panelY + side * (panelHeight + bezel) / 2, rimZ);
-  }
-  const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
-  put(g, neck, 0, 0.12, -0.04);
-  put(g, box(0.26, 0.02, 0.16, MAT.plasticDark), 0, 0.04, -0.02);
-  const part = (name, role, build, x, y, z) => {
-    const item = new THREE.Group(); item.name = name;
-    item.userData.computerPeripheral = role; build(item);
-    put(g, finishEquipment(item), x, y, z);
-    return item;
-  };
-  part('紧凑型电脑主机', 'host', item => {
-    put(item, box(.142, .004, .142, MAT.rubber), 0, .002, 0);
-    put(item, cushion(.170, .038, .170, .008, MAT.aluminium), 0, .023, 0);
-    put(item, cushion(.166, .002, .166, .001, MAT.plasticGrey), 0, .043, 0);
-    for (const x of [-.038, -.010]) put(item, box(.018, .006, .002, MAT.plasticDark), x, .024, .085);
-    put(item, box(.004, .003, .002, MAT.ledGreen), .055, .024, .085);
-    for (let i = 0; i < 7; i++) put(item, box(.002, .004, .034, MAT.plasticDark), -.085, .018, (i - 3) * .010);
-  }, -.225, 0, -.060);
-  part('平底薄型键盘', 'keyboard', item => {
-    put(item, cushion(.420, .012, .135, .005, MAT.plasticGrey), 0, .006, 0);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 15; col++)
-      put(item, box(.022, .003, .019, MAT.plasticWhite), (col - 7) * .026, .0135, -.047 + row * .023);
-    for (const x of [-.182, -.156, -.130, .130, .156, .182])
-      put(item, box(.022, .003, .019, MAT.plasticWhite), x, .0135, .045);
-    put(item, box(.222, .003, .019, MAT.plasticWhite), 0, .0135, .045);
-  }, 0, 0, .190);
-  part('深灰鼠标垫', 'mousepad', item => {
-    put(item, cushion(.174, .003, .196, .001, MAT.fabricBlue), 0, .0015, 0);
-    put(item, cushion(.166, .001, .188, .0004, MAT.rubber), 0, .0035, 0);
-  }, .310, 0, .181);
-  part('浅色双键滚轮鼠标', 'mouse', item => {
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), MAT.plasticWhite);
-    shell.scale.set(.030, .019, .049); put(item, shell, 0, .019, 0);
-    put(item, box(.0012, .002, .030, MAT.plasticDark), 0, .035, -.019);
-    const wheel = cyl(.004, .010, MAT.rubber, 12); wheel.rotation.z = Math.PI / 2;
-    put(item, wheel, 0, .038, -.015);
-  }, .310, .004, .181);
-  g.scale.setScalar(scale);
-  return finishEquipment(g);
-}
-
-// Same base, left-hand receiver and display as the original cashier telephone.
-export function deskPhone({ id = '' } = {}) {
-  const g = new THREE.Group(); g.name = '固定电话机'; g.userData.deskPhone = { id };
-  put(g, box(.16, .038, .18, MAT.plasticDark), 0, .019, 0);
-  put(g, box(.042, .048, .19, MAT.plasticDark), -.047, .042, 0);
-  put(g, box(.068, .013, .043, MAT.screen), .021, .039, -.045);
-  for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++)
-    put(g, box(.012, .005, .013, MAT.plasticGrey), .021 + (col - 1) * .019, .0405, -.005 + row * .020);
-  return finishEquipment(g);
-}
-
-export function multifunctionPrinter({ id = 'shared-office', placement = 'cabinet' } = {}) {
-  const g = new THREE.Group();
-  g.name = '共用打印复印一体机';
-  g.userData.desktopPrinter = { id, placement };
-  put(g, box(.52, .22, .34, MAT.plasticWhite), 0, .11, 0);
-  put(g, box(.53, .045, .35, MAT.plasticGrey), 0, .245, 0);
-  put(g, box(.48, .035, .30, MAT.plasticWhite), 0, .285, -.015);
-  put(g, box(.36, .035, .015, MAT.plasticDark), -.035, .15, .176);
-  put(g, box(.34, .008, .105, MAT.plasticWhite), -.035, .14, .13);
-  put(g, box(.40, .007, .012, MAT.plasticGrey), 0, .064, .174);
-  put(g, box(.09, .012, .065, MAT.screen), .17, .276, .106);
-  for (const x of [.14, .17, .20]) put(g, box(.012, .006, .012, MAT.plasticDark), x, .278, .151);
-  return finishEquipment(g);
-}
-
-export function desk({ w = 1.5, d = 0.72, h = 0.75, mat = MAT.laminate, drawers = true } = {}) {
-  const g = new THREE.Group();
-  put(g, box(w, 0.045, d, mat), 0, h - 0.02, 0);
-  put(g, box(w - 0.1, 0.5, 0.02, mat), 0, h - 0.28, -d / 2 + 0.06);
-  const legMat = MAT.darkMetal;
-  for (const sx of [-1, 1]) {
-    put(g, box(0.05, h - 0.04, 0.05, legMat), sx * (w / 2 - 0.08), (h - 0.04) / 2, d / 2 - 0.08);
-    put(g, box(0.05, h - 0.04, 0.05, legMat), sx * (w / 2 - 0.08), (h - 0.04) / 2, -d / 2 + 0.08);
-  }
-  if (drawers) {
-    const cab = box(0.4, h - 0.14, d - 0.1, mat);
-    put(g, cab, w / 2 - 0.28, (h - 0.14) / 2, 0);
-    for (let i = 0; i < 3; i++) {
-      put(g, box(0.34, 0.02, 0.02, MAT.darkMetal), w / 2 - 0.28, 0.24 + i * 0.19, d / 2 - 0.14);
-    }
-  }
-  return g;
-}
-
-export function officeChair({ color = MAT.fabricBlue } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.48, 0.09, 0.46, color), 0, 0.46, 0);
-  const back = box(0.46, 0.52, 0.08, color);
-  back.position.set(0, 0.78, -0.2);
-  back.rotation.x = -0.12;
-  g.add(back);
-  put(g, cyl(0.028, 0.34, MAT.darkMetal, 12), 0, 0.28, 0);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    const leg = box(0.28, 0.03, 0.05, MAT.darkMetal);
-    leg.position.set(Math.cos(a) * 0.16, 0.09, Math.sin(a) * 0.16);
-    leg.rotation.y = -a;
-    g.add(leg);
-    const wheel = cyl(0.032, 0.03, MAT.rubber, 8);
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(Math.cos(a) * 0.3, 0.032, Math.sin(a) * 0.3);
-    g.add(wheel);
-  }
-  for (const s of [-1, 1]) {
-    put(g, box(0.05, 0.02, 0.26, MAT.plasticDark), s * 0.25, 0.62, 0.02);
-    put(g, box(0.03, 0.16, 0.03, MAT.plasticDark), s * 0.25, 0.54, 0.08);
-  }
-  return g;
-}
-
-export function sideChair({ color = MAT.fabricTeal } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.46, 0.06, 0.44, color), 0, 0.44, 0);
-  put(g, box(0.46, 0.44, 0.06, color), 0, 0.66, -0.19);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, box(0.035, 0.44, 0.035, MAT.darkMetal), sx * 0.19, 0.22, sz * 0.17);
-  }
-  return g;
-}
-
-export function roundStool() {
-  const g = new THREE.Group();
-  put(g, cyl(.175, .06, MAT.fabricTeal, 24), 0, .45, 0);
-  for (const x of [-.092, .092]) for (const z of [-.092, .092]) {
-    put(g, cyl(.014, .42, MAT.steel, 12), x, .21, z);
-  }
-  return g;
-}
-
 export function receptionCounter(w = 4, { h = 1.1, sign = '挂号收费' } = {}) {
   const g = new THREE.Group();
   put(g, box(w, h, 0.62, MAT.corian), 0, h / 2, 0);
@@ -417,126 +137,6 @@ export function nurseStation(w = 4.2, name = '护士站') {
   put(g, files, -w / 2 + 1.2, 1.19, -0.28);
   return g;
 }
-
-export function cabinet({ w = 0.9, h = 1.85, d = 0.42, mat = MAT.laminate, doors = 2 } = {}) {
-  const g = new THREE.Group();
-  put(g, box(w, h, d, mat), 0, h / 2, 0);
-  for (let i = 0; i < doors; i++) {
-    const dw = w / doors - 0.02;
-    put(g, box(dw, h - 0.06, 0.02, mat), -w / 2 + dw / 2 + 0.01 + i * (w / doors), h / 2, d / 2 + 0.01);
-    put(g, box(0.02, 0.16, 0.03, MAT.darkMetal), -w / 2 + dw / 2 + 0.01 + i * (w / doors) + (i ? -dw / 2 + 0.04 : dw / 2 - 0.04), h / 2, d / 2 + 0.03);
-  }
-  return g;
-}
-
-export function staffWardrobe(width, height, depth) {
-  const g = new THREE.Group();
-  const plinth = height > 2 ? .07 : 0;
-  const upper = height > 2 ? .45 : 0;
-  const split = height - upper;
-  const face = depth / 2 - .015;
-  g.userData.staffWardrobe = { width, height, depth };
-  put(g, box(width, height - plinth, depth - .027, MAT.wardrobeShell), 0, (height + plinth) / 2, -.0135);
-  if (plinth) put(g, box(width - .04, plinth, depth - .06, MAT.wardrobePlinth), 0, plinth / 2, -.03);
-  const count = Math.ceil(width / .58);
-  const bay = width / count;
-  for (let i = 0; i < count; i++) {
-    const x = -width / 2 + (i + .5) * bay;
-    put(g, box(bay - .005, split - plinth - .008, .024, MAT.wardrobeDoor), x, (plinth + split) / 2, face);
-    if (upper) put(g, box(bay - .005, upper - .008, .024, MAT.wardrobeUpper), x, split + upper / 2, face);
-    put(g, box(.014, .16, .012, MAT.aluminium), x + bay / 2 - .055,
-      plinth + (split - plinth) * .43, depth / 2 - .006);
-  }
-  return g;
-}
-
-export function instrumentWorkCabinet() {
-  const g = new THREE.Group();
-  g.name = '玻璃器械操作柜';
-  const w = 1.60, d = .60, upperDepth = .32, h = 2.64;
-  g.userData.instrumentCabinet = { width: w, lowerDepth: d, upperDepth, worktop: .92, height: h };
-  const shell = MAT.plasticWhite;
-  // Open carcasses rather than an opaque wardrobe block: supplies remain
-  // visible through framed glass doors both above and below the counter.
-  put(g, box(w, .08, d, MAT.aluminium), 0, .06, 0);
-  put(g, box(w - .06, .025, d - .06, MAT.plasticDark), 0, .0125, 0);
-  for (const side of [-1, 1]) {
-    put(g, box(.025, .80, d, shell), side * (w / 2 - .0125), .50, 0);
-    put(g, box(.025, h - 1.30, upperDepth, shell), side * (w / 2 - .0125), (h + 1.30) / 2, -.14);
-  }
-  put(g, box(w, .80, .025, shell), 0, .50, -.2875);
-  put(g, box(w, h - .95, .025, shell), 0, (h + .95) / 2, -.2875);
-  put(g, box(w + .025, .045, d + .025, MAT.corian), 0, .92, 0);
-  for (const y of [.12, .39, .62]) put(g, box(w - .04, .024, d - .04, shell), 0, y, 0);
-  for (const y of [1.30, 1.73, 2.16, h]) put(g, box(w, .025, upperDepth, shell), 0, y, -.14);
-  for (const y of [.70, .83]) for (const side of [-1, 1]) {
-    put(g, box(w / 2 - .035, .11, .035, shell), side * w / 4, y, .295);
-    put(g, box(.17, .018, .025, MAT.chrome), side * w / 4, y, .322);
-  }
-  const glassDoor = (x, bottom, top, z) => {
-    const width = w / 2 - .045;
-    put(g, box(width, top - bottom, .012, MAT.glass), x, (bottom + top) / 2, z);
-    for (const side of [-1, 1]) {
-      put(g, box(.023, top - bottom, .027, MAT.aluminium), x + side * width / 2, (bottom + top) / 2, z);
-      put(g, box(width + .023, .023, .027, MAT.aluminium), x, side < 0 ? bottom : top, z);
-    }
-    put(g, box(.018, .14, .035, MAT.chrome), x - Math.sign(x) * (width / 2 - .065), (bottom + top) / 2, z + .027);
-  };
-  for (const side of [-1, 1]) {
-    glassDoor(side * w / 4, .14, .59, .304);
-    glassDoor(side * w / 4, 1.33, h - .035, .026);
-  }
-  for (const y of [.14, .41, 1.33, 1.76, 2.19]) {
-    for (let i = 0; i < 5; i++) {
-      const x = -.60 + i * .30;
-      put(g, box(.21, .12, .20, i % 2 ? MAT.bedSheet : MAT.plasticGrey), x, y + .075, -.12);
-      put(g, box(.12, .028, .008, MAT.blueAccent), x, y + .08, -.016);
-    }
-  }
-  // A clear work surface with a small tray at one end leaves usable landing
-  // space between the deeper base and the shallower upper glass cabinet.
-  put(g, box(.30, .025, .20, MAT.aluminium), -.53, .956, .18);
-  return g;
-}
-
-export function shelving({ w = 1.2, h = 1.9, d = 0.5, levels = 4 } = {}) {
-  const g = new THREE.Group();
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, box(0.05, h, 0.05, MAT.aluminium), sx * (w / 2 - 0.03), h / 2, sz * (d / 2 - 0.03));
-  }
-  for (let i = 0; i < levels; i++) {
-    const y = 0.15 + (i * (h - 0.2)) / (levels - 1);
-    put(g, box(w, 0.03, d, MAT.aluminium), 0, y, 0);
-    for (let k = 0; k < 3; k++) {
-      if (Math.random() < 0.7) {
-        const bw = 0.22 + Math.random() * 0.12;
-        put(g, box(bw, 0.2, d - 0.14, MAT.laminate), -w / 2 + 0.2 + k * 0.38 + Math.random() * 0.05, y + 0.11, 0);
-      }
-    }
-  }
-  return g;
-}
-
-export function lockers(n = 4, { h = 1.9 } = {}) {
-  const g = new THREE.Group();
-  g.userData.lockerBank = { compartments: n, front: [0, 0, 1] };
-  const w = 0.42;
-  for (let i = 0; i < n; i++) {
-    const x = (i - (n - 1) / 2) * w;
-    put(g, box(w - 0.02, h, 0.45, MAT.laminate), x, h / 2, 0);
-    put(g, box(w - 0.06, 0.34, 0.02, MAT.plasticGrey), x, h - 0.3, 0.235);
-    put(g, box(0.03, 0.09, 0.03, MAT.darkMetal), x + w / 2 - 0.08, h / 2, 0.24);
-    for (let v = 0; v < 3; v++) {
-      put(g, box(0.02, 0.02, 0.02, MAT.darkMetal), x, h - 0.42 - v * 0.05, 0.24);
-    }
-  }
-  put(g, box(n * w, 0.05, 0.5, MAT.aluminium), 0, h + 0.02, 0);
-  return g;
-}
-
-/* ------------------------------------------------------------------ */
-/* patient care                                                        */
-/* ------------------------------------------------------------------ */
 
 export function hospitalBed({ icu = false, blanket = true } = {}) {
   if (icu) return criticalCareBed();
@@ -648,6 +248,7 @@ function dentalPad(profiles, material) {
 }
 
 let dentalTex;
+
 function dentalTexture() {
   if (dentalTex) return dentalTex;
   dentalTex = canvasTex(512, 320, (ctx, w, h) => {
@@ -1115,10 +716,6 @@ export function ecgMachine() {
   return g;
 }
 
-/* ------------------------------------------------------------------ */
-/* imaging                                                             */
-/* ------------------------------------------------------------------ */
-
 export function ctScanner() {
   const g = new THREE.Group();
   const ring = new THREE.Mesh(
@@ -1165,10 +762,6 @@ export function ultrasound() {
   }
   return g;
 }
-
-/* ------------------------------------------------------------------ */
-/* laboratory                                                          */
-/* ------------------------------------------------------------------ */
 
 export function labBench({ w = 2.4, h = 0.9, d = 0.75, equipped = true } = {}) {
   const g = new THREE.Group();
@@ -1240,10 +833,6 @@ export function biosafetyCabinet() {
   for (const x of [-.025, .025]) put(g, box(.006, .11, .025, MAT.steel), x, .45, .369);
   return finishEquipment(g);
 }
-
-/* ------------------------------------------------------------------ */
-/* fixtures                                                            */
-/* ------------------------------------------------------------------ */
 
 function washBowl(group, x, y, z, radius = .25) {
   const profile = [[.09, -.18], [.18, -.13], [.235, -.04], [.25, .015], [.244, .036],
@@ -1545,6 +1134,7 @@ export function tvDisplay({ w = 1.4, title = '丹阳市人民医院', sub = '急
 }
 
 const reservedQueueCodes = new Set();
+
 const queueCodesByName = new Map();
 
 function reserveQueueCodes() {
@@ -1875,10 +1465,6 @@ export function crib() {
   return g;
 }
 
-/* ------------------------------------------------------------------ */
-/* wayfinding furniture                                                */
-/* ------------------------------------------------------------------ */
-
 export function queueBarrier({ len = 2.4, color = MAT.fabricGrey } = {}) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
@@ -1895,6 +1481,7 @@ export function queueBarrier({ len = 2.4, color = MAT.fabricGrey } = {}) {
 }
 
 const kioskArtwork = new WeakCache();
+
 const kioskFont = '"PingFang SC", "Microsoft YaHei", sans-serif';
 
 function kioskPrint(key, width, height, draw, transparent = false) {
@@ -2032,3 +1619,35 @@ export function supplyTrolley() {
   }
   return g;
 }
+
+export { infusionChair, ivPole } from './infusion-furniture.js';
+
+export { benchRow, benchRowSize } from './waiting-benches.js';
+
+export { wallClock } from './wall-clocks.js';
+
+export { seatedToilet } from './models/sanitary/seated-toilet.js';
+
+export { computer } from './models/equipment/office/computer.js';
+
+export { deskPhone } from './models/equipment/office/desk-phone.js';
+
+export { multifunctionPrinter } from './models/equipment/office/multifunction-printer.js';
+
+export { desk } from './models/furniture/desks/office-desk.js';
+
+export { officeChair } from './models/furniture/seating/office-chair.js';
+
+export { sideChair } from './models/furniture/seating/side-chair.js';
+
+export { roundStool } from './models/furniture/seating/round-stool.js';
+
+export { cabinet } from './models/furniture/storage/cabinet.js';
+
+export { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
+
+export { instrumentWorkCabinet } from './models/furniture/storage/instrument-work-cabinet.js';
+
+export { shelving } from './models/furniture/storage/shelving.js';
+
+export { lockers } from './models/furniture/storage/lockers.js';

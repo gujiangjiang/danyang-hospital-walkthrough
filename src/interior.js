@@ -3,6 +3,19 @@ import { MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { block, inPolygon, pane, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, openingClearances } from './clearance.js';
+import { desk as deskModel } from './models/furniture/desks/office-desk.js';
+import { computer as computerModel } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
+import { sideChair } from './models/furniture/seating/side-chair.js';
+import { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
+import { cabinet as cabinetModel } from './models/furniture/storage/cabinet.js';
+import { roundStool } from './models/furniture/seating/round-stool.js';
+import { benchRow, benchRowSize } from './waiting-benches.js';
+import { wallClock } from './wall-clocks.js';
+import { instrumentWorkCabinet } from './models/furniture/storage/instrument-work-cabinet.js';
+import { shelving } from './models/furniture/storage/shelving.js';
+import { seatedToilet } from './models/sanitary/seated-toilet.js';
+import { ivPole } from './infusion-furniture.js';
 import * as prop from './props.js';
 import { furnishClinics } from './clinics.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
@@ -72,21 +85,21 @@ function groundShadow(root, x, z, w, d, yaw) {
 }
 
 function workPod(name, width = 1.4) {
-  const g = prop.desk({ w: width, d: .70, mat: MAT.laminate });
-  onObject(g, prop.computer({ scale: .92 }), -.18, .757, -.06, .1);
-  onObject(g, prop.officeChair(), -.22, 0, .58, Math.PI);
+  const g = deskModel({ w: width, d: .70, mat: MAT.laminate });
+  onObject(g, computerModel({ scale: .92 }), -.18, .757, -.06, .1);
+  onObject(g, officeChair(), -.22, 0, .58, Math.PI);
   if (width >= 1.30) placePrinter(g, `workpod-${name}`, width / 2 - .25, .7525, -.17, 0, .86, 'opposite-end');
   if (width >= 1.30) placePhone(g, `workpod-${name}`, .30, .7525, .14);
   if (width < 1.30) for (let i = 0; i < 3; i++) block(g, [MAT.blueAccent, MAT.laminate, MAT.blanket][i],
     width * .35, .774 + .012 * i, .18, .22, .013, .31, -.10 * i);
-  if (name === '控制室') onObject(g, prop.computer({ scale: .79 }), .37, .757, -.18, -.24);
+  if (name === '控制室') onObject(g, computerModel({ scale: .79 }), .37, .757, -.18, -.24);
   return g;
 }
 
 function imagingWorkstation(modality, width = 1.30) {
-  const g = prop.desk({ w: width, d: .64, h: .75, mat: MAT.laminate });
+  const g = deskModel({ w: width, d: .64, h: .75, mat: MAT.laminate });
   g.name = modality ? `${modality} 控制台` : '影像报告工位';
-  const computer = prop.computer({ scale: .94, modality });
+  const computer = computerModel({ scale: .94, modality });
   if (!modality) computer.name = '影像报告电脑';
   onObject(g, computer, 0, .75, -.07);
   if (modality === 'CT') onObject(g, contrastConsole(), -.445, .75, -.075);
@@ -148,8 +161,8 @@ export function buildCashierWindow(group, floor, window, collision) {
     block(g, MAT.plasticDark, x + .42, sill + .056, .159, .165, .088, .149);
     block(g, MAT.screen, x + .42, sill + .103, .175, .105, .009, .088);
 
-    onObject(g, prop.computer({ scale: .71 }), x + .22, sill + .004, -.21, Math.PI);
-    onObject(g, prop.officeChair(), x + .11, 0, -.86);
+    onObject(g, computerModel({ scale: .71 }), x + .22, sill + .004, -.21, Math.PI);
+    onObject(g, officeChair(), x + .11, 0, -.86);
     if (side > 0) placePhone(g, 'cashier-main', x - .52, sill + .006, .06, Math.PI);
     placePrinter(g, side < 0 ? 'cashier-accessible' : 'cashier-main', x - .36, sill + .006, -.22,
       Math.PI, .86, 'opposite-end');
@@ -171,8 +184,8 @@ function counter(width, name, theme, pods = 2) {
   sign(g, 0, .62, .382, 0, Math.min(1.58, width - .13), .28, name, '', { kind: 'room', theme });
   for (let i = 0; i < pods; i++) {
     const x = (i - (pods - 1) / 2) * Math.min(width / pods, 1.5);
-    onObject(g, prop.computer({ scale: .82 }), x, 1.096, .063, Math.PI);
-    onObject(g, prop.officeChair(), x, 0, -.70);
+    onObject(g, computerModel({ scale: .82 }), x, 1.096, .063, Math.PI);
+    onObject(g, officeChair(), x, 0, -.70);
     // One shared phone serves the counter, including counters with several workstations.
     if (i === 0) placePhone(g, `counter-${name}-1`, x + .38, 1.096, -.06, Math.PI);
   }
@@ -204,8 +217,8 @@ function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
     rig.collision.add([rectangle(x, z, w, d)]);
   }
   for (const [x, z, yaw] of seats) {
-    onObject(rig.group, prop.computer({ scale: staffed ? .81 : .88 }), x, top, z, yaw);
-    rig.place(prop.officeChair(), x + Math.sin(yaw) * .62, z + Math.cos(yaw) * .62,
+    onObject(rig.group, computerModel({ scale: staffed ? .81 : .88 }), x, top, z, yaw);
+    rig.place(officeChair(), x + Math.sin(yaw) * .62, z + Math.cos(yaw) * .62,
       yaw + Math.PI, [.52, .53]);
   }
   if (plaque) {
@@ -215,11 +228,11 @@ function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
 }
 
 function furnishDutyDesk(rig, name, x, z, yaw, width, label = '床尾电脑桌') {
-  const desk = prop.desk({ w: width, d: .56, drawers: false });
+  const desk = deskModel({ w: width, d: .56, drawers: false });
   desk.name = `${name} · ${label}`;
-  onObject(desk, prop.computer({ scale: .84 }), 0, .7525, -.09);
+  onObject(desk, computerModel({ scale: .84 }), 0, .7525, -.09);
   rig.place(finishEquipment(desk), x, z, yaw, [width, .56]);
-  const chair = finishEquipment(prop.sideChair());
+  const chair = finishEquipment(sideChair());
   chair.name = `${name} · 电脑椅`;
   // The seat tucks under the leg-free centre of the desk; its back stays outside the worktop.
   rig.place(chair, x + Math.sin(yaw) * .325, z + Math.cos(yaw) * .325,
@@ -239,7 +252,7 @@ function furnishResuscitationRestRoom(rig) {
   // The south bed's CAD workstation abuts its foot. A compact desk leaves
   // room for a hanging wardrobe on the solid wall south of the M1023 entrance.
   furnishDutyDesk(rig, name, 31.34, 11.334, Math.PI, .94);
-  const wardrobe = finishEquipment(prop.staffWardrobe(1.12, WARDROBE_HEIGHT, .58));
+  const wardrobe = finishEquipment(staffWardrobe(1.12, WARDROBE_HEIGHT, .58));
   wardrobe.name = `${name} · 西墙衣柜`;
   rig.place(wardrobe, 29.994, 11.04, W, [1.12, .58]);
 }
@@ -258,13 +271,13 @@ function furnishReviewedDutyRoom(rig, layout) {
   }
   if (layout.bedside) {
     const [x, z, degrees, width, depth] = layout.bedside;
-    const item = finishEquipment(prop.cabinet({ w: width, d: depth, h: .58, doors: 1 }));
+    const item = finishEquipment(cabinetModel({ w: width, d: depth, h: .58, doors: 1 }));
     item.name = `${name} · 床边小柜`;
     item.userData.reviewedDuty = { id, role: 'bedside' };
     rig.place(item, x, z, degrees * Math.PI / 180, [width, depth]);
   }
   const [x, z, degrees, width, depth, height = WARDROBE_HEIGHT] = layout.wardrobe;
-  const cabinet = finishEquipment(prop.staffWardrobe(width, height, depth));
+  const cabinet = finishEquipment(staffWardrobe(width, height, depth));
   cabinet.name = `${name} · 实墙衣柜`;
   cabinet.userData.reviewedDuty = { id, role: 'wardrobe' };
   rig.place(cabinet, x, z, degrees * Math.PI / 180, [width, depth]);
@@ -286,7 +299,7 @@ function furnishEmergencyDutyRoom(rig) {
   // FF-活动家具13300–13309: two separate 400 × 500 mm cupboards on the
   // entrance's east wall, ahead of the beds and away from the south window.
   for (const [index, z] of [17.680, 18.080].entries()) {
-    const cabinet = finishEquipment(prop.staffWardrobe(.39, 1.85, .50));
+    const cabinet = finishEquipment(staffWardrobe(.39, 1.85, .50));
     cabinet.name = `${name} · 入口窄柜 ${index + 1}`;
     rig.place(cabinet, 47.300, z, E, [.39, .50]);
   }
@@ -310,7 +323,7 @@ function furnishClinicDutyRooms(rig, floor) {
     // against the wall return rather than trimming only the door-side end.
     for (const [left, right, back, depth] of wardrobe) {
       const width = right - left;
-      const cabinet = prop.staffWardrobe(width, WARDROBE_HEIGHT, depth);
+      const cabinet = staffWardrobe(width, WARDROBE_HEIGHT, depth);
       cabinet.name = `${name} · 床尾衣柜`;
       const cx = (left + right) / 2;
       const cz = back - Math.cos(yaw) * depth / 2;
@@ -333,26 +346,26 @@ function furnishPediatrics({ group, place }, floor) {
   const deskZ = 21.851, chairZ = 21.707;
   for (const [x, side, chairX] of [[1.848, -1, 1.096], [2.547, 1, 3.309]]) {
     const yaw = side * TURN;
-    const desk = prop.desk({ w: 1.50, d: .695, drawers: false });
+    const desk = deskModel({ w: 1.50, d: .695, drawers: false });
     desk.name = '急诊儿科 · 诊桌';
-    const computer = prop.computer({ scale: .84 });
+    const computer = computerModel({ scale: .84 });
     computer.name = '急诊儿科 · 电脑';
     onObject(desk, computer, side * (deskZ - chairZ), .755, -.145);
     if (side < 0) placePhone(desk, 'pediatrics-west', side * .60, .755, -.10);
     place(desk, x, deskZ, yaw, [1.50, .695]);
 
-    const returnTop = prop.desk({ w: .902, d: .400, drawers: false });
+    const returnTop = deskModel({ w: .902, d: .400, drawers: false });
     returnTop.name = '急诊儿科 · 诊桌侧台';
     placePrinter(returnTop, `pediatrics-${side < 0 ? 'west' : 'east'}`, 0, .753, 0, 0, 1, 'return');
     place(returnTop, x + side * .80, 22.400, Math.PI, [.902, .400]);
 
-    const chair = prop.officeChair();
+    const chair = officeChair();
     chair.name = '急诊儿科 · 工位椅';
     chair.scale.set(.88, 1, .88);
     place(chair, chairX, chairZ, yaw + Math.PI, [.55, .57]);
   }
   for (const x of [1.839, 2.563]) {
-    const stool = prop.roundStool();
+    const stool = roundStool();
     stool.name = '急诊儿科 · 圆凳';
     place(stool, x, 20.716, 0, [.35, .35]);
   }
@@ -487,7 +500,7 @@ function showcase(rig, floor, taskPanels) {
     banner(42.27, 22.38, 0, 3.70, '探视门厅 · 导医', 'INPATIENT RECEPTION', 'arrow-up');
      // 建筑14 FF-活动家具12761–12886: keep all three rows at the
      // drawn south waiting area, clear of the wall and the cashier approach.
-     for (const z of [40.41, 41.91, 43.41]) fixed(() => prop.benchRow(2), 11.17, z, Math.PI, prop.benchRowSize(2));
+     for (const z of [40.41, 41.91, 43.41]) fixed(() => benchRow(2), 11.17, z, Math.PI, benchRowSize(2));
     fixed(prop.selfKiosk, 18.82, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.62, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.58, 43.41, Math.PI, [.61, .55]);
@@ -500,7 +513,7 @@ function showcase(rig, floor, taskPanels) {
     for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
     fixed(prop.wheelchair, 47.9, 24.62, -TURN, [.68, .82]);
     fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
-    signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
+    signs.mounted(wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
       theme: 'light', kind: 'guide', items: ['预检分诊', '挂号缴费', '诊室就诊', '检查治疗 · 药房取药'],
     });
@@ -531,7 +544,7 @@ function showcase(rig, floor, taskPanels) {
       ['', 29.42, 1.00, 0, 1.65],
     ]) {
       fixed(() => imagingWorkstation(modality, width), x, z, yaw, [width, .64]);
-      fixed(() => { const chair = prop.officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
+      fixed(() => { const chair = officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
         yaw + Math.PI, [.62, .62]);
     }
     place(prop.medCart, 21.25, 1.58, .18, [.60, .48]);
@@ -650,11 +663,11 @@ function furnishConsultation(rig, floor) {
   const [x, z, yaw, width, depth, seatAlong, seatAcross] = floor.id === 1
     ? [10.55, 30.925, TURN, .92, .74, .70, .23]
     : [.695, 33.95, 0, 1.0, 1.10, .78, .315];
-  const table = finishEquipment(prop.desk({ w: width, d: depth, drawers: false }));
+  const table = finishEquipment(deskModel({ w: width, d: depth, drawers: false }));
   table.name = '谈话间 · 洽谈桌';
   if (!rig.place(table, x, z, yaw, [width, depth])) throw new Error('谈话间洽谈桌无法归位');
   for (const along of [-seatAlong, seatAlong]) for (const across of [-seatAcross, seatAcross]) {
-    const stool = finishEquipment(prop.roundStool());
+    const stool = finishEquipment(roundStool());
     stool.name = '谈话间 · 圆凳';
     const seatX = x + Math.cos(yaw) * along + Math.sin(yaw) * across;
     const seatZ = z - Math.sin(yaw) * along + Math.cos(yaw) * across;
@@ -712,18 +725,18 @@ function fitRooms(rig, floor, furnishedClinics) {
     switch (kind) {
       case 'clinic':
         fitted = put(workPod(name, 1.34), work, [1.35, .75]);
-        if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
+        if (fitted) put(sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
         put(prop.examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
         if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         break;
       case 'control':
         if (name === '控制室') break;
         fitted = put(workPod(name, 1.34), work, [1.35, .75]);
-        if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
+        if (fitted) put(sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
         break;
       case 'office': case 'meeting':
         fitted = put(workPod(name, kind === 'meeting' ? 2.55 : 1.34), work, [kind === 'meeting' ? 2.56 : 1.35, .75]);
-        if (fitted) put(prop.sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
+        if (fitted) put(sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
         break;
       case 'nurse':
         if (floor.id === 2 && z > 30)
@@ -749,7 +762,7 @@ function fitRooms(rig, floor, furnishedClinics) {
 
             // 建筑14：南侧 x=.5–2.2 的连续实墙无窗；背板距墙约
             // 20 mm，朝向诊疗床。西侧为外窗，禁止用高柜遮挡。
-            const cabinet = prop.instrumentWorkCabinet();
+            const cabinet = instrumentWorkCabinet();
             cabinet.name = '清创室 · 玻璃器械操作柜';
             put(cabinet, [[-2.27, 1.555]], [1.64, .66], Math.PI);
 
@@ -786,19 +799,19 @@ function fitRooms(rig, floor, furnishedClinics) {
         rest.name = `${name} · 普通值班床`;
         fitted = put(rest, [[-.59, .63], [1.0, .62], [0, 0]], [.90, 2.02], TURN);
         put(workPod(name, 1.03), [[.67, -.98], [-.66, -.82]], [1.03, .71]);
-        put(prop.cabinet({ w: .66, h: 1.7 }), tall, [.67, .45], TURN);
+        put(cabinetModel({ w: .66, h: 1.7 }), tall, [.67, .45], TURN);
         break;
       }
       case 'pharmacy':
         // 原图发药桌、窗口和房内设施由专用场景安装，避免散放柜台。
         break;
       case 'store':
-        fitted = put(prop.shelving(), tall, [1.22, .50], TURN);
-        put(prop.shelving(), service, [1.23, .50]);
+        fitted = put(shelving(), tall, [1.22, .50], TURN);
+        put(shelving(), service, [1.23, .50]);
         break;
       case 'service':
         fitted = put(prop.waterDispenser(), tall, [.45, .42]);
-        put(prop.cabinet({ w: .76, h: .86, d: .46 }), service, [.76, .48]);
+        put(cabinetModel({ w: .76, h: .86, d: .46 }), service, [.76, .48]);
         break;
       case 'plant': break; // Room-specific plant is fitted once after generic rooms.
       default: break;
@@ -813,7 +826,7 @@ function fitRooms(rig, floor, furnishedClinics) {
       rig.defer(restroom.name, [fixture.x - 1, fixture.z - 1, fixture.x + 1, fixture.z + 1], rig => {
         const { x, z, yaw, kind } = fixture;
         const item = kind === 'basin' ? prop.handWashBasin()
-          : kind === 'accessible' || kind === 'seated' ? prop.seatedToilet()
+          : kind === 'accessible' || kind === 'seated' ? seatedToilet()
           : kind === 'urinal' ? prop.urinal() : prop.squatToilet({ cubicle: fixture.cubicle });
         item.name = `${restroom.name} · ${item.name}`;
         item.userData.restroomFixture = { id: restroom.id, kind };
@@ -961,7 +974,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     if (icu && resusNumber === null) {
       const pendant = eicuPendant(floor.ceiling, rig.intensiveBedNumber ?? ++intensiveBeds);
       onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
-      const pole = prop.ivPole();
+      const pole = ivPole();
       onObject(group, pole, x - .75 * Math.cos(yaw) - .43 * Math.sin(yaw), 0,
         z + .75 * Math.sin(yaw) - .43 * Math.cos(yaw), yaw);
       clinicalCollision(collision, pole);

@@ -2,7 +2,7 @@ import layouts from './ward-storage.json';
 import { patientHeadWall } from './bed-layout.js';
 import { headwallFacesWindow } from './bed-headwall.js';
 import { finishEquipment } from './clinical-models.js';
-import { staffWardrobe } from './props.js';
+import { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
 
 export function wardStorageBounds(room) {
   const banks = layouts.filter(layout => layout.room === room);

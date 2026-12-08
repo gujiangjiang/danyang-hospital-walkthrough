@@ -1,5 +1,8 @@
 import layouts from './imaging-reading-layouts.json';
-import * as prop from './props.js';
+import { desk as deskModel } from './models/furniture/desks/office-desk.js';
+import { computer } from './models/equipment/office/computer.js';
+import { officeChair } from './models/furniture/seating/office-chair.js';
+import { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
 import { dutyBed } from './staff-furniture.js';
 import { clinicalCollision, finishEquipment } from './clinical-models.js';
 import { inPolygon } from './geometry.js';
@@ -20,8 +23,8 @@ export function furnishImagingReading(rig, floor) {
       clinicalCollision(rig.collision, item);
     };
     for (const [i, [x, z, yaw]] of layout.desks.entries()) {
-      const [w, d] = layout.deskSize, desk = prop.desk({ w, d, drawers: false });
-      const pc = prop.computer({ scale: .84 });
+      const [w, d] = layout.deskSize, desk = deskModel({ w, d, drawers: false });
+      const pc = computer({ scale: .84 });
       pc.position.set(0, .7525, -.10); desk.add(pc);
       if (i === layout.desks.length - 1)
         placePrinter(desk, layout.id, -.50, .7525, 0, Math.PI / 2, .90, 'opposite-end');
@@ -29,14 +32,14 @@ export function furnishImagingReading(rig, floor) {
         placePhone(desk, layout.id, .50, .7525, .04);
       place(desk, '阅片工位', i, x, z, yaw, [w, d]);
       const angle = yaw * Math.PI / 180;
-      place(prop.officeChair(), '工位椅', i, x + Math.sin(angle) * layout.chairOffset,
+      place(officeChair(), '工位椅', i, x + Math.sin(angle) * layout.chairOffset,
         z + Math.cos(angle) * layout.chairOffset, yaw + 180, [.65, .65]);
     }
     // Both rooms show ordinary beds with their heads towards the northwest.
     for (const [i, [x, z, yaw]] of layout.beds.entries())
       place(dutyBed(.884, 1.99), '值班床', i, x, z, yaw, [.884, 1.99]);
     const [x, z, yaw, w, d, h] = layout.cabinet;
-    place(prop.staffWardrobe(w, h, d), '衣物柜', 0, x, z, yaw, [w, d]);
+    place(staffWardrobe(w, h, d), '衣物柜', 0, x, z, yaw, [w, d]);
     });
   }
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
-import { computer } from './props.js';
+import { computer } from './models/equipment/office/computer.js';
 import { block, component } from './clinical-models.js';
 
 export function nursingWorkstation(group, { width, low, high, depth }) {

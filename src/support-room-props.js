@@ -3,7 +3,7 @@ import { MAT } from './materials.js';
 import { block, pane } from './geometry.js';
 import { cylinder, link, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { sign } from './finishes.js';
-import * as prop from './props.js';
+import { cabinet } from './models/furniture/storage/cabinet.js';
 
 export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],
   ceilingRails: [2.24, .65], dryingRack: [1.28, .66], washTrough: [1.24, .66],
@@ -63,7 +63,7 @@ export function hotWaterStation() {
 }
 
 export function cupCabinet() {
-  const g = prop.cabinet({ w: .70, h: .85, d: .49 });
+  const g = cabinet({ w: .70, h: .85, d: .49 });
   rounded(g, MAT.corian, 0, .872, 0, .72, .044, .54, .014);
   block(g, MAT.steel, -.17, .903, .02, .27, .018, .28);
   for (const x of [-.23, -.12]) for (const z of [-.045, .065]) paperCup(g, x, .913, z);
@@ -161,7 +161,7 @@ export function washTrough() {
 }
 
 export function pantryCounter() {
-  const g = prop.cabinet({ w: 1.56, h: .85, d: .56, doors: 3 });
+  const g = cabinet({ w: 1.56, h: .85, d: .56, doors: 3 });
   rounded(g, MAT.corian, 0, .878, 0, 1.60, .05, .62, .016);
   block(g, MAT.steel, 0, .97, -.30, 1.59, .18, .02);
   const microwave = part(g, '微波炉', 'microwave');
@@ -184,7 +184,7 @@ export function pantryCounter() {
 }
 
 export function pantrySink() {
-  const g = prop.cabinet({ w: .86, h: .63, d: .56 });
+  const g = cabinet({ w: .86, h: .63, d: .56 });
   const basin = part(g, '单槽配餐清洗池', 'pantryBasin');
   block(basin, MAT.steel, 0, .65, 0, .77, .025, .50);
   for (const s of [-1, 1]) {
