@@ -116,7 +116,7 @@ FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/checks/spaces/ward
 
 ### 验收结果
 
-- **CAD与楼层数据：** `python3 scripts/cad/checks/structure/plans.py`和`python3 scripts/cad/checks/spaces/ward_fitout_cad.py`通过。24片固定玻璃逐片与原矢量匹配，120条开口截面无实墙遮挡；提取数据的变化仅涉及三层的墙体和窗。
+- **CAD与楼层数据：** `python3 -m scripts.cad.checks.structure.plans`和`python3 -m scripts.cad.checks.spaces.ward_fitout_cad`通过。24片固定玻璃逐片与原矢量匹配，120条开口截面无实墙遮挡；提取数据的变化仅涉及三层的墙体和窗。
 - **玻璃、原门与门牌：** 桌面与390×844触屏仿真各通过438条玻璃双侧视线、24处固定玻璃碰撞、12扇原门的手动与自动开门及504个通行采样点。两端均核对了17处卫生间门牌、两处配套间门牌和15处前区的墙地面。见[专项结果](ward-fitout/ward-fitout-glazing.json)。
 - **病床与柜具：** 桌面与触屏均通过22条病房设备带、46套床旁接口和终端、44个端部收口及床架净距检查；19组柜列、46格储物柜和46个床头柜净空通过。308、309连通门另行确认可手动、自动打开并通行。见侧墙安装完成时的[设备带专项](ward-fitout/ward-headwalls-validation.json)和[柜具专项](ward-fitout/ward-fitout-storage.json)。
 - **离线文件：** `npm run build`和Cloudflare单文件产物检查通过。桌面和触屏各完成9次断网地图访问，跨层返回时东端柜列及卫浴正常重建，两端均无浏览器错误。见[跨层与断网结果](ward-fitout/ward-fitout-experience.json)。

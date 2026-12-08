@@ -9,9 +9,9 @@
 - 实拍优先于旧版北侧扩建线：4–14F 北面在东端六个窗跨之后有一道浅折返；15F 北墙较下层向内约 0.95–1.78 m；16F 只建西侧楼梯及污物梯区域、北东侧局部楼体，北侧主墙再收进约 1.08 m。照片不能直接量出精确退距，记录的是对齐柱网的建模值。
 - 楼层标高沿用 1–3F 的 4.500 m 模数：B1 −4.500 m，4F +13.500 m，15F +63.000 m，16F +67.500 m，16F 屋面 +72.000 m。
 
-再生成框架数据：`python3 scripts/cad/extract/ward_structure.py --pdf-dir '<2019 初版 PDF 目录>'`。`src/data/generated/ward-structure.json` 同时记录使用的 PDF 指纹与坐标校准值。
+再生成框架数据：`python3 -m scripts.cad.extract.ward_structure --pdf-dir '<2019 初版 PDF 目录>'`。`src/data/generated/ward-structure.json` 同时记录使用的 PDF 指纹与坐标校准值。
 
-1–3F 墙线变动后，执行 `python3 scripts/cad/extract/ward_structure.py --podium-only`，从新平面同步低层楼板、井口和屋面接边；此步骤使用现有框架数据，无需重新读取 2019 年图纸。
+1–3F 墙线变动后，执行 `python3 -m scripts.cad.extract.ward_structure --podium-only`，从新平面同步低层楼板、井口和屋面接边；此步骤使用现有框架数据，无需重新读取 2019 年图纸。
 
 ## 外墙、楼板与采光
 

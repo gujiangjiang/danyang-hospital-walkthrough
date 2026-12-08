@@ -63,7 +63,7 @@
 
 检查范围为采样窗口及检验配套、门厅候诊和自助区域、两组包柱、值班室衣柜及急诊三排候诊椅。采用CAD几何检查、实际网格射线、门口及走道碰撞检查，并分别观察按需加载与离线单文件中的相关区域。
 
-- `python3 scripts/cad/checks/structure/plans.py`、`python3 scripts/cad/checks/structure/scene.py`、`python3 scripts/cad/checks/spaces/sampling_column.py`、`python3 scripts/cad/checks/structure/lobby_cad.py`及门洞净空规则通过。结构墙柱、原门洞和楼梯均保留；一层、三层原始平面数据无改动。
+- `python3 -m scripts.cad.checks.structure.plans`、`python3 -m scripts.cad.checks.structure.scene`、`python3 -m scripts.cad.checks.spaces.sampling_column`、`python3 -m scripts.cad.checks.structure.lobby_cad`及门洞净空规则通过。结构墙柱、原门洞和楼梯均保留；一层、三层原始平面数据无改动。
 - 窗口专项检查三个同轴开口、柱包边、电脑位于室内侧、下部贯通及上部仅一道玻璃；原双窗间的窄单元已合并为唯一的工作区单元。全窗总成专项通过177组普通窗及4组固定玻璃隔墙检查，另有5处服务窗。
 - 门厅详细及按需加载专项在桌面、390×844触屏仿真中，分别覆盖门厅远观、进入二层、跨层返回三种状态。每种状态检查132条内窗视线、528条原侧柱面射线、48条新增整体包柱射线及60条风口射线；原三组入口门和门厅北侧通路正常。[门厅验证记录](lab-lobby/lobby-validation.json)。
 - 值班室专项通过8间房、11张床的家具边界及入口至床侧可达检查。到顶衣柜已改为2.20 m，上方按本层吊顶留出约0.80–0.98 m空间；原矮柜及窄柜保留各自高度。

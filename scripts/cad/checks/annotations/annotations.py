@@ -94,7 +94,7 @@ def main():
                 '下图按同一原图裁区并列显示原CAD、修复前与修复后墙体覆盖；红色为模型墙体。'
                 '“新增门洞”的字形曾在二层检验通道中形成额外墙块，真实北侧墙线仍保留。\n\n'
                 '![检验通道注记与修复前后墙体覆盖](images/cad-note-lab-review.webp)\n\n'
-                '使用 `python3 scripts/cad/checks/annotations/annotations.py --write-report` 重新生成下表；'
+                '使用 `python3 -m scripts.cad.checks.annotations.annotations --write-report` 重新生成下表；'
                 '源清单在 `scripts/cad/rules/annotations.py`，源路径若换图须重新核对。\n\n'
                 + '\n\n'.join(sections) + '\n')
         (ROOT / 'docs/cad-notes.md').write_text(text, encoding='utf-8')

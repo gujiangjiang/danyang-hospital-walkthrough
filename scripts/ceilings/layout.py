@@ -1,6 +1,6 @@
 """Generate the reflected ceiling plans from the finished CAD room cells.
 
-    python3 scripts/ceilings/layout.py [--check]
+    python3 -m scripts.ceilings.layout [--check]
 """
 
 import argparse

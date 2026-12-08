@@ -61,8 +61,8 @@
 
 ## 回归检查
 
-- `python3 scripts/cad/checks/structure/plans.py` 对每层逐个锁定上述 8 个结构柱的精确边界，并检查净空带、中线、门窗和既有建筑条件。
-- `python3 scripts/cad/checks/structure/columns.py` 直接以三张原始 PDF 验证全部柱轮廓，`--write-report` 更新逐柱复核表。
+- `python3 -m scripts.cad.checks.structure.plans` 对每层逐个锁定上述 8 个结构柱的精确边界，并检查净空带、中线、门窗和既有建筑条件。
+- `python3 -m scripts.cad.checks.structure.columns` 直接以三张原始 PDF 验证全部柱轮廓，`--write-report` 更新逐柱复核表。
 - `node scripts/checks/browser/check_browser.mjs` 验证实际渲染的齐平墙面和墙边通行净空，截取儿科门外场景；同时保留两张斜床及吊臂朝向回归。
 
 本记录核对的是项目原始矢量平面和预览几何，不替代现场测量、结构核验或施工图审查。

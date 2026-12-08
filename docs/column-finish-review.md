@@ -38,9 +38,9 @@
 
 ## 检查
 
-- `python3 scripts/cad/checks/structure/columns.py`：独立读取三张原始PDF，逐一匹配1F 92、2F 85、3F 76，共253个柱填充；检查COLUMN2246与两侧WALL线的差值，同时检查外侧扶手的42毫米轮廓、转角圆弧及封端，避免混淆墙面与扶手。
+- `python3 -m scripts.cad.checks.structure.columns`：独立读取三张原始PDF，逐一匹配1F 92、2F 85、3F 76，共253个柱填充；检查COLUMN2246与两侧WALL线的差值，同时检查外侧扶手的42毫米轮廓、转角圆弧及封端，避免混淆墙面与扶手。
 - `node scripts/checks/building/surfaces/check_column_finish_rules.mjs`：检查齐平、21.16毫米浅错台、25毫米选材界限、真实凸出、背向和远处无关墙面。
 - `checkColumnCladding`实际场景射线：253柱、9,009个边界高度采样、18条天井外视线及42个独立CAD连接点通过。新增天井窗边柱、三层北侧病房窗边柱及值班房对面柱的独立坐标断言。
-- `python3 scripts/cad/checks/structure/plans.py`、`python3 scripts/cad/checks/structure/scene.py`及离线构建通过。
+- `python3 -m scripts.cad.checks.structure.plans`、`python3 -m scripts.cad.checks.structure.scene`及离线构建通过。
 
 旧的逐柱原图尺寸明细继续见[三层253个柱填充](columns-cad.md)；本次没有用选材界限改写该原图尺寸表。

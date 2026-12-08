@@ -180,7 +180,7 @@ def main():
                         + '\n'.join('| ' + ' | '.join(row) + ' |' for row in rows))
     if args.write_report:
         report = ('# 三层全部墙柱矢量复核\n\n'
-                  '复核日期：2026-12-04。由 `python3 scripts/cad/checks/structure/columns.py --write-report` '
+                  '复核日期：2026-12-04。由 `python3 -m scripts.cad.checks.structure.columns --write-report` '
                   '直接读取三张未改写的主平面原始 `COLUMN` / `A-COLUMN` 填充生成；'
                   '逐个比较完整多边形轮廓，容差为提取数据的 3 mm。路径号从 0 起计。\n\n'
                   '“北/南/西/东接墙”是柱四个方向相接、连续长度至少550 mm的原始墙线；'
