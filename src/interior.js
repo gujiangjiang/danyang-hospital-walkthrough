@@ -16,6 +16,14 @@ import { instrumentWorkCabinet } from './models/furniture/storage/instrument-wor
 import { shelving } from './models/furniture/storage/shelving.js';
 import { seatedToilet } from './models/sanitary/seated-toilet.js';
 import { ivPole } from './infusion-furniture.js';
+import { examBed } from './models/equipment/medical/beds/exam-bed.js';
+import { wheelchair } from './models/equipment/medical/mobility/wheelchair.js';
+import { medCart } from './models/equipment/medical/carts/medical-cart.js';
+import { stretcher } from './models/equipment/medical/beds/stretcher.js';
+import { supplyTrolley } from './models/equipment/medical/carts/supply-trolley.js';
+import { hospitalBed } from './models/equipment/medical/beds/hospital-bed.js';
+import { oxygenPanel } from './models/equipment/medical/suspended/oxygen-panel.js';
+import { resuscitationPendant } from './models/equipment/medical/suspended/resuscitation-pendant.js';
 import * as prop from './props.js';
 import { furnishClinics } from './clinics.js';
 import { RESTROOMS, fixtureSize } from './restrooms.js';
@@ -335,7 +343,7 @@ function furnishClinicDutyRooms(rig, floor) {
 
 function furnishPediatrics({ group, place }, floor) {
   // 建筑15 00家具 17269–17284：靠北墙的横向检查床及床侧帘轨。
-  const exam = prop.examBed({ width: .597, length: 1.80 });
+  const exam = examBed({ width: .597, length: 1.80 });
   exam.name = '急诊儿科 · 检查床';
   place(exam, 2.377, 18.987, W, [.597, 1.80]);
   const railHeight = floor.ceiling - .12;
@@ -505,13 +513,13 @@ function showcase(rig, floor, taskPanels) {
     fixed(prop.selfKiosk, 19.62, 35.95, 0, [.63, .53]);
     fixed(prop.selfKiosk, 19.58, 43.41, Math.PI, [.61, .55]);
     fixed(prop.selfKiosk, 20.40, 43.41, Math.PI, [.61, .55]);
-    fixed(prop.wheelchair, 25.94, 38.9, -1.15, [.68, .87]);
+    fixed(wheelchair, 25.94, 38.9, -1.15, [.68, .87]);
     fixed(prop.plant, 23.9, 43.04, 0, [.48, .53]);
     fixed(prop.plant, 9.22, 36.36, 0, [.51, .52]);
     fixed(prop.binPair, 14.37, 43.35, 0, [.72, .34]);
     fixed(prop.sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
     for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
-    fixed(prop.wheelchair, 47.9, 24.62, -TURN, [.68, .82]);
+    fixed(wheelchair, 47.9, 24.62, -TURN, [.68, .82]);
     fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
@@ -547,8 +555,8 @@ function showcase(rig, floor, taskPanels) {
       fixed(() => { const chair = officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
         yaw + Math.PI, [.62, .62]);
     }
-    place(prop.medCart, 21.25, 1.58, .18, [.60, .48]);
-    fixed(prop.stretcher, 28.87, 33.15, TURN, [.85, 2.08]);
+    place(medCart, 21.25, 1.58, .18, [.60, .48]);
+    fixed(stretcher, 28.87, 33.15, TURN, [.85, 2.08]);
     // Rotate only the two preview beds a quarter-turn around their CAD centres.
     // Their pendants keep the released world yaw (3π/4) and position: the head
     // now sits beside the tower and the bed axis is perpendicular to its beam.
@@ -560,8 +568,8 @@ function showcase(rig, floor, taskPanels) {
       [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
       [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
     resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, true, true, i + 1, pendantYaw));
-    fixed(prop.medCart, 22.1, 24.67, Math.PI, [.63, .55]);
-    fixed(prop.medCart, 22.2, 18.53, .08, [.64, .58]);
+    fixed(medCart, 22.1, 24.67, Math.PI, [.63, .55]);
+    fixed(medCart, 22.2, 18.53, .08, [.64, .58]);
     fixed(prop.linenTrolley, 29.9, 22.9, TURN, [.66, .58]);
      // Keep the three clinical sub-zone tags readable from the aisle. They
      // used to sit above the bed heads, where the horizontal pendant beams
@@ -604,7 +612,7 @@ function showcase(rig, floor, taskPanels) {
     signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
     posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
     place(prop.waterDispenser, 28.12, 23.03, -TURN, [.42, .46]);
-    place(prop.supplyTrolley, 21.15, 20.76, 0, [.69, .50]);
+    place(supplyTrolley, 21.15, 20.76, 0, [.69, .50]);
     place(prop.binPair, 21.0, 25.66, 0, [.70, .42]);
     place(prop.plant, 30.35, 24.95, 0, [.53, .55]);
     for (const [x, z, yaw] of [[29.92, 9.07, E], [29.89, 11.09, E], [29.92, 13.02, E], [15.33, 10.19, Math.PI]]) bed(x, z, yaw, false, false);
@@ -650,8 +658,8 @@ function showcase(rig, floor, taskPanels) {
     for (const [i, z] of [16.62, 20.22, 24.74, 27.55, 31.10, 33.91, 37.20].entries())
       rig.defer('EICU重症床与吊梁', [-3, z - 2, 2, z + 2], r => { r.intensiveBedNumber = i + 1; r.bed(-.53, z, W, true); });
     fixed(prop.linenTrolley, 8.87, 6.45, 0, [.56, .71]);
-    fixed(prop.medCart, 4.52, 27.95, TURN, [.59, .55]);
-    fixed(prop.wheelchair, 42.88, 14.99, TURN, [.68, .83]);
+    fixed(medCart, 4.52, 27.95, TURN, [.59, .55]);
+    fixed(wheelchair, 42.88, 14.99, TURN, [.68, .83]);
     posterBank(signs, 37.0, 14.16, 0, ['病区探视', '安静护理']);
     exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、桥式吊梁上的呼吸机和监护屏、床旁隐私围帘与护士站。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
   }
@@ -726,7 +734,7 @@ function fitRooms(rig, floor, furnishedClinics) {
       case 'clinic':
         fitted = put(workPod(name, 1.34), work, [1.35, .75]);
         if (fitted) put(sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
-        put(prop.examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
+        put(examBed(), [[-.82, .02], [-.82, -.22], [-1.69, .70], [-.52, 1.18]], [.72, 1.91], 0);
         if (!hasBasin) put(prop.sinkUnit({ mirror: false, width: .65 }), [[1.32, .85], [-1.22, -.86]], [.67, .48]);
         break;
       case 'control':
@@ -752,11 +760,11 @@ function fitRooms(rig, floor, furnishedClinics) {
         if (kind === 'treatment') {
           if (floor.id === 1 && name === '清创室') {
             // 建筑14：保留与创伤科之间的原门洞；横向摆床，床尾不再伸入南侧入口。
-            const bed = prop.examBed();
+            const bed = examBed();
             bed.name = '清创室 · 诊疗床';
             put(bed, [[-1.12, .34], [-.92, .34]], [.72, 1.92], TURN);
             // 把清创物品车放到床尾外侧，和床、门洞及柜门开启面错开。
-            const trolley = prop.supplyTrolley();
+            const trolley = supplyTrolley();
             trolley.name = '清创室 · 清创小推车';
             put(trolley, [[.75, -.45], [.92, -.32], [.55, -.65]], [.72, .54], 0);
 
@@ -772,8 +780,8 @@ function fitRooms(rig, floor, furnishedClinics) {
               y: floor.ceiling - .12, retracted: .58, bottom: .12,
             }), 2.50, 0, 30.55, 0);
           } else {
-            put(prop.medCart(), tall, [.62, .62]);
-            put(prop.examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
+            put(medCart(), tall, [.62, .62]);
+            put(examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
           }
         }
         break;
@@ -927,7 +935,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
   const exhibit = (label, section, detail, x, z) => exhibits.push({ label, section, detail, x, z, type: 'exhibit', range: 2.15, targetHeight: 1.1 });
   let intensiveBeds = 0;
   const bed = (x, z, yaw, icu = false, fitted = true, resusNumber = null, pendantYaw = 0, wardInfo = null) => {
-    const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(prop.hospitalBed())) : prop.hospitalBed({ icu });
+    const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(hospitalBed())) : hospitalBed({ icu });
     item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
     const wall = patientHeadWall(floor, x, z, yaw);
     // Leave the original 40 mm finish plus 5 mm clearance behind the ICU
@@ -952,7 +960,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
         mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward', bed: wardInfo });
     } else if (!icu) {
       const mount = patientHeadWall(floor, x, z, yaw);
-      const panel = prop.oxygenPanel({ y: 1.27 });
+      const panel = oxygenPanel({ y: 1.27 });
       // Keep exact triangle provenance in the development audit after batching;
       // this fitting can project beyond the bed's walking footprint at a sill.
       if (import.meta.env.DEV) panel.traverse(mesh => {
@@ -965,7 +973,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
       // Critical-care beds already receive gas and power from this ceiling
       // pendant. The old extra panel had no backing at freestanding beds.
       const number = String(resusNumber).padStart(2, '0');
-      const pendant = prop.resuscitationPendant(floor.ceiling, number, { withVentilator: floor.id === 1 });
+      const pendant = resuscitationPendant(floor.ceiling, number, { withVentilator: floor.id === 1 });
       // An optional local yaw allows the bed and pendant to be adjusted
       // independently; verify their final world directions, not local angles.
       pendant.rotation.y = pendantYaw;

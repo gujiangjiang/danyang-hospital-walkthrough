@@ -2,6 +2,17 @@ import { roundStool } from './models/furniture/seating/round-stool.js';
 import { desk as deskModel } from './models/furniture/desks/office-desk.js';
 import { computer as computerModel } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
+import { gynecologyBed } from './models/equipment/medical/beds/gynecology-bed.js';
+import { medCart } from './models/equipment/medical/carts/medical-cart.js';
+import { ecgMachine } from './models/equipment/medical/monitoring/ecg-machine.js';
+import { examBed } from './models/equipment/medical/beds/exam-bed.js';
+import { dentalChair } from './models/equipment/medical/exam/dental-chair.js';
+import { lensmeter } from './models/equipment/medical/exam/lensmeter.js';
+import { slitLamp } from './models/equipment/medical/exam/slit-lamp.js';
+import { autorefractor } from './models/equipment/medical/exam/autorefractor.js';
+import { clinicalExamChair } from './models/equipment/medical/exam/clinical-exam-chair.js';
+import { entScope } from './models/equipment/medical/exam/ent-scope.js';
+import { ultrasound } from './models/equipment/medical/imaging/ultrasound.js';
 import * as prop from './props.js';
 import { dutyBed } from './staff-furniture.js';
 import { placePhone, placePrinter } from './office-devices.js';
@@ -40,8 +51,8 @@ const clinics = {
     fixtures: [
       // Turn the examination end away from the doctor's desk: head north,
       // foot south. Leave the south aisle clear of the CAD washbasin.
-      ['截石位检查床', prop.gynecologyBed, 2.03, 9.64, SOUTH, 1.14, 1.91],
-      ['妇科检查设备车', prop.medCart, 5.25, 8.99, SOUTH, .60, .46],
+      ['截石位检查床', gynecologyBed, 2.03, 9.64, SOUTH, 1.14, 1.91],
+      ['妇科检查设备车', medCart, 5.25, 8.99, SOUTH, .60, .46],
       ['就诊圆凳', roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
     // Close the entrance-facing side and its south return, so an open clinic
@@ -54,8 +65,8 @@ const clinics = {
     desks: [{ top: [1.944, 11.998, 3.141, 12.691], turn: [1.508, 11.998, 1.944, 12.969],
       yaw: SOUTH, computer: [2.55, 12.23], seat: [2.55, 13.02] }],
     fixtures: [
-      ['心电图机', prop.ecgMachine, 3.520, 12.315, SOUTH, .55, .50],
-      ['心电图检查床', () => prop.examBed({ width: .60, length: 1.80 }), 4.242, 12.899, SOUTH, .60, 1.80],
+      ['心电图机', ecgMachine, 3.520, 12.315, SOUTH, .55, .50],
+      ['心电图检查床', () => examBed({ width: .60, length: 1.80 }), 4.242, 12.899, SOUTH, .60, 1.80],
     ],
     curtain: [4.835, 13.27, WEST, 2.54],
   },
@@ -68,7 +79,7 @@ const clinics = {
     fixtures: [
       // Reserve the whole unit, including the tray, hoses, bowl and lamp arm.
       // The south edge stays north of 17.64, outside the 0.80 m staff aisle.
-      ['口腔综合治疗椅', prop.dentalChair, 3.50, 16.80, WEST, 1.68, 2.04],
+      ['口腔综合治疗椅', dentalChair, 3.50, 16.80, WEST, 1.68, 2.04],
       ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
       // Spare seat behind the south entrance leaf, outside its swing and the
       // main aisle. Keep its complete footprint clear of both adjacent walls.
@@ -80,7 +91,7 @@ const clinics = {
     desks: [{ top: [2.608, 18.800, 3.306, 20.290], turn: [1.706, 18.800, 2.608, 19.190],
       yaw: WEST, computer: [3.095, 19.677], seat: [2.23, 19.677] }],
     fixtures: [
-      ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 4.544, 19.701, SOUTH, .60, 1.80],
+      ['检查床', () => examBed({ width: .60, length: 1.80 }), 4.544, 19.701, SOUTH, .60, 1.80],
       ['就诊圆凳', roundStool, 2.948, 20.674, SOUTH, .35, .35],
     ],
     curtain: [4.116, 19.75, WEST, 1.83],
@@ -89,11 +100,11 @@ const clinics = {
     // FF-活动家具 19410; layer 0: 5220 / 5247, stepped bench and instrument chair.
     desks: [{ top: [1.499, 25.561, 2.659, 26.154], turn: [2.659, 24.922, 3.349, 26.154],
       yaw: NORTH, computer: [2.055, 25.93], seat: [2.055, 25.214],
-      instrument: ['测光仪（焦度计）', prop.lensmeter, 3.10, 25.70] }],
+      instrument: ['测光仪（焦度计）', lensmeter, 3.10, 25.70] }],
     fixtures: [
-      ['裂隙灯显微镜', prop.slitLamp, 3.86, 25.714, NORTH, .54, .55],
-      ['电脑验光仪', prop.autorefractor, 5.497, 25.746, NORTH, .54, .55],
-      ['眼科检查椅', prop.clinicalExamChair, 4.822, 25.604, NORTH, .79, 1.06],
+      ['裂隙灯显微镜', slitLamp, 3.86, 25.714, NORTH, .54, .55],
+      ['电脑验光仪', autorefractor, 5.497, 25.746, NORTH, .54, .55],
+      ['眼科检查椅', clinicalExamChair, 4.822, 25.604, NORTH, .79, 1.06],
       ['检查圆凳', roundStool, 4.10, 24.858, SOUTH, .35, .35],
     ],
     wallItems: [['E字视力表', prop.eyeChart, 3.85, 1.62, 22.82, SOUTH, .60]],
@@ -103,8 +114,8 @@ const clinics = {
     desks: [{ top: [1.499, 26.348, 2.659, 26.941], turn: [2.659, 26.348, 3.349, 27.580],
       yaw: SOUTH, computer: [2.055, 26.568], seat: [2.055, 27.282] }],
     fixtures: [
-      ['电子喉镜检查工作站', prop.entScope, 3.892, 26.714, SOUTH, .70, .54],
-      ['耳鼻喉科检查椅', prop.clinicalExamChair, 4.822, 26.895, SOUTH, .79, 1.06],
+      ['电子喉镜检查工作站', entScope, 3.892, 26.714, SOUTH, .70, .54],
+      ['耳鼻喉科检查椅', clinicalExamChair, 4.822, 26.895, SOUTH, .79, 1.06],
       ['检查圆凳', roundStool, 4.126, 27.44, SOUTH, .35, .35],
     ],
   },
@@ -131,7 +142,7 @@ const clinics = {
         yaw: EAST, computer: [2.43, 36.487], seat: [3.264, 36.487] },
     ],
     fixtures: [
-      ['检查床', () => prop.examBed({ width: .60, length: 1.80 }), 2.661, 39.086, EAST, .60, 1.80],
+      ['检查床', () => examBed({ width: .60, length: 1.80 }), 2.661, 39.086, EAST, .60, 1.80],
       ['就诊圆凳', roundStool, 1.886, 37.48, SOUTH, .35, .35],
       ['就诊圆凳', roundStool, 2.610, 37.48, SOUTH, .35, .35],
     ],
@@ -141,8 +152,8 @@ const clinics = {
     desks: [{ top: [13.142, 10.990, 13.830, 12.191], turn: [13.830, 11.813, 14.981, 12.191],
       yaw: EAST, computer: [13.385, 11.51], seat: [14.143, 11.51] }],
     fixtures: [
-      ['超声诊断仪', prop.ultrasound, 13.53, 10.584, EAST, .55, .68],
-      ['超声检查床', () => prop.examBed({ width: .60, length: 1.80 }), 14.049, 9.891, EAST, .60, 1.80],
+      ['超声诊断仪', ultrasound, 13.53, 10.584, EAST, .55, .68],
+      ['超声检查床', () => examBed({ width: .60, length: 1.80 }), 14.049, 9.891, EAST, .60, 1.80],
       ['值班床', () => dutyBed(.82, 1.99), 16.02, 11.87, WEST, .82, 1.99],
     ],
     curtains: [

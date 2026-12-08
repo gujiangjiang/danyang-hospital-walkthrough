@@ -4,7 +4,7 @@ import { batch, block, pane, rectangle } from './geometry.js';
 import { desk } from './models/furniture/desks/office-desk.js';
 import { computer as computerModel } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
-import * as prop from './props.js';
+import { supplyTrolley } from './models/equipment/medical/carts/supply-trolley.js';
 import { clinicalCollision } from './clinical-models.js';
 import { anesthesiaWorkstation } from './surgical-equipment.js';
 import { furnishDsaFittings } from './dsa-fittings.js';
@@ -348,7 +348,7 @@ export function furnishDsa(rig, floor, taskPanels) {
   collision.add([rectangle(18.40, 39.72, .16, .68)]);
   put(injector(), '双筒高压注射器', 19.65, 37.70, [.50, .92]);
   put(anesthesia(floor.ceiling), '床头麻醉监护', 16.96, 37.70, [.80, 1.12], -.10);
-  put(prop.supplyTrolley(), '无菌器械推车', 20.44, 41.05, [.72, .54], -Math.PI / 2);
+  put(supplyTrolley(), '无菌器械推车', 20.44, 41.05, [.72, .54], -Math.PI / 2);
   installDsaLighting(group, floor, taskPanels);
   furnishDsaFittings(rig, floor);
 

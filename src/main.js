@@ -10,7 +10,7 @@ import { finishMaterials, updateSignAnimations } from './finishes.js';
 import { initMaterials } from './materials.js';
 import { currentRoom, department, FLOORS, LEVELS, MAP_VIEW, STOREY, floorLabel } from './plan.js';
 import { keyCode, Player } from './player.js';
-import { updateBedsideDisplay } from './props.js';
+import { updateBedsideDisplay } from './render/screens/vitals.js';
 import { updateOperatingRoom } from './operating-room.js';
 import { updateDsa } from './dsa.js';
 import { updateEquipmentRooms } from './equipment-rooms.js';

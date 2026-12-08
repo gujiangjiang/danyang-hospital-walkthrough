@@ -3,90 +3,13 @@ import { MAT, canvasTex, signTexture, signMaterial } from './materials.js';
 import hospitalLogoUrl from './assets/hospital-logo.jpg?inline';
 import { seatedToilet } from './models/sanitary/seated-toilet.js';
 import { scrubStation } from './scrub-stations.js';
-import { criticalCareBed } from './critical-care-bed.js';
-import { component, finishEquipment, link } from './clinical-models.js';
-import { ventilator } from './surgical-equipment.js';
+import { finishEquipment } from './clinical-models.js';
 import { finish } from './finishes.js';
 import { WeakCache } from './resources.js';
 import { put, box, cushion, cyl } from './render/geometry/model-parts.js';
 import { computer } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
 import { scrMat } from './render/screens/screen-material.js';
-import { emrTexture } from './render/screens/workstation.js';
-
-let vitalsTex = null;
-
-function vitalsTexture() {
-  if (vitalsTex) return vitalsTex;
-  vitalsTex = canvasTex(512, 320, (g, w, h) => {
-    g.fillStyle = '#07131a';
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#123c4a';
-    g.lineWidth = 1;
-    for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-    for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-    g.strokeStyle = '#39e07a';
-    g.lineWidth = 3;
-    g.beginPath();
-    for (let x = 0; x < w; x++) {
-      const t = x % 128;
-      let y = 96;
-      if (t > 44 && t < 54) y = 96 - (t - 44) * 3.4;
-      else if (t >= 54 && t < 60) y = 60 + (t - 54) * 7;
-      else if (t >= 60 && t < 66) y = 102 + (t - 60) * 1.4;
-      x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
-    }
-    g.stroke();
-    g.fillStyle = '#7bff9e';
-    g.font = '700 46px monospace';
-    g.fillText('88', 348, 62);
-    g.fillStyle = '#63d6ff';
-    g.font = '700 36px monospace';
-    g.fillText('97', 348, 130);
-    g.fillStyle = '#ffd166';
-    g.font = '700 26px monospace';
-    g.fillText('132/84', 330, 178);
-    g.fillStyle = '#8fa9b6';
-    g.font = '600 18px "PingFang SC",sans-serif';
-    g.fillText('心电  II', 16, 250);
-    g.fillText('血氧  98', 200, 250);
-    g.fillText('无创血压', 330, 250);
-    g.strokeStyle = '#63d6ff';
-    g.lineWidth = 3;
-    g.beginPath();
-    for (let x = 0; x < 300; x++) {
-      const y = 292 + Math.sin(x * 0.2) * 6;
-      x === 0 ? g.moveTo(16 + x, y) : g.lineTo(16 + x, y);
-    }
-    g.stroke();
-  }, { repeat: [1, 1] });
-  return vitalsTex;
-}
-
-export function updateBedsideDisplay(seconds) {
-  if (!vitalsTex) return;
-  const g = vitalsTex.image.getContext('2d');
-  g.fillStyle = '#07131a';
-  g.fillRect(0, 55, 325, 75);
-  g.strokeStyle = '#12313d';
-  g.lineWidth = 1;
-  g.beginPath();
-  for (let x = 32; x <= 320; x += 32) { g.moveTo(x, 55); g.lineTo(x, 129); }
-  for (const y of [64, 96, 128]) { g.moveTo(0, y); g.lineTo(325, y); }
-  g.stroke();
-  g.strokeStyle = '#56ec94';
-  g.lineWidth = 2.5;
-  g.beginPath();
-  for (let x = 0; x < 325; x++) {
-    const t = (x + seconds * 84) % 104;
-    const y = 97 + 11 * Math.exp(-((t - 31) ** 2) / 6) - 24 * Math.exp(-((t - 36) ** 2) / 8)
-      + 10 * Math.exp(-((t - 42) ** 2) / 5) - 4.8 * Math.exp(-((t - 63) ** 2) / 42);
-    if (x === 0) g.moveTo(x, y);
-    else g.lineTo(x, y);
-  }
-  g.stroke();
-  vitalsTex.needsUpdate = true;
-}
 
 export function receptionCounter(w = 4, { h = 1.1, sign = '挂号收费' } = {}) {
   const g = new THREE.Group();
@@ -138,703 +61,7 @@ export function nurseStation(w = 4.2, name = '护士站') {
   return g;
 }
 
-export function hospitalBed({ icu = false, blanket = true } = {}) {
-  if (icu) return criticalCareBed();
-  const g = new THREE.Group();
-  // frame
-  put(g, box(0.95, 0.12, 2.05, MAT.plasticGrey), 0, 0.45, 0);
-  put(g, cushion(.9, .165, 1.95, .064, MAT.bedSheet), 0, .57, 0);
-  put(g, cushion(.47, .12, .32, .055, MAT.bedSheet), 0, .68, -.72);
-  if (blanket) {
-    const bl = cushion(.92, .094, 1.15, .039, MAT.blanket);
-    put(g, bl, 0, 0.63, 0.36);
-    const fold = cushion(.92, .092, .16, .038, MAT.bedSheet);
-    put(g, fold, 0, 0.665, -0.23);
-  }
-  // head & foot boards
-  put(g, cushion(.98, .42, .072, .035, MAT.plasticWhite), 0, .78, -1.04);
-  put(g, cushion(.98, .36, .072, .035, MAT.plasticWhite), 0, .75, 1.04);
-  // side rails
-  for (const s of [-1, 1]) {
-    const rail = new THREE.Group();
-    rail.add(box(0.04, 0.04, 1.0, MAT.aluminium));
-    rail.children[0].position.y = 0.83;
-    for (let i = 0; i < 3; i++) {
-      const v = box(0.03, 0.3, 0.03, MAT.aluminium);
-      v.position.set(0, 0.68, -0.4 + i * 0.4);
-      rail.add(v);
-    }
-    rail.position.set(s * 0.49, 0, 0.05);
-    g.add(rail);
-  }
-  // base + wheels
-  put(g, box(0.8, 0.08, 1.5, MAT.darkMetal), 0, 0.18, 0);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, cyl(0.3, 0.045, MAT.darkMetal, 10), sx * 0.22, 0.3, sz * 0.3).rotation.z = 0.4;
-    const wheel = cyl(0.06, 0.04, MAT.rubber, 10);
-    wheel.rotation.z = Math.PI / 2;
-    put(g, wheel, sx * 0.42, 0.06, sz * 0.7);
-  }
-  return g;
-}
-
-export function stretcher() {
-  const g = new THREE.Group();
-  put(g, box(0.72, 0.09, 1.95, MAT.plasticWhite), 0, 0.72, 0);
-  put(g, box(0.7, 0.1, 1.85, MAT.bedSheet), 0, 0.8, 0);
-  put(g, box(0.72, 0.04, 0.42, MAT.bedSheet), 0, 0.88, -0.72);
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 3; i++) {
-      put(g, box(0.035, 0.26, 0.035, MAT.chrome), s * 0.35, 1.0, -0.6 + i * 0.6);
-    }
-    put(g, cyl(0.022, 1.3, MAT.chrome, 10), s * 0.36, 1.06, 0).rotation.x = Math.PI / 2;
-  }
-  put(g, box(0.6, 0.1, 0.5, MAT.aluminium), 0, 0.52, 0);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, box(0.04, 0.42, 0.04, MAT.chrome), sx * 0.3, 0.32, sz * 0.62);
-    const w = cyl(0.07, 0.035, MAT.rubber, 10);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, sx * 0.32, 0.07, sz * 0.62);
-  }
-  return g;
-}
-
-export function examBed({ width = .68, length = 1.90 } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.68, 0.1, 1.9, MAT.plasticWhite), 0, 0.68, 0);
-  put(g, box(0.66, 0.12, 1.86, MAT.bedSheet), 0, 0.79, 0);
-  put(g, box(0.4, 0.08, 0.26, MAT.bedSheet), 0, 0.87, -0.6);
-  put(g, box(0.62, 0.06, 0.4, MAT.blanket), 0, 0.85, 0.55);
-  for (const s of [-1, 1]) {
-    put(g, box(0.04, 0.62, 0.04, MAT.chrome), s * 0.3, 0.34, -0.7);
-    put(g, box(0.04, 0.62, 0.04, MAT.chrome), s * 0.3, 0.34, 0.7);
-    for (const z of [-.7, .7]) put(g, box(.05, .035, .05, MAT.rubber), s * .3, .0175, z);
-  }
-  put(g, box(0.6, 0.05, 0.06, MAT.chrome), 0, 0.18, 0);
-  g.scale.set(width / .68, 1, length / 1.90);
-  return g;
-}
-
-// Rounded, tapered upholstery with a broad top and a closed underside. Each
-// profile is [longitudinal position, half width, half thickness], in metres.
-function dentalPad(profiles, material) {
-  const vertices = [], uv = [], indices = [], sides = 24;
-  for (const [row, [z, width, thickness]] of profiles.entries()) for (let i = 0; i <= sides; i++) {
-    const angle = i / sides * Math.PI * 2, sin = Math.sin(angle);
-    vertices.push(width * Math.cos(angle), Math.sign(sin) * Math.abs(sin) ** .65 * thickness, z);
-    uv.push(i / sides, row / (profiles.length - 1));
-  }
-  for (let row = 0; row < profiles.length - 1; row++) for (let i = 0; i < sides; i++) {
-    const a = row * (sides + 1) + i, b = a + sides + 1;
-    indices.push(a, a + 1, b, a + 1, b + 1, b);
-  }
-  for (const end of [0, profiles.length - 1]) {
-    const centre = vertices.length / 3;
-    vertices.push(0, 0, profiles[end][0]);
-    uv.push(.5, end / (profiles.length - 1));
-    for (let i = 0; i < sides; i++) {
-      const a = end * (sides + 1) + i;
-      indices.push(...(end ? [centre, a, a + 1] : [centre, a + 1, a]));
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
-}
-
-let dentalTex;
-
-function dentalTexture() {
-  if (dentalTex) return dentalTex;
-  dentalTex = canvasTex(512, 320, (ctx, w, h) => {
-    ctx.fillStyle = '#edf6f8'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#185273'; ctx.fillRect(0, 0, w, 46);
-    ctx.fillStyle = '#fff'; ctx.font = '600 23px "PingFang SC",sans-serif';
-    ctx.fillText('口腔检查 · 牙位示意', 20, 32);
-    for (const side of [-1, 1]) for (let i = 0; i < 14; i++) {
-      const angle = (i / 13 - .5) * Math.PI * .85;
-      const x = w / 2 + Math.sin(angle) * 174, y = 172 + side * Math.cos(angle) * 72;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(-side * angle);
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#78a6bb'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-12, -16, 24, 32, 7); ctx.fill(); ctx.stroke(); ctx.restore();
-    }
-    ctx.fillStyle = '#38708b'; ctx.font = '18px "PingFang SC",sans-serif';
-    ctx.fillText('综合治疗单元', 191, 180);
-    ctx.fillStyle = '#6194a5'; ctx.fillRect(26, 286, 460, 3);
-  });
-  return dentalTex;
-}
-
-export function dentalChair() {
-  const g = new THREE.Group();
-  const blue = new THREE.MeshStandardMaterial({ color: 0x103f66, roughness: .40 });
-  const insert = new THREE.MeshStandardMaterial({ color: 0x195579, roughness: .46 });
-  const hoseMat = new THREE.MeshStandardMaterial({ color: 0x8b969c, roughness: .60 });
-  const tube = (parent, points, radius, material) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8), material);
-    mesh.castShadow = true; parent.add(mesh);
-  };
-  const link = (a, b, radius = .035, material = MAT.plasticWhite) => {
-    const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), delta = to.clone().sub(from);
-    const mesh = cyl(radius, delta.length(), material, 16);
-    mesh.position.copy(from.add(to).multiplyScalar(.5));
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
-    g.add(mesh);
-  };
-  // Low, stable plinth and a shrouded lift, rather than four chair legs.
-  put(g, cushion(.69, .10, 1.15, .045, MAT.plasticGrey), 0, .075, .22);
-  put(g, box(.61, .03, 1.07, MAT.rubber), 0, .015, .22);
-  put(g, cushion(.64, .27, .70, .11, MAT.plasticWhite), 0, .24, .37);
-  link([0, .28, .36], [0, .55, -.14], .13);
-  put(g, cyl(.105, .31, MAT.steel, 20), 0, .47, -.12);
-  put(g, cushion(.57, .13, .53, .05, MAT.plasticWhite), 0, .64, .02);
-
-  const back = new THREE.Group();
-  const backProfile = [[-.39, .15, .015], [-.35, .275, .055], [-.23, .33, .070],
-    [.12, .285, .075], [.32, .225, .055], [.39, .16, .015]];
-  put(back, dentalPad(backProfile.map(([z, w, h]) => [z, w + .018, h * .80]), MAT.plasticWhite), 0, -.075, 0);
-  back.add(dentalPad(backProfile, blue));
-  put(back, dentalPad([[-.29, .14, .008], [-.23, .22, .025], [.12, .19, .028], [.29, .12, .008]], insert), 0, .062, 0);
-  back.rotation.x = .64;
-  put(g, back, 0, .99, -.46);
-  link([0, 1.21, -.76], [0, 1.32, -.88], .023, MAT.chrome);
-  const head = put(g, cushion(.32, .12, .24, .052, blue), 0, 1.32, -.88);
-  head.rotation.x = .60;
-  put(g, dentalPad([[-.27, .18, .015], [-.22, .29, .065], [.17, .32, .070], [.29, .24, .025]], blue), 0, .745, .02);
-  const leg = new THREE.Group();
-  const legProfile = [[-.36, .25, .020], [-.30, .315, .065], [.21, .26, .065], [.33, .21, .048], [.38, .12, .015]];
-  put(leg, dentalPad(legProfile, MAT.plasticWhite), 0, -.065, 0);
-  leg.add(dentalPad(legProfile, blue));
-  put(leg, dentalPad([[-.30, .17, .008], [-.23, .235, .023], [.25, .18, .022], [.32, .10, .008]], insert), 0, .057, 0);
-  leg.rotation.x = .24;
-  put(g, leg, 0, .65, .62);
-  for (const side of [-1, 1]) {
-    tube(g, [[side * .30, .66, -.20], [side * .39, .79, -.12], [side * .39, .87, .20]], .023, MAT.plasticWhite);
-    tube(g, [[side * .39, .84, -.17], [side * .40, .91, -.05], [side * .39, .90, .28]], .032, MAT.plasticDark);
-  }
-
-  // Both side units share the plinth; every cantilever has a visible support.
-  put(g, cushion(.80, .13, .23, .045, MAT.plasticWhite), .14, .34, -.28);
-  put(g, cushion(.32, .67, .40, .065, MAT.plasticWhite), .59, .57, -.28);
-  washBowl(g, .59, .94, -.28, .17);
-  tube(g, [[.70, .94, -.40], [.70, 1.17, -.40], [.60, 1.19, -.37], [.58, 1.10, -.32]], .012, MAT.chrome);
-  link([.59, .81, -.48], [.59, 1.91, -.48], .037);
-  for (const [a, b] of [
-    [[.59, 1.91, -.48], [.64, 2.12, -.65]],
-    [[.64, 2.12, -.65], [.12, 2.16, -.76]],
-    [[.12, 2.16, -.76], [.02, 1.88, -.59]],
-  ]) {
-    link(a, b, .034);
-    put(g, new THREE.Mesh(new THREE.SphereGeometry(.050, 16, 10), MAT.plasticGrey), ...a);
-  }
-  const lamp = new THREE.Group();
-  put(lamp, cushion(.38, .12, .18, .045, MAT.plasticWhite), 0, 0, 0);
-  for (const side of [-1, 1]) {
-    put(lamp, cushion(.125, .015, .12, .025, MAT.lightWarm), side * .088, -.064, 0);
-    tube(lamp, [[side * .17, .02, 0], [side * .23, -.035, .025], [side * .21, -.11, .065]], .012, MAT.plasticGrey);
-  }
-  lamp.rotation.x = .38;
-  put(g, lamp, .02, 1.82, -.55);
-  link([.59, 1.46, -.48], [.54, 1.46, -.39], .023);
-  const monitor = put(g, new THREE.Group(), .54, 1.47, -.35);
-  monitor.add(cushion(.43, .30, .065, .022, MAT.plasticWhite));
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(.365, .23), scrMat(dentalTexture(), .8));
-  put(monitor, screen, 0, .012, .036);
-  put(monitor, box(.045, .009, .005, MAT.plasticDark), 0, -.126, .035);
-
-  link([0, .38, -.10], [-.58, .38, -.10], .048);
-  link([-.58, .38, -.10], [-.58, .91, -.10], .032);
-  tube(g, [[-.58, .90, -.10], [-.67, .94, -.02], [-.63, .98, .26]], .027, MAT.plasticWhite);
-  put(g, cushion(.41, .09, .40, .040, MAT.plasticWhite), -.62, 1.00, .29);
-  put(g, cushion(.35, .013, .31, .006, MAT.plasticGrey), -.62, 1.052, .28);
-  const control = put(g, cushion(.19, .045, .085, .017, MAT.plasticWhite), -.62, .987, .51);
-  control.rotation.x = .28;
-  for (let i = 0; i < 4; i++) put(control, box(.026, .006, .020, i === 3 ? MAT.blueAccent : MAT.corianBlue), -.059 + i * .039, .025, 0);
-  for (let i = 0; i < 4; i++) {
-    const x = -.75 + i * .083;
-    put(g, cushion(.055, .09, .07, .015, MAT.plasticWhite), x, .895, .47);
-    const tool = put(g, cyl(.012, .16, MAT.chrome, 12), x, .955, .50);
-    tool.rotation.x = -.18;
-    tube(g, [[x, .88, .50], [x - .012, .28 + i * .014, .60],
-      [x + .035, .23 + i * .014, .43], [x + .04, .91, .28]], .009, hoseMat);
-  }
-  put(g, cushion(.20, .045, .15, .018, MAT.plasticGrey), .48, .04, .49);
-  put(g, box(.18, .022, .13, MAT.rubber), .48, .011, .49);
-  for (const x of [.437, .523]) put(g, cushion(.071, .023, .10, .010, MAT.plasticDark), x, .072, .49);
-  tube(g, [[.48, .04, .44], [.41, .035, .29], [.28, .10, .16]], .010, MAT.plasticDark);
-  return g;
-}
-
-export function gynecologyBed() {
-  const g = new THREE.Group();
-  const back = new THREE.Group();
-  put(back, cushion(.68, .13, .94, .045, MAT.corianBlue), 0, 0, 0);
-  put(back, cushion(.43, .080, .24, .03, MAT.bedSheet), 0, .085, -.30);
-  back.rotation.x = .22;
-  put(g, back, 0, .87, -.44);
-  put(g, box(.70, .13, .51, MAT.plasticWhite), 0, .67, .17);
-  put(g, cushion(.68, .105, .40, .045, MAT.corianBlue), 0, .788, .085);
-  const tray = put(g, box(.39, .048, .29, MAT.steel), 0, .61, .52);
-  tray.rotation.x = .08;
-  put(g, cyl(.13, .58, MAT.steel, 18), 0, .31, .04);
-  put(g, box(.58, .10, .72, MAT.darkMetal), 0, .08, .04);
-  put(g, box(.54, .035, .68, MAT.rubber), 0, .0175, .04);
-  for (const s of [-1, 1]) {
-    put(g, box(.045, .58, .045, MAT.chrome), s * .30, .34, -.67);
-    put(g, box(.055, .055, .055, MAT.rubber), s * .30, .0275, -.67);
-    put(g, box(.128, .105, .21, MAT.corianBlue), s * .252, .79, .365);
-    const arm = put(g, box(.040, .43, .040, MAT.chrome), s * .365, .850, .56);
-    arm.rotation.z = -s * .29;
-    put(g, box(.036, .036, .34, MAT.chrome), s * .423, .999, .68);
-    const knee = put(g, cushion(.225, .078, .285, .037, MAT.plasticDark), s * .424, 1.07, .74);
-    knee.rotation.z = -s * .22;
-    knee.rotation.y = -s * .20;
-    put(g, box(.018, .027, .285, MAT.steel), s * .488, 1.125, .74).rotation.y = -s * .20;
-  }
-  return g;
-}
-
-export function clinicalExamChair() {
-  const g = new THREE.Group();
-  put(g, cushion(.62, .075, .66, .035, MAT.plasticGrey), 0, .064, 0);
-  put(g, box(.56, .032, .60, MAT.rubber), 0, .016, 0);
-  put(g, cyl(.115, .46, MAT.steel, 20), 0, .29, 0);
-  put(g, cushion(.55, .12, .52, .045, MAT.corianBlue), 0, .59, 0);
-  put(g, cushion(.53, .66, .13, .045, MAT.corianBlue), 0, .945, -.26).rotation.x = -.13;
-  put(g, box(.055, .22, .052, MAT.chrome), 0, 1.26, -.31);
-  put(g, cushion(.30, .16, .105, .038, MAT.corianBlue), 0, 1.38, -.29);
-  put(g, box(.051, .44, .051, MAT.chrome), 0, .325, .287).rotation.x = -.35;
-  put(g, cushion(.46, .040, .228, .016, MAT.darkMetal), 0, .16, .407);
-  for (const s of [-1, 1]) {
-    put(g, box(.038, .23, .045, MAT.chrome), s * .327, .70, -.018);
-    put(g, cushion(.093, .065, .39, .026, MAT.plasticDark), s * .327, .826, .013);
-  }
-  return g;
-}
-
-function opticalStand() {
-  const g = new THREE.Group();
-  put(g, box(.53, .045, .54, MAT.plasticWhite), 0, .755, 0);
-  put(g, box(.23, .67, .29, MAT.plasticGrey), 0, .378, -.028);
-  put(g, box(.47, .055, .46, MAT.darkMetal), 0, .058, 0);
-  put(g, box(.43, .035, .42, MAT.rubber), 0, .0175, 0);
-  return g;
-}
-
-function opticalHeadrest(g, z, low, high) {
-  for (const s of [-1, 1]) put(g, cyl(.013, high - .80, MAT.chrome, 12), s * .146, (high + .80) / 2, z);
-  put(g, cushion(.203, .035, .095, .013, MAT.plasticWhite), 0, low, z);
-  put(g, cushion(.314, .043, .068, .017, MAT.plasticWhite), 0, high, z);
-}
-
-export function slitLamp() {
-  const g = opticalStand();
-  opticalHeadrest(g, .195, 1.00, 1.335);
-  put(g, box(.38, .067, .29, MAT.plasticGrey), 0, .814, -.047);
-  put(g, cyl(.048, .22, MAT.chrome), 0, .973, -.119);
-  put(g, box(.245, .111, .13, MAT.plasticWhite), 0, 1.10, -.122);
-  for (const x of [-.054, .054]) {
-    put(g, cyl(.033, .093, MAT.darkMetal), x, 1.136, -.204).rotation.x = Math.PI / 2;
-  }
-  put(g, box(.045, .055, .188, MAT.steel), .112, .873, .011);
-  put(g, cyl(.034, .28, MAT.plasticGrey), .112, 1.027, .064);
-  put(g, box(.093, .09, .072, MAT.plasticWhite), .085, 1.163, .064);
-  put(g, box(.009, .045, .016, MAT.lightWarm), .033, 1.164, .078);
-  put(g, cyl(.014, .07, MAT.darkMetal), -.13, .87, -.179).rotation.x = -.30;
-  return g;
-}
-
-export function autorefractor() {
-  const g = opticalStand();
-  opticalHeadrest(g, .195, 1.03, 1.36);
-  put(g, cushion(.34, .082, .34, .026, MAT.plasticGrey), 0, .826, -.025);
-  put(g, cushion(.32, .345, .275, .045, MAT.plasticWhite), 0, 1.04, -.058);
-  put(g, cyl(.048, .055, MAT.darkMetal), 0, 1.145, .098).rotation.x = Math.PI / 2;
-  put(g, cyl(.026, .021, MAT.screen), 0, 1.145, .132).rotation.x = Math.PI / 2;
-  put(g, box(.18, .125, .022, MAT.plasticDark), 0, 1.078, -.205);
-  put(g, box(.15, .092, .008, MAT.screen), 0, 1.080, -.220);
-  return g;
-}
-
-export function lensmeter() {
-  const g = new THREE.Group();
-  put(g, cushion(.236, .055, .236, .021, MAT.plasticGrey), 0, .028, 0);
-  put(g, cushion(.198, .34, .158, .023, MAT.plasticWhite), 0, .215, -.028);
-  put(g, box(.153, .115, .024, MAT.plasticDark), 0, .292, .059);
-  put(g, box(.125, .084, .008, MAT.screen), 0, .294, .075);
-  put(g, box(.15, .017, .07, MAT.chrome), 0, .102, .082);
-  put(g, cyl(.024, .065, MAT.darkMetal), 0, .149, .071);
-  put(g, cyl(.032, .016, MAT.plasticGrey), 0, .185, .071);
-  return g;
-}
-
-export function entScope() {
-  const g = new THREE.Group();
-  put(g, box(.48, .66, .44, MAT.plasticWhite), 0, .36, 0);
-  put(g, box(.39, .26, .035, MAT.plasticDark), 0, .75, .225);
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(.34, .20), scrMat(emrTexture(), .9));
-  screen.position.set(0, .76, .247);
-  g.add(screen);
-  put(g, box(.38, .04, .30, MAT.plasticGrey), 0, .84, .12);
-  put(g, cyl(.025, .42, MAT.chrome, 10), 0, 1.06, -.12);
-  for (const s of [-1, 1]) {
-    const scope = cyl(.022, .22, MAT.darkMetal, 10);
-    scope.rotation.z = Math.PI / 2;
-    put(g, scope, s * .12, 1.24, -.12);
-    put(g, cyl(.04, .05, MAT.plasticGrey, 12), s * .24, 1.24, -.12);
-    put(g, cyl(.024, .14, MAT.chrome, 10), s * .22, .91, .05);
-  }
-  for (const s of [-1, 1]) for (const z of [-.16, .16]) {
-    const wheel = cyl(.045, .025, MAT.rubber, 10);
-    wheel.rotation.z = Math.PI / 2;
-    put(g, wheel, s * .20, .05, z);
-  }
-  put(g, box(.14, .10, .12, MAT.plasticWhite), .30, .65, -.10);
-  put(g, box(.10, .02, .10, MAT.steel), .30, .71, -.10);
-  const scope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(.10, 1.245, -.115), new THREE.Vector3(.19, 1.15, .025),
-    new THREE.Vector3(.16, .99, .14), new THREE.Vector3(.07, 1.015, .196),
-  ]), 16, .012, 8), MAT.plasticDark);
-  g.add(scope);
-  return g;
-}
-
-export function patientMonitor({ mount = 'stand' } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.34, 0.3, 0.1, MAT.plasticWhite), 0, 0, 0);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.24), scrMat(vitalsTexture(), 1.15));
-  scr.position.set(0, 0.01, 0.053);
-  g.add(scr);
-  put(g, box(0.32, 0.02, 0.02, MAT.plasticDark), 0, -0.15, 0.06);
-  if (mount === 'stand') {
-    put(g, cyl(0.02, 0.9, MAT.chrome, 10), 0, -0.62, 0.02);
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      const leg = box(0.03, 0.03, 0.26, MAT.chrome);
-      leg.position.set(Math.cos(a) * 0.12, -1.06, Math.sin(a) * 0.12);
-      leg.rotation.y = -a;
-      g.add(leg);
-    }
-  }
-  // cables
-  for (let i = 0; i < 3; i++) {
-    const cable = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.1 + i * 0.1, -0.16, 0.05),
-        new THREE.Vector3(-0.14 + i * 0.1, -0.5, 0.16),
-        new THREE.Vector3(-0.2 + i * 0.12, -0.75, 0.1),
-      ]), 8, 0.008, 5),
-      new THREE.MeshStandardMaterial({ color: [0x2b3a42, 0x9a2f2f, 0x2f6b48][i], roughness: 0.8 }),
-    );
-    g.add(cable);
-  }
-  return g;
-}
-
-export function ceilingArm({ length = 1.6, monitor = true } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.18, 0.12, 0.18, MAT.plasticWhite), 0, 0, 0);
-  const a1 = cyl(0.06, length * 0.6, MAT.plasticWhite, 12);
-  a1.rotation.z = Math.PI / 2;
-  put(g, a1, length * 0.3, -0.1, 0);
-  put(g, box(0.16, 0.16, 0.16, MAT.plasticGrey), length * 0.6, -0.1, 0);
-  const a2 = cyl(0.05, length * 0.55, MAT.plasticWhite, 12);
-  a2.rotation.z = Math.PI / 2;
-  a2.rotation.y = 0.5;
-  put(g, a2, length * 0.68, -0.36, 0.16);
-  if (monitor) {
-    const m = patientMonitor({ mount: 'arm' });
-    m.position.set(length * 0.82, -0.55, 0.3);
-    m.rotation.y = -0.35;
-    g.add(m);
-  }
-  return g;
-}
-
-export function resuscitationPendant(ceiling, bedNumber, { withVentilator = false } = {}) {
-  const g = new THREE.Group();
-  g.name = `抢救床 ${bedNumber} · 吊塔与心电监护`;
-  g.userData.ceilingAttachment = 'medical';
-  const beamY = ceiling - .69;
-  const beamZ = -.80;
-  const mountX = -.37;
-  const towerX = .63;
-  put(g, cyl(.133, .075, MAT.plasticWhite, 24), mountX, ceiling - .035, beamZ + .23);
-  put(g, cyl(.073, .31, MAT.aluminium), mountX, ceiling - .18, beamZ + .23);
-  put(g, cushion(.64, .14, .203, .05, MAT.plasticWhite), -.10, ceiling - .30, beamZ + .23);
-  put(g, cyl(.117, .14, MAT.plasticGrey), .19, ceiling - .33, beamZ + .23);
-  const returnArm = put(g, cushion(.49, .12, .17, .041, MAT.plasticWhite), .28, ceiling - .422, beamZ + .115);
-  returnArm.rotation.y = .78;
-  put(g, cyl(.081, .21, MAT.aluminium), .43, beamY + .16, beamZ);
-
-  put(g, cushion(1.62, .20, .233, .058, MAT.plasticWhite), .01, beamY, beamZ);
-  put(g, cushion(1.44, .102, .012, .005, MAT.plasticGrey), .01, beamY, beamZ + .119);
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.43, .071), signMaterial(
-    `抢救床旁 ${bedNumber}`, '', { w: 768, h: 128, bg: '#963f34', fg: '#fff7e9', accent: '#c67e6b' }));
-  put(g, plaque, .26, beamY + .001, beamZ + .129);
-  put(g, box(1.23, .011, .036, MAT.ledBlue), 0, beamY - .104, beamZ + .028);
-
-  for (const [i, material] of [MAT.greenAccent, MAT.blueAccent, MAT.plasticGrey].entries()) {
-    const portX = -.58 + i * .134;
-    const ring = put(g, cyl(.031, .019, material, 14), portX, beamY, beamZ + .132);
-    const socket = put(g, cyl(.013, .020, MAT.plasticDark, 12), portX, beamY, beamZ + .143);
-    ring.rotation.x = socket.rotation.x = Math.PI / 2;
-  }
-  put(g, cyl(.027, .70, MAT.steel), -.62, beamY - .445, beamZ);
-  put(g, infusionHooks(), -.62, beamY - .23, beamZ);
-  put(g, cushion(.22, .87, .20, .042, MAT.plasticWhite), towerX, beamY - .515, beamZ);
-  put(g, box(.081, .66, .017, MAT.aluminium), towerX, beamY - .515, beamZ + .105);
-  put(g, cushion(.40, .06, .35, .025, MAT.plasticGrey), towerX, 1.47, beamZ + .13);
-  put(g, cushion(.38, .06, .35, .025, MAT.plasticGrey), towerX, 1.24, beamZ + .13);
-  const screen = patientMonitor({ mount: 'arm' });
-  screen.rotation.y = -.26;
-  put(g, screen, towerX - .023, 1.80, beamZ + .183);
-
-  put(g, box(.185, .108, .154, MAT.plasticWhite), towerX, 1.32, beamZ + .15);
-  put(g, box(.102, .044, .012, MAT.ledGreen), towerX - .019, 1.335, beamZ + .233);
-  const canister = put(g, cyl(.054, .155, MAT.plasticGrey, 16), -.62, 1.59, beamZ + .03);
-  put(g, cyl(.058, .025, MAT.blueAccent, 16), canister.position.x, 1.675, canister.position.z);
-  if (withVentilator) {
-    // Suspend the tray between the IV pole and the monitor, over the bed head.
-    const trayX = -.28, trayY = 1.50, trayZ = beamZ + .14, scale = .84;
-    const mount = new THREE.Group(), drop = [trayX, trayY - .035, beamZ - .055];
-    link(mount, [trayX, beamY - .085, drop[2]], drop, .075, .074, MAT.plasticWhite);
-    link(mount, drop, [trayX, drop[1], trayZ + .015], .066, .082, MAT.aluminium);
-    g.add(component(mount, '呼吸机托架'));
-    const breathing = ventilator({ mount: 'arm' });
-    breathing.scale.setScalar(scale);
-    put(g, finishEquipment(breathing), trayX, trayY - .98 * scale, trayZ - .05 * scale);
-  }
-  return g;
-}
-
-function infusionHooks() {
-  const hook = new THREE.Group();
-  put(hook, box(.24, .023, .024, MAT.steel), 0, 0, 0);
-  for (const x of [-.10, .10]) put(hook, box(.023, .05, .024, MAT.steel), x, .016, 0);
-  return hook;
-}
-
-export function anesthesiaMachine() {
-  const g = new THREE.Group();
-  put(g, box(0.62, 0.95, 0.55, MAT.plasticWhite), 0, 0.5, 0);
-  put(g, box(0.56, 0.06, 0.5, MAT.plasticGrey), 0, 0.98, 0);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.32), scrMat(vitalsTexture(), 1.0));
-  m.position.set(0, 1.32, 0.28);
-  m.rotation.x = -0.12;
-  g.add(m);
-  put(g, box(0.5, 0.34, 0.06, MAT.plasticDark), 0, 1.3, 0.25);
-  for (let i = 0; i < 3; i++) {
-    put(g, cyl(0.045, 0.3, [MAT.greenAccent, MAT.plasticGrey, MAT.blueAccent][i], 12), -0.18 + i * 0.16, 1.05, 0.2);
-  }
-  // gas cylinders + hoses
-  for (let i = 0; i < 2; i++) {
-    put(g, cyl(0.08, 0.7, MAT.chrome, 12), 0.24, 0.55, -0.2 + i * 0.16);
-  }
-  const hose = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.2, 1.1, 0.1), new THREE.Vector3(0.35, 1.4, 0.3),
-      new THREE.Vector3(0.2, 1.5, 0.5), new THREE.Vector3(0.05, 1.35, 0.55),
-    ]), 16, 0.022, 6),
-    new THREE.MeshStandardMaterial({ color: 0x3d5a66, roughness: 0.7 }),
-  );
-  g.add(hose);
-  for (const s of [-1, 1]) for (const sz of [-1, 1]) {
-    const w = cyl(0.05, 0.03, MAT.rubber, 10);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, s * 0.25, 0.05, sz * 0.2);
-  }
-  return g;
-}
-
-export function surgicalLight() {
-  const g = new THREE.Group();
-  put(g, cyl(0.05, 0.5, MAT.plasticWhite, 12), 0, 0.75, 0);
-  put(g, box(0.12, 0.12, 1.15, MAT.plasticWhite), 0, 1.0, 0.5);
-  for (const [dx, dz] of [[-0.35, 0.95], [0.35, 0.85]]) {
-    const head = new THREE.Group();
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.aluminium);
-    dome.rotation.x = Math.PI;
-    dome.position.y = 0.1;
-    head.add(dome);
-    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), MAT.lightPanel);
-    glass.rotation.x = Math.PI / 2;
-    glass.position.y = 0.02;
-    head.add(glass);
-    head.position.set(dx, 0.9, dz);
-    g.add(head);
-    put(g, cyl(0.025, 0.26, MAT.plasticWhite, 8), dx, 1.03, dz - 0.1);
-  }
-  return g;
-}
-
-export function operatingTable() {
-  const g = new THREE.Group();
-  put(g, box(0.62, 0.12, 2.0, MAT.plasticGrey), 0, 0.86, 0);
-  put(g, box(0.6, 0.11, 1.95, MAT.bedSheet), 0, 0.97, 0);
-  put(g, box(0.28, 0.08, 0.34, MAT.plasticWhite), 0, 1.05, -0.8);
-  for (const s of [-1, 1]) put(g, box(0.12, 0.06, 0.5, MAT.plasticWhite), s * 0.36, 0.94, 0.1);
-  put(g, cyl(0.14, 0.7, MAT.steel, 16), 0, 0.45, 0.1);
-  put(g, box(0.7, 0.12, 1.1, MAT.darkMetal), 0, 0.1, 0.1);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const w = cyl(0.06, 0.035, MAT.rubber, 10);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, sx * 0.34, 0.05, sz * 0.42);
-  }
-  return g;
-}
-
-export function ecgMachine() {
-  const g = new THREE.Group();
-  put(g, box(0.42, 0.16, 0.36, MAT.plasticWhite), 0, 0.72, 0);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.24), scrMat(vitalsTexture(), 1.0));
-  m.position.set(0, 0.88, 0.19);
-  m.rotation.x = -0.35;
-  g.add(m);
-  put(g, box(0.44, 0.3, 0.06, MAT.plasticGrey), 0, 0.86, 0.16);
-  put(g, box(0.28, 0.02, 0.24, MAT.bedSheet), 0, 0.95, -0.05);
-  put(g, cyl(0.02, 0.72, MAT.chrome, 8), 0, 0.38, 0);
-  for (const s of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, box(0.03, 0.3, 0.03, MAT.chrome), s * 0.2, 0.16, sz * 0.18);
-    const w = cyl(0.05, 0.03, MAT.rubber, 8);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, s * 0.22, 0.05, sz * 0.18);
-  }
-  const cable = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.1, 0.7, 0.18), new THREE.Vector3(0.2, 0.3, 0.2), new THREE.Vector3(0.1, 0.05, 0.1),
-    ]), 12, 0.01, 5),
-    new THREE.MeshStandardMaterial({ color: 0x203038, roughness: 0.8 }),
-  );
-  g.add(cable);
-  return g;
-}
-
-export function ctScanner() {
-  const g = new THREE.Group();
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.85, 0.42, 20, 40),
-    new THREE.MeshStandardMaterial({ color: 0xf2f5f4, roughness: 0.35, metalness: 0.1 }),
-  );
-  ring.rotation.y = Math.PI / 2;
-  ring.position.y = 1.15;
-  ring.castShadow = true;
-  g.add(ring);
-  // bore
-  const bore = new THREE.Mesh(new THREE.CircleGeometry(0.62, 32), new THREE.MeshStandardMaterial({ color: 0x2a363c, roughness: 0.6 }));
-  bore.rotation.y = -Math.PI / 2;
-  bore.position.set(-0.44, 1.15, 0);
-  g.add(bore);
-  put(g, box(2.0, 0.5, 2.3, MAT.plasticWhite), 0, 0.25, 0);
-  put(g, box(0.5, 1.4, 1.6, MAT.plasticGrey), 1.1, 0.9, 0.3);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.28), scrMat(emrTexture(), 0.7));
-  scr.position.set(1.34, 1.35, 0.55);
-  scr.rotation.y = Math.PI / 2;
-  g.add(scr);
-  // patient table
-  put(g, box(0.6, 0.12, 2.4, MAT.plasticWhite), 0, 0.62, 0);
-  put(g, box(0.55, 0.08, 2.2, MAT.bedSheet), 0, 0.71, 0);
-  put(g, box(0.5, 0.5, 0.5, MAT.plasticGrey), 0, 0.32, 0.2);
-  // ceiling gantry light
-  put(g, box(1.6, 0.04, 0.12, MAT.lightPanel), 0, 2.9, 0.9);
-  return g;
-}
-
-export function ultrasound() {
-  const g = new THREE.Group();
-  put(g, box(0.5, 0.75, 0.55, MAT.plasticWhite), 0, 0.45, 0);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), scrMat(emrTexture(), 0.9));
-  m.position.set(0, 1.2, 0.2);
-  m.rotation.x = -0.2;
-  g.add(m);
-  put(g, box(0.44, 0.34, 0.05, MAT.plasticDark), 0, 1.18, 0.18);
-  put(g, box(0.36, 0.04, 0.3, MAT.plasticGrey), 0, 1.0, 0.3);
-  for (const s of [-1, 1]) for (const sz of [-1, 1]) {
-    const w = cyl(0.05, 0.03, MAT.rubber, 10);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, s * 0.24, 0.05, sz * 0.22);
-  }
-  return g;
-}
-
-export function labBench({ w = 2.4, h = 0.9, d = 0.75, equipped = true } = {}) {
-  const g = new THREE.Group();
-  g.name = '检验科 · 落地实验工作台';
-  g.userData.labBench = { width: w, height: h, depth: d };
-  put(g, box(w, 0.05, d, MAT.corian), 0, h, 0);
-  const plinth = .12, underside = h - .025;
-  put(g, box(w - .06, underside - plinth, d - .1, MAT.laminate), 0, (underside + plinth) / 2, 0);
-  put(g, box(w - .12, plinth + .004, d - .16, MAT.plasticDark), 0, (plinth + .004) / 2, 0);
-  for (let i = 0; i < Math.floor(w / 1.2); i++) {
-    put(g, box(0.9, 0.03, 0.02, MAT.darkMetal), -w / 2 + 0.6 + i * 1.2, h - 0.3, d / 2 - 0.05);
-  }
-  if (!equipped) return g;
-  // Bench analyser and sample rack.
-  put(g, cushion(.58, .42, .46, .035, MAT.plasticWhite), w / 2 - .50, h + .21, -.05);
-  put(g, box(.55, .085, .425, MAT.plasticGrey), w / 2 - .50, h + .076, -.05);
-  put(g, box(.50, .025, .399, MAT.darkMetal), w / 2 - .50, h + .321, -.05);
-  const led = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), MAT.screen);
-  led.position.set(w / 2 - 0.5, h + 0.28, d / 2 - 0.27);
-  g.add(led);
-  put(g, sampleTubeRack(), -w / 2 + .49, h + .025, .145);
-  return g;
-}
-
-export function sampleTubeRack() {
-  const g = new THREE.Group();
-  g.name = '样本试管架';
-  put(g, box(.22, .025, .108, MAT.plasticGrey), 0, .0125, 0);
-  put(g, box(.22, .018, .103, MAT.plasticDark), 0, .049, 0);
-  const tubeMaterial = MAT.glass;
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * .040;
-    put(g, cyl(.012, .096, tubeMaterial, 10), x, .064, 0);
-    put(g, cyl(.015, .021, i % 2 ? MAT.blueAccent : MAT.red, 10), x, .112, 0);
-  }
-  return g;
-}
-
-export function analyzer({ h = 1.5 } = {}) {
-  const g = new THREE.Group();
-  put(g, box(0.9, h, 0.62, MAT.plasticWhite), 0, h / 2, 0);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), scrMat(emrTexture(), 0.8));
-  scr.position.set(0, h - 0.28, 0.32);
-  g.add(scr);
-  put(g, box(0.7, 0.06, 0.02, MAT.plasticGrey), 0, 0.7, 0.32);
-  put(g, box(0.8, 0.16, 0.04, MAT.plasticDark), 0, h * 0.45, 0.32);
-  return g;
-}
-
-export function biosafetyCabinet() {
-  const g = new THREE.Group();
-  g.name = '生物安全柜';
-  for (const x of [-.45, .45]) for (const z of [-.28, .28])
-    put(g, cyl(.028, .10, MAT.steel, 16), x, .05, z);
-  put(g, box(1.08, .70, .71, MAT.plasticWhite), 0, .45, 0);
-  put(g, box(1.10, .043, .75, MAT.steel), 0, .827, 0);
-  // The work chamber has real side and back panels. An upper sash leaves
-  // an open reach-in band above the stainless working surface.
-  for (const x of [-.528, .528]) put(g, box(.044, .98, .72, MAT.plasticWhite), x, 1.29, 0);
-  put(g, box(1.012, .98, .029, MAT.steel), 0, 1.29, -.345);
-  put(g, box(1.10, .24, .75, MAT.plasticWhite), 0, 1.88, 0);
-  put(g, box(.96, .02, .065, MAT.lightPanel), 0, 1.748, -.18);
-  for (let i = 0; i < 20; i++) put(g, box(.032, .003, .083, MAT.plasticDark), (i - 9.5) * .047, .850, .302);
-  const sash = new THREE.Mesh(new THREE.PlaneGeometry(1.005, .46), MAT.glass);
-  sash.position.set(0, 1.51, .365);
-  g.add(sash);
-  for (const y of [1.267, 1.753]) put(g, box(1.012, .026, .043, MAT.aluminium), 0, y, .365);
-  put(g, box(.24, .022, .048, MAT.steel), 0, 1.263, .397);
-  for (const x of [-.025, .025]) put(g, box(.006, .11, .025, MAT.steel), x, .45, .369);
-  return finishEquipment(g);
-}
-
-function washBowl(group, x, y, z, radius = .25) {
+export function washBowl(group, x, y, z, radius = .25) {
   const profile = [[.09, -.18], [.18, -.13], [.235, -.04], [.25, .015], [.244, .036],
     [.225, .038], [.212, .015], [.185, -.063], [.12, -.115], [.028, -.13]];
   const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), 48), MAT.plasticWhite);
@@ -1007,22 +234,6 @@ export function linenTrolley() {
   }
   put(g, cyl(0.02, 0.9, MAT.chrome, 8), -0.36, 1.0, 0);
   put(g, box(0.5, 0.02, 0.02, MAT.chrome), -0.12, 1.45, 0);
-  return g;
-}
-
-export function medCart() {
-  const g = new THREE.Group();
-  put(g, box(0.6, 0.08, 0.46, MAT.plasticWhite), 0, 0.82, 0);
-  for (let i = 0; i < 4; i++) {
-    put(g, box(0.56, 0.16, 0.42, i === 0 ? MAT.plasticGrey : MAT.plasticWhite), 0, 0.7 - i * 0.18, 0);
-    put(g, box(0.24, 0.02, 0.02, MAT.darkMetal), 0, 0.66 - i * 0.18, 0.22);
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const w = cyl(0.05, 0.03, MAT.rubber, 8);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, sx * 0.24, 0.05, sz * 0.18);
-  }
-  put(g, box(0.3, 0.05, 0.2, MAT.plasticGrey), 0, 0.88, 0.05);
   return g;
 }
 
@@ -1344,78 +555,6 @@ export function directoryBoard(title, lines) {
   return g;
 }
 
-export function oxygenPanel({ y = 1.35 } = {}) {
-  const g = new THREE.Group();
-  g.name = '床头供气面板';
-  g.userData.oxygenPanel = true;
-  put(g, box(0.5, 0.28, 0.05, MAT.plasticWhite), 0, y, 0);
-  const colors = [MAT.greenAccent, MAT.yellow, MAT.plasticWhite];
-  for (let i = 0; i < 3; i++) {
-    const o = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), colors[i]);
-    o.rotation.x = Math.PI / 2;
-    o.position.set(-0.14 + i * 0.14, y, 0.035);
-    g.add(o);
-  }
-  return g;
-}
-
-export function wheelchair() {
-  const g = new THREE.Group();
-  g.name = '轮椅';
-  const halfTrack = .27, wheelRadius = .29, tire = .028;
-  const rearY = wheelRadius + tire, rearZ = -.075;
-  const casterRadius = .065, casterZ = .33;
-  const rimRadius = wheelRadius - .019;
-
-  put(g, cushion(.44, .06, .44, .018, MAT.fabricBlue), 0, .50, 0);
-  put(g, cushion(.44, .46, .05, .016, MAT.fabricBlue), 0, .74, -.22);
-  const axle = cyl(.014, halfTrack * 2, MAT.steel, 16);
-  axle.name = '轮椅 · 后轮轴';
-  axle.userData.keepSeparate = true;
-  axle.rotation.z = Math.PI / 2;
-  put(g, axle, 0, rearY, rearZ);
-
-  for (const side of [-1, 1]) {
-    const wheelX = side * halfTrack;
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(wheelRadius, tire, 12, 40), MAT.rubber);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rimRadius, .009, 8, 40), MAT.aluminium);
-    for (const ring of [wheel, rim]) {
-      ring.rotation.y = Math.PI / 2;
-      ring.castShadow = true;
-      put(g, ring, wheelX, rearY, rearZ);
-    }
-    const hub = cyl(.033, .046, MAT.steel, 16);
-    hub.rotation.z = Math.PI / 2;
-    put(g, hub, wheelX, rearY, rearZ);
-    // Radial spokes stay in the wheel plane; the axle ends inside the hubs.
-    for (let i = 0; i < 12; i++) {
-      const angle = i * Math.PI / 6;
-      const spoke = cyl(.0035, rimRadius, MAT.aluminium, 6);
-      spoke.rotation.x = angle;
-      put(g, spoke, wheelX, rearY + Math.cos(angle) * rimRadius / 2, rearZ + Math.sin(angle) * rimRadius / 2);
-    }
-
-    const frameX = side * .22;
-    put(g, box(.028, .029, .57, MAT.steel), frameX, .183, .054);
-    put(g, box(.034, .17, .042, MAT.steel), frameX, .254, rearZ);
-    put(g, box(.030, .30, .035, MAT.steel), frameX, .326, .185);
-    put(g, box(.029, .79, .032, MAT.steel), frameX, .577, -.218);
-    put(g, box(.030, .26, .027, MAT.steel), frameX, .56, -.11);
-    put(g, cushion(.058, .033, .34, .010, MAT.plasticDark), frameX, .695, -.018);
-    put(g, box(.038, .034, .13, MAT.rubber), frameX, .966, -.274);
-
-    const caster = cyl(casterRadius, .042, MAT.rubber, 24);
-    caster.rotation.z = Math.PI / 2;
-    put(g, caster, frameX, casterRadius, casterZ);
-    for (const forkSide of [-1, 1])
-      put(g, box(.012, .086, .032, MAT.steel), frameX + forkSide * .027, .102, casterZ);
-    put(g, box(.066, .025, .046, MAT.steel), frameX, .145, casterZ);
-    put(g, box(.031, .05, .035, MAT.steel), frameX, .172, casterZ);
-    put(g, cushion(.125, .025, .14, .006, MAT.plasticDark), side * .163, .178, .335);
-  }
-  return finishEquipment(g);
-}
-
 export function scrubSink(options = {}) { return scrubStation(options); }
 
 export function vanityBank(width, depth, count) {
@@ -1444,24 +583,6 @@ export function vanityBank(width, depth, count) {
   g.add(counter);
   put(g, box(width, .80, .025, MAT.aluminium), 0, 1.36, -depth / 2 + .025);
   put(g, new THREE.Mesh(new THREE.PlaneGeometry(width - .04, .76), MAT.mirror), 0, 1.36, -depth / 2 + .04);
-  return g;
-}
-
-export function crib() {
-  const g = new THREE.Group();
-  put(g, box(0.62, 0.06, 1.0, MAT.plasticWhite), 0, 0.72, 0);
-  put(g, box(0.58, 0.08, 0.94, MAT.bedSheet), 0, 0.8, 0);
-  for (const s of [-1, 1]) {
-    put(g, box(0.05, 0.55, 0.05, MAT.plasticWhite), s * 0.3, 0.95, 0.48);
-    put(g, box(0.05, 0.55, 0.05, MAT.plasticWhite), s * 0.3, 0.95, -0.48);
-    put(g, box(0.04, 0.4, 1.0, MAT.glassFrost), s * 0.3, 1.0, 0);
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    put(g, cyl(0.02, 0.7, MAT.chrome, 8), sx * 0.28, 0.36, sz * 0.45);
-    const w = cyl(0.05, 0.03, MAT.rubber, 8);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, sx * 0.28, 0.06, sz * 0.45);
-  }
   return g;
 }
 
@@ -1596,30 +717,6 @@ export function noticeBoard({ w = 1.6, h = 1.0, title = '院内公告' } = {}) {
   return g;
 }
 
-export function supplyTrolley() {
-  const g = new THREE.Group();
-  g.userData.supplyTrolley = true;
-  put(g, box(0.7, 0.06, 0.5, MAT.plasticWhite), 0, 0.8, 0);
-  put(g, box(0.66, 0.3, 0.46, MAT.plasticGrey), 0, 0.62, 0);
-  // Four continuous posts carry the cabinet and worktop down to the caster
-  // stems. The old centre stub left all four wheels detached from the body.
-  put(g, box(.62, .035, .44, MAT.steel), 0, .23, 0);
-  for (let i = 0; i < 3; i++) put(g, box(0.2, 0.16, 0.3, [MAT.bedSheet, MAT.plasticWhite, MAT.fabricTeal][i]), -0.2 + i * 0.2, 0.9, 0);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const x = sx * .28, z = sz * .20;
-    put(g, cyl(.016, .65, MAT.chrome, 12), x, .465, z);
-    put(g, cyl(.019, .06, MAT.steel, 12), x, .12, z);
-    for (const side of [-1, 1]) put(g, box(.009, .075, .05, MAT.steel), x + side * .024, .08, z);
-    const axle = cyl(.009, .066, MAT.chrome, 10);
-    axle.rotation.z = Math.PI / 2;
-    put(g, axle, x, .05, z);
-    const w = cyl(0.05, 0.03, MAT.rubber, 12);
-    w.rotation.z = Math.PI / 2;
-    put(g, w, x, .05, z);
-  }
-  return g;
-}
-
 export { infusionChair, ivPole } from './infusion-furniture.js';
 
 export { benchRow, benchRowSize } from './waiting-benches.js';
@@ -1651,3 +748,51 @@ export { instrumentWorkCabinet } from './models/furniture/storage/instrument-wor
 export { shelving } from './models/furniture/storage/shelving.js';
 
 export { lockers } from './models/furniture/storage/lockers.js';
+
+export { updateBedsideDisplay } from './render/screens/vitals.js';
+
+export { hospitalBed } from './models/equipment/medical/beds/hospital-bed.js';
+
+export { stretcher } from './models/equipment/medical/beds/stretcher.js';
+
+export { examBed } from './models/equipment/medical/beds/exam-bed.js';
+
+export { dentalChair } from './models/equipment/medical/exam/dental-chair.js';
+
+export { gynecologyBed } from './models/equipment/medical/beds/gynecology-bed.js';
+
+export { clinicalExamChair } from './models/equipment/medical/exam/clinical-exam-chair.js';
+
+export { slitLamp } from './models/equipment/medical/exam/slit-lamp.js';
+
+export { autorefractor } from './models/equipment/medical/exam/autorefractor.js';
+
+export { lensmeter } from './models/equipment/medical/exam/lensmeter.js';
+
+export { entScope } from './models/equipment/medical/exam/ent-scope.js';
+
+export { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';
+
+export { resuscitationPendant } from './models/equipment/medical/suspended/resuscitation-pendant.js';
+
+export { ecgMachine } from './models/equipment/medical/monitoring/ecg-machine.js';
+
+export { ultrasound } from './models/equipment/medical/imaging/ultrasound.js';
+
+export { labBench } from './models/equipment/medical/lab/lab-bench.js';
+
+export { sampleTubeRack } from './models/equipment/medical/lab/sample-tube-rack.js';
+
+export { analyzer } from './models/equipment/medical/lab/analyzer.js';
+
+export { biosafetyCabinet } from './models/equipment/medical/lab/biosafety-cabinet.js';
+
+export { medCart } from './models/equipment/medical/carts/medical-cart.js';
+
+export { oxygenPanel } from './models/equipment/medical/suspended/oxygen-panel.js';
+
+export { wheelchair } from './models/equipment/medical/mobility/wheelchair.js';
+
+export { crib } from './models/equipment/medical/beds/crib.js';
+
+export { supplyTrolley } from './models/equipment/medical/carts/supply-trolley.js';

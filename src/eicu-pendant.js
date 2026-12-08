@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT, signMaterial } from './materials.js';
 import { component, cylinder, finishEquipment, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
-import { patientMonitor } from './props.js';
+import { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';
 import { ventilator } from './surgical-equipment.js';
 
 export function eicuPendant(ceiling, number) {

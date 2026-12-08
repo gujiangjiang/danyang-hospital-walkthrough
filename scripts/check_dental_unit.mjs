@@ -2,7 +2,7 @@
 // A nominal chair rectangle used to leave its side console outside collision.
 export async function checkDentalUnit(h, THREE, { inPolygon, boundaryDistanceSq }) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const { dentalChair } = await import('/src/props.js');
+  const { dentalChair } = await import('/src/models/equipment/medical/exam/dental-chair.js');
   const { group, collision, floor } = h.built[0];
   const name = '急诊口腔科 · 口腔综合治疗椅';
   const installed = group.getObjectByName(name);

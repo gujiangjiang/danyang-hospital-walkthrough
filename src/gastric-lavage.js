@@ -4,7 +4,9 @@ import { finish } from './finishes.js';
 import { surface } from './geometry.js';
 import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';
-import { examBed, oxygenPanel, sinkUnit } from './props.js';
+import { examBed } from './models/equipment/medical/beds/exam-bed.js';
+import { oxygenPanel } from './models/equipment/medical/suspended/oxygen-panel.js';
+import { sinkUnit } from './props.js';
 
 export function gastricLavageRoom(floor) {
   return floor.id === 1 ? floor.districts.find(room => room.sourceLabel === '洗胃') : null;

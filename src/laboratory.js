@@ -4,7 +4,11 @@ import { cylinder, finishEquipment, panelMaterial, rounded, screen, tube } from 
 import { canvasTex, MAT } from './materials.js';
 import { finish, sign } from './finishes.js';
 import { placePhone } from './office-devices.js';
-import { analyzer, biosafetyCabinet, handWashBasin, labBench, sampleTubeRack, selfKiosk } from './props.js';
+import { analyzer } from './models/equipment/medical/lab/analyzer.js';
+import { biosafetyCabinet } from './models/equipment/medical/lab/biosafety-cabinet.js';
+import { handWashBasin, selfKiosk } from './props.js';
+import { labBench } from './models/equipment/medical/lab/lab-bench.js';
+import { sampleTubeRack } from './models/equipment/medical/lab/sample-tube-rack.js';
 import { benchRow, benchRowSize } from './waiting-benches.js';
 import { computer } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
