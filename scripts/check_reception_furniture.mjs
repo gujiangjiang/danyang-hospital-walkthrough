@@ -2,8 +2,8 @@ import { wheelchair } from '../src/models/equipment/medical/mobility/wheelchair.
 import { finish } from '../src/render/materials/finishes.js';
 import { MAT } from '../src/render/materials/palette.js';
 import { ceilingFittings, ceilingZoneAt } from '../src/building/ceilings/layout.js';
-import { rectangle } from '../src/geometry.js';
-import { footprintsOverlap } from '../src/clearance.js';
+import { rectangle } from '../src/scene/spatial/polygons.js';
+import { footprintsOverlap } from '../src/scene/spatial/opening-clearance.js';
 
 export function checkReceptionFurniture(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };

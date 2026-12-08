@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { block, cylinder, finishEquipment, rounded } from '../../clinical-models.js';
-import { reusableModel } from '../../resources.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
+import { cylinder, rounded } from '../../render/geometry/component-primitives.js';
+import { finishEquipment } from '../../render/geometry/finish-model.js';
+import { reusableModel } from '../../render/resources.js';
 
 const ceramic = new THREE.MeshStandardMaterial({ color: 0xf7f8f5, roughness: .24 });
 const seatPlastic = new THREE.MeshStandardMaterial({ color: 0xf9faf7, roughness: .40 });

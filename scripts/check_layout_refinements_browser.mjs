@@ -58,7 +58,7 @@ for (const mobile of [false, true]) {
     const full = await browser.evaluate(`(async () => {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
       window.__layoutThree = T;
-      const { inPolygon } = await import('/src/geometry.js');
+      const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
       const { RESTROOMS, restroomAtDoor } = await import('/src/restrooms.js');
       const { checkChangingRooms } = await import('/scripts/check_changing_rooms.mjs');
       const { checkCareSpaces } = await import('/scripts/check_care_spaces.mjs');

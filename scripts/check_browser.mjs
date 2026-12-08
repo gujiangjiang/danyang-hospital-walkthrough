@@ -468,7 +468,7 @@ try {
   const roomCatalog = await evaluate('window.__hospital.built.map(b=>({floor:b.floor.id,groups:b.floor.viewGroups,views:b.floor.views}))');
   const reviewRoutes = await evaluate(`(async()=>{
     const {planReviewRoutes,REVIEW_VIEWS}=await import('/scripts/review-viewpoints.mjs');
-    const {inPolygon}=await import('/src/geometry.js');
+    const {inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs');
     return planReviewRoutes(window.__hospital,REVIEW_VIEWS,inPolygon);
   })()`);
   const iconContract = await evaluate(`import('/src/icons.js').then(({ICON_NAMES})=>({
@@ -646,8 +646,8 @@ try {
   console.error('Checking installed scene, clinical/care suites, critical beds and room directory.');
   const scene = await evaluate(`(async()=>{
     const h=window.__hospital;
-    const {rectangle,wallContinuity,inPolygon,boundaryDistanceSq}=await import('/src/geometry.js');
-    const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/clearance.js');
+    const {rectangle,wallContinuity,inPolygon,boundaryDistanceSq}=await import('/scripts/checks/shared/scene-geometry.mjs');
+    const {footprintsOverlap,blocksOpening,openingClearances}=await import('/src/scene/spatial/opening-clearance.js');
     const {fireCabinetMounts}=await import('/src/wall-fixtures.js');
     const assert=(ok,message)=>{if(!ok)throw new Error(message)};
     let fixtures=0,boards=0,doors=0,departmentDisplays=0;
@@ -957,7 +957,7 @@ try {
   const screenshots = [await capture('ward-fire-clearance')];
   const checkFacadeAndStairs = () => evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const geometry=await import('/src/geometry.js');
+    const geometry=await import('/scripts/checks/shared/scene-geometry.mjs');
     const {polygonEdges,facadeSegments,inPolygon}=geometry;
     const {default:stairs}=await import('/src/stairs.json');
     const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
@@ -1425,7 +1425,7 @@ try {
   scene.mobileCareSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
     const {currentRoom}=await import('/src/plan.js');
-    const {inPolygon}=await import('/src/geometry.js'),{footprintsOverlap}=await import('/src/clearance.js');
+    const {inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs'),{footprintsOverlap}=await import('/src/scene/spatial/opening-clearance.js');
     const {shaftAtDoor}=await import('/src/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/duty-room-layouts.json')).json();
     const privateRestrooms=await (await fetch('/src/private-restrooms.json')).json();
@@ -1487,7 +1487,7 @@ try {
   await evaluate('window.__hospital.go(1,7.98,16.1,7.98,8.6,0,.13)');await frames();screenshots.push(await capture('mobile-pharmacy-gynaecology-signs'));
   const mobileDentalUnit = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const geometry=await import('/src/geometry.js');
+    const geometry=await import('/scripts/checks/shared/scene-geometry.mjs');
     const result=await (${checkDentalUnit.toString()})(h,THREE,geometry);
     const v=h.built[0].floor.views.find(v=>v.name==='急诊口腔科');
     h.go(1,v.x,v.z,v.lookX,v.lookZ,undefined,v.pitch);return result;

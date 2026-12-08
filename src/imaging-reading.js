@@ -4,8 +4,9 @@ import { computer } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
 import { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
 import { dutyBed } from './staff-furniture.js';
-import { clinicalCollision, finishEquipment } from './clinical-models.js';
-import { inPolygon } from './geometry.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { inPolygon } from './scene/spatial/polygons.js';
 import { placePhone, placePrinter } from './office-devices.js';
 
 export const imagingReadingLayout = (floor, poly) => poly && layouts.find(p =>

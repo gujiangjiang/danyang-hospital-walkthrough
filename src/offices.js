@@ -5,7 +5,7 @@ import { officeChair } from './models/furniture/seating/office-chair.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';
 import { sideChair } from './models/furniture/seating/side-chair.js';
 import { multifunctionPrinter } from './models/equipment/office/multifunction-printer.js';
-import { finishEquipment } from './clinical-models.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { placePhone } from './office-devices.js';
 
 export function furnishOffices(rig, floor) {

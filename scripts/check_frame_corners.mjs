@@ -3,7 +3,7 @@ import ward from '../src/ward-structure.json';
 // Probe the actual batched surfaces, including the outer half of each jamb.
 // Mid-span reveal checks cannot detect a short cap or two coplanar corner faces.
 export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
-  const { span } = await import('../src/geometry.js');
+  const { span } = await import('./checks/shared/scene-geometry.mjs');
   const { clinicalOpening } = await import('../src/clinical-layout.js');
   const { doorDesign, doorRoom } = await import('../src/doors.js');
   const { finish } = await import('../src/render/materials/finishes.js');

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, inPolygon, polygonEdges, rectangle, span } from './geometry.js';
-import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
-import { finishEquipment, rounded } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { inPolygon, polygonEdges, rectangle, span } from './scene/spatial/polygons.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from './scene/spatial/opening-clearance.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { rounded } from './render/geometry/component-primitives.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
-import { WeakCache } from './resources.js';
+import { WeakCache } from './render/resources.js';
 import { WARD_ROOMS } from './ward-layout.js';
 
 const font = '"PingFang SC", "Microsoft YaHei", sans-serif';

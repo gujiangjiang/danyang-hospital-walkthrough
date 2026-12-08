@@ -1,4 +1,5 @@
-import { clinicalCollision, finishEquipment } from './clinical-models.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { infusionChair, ivPole } from './infusion-furniture.js';
 
 export function furnishInfusion(rig, floor) {

@@ -25,7 +25,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(new URL('?scene=full', origin).href);
     const full = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-      const geometry=await import('/src/geometry.js');
+      const geometry=await import('/scripts/checks/shared/scene-geometry.mjs');
       const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/check_facade.mjs');
       const {checkPhotoFacade}=await import('/scripts/check_photo_facade.mjs');
       const {checkColumnCladding}=await import('/scripts/check_surfaces.mjs');

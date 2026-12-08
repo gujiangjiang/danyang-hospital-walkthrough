@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inPolygon, polygonEdges, rectangle, span } from './geometry.js';
+import { inPolygon, polygonEdges, rectangle, span } from './scene/spatial/polygons.js';
 import { windowProfile } from './window-assemblies.js';
 
 const bounds = polygon => {

@@ -13,7 +13,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(new URL('?scene=full', origin).href);
     const full = await browser.evaluate(`(async () => {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
-      const { inPolygon } = await import('/src/geometry.js');
+      const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
       const { currentRoom } = await import('/src/plan.js');
       const { checkOffices } = await import('/scripts/check_offices.mjs');
       const { checkDutyLayouts } = await import('/scripts/check_duty_layouts.mjs');

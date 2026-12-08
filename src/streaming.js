@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { batch } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
 import { furnishingRig } from './interior.js';
 import { wayfinding } from './wayfinding.js';
-import { SceneResources } from './resources.js';
+import { SceneResources } from './render/resources.js';
 import { buildFloorPhases } from './building.js';
 import { lobbyVisibleFrom, visibleThroughLobbyWindow } from './lobby-enclosure.js';
 import { WindowVisibility } from './view-visibility.js';

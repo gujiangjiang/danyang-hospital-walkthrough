@@ -21,7 +21,7 @@ try {
     const { checkLobbyDetails } = await import('/scripts/check_lobby_details.mjs');
     const shell = checkClinicalShell(h, THREE), operating = checkOperatingRoom(h, THREE);
     const dsa = checkDsaSuite(h, THREE), fittings = checkDsaFittings(h, THREE);
-    const lobby = checkLobbyDetails(h, THREE, await import('/src/geometry.js'));
+    const lobby = checkLobbyDetails(h, THREE, await import('/scripts/checks/shared/scene-geometry.mjs'));
     return { shell, operating, dsa, fittings, lobby };
   })()`);
   console.log(JSON.stringify({ clinical }, null, 2));

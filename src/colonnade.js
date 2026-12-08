@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { finish } from './render/materials/finishes.js';
-import { batch, block, onSpan, prism, span } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block, onSpan, prism } from './render/geometry/mesh-primitives.js';
+import { span } from './scene/spatial/polygons.js';
 
 // The roof is open between beams. This assembly lives with each floor shell
 // so distant, active and rebuilt streaming shells have the same silhouette.

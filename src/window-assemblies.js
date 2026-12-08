@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { finish } from './render/materials/finishes.js';
-import { block, onSpan, pane, span } from './geometry.js';
+import { block, onSpan, pane } from './render/geometry/mesh-primitives.js';
+import { span } from './scene/spatial/polygons.js';
 import { clinicalOpening } from './clinical-layout.js';
 import { lobbyWindowReveal } from './lobby-enclosure.js';
 

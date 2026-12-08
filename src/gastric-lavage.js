@@ -1,8 +1,13 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
-import { surface } from './geometry.js';
-import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
+import { surface } from './render/geometry/mesh-primitives.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { cylinder, rounded, tube } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { screen } from './models/displays/equipment-screen.js';
+import { wheels } from './models/equipment/mobility/caster-base.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';
 import { examBed } from './models/equipment/medical/beds/exam-bed.js';
 import { oxygenPanel } from './models/equipment/medical/suspended/oxygen-panel.js';

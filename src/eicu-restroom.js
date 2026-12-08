@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, rectangle } from './geometry.js';
-import { finishEquipment, cylinder, tube } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { rectangle } from './scene/spatial/polygons.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, tube } from './render/geometry/component-primitives.js';
 
 // 建筑16 PM-成品隔断9736–9751：原结构房间内的成品隔间。
 // 隔间门按完全敞开姿态展示，碰撞跟随实物；外侧原M1023门保留交互。

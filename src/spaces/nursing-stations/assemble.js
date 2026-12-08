@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { block, rectangle } from '../../geometry.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
+import { rectangle } from '../../scene/spatial/polygons.js';
 import { sign } from '../../models/signage/framed-sign.js';
-import { finishEquipment } from '../../clinical-models.js';
+import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { computer } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { placePhone, placePrinter } from '../../office-devices.js';

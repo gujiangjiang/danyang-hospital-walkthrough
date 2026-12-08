@@ -1,4 +1,4 @@
-import { inPolygon, polygonEdges, rectangle, span } from './geometry.js';
+import { inPolygon, polygonEdges, rectangle, span } from './scene/spatial/polygons.js';
 
 const surfaces = new WeakMap();
 // Existing preview paving must support both the distant collision envelope

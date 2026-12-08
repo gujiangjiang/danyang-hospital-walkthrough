@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { batch, block, CollisionMap, rectangle } from '../src/geometry.js';
-import { reusableModel, SceneResources, WeakCache } from '../src/resources.js';
+import { batch } from '../src/render/geometry/batch.js';
+import { block } from '../src/render/geometry/mesh-primitives.js';
+import { CollisionMap } from '../src/scene/spatial/collision-map.js';
+import { rectangle } from '../src/scene/spatial/polygons.js';
+import { reusableModel, SceneResources, WeakCache } from '../src/render/resources.js';
 
 const material = new THREE.MeshBasicMaterial();
 const first = reusableModel('test-isolated-template', () => {

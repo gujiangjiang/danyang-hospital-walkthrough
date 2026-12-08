@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, inPolygon, rectangle } from './geometry.js';
-import { cylinder, finishEquipment, rounded, tube } from './clinical-models.js';
-import { reusableModel } from './resources.js';
-import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { inPolygon, rectangle } from './scene/spatial/polygons.js';
+import { cylinder, rounded, tube } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { reusableModel } from './render/resources.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from './scene/spatial/opening-clearance.js';
 import { wardBedRows } from './ward-layout.js';
 
 const blue = new THREE.MeshStandardMaterial({ color: 0x258ac0, roughness: .36 });

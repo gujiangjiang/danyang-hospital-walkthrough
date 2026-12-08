@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, clinicalCollision, cylinder, finishEquipment } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { cylinder } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { installClinicalInsets } from './clinical-insets.js';
 import { anesthesiaWorkstation, emergencyCart, mayoTray, medicalPendant, mobileCArm,
   segmentedOperatingTable, suctionBottles, tourniquetUnit, ventilator } from './surgical-equipment.js';

@@ -8,7 +8,7 @@ const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
 const inspect = `(async () => {
   const { updateWallClocks, wallClock } = await import('/src/wall-clocks.js');
-  const { batch } = await import('/src/geometry.js');
+  const { batch } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const THREE = await import('/node_modules/three/build/three.module.js');
   const h = window.__hospital, installed = [];
   h.scene.traverse(object => { if (object.userData.wallClock) installed.push(object); });

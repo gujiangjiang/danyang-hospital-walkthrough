@@ -11,7 +11,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(new URL('?scene=full', origin).href);
     const full = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-      const geometry=await import('/src/geometry.js'),stairs=await fetch('/src/stairs.json').then(r=>r.json());
+      const geometry=await import('/scripts/checks/shared/scene-geometry.mjs'),stairs=await fetch('/src/stairs.json').then(r=>r.json());
       const {checkStairEndEnclosures}=await import('/scripts/check_stair_end_enclosures.mjs');
       const {checkStairEnclosures}=await import('/scripts/check_stair_enclosures.mjs');
       const {checkLandingEnclosureJoints,checkStairTravel}=await import('/scripts/check_stair_travel.mjs');

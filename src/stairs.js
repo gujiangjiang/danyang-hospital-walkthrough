@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import stairwells from './stairs.json';
-import { batch, block, distanceToSegmentSq, inPolygon, prism, surface } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block, prism, surface } from './render/geometry/mesh-primitives.js';
+import { distanceToSegmentSq, inPolygon } from './scene/spatial/polygons.js';
 import { finish } from './render/materials/finishes.js';
 import { sign } from './models/signage/framed-sign.js';
 import { MAT } from './render/materials/palette.js';

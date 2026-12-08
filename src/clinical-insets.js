@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { clinicalLayout } from './clinical-layout.js';
 import { clinicalInset, warmingCabinet } from './clinical-wall.js';
-import { clinicalCollision, finishEquipment } from './clinical-models.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 
 export function installClinicalInsets(rig, floor, id) {
   const group = new THREE.Group(), specs = clinicalLayout(floor, id), dsa = id === 'dsa';

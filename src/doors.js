@@ -3,7 +3,8 @@ import { canvasTex } from './render/materials/canvas-texture.js';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
 import { sign } from './models/signage/framed-sign.js';
-import { block, inPolygon, pane } from './geometry.js';
+import { block, pane } from './render/geometry/mesh-primitives.js';
+import { inPolygon } from './scene/spatial/polygons.js';
 import { shaftAtDoor } from './service-shafts.js';
 import { WARD_ROOMS } from './ward-layout.js';
 

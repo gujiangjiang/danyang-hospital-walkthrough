@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, boundaryDistanceSq, inPolygon, rectangle, span } from './geometry.js';
-import { cylinder, finishEquipment } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { boundaryDistanceSq, inPolygon, rectangle, span } from './scene/spatial/polygons.js';
+import { cylinder } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 
 // Architectural shaft openings keep their CAD geometry and original leaf count.
 // Match the cell on either side of the opening before assigning a neighbouring room.

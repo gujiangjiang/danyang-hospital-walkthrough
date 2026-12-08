@@ -1,7 +1,13 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, component, cylinder, link, panelMaterial, pivot, rounded, screen, tube, wheels } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { component } from './render/geometry/finish-model.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { pivot } from './models/equipment/medical/suspended/pivot.js';
+import { screen } from './models/displays/equipment-screen.js';
+import { wheels } from './models/equipment/mobility/caster-base.js';
 
 let vitals;
 export function surgicalVitalsMaterial() {

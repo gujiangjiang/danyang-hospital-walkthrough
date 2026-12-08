@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { canvasTex } from './render/materials/canvas-texture.js';
 import { drawIcon } from './icons.js';
-import { WeakCache } from './resources.js';
+import { WeakCache } from './render/resources.js';
 
 export const FLOOR_COLORS = { teal: '#007f8b', green: '#499842', red: '#bd3546' };
 // Match the reference clinic card's 1.29 × 1.30 m body, reserving the same

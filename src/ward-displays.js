@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, inPolygon, rectangle } from './geometry.js';
-import { finishEquipment, rounded } from './clinical-models.js';
-import { WeakCache } from './resources.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { inPolygon, rectangle } from './scene/spatial/polygons.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { rounded } from './render/geometry/component-primitives.js';
+import { WeakCache } from './render/resources.js';
 
 const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
 const materials = new WeakCache();

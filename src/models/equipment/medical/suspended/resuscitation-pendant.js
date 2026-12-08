@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
 import { signMaterial } from '../../../../render/screens/label-texture.js';
-import { component, finishEquipment, link } from '../../../../clinical-models.js';
+import { component, finishEquipment } from '../../../../render/geometry/finish-model.js';
+import { link } from '../../../../render/geometry/component-primitives.js';
 import { ventilator } from '../../../../surgical-equipment.js';
 import { put, box, cushion, cyl } from '../../../../render/geometry/model-parts.js';
 import { patientMonitor } from '../monitoring/patient-monitor.js';

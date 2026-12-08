@@ -8,7 +8,7 @@ const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
 const inspect = `(async () => {
   const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
-  const { inPolygon } = await import('/src/geometry.js');
+  const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkSuiteSupport } = await import('/scripts/check_suite_support.mjs');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const { checkClinicalClocks, checkClinicalClockLoop } = await import('/scripts/check_clinical_clocks.mjs');

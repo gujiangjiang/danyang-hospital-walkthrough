@@ -1,5 +1,5 @@
-import { finishEquipment } from './clinical-models.js';
-import { span } from './geometry.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { span } from './scene/spatial/polygons.js';
 import { lockers } from './models/furniture/storage/lockers.js';
 
 // 建筑14 FF-活动家具11584–11621：南、东两排，入口位于西南角。

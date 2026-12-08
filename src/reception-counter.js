@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { sign } from './models/signage/framed-sign.js';
-import { prism, block } from './geometry.js';
-import { finishEquipment, rounded } from './clinical-models.js';
+import { prism, block } from './render/geometry/mesh-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { rounded } from './render/geometry/component-primitives.js';
 
 // Match the nurse stations' eased height transition, with level service areas
 // at both ends. The narrow slices keep the real cap and fascia on that curve.

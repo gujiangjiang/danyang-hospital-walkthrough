@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
-import { rounded } from '../../clinical-models.js';
+import { rounded } from '../../render/geometry/component-primitives.js';
 
 export function nursingDisplay(width, material) {
   const display = new THREE.Group();

@@ -11,7 +11,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(origin);
     const phases = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-      const geometry=await import('/src/geometry.js');
+      const geometry=await import('/scripts/checks/shared/scene-geometry.mjs');
       const {checkLobbyEnclosures}=await import('/scripts/check_lobby_enclosures.mjs');
       const {checkLobbyDetails}=await import('/scripts/check_lobby_details.mjs');
       const run=()=>({enclosures:checkLobbyEnclosures(h,THREE,geometry),details:checkLobbyDetails(h,THREE,geometry)}), results={};

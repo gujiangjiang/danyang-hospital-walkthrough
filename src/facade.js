@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { towerFacadeMaterials } from './render/materials/exterior/tower-facade.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { batch, block, CollisionMap, onSpan, pane, prism, span } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block, onSpan, pane, prism } from './render/geometry/mesh-primitives.js';
+import { CollisionMap } from './scene/spatial/collision-map.js';
+import { span } from './scene/spatial/polygons.js';
 import { BASEMENT, FLOORS, STOREY, floorElevation, floorLabel } from './plan.js';
 import ward from './ward-structure.json';
 

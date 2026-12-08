@@ -1,7 +1,7 @@
 import layouts from './ward-storage.json';
 import { patientHeadWall } from './bed-layout.js';
 import { headwallFacesWindow } from './bed-headwall.js';
-import { finishEquipment } from './clinical-models.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { staffWardrobe } from './models/furniture/storage/staff-wardrobe.js';
 
 export function wardStorageBounds(room) {

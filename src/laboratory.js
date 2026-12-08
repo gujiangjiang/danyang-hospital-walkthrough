@@ -1,6 +1,10 @@
 import * as THREE from 'three';
-import { block, pane, rectangle, span } from './geometry.js';
-import { cylinder, finishEquipment, panelMaterial, rounded, screen, tube } from './clinical-models.js';
+import { block, pane } from './render/geometry/mesh-primitives.js';
+import { rectangle, span } from './scene/spatial/polygons.js';
+import { cylinder, rounded, tube } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { screen } from './models/displays/equipment-screen.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
@@ -15,7 +19,7 @@ import { sampleTubeRack } from './models/equipment/medical/lab/sample-tube-rack.
 import { benchRow, benchRowSize } from './waiting-benches.js';
 import { computer } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
-import { reusableModel } from './resources.js';
+import { reusableModel } from './render/resources.js';
 
 const EAST = Math.PI / 2, WEST = -EAST;
 const COUNTER = .80, GLASS_BOTTOM = 1.36, HEAD = 2.36;

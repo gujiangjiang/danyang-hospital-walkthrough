@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { batch, block, pane, rectangle } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block, pane } from './render/geometry/mesh-primitives.js';
+import { rectangle } from './scene/spatial/polygons.js';
 import { desk } from './models/furniture/desks/office-desk.js';
 import { computer as computerModel } from './models/equipment/office/computer.js';
 import { officeChair } from './models/furniture/seating/office-chair.js';
 import { supplyTrolley } from './models/equipment/medical/carts/supply-trolley.js';
-import { clinicalCollision } from './clinical-models.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
 import { anesthesiaWorkstation } from './surgical-equipment.js';
 import { furnishDsaFittings } from './dsa-fittings.js';
 

@@ -1,5 +1,6 @@
-import { inPolygon } from './geometry.js';
-import { clinicalCollision, finishEquipment } from './clinical-models.js';
+import { inPolygon } from './scene/spatial/polygons.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { supportFactories, supportSizes } from './support-room-props.js';
 import layouts from './service-room-layouts.json';
 

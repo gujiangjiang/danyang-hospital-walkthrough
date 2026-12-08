@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
-import { block, prism } from '../../../geometry.js';
+import { block, prism } from '../../../render/geometry/mesh-primitives.js';
 import { finish } from '../../../render/materials/finishes.js';
-import { counterCorner, rounded } from '../../../clinical-models.js';
+import { counterCorner } from './rounded-outline.js';
+import { rounded } from '../../../render/geometry/component-primitives.js';
 
 export const NURSE_STATION_WORKTOP = .76;
 const HIGH_TOP = .99;

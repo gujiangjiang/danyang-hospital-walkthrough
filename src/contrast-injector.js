@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, component, cylinder, finishEquipment, link, pivot, rounded, screen, tube } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { pivot } from './models/equipment/medical/suspended/pivot.js';
+import { screen } from './models/displays/equipment-screen.js';
 
 function injectorDisplay(width, height) {
   const map = canvasTex(width, height, (g, w, h) => {

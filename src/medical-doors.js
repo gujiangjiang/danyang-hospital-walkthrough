@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
 import { sign } from './models/signage/framed-sign.js';
-import { block, polygonEdges, span } from './geometry.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { polygonEdges, span } from './scene/spatial/polygons.js';
 import { clinicalOpening } from './clinical-layout.js';
 
 // User-requested fit-out on 建筑14/15's existing jambs. Keep the extracted CAD

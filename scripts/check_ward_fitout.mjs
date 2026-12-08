@@ -1,7 +1,7 @@
 export async function checkWardStorage(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { inPolygon, rectangle } = await import('/src/geometry.js');
-  const { blocksOpening, openingClearances } = await import('/src/clearance.js');
+  const { inPolygon, rectangle } = await import('/scripts/checks/shared/scene-geometry.mjs');
+  const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const { WARD_ROOMS, wardBedRows } = await import('/src/ward-layout.js');
   const layouts = (await import('/src/ward-storage.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
@@ -85,8 +85,8 @@ export async function checkWardStorage(h) {
 
 export async function checkWardBathrooms(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { inPolygon, rectangle, span } = await import('/src/geometry.js');
-  const { blocksOpening, openingClearances } = await import('/src/clearance.js');
+  const { inPolygon, rectangle, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
+  const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const { WARD_ROOMS } = await import('/src/ward-layout.js');
   const layouts = (await import('/src/spaces/ward/patient-bathroom/layout.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
@@ -219,7 +219,7 @@ export async function checkWardBathrooms(h) {
 
 export async function checkSeatedToilets(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { inPolygon } = await import('/src/geometry.js');
+  const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkPrivateRestrooms } = await import('/scripts/check_private_restrooms.mjs');
   const layouts = (await import('/src/private-restrooms.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
@@ -260,7 +260,7 @@ export async function checkSeatedToilets(h) {
 
 export async function checkWardBalconies(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { inPolygon, span } = await import('/src/geometry.js');
+  const { inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], result = { panes: 0, rays: 0, entries: 0 };
   const balconies = world.floor.windows.filter(w => w.evidence?.includes('MLC1 阳台门联固定玻璃'));
@@ -343,7 +343,7 @@ export async function checkWardSupportSigns(h) {
 
 export async function checkGlazedDoorAudit(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { span } = await import('/src/geometry.js');
+  const { span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const result = [];
   h.scene.updateMatrixWorld(true);
@@ -369,7 +369,7 @@ export async function checkGlazedDoorAudit(h) {
 
 export async function checkWardAnteGlazing(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { span } = await import('/src/geometry.js');
+  const { span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2];
   const result = { panes: 0, sightlines: 0, collisions: 0, glazedDoors: 0, doorSightlines: 0, doorModes: 0, walkingSamples: 0 };
@@ -454,7 +454,7 @@ export async function checkWardAnteGlazing(h) {
 
 export async function checkWardRoomStreaming(h) {
   const { WARD_ROOMS } = await import('/src/ward-layout.js');
-  const { inPolygon, span } = await import('/src/geometry.js');
+  const { inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const storage = (await import('/src/ward-storage.json')).default;
   const assert = (ok, text) => { if (!ok) throw Error(text); };
   const world = h.built[2], result = [];
@@ -485,7 +485,7 @@ export async function checkWardRoomStreaming(h) {
 }
 
 export async function checkWardBathroomTravel(h) {
-  const { inPolygon, span } = await import('/src/geometry.js');
+  const { inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const layouts = (await import('/src/spaces/ward/patient-bathroom/layout.json')).default;
   const result = { routes: 0, modes: 2, crossings: 0, steps: 0 };
   try {

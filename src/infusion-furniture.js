@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, component, cylinder, finishEquipment, link, rounded, tube } from './clinical-models.js';
-import { reusableModel } from './resources.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { reusableModel } from './render/resources.js';
 
 const upholstery = new THREE.MeshStandardMaterial({ color: 0x315f79, roughness: .72 });
 const softBlue = new THREE.MeshStandardMaterial({ color: 0x6d9eaf, roughness: .74 });

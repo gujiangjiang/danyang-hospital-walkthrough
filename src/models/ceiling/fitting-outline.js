@@ -1,4 +1,4 @@
-import { rectangle } from '../../geometry.js';
+import { rectangle } from '../../scene/spatial/polygons.js';
 
 function circle(x, z, diameter) {
   return Array.from({ length: 24 }, (_, i) => {

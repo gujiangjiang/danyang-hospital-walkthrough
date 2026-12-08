@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, clinicalCollision, component, cylinder, finishEquipment, panelMaterial,
-  rounded, screen, tube } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, rounded, tube } from './render/geometry/component-primitives.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { screen } from './models/displays/equipment-screen.js';
 
 const trim = new THREE.MeshStandardMaterial({ color: 0x769bb5, roughness: .42 });
 const carbon = new THREE.MeshStandardMaterial({ color: 0x333d4a, roughness: .31 });

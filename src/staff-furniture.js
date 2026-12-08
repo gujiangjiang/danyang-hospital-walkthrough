@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
-import { block } from './geometry.js';
-import { finishEquipment } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 
 // Shared ordinary rest bed, without patient-bed rails, controls or casters.
 export function dutyBed(width = .884, length = 2.02) {

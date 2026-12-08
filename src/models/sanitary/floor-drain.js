@@ -1,5 +1,5 @@
 import { MAT } from '../../render/materials/palette.js';
-import { block } from '../../geometry.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
 
 export function addSlottedFloorDrain(group, x, y, z) {
   block(group, MAT.steel, x, y, z, .12, .018, .12);

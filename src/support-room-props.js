@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, pane } from './geometry.js';
-import { cylinder, link, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
+import { block, pane } from './render/geometry/mesh-primitives.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { screen } from './models/displays/equipment-screen.js';
+import { wheels } from './models/equipment/mobility/caster-base.js';
 import { sign } from './models/signage/framed-sign.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';
 

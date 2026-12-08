@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { block, inPolygon, polygonEdges, span } from './geometry.js';
-import { cylinder, finishEquipment, rounded } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { inPolygon, polygonEdges, span } from './scene/spatial/polygons.js';
+import { cylinder, rounded } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { patientHeadWall } from './bed-layout.js';
-import { reusableModel, WeakCache } from './resources.js';
+import { reusableModel, WeakCache } from './render/resources.js';
 
 const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
 const labels = new WeakCache();

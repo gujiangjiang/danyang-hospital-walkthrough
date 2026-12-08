@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { drawIcon } from '../../icons.js';
-import { WeakCache } from '../../resources.js';
+import { WeakCache } from '../resources.js';
 import { canvasTex } from '../materials/canvas-texture.js';
 
 const signCache = new WeakCache();

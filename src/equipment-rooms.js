@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, boundaryDistanceSq, inPolygon, rectangle } from './geometry.js';
-import { cylinder, finishEquipment } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { boundaryDistanceSq, inPolygon, rectangle } from './scene/spatial/polygons.js';
+import { cylinder } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { sign } from './models/signage/framed-sign.js';
-import { footprintsOverlap } from './clearance.js';
+import { footprintsOverlap } from './scene/spatial/opening-clearance.js';
 
 const paint = new THREE.MeshStandardMaterial({ color: 0x879d9b, roughness: .65, metalness: .26 });
 const insulation = new THREE.MeshStandardMaterial({ color: 0xa7aa9e, roughness: .95 });

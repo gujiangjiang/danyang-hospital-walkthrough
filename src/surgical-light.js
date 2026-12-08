@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, component, cylinder, finishEquipment, link, panelMaterial, pivot, rounded, screen, tube } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { pivot } from './models/equipment/medical/suspended/pivot.js';
+import { screen } from './models/displays/equipment-screen.js';
 
 function flower(scale = 1) {
   const shape = new THREE.Shape();

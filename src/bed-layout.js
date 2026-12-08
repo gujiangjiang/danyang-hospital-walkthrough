@@ -1,4 +1,4 @@
-import { polygonEdges, rectangle, span } from './geometry.js';
+import { polygonEdges, rectangle, span } from './scene/spatial/polygons.js';
 
 // Patient beds use local -Z as the head end. Measure against actual CAD
 // wall/column faces, including masonry beneath windows, rather than assuming

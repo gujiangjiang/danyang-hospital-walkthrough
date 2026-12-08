@@ -6,7 +6,7 @@
 
 全楼22组 `staffWardrobe` 共用同一套浅色方案：暖白哑光主门、浅灰米色柜体、雾绿顶柜、铝色细拉手及内退浅灰绿踢脚。替换整面橙棕重木纹，门缝收窄至5毫米，保持原柜宽、柜高、进深、位置与房间通行范围。
 
-通高柜保留450毫米顶柜；较矮收纳柜只使用暖白主门。急诊值班室围绕原结构柱的三段不同进深保持不变，所有柜门仍位于同一平面。模型在 `src/props.js`，专用材质在 `src/materials.js`。
+通高柜保留450毫米顶柜；较矮收纳柜只使用暖白主门。急诊值班室围绕原结构柱的三段不同进深保持不变，所有柜门仍位于同一平面。模型见 [staff-wardrobe.js](../src/models/furniture/storage/staff-wardrobe.js)，专用材质见 [palette.js](../src/render/materials/palette.js)。
 
 ![二层急诊值班室的暖白与雾绿衣柜](interior-fittings/wardrobe-desktop-emergency-duty.webp)
 

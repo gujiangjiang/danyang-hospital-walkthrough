@@ -1,6 +1,6 @@
 import layouts from './private-restrooms.json';
 import { squatToilet } from './models/sanitary/squat-toilet.js';
-import { finishEquipment } from './clinical-models.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { SEATED_TOILET_SIZE, seatedToilet } from './models/sanitary/seated-toilet.js';
 
 export function furnishPrivateRestrooms(rig, floor) {

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { inPolygon, onSpan, polygonEdges, span } from '../../geometry.js';
-import { finishEquipment } from '../../clinical-models.js';
+import { inPolygon, polygonEdges, span } from '../../scene/spatial/polygons.js';
+import { onSpan } from '../../render/geometry/mesh-primitives.js';
+import { finishEquipment } from '../../render/geometry/finish-model.js';
 
 export function addWallTileRun(group, edge, bottom, top) {
   return onSpan(group, MAT.wallTile, edge, bottom, top, .012);

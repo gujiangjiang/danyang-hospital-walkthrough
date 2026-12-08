@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
-import { finishEquipment } from '../../../clinical-models.js';
+import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
 
 // Same base, left-hand receiver and display as the original cashier telephone.

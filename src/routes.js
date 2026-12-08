@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { inPolygon, rectangle, span, surface } from './geometry.js';
-import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
+import { inPolygon, rectangle, span } from './scene/spatial/polygons.js';
+import { surface } from './render/geometry/mesh-primitives.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from './scene/spatial/opening-clearance.js';
 import { floorDecalMaterial, FLOOR_OVERVIEW_SIZE } from './floor-decals.js';
 
 const N = 0, S = Math.PI, E = -Math.PI / 2, W = Math.PI / 2;

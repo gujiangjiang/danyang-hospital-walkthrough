@@ -1,4 +1,4 @@
-import { rectangle, span } from './geometry.js';
+import { rectangle, span } from './polygons.js';
 
 // Convex footprints, including rotated and off-centre equipment. Checking
 // centres alone misses a bed end or the chair behind a consultation desk.

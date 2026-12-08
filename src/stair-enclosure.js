@@ -1,5 +1,5 @@
 import stairwells from './stairs.json';
-import { facadeSegments, polygonEdges } from './geometry.js';
+import { facadeSegments, polygonEdges } from './scene/spatial/polygons.js';
 
 const footprints = stairwells.flatMap(({ id, enclosures }) => enclosures.map(ring => ({ id, polygon: [ring] })));
 

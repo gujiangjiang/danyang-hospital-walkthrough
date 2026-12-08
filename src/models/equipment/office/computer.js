@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
-import { finishEquipment } from '../../../clinical-models.js';
+import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { scrMat } from '../../../render/screens/screen-material.js';
 import { pharmacyTexture, imagingTexture, emrTexture } from '../../../render/screens/workstation.js';
 import { put, box, cushion, cyl } from '../../../render/geometry/model-parts.js';

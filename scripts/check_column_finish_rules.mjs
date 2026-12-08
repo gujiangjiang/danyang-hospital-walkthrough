@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { rectangle, wallContinuity } from '../src/geometry.js';
+import { rectangle, wallContinuity } from '../src/scene/spatial/polygons.js';
 
 const wall = [rectangle(0, 0, 3, .18)];
 const original = wallContinuity([wall]);

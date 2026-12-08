@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inPolygon, span } from './geometry.js';
+import { inPolygon, span } from './scene/spatial/polygons.js';
 
 export const clinicalFinish = new THREE.MeshStandardMaterial({ color: 0xe8f0ed, roughness: .37, metalness: .015 });
 const boundaries = new WeakMap();

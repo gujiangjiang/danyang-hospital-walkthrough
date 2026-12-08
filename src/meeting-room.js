@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
 import { finish } from './render/materials/finishes.js';
-import { block } from './geometry.js';
-import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { clinicalCollision } from './scene/spatial/mesh-collision.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { link, rounded, tube } from './render/geometry/component-primitives.js';
 import { computer } from './models/equipment/office/computer.js';
 import { hospitalLogo } from './models/signage/hospital-emblem.js';
-import { reusableModel } from './resources.js';
+import { reusableModel } from './render/resources.js';
 
 const tableX = 39.443 - .75;
 const tableZ = 19.575;

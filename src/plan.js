@@ -1,6 +1,6 @@
 import source from './plan-data.json';
 import clinicDutyRooms from './clinic-duty-rooms.json';
-import { inPolygon } from './geometry.js';
+import { inPolygon } from './scene/spatial/polygons.js';
 import { RESTROOMS } from './restrooms.js';
 import { medicalDoorFitouts } from './medical-doors.js';
 import { outdoorSurfaceAt } from './outdoor-access.js';

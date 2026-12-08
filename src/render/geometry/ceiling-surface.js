@@ -1,4 +1,4 @@
-import { surface } from '../../geometry.js';
+import { surface } from './mesh-primitives.js';
 
 export function ceilingSurface(group, polygon, y, material, grid, angle = 0) {
   const mesh = surface(group, polygon, y, material, grid?.[2], true);

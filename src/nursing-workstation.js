@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { computer } from './models/equipment/office/computer.js';
-import { block, component } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { component } from './render/geometry/finish-model.js';
 
 export function nursingWorkstation(group, { width, low, high, depth }) {
   const back = -depth + .022, bottom = low + .020, top = high - .008, thickness = .024;

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { CollisionMap, inPolygon, rectangle, span } from '../src/geometry.js';
-import { blocksOpening, footprintsOverlap, openingClearances } from '../src/clearance.js';
+import { CollisionMap } from '../src/scene/spatial/collision-map.js';
+import { inPolygon, rectangle, span } from '../src/scene/spatial/polygons.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from '../src/scene/spatial/opening-clearance.js';
 import { pharmacyWaitingArea, FLOOR_GUIDES } from '../src/routes.js';
 import { displayName } from '../src/i18n.js';
 

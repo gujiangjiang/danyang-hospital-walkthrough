@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { block, cylinder, tube } from '../../clinical-models.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
+import { cylinder, tube } from '../../render/geometry/component-primitives.js';
 
 export function wallShower() {
   const group = new THREE.Group();

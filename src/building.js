@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
-import { batch, batchPhases, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
-  prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
+import { batch, batchPhases } from './render/geometry/batch.js';
+import { block, onSpan, pane, prism, surface, verticalFace } from './render/geometry/mesh-primitives.js';
+import { boundaryDistanceSq, facadeSegments, inPolygon, polygonEdges, rectangle, span, wallContinuity } from './scene/spatial/polygons.js';
+import { CollisionMap } from './scene/spatial/collision-map.js';
 import { buildCashierWindow, furnish } from './interior.js';
 import { STOREY } from './plan.js';
 import { surgicalDoorSign, wayfinding } from './wayfinding.js';

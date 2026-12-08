@@ -1,6 +1,8 @@
 import { MAT } from './render/materials/palette.js';
 import { sign } from './models/signage/framed-sign.js';
-import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { CollisionMap } from './scene/spatial/collision-map.js';
+import { inPolygon, rectangle, span } from './scene/spatial/polygons.js';
 import { queueDisplay } from './models/displays/queue-display.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { medicalDoorDimensions } from './medical-doors.js';

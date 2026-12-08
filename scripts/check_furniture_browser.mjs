@@ -15,7 +15,7 @@ try {
   await browser.navigate(new URL('?scene=full', origin).href);
   const suites = await browser.evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const geometry=await import('/src/geometry.js'),stairs=await fetch('/src/stairs.json').then(r=>r.json());
+    const geometry=await import('/scripts/checks/shared/scene-geometry.mjs'),stairs=await fetch('/src/stairs.json').then(r=>r.json());
     const load=async name=>import('/scripts/check_'+name+'.mjs');
     const {checkCareSpaces}=await load('care_spaces'),{checkClinicRoutes}=await load('clinic_routes');
     const {checkDutyLayouts}=await load('duty_layouts'),{checkEquipmentRooms}=await load('equipment_rooms');

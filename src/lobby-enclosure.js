@@ -1,5 +1,5 @@
 import source from './plan-data.json';
-import { boundaryDistanceSq, facadeSegments, inPolygon, polygonEdges, rectangle } from './geometry.js';
+import { boundaryDistanceSq, facadeSegments, inPolygon, polygonEdges, rectangle } from './scene/spatial/polygons.js';
 
 const bounds = polygon => {
   const xs = polygon[0].map(p => p[0]), zs = polygon[0].map(p => p[1]);

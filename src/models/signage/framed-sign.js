@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { block } from '../../geometry.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
 import { finish } from '../../render/materials/finishes.js';
 import { signFace, scrollingSigns } from '../../render/screens/sign-face.js';
 

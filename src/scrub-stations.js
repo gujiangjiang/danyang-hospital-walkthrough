@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT } from './render/materials/palette.js';
 import { canvasTex } from './render/materials/canvas-texture.js';
-import { batch, block } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block } from './render/geometry/mesh-primitives.js';
 
 const steel = () => MAT.steel;
 const cylinder = (group, x, y, z, radius, height, material, segments = 18) => {

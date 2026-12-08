@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { signMaterial } from './render/screens/label-texture.js';
-import { component, cylinder, finishEquipment, link, panelMaterial, rounded, screen, tube } from './clinical-models.js';
+import { component, finishEquipment } from './render/geometry/finish-model.js';
+import { cylinder, link, rounded, tube } from './render/geometry/component-primitives.js';
+import { panelMaterial } from './render/screens/equipment-panel.js';
+import { screen } from './models/displays/equipment-screen.js';
 import { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';
 import { ventilator } from './surgical-equipment.js';
 

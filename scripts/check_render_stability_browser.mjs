@@ -18,7 +18,7 @@ for (const mobile of [false, true]) {
     const checks = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
       const {contactLighting}=await import('/src/contact-lighting.js');
-      const {polygonEdges,inPolygon}=await import('/src/geometry.js');
+      const {polygonEdges,inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs');
       const {checkPlanarLighting,checkOutdoorJoints,checkFacadeCoverage,checkShortFacadeFaces}=await import('/scripts/check_render_stability.mjs');
       const {checkPharmacyAccess,checkEntranceLink}=await import('/scripts/check_outdoor.mjs');
       return {planar:${mobile} ? null : checkPlanarLighting(h,THREE,contactLighting),
@@ -37,7 +37,7 @@ for (const mobile of [false, true]) {
     await browser.navigate(origin);
     const streaming = await browser.evaluate(`(async()=>{
       const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-      const {polygonEdges,inPolygon}=await import('/src/geometry.js');
+      const {polygonEdges,inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs');
       const {checkFacadeCoverage,checkShortFacadeFaces}=await import('/scripts/check_render_stability.mjs');
       const result=[];
       for(const floor of [1,2,3,1]){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blocksOpening, footprintsOverlap, openingClearances } from '../src/clearance.js';
-import { boundaryDistanceSq, rectangle, span } from '../src/geometry.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from '../src/scene/spatial/opening-clearance.js';
+import { boundaryDistanceSq, rectangle, span } from '../src/scene/spatial/polygons.js';
 
 const floors = JSON.parse(fs.readFileSync(new URL('../src/plan-data.json', import.meta.url))).floors;
 const unit = rectangle(0, 0, 2, 2);

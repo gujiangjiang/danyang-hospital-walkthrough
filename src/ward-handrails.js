@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, inPolygon, rectangle } from './geometry.js';
-import { blocksOpening, openingClearances } from './clearance.js';
-import { rounded } from './clinical-models.js';
+import { block } from './render/geometry/mesh-primitives.js';
+import { inPolygon, rectangle } from './scene/spatial/polygons.js';
+import { blocksOpening, openingClearances } from './scene/spatial/opening-clearance.js';
+import { rounded } from './render/geometry/component-primitives.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 
 // Building 16: both faces of the main ward corridor and the north observation corridor.

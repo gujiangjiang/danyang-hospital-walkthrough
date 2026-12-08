@@ -1,5 +1,5 @@
 import plans from '../../ceiling-plans.json';
-import { inPolygon } from '../../geometry.js';
+import { inPolygon } from '../../scene/spatial/polygons.js';
 
 export const ATRIUM_CEILING = 7.54;
 

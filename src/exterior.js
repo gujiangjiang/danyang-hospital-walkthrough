@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
 import { finish } from './render/materials/finishes.js';
-import { batch, block, boundaryDistanceSq, prism, rectangle, surface, verticalFace } from './geometry.js';
+import { batch } from './render/geometry/batch.js';
+import { block, prism, surface, verticalFace } from './render/geometry/mesh-primitives.js';
+import { boundaryDistanceSq, rectangle } from './scene/spatial/polygons.js';
 import { buildCeilingTray } from './building/ceilings/assemble.js';
 import ward from './ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';

@@ -2,7 +2,7 @@
 export async function checkWardHeadwalls(h) {
   const T = await import('/node_modules/three/build/three.module.js');
   const { patientHeadWall } = await import('/src/bed-layout.js');
-  const { boundaryDistanceSq, inPolygon, span } = await import('/src/geometry.js');
+  const { boundaryDistanceSq, inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkRecoveryRoom } = await import('/scripts/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, serviceModules: 0, terminals: 0, callKeys: 0, screenRays: 0,
@@ -125,11 +125,11 @@ export async function checkWardHeadwalls(h) {
 
 export async function checkWardScreens(h) {
   const T = await import('/node_modules/three/build/three.module.js');
-  const { rectangle, inPolygon } = await import('/src/geometry.js');
-  const { blocksOpening, openingClearances } = await import('/src/clearance.js');
+  const { rectangle, inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
+  const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
   const { ceilingZoneAt, ceilingFittings } = await import('/src/building/ceilings/layout.js');
-  const { footprintsOverlap } = await import('/src/clearance.js');
+  const { footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0,
     corridor: 0, north: 0, south: 0, connector: 0, suspensionSamples: 0, approachRays: 0, nearApproaches: 0, clockChecks: 0, marqueeChecks: 0,

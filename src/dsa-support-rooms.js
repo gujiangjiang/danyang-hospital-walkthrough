@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAT } from './render/materials/palette.js';
-import { block, pane, rectangle } from './geometry.js';
-import { cylinder, finishEquipment, tube } from './clinical-models.js';
+import { block, pane } from './render/geometry/mesh-primitives.js';
+import { rectangle } from './scene/spatial/polygons.js';
+import { cylinder, tube } from './render/geometry/component-primitives.js';
+import { finishEquipment } from './render/geometry/finish-model.js';
 import { lockers } from './models/furniture/storage/lockers.js';
 import { dutyBed } from './staff-furniture.js';
 import { addWallTileRun } from './building/finishes/bathroom-wall-tiles.js';

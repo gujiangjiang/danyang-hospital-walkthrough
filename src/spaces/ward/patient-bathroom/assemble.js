@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import layouts from './layout.json';
 import { MAT } from '../../../render/materials/palette.js';
-import { block, pane } from '../../../geometry.js';
-import { clinicalCollision, cylinder, finishEquipment } from '../../../clinical-models.js';
+import { block, pane } from '../../../render/geometry/mesh-primitives.js';
+import { clinicalCollision } from '../../../scene/spatial/mesh-collision.js';
+import { cylinder } from '../../../render/geometry/component-primitives.js';
+import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { patientHeadWall } from '../../../bed-layout.js';
 import { handWashBasin } from '../../../models/sanitary/hand-wash-basin.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
