@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ivPole } from '../../infusion-furniture.js';
+import { ivPole } from '../../models/equipment/medical/infusion/iv-pole.js';
 import { hospitalBed } from '../../models/equipment/medical/beds/hospital-bed.js';
 import { oxygenPanel } from '../../models/equipment/medical/suspended/oxygen-panel.js';
 import { resuscitationPendant } from '../../models/equipment/medical/suspended/resuscitation-pendant.js';

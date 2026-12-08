@@ -7,8 +7,8 @@ import { pivot } from './models/equipment/medical/suspended/pivot.js';
 import { hospitalBed } from './models/equipment/medical/beds/hospital-bed.js';
 import { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';
 import { bedsideCabinet } from './bedside-cabinet.js';
-import { ceilingIvTrack } from './infusion-furniture.js';
-import { ventilator } from './surgical-equipment.js';
+import { ceilingIvTrack } from './models/equipment/medical/infusion/ceiling-iv-track.js';
+import { ventilator } from './models/equipment/medical/surgery/ventilator.js';
 
 function gasTerminal(x, z, number) {
   const gas = new THREE.Group();

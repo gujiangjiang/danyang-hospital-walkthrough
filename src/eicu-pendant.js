@@ -6,7 +6,7 @@ import { cylinder, link, rounded, tube } from './render/geometry/component-primi
 import { panelMaterial } from './render/screens/equipment-panel.js';
 import { screen } from './models/displays/equipment-screen.js';
 import { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';
-import { ventilator } from './surgical-equipment.js';
+import { ventilator } from './models/equipment/medical/surgery/ventilator.js';
 
 export function eicuPendant(ceiling, number) {
   const g = new THREE.Group(), beamY = ceiling - .49, beamZ = -.84;

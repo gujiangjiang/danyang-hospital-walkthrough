@@ -1,6 +1,7 @@
 import { clinicalCollision } from './scene/spatial/mesh-collision.js';
 import { finishEquipment } from './render/geometry/finish-model.js';
-import { infusionChair, ivPole } from './infusion-furniture.js';
+import { infusionChair } from './models/furniture/seating/infusion-chair.js';
+import { ivPole } from './models/equipment/medical/infusion/iv-pole.js';
 
 export function furnishInfusion(rig, floor) {
   if (floor.id !== 2) return;

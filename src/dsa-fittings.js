@@ -6,7 +6,9 @@ import { component, finishEquipment } from './render/geometry/finish-model.js';
 import { link } from './render/geometry/component-primitives.js';
 import { wheels } from './models/equipment/mobility/caster-base.js';
 import { installClinicalInsets } from './clinical-insets.js';
-import { emergencyCart, suctionBottles, ventilator } from './surgical-equipment.js';
+import { emergencyCart } from './models/equipment/medical/carts/emergency-cart.js';
+import { suctionBottles } from './models/equipment/medical/surgery/suction-bottles.js';
+import { ventilator } from './models/equipment/medical/surgery/ventilator.js';
 
 export function furnishDsaFittings(rig, floor) {
   const { place, collision, reserve, group } = rig;

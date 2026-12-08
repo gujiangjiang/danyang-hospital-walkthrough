@@ -5,8 +5,15 @@ import { clinicalCollision } from './scene/spatial/mesh-collision.js';
 import { cylinder } from './render/geometry/component-primitives.js';
 import { finishEquipment } from './render/geometry/finish-model.js';
 import { installClinicalInsets } from './clinical-insets.js';
-import { anesthesiaWorkstation, emergencyCart, mayoTray, medicalPendant, mobileCArm,
-  segmentedOperatingTable, suctionBottles, tourniquetUnit, ventilator } from './surgical-equipment.js';
+import { anesthesiaWorkstation } from './models/equipment/medical/surgery/anesthesia-workstation.js';
+import { emergencyCart } from './models/equipment/medical/carts/emergency-cart.js';
+import { mayoTray } from './models/equipment/medical/surgery/mayo-tray.js';
+import { medicalPendant } from './models/equipment/medical/suspended/medical-pendant.js';
+import { mobileCArm } from './models/equipment/medical/imaging/mobile-c-arm.js';
+import { segmentedOperatingTable } from './models/equipment/medical/surgery/operating-table.js';
+import { suctionBottles } from './models/equipment/medical/surgery/suction-bottles.js';
+import { tourniquetUnit } from './models/equipment/medical/surgery/tourniquet.js';
+import { ventilator } from './models/equipment/medical/surgery/ventilator.js';
 import { surgicalLightRig } from './surgical-light.js';
 
 export function furnishOperatingRoom(rig, floor) {
