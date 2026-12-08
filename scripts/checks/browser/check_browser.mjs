@@ -716,6 +716,7 @@ try {
     const {RESTROOMS,restroomAtDoor}=await import('/src/spaces/restrooms/public-layouts.js');
     const {drawIcon}=await import('/src/ui/icons.js');
     const {checkCriticalCurtains}=await import('/scripts/checks/spaces/critical-care/check_critical_curtains.mjs');
+    const {checkCurtainMotion}=await import('/scripts/checks/spaces/placement/check_curtain_motion.mjs');
     const careSuite={shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/spaces/service/support/layouts.json')).json(),inPolygon),
       computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
@@ -731,7 +732,8 @@ try {
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
        infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
        treatment:(${checkTreatmentRooms.toString()})(h,THREE),
-      critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon), criticalCurtains:checkCriticalCurtains(h,THREE)};
+      critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon), criticalCurtains:checkCriticalCurtains(h,THREE),
+      curtainMotion:checkCurtainMotion(h)};
     const roomDirectory=(${checkRoomDirectory.toString()})(h);
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
     const routeSurfaces=(${checkFloorGuides.toString()})(h,THREE);
@@ -1435,6 +1437,7 @@ try {
     const {RESTROOMS,restroomAtDoor}=await import('/src/spaces/restrooms/public-layouts.js');
     const {drawIcon}=await import('/src/ui/icons.js');
     const {checkCriticalCurtains}=await import('/scripts/checks/spaces/critical-care/check_critical_curtains.mjs');
+    const {checkCurtainMotion}=await import('/scripts/checks/spaces/placement/check_curtain_motion.mjs');
     return {shafts:(${checkServiceShafts.toString()})(h,THREE,inPolygon,shaftAtDoor),staffMeeting:(${checkCareSpaces.toString()})(h,THREE),
       serviceRooms:(${checkServiceRooms.toString()})(h,THREE,await (await fetch('/src/spaces/service/support/layouts.json')).json(),inPolygon),
       computerPeripherals:(${checkComputerPeripherals.toString()})(h,THREE),
@@ -1449,7 +1452,8 @@ try {
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
-      critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon), criticalCurtains:checkCriticalCurtains(h,THREE)};
+      critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon), criticalCurtains:checkCriticalCurtains(h,THREE),
+      curtainMotion:checkCurtainMotion(h)};
   })()`, 180000);
   scene.mobileClinicalUI=await clinicalUI(true,'clinical-mobile');
   await captureClinical('clinical-mobile',true);

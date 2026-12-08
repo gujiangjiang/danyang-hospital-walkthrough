@@ -4,8 +4,9 @@ import { supplyTrolley } from '../../models/equipment/medical/carts/supply-troll
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { onObject } from '../../scene/placement/mount-object.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
-export function furnishDebridement(group, floor, put) {
+export function furnishDebridement(rig, floor, put) {
   // 建筑14：保留与创伤科之间的原门洞；横向摆床，床尾不再伸入南侧入口。
   const bed = examBed();
   bed.name = '清创室 · 诊疗床';
@@ -23,7 +24,8 @@ export function furnishDebridement(group, floor, put) {
 
   // 帘轨沿横向诊疗床的长边布置，帘子收在墙侧，床旁仍保留
   // 推车和医护人员的操作宽度。
-  onObject(group, curtainTrack(1.95, {
+  const curtain = onObject(rig.group, curtainTrack(1.95, {
     y: floor.ceiling - .12, retracted: .58, bottom: .12,
   }), 2.50, 0, 30.55, 0);
+  registerCurtainControl(rig, floor, curtain);
 }

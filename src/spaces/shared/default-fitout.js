@@ -22,7 +22,7 @@ function furnishRoomLabels(rig, floor, labels) {
   const set = new Set();
   for (const { name, kind, poly, x, z } of labels) {
     if (poly && set.has(poly) && kind !== 'clinic' && kind !== 'wc') continue;
-    const { group, place } = rig;
+    const { place } = rig;
     const zone = (a, b) => !poly || inPolygon(poly, a, b) || Math.hypot(a - x, b - z) < 1.08;
     const hasBasin = [...(floor.washbasins || []), ...(floor.basinBanks || [])]
       .some(b => poly ? inPolygon(poly, ...b.at) : Math.hypot(b.at[0] - x, b.at[1] - z) < 1.5);
@@ -68,7 +68,7 @@ function furnishRoomLabels(rig, floor, labels) {
         if (kind !== 'scrub' && !hasBasin) fitted = put(sinkUnit({ width: kind === 'wash' ? .95 : .73 }), service, [.78, .47], TURN) || fitted;
         if (kind === 'treatment') {
           if (floor.id === 1 && name === '清创室') {
-            furnishDebridement(group, floor, put);
+            furnishDebridement(rig, floor, put);
           } else {
             put(medCart(), tall, [.62, .62]);
             put(examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);

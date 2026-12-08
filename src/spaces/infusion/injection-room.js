@@ -6,6 +6,7 @@ import { roundStool } from '../../models/furniture/seating/round-stool.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { MAT } from '../../render/materials/palette.js';
 import { TURN } from '../../scene/spatial/headings.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
 export function furnishInjectionRoom(rig, floor) {
   rig.defer('注射室', [11.49, 16.83, 15.58, 19.45], rig => {
@@ -20,7 +21,8 @@ export function furnishInjectionRoom(rig, floor) {
     place(injectionArmrest(), '注射扶手及托盘', 13.88, 18.24, 0, [.64, .42]);
     place(roundStool(), '注射座凳', 13.93, 18.72, 0, [.35, .35]);
     place(supplyTrolley({ stainless: true }), '不锈钢治疗车', 14.69, 17.22, -TURN, [.70, .50]);
-    place(curtainTrack(1.60, { y: floor.ceiling - .12, retracted: .68, opaque: true }),
-      '床旁隐私帘', 14.28, 17.76, -TURN);
+    const curtain = curtainTrack(1.60, { y: floor.ceiling - .12, retracted: .68, opaque: true });
+    place(curtain, '床旁隐私帘', 14.28, 17.76, -TURN);
+    registerCurtainControl(rig, floor, curtain);
   });
 }

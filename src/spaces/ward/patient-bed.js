@@ -11,6 +11,7 @@ import { mountBedsideCabinet } from './bedside-cabinet.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { mountCriticalBedCurtain } from './critical-bed-privacy.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
 export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   { icu = false, resusNumber = null, pendantYaw = 0, beamForward = 0, wardInfo = null } = {}) {
@@ -71,7 +72,8 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   if (resusNumber !== null) clinicalCollision(collision, setup);
   if (pendant) mountCriticalBedCurtain(rig, floor, item, pendant);
   else if (!wardInfo) {
-    onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: .54 }), -.65, 0, 0, TURN);
+    const curtain = onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: .54 }), -.65, 0, 0, TURN);
+    registerCurtainControl(rig, floor, curtain);
   }
   if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
   return true;

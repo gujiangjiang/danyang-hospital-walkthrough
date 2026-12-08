@@ -18,6 +18,7 @@ import { eyeChart } from '../../models/signage/eye-chart.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { dutyBed } from '../../models/furniture/beds/staff-duty-bed.js';
 import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
 const EAST = Math.PI / 2, WEST = -EAST, NORTH = Math.PI, SOUTH = 0;
 
@@ -59,7 +60,7 @@ const clinics = {
     ],
     // Close the entrance-facing side and its south return, so an open clinic
     // door does not expose the patient. Keep the aisle outside the curtain.
-    curtains: [[2.86, 9.67, WEST, 2.00, 0], [2.17, 10.60, SOUTH, 1.52, 0]],
+    curtains: [[2.86, 9.67, WEST, 2.00, 0], [2.17, 10.60, SOUTH, 1.52, 0, true, '床尾隐私帘']],
     opaqueCurtains: true,
   },
   心电图室: {
@@ -222,7 +223,8 @@ export function furnishClinics(rig, floor) {
   if (floor.id !== 1) return furnished;
   for (const [name, { desks, fixtures = [], wallItems = [], curtain, curtains = curtain ? [curtain] : [], opaqueCurtains = false }] of Object.entries(clinics)) {
     rig.defer(name, [0, Math.min(...desks.map(d => d.top[1])) - 2, name === '超声科' ? 18 : 6,
-      Math.max(...desks.map(d => d.top[3])) + 3], ({ group, place, signs }) => {
+      Math.max(...desks.map(d => d.top[3])) + 3], room => {
+    const { group, place, signs } = room;
     for (const [index, desk] of desks.entries()) installWorkstation(place, name, desk, index);
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
@@ -241,6 +243,7 @@ export function furnishClinics(rig, floor) {
       rail.position.set(x, 0, z);
       rail.rotation.y = yaw;
       group.add(rail);
+      registerCurtainControl(room, floor, rail);
     }
     });
     if (name !== '清创室') furnished.add(name);

@@ -4,11 +4,11 @@ import { inPolygon } from '../../scene/spatial/polygons.js';
 const TRAVEL_SECONDS = .62;
 
 export function registerCurtainControl(rig, floor, curtain, {
-  handle = [0, 0], roomAt, initiallyClosed = false,
+  handle = [0, 0], initiallyClosed = curtain.userData.curtainInitiallyClosed ?? false,
 } = {}) {
   const anchor = curtain.localToWorld(new THREE.Vector3(handle[0], 0, handle[1]));
   const origin = curtain.getWorldPosition(new THREE.Vector3());
-  const room = floor.rooms.find(poly => inPolygon(poly, ...(roomAt ?? [origin.x, origin.z])));
+  const room = floor.rooms.find(poly => inPolygon(poly, origin.x, origin.z));
   if (!room) throw new Error('围帘缺少所在房间：' + curtain.name);
 
   const draw = curtain.userData.drawCurtain;

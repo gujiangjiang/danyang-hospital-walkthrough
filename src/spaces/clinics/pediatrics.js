@@ -1,5 +1,3 @@
-import { MAT } from '../../render/materials/palette.js';
-import { block } from '../../render/geometry/mesh-primitives.js';
 import { desk as deskModel } from '../../models/furniture/desks/office-desk.js';
 import { computer as computerModel } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
@@ -9,15 +7,17 @@ import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { W, TURN } from '../../scene/spatial/headings.js';
 import { onObject } from '../../scene/placement/mount-object.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
-export function furnishPediatrics({ group, place }, floor) {
+export function furnishPediatrics(rig, floor) {
+  const { group, place } = rig;
   // 建筑15 00家具 17269–17284：靠北墙的横向检查床及床侧帘轨。
   const exam = examBed({ width: .597, length: 1.80 });
   exam.name = '急诊儿科 · 检查床';
   place(exam, 2.377, 18.987, W, [.597, 1.80]);
   const railHeight = floor.ceiling - .12;
-  onObject(group, curtainTrack(1.90, { y: railHeight, retracted: .70 }), 2.428, 0, 19.380);
-  block(group, MAT.aluminium, 3.378, railHeight, 19.031, .045, .035, .698);
+  const curtain = onObject(group, curtainTrack(1.90, { y: railHeight, retracted: .70, returnLength: .698 }), 2.428, 0, 19.380);
+  registerCurtainControl(rig, floor, curtain);
 
   // 00家具 17185–17266：南墙前两组镜像 L 形诊桌，座椅与电脑朝向各自工位。
   const deskZ = 21.851, chairZ = 21.707;
