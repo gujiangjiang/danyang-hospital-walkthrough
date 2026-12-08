@@ -1,5 +1,9 @@
 import { wheelchair } from '../src/props.js';
 import { finish } from '../src/finishes.js';
+import { MAT } from '../src/materials.js';
+import { ceilingFittings, ceilingZoneAt } from '../src/ceiling.js';
+import { rectangle } from '../src/geometry.js';
+import { footprintsOverlap } from '../src/clearance.js';
 
 export function checkReceptionFurniture(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -173,30 +177,53 @@ export function checkReceptionFurniture(h, THREE) {
 }
 
 export function checkGuideHeader(h, THREE) {
+  return checkReceptionHeader(h, THREE, '导医');
+}
+
+function checkReceptionHeader(h, THREE, title) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const scene = h.built[0].group, board = scene.getObjectByName('导医 · 双面吊牌');
-  assert(board?.userData.sign.kind === 'station' && board.userData.sign.title === '导医', '导医吊牌须采用护士站同款版式');
+  const scene = h.built[0].group, board = scene.getObjectByName(`${title} · 双面吊牌`);
+  assert(board?.userData.sign?.kind === 'station' && board.userData.sign.title === title, `${title}吊牌须采用护士站同款版式`);
   h.scene.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(board);
   assert(bounds.min.y > 2.71 && Math.abs(bounds.max.y - h.built[0].floor.ceiling) < .008,
-    '导医吊牌须保留通行净高并连接实际吊顶');
+    `${title}吊牌须保留通行净高并连接实际吊顶`);
   const faces = board.children.filter(o => o.isMesh && o.material.map);
-  assert(faces.length === 2, '导医吊牌须有两个独立可读牌面');
-  let sightRays = 0, ceilingRays = 0;
+  assert(faces.length === 2, `${title}吊牌须有两个独立可读牌面`);
+  let sightRays = 0, ceilingRays = 0, fittingChecks = 0, ceilingTileRays = 0;
   for (const face of faces) {
     const p = face.getWorldPosition(new THREE.Vector3()), n = face.getWorldDirection(new THREE.Vector3());
     const first = new THREE.Raycaster(p.clone().addScaledVector(n, 1.25), n.clone().negate(), 0, 1.3)
       .intersectObject(scene, true).find(hit => !hit.object.material.transparent);
-    assert(first?.object === face, '导医吊牌两面均须可读且不被墙柱遮挡'); sightRays++;
+    assert(first?.object === face, `${title}吊牌两面均须可读且不被墙柱遮挡`); sightRays++;
   }
   for (const side of [-1, 1]) {
-    const p = board.localToWorld(new THREE.Vector3(side * 1.98 * .36, .12, 0));
+    const p = board.localToWorld(new THREE.Vector3(side * board.userData.sign.width * .36, .12, 0));
     const hits = new THREE.Raycaster(p, new THREE.Vector3(0, 1, 0), 0, .30).intersectObject(scene, true);
     assert(hits.some(hit => Math.abs(hit.point.y - h.built[0].floor.ceiling) < .001)
       && hits.some(hit => hit.point.y > bounds.min.y + .37 && hit.point.y < h.built[0].floor.ceiling),
-      '导医吊杆上端须有实际吊顶承托'); ceilingRays++;
+      `${title}吊杆上端须有实际吊顶承托`); ceilingRays++;
+    // Check the entire 70×50 mm top plate, with a 20 mm fitting margin.
+    // A centre ray alone used to accept a mounting point on a light panel.
+    const points = [[-.035, -.025], [.035, -.025], [.035, .025], [-.035, .025], [0, 0]]
+      .map(([x, z]) => board.localToWorld(new THREE.Vector3(side * board.userData.sign.width * .36 + x, .27, z)));
+    const centre = points.at(-1), zone = ceilingZoneAt(1, centre.x, centre.z);
+    assert(zone && zone.kind !== 'atrium', `${title}吊牌须固定在实际低位吊顶`);
+    const plate = points.slice(0, 4).map(p => [p.x, p.z]);
+    for (const fitting of ceilingFittings(zone)) {
+      assert(!footprintsOverlap(plate, rectangle(fitting.x, fitting.z, fitting.w + .04, fitting.d + .04, fitting.yaw)),
+        `${title}吊牌顶座与${fitting.kind}灯具／风口重叠或间距不足`); fittingChecks++;
+    }
+    for (const point of points) {
+      const hit = new THREE.Raycaster(new THREE.Vector3(point.x, h.built[0].floor.ceiling - .10, point.z),
+        new THREE.Vector3(0, 1, 0), 0, .12).intersectObject(h.built[0].overhead, true)[0];
+      assert(hit && Math.abs(hit.point.y - h.built[0].floor.ceiling) < .001
+        && (zone.grid ? hit.object.material === MAT.ceiling
+          : hit.object.material !== MAT.lightPanel && hit.object.material !== finish.fixture),
+      `${title}吊牌整个顶座须落在吊顶板上`); ceilingTileRays++;
+    }
   }
-  return { sightRays, ceilingRays, clearance: bounds.min.y };
+  return { sightRays, ceilingRays, fittingChecks, ceilingTileRays, clearance: bounds.min.y };
 }
 
 function counterBody(hit, counter) {

@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import { prism } from './geometry.js';
+import { MAT } from './materials.js';
+import { sign } from './finishes.js';
+import { prism, block } from './geometry.js';
+import { finishEquipment, rounded } from './clinical-models.js';
 
 // Match the nurse stations' eased height transition, with level service areas
 // at both ends. The narrow slices keep the real cap and fascia on that curve.
@@ -49,4 +52,21 @@ export function profiledCounterPrism(group, outline, bottomAt, topAt, profile, m
       normal.setXYZ(j, -slope * y, y, 0);
     }
   }
+}
+
+export function hangReceptionSign(group, floor, { x = 0, z = 0, yaw = 0, title, sub, width = 1.98, id }) {
+  const height = .38, y = floor.ceiling - .27;
+  const board = sign(group, x, y, z, yaw, width, height, title, sub, {
+    theme: 'light', kind: 'station', back: { title, sub },
+  });
+  board.name = `${title} · 双面吊牌`;
+  board.userData[id] = true;
+  board.userData.ceilingAttachment = 'signage';
+  board.userData.receptionHeader = { width, height };
+  const rod = floor.ceiling - y - height / 2 + .006;
+  for (const side of [-1, 1]) {
+    block(board, MAT.aluminium, side * width * .36, height / 2 + rod / 2, 0, .018, rod, .018);
+    rounded(board, MAT.aluminium, side * width * .36, floor.ceiling - y - .005, 0, .070, .010, .050, .004);
+  }
+  return finishEquipment(board);
 }
