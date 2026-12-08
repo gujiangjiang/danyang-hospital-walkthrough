@@ -153,6 +153,8 @@ const names = new Map(Object.entries({
   'CT': 'CT', 'DR': 'DR', '急诊输液区': 'Emergency Infusion', '成人输液区': 'Adult Infusion',
   '儿童输液区': 'Pediatric Infusion', '护士站': 'Nurse Station', '急诊检验': 'Emergency Laboratory', '急诊检验入口': 'Laboratory Entrance',
   '成人隔离': 'Adult Isolation', '儿童隔离': 'Pediatric Isolation', '雾化台': 'Nebulization Station',
+  '大型输液库': 'IV Fluids Store', '注射室': 'Injection Room', '治疗室': 'Treatment Room',
+  '玻璃仓库 · 氯化钠、甘露醇与袋装、瓶装输液': 'Glazed storeroom · saline, mannitol and bagged and bottled IV fluids',
   '急诊手术室': 'Emergency Operating Room', 'DSA': 'DSA', '男更衣室': 'Men’s Changing Room',
   '休息室': 'Rest Room', '值班室/更衣室': 'Duty / Changing Room',
   '卫生间/淋浴间': 'Restroom / Shower Room', '谈话间': 'Consultation Room', '恢复区': 'Recovery Area',

@@ -5,6 +5,7 @@ import { binPair } from '../../models/fixtures/waste-bin-pair.js';
 import { furnishInfusion } from './seating-layout.js';
 import { furnishInfusionIsolation } from './isolation.js';
 import { furnishNebulization } from './nebulization.js';
+import { furnishInfusionStore } from './supply-store.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 
@@ -27,8 +28,9 @@ export function furnishInfusionFloor(rig, floor, { banner, place }) {
    });
    banner(7.11, 29.34, 0, 3.31, '急诊手术室', 'OPERATING SUITE', 'arrow-up', 'x',
      { title: 'DSA · 介入检查', sub: 'INTERVENTIONAL RADIOLOGY', arrow: 'arrow-up' });
-  furnishInfusion(rig, floor);
-  furnishNebulization(rig);
+   furnishInfusion(rig, floor);
+   furnishNebulization(rig);
+   furnishInfusionStore(rig);
   signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
   posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
   place(waterDispenser, 28.12, 23.03, -TURN, [.42, .46]);

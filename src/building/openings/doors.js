@@ -196,7 +196,10 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
       const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : roomTitle;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
-      const plate = signs.header(edge, high + .20, outward, size, .205, name, '',
+      // The three infusion rooms have glass transoms. Fasten their room
+      // plates to the fixed crossbar rather than floating in front of glass.
+      const infusionEntry = floor.id === 2 && ['治疗室', '大型输液库', '注射室'].includes(item.room);
+      const plate = signs.header(edge, high + (infusionEntry ? jambFace / 2 : .20), outward, size, .205, name, '',
         { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
       if (plate) {
         if (wardEntrance) {

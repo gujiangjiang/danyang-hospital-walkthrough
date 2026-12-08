@@ -3,6 +3,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const b = h.built[1], seats = [], stands = [], objects = [], beds = [], headwalls = [];
   const nebulizer = { counter: null, stools: [], bays: [], sign: null };
+  const plaques = [], shelves = [];
   const result = { adultSeats: 0, childSeats: 0, stands: 0, hooks: 0, casters: 0,
     isolationSeats: 0, isolationHeadwalls: 0,
     bagSupports: 0, lowVertices: 0, roomVertices: 0, separationPairs: 0,
@@ -17,7 +18,19 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
     if (o.userData.nebulizerBay) nebulizer.bays.push(o);
     if (o.userData.nebulizerStool) nebulizer.stools.push(o);
     if (o.userData.sign?.title === '雾化台') nebulizer.sign = o;
+    if (o.userData.sign?.kind === 'room') plaques.push(o);
+    if (o.name === '大型输液库 · 袋装及瓶装输液货架') shelves.push(o);
   });
+  for (const [name, x, z] of [['治疗室', 18.489, 19.4735], ['注射室', 15.68, 18.017], ['大型输液库', 18.5, 22.2145]]) {
+    const at = plaques.filter(p => Math.abs(p.position.z - z) < .01 && Math.abs(p.position.x - x) < .45);
+    assert(at.length === 1 && at[0].userData.sign.title === name && at[0].position.x > x
+      && Math.sin(at[0].rotation.y) > .99, `输液区门牌须面向各自的入口外侧：${name}`);
+    assert(b.doors.some(d => Math.hypot(d.x - x, d.z - z) < .003 && d.label === `${name} · 开门`),
+      `门牌和开门提示须使用同一房名：${name}`);
+  }
+  assert(shelves.length === 2 && b.collision.clear(17.75, 23.52, .235, false), '大型输液库须有两个货架和可通行的取物走道');
+  result.supportRoomPlaques = 3;
+  result.infusionSupplyShelves = shelves.length;
   const adults = seats.filter(o => !o.userData.infusionSeat.pediatric);
   const children = seats.filter(o => o.userData.infusionSeat.pediatric && !o.userData.infusionSeat.isolation);
   const isolation = seats.filter(o => o.userData.infusionSeat.isolation);

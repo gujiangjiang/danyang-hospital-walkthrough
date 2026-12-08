@@ -15,7 +15,8 @@ export const NURSE_STATIONS = {
   },
   infusion: {
     unit: '输液区', summary: ['成人输液', '儿童输液', '隔离用房'],
-    face: [20.811, 19.69, Math.PI / 2], wall: [18.642, 20.84, 1.50],
+    // Fit the backing between the treatment door and the store's glass return.
+    face: [20.811, 19.69, Math.PI / 2], wall: [18.642, 20.68, 1.20],
   },
   ward: {
     unit: '急诊病房', summary: ['病房床位', '护理交接', '探视信息'],

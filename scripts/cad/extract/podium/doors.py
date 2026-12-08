@@ -38,6 +38,8 @@ def determine_doors(records, lines, wall, columns, floor):
     curtain_edges = [LineString(edge) for edge in curtain]
     # 建筑14：各诊室后侧 M1023，复用此前已从原弧线识别的门位及开启方向。
     staff_doors = {room['doorPath']: room['name'] for room in CLINIC_DUTY_ROOMS['1']} if floor == 1 else {}
+    # 建筑15：三扇 M1023 都面向输液护士站，必须按门洞归属挂牌。
+    infusion_doors = {17716: '治疗室', 17839: '大型输液库', 17926: '注射室'} if floor == 2 else {}
     for door in doors:
         axis = LineString([door['a'], door['b']])
         if all(any(edge.distance(Point(p)) < .085 for edge in curtain_edges) for p in (door['a'], door['b'])):
@@ -57,4 +59,6 @@ def determine_doors(records, lines, wall, columns, floor):
         evidence = door.get('evidence', [])
         if evidence[:2] == ['DOOR', 'leaf+jambs'] and evidence[2] in staff_doors:
             door.update(room=staff_doors[evidence[2]], height=2.30, glazed=True)
+        if evidence[:2] == ['WALL-增加', 'leaf+jambs'] and evidence[2] in infusion_doors:
+            door['room'] = infusion_doors[evidence[2]]
     return doors, used_segments
