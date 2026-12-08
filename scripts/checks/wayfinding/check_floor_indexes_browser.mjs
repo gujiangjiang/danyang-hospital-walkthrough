@@ -10,11 +10,38 @@ for (const mobile of [false, true]) {
       await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
       const result = await browser.evaluate(`(async () => {
         const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
-        const result = { boards: 0, faceRays: 0, backingRays: 0, serviceLiftBoards: 0, serviceStairBoards: 0 };
+        const stairs = await fetch('/src/data/config/stairs.json').then(r => r.json());
+        const result = { boards: 0, faceRays: 0, backingRays: 0, serviceLiftBoards: 0, serviceStairBoards: 0,
+          liftCoverage: 0, stairCoverage: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
           const boards = []; world.group.traverse(o => { if (o.userData.floorIndex) boards.push(o); });
-          if (boards.length !== 6) throw new Error(world.floor.id + 'F 索引缺失或重复');
+          if (boards.length !== 7) throw new Error(world.floor.id + 'F 索引缺失或重复');
+          // A count and wall check alone allowed an LT1 board on the lab wall.
+          // Check actual service coverage and the arriving side of each bank.
+          for (const lift of world.floor.lifts) {
+            const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(lift.id));
+            if (assigned.length !== 1) throw new Error(lift.id + '电梯口索引缺失或重复');
+            const board = assigned[0], data = board.userData.floorIndex;
+            if (Math.hypot(data.at[0] - lift.front[0], data.at[1] - lift.front[1]) > 2)
+              throw new Error(lift.id + '索引不在电梯口');
+            if (lift.id !== 'DT5') {
+              const n = board.getWorldDirection(new THREE.Vector3());
+              if (n.x * lift.normal[0] + n.z * lift.normal[1] < .99)
+                throw new Error(lift.id + '索引不朝向电梯到达侧');
+            }
+            result.liftCoverage++;
+          }
+          for (const stair of stairs) {
+            const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(stair.id));
+            if (assigned.length !== 1) throw new Error(stair.id + '楼梯索引缺失或重复');
+            if (stair.id === 'LT1' && world.floor.id > 1) {
+              const [x, z] = assigned[0].userData.floorIndex.at;
+              if (x < stair.bounds[0] || x > stair.start || z < 8.25 || z > 8.30)
+                throw new Error('LT1索引应设在平台北侧内墙，不能借用检验或病区走廊外墙');
+            }
+            result.stairCoverage++;
+          }
           for (const board of boards) {
             const data = board.userData.floorIndex;
             const normal = board.getWorldDirection(new THREE.Vector3());
@@ -74,7 +101,8 @@ for (const mobile of [false, true]) {
             result.boards++;
           }
         }
-        if (result.boards !== 18 || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3)
+        if (result.boards !== 21 || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
+          || result.liftCoverage !== 21 || result.stairCoverage !== 9)
           throw new Error('楼层索引覆盖不足');
         return result;
       })()`);
