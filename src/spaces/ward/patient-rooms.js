@@ -1,12 +1,12 @@
 import { WARD_ROOMS } from './layout.js';
-import { mountWardHeadwall, wardHeadwallRuns } from './headwall.js';
+import { headwallRuns, mountHeadwallRun } from './headwall.js';
 import { furnishWardStorage, wardStorageBounds } from './storage/assemble.js';
 import { mountWardBedsideCabinets } from './bedside-cabinet.js';
 
 export function furnishWardRooms(rig, floor) {
   for (const room of WARD_ROOMS) {
     const xs = room.beds.map(bed => bed.x), zs = room.beds.map(bed => bed.z);
-    const runs = wardHeadwallRuns(floor, room);
+    const runs = headwallRuns(floor, room);
     const storage = wardStorageBounds(room.code);
     // Both sides of the ward load the complete room fit-out atomically,
     // including cabinets in the CAD anteroom rather than only the beds.
@@ -17,7 +17,7 @@ export function furnishWardRooms(rig, floor) {
           if (!r.bed(info.x, info.z, info.yaw, { wardInfo: { ...info, headwallBelowWindow: run.belowWindow } }))
             throw new Error('普通病房病床无法安装：' + room.code + '-' + info.number);
         }
-        mountWardHeadwall(r, run);
+        mountHeadwallRun(r, run);
       }
       mountWardBedsideCabinets(r, floor, room);
       furnishWardStorage(r, floor, room.code);

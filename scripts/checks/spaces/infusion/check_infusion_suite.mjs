@@ -27,14 +27,28 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   const adultRoom = b.floor.rooms.find(p => inPolygon(p, 29.98, 11.48));
   const childRoom = b.floor.rooms.find(p => inPolygon(p, 16.24, 9.32));
   const adultBeds = beds.filter(bed => inPolygon(adultRoom, bed.position.x, bed.position.z));
-  assert(adultBeds.length === 3 && headwalls.length === 3, '成人隔离东墙须有三个床位及相应设备带');
+  assert(adultBeds.length === 3 && headwalls.length === 1, '成人隔离东墙三个床位须共用一条设备带');
   assert(!beds.some(bed => inPolygon(childRoom, bed.position.x, bed.position.z)), '儿童隔离不得保留病床');
-  for (const band of headwalls) {
-    const { bed: [x, z], wall, terminal } = band.userData.bedHeadwall;
-    assert(adultBeds.some(bed => bed.position.x === x && bed.position.z === z) && Math.abs(wall[0] - 31.11) < .01
-      && !terminal && band.children.some(child => child.userData.bedServiceBand), '成人隔离只安装贴墙的床头设备带');
-    result.isolationHeadwalls++;
+  const [band] = headwalls;
+  const { wall, fullWall } = band.userData.bedHeadwall;
+  const housing = band.children.find(child => child.userData.bedServiceBand);
+  assert(fullWall && housing && Math.abs(wall[0] - 31.11) < .01, '成人隔离须在东墙安装整墙设备带');
+  const run = new THREE.Box3().setFromObject(housing);
+  assert(Math.abs(run.min.z - 9.192) < .065 && Math.abs(run.max.z - 14.31) < .065,
+    '设备带两端须延伸到建筑15东墙的墙角');
+  for (let z = run.min.z + .04; z <= run.max.z - .04; z += .08) {
+    const ray = new THREE.Raycaster(new THREE.Vector3(wall[0] - .25, b.floor.y + 1.32, z), new THREE.Vector3(1, 0, 0), 0, .25);
+    assert(ray.intersectObject(housing, true).length, '成人隔离整墙设备带不能出现断缝');
   }
+  const modules = band.children.filter(child => child.userData.bedHeadwallModule);
+  assert(modules.length === adultBeds.length, '连续设备带须给每床保留一套供气电源接口');
+  for (const bed of adultBeds) {
+    const port = modules.find(o => o.userData.bedHeadwallModule.number === bed.userData.patientBed.number);
+    assert(port && Math.abs(port.getWorldPosition(new THREE.Vector3()).z - bed.position.z) < .01,
+      '成人隔离接口未对齐实际床位');
+  }
+  band.traverse(o => assert(!o.userData.bedsideTerminal && !o.userData.wardBedsideScreen, '成人隔离设备带不装床头屏'));
+  result.isolationHeadwalls = headwalls.length;
   for (const seat of isolation) {
     const { x, z } = seat.position;
     assert(inPolygon(childRoom, x, z) && x > 15.43 && x < 17.09

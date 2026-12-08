@@ -142,7 +142,7 @@ function lineIntervals(poly, x, z, nx, nz, tx, tz) {
 
 function wholeWallInterval(floor, run, tx, tz) {
   const room = floor.rooms.find(poly => inPolygon(poly, run.beds[0].x, run.beds[0].z));
-  if (!room) throw new Error('整墙设备带缺少病房边界');
+  if (!room) throw new Error('整墙设备带缺少房间边界');
   const nx = Math.sin(run.yaw), nz = Math.cos(run.yaw);
   const roomRuns = lineIntervals(room, run.wall.x + nx * .12, run.wall.z + nz * .12, nx, nz, tx, tz);
   const solids = [...floor.walls, ...floor.columns];
@@ -164,12 +164,12 @@ function wholeWallInterval(floor, run, tx, tz) {
 
 // Each actual head wall has one full-length casing. Only the bed positions
 // receive service modules; the rest of the same casing stays blank.
-export function wardHeadwallRuns(floor, room) {
+export function headwallRuns(floor, room) {
   const groups = [];
   for (const bed of room.beds) {
     const yaw = bed.headwallYaw ?? bed.yaw;
     const wall = patientHeadWall(floor, bed.x, bed.z, yaw);
-    if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('病房设备带缺少床头墙：' + room.code);
+    if (!Number.isFinite(wall.distance) || wall.distance > 3) throw new Error('设备带缺少床头墙：' + room.code);
     let run = groups.find(run => Math.abs(run.yaw - yaw) < .001
       && Math.abs((wall.x - run.wall.x) * Math.sin(yaw) + (wall.z - run.wall.z) * Math.cos(yaw)) < .025);
     if (!run) { run = { yaw, wall, beds: [], sideMounted: bed.headwallYaw !== undefined }; groups.push(run); }
@@ -208,22 +208,23 @@ function markHeadwall(root) {
   return root;
 }
 
-export function mountWardHeadwall(rig, run) {
+export function mountHeadwallRun(rig, run, { zone = 'ward', terminals = true } = {}) {
   const root = new THREE.Group(), { wall, yaw, belowWindow } = run;
-  root.name = `${run.room}房 · 整墙连续床头设备带`;
+  const label = zone === 'ward' ? `${run.room}房` : run.room;
+  root.name = `${label} · 整墙连续床头设备带`;
   root.position.set(wall.x + Math.sin(yaw) * .042, belowWindow ? .72 : 1.32, wall.z + Math.cos(yaw) * .042);
   root.rotation.y = yaw;
-  const data = root.userData.bedHeadwall = { zone: 'ward', room: run.room, width: run.width,
+  const data = root.userData.bedHeadwall = { zone, room: run.room, width: run.width,
     belowWindow, sideMounted: run.sideMounted, fullWall: run.fullWall, wall: [wall.x, wall.z], yaw, numbers: run.beds.map(bed => bed.number), beds: [] };
   root.add(serviceHousing(run.width));
   for (const bed of run.beds) {
     const item = rig.group.children.find(o => o.userData.patientBed?.room === run.room && o.userData.patientBed.number === bed.number);
     if (!item) throw new Error('连续设备带缺少对应病床：' + run.room + '-' + bed.number);
     data.beds.push({ number: bed.number, bed: [item.position.x, item.position.z] });
-    const module = servicePorts(true); module.position.x = bed.along;
-    module.name = `${run.room}房${bed.number}床 · 供气及呼叫模块`;
+    const module = servicePorts(terminals); module.position.x = bed.along;
+    module.name = `${label}${bed.number}床 · ${terminals ? '供气及呼叫' : '供气及电源'}模块`;
     module.userData.bedHeadwallModule = { room: run.room, number: bed.number };
-    attachTerminal(module, bed, belowWindow);
+    if (terminals) attachTerminal(module, bed, belowWindow);
     root.add(module);
   }
   rig.group.add(root);

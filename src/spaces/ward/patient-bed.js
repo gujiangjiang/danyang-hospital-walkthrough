@@ -15,7 +15,7 @@ import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
 
 export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
-  { icu = false, resusNumber = null, pendantYaw = 0, wardInfo = null, headwallZone } = {}) {
+  { icu = false, resusNumber = null, pendantYaw = 0, wardInfo = null } = {}) {
   const { group, collision, place } = rig;
   const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(hospitalBed())) : hospitalBed({ icu });
   item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
@@ -37,9 +37,9 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   x = item.position.x; z = item.position.z;
   const setup = new THREE.Group();
   const head = icu ? -1.17 : -1.10;
-  if (headwallZone || (floor.id === 3 && !wardInfo && (!icu || resusNumber !== null))) {
-    mountBedHeadwall(rig, floor, x, z, yaw, { zone: headwallZone ?? (icu ? '抢救室' : 'ward') });
-  } else if (floor.id !== 3 && !icu) {
+  if (floor.id === 3 && !wardInfo && (!icu || resusNumber !== null)) {
+    mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward' });
+  } else if (floor.id !== 3 && !icu && !wardInfo) {
     const mount = patientHeadWall(floor, x, z, yaw);
     const panel = oxygenPanel({ y: 1.27 });
     // Keep exact triangle provenance in the development audit after batching;

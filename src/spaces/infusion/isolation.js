@@ -2,15 +2,25 @@ import { infusionChair } from '../../models/furniture/seating/infusion-chair.js'
 import { ivPole } from '../../models/equipment/medical/infusion/iv-pole.js';
 import { E } from '../../scene/spatial/headings.js';
 import { clinicalCollision } from '../../scene/spatial/mesh-collision.js';
+import { headwallRuns, mountHeadwallRun } from '../ward/headwall.js';
+import { mountWardBedsideCabinets } from '../ward/bedside-cabinet.js';
 
-export function furnishInfusionIsolation(rig) {
+export function furnishInfusionIsolation(rig, floor) {
   rig.defer('成人隔离 · 病床与设备带', [28.05, 8.59, 31.11, 14.40], room => {
     // 建筑15: three beds against the east wall. The outer beds move 6 cm
     // inward to clear the north return and the south door swing.
-    for (const z of [9.94, 11.48, 13.02]) {
-      if (!room.bed(29.98, z, E, { headwallZone: '成人隔离' }))
-        throw new Error('成人隔离病床缺少原位净空：' + z);
+    const code = '成人隔离';
+    const beds = [9.94, 11.48, 13.02].map((z, index) => ({
+      x: 29.98, z, yaw: E, room: code, number: String(index + 1).padStart(2, '0'), headwallBelowWindow: false,
+    }));
+    for (const bed of beds) {
+      if (!room.bed(bed.x, bed.z, bed.yaw, { wardInfo: bed }))
+        throw new Error('成人隔离病床缺少原位净空：' + bed.z);
     }
+    const layout = { code, beds }, runs = headwallRuns(floor, layout);
+    if (runs.length !== 1) throw new Error('成人隔离病床须共用东侧连续墙面');
+    mountHeadwallRun(room, runs[0], { zone: code, terminals: false });
+    mountWardBedsideCabinets(room, floor, layout);
   });
 
   rig.defer('儿童隔离 · 输液座椅', [13.17, 8.10, 17.13, 10.48], room => {
