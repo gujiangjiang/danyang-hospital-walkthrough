@@ -15,6 +15,18 @@ const ICONS = Object.freeze({
       { d: 'M11 13.5h2v4h4v2h-4v4h-2v-4H7v-2h4z' },
     ],
   },
+  'restroom-man': {
+    paths: [
+      { d: 'M12 1a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 12 1z' },
+      { d: 'M8.2 6.5h7.6c1.3 0 2.2 1 2.2 2.3v6.4h-2V9h-.8v14h-2.4v-8h-1.6v8H8.8V9H8v6.2H6V8.8c0-1.3.9-2.3 2.2-2.3z' },
+    ],
+  },
+  'restroom-woman': {
+    paths: [
+      { d: 'M12 1a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 12 1z' },
+      { d: 'M9 6.5h6c1 0 1.6.7 2 1.7l2.2 6.1-1.9.7-2.1-5.7h-.6L18 18h-3.6v5h-2v-5h-.8v5h-2v-5H6l3.4-8.7h-.6L6.7 15l-1.9-.7L7 8.2c.4-1 1-1.7 2-1.7z' },
+    ],
+  },
   accessible: {
     paths: [
       // A large rear wheel sits behind one seated person, with an open upper

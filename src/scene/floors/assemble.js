@@ -17,6 +17,7 @@ import { walls } from '../../building/structure/walls.js';
 import { glazing } from '../../building/openings/glazing.js';
 import { doors } from '../../building/openings/doors.js';
 import { floorIndexes } from '../../spaces/wayfinding/floor-indexes.js';
+import { restroomBlades } from '../../spaces/wayfinding/restroom-blades.js';
 
 export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const group = new THREE.Group();
@@ -50,6 +51,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   if (streaming) yield group;
   yield* floorWayfinding(still, floor, collision, streaming);
   floorIndexes(still, floor);
+  restroomBlades(still, floor);
   yield group;
   yield* batchPhases(still, streaming);
   yield* batchPhases(overhead, streaming);

@@ -132,6 +132,35 @@ DSA 与急诊手术区采用同一导视层级：绿色吊牌设在外侧区域�
 
 清理后的近景：[CT](indoor-signs/ct.jpg)、[DR](indoor-signs/dr.jpg)、[示教会议室](indoor-signs/meeting.jpg)、[EICU](indoor-signs/eicu.jpg)。
 
+## 楼梯、楼层索引与公共卫生间
+
+这些墙面及侧向标识采用深绿 `#244e43`、浅色底和细金线，牌底保留「丹阳市人民医院」。它们使用独立模型，不计入上面的公共吊牌统计。
+
+| 标识 | 独立模型 | 内容与安装入口 |
+| --- | --- | --- |
+| 圆形当前楼层牌 | [`floor-marker.js`](../src/models/signage/floor-marker.js) | [`stair-signs.js`](../src/spaces/wayfinding/stair-signs.js)，按楼梯门位及平台实墙布置 |
+| 半层上下行指引 | [`stair-direction.js`](../src/models/signage/stair-direction.js) | 同一楼梯装配入口，填入上层、下层及箭头 |
+| 楼层索引 | [`floor-index.js`](../src/models/signage/floor-index.js) | [`floor-index-content.js`](../src/spaces/wayfinding/floor-index-content.js) 管内容，[`floor-index-layouts.js`](../src/spaces/wayfinding/floor-index-layouts.js) 管摆位 |
+| 公共卫生间双面侧牌 | [`restroom-blade.js`](../src/models/signage/restroom-blade.js) | [`restroom-blade-layouts.js`](../src/spaces/wayfinding/restroom-blade-layouts.js) 关联公共用房并指定实墙面 |
+
+印刷材质、配色与牌体共用 [`wayfinding-board.js`](../src/models/signage/wayfinding-board.js)。人物、轮椅及方向图形通过 [`icons.js`](../src/ui/icons.js) 绘制，模型不包含逐房安装坐标。
+
+楼梯设39块当前楼层牌、35块半平台方向牌，覆盖B1及上部连续梯段。有门的平台在门内侧上方安装；LT1二、三层没有对外门洞，改用平台侧墙。楼层索引安装在1–3F，每层5块，共15块，显示本层平面、红色当前位置与唯一当前楼层高亮。4–16F只列框架及暂未开放状态，不编造科室。污物电梯DT5与LT2出口共用一牌；**LT3保留出口正对面的标准位置，以关门时完整可见为准，允许相邻通道门开启时临时遮挡。**
+
+公共卫生间侧牌共6块，分别位于一层北侧男女／无障碍组、一层独立公共厕、二层西侧组、三层西侧组、三层东侧公共厕及EICU公共厕，合计覆盖12间公共用房。成组位置优先靠近无障碍入口；普通公共厕不添加无障碍图形。关联范围只来自 [`public-layouts.js`](../src/spaces/restrooms/public-layouts.js)，排除病房、值班和诊疗室内部卫生间。原有18处入口门头牌继续使用。
+
+侧牌宽0.56米、高0.60米，垂直墙面且双面印刷；支架从实墙连接，牌顶距本层吊顶0.08米，下沿分别为一层2.50米、二层2.34米、三层2.32米。调整墙面、门位或吊顶后，重新检查安装面及门扇净空。
+
+按受影响类型运行对应专项：
+
+```sh
+node scripts/checks/wayfinding/check_stair_signs_browser.mjs
+node scripts/checks/wayfinding/check_floor_indexes_browser.mjs
+node scripts/checks/wayfinding/check_restroom_blades_browser.mjs
+```
+
+楼层索引专项核对牌面、承托、楼层高亮及共用牌，LT3使用关门状态。卫生间专项覆盖桌面／触屏与完整／按需场景，核对双向人眼视线、半开及全开时牌体附近净空、支架承托与公共用房覆盖；完整场景另复核原18处门头牌。
+
 ## 维护与验收
 
 - 对应空间在安装吊牌时显式声明 `category`；`src/spaces/wayfinding/mounting.js` 集中映射三种配色并记录实际安装分类，`AREA_GATES` 记录16处门洞及获准安装的公共来向。方向牌生成同时检查房间用途，禁止仅凭空净空间进入DSA、隔离、检查和诊疗室。
