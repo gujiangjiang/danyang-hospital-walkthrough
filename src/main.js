@@ -16,7 +16,7 @@ import { updateDsa } from './dsa.js';
 import { updateEquipmentRooms } from './equipment-rooms.js';
 import { updateWallClocks } from './wall-clocks.js';
 import { updateWardDisplays } from './ward-displays.js';
-import { updateNursingClocks } from './nurse-stations.js';
+import { updateNursingClocks } from './render/screens/nursing-summary.js';
 import { addUI } from './ui.js';
 import { createStaircases } from './stairs.js';
 import { initializeIcons, setIcon } from './icons.js';

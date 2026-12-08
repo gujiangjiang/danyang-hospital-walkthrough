@@ -20,7 +20,7 @@ import { clinicalCollision, finishEquipment, rounded } from './clinical-models.j
 import { furnishMeetingRoom } from './meeting-room.js';
 import { furnishInfusion } from './infusion-layout.js';
 import { furnishWardHandrails } from './ward-handrails.js';
-import { dressNurseStation, furnishNurseStation } from './nurse-stations.js';
+import { dressNurseStation, furnishNurseStation } from './spaces/nursing-stations/assemble.js';
 import { eicuPendant } from './eicu-pendant.js';
 import { furnishServiceShafts } from './service-shafts.js';
 import dutyLayouts from './duty-room-layouts.json';

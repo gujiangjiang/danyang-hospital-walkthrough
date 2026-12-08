@@ -30,7 +30,7 @@ for (const mobile of [false, true]) {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
       const { patientHeadWall } = await import('/src/bed-layout.js');
       const { CHANGING_BATHROOMS } = await import('/src/changing-bathrooms.js');
-      const { updateNursingClocks } = await import('/src/nurse-stations.js');
+      const { updateNursingClocks } = await import('/src/render/screens/nursing-summary.js');
       const assert = (ok, message) => { if (!ok) throw new Error(message); };
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
       const settle = async () => {
