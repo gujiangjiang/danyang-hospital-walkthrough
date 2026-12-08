@@ -10,7 +10,11 @@ from shapely.geometry import LineString, Polygon, box
 
 from scripts.cad.rules.annotations import annotation_paths
 from scripts.cad.rules.wall_junctions import missing_wall_junctions, wall_junctions
-from scripts.cad.extract.floor_plans import METRES_PER_POINT, ORIGIN, ROOT, STAIRWELLS, WALL_LAYERS, polies, read_paths, span_box
+from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
+from scripts.shared.paths import ROOT
+from scripts.cad.extract.podium.reference import STAIRWELLS, WALL_LAYERS
+from scripts.cad.geometry import polies, span_box
+from scripts.cad.extract.podium.vectors import read_paths
 
 
 def calibrated(point):

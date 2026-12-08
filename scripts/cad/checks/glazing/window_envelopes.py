@@ -9,7 +9,9 @@ import fitz
 from shapely import union_all
 from shapely.geometry import LineString, Polygon
 
-from scripts.cad.extract.floor_plans import ROOT, ORIGIN, METRES_PER_POINT, OUTLINE, COURTYARD
+from scripts.shared.paths import ROOT
+from scripts.cad.extract.podium.calibration import ORIGIN, METRES_PER_POINT
+from scripts.cad.extract.podium.reference import OUTLINE, COURTYARD
 
 
 def calibrated(p):

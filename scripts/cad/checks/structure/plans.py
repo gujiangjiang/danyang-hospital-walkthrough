@@ -11,7 +11,9 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points
 
 from scripts.cad.rules.openings import overlap
-from scripts.cad.extract.floor_plans import CLINIC_DUTY_ROOMS, ROOT, span_box
+from scripts.cad.extract.podium.reference import CLINIC_DUTY_ROOMS
+from scripts.shared.paths import ROOT
+from scripts.cad.geometry import span_box
 
 
 # These 400 mm structural column fills flank the west emergency corridor on

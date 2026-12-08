@@ -6,7 +6,8 @@ import fitz
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from scripts.cad.extract.floor_plans import ROOT, metres
+from scripts.shared.paths import ROOT
+from scripts.cad.extract.podium.calibration import metres
 
 floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 floor = floors[0]

@@ -8,7 +8,8 @@ import fitz
 from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon, box
 
-from scripts.cad.extract.floor_plans import ROOT, ORIGIN, METRES_PER_POINT
+from scripts.shared.paths import ROOT
+from scripts.cad.extract.podium.calibration import ORIGIN, METRES_PER_POINT
 
 
 def metres(point):

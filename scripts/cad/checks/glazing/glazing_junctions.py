@@ -6,7 +6,8 @@ import json
 
 import fitz
 
-from scripts.cad.extract.floor_plans import METRES_PER_POINT, ORIGIN, ROOT
+from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
+from scripts.shared.paths import ROOT
 
 
 # Reviewed masonry/columns, never the WINDOW or curtain-wall frame lines.

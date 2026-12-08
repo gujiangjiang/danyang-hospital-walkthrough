@@ -10,7 +10,8 @@ from shapely import union_all
 from shapely.geometry import LineString, Polygon, box
 
 from scripts.cad.rules.annotations import ANNOTATIONS, OPENING_CODES, annotation_paths, reviewed_annotations
-from scripts.cad.extract.floor_plans import ROOT, metres
+from scripts.shared.paths import ROOT
+from scripts.cad.extract.podium.calibration import metres
 
 
 # Empty plan patches checked against the original drawing, independent of the

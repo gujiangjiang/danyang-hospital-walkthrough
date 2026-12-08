@@ -15,7 +15,8 @@ from shapely.ops import polygonize
 
 from scripts.cad.rules.review import OPEN_PASSAGES, WALL_NOTES
 from scripts.cad.rules.annotations import annotation_paths
-from scripts.cad.extract.floor_plans import METRES_PER_POINT, ORIGIN, ROOT
+from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
+from scripts.shared.paths import ROOT
 
 
 def calibrated(point):

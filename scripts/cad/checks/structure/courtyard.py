@@ -9,7 +9,8 @@ import fitz
 from shapely import union_all
 from shapely.geometry import Point, Polygon
 
-from scripts.cad.extract.floor_plans import METRES_PER_POINT, ORIGIN, ROOT
+from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
+from scripts.shared.paths import ROOT
 
 
 # Raw WALL outlines on 建筑14–16, including the FC甲5 column return,
