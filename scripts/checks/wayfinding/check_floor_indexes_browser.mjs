@@ -10,19 +10,20 @@ for (const mobile of [false, true]) {
       await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
       const result = await browser.evaluate(`(async () => {
         const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
-        const result = { boards: 0, faceRays: 0, backingRays: 0, sharedBoards: 0 };
+        const result = { boards: 0, faceRays: 0, backingRays: 0, serviceLiftBoards: 0, serviceStairBoards: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
           const boards = []; world.group.traverse(o => { if (o.userData.floorIndex) boards.push(o); });
-          if (boards.length !== 5) throw new Error(world.floor.id + 'F 索引缺失或重复');
+          if (boards.length !== 6) throw new Error(world.floor.id + 'F 索引缺失或重复');
           for (const board of boards) {
             const data = board.userData.floorIndex;
             const normal = board.getWorldDirection(new THREE.Vector3());
             const centre = board.getWorldPosition(new THREE.Vector3());
             await h.go(world.floor.id, centre.x + normal.x * 1.3, centre.z + normal.z * 1.3, centre.x, centre.z);
             for (const door of world.doors.filter(door => Math.hypot(door.x - centre.x, door.z - centre.z) < 2)) {
-              // LT3 follows the stair-exit axis; visibility with the passage closed is sufficient.
-              if (data.id === 'stair-west') door.hold = 0;
+              // LT2 is centred on its landing wall and LT3 on its exit axis.
+              // Their CAD passage leaves may temporarily cover the wall board.
+              if (['stair-west', 'service-stair'].includes(data.id)) door.hold = 0;
               else door.activate();
               door.update(1, null, 'manual');
             }
@@ -46,13 +47,35 @@ for (const mobile of [false, true]) {
               result.backingRays++;
             }
             if (data.serves.includes('DT5')) {
-              if (!data.serves.includes('LT2')) throw new Error('污物电梯与楼梯出口未共用索引');
-              result.sharedBoards++;
+              if (data.serves.includes('LT2')) throw new Error('污物电梯仍与楼梯共用索引');
+              if (Math.hypot(...data.at.map((v, i) => v - [12.86, 5.415][i])) > .001)
+                throw new Error('污物电梯门旁原索引被移动');
+              result.serviceLiftBoards++;
+            }
+            if (data.serves.includes('LT2')) {
+              if (data.serves.length !== 1 || Math.abs(data.at[1] - 1.365) > .002 || Math.abs(normal.x - 1) > .001)
+                throw new Error('LT2索引未在平台西墙正中独立安装');
+              result.serviceStairBoards++;
+              // Opening the adjacent leaf must not strike the mounted board.
+              for (const door of world.doors.filter(door => Math.hypot(door.x - centre.x, door.z - centre.z) < 2)) {
+                for (const progress of [.5, 1]) {
+                  door.open = 0; door.activate(); door.update(progress / 2.6, null, 'manual');
+                  h.scene.updateMatrixWorld(true);
+                  for (const x of [-.48, 0, .48]) for (const y of [-.48, 0, .48]) {
+                    const p = board.localToWorld(new THREE.Vector3(data.width * x, data.height * y, .013));
+                    const contact = new THREE.Raycaster(p, normal, .001, .015)
+                      .intersectObject(world.group, true).find(hit => !hit.object.material.transparent);
+                    if (contact) throw new Error('LT2门扇距楼梯索引不足15毫米');
+                  }
+                }
+                door.hold = 0; door.update(1, null, 'manual');
+              }
             }
             result.boards++;
           }
         }
-        if (result.boards !== 15 || result.sharedBoards !== 3) throw new Error('楼层索引覆盖不足');
+        if (result.boards !== 18 || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3)
+          throw new Error('楼层索引覆盖不足');
         return result;
       })()`);
       results.push({ mobile, streaming, ...result });
