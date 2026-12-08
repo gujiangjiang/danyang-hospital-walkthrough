@@ -16,7 +16,6 @@ export function initMaterials() {
   MAT.epoxy = std({ map: textures.epoxy, roughness: 0.26, metalness: 0.02 });
   MAT.tileFloor = std({ map: textures.tile, roughness: 0.3 });
   MAT.paving = std({ map: textures.paving, roughness: 0.85 });
-  MAT.grass = std({ color: 0x5f7a52, roughness: 0.95 });
 
   MAT.wall = std({ map: textures.paint, color: 0xf3f1ea, roughness: 0.92 });
   MAT.wallTint = std({ color: 0xdfe6e4, roughness: 0.85 });
@@ -92,6 +91,7 @@ export function initMaterials() {
   MAT.plant = std({ map: textures.leaves, roughness: .57, side: THREE.DoubleSide });
   MAT.plantStem = std({ color: 0x5b6141, roughness: .84 });
   MAT.plantSoil = std({ map: textures.plantSoil, roughness: .98 });
+  MAT.treeBark = std({ map: textures.bark, roughness: .95 });
   MAT.plantPot = std({ color: 0xcdcec5, roughness: .55 });
 
   // soft contact shadow used to ground every piece of furniture

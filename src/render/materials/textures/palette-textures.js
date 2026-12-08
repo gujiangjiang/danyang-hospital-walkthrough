@@ -10,7 +10,7 @@ import { createBrushedSteelTexture } from './brushed-steel.js';
 import { createUpholsteryTexture } from './upholstery.js';
 import { createCurtainTexture } from './curtain.js';
 import { createOutdoorPavingTexture } from './outdoor-paving.js';
-import { createLeafTexture, createPlantSoilTexture } from './plant-textures.js';
+import { createBarkTexture, createLeafTexture, createPlantSoilTexture } from './plant-textures.js';
 
 export function createPaletteTextures() {
   return {
@@ -28,5 +28,6 @@ export function createPaletteTextures() {
     paving: createOutdoorPavingTexture(),
     leaves: createLeafTexture(),
     plantSoil: createPlantSoilTexture(),
+    bark: createBarkTexture(),
   };
 }

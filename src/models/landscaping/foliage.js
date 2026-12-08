@@ -20,10 +20,11 @@ export function stem(group, points, baseRadius, tipRadius, { steps = 6, sides = 
   const curve = new THREE.CatmullRomCurve3(points);
   const geometry = new THREE.TubeGeometry(curve, steps, 1, sides, false);
   const position = geometry.attributes.position;
-  const point = new THREE.Vector3();
+  const point = new THREE.Vector3(), centres = [];
   for (let row = 0; row <= steps; row++) {
     const t = row / steps;
     const centre = curve.getPointAt(t);
+    centres.push(centre);
     const radius = THREE.MathUtils.lerp(baseRadius, tipRadius, t ** .88);
     for (let side = 0; side <= sides; side++) {
       const index = row * (sides + 1) + side;
@@ -33,12 +34,18 @@ export function stem(group, points, baseRadius, tipRadius, { steps = 6, sides = 
     }
   }
   group.add(new THREE.Mesh(geometry, material));
-  return curve;
+  // Attach to the tube between its tessellated rings. Sampling the smooth
+  // path here instead can leave small gaps at the thinnest twig tips.
+  return fraction => {
+    const row = fraction * steps;
+    const lower = Math.min(steps - 1, Math.floor(row));
+    return centres[lower].clone().lerp(centres[lower + 1], row - lower);
+  };
 }
 
 // Leaf bases are their actual stem attachment points. A narrow crease and a
 // curled tip catch light differently from each edge of the same thin blade.
-export function foliage(blades, { steps = 6, columns = 4 } = {}) {
+export function foliage(blades, { steps = 6, columns = 4, material = MAT.plant } = {}) {
   const positions = [], uvs = [], indices = [];
   const up = new THREE.Vector3(0, 1, 0);
   const point = new THREE.Vector3(), side = new THREE.Vector3(), normal = new THREE.Vector3();
@@ -69,5 +76,5 @@ export function foliage(blades, { steps = 6, columns = 4 } = {}) {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  return new THREE.Mesh(geometry, MAT.plant);
+  return new THREE.Mesh(geometry, material);
 }

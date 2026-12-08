@@ -57,3 +57,21 @@ export function createPlantSoilTexture() {
     textureNoise(g, 19, 0);
   });
 }
+
+export function createBarkTexture() {
+  return canvasTex(128, 256, (g, w, h) => {
+    g.fillStyle = '#6c5b49';
+    g.fillRect(0, 0, w, h);
+    for (let i = -2; i < 24; i++) {
+      g.beginPath();
+      for (let y = 0; y <= h; y += 4) {
+        const x = i * w / 21 + Math.sin(y / 34 + i * 1.4) * 3.1 + Math.sin(y / 10 + i) * .85;
+        if (y === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.strokeStyle = i % 3 === 0 ? '#796a56' : '#514638';
+      g.lineWidth = i % 3 === 0 ? 2.5 : 1.1;
+      g.stroke();
+    }
+    textureNoise(g, 20, 0);
+  });
+}

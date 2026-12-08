@@ -3,27 +3,31 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { batch } from '../../render/geometry/batch.js';
 import { block, prism, surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
-import { boundaryDistanceSq, rectangle } from '../../scene/spatial/polygons.js';
+import { boundaryDistanceSq, inPolygon, rectangle } from '../../scene/spatial/polygons.js';
 import { buildCeilingTray } from '../ceilings/assemble.js';
 import ward from '../../data/generated/ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from '../../scene/spatial/outdoor-surfaces.js';
+import { landscapeTree } from '../../models/landscaping/tree.js';
+import { flowerBed } from '../../models/landscaping/flower-bed.js';
 
-function landscaping(group, x, z, y = 0, scale = 1) {
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x726147, roughness: 1 });
-  const leaves = [0x577746, 0x557e4c, 0x718f57].map(color => new THREE.MeshStandardMaterial({ color, roughness: .95 }));
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  g.scale.setScalar(scale);
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.074, .149, 2.77, 9), trunkMat);
-  trunk.position.y = 1.37;
-  g.add(trunk);
-  for (let i = 0; i < 9; i++) {
-    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(.72 + .15 * Math.sin(i * 5), 2), leaves[i % 3]);
-    mesh.position.set(Math.cos(i * 2.4) * .8, 2.61 + i * .123, Math.sin(i * 2.4) * .72);
-    mesh.scale.set(1.22, 1.24, 1.14);
-    g.add(mesh);
-  }
-  group.add(g);
+const plantingSeed = (x, z) => Math.round((x + 20) * 1009 + (z + 20) * 97);
+
+function placeTree(group, x, z, y, scale) {
+  const tree = landscapeTree(plantingSeed(x, z));
+  tree.position.set(x, y, z);
+  tree.scale.setScalar(scale);
+  group.add(tree);
+}
+
+function plantedBed(group, x, z, w, d, base, height) {
+  const inner = rectangle(x, z, w - .126, d - .12);
+  const soilY = base + height - .049;
+  prism(group, [rectangle(x, z, w, d), inner], base - .013, base + height, finish.cladding);
+  surface(group, [inner], soilY, MAT.plantSoil, .43);
+  const plants = flowerBed(w - .126, d - .12, plantingSeed(x, z));
+  plants.position.set(x, soilY, z);
+  group.add(plants);
+  return soilY;
 }
 
 export function buildExterior(scene, floors) {
@@ -42,14 +46,24 @@ export function buildExterior(scene, floors) {
       verticalFace(shell, MAT.concrete, b, a, hb, ha, -.35, -.35);
     }
   }
-  surface(shell, [rectangle(33, 58.99, 155, 12.8)], -.337, road);
+  const roadbed = [rectangle(33, 58.99, 155, 12.8)];
+  surface(shell, roadbed, -.337, road);
   for (let x = -21; x < 93; x += 7.31) surface(shell, [rectangle(x, 59.0, 3.32, .11)], -.332, MAT.laminate);
-  for (const x of [9.3, 16.7, 24.6, 31.7, 52.1, 57.5, 63, 71]) landscaping(shell, x, 51.8 + Math.sin(x * .9) * 1.2, -.34, 1.06);
-  for (const z of [1.4, 7.8, 16.1, 26.8, 33.5]) landscaping(shell, -5.24, z, -.33, 1.22);
-  for (const x of [14.7, 26.8, 43.2, 52.4, 63.1]) landscaping(shell, x, -5.15, -.33, 1.22);
+  const groundAt = (x, z) => Math.max(inPolygon(roadbed, x, z) ? -.337 : -.35,
+    ...outdoors.filter(deck => inPolygon(deck.polygon, x, z)).map(deck => surfaceHeight(deck, x, z)));
+  const streetTree = (x, z, scale) => {
+    const y = groundAt(x, z) + .003;
+    const soil = new THREE.Mesh(new THREE.CircleGeometry(.48 * scale, 28), MAT.plantSoil);
+    soil.rotation.x = -Math.PI / 2;
+    soil.position.set(x, y, z);
+    shell.add(soil);
+    placeTree(shell, x, z, y, scale);
+  };
+  for (const x of [9.3, 16.7, 24.6, 31.7, 52.1, 57.5, 63, 71]) streetTree(x, 51.8 + Math.sin(x * .9) * 1.2, 1.06);
+  for (const z of [1.4, 7.8, 16.1, 26.8, 33.5]) streetTree(-5.24, z, 1.22);
+  for (const x of [14.7, 26.8, 43.2, 52.4, 63.1]) streetTree(x, -5.15, 1.22);
   for (const [x, z] of [[10, 45.4], [24.8, 44.6], [35.0, 32.0], [49.6, 31.45]]) {
-    block(shell, finish.cladding, x, .16, z, 1.50, .32, .65);
-    block(shell, MAT.grass, x, .336, z, 1.35, .065, .54);
+    plantedBed(shell, x, z, 1.50, .65, groundAt(x, z), .32);
   }
   block(shell, MAT.aluminium, 17.35, 3.61, 44.85, 10.66, .16, 3.24);
   const entrance = floors[0].doors.find(door => door.type === 'entrance' && door.a[1] > 43);
@@ -78,9 +92,8 @@ export function buildExterior(scene, floors) {
   const courtBase = court.y;
   prism(shell, court.polygon, courtBase - .29, courtBase, sidewalk);
   for (const [x, z, w, d] of COURT_PLANTERS) {
-    block(shell, finish.cladding, x, courtBase + .183, z, w, .39, d);
-    block(shell, MAT.grass, x, courtBase + .386, z, w - .126, .075, d - .12);
-    landscaping(shell, x, z, courtBase + .38, .75);
+    const soilY = plantedBed(shell, x, z, w, d, courtBase, .39);
+    placeTree(shell, x, z, soilY, .75);
   }
   for (const z of COURT_BENCHES) {
     block(shell, MAT.wood, 11.10, courtBase + .48, z, .45, .065, 1.31);
