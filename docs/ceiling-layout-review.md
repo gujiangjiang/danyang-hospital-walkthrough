@@ -65,7 +65,7 @@ python3 -m scripts.ceilings.check
 node scripts/checks/building/ceilings/check_ceiling_browser.mjs
 ```
 
-开发服务器供上述浏览器采集与专项使用。`collect_ceiling_mounts.mjs --check` 和 `layout_ceilings.py --check` 分别核对吊点和排布是否可重复生成。
+开发服务器供上述浏览器采集与专项使用。`node scripts/ceilings/collect_mounts.mjs --check` 和 `python3 -m scripts.ceilings.layout --check` 分别核对吊点和排布是否可重复生成。
 
 三层可放大平面图：[1F吊顶方案](ceiling-layout/plan-1.svg)、[2F吊顶方案](ceiling-layout/plan-2.svg)、[3F吊顶方案](ceiling-layout/plan-3.svg)。图中部件可悬停查看空间名称和规格。
 
@@ -92,3 +92,7 @@ node scripts/checks/building/ceilings/check_ceiling_streaming_browser.mjs
 ```
 
 数值、覆盖范围及源码与离线文件摘要见[验证记录](ceiling-layout/validation.json)。触屏使用Mac Chrome仿真，不代表实体手机实测；本方案未进行照度、风量或净化等级的工程计算。
+
+## 1.27.1 吊点与排布同步
+
+三层吊点清单重新采自实际场景，纳入病区吊屏、导医与分诊吊牌和调整后的床旁帘轨。住院门厅接待区东侧两块灯板沿原 600 毫米网格各向北移一格，避开导医吊牌顶座，接待区仍有 15 块灯板。三层共 269 个吊顶空间、1,246 处灯具及风口；重新采集和生成均可通过 `--check`。

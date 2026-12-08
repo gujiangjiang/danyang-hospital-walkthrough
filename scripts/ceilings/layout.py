@@ -69,12 +69,17 @@ def make_floor(floor, cut, restrooms, mounts):
         register(high)
         lobby = claim('住院部门厅 · 接待与电梯入口', 'hall', cell((axis, 20)).intersection(box(34.75, 16.7, 49, 23.182)))
         lobby.grid = [axis - .30, 19.83 - .30, .60]
+        blocked_panels = []
         for dx in [-4.8, -2.4, 0, 2.4, 4.8]:
             for z in [18.03, 19.83, 21.63]:
-                lobby.add('panel', axis + dx, z, .60, .60)
+                if not lobby.add('panel', axis + dx, z, .60, .60):
+                    blocked_panels.append((axis + dx, z))
         for dx in [-3.6, -1.2, 1.2, 3.6]:
             for kind, z in [('supply', 19.23), ('return', 21.03)]:
                 lobby.add(kind, axis + dx, z, .60, .60)
+        # Keep the light count when sign mounts occupy a planned panel bay.
+        for target in blocked_panels:
+            lobby.nearest('panel', target, .60, .60)
         register(lobby)
 
     if number == 3:
