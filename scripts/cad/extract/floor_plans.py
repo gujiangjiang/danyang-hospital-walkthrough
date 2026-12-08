@@ -358,7 +358,7 @@ def main():
             # measured facade. Restore original WALL faces that project into
             # it, after room/opening extraction, without restoring note glyphs.
             restore_courtyard_wall_faces(floor, doc[0], metres)
-            floor = restore_exterior_windows(floor, doc[0], metres, encode)
+            floor = restore_exterior_windows(floor, doc[0], metres)
         floor['facade'] = facade_envelope(floor)
         # The source keeps the short end caps at 建筑14 WALL2967 and
         # 建筑16 WALL4192 beside FC甲5. Continue the preview's stone finish

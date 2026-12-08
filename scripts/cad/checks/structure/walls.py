@@ -7,6 +7,7 @@ from math import dist
 import fitz
 from shapely import union_all
 from shapely.geometry import LineString, Polygon, box
+from shapely.validation import explain_validity
 
 from scripts.cad.rules.annotations import annotation_paths
 from scripts.cad.rules.wall_junctions import missing_wall_junctions, wall_junctions
@@ -74,8 +75,10 @@ def check_facade_column_lines(floor, paths, solid):
 
 
 def check(floor, page):
-    walls = union_all([Polygon(p[0], p[1:]) for p in floor['walls']])
-    assert all(Polygon(p[0], p[1:]).is_valid for p in floor['walls'])
+    wall_polygons = [Polygon(p[0], p[1:]) for p in floor['walls']]
+    for index, wall in enumerate(wall_polygons):
+        assert wall.is_valid, (floor['id'], index, explain_validity(wall))
+    walls = union_all(wall_polygons)
     columns = union_all([Polygon(p[0], p[1:]) for p in floor['columns']])
     apertures = union_all([LineString([w['a'], w['b']]).buffer(
         max(w.get('thresholdDepth', 0), w['depth'] + .30 if w.get('type') == 'slide'

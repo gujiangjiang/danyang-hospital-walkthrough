@@ -7,8 +7,9 @@ Run this after room extraction so a local opening cannot reorder other rooms.
 
 import math
 
-from shapely import union_all
+from shapely import make_valid, union_all
 from shapely.geometry import LineString, Point, Polygon
+from scripts.cad.geometry import encode, polies
 
 
 # Zero-based get_drawings() paths, independently reviewed against 建筑14–16.
@@ -23,7 +24,20 @@ EXTERIOR_FRAMES = {
 }
 
 
-def restore_exterior_windows(floor, page, metres, encode):
+def encode_cut_walls(wall):
+    for rings in encode(wall):
+        rounded = Polygon(rings[0], rings[1:])
+        if rounded.is_valid:
+            yield rings
+            continue
+        # The final millimetre rounding can collapse a jamb sliver or pinch
+        # a ring. Keep its masonry parts, without rounding the repair again.
+        for piece in polies(make_valid(rounded)):
+            yield [[list(point) for point in ring.coords[:-1]]
+                   for ring in (piece.exterior, *piece.interiors)]
+
+
+def restore_exterior_windows(floor, page, metres):
     drawings = page.get_drawings()
     measured = []
     for ids in EXTERIOR_FRAMES[floor['id']]:
@@ -116,6 +130,6 @@ def restore_exterior_windows(floor, page, metres, encode):
     walls = []
     for polygon in floor['walls']:
         shape = Polygon(polygon[0], polygon[1:])
-        walls += encode(shape.difference(cutout)) if shape.intersects(cutout) else [polygon]
+        walls += encode_cut_walls(shape.difference(cutout)) if shape.intersects(cutout) else [polygon]
     floor['walls'] = walls
     return floor
