@@ -1,0 +1,316 @@
+{
+  "sha256": "426520bf38156034406026cd0d46629e50495cffbb1d74b3413ed744f0da3871",
+  "bytes": 2065176,
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "nurseStations": 3,
+        "finishedEnds": 6,
+        "highReturns": 3,
+        "wallJoints": 2,
+        "kneePaths": 72,
+        "shelfPaths": 18,
+        "triageCorners": 2,
+        "patientDevices": 3,
+        "triageWindowPaths": 6,
+        "kiosks": 9,
+        "inpatientKiosks": 5,
+        "inpatientSeats": 24,
+        "wheelchairs": 3,
+        "triage": {
+          "transitionRays": 29,
+          "corners": 2,
+          "patientDevices": 3,
+          "supports": 6,
+          "staffKneeRays": 18,
+          "front": {
+            "fasciaRays": 140
+          }
+        },
+        "guideCounter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168,
+          "transitionRays": 31,
+          "front": {
+            "fasciaRays": 168
+          }
+        },
+        "guideHeader": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 46,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        },
+        "triageHeader": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 66,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        }
+      },
+      "streaming": {
+        "guide": {
+          "counter": {
+            "cornerRays": 51,
+            "itemSupports": 8,
+            "kneePaths": 12,
+            "travelSamples": 168,
+            "transitionRays": 31,
+            "front": {
+              "fasciaRays": 168
+            }
+          },
+          "header": {
+            "sightRays": 2,
+            "ceilingRays": 2,
+            "fittingChecks": 46,
+            "ceilingTileRays": 10,
+            "clearance": 2.72
+          }
+        },
+        "triage": {
+          "counter": {
+            "transitionRays": 29,
+            "corners": 2,
+            "patientDevices": 3,
+            "supports": 6,
+            "staffKneeRays": 18,
+            "front": {
+              "fasciaRays": 140
+            }
+          },
+          "header": {
+            "sightRays": 2,
+            "ceilingRays": 2,
+            "fittingChecks": 66,
+            "ceilingTileRays": 10,
+            "clearance": 2.72
+          }
+        },
+        "disposed": true,
+        "reloaded": true
+      },
+      "offline": [
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.70000000000001,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU",
+          "pose": {
+            "x": 3.1199999999999974,
+            "z": 22.5,
+            "yaw": 2.487066104705462
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.70000000000001,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        }
+      ],
+      "images": [
+        "desktop-guide-front.jpg",
+        "desktop-guide-mounts.jpg",
+        "desktop-guide-low.jpg",
+        "desktop-guide-corner.jpg",
+        "desktop-guide-staff.jpg",
+        "desktop-triage-front.jpg",
+        "desktop-triage-low.jpg",
+        "desktop-triage-angle.jpg",
+        "desktop-offline-emergency.jpg",
+        "desktop-offline-inpatient.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "nurseStations": 3,
+        "finishedEnds": 6,
+        "highReturns": 3,
+        "wallJoints": 2,
+        "kneePaths": 72,
+        "shelfPaths": 18,
+        "triageCorners": 2,
+        "patientDevices": 3,
+        "triageWindowPaths": 6,
+        "kiosks": 9,
+        "inpatientKiosks": 5,
+        "inpatientSeats": 24,
+        "wheelchairs": 3,
+        "triage": {
+          "transitionRays": 29,
+          "corners": 2,
+          "patientDevices": 3,
+          "supports": 6,
+          "staffKneeRays": 18,
+          "front": {
+            "fasciaRays": 140
+          }
+        },
+        "guideCounter": {
+          "cornerRays": 51,
+          "itemSupports": 8,
+          "kneePaths": 12,
+          "travelSamples": 168,
+          "transitionRays": 31,
+          "front": {
+            "fasciaRays": 168
+          }
+        },
+        "guideHeader": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 46,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        },
+        "triageHeader": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 66,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        }
+      },
+      "streaming": {
+        "guide": {
+          "counter": {
+            "cornerRays": 51,
+            "itemSupports": 8,
+            "kneePaths": 12,
+            "travelSamples": 168,
+            "transitionRays": 31,
+            "front": {
+              "fasciaRays": 168
+            }
+          },
+          "header": {
+            "sightRays": 2,
+            "ceilingRays": 2,
+            "fittingChecks": 46,
+            "ceilingTileRays": 10,
+            "clearance": 2.72
+          }
+        },
+        "triage": {
+          "counter": {
+            "transitionRays": 29,
+            "corners": 2,
+            "patientDevices": 3,
+            "supports": 6,
+            "staffKneeRays": 18,
+            "front": {
+              "fasciaRays": 140
+            }
+          },
+          "header": {
+            "sightRays": 2,
+            "ceilingRays": 2,
+            "fittingChecks": 66,
+            "ceilingTileRays": 10,
+            "clearance": 2.72
+          }
+        },
+        "disposed": true,
+        "reloaded": true
+      },
+      "offline": [
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157000000000004,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.7,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        },
+        {
+          "floor": 3,
+          "name": "EICU",
+          "pose": {
+            "x": 3.1199999999999974,
+            "z": 22.5,
+            "yaw": 2.487066104705462
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157000000000004,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 1,
+          "name": "探视门厅",
+          "pose": {
+            "x": 43.7,
+            "z": 27.6,
+            "yaw": -0.328553170551451
+          }
+        }
+      ],
+      "images": [
+        "touch-guide-front.jpg",
+        "touch-guide-mounts.jpg",
+        "touch-guide-low.jpg",
+        "touch-guide-corner.jpg",
+        "touch-guide-staff.jpg",
+        "touch-triage-front.jpg",
+        "touch-triage-low.jpg",
+        "touch-triage-angle.jpg",
+        "touch-offline-emergency.jpg",
+        "touch-offline-inpatient.jpg"
+      ],
+      "errors": []
+    }
+  ]
+}
