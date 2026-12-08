@@ -6,7 +6,7 @@ export function checkOfficeDevices(h, THREE, inPolygon) {
   const requiredPrinters = new Set([
     ...clinicWorkstations, 'clinic-急诊综合科-2', 'pediatrics-west', 'pediatrics-east',
     'station-resuscitation', 'station-infusion', 'station-ward', 'station-eicu', 'cashier-accessible', 'cashier-main',
-    'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'shared-office', 'counter-导医',
+    'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report', 'office-physicians', 'office-director', 'counter-导医',
   ]);
   // The surgical consultation room now has the CAD table and four stools.
   // Its former generic workstation is absent from the current phone inventory.

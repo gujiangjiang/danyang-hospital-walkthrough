@@ -41,7 +41,7 @@ export function furnishOffices(rig, floor) {
       rig.place(tag(sideChair(), '访客椅', index), x, z, degrees * Math.PI / 180, [.46, .46]);
     if (layout.printer) {
       const [x, z, degrees, height] = layout.printer;
-      const printer = tag(multifunctionPrinter(), '打印复印一体机', 0);
+      const printer = tag(multifunctionPrinter({ id: `office-${layout.id}`, placement: 'cabinet' }), '打印复印一体机', 0);
       printer.position.set(x, height, z); printer.rotation.y = degrees * Math.PI / 180;
       rig.group.add(printer);
     }
