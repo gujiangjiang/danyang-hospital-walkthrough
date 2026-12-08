@@ -6,6 +6,7 @@ import { furnishInfusion } from './seating-layout.js';
 import { furnishInfusionIsolation } from './isolation.js';
 import { furnishNebulization } from './nebulization.js';
 import { furnishInfusionStore } from './supply-store.js';
+import { furnishInjectionRoom } from './injection-room.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 
@@ -31,6 +32,7 @@ export function furnishInfusionFloor(rig, floor, { banner, place }) {
    furnishInfusion(rig, floor);
    furnishNebulization(rig);
    furnishInfusionStore(rig);
+   furnishInjectionRoom(rig, floor);
   signs.wall(25.70, 2.42, 27.13, Math.PI, 3.54, .57, '成人输液区', 'ADULT INFUSION', { theme: 'inpatient', kind: 'tall' });
   posterBank(signs, 26.95, 8.22, 0, ['儿童输液', '轻声等候']);
   place(waterDispenser, 28.12, 23.03, -TURN, [.42, .46]);

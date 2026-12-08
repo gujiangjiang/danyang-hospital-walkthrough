@@ -155,6 +155,7 @@ const names = new Map(Object.entries({
   '成人隔离': 'Adult Isolation', '儿童隔离': 'Pediatric Isolation', '雾化台': 'Nebulization Station',
   '大型输液库': 'IV Fluids Store', '注射室': 'Injection Room', '治疗室': 'Treatment Room',
   '玻璃仓库 · 氯化钠、甘露醇与袋装、瓶装输液': 'Glazed storeroom · saline, mannitol and bagged and bottled IV fluids',
+  '床旁围帘、注射座凳、臂托与不锈钢治疗车': 'Privacy curtain, injection stool and armrest, and stainless-steel trolley',
   '急诊手术室': 'Emergency Operating Room', 'DSA': 'DSA', '男更衣室': 'Men’s Changing Room',
   '休息室': 'Rest Room', '值班室/更衣室': 'Duty / Changing Room',
   '卫生间/淋浴间': 'Restroom / Shower Room', '谈话间': 'Consultation Room', '恢复区': 'Recovery Area',

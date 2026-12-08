@@ -1,0 +1,26 @@
+import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
+import { injectionArmrest } from '../../models/equipment/medical/exam/injection-armrest.js';
+import { supplyTrolley } from '../../models/equipment/medical/carts/supply-trolley.js';
+import { ivPole } from '../../models/equipment/medical/infusion/iv-pole.js';
+import { roundStool } from '../../models/furniture/seating/round-stool.js';
+import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
+import { MAT } from '../../render/materials/palette.js';
+import { TURN } from '../../scene/spatial/headings.js';
+
+export function furnishInjectionRoom(rig, floor) {
+  rig.defer('注射室', [11.49, 16.83, 15.58, 19.45], rig => {
+    // 建筑15：注射区和治疗室相通。床靠北侧窗台，家具沿斜窗布置，
+    // 东侧 M1023 的开扇范围及通往治疗室的连接处保持净空。
+    const place = (item, name, x, z, yaw, size) => {
+      item.name = `注射室 · ${name}`;
+      rig.place(item, x, z, yaw, size);
+    };
+    place(examBed({ upholstery: MAT.fabricTeal }), '软包诊疗床', 13.23, 17.23, TURN, [.68, 1.90]);
+    place(ivPole({ bag: false }), '输液架', 12.98, 17.93, 0, [.59, .56]);
+    place(injectionArmrest(), '注射扶手及托盘', 13.88, 18.24, 0, [.64, .42]);
+    place(roundStool(), '注射座凳', 13.93, 18.72, 0, [.35, .35]);
+    place(supplyTrolley({ stainless: true }), '不锈钢治疗车', 14.69, 17.22, -TURN, [.70, .50]);
+    place(curtainTrack(1.60, { y: floor.ceiling - .12, retracted: .68, opaque: true }),
+      '床旁隐私帘', 14.28, 17.76, -TURN);
+  });
+}
