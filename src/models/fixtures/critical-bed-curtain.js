@@ -9,7 +9,7 @@ const line = (x1, z1, x2, z2) => new THREE.LineCurve(new THREE.Vector2(x1, z1), 
 export const CRITICAL_CURTAIN_FOOT = 1.38;
 
 export function criticalBedCurtain(ceiling, layout) {
-  const { left, right, leftHead, rightHead, leftEnd, rightEnd, rearRail, compact } = layout;
+  const { left, right, leftHead, rightHead, leftEnd, rightEnd, compact } = layout;
   const root = new THREE.Group();
   const bend = .81, reach = CRITICAL_CURTAIN_FOOT - bend, middle = (right + left) / 2;
   const path = (backLeft, backRight) => {
@@ -34,35 +34,13 @@ export function criticalBedCurtain(ceiling, layout) {
     return finishEquipment(rail);
   }));
 
-  // Two panels advance from opposite sides and overlap at the foot when closed.
-  const fabric = { opaque: true, floorGap: .105, foldDepth: compact ? .008 : .033, extendedFoldDepth: compact ? .006 : .022 };
-  const closedPath = path(leftEnd, rightEnd), length = closedPath.getLength();
-  const [bendStart, bendEnd] = closedPath.getCurveLengths();
-  const seam = (bendStart + bendEnd) / 2;
+  // One sheet gathers at the right head end and travels around the foot to the left.
+  const fabricPath = path(leftEnd, rightEnd), length = fabricPath.getLength();
   const rightStop = rightHead - rightEnd, leftStop = length - (leftHead - leftEnd);
-  const panels = [
-    addCurtainPanel(root, closedPath, ceiling, { ...fabric, pleats: Math.ceil(seam / .18),
-      gathered: [rightStop + .07, rightStop + .47], extended: [0, seam + .045], runnerRange: [rightStop + .035, seam + .045] }),
-    addCurtainPanel(root, closedPath, ceiling, { ...fabric, pleats: Math.ceil((length - seam) / .18),
-      gathered: [leftStop - .47, leftStop - .07], extended: [seam - .045, length], runnerRange: [seam - .045, leftStop - .035] }),
-  ];
-
-  if (rearRail) {
-    // A separate, short guide spans the space behind the headboard.
-    root.add(reusableModel('critical-bed-curtain-rear:' + key, () => {
-      const back = new THREE.Group();
-      back.name = '床头补帘直轨'; back.userData.ceilingAttachment = 'curtain';
-      const backStart = left + .042, backEnd = right - .042;
-      const bridge = line(backStart, leftHead, backEnd, rightHead);
-      addCurtainRail(back, ceiling, { edge: offset => curtainRailEdge(bridge, offset),
-        stops: [[backStart, leftHead, Math.PI / 2], [backEnd, rightHead, Math.PI / 2]],
-        supports: [[left + .22, leftHead], [right - .22, rightHead]] });
-      return finishEquipment(back);
-    }));
-    const rear = line(left - .019, leftHead, right + .019, rightHead);
-    panels.push(addCurtainPanel(root, rear, ceiling, { ...fabric, foldDepth: .012, extendedFoldDepth: .010,
-      pleats: 10, gathered: [.079, .409], runnerRange: [.068, rear.getLength() - .068] }));
-  }
-  root.userData.drawCurtain = amount => { for (const panel of panels) panel(amount); };
+  root.userData.drawCurtain = addCurtainPanel(root, fabricPath, ceiling, {
+    opaque: true, floorGap: .105, foldDepth: compact ? .008 : .033, extendedFoldDepth: compact ? .006 : .022,
+    pleats: Math.ceil(length / .18), gathered: [rightStop + .07, rightStop + .82],
+    runnerRange: [rightStop + .035, leftStop - .035],
+  });
   return root;
 }

@@ -2,7 +2,6 @@ import { criticalBedCurtain, CRITICAL_CURTAIN_FOOT } from '../../models/fixtures
 import { onObject } from '../../scene/placement/mount-object.js';
 import { inPolygon, polygonEdges } from '../../scene/spatial/polygons.js';
 import { patientHeadWall } from '../../scene/spatial/wall-mount.js';
-import { headwallFacesWindow } from './headwall.js';
 import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
 // Find the back of the CAD room on a line down the side of the installed bed.
@@ -25,23 +24,15 @@ function curtainLayout(floor, bed, room, eicu) {
   // 让过横梁末端；两条直轨分别收至各自的实体墙面。
   const compact = floor.id === 2;
   const right = eicu ? 1.01 : .95, left = compact ? -.827 : -right;
-  const backs = [left, left / 2, 0, right / 2, right].map(at => roomBack(edges, at));
-  const nearest = Math.max(...backs);
-  const window = headwallFacesWindow(floor, patientHeadWall(floor, x, z, yaw), right - left);
-  const rearRail = !compact && (nearest < -1.21 || nearest - Math.min(...backs) > .08 || window);
   const snap = value => Math.round(value * 1000) / 1000;
-  if (rearRail) {
-    // Freestanding, partly backed or glazed heads still have a line of sight.
-    const back = snap(Math.max(-1.155, nearest + .045));
-    return { left, right, leftHead: back, rightHead: back, leftEnd: back - .020, rightEnd: back - .020, rearRail, compact };
-  }
-  const closeAgainstWall = side => {
+  const sideEnds = side => {
+    const back = roomBack(edges, side);
     const wall = patientHeadWall(floor, x + side * c, z - side * s, yaw);
-    // The final short fabric edge meets the wall; the metal rail stops in the room.
-    return snap(Math.max(-wall.distance + .002, roomBack(edges, side) - .041));
+    // Each side ends independently at its wall return or beside the headboard.
+    return [snap(Math.max(-1.155, back + .05)), snap(Math.max(-1.175, -wall.distance + .002, back - .041))];
   };
-  return { left, right, leftHead: snap(backs[0] + .05), rightHead: snap(backs.at(-1) + .05),
-    leftEnd: closeAgainstWall(left), rightEnd: closeAgainstWall(right), rearRail, compact };
+  const [leftHead, leftEnd] = sideEnds(left), [rightHead, rightEnd] = sideEnds(right);
+  return { left, right, leftHead, rightHead, leftEnd, rightEnd, compact };
 }
 
 export function mountCriticalBedCurtain(rig, floor, bed, pendant) {
@@ -53,7 +44,7 @@ export function mountCriticalBedCurtain(rig, floor, bed, pendant) {
   const layout = curtainLayout(floor, bed, room, eicu);
   const curtain = criticalBedCurtain(floor.ceiling, layout);
   curtain.name = `${label} · 床旁围帘`;
-  curtain.userData.criticalBedCurtain = { rearRail: layout.rearRail, number: eicu?.number ?? bed.userData.patientBed.resusNumber };
+  curtain.userData.criticalBedCurtain = { number: eicu?.number ?? bed.userData.patientBed.resusNumber };
   for (const part of curtain.children) if (part.userData.ceilingAttachment) part.name = `${label} · ${part.name}`;
   onObject(rig.group, curtain, x, 0, z, yaw);
   registerCurtainControl(rig, floor, curtain, { handle: [0, CRITICAL_CURTAIN_FOOT] });
