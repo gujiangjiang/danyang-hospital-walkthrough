@@ -153,11 +153,13 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   }
   const ward = h.built[2], wardPoles = [];
   ward.group.traverse(o => { if (o.userData.ivStand) wardPoles.push(o); });
-  assert(wardPoles.length === 7, '三层ICU须保留7套共用床旁架');
+  assert(wardPoles.length === 14 && wardPoles.every(pole => pole.userData.ivStand.mounted),
+    '三层 EICU 每床须有两套随吊臂安装的输液架');
   for (const pole of wardPoles) {
     const at = pole.getWorldPosition(new THREE.Vector3());
     const room = ward.floor.rooms.find(r => inPolygon(r, at.x, at.z));
-    assert(room && pole.userData.clinicalFootprint, 'ICU共用新架须保持房内位置及真实碰撞');
+    assert(room && pole.parent.userData.criticalCareBranch && pole.parent.parent.userData.clinicalFootprint,
+      'EICU 输液架须附在有真实碰撞的分支吊臂上');
     pole.traverse(mesh => {
       if (!mesh.isMesh) return;
       const position = mesh.geometry.attributes.position;
@@ -165,7 +167,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
         const p = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(position, i));
         if (p.y < ward.floor.y + .005 || p.y > ward.floor.y + 1.8) continue;
         assert(!ward.collision.clear(p.x, p.z, .008, false) && inPolygon(room, p.x, p.z),
-          'ICU新架轮脚与实际低位外伸须保持房内并参与碰撞'); result.wardLowVertices++;
+          'EICU 输液架的实际低位外伸须保持房内并参与碰撞'); result.wardLowVertices++;
       }
     });
     result.wardStands++;

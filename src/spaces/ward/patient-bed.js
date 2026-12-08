@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { ivPole } from '../../models/equipment/medical/infusion/iv-pole.js';
 import { hospitalBed } from '../../models/equipment/medical/beds/hospital-bed.js';
 import { oxygenPanel } from '../../models/equipment/medical/suspended/oxygen-panel.js';
 import { resuscitationPendant } from '../../models/equipment/medical/suspended/resuscitation-pendant.js';
@@ -50,11 +49,12 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     onObject(setup, panel, 0, 0,
       mount.distance < 1.6 ? -mount.distance + .025 : head);
   }
+  const hallPendant = floor.id === 1 && resusNumber !== null;
   if (resusNumber !== null) {
     // Critical-care beds already receive gas and power from this ceiling
     // pendant. The old extra panel had no backing at freestanding beds.
     const number = String(resusNumber).padStart(2, '0');
-    const pendant = resuscitationPendant(floor.ceiling, number, { withVentilator: floor.id === 1 });
+    const pendant = resuscitationPendant(floor.ceiling, number, { dualBranches: hallPendant });
     // An optional local yaw allows the bed and pendant to be adjusted
     // independently; verify their final world directions, not local angles.
     pendant.rotation.y = pendantYaw;
@@ -63,13 +63,10 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   if (icu && resusNumber === null) {
     const pendant = eicuPendant(floor.ceiling, nextIntensiveBedNumber());
     onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
-    const pole = ivPole();
-    onObject(group, pole, x - .75 * Math.cos(yaw) - .43 * Math.sin(yaw), 0,
-      z + .75 * Math.sin(yaw) - .43 * Math.cos(yaw), yaw);
-    clinicalCollision(collision, pole);
   }
-  onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
   onObject(group, setup, x, 0, z, yaw);
+  if (hallPendant) clinicalCollision(collision, setup);
+  onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
   if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
   return true;
 }

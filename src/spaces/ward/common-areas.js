@@ -13,5 +13,5 @@ export function furnishWardCommonAreas(rig, { fixed, bed }) {
   fixed(linenTrolley, 8.87, 6.45, 0, [.56, .71]);
   fixed(wheelchair, 42.88, 14.99, TURN, [.68, .83]);
   posterBank(signs, 37.0, 14.16, 0, ['病区探视', '安静护理']);
-  exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '可查看重症监护床、桥式吊梁上的呼吸机和监护屏、床旁隐私围帘与护士站。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
+  exhibit('EICU 床旁设备', '三层 / 急诊重症监护', '桥式吊梁左侧配呼吸机和输液泵，右侧配监护仪及两层置物工作台；两侧均带输液架和气电接口。图纸护理单元标注 55 床，其中 EICU 7 床。', .73, 24.45);
 }

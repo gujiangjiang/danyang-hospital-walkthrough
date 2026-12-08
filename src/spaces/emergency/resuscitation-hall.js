@@ -36,5 +36,5 @@ export function furnishResuscitationHall(rig, { fixed, bed }) {
          category: 'reminder', kind: 'room', back: { title, sub: '抢救床位' },
        });
    }
-  exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊塔，集成呼吸机、心电监护屏和医用气体接口。室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
+  exhibit('抢救与床旁监护', '一层 / 急诊急救', '从床尾看，吊臂左侧上层是呼吸机、下层是输液泵；右侧上层是监护仪，下方两层可置物。两侧均带输液架和气电接口。', 22.68, 26.21);
 }

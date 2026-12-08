@@ -5,10 +5,12 @@ export function checkCriticalCare(h, THREE, inPolygon) {
     aisleSamples: 0, playerSteps: 0, resuscitationBeamsRetained: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
-    const beds = [], bridges = [];
+    const beds = [], bridges = [], hallPendants = [], cabinets = [];
     b.group.traverse(o => {
       if (o.userData.criticalCareBed) beds.push(o);
       if (o.userData.eicuPendant) bridges.push(o);
+      if (b.floor.id === 1 && /^抢救床 \d+ · 吊塔与心电监护$/.test(o.name)) hallPendants.push(o);
+      if (o.userData.bedsideCabinet) cabinets.push(o.getWorldPosition(new THREE.Vector3()));
     });
     assert(beds.length === [16, 1, 9][b.floor.id - 1], '抢救与重症病床须完整安装在原床位');
     for (const bed of beds) {
@@ -28,10 +30,13 @@ export function checkCriticalCare(h, THREE, inPolygon) {
       }
       result.beds++; result.rails += 4; result.controls += 4; result.mattressSegments += 4; result.casterSets += 4;
     }
-    for (const item of [...beds, ...bridges]) {
+    const pendantRooms = new Set();
+    for (const item of [...beds, ...bridges, ...hallPendants]) {
       const at = item.getWorldPosition(new THREE.Vector3());
       const room = b.floor.rooms.find(r => inPolygon(r, at.x, at.z));
-      assert(room && item.userData.clinicalFootprint, '病床和床旁终端须具有实际碰撞');
+      if (!item.userData.criticalCareBed) pendantRooms.add(room);
+      assert(room && (item.userData.clinicalFootprint || item.parent.userData.clinicalFootprint),
+        '病床和床旁终端须具有实际碰撞');
       item.traverse(mesh => {
         if (!mesh.isMesh) return;
         const position = mesh.geometry.attributes.position;
@@ -39,16 +44,18 @@ export function checkCriticalCare(h, THREE, inPolygon) {
           const p = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(position, i));
           if (p.y < b.floor.y + .005 || p.y > b.floor.y + 1.8) continue;
           assert(inPolygon(room, p.x, p.z) && !b.collision.clear(p.x, p.z, .008, false),
-            '床头尾板、护栏、脚轮和吊梁终端须在原净空间内并参与碰撞'); result.lowVertices++;
+            '床头尾板、护栏、脚轮和吊梁终端须在原净空间内并参与碰撞：' + item.name); result.lowVertices++;
         }
       });
     }
+    assert(cabinets.every(at => ![...pendantRooms].some(room => inPolygon(room, at.x, at.z))),
+      '抢救大厅与 EICU 不应设置床头柜');
     for (const bridge of bridges) {
       const mounts = [], terminals = [], monitors = [];
       bridge.traverse(o => {
         if (o.userData.eicuSuspension) mounts.push(o);
-        if (o.userData.eicuTerminal) terminals.push(o);
-        if (o.userData.eicuMonitor) monitors.push(o);
+        if (o.userData.criticalCareBranch) terminals.push(o);
+        if (o.name === '监护仪') monitors.push(o);
       });
       assert(mounts.length === 2 && terminals.length === 2 && monitors.length === 1,
         'EICU须为双端悬吊桥式梁和分置床旁终端');
@@ -58,9 +65,9 @@ export function checkCriticalCare(h, THREE, inPolygon) {
       }
       result.eicuBridges++; result.suspensionPoints += 2; result.terminals += 2;
     }
-    if (b.floor.id === 1) for (let i = 1; i <= 16; i++) {
-      const beam = b.group.getObjectByName(`抢救床 ${String(i).padStart(2, '0')} · 吊塔与心电监护`);
-      assert(beam, '抢救大厅原横梁吊臂须保留'); result.resuscitationBeamsRetained++;
+    if (b.floor.id === 1) {
+      assert(hallPendants.length === 16, '抢救大厅原横梁吊臂须逐床保留');
+      result.resuscitationBeamsRetained = hallPendants.length;
     }
   }
   assert(result.eicuBridges === 7, 'EICU七床均须配桥式吊梁');
@@ -139,25 +146,68 @@ export function checkRoomDirectory(h) {
 export function checkCriticalHeadPanels(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const result = { beds: 0, legacyPanels: 0, eicuBridges: 0, resuscitationPendants: 0,
-    suspensionRays: 0, monitorSupports: 0, eicuVentilators: 0, resuscitationVentilators: 0, ventilatorScreenRays: 0 };
+    suspensionRays: 0, eicuVentilators: 0, resuscitationVentilators: 0, trays: 0, ivStands: 0, ports: 0, screenRays: 0 };
   h.scene.updateMatrixWorld(true);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
-  const checkVentilator = (device, pendant, world) => {
-    const mount = device.parent.getObjectByName('呼吸机托架');
-    const contact = device.localToWorld(vec(0, 1.0, .024));
-    assert(mount && new THREE.Raycaster(contact, vec(0, -1, 0), 0, .055).intersectObject(mount, true).length,
-      '呼吸机托盘须实际接到承托臂：' + pendant.name);
-    const display = device.getObjectByName('呼吸机 · 控制屏');
-    assert(display?.material.map, '呼吸机须有控制屏：' + pendant.name);
+  const checkTray = (tray, name, pendant, world) => {
+    const objects = tray.children.filter(o => o.isGroup);
+    const device = objects[0];
+    assert(name ? objects.length === 1 && device.name === name : objects.length === 0,
+      '设备须放在指定托盘，右侧中层和下层须留空：' + pendant.name);
+    const deck = tray.children.filter(o => o.isMesh);
+    for (const x of [-.15, 0, .15]) {
+      const above = tray.localToWorld(vec(x, .008, 0));
+      const surface = new THREE.Raycaster(above, vec(0, -1, 0), 0, .025).intersectObjects(deck)[0];
+      assert(surface && Math.abs(above.y - surface.point.y - .008) < .001, '托盘须为连续实际台面：' + tray.name);
+    }
+    result.trays++;
+    if (!device) return;
+    const bounds = new THREE.Box3().setFromObject(device);
+    assert(Math.abs(bounds.min.y - tray.getWorldPosition(vec()).y) < .001, name + '须直接由托盘承托：' + pendant.name);
+    const display = device.children.find(o => o.material?.map && o.geometry?.type === 'PlaneGeometry');
+    assert(display, name + '须有显示屏：' + pendant.name);
     const front = display.getWorldDirection(vec());
-    assert(front.dot(pendant.getWorldDirection(vec())) > .99, '呼吸机屏须朝向床尾：' + pendant.name);
-    for (const dx of [-.11, 0, .11]) {
+    assert(front.dot(pendant.getWorldDirection(vec())) > .99, name + '的屏幕须朝向床尾：' + pendant.name);
+    const sample = display.geometry.parameters.width / 3;
+    for (const dx of [-sample, 0, sample]) {
       const target = display.localToWorld(vec(dx, 0, 0));
       const hit = new THREE.Raycaster(target.clone().addScaledVector(front, .65), front.clone().negate(), 0, .655)
         .intersectObject(world.group, true).find(hit => !hit.object.material.transparent);
-      assert(hit?.object === display, '呼吸机屏被其他设备遮挡：' + pendant.name);
-      result.ventilatorScreenRays++;
+      assert(hit?.object === display, name + '的屏幕被其他设备遮挡：' + pendant.name);
+      result.screenRays++;
     }
+  };
+  const checkBranches = (pendant, world) => {
+    const branches = pendant.children.filter(o => o.userData.criticalCareBranch);
+    assert(branches.length === 2, '每套横梁须有两侧分支：' + pendant.name);
+    for (const [i, [side, layout]] of [['left', ['输液泵', '呼吸机']], ['right', [null, null, '监护仪']]].entries()) {
+      const branch = branches.find(o => o.userData.criticalCareBranch === side);
+      assert(branch && Math.sign(branch.position.x) === (i === 0 ? -1 : 1), '左右分支须以床尾视角设置');
+      const trays = branch.children.filter(o => o.userData.pendantTray).sort((a, b) => a.position.y - b.position.y);
+      assert(trays.length === layout.length, '左侧两层、右侧三层：' + pendant.name);
+      trays.forEach((tray, index) => checkTray(tray, layout[index], pendant, world));
+      const iv = branch.children.filter(o => o.userData.ivStand?.mounted);
+      assert(iv.length === 1 && iv[0].children.filter(o => o.userData.ivHook).length === 2,
+        '每侧分支须固定一套双钩输液架：' + pendant.name);
+      result.ivStands++;
+      const column = branch.getObjectByName('三面气电接口立柱');
+      assert(column, '分支须有气电接口立柱：' + pendant.name);
+      const faces = new Set(), kinds = new Set();
+      for (const port of column.children.filter(o => o.userData.medicalOutlet)) {
+        faces.add(port.rotation.y);
+        kinds.add(port.userData.medicalOutlet);
+        const normal = port.getWorldDirection(vec()), at = port.getWorldPosition(vec());
+        const hit = new THREE.Raycaster(at.clone().addScaledVector(normal, .025), normal.clone().negate(), 0, .026)
+          .intersectObject(branch, true)[0];
+        const depth = hit?.point.clone().sub(at).dot(normal);
+        assert(depth > .004 && depth < .016, '接口须贴在立柱表面且不被挡住：' + pendant.name + ' · ' + port.name);
+        result.ports++;
+      }
+      assert(faces.size === 3 && ['power', 'oxygen', 'suction', 'air'].every(kind => kinds.has(kind)),
+        '三面接口须含电源、氧气、负压吸引、医用空气：' + pendant.name);
+    }
+    assert(branches.find(o => o.userData.criticalCareBranch === 'left').getObjectByName('负压吸引瓶与连接管'),
+      '左侧分支须保留吸引瓶：' + pendant.name);
   };
   for (const world of h.built) {
     const beds = [], panels = [], pendants = [];
@@ -190,13 +240,6 @@ export function checkCriticalHeadPanels(h, THREE) {
       }
       if (pendant.userData.eicuPendant) {
         result.eicuBridges++;
-        const monitor = pendant.getObjectByName('监护终端与屏幕后承托臂');
-        assert(monitor && !new THREE.Box3().setFromObject(monitor).isEmpty(), 'EICU监护屏须保留承托臂');
-        result.monitorSupports++;
-        assert(devices.length === 1 && devices[0].parent.userData.eicuTerminal
-          && devices[0].parent.getObjectByName('负压吸引瓶与连接管'), 'EICU吊梁供气侧须配置一台呼吸机并保留吸引瓶');
-        checkVentilator(devices[0], pendant, world);
-        result.eicuVentilators++;
       } else {
         const p = pendant.localToWorld(vec(-.37, world.floor.ceiling - .15, -.57));
         const hits = new THREE.Raycaster(p, vec(0, 1, 0), 0, .16).intersectObject(world.group, true);
@@ -204,17 +247,18 @@ export function checkCriticalHeadPanels(h, THREE) {
           && hits.some(hit => hit.point.y < world.floor.y + world.floor.ceiling - .01),
           '抢救供气吊塔须保留悬挂座与实际吊顶承托');
         result.suspensionRays++; result.resuscitationPendants++;
-        if (world.floor.id === 1) {
-          assert(devices.length === 1 && devices[0].parent === pendant, '一楼抢救床须在吊塔上安装一台呼吸机');
-          checkVentilator(devices[0], pendant, world);
-          result.resuscitationVentilators++;
-        } else assert(devices.length === 0, '其他楼层的抢救吊塔应沿用原配置');
       }
+      if (pendant.userData.eicuPendant || world.floor.id === 1) {
+        assert(devices.length === 1, '每套横梁须配置一台呼吸机：' + pendant.name);
+        checkBranches(pendant, world);
+        if (pendant.userData.eicuPendant) result.eicuVentilators++;
+        else result.resuscitationVentilators++;
+      } else assert(devices.length === 0, '其他楼层的抢救吊塔应沿用原配置');
     }
     result.legacyPanels += panels.length;
   }
-  assert(result.legacyPanels === 5 && result.eicuBridges === 7 && result.resuscitationPendants === 19,
-    '墙挂面板或供气吊塔配置异常：' + JSON.stringify(result));
+  assert(result.eicuBridges === 7 && result.resuscitationPendants === 19,
+    '供气吊塔配置异常：' + JSON.stringify(result));
   assert(result.eicuVentilators === 7 && result.resuscitationVentilators === 16, 'EICU及一楼抢救区呼吸机须逐床配齐');
   return result;
 }

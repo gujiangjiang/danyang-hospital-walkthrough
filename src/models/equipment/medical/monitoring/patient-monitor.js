@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
-import { put, box, cyl } from '../../../../render/geometry/model-parts.js';
+import { put, box, cushion, cyl } from '../../../../render/geometry/model-parts.js';
 import { scrMat } from '../../../../render/screens/screen-material.js';
 import { vitalsTexture } from '../../../../render/screens/vitals.js';
 
@@ -8,9 +8,15 @@ export function patientMonitor({ mount = 'stand' } = {}) {
   const g = new THREE.Group();
   put(g, box(0.34, 0.3, 0.1, MAT.plasticWhite), 0, 0, 0);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.24), scrMat(vitalsTexture(), 1.15));
+  scr.name = '监护仪 · 生命体征屏';
   scr.position.set(0, 0.01, 0.053);
   g.add(scr);
   put(g, box(0.32, 0.02, 0.02, MAT.plasticDark), 0, -0.15, 0.06);
+  if (mount === 'shelf') {
+    put(g, cushion(.25, .028, .16, .009, MAT.plasticGrey), 0, -.196, -.018);
+    put(g, box(.085, .054, .068, MAT.aluminium), 0, -.161, -.022);
+    return g;
+  }
   if (mount === 'stand') {
     put(g, cyl(0.02, 0.9, MAT.chrome, 10), 0, -0.62, 0.02);
     for (let i = 0; i < 4; i++) {
