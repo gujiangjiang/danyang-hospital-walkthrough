@@ -14,7 +14,7 @@ export function furnishWardRooms(rig, floor) {
       Math.max(...xs, storage[2]) + 2, Math.max(...zs, storage[3]) + 2], r => {
       for (const run of runs) {
         for (const info of run.beds) {
-          if (!r.bed(info.x, info.z, info.yaw, false, true, null, 0, { ...info, headwallBelowWindow: run.belowWindow }))
+          if (!r.bed(info.x, info.z, info.yaw, { wardInfo: { ...info, headwallBelowWindow: run.belowWindow } }))
             throw new Error('普通病房病床无法安装：' + room.code + '-' + info.number);
         }
         mountWardHeadwall(r, run);

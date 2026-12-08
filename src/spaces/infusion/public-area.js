@@ -3,10 +3,11 @@ import { plant } from '../../models/fixtures/potted-plant.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
 import { binPair } from '../../models/fixtures/waste-bin-pair.js';
 import { furnishInfusion } from './seating-layout.js';
-import { TURN, E } from '../../scene/spatial/headings.js';
+import { furnishInfusionIsolation } from './isolation.js';
+import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 
-export function furnishInfusionFloor(rig, floor, { banner, place, bed }) {
+export function furnishInfusionFloor(rig, floor, { banner, place }) {
   const { signs } = rig;
    banner(40.76, 6.90, -TURN, 2.05, '急诊检验 · 检验大厅', 'EMERGENCY LABORATORY', 'arrow-up', 'z',
      { title: '采样 · 急诊电梯', sub: 'SAMPLING / LIFTS', arrow: 'arrow-up' });
@@ -32,5 +33,5 @@ export function furnishInfusionFloor(rig, floor, { banner, place, bed }) {
   place(supplyTrolley, 21.15, 20.76, 0, [.69, .50]);
   place(binPair, 21.0, 25.66, 0, [.70, .42]);
   place(plant, 30.35, 24.95, 0, [.53, .55]);
-  for (const [x, z, yaw] of [[29.92, 9.07, E], [29.89, 11.09, E], [29.92, 13.02, E], [15.33, 10.19, Math.PI]]) bed(x, z, yaw, false, false);
+  furnishInfusionIsolation(rig);
 }

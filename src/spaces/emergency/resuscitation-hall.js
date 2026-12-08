@@ -16,7 +16,7 @@ export function furnishResuscitationHall(rig, { fixed, bed }) {
     [18.20, 20.82, Math.PI], [21.1, 20.82, Math.PI], [18.55, 24.45, 0],
     [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
     [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
-  resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, true, true, i + 1, pendantYaw));
+  resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, { icu: true, resusNumber: i + 1, pendantYaw }));
   fixed(medCart, 22.1, 24.67, Math.PI, [.63, .55]);
   fixed(medCart, 22.2, 18.53, .08, [.64, .58]);
   fixed(linenTrolley, 29.9, 22.9, TURN, [.66, .58]);

@@ -1,32 +1,59 @@
 // Check the installed, batched furniture rather than nominal placement boxes.
 export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
-  const b = h.built[1], seats = [], stands = [], objects = [];
+  const b = h.built[1], seats = [], stands = [], objects = [], beds = [], headwalls = [];
   const result = { adultSeats: 0, childSeats: 0, stands: 0, hooks: 0, casters: 0,
+    isolationSeats: 0, isolationHeadwalls: 0,
     bagSupports: 0, lowVertices: 0, roomVertices: 0, separationPairs: 0,
     aisleSamples: 0, seatApproaches: 0, playerSteps: 0, doorModes: 0, wardStands: 0, wardLowVertices: 0 };
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => {
     if (o.userData.infusionSeat) seats.push(o);
     if (o.userData.ivStand) stands.push(o);
+    if (o.userData.patientBed) beds.push(o);
+    if (o.userData.bedHeadwall?.zone === '成人隔离') headwalls.push(o);
   });
   const adults = seats.filter(o => !o.userData.infusionSeat.pediatric);
-  const children = seats.filter(o => o.userData.infusionSeat.pediatric);
-  assert(adults.length === 42 && children.length === 10 && stands.length === seats.length,
-    '输液区须安装42成人席、10儿童席，每席一架');
+  const children = seats.filter(o => o.userData.infusionSeat.pediatric && !o.userData.infusionSeat.isolation);
+  const isolation = seats.filter(o => o.userData.infusionSeat.isolation);
+  assert(adults.length === 42 && children.length === 10 && isolation.length === 4 && stands.length === seats.length,
+    '公开输液席与儿童隔离四席均须配备输液架');
   result.adultSeats = adults.length; result.childSeats = children.length; result.stands = stands.length;
+  const adultRoom = b.floor.rooms.find(p => inPolygon(p, 29.98, 11.48));
+  const childRoom = b.floor.rooms.find(p => inPolygon(p, 16.24, 9.32));
+  const adultBeds = beds.filter(bed => inPolygon(adultRoom, bed.position.x, bed.position.z));
+  assert(adultBeds.length === 3 && headwalls.length === 3, '成人隔离东墙须有三个床位及相应设备带');
+  assert(!beds.some(bed => inPolygon(childRoom, bed.position.x, bed.position.z)), '儿童隔离不得保留病床');
+  for (const band of headwalls) {
+    const { bed: [x, z], wall, terminal } = band.userData.bedHeadwall;
+    assert(adultBeds.some(bed => bed.position.x === x && bed.position.z === z) && Math.abs(wall[0] - 31.11) < .01
+      && !terminal && band.children.some(child => child.userData.bedServiceBand), '成人隔离只安装贴墙的床头设备带');
+    result.isolationHeadwalls++;
+  }
+  for (const seat of isolation) {
+    const { x, z } = seat.position;
+    assert(inPolygon(childRoom, x, z) && x > 15.43 && x < 17.09
+      && (z < 8.79 ? Math.cos(seat.rotation.y) > .99 : z > 9.79 && Math.cos(seat.rotation.y) < -.99),
+    '儿童隔离座椅须沿建筑15原图南北座位带朝向中央');
+    result.isolationSeats++;
+  }
+  for (const name of ['成人隔离', '儿童隔离']) {
+    const view = b.floor.views.find(view => view.name === name);
+    assert(view && b.collision.clear(view.x, view.z, .235, false), '隔离区观察点须能站立：' + name);
+  }
   const used = new Set();
   for (const seat of seats) {
-    const pediatric = seat.userData.infusionSeat.pediatric;
+    const { pediatric, isolation } = seat.userData.infusionSeat;
     const p = seat.getWorldPosition(new THREE.Vector3());
-    const pole = pediatric ? stands.find(o => o.userData.ivStand.pediatric
+    const mobilePole = pediatric && !isolation;
+    const pole = mobilePole ? stands.find(o => o.userData.ivStand.pediatric
       && Math.hypot(o.position.x - p.x + .05, o.position.z - p.z - .73) < .01)
       : seat.children.find(o => o.userData.ivStand?.mounted);
     assert(pole && !used.has(pole), '座椅与输液架须一一对应'); used.add(pole);
     assert(Math.abs(seat.userData.infusionChair.seatHeight - (pediatric ? .365 : .465)) < .001,
       '儿童须使用较低座面');
     objects.push(seat);
-    if (pediatric) objects.push(pole);
+    if (mobilePole) objects.push(pole);
   }
   assert(used.size === stands.length, '不得有重复输液架');
   for (const pole of stands) {
