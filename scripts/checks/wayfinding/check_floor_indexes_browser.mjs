@@ -3,20 +3,38 @@ import { browserSession } from '../shared/browser-session.mjs';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
-for (const mobile of [false, true]) {
+for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.includes('--desktop') ? [false] : [false, true]) {
   const browser = await browserSession({ mobile });
   try {
+    await browser.command('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.__indexPrints = new WeakMap();
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {
+        const records = window.__indexPrints.get(this.canvas) || [];
+        const scale = this.getTransform();
+        records.push({ text, x: x * scale.a, y: y * scale.d,
+          size: parseFloat(this.font.match(/([\\d.]+)px/)[1]) * scale.d });
+        window.__indexPrints.set(this.canvas, records);
+        return fillText.call(this, text, x, y, ...args);
+      };
+    ` });
     for (const streaming of [false, true]) {
       await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
       const result = await browser.evaluate(`(async () => {
         const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
         const stairs = await fetch('/src/data/config/stairs.json').then(r => r.json());
-        const result = { boards: 0, faceRays: 0, backingRays: 0, serviceLiftBoards: 0, serviceStairBoards: 0,
-          liftCoverage: 0, stairCoverage: 0 };
+        const result = { boards: 0, maps: 0, printedRows: 0, faceRays: 0, backingRays: 0,
+          serviceLiftBoards: 0, serviceStairBoards: 0, liftCoverage: 0, stairCoverage: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
-          const boards = []; world.group.traverse(o => { if (o.userData.floorIndex) boards.push(o); });
+          const boards = [], maps = [];
+          world.group.traverse(o => {
+            if (o.userData.floorIndex) boards.push(o);
+            if (o.userData.currentLocation) maps.push(o);
+          });
           if (boards.length !== 7) throw new Error(world.floor.id + 'F 索引缺失或重复');
+          if (maps.length !== 3 || maps.some(map => map.userData.currentLocation.serves.some(id => !id.startsWith('LT'))))
+            throw new Error('当前位置牌应仅设在三处楼梯，电梯口只设索引');
           // A count and wall check alone allowed an LT1 board on the lab wall.
           // Check actual service coverage and the arriving side of each bank.
           for (const lift of world.floor.lifts) {
@@ -35,6 +53,13 @@ for (const mobile of [false, true]) {
           for (const stair of stairs) {
             const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(stair.id));
             if (assigned.length !== 1) throw new Error(stair.id + '楼梯索引缺失或重复');
+            const assignedMaps = maps.filter(b => b.userData.currentLocation.serves.includes(stair.id));
+            if (assignedMaps.length !== 1) throw new Error(stair.id + '独立当前位置牌缺失或重复');
+            const map = assignedMaps[0], index = assigned[0];
+            const offset = map.position.clone().sub(index.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -index.rotation.y);
+            const gap = Math.abs(offset.x) - (map.userData.currentLocation.width + index.userData.floorIndex.width) / 2;
+            if (gap < .08 || gap > .13 || Math.abs(offset.z) > .002 || Math.abs(offset.y) > .002)
+              throw new Error(stair.id + '地图与索引应在同墙独立并排安装');
             if (stair.id === 'LT1') {
               const [x, z] = assigned[0].userData.floorIndex.at;
               if (Math.abs(x - 45.745) > .002 || z < 10.1 || z > 11.3)
@@ -42,8 +67,9 @@ for (const mobile of [false, true]) {
             }
             result.stairCoverage++;
           }
-          for (const board of boards) {
-            const data = board.userData.floorIndex;
+          for (const board of [...boards, ...maps]) {
+            const isMap = !!board.userData.currentLocation;
+            const data = board.userData.floorIndex || board.userData.currentLocation;
             const normal = board.getWorldDirection(new THREE.Vector3());
             const centre = board.getWorldPosition(new THREE.Vector3());
             await h.go(world.floor.id, centre.x + normal.x * 1.3, centre.z + normal.z * 1.3, centre.x, centre.z);
@@ -55,10 +81,38 @@ for (const mobile of [false, true]) {
               door.update(1, null, 'manual');
             }
             h.scene.updateMatrixWorld(true);
-            const active = data.rows.filter(row => row.active);
-            if (active.length !== 1 || active[0].label !== data.current) throw new Error('当前楼层未唯一高亮');
-            if (!data.rows.some(row => row.floors[0] === 4 && row.detail === '暂未开放')) throw new Error('框架楼层状态错误');
             const face = board.children.find(o => o.geometry?.type === 'PlaneGeometry');
+            const printed = window.__indexPrints.get(face.material.map.image) || [];
+            if (isMap) {
+              if (!printed.some(p => p.text === data.current + ' · 当前位置') || !printed.some(p => p.text === '北 ↑'))
+                throw new Error('独立当前位置牌缺少地图标题或方向');
+              const image = face.material.map.image;
+              const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
+              let red = 0;
+              for (let i = 0; i < pixels.length; i += 4)
+                if (Math.abs(pixels[i] - 177) < 5 && Math.abs(pixels[i + 1] - 74) < 5 && Math.abs(pixels[i + 2] - 54) < 5) red++;
+              if (red < 300 * (image.width / 1000) ** 2)
+                throw new Error(board.name + ' 缺少实际红色定位点：' + JSON.stringify({ red, width: image.width }));
+            } else {
+              const active = data.rows.filter(row => row.active);
+              if (active.length !== 1 || active[0].label !== data.current) throw new Error('当前楼层未唯一高亮');
+              if (data.rows.length !== 17 || data.rows.some((row, i) => row.floors[0] !== 16 - i || row.floors[1] !== 16 - i))
+                throw new Error('索引必须完整逐层列出B1–16F');
+              const wards = ['四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
+              for (const [i, name] of wards.entries()) {
+                const row = data.rows.find(row => row.floors[0] === i + 4);
+                if (row.title !== name + '病区' || row.detail !== '暂未开放') throw new Error('未开放楼层病区名称错误');
+              }
+              const labels = printed.filter(p => /^(B1|[1-9]F|1[0-6]F)$/.test(p.text)).slice(1);
+              if (labels.length !== 17 || labels.some((p, i) => p.text !== data.rows[i].label
+                || p.y - p.size * .6 < 0 || p.y + p.size * .6 > face.material.map.image.height))
+                throw new Error(board.name + ' 实际印刷缺少楼层或超出牌面：' + JSON.stringify({
+                  labels: labels.length, last: labels.at(-1), height: face.material.map.image.height }));
+              if (printed.some(p => /您在此处|本层平面|当前位置|北 ↑/.test(p.text))) throw new Error('索引仍包含位置地图');
+              if (data.height < 2 || board.position.y - data.height / 2 < .5 || board.position.y + data.height / 2 > 2.75)
+                throw new Error('索引高度或安装净高不合适');
+              result.printedRows += labels.length;
+            }
             for (const x of [-.48, -.24, 0, .24, .48]) for (const y of [-.48, -.24, 0, .24, .48]) {
               const p = board.localToWorld(new THREE.Vector3(data.width * x, data.height * y, .013));
               for (const tilt of [0, .15]) {
@@ -73,16 +127,16 @@ for (const mobile of [false, true]) {
               if (!backing) throw new Error(board.name + ' 未贴合实墙');
               result.backingRays++;
             }
-            if (data.serves.includes('DT5')) {
+            if (!isMap && data.serves.includes('DT5')) {
               if (data.serves.includes('LT2')) throw new Error('污物电梯仍与楼梯共用索引');
               if (Math.hypot(...data.at.map((v, i) => v - [12.86, 5.415][i])) > .001)
                 throw new Error('污物电梯门旁原索引被移动');
               result.serviceLiftBoards++;
             }
             if (data.serves.includes('LT2')) {
-              if (data.serves.length !== 1 || Math.abs(data.at[1] - 1.365) > .002 || Math.abs(normal.x - 1) > .001)
-                throw new Error('LT2索引未在平台西墙正中独立安装');
-              result.serviceStairBoards++;
+              if (data.serves.length !== 1 || Math.abs(data.at[1] - (isMap ? .975 : 1.865)) > .002 || Math.abs(normal.x - 1) > .001)
+                throw new Error('LT2索引与位置牌未在平台西墙独立并排安装');
+              if (!isMap) result.serviceStairBoards++;
               // Opening the adjacent leaf must not strike the mounted board.
               for (const door of world.doors.filter(door => Math.hypot(door.x - centre.x, door.z - centre.z) < 2)) {
                 for (const progress of [.5, 1]) {
@@ -98,10 +152,11 @@ for (const mobile of [false, true]) {
                 door.hold = 0; door.update(1, null, 'manual');
               }
             }
-            result.boards++;
+            if (isMap) result.maps++; else result.boards++;
           }
         }
-        if (result.boards !== 21 || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
+        if (result.boards !== 21 || result.maps !== 9 || result.printedRows !== 357
+          || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
           || result.liftCoverage !== 21 || result.stairCoverage !== 9)
           throw new Error('楼层索引覆盖不足');
         return result;
