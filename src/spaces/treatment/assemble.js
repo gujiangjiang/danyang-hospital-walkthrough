@@ -10,11 +10,12 @@ export function furnishTreatmentRooms(rig, floor) {
         const [w, d] = Math.abs(Math.cos(yaw)) > .5 ? [X - x, Z - z] : [Z - z, X - x];
         const counter = medicationCounter({ ...options, w, d });
         counter.name = `${name} · 配药台及玻璃吊柜`;
-        rig.place(counter, (X + x) / 2, (Z + z) / 2, yaw, [w, d]);
+        if (!rig.place(counter, (X + x) / 2, (Z + z) / 2, yaw, [w, d]))
+          throw new Error(`${counter.name}占地受阻`);
       }
       const trolley = supplyTrolley({ stainless: true });
       trolley.name = `${name} · 不锈钢治疗车`;
-      rig.place(trolley, ...cart, [.70, .50]);
+      if (!rig.place(trolley, ...cart, [.70, .50])) throw new Error(`${trolley.name}占地受阻`);
     });
   }
 }

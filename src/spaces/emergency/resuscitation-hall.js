@@ -3,7 +3,7 @@ import { stretcher } from '../../models/equipment/medical/beds/stretcher.js';
 import { linenTrolley } from '../../models/furniture/trolleys/linen-trolley.js';
 import { TURN, E } from '../../scene/spatial/headings.js';
 
-export function furnishResuscitationHall(rig, { fixed, bed }) {
+export function furnishResuscitationHall(rig, { fixed, place, bed }) {
   const { exhibit, signs } = rig;
   fixed(stretcher, 28.87, 33.15, TURN, [.85, 2.08]);
   // Rotate only the two preview beds a quarter-turn around their CAD centres.
@@ -19,7 +19,12 @@ export function furnishResuscitationHall(rig, { fixed, bed }) {
   resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, { icu: true, resusNumber: i + 1, pendantYaw }));
   fixed(medCart, 22.1, 24.67, Math.PI, [.63, .55]);
   fixed(medCart, 22.2, 18.53, .08, [.64, .58]);
-  fixed(linenTrolley, 29.9, 22.9, TURN, [.66, .58]);
+  // Park in the hall: the former position occupied the treatment counter's footprint.
+  place(() => {
+    const trolley = linenTrolley();
+    trolley.name = '抢救大厅 · 布草车';
+    return trolley;
+  }, 30.62, 24.50, TURN, [.76, .58]);
    // Keep the three clinical sub-zone tags readable from the aisle. They
    // used to sit above the bed heads, where the horizontal pendant beams
    // hid them. Put each tag just beyond the corresponding bed foot instead;

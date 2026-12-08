@@ -14,6 +14,12 @@ export function checkTreatmentRooms(h, THREE) {
     assert(cabinets.length === count && cabinets.every(g => g.children.some(o => o.material?.transparent)),
       `${name}缺少配药台或玻璃门吊柜`);
     assert(b.group.getObjectByName(`${name} · 不锈钢治疗车`), `${name}缺少不锈钢治疗车`);
+    if (floor === 1) {
+      const linen = b.group.getObjectByName('抢救大厅 · 布草车');
+      const bounds = linen && new THREE.Box3().setFromObject(linen);
+      assert(bounds && bounds.min.z > 23.23 && cabinets.every(cabinet => !bounds.intersectsBox(new THREE.Box3().setFromObject(cabinet))),
+        '布草车须停在抢救大厅，不能阻碍治疗室配药柜加载');
+    }
     counterRuns += cabinets.length;
     if (sink) {
       const hit = new THREE.Raycaster(new THREE.Vector3(sink[0], b.floor.y + 1.34, sink[1]),
