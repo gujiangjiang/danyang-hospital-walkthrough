@@ -38,6 +38,6 @@ export function furnishInfusionFloor(rig, floor, { banner, place }) {
   place(waterDispenser, 28.12, 23.03, -TURN, [.42, .46]);
   place(supplyTrolley, 21.15, 20.76, 0, [.69, .50]);
   place(binPair, 21.0, 25.66, 0, [.70, .42]);
-  place(plant, 30.35, 24.95, 0, [.53, .55]);
+  place(() => plant({ seed: 3035 }), 30.35, 24.95, 0, [.53, .55]);
   furnishInfusionIsolation(rig, floor);
 }

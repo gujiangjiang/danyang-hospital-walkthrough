@@ -89,8 +89,10 @@ export function initMaterials() {
   MAT.signWhite = std({ color: 0xffffff, roughness: 0.5 });
   MAT.signDark = std({ color: 0x17323f, roughness: 0.6 });
 
-  MAT.plant = std({ color: 0x3f6b3a, roughness: 0.9, side: THREE.DoubleSide });
-  MAT.plantPot = std({ color: 0xcdd2cf, roughness: 0.7 });
+  MAT.plant = std({ map: textures.leaves, roughness: .57, side: THREE.DoubleSide });
+  MAT.plantStem = std({ color: 0x5b6141, roughness: .84 });
+  MAT.plantSoil = std({ map: textures.plantSoil, roughness: .98 });
+  MAT.plantPot = std({ color: 0xcdcec5, roughness: .55 });
 
   // soft contact shadow used to ground every piece of furniture
   const shadowTex = canvasTex(128, 128, (g, w, h) => {

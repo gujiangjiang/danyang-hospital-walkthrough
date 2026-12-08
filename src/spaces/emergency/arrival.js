@@ -44,10 +44,10 @@ export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   fixed(selfKiosk, 20.40, 43.41, Math.PI, [.61, .55]);
   fixed(wheelchair, 25.94, 38.9, -1.15, [.68, .87]);
   fixed(plant, 23.9, 43.04, 0, [.48, .53]);
-  fixed(plant, 9.22, 36.36, 0, [.51, .52]);
+  fixed(() => plant({ seed: 92 }), 9.22, 36.36, 0, [.51, .52]);
   fixed(binPair, 14.37, 43.35, 0, [.72, .34]);
   fixed(sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
-  for (const x of [35.67, 47.73]) fixed(() => plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
+  for (const x of [35.67, 47.73]) fixed(() => plant({ s: 1.34, seed: Math.round(x * 100) }), x, 29.2, 0, [.65, .63]);
   fixed(wheelchair, 47.9, 24.62, -TURN, [.68, .82]);
   fixed(waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
   signs.mounted(wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
