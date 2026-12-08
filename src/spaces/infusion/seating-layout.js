@@ -30,7 +30,9 @@ export function furnishInfusion(rig, floor) {
   for (const z of [8.92, 12.11]) {
     // The north row starts east of the CAD return at x=20.53. The former
     // x=20.45 chair crossed that return and was rejected by placement.
-    const xs = z < 10 ? [21.05, 22.75, 24.56, 26.48] : [15.50, 17.50, 19.58, 21.64, 23.65, 25.64];
+    // Leave a clear north-south aisle between the east-facing footrests
+    // and the nebulizer stools that sit just beyond the last seats.
+    const xs = z < 10 ? [21.05, 22.75, 24.56, 26.48] : [15.50, 17.50, 19.58, 21.64, 23.28, 24.94];
     for (const [i, x] of xs.entries()) {
       rig.defer('儿童输液座椅与输液架', [x - 1, z - 1, x + 1, z + 2], rig => {
       const chair = infusionChair({ pediatric: true, warm: i % 2 === 1 });

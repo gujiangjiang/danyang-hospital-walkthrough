@@ -80,7 +80,7 @@ export const FLOOR_GUIDES = {
         item('检验大厅', '出北门后右转'), item('采样窗口', '出北门后左转', 'left'),
       ]),
       overview('infusion-zones', [13.3, 15.58], E, 'green', '输液分区', 'up', [
-        item('儿童输液', null, 'left'), item('成人输液', null, 'right'), item('护士站'),
+        item('儿童输液 · 雾化', null, 'left'), item('成人输液', null, 'right'), item('护士站'),
       ]),
     ],
     arrows: [
@@ -94,7 +94,8 @@ export const FLOOR_GUIDES = {
       arrow('infusion-west', [9.25, 15.58], E, ['输液区'], 'green', null, [.82, 1.65]),
       arrow('infusion-east', [33.5, 15.5], W, ['成人输液', '儿童输液'], 'green'),
       arrow('infusion-adult', [25.35, 15.5], S, ['成人输液'], 'green'),
-      arrow('infusion-child', [21.6, 14.7], N, ['儿童输液'], 'green', null, [.82, 1.65]),
+      arrow('infusion-child', [21.6, 14.7], N, ['儿童输液', '雾化'], 'green', null, [.82, 1.65]),
+      arrow('infusion-nebulizer', [26.01, 13.93], N, ['雾化台'], 'green', null, [.66, 1.14]),
       arrow('surgery-north', [7.5, 18.25], S, ['急诊手术', '介入检查'], 'green', 'DSA'),
       arrow('surgery-entry', [6.9, 23.75], W, ['急诊手术'], 'green', null, [.82, 1.65]),
       arrow('dsa-middle', [7.5, 28.3], S, ['DSA', '介入检查']),

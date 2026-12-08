@@ -2,6 +2,7 @@
 export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const b = h.built[1], seats = [], stands = [], objects = [], beds = [], headwalls = [];
+  const nebulizer = { counter: null, stools: [], bays: [], sign: null };
   const result = { adultSeats: 0, childSeats: 0, stands: 0, hooks: 0, casters: 0,
     isolationSeats: 0, isolationHeadwalls: 0,
     bagSupports: 0, lowVertices: 0, roomVertices: 0, separationPairs: 0,
@@ -12,6 +13,10 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
     if (o.userData.ivStand) stands.push(o);
     if (o.userData.patientBed) beds.push(o);
     if (o.userData.bedHeadwall?.zone === '成人隔离') headwalls.push(o);
+    if (o.userData.nebulizerCounter) nebulizer.counter = o;
+    if (o.userData.nebulizerBay) nebulizer.bays.push(o);
+    if (o.userData.nebulizerStool) nebulizer.stools.push(o);
+    if (o.userData.sign?.title === '雾化台') nebulizer.sign = o;
   });
   const adults = seats.filter(o => !o.userData.infusionSeat.pediatric);
   const children = seats.filter(o => o.userData.infusionSeat.pediatric && !o.userData.infusionSeat.isolation);
@@ -37,10 +42,23 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
     '儿童隔离座椅须沿建筑15原图南北座位带朝向中央');
     result.isolationSeats++;
   }
-  for (const name of ['成人隔离', '儿童隔离']) {
+  for (const name of ['成人隔离', '儿童隔离', '雾化台']) {
     const view = b.floor.views.find(view => view.name === name);
-    assert(view && b.collision.clear(view.x, view.z, .235, false), '隔离区观察点须能站立：' + name);
+    assert(view && b.collision.clear(view.x, view.z, .235, false), '输液区观察点须能站立：' + name);
   }
+  const { counter, stools, bays, sign } = nebulizer;
+  assert(counter && stools.length === 4 && bays.length === 4 && sign, '雾化台须有原位墙牌、四个工位和四张凳子');
+  const station = new THREE.Box3().setFromObject(counter);
+  assert(Math.abs(station.max.x - 27.87) < .015 && Math.abs(station.min.x - 27.148) < .015
+    && Math.abs(station.min.z - 10.558) < .025 && Math.abs(station.max.z - 13.589) < .045, '雾化台须落在建筑15东墙原位');
+  for (const [i, z] of [11.07, 11.80, 12.53, 13.25].entries()) {
+    const stool = stools.find(o => o.userData.nebulizerStool === i + 1);
+    const bay = bays.find(o => o.userData.nebulizerBay === i + 1);
+    assert(stool && bay && Math.abs(stool.position.z - z) < .03 && Math.abs(stool.position.x - 26.72) < .05
+      && Math.sin(stool.rotation.y) > .99 && Math.abs(new THREE.Box3().setFromObject(stool).min.y - b.floor.y) < .002,
+    '雾化凳须落地并成排朝向东墙台面');
+  }
+  result.nebulizerStools = stools.length;
   const used = new Set();
   for (const seat of seats) {
     const { pediatric, isolation } = seat.userData.infusionSeat;
@@ -124,14 +142,16 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
     result.wardStands++;
   }
   const main = [[32, 21.2515], [30, 21.2515], [30, 15.6], [25.38, 15.6],
-    [25.38, 27.0], [25.38, 15.6], [26.55, 15.6], [26.55, 13.35],
-    [26.85, 13.10], [26.85, 11.0], [14, 11.0], [14, 12.11]];
+    [25.38, 27.0], [25.38, 15.6], [26.55, 15.6], [26.02, 14.25],
+    [26.02, 11.0], [14, 11.0], [14, 12.11]];
   const approaches = adults.map(seat => {
     const z = seat.position.z + Math.cos(seat.rotation.y) * .88;
     return { path: [[25.38, z], [seat.position.x, z]], radius: .4 };
   }).concat(children.map(seat => {
     const x = seat.position.x + .88;
-    return { path: [[26.85, 11], [x, 11], [x, seat.position.z]], radius: .235 };
+    // Reach the last north-row seat around the head of the new counter.
+    const wayIn = x > 26.02 ? [[26.02, 10.22], [x, 10.22]] : [[x, 11]];
+    return { path: [[26.02, 11], ...wayIn, [x, seat.position.z]], radius: .235 };
   }));
   const inspect = (path, radius) => {
     for (let i = 1; i < path.length; i++) {

@@ -73,7 +73,7 @@ function enrich(floor) {
     心电: '心电图室', 口腔科: '急诊口腔科', B超: '超声科', 残厕: '卫生间', 预留急诊手术: '急诊手术室',
     设井: '管道井', 井: '管道井', 弱电: '弱电井', 医办: '医生办公室', 主任: '主任办公室', 洗胃: '洗胃室',
     更值: '值班室/更衣室', 卫浴: '卫生间/淋浴间', 谈话: '谈话间',
-    ...(floor.id === 2 ? { 隔离: '成人隔离' } : {}),
+    ...(floor.id === 2 ? { 隔离: '成人隔离', 雾化: '雾化台' } : {}),
   };
   // 建筑16 has a two-line “EICU / 准备” label in the southern preparation
   // room. The reviewed manual label below names that cell once; do not turn

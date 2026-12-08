@@ -14,6 +14,7 @@ const views = {
   'emergency-lift': [2, 9.4, 9.47, 7.5, 9.47, 4.5, -.65],
   infusion: [2, 10.65, 15.58, 14.3, 15.58, 4.5, -.48],
   'adult-infusion': [2, 25.35, 13.9, 25.35, 18.4, 4.5, -.45],
+  nebulization: [2, 26.02, 15.45, 26.01, 13.93, 4.5, -.52],
   laboratory: [2, 41.9, 6.85, 46.95, 6.85, 4.5, -.48],
   surgery: [2, 7.5, 21.0, 7.5, 25.2, 4.5, -.54],
   'eicu-entry': [3, 7.6, 11.5, 7.6, 15, 9, -.52],
@@ -49,7 +50,7 @@ for (const mobile of [false, true]) {
         const b=h.built[id-1];
         const guides=[];b.group.traverse(o=>{if(o.userData.floorGuide)guides.push(o.userData.floorGuide)});
         const count=guides.length;
-        if(count!==({1:28,2:23,3:6})[id])throw new Error('Streaming floor signage missing on '+id);
+        if(count!==({1:28,2:24,3:6})[id])throw new Error('Streaming floor signage missing on '+id);
         for(const guide of guides){
           await h.go(id,...guide.at,guide.at[0],guide.at[1]-1,b.floor.y,-.6);
           const [a,c,,d]=guide.polygon;
