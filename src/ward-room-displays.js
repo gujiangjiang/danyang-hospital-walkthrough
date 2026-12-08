@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { block, inPolygon, polygonEdges, rectangle, span } from './geometry.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
 import { finishEquipment, rounded } from './clinical-models.js';

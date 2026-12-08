@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { block, cylinder, tube } from '../../clinical-models.js';
 
 // Accessible rooms add floor supports and an emergency pull cord.

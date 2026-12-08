@@ -137,8 +137,8 @@ export async function checkWardBathrooms(h) {
   }
   assert(result.toilets === 17 && result.showers === 18 && result.newBasins === 10 && result.retainedBasins === 8, '病房卫浴数量不匹配');
   result.anterooms = [];
-  const { MAT } = await import('/src/materials.js');
-  const { finish: surfaces } = await import('/src/finishes.js');
+  const { MAT } = await import('/src/render/materials/palette.js');
+  const { finish: surfaces } = await import('/src/render/materials/finishes.js');
   const basinLocations = [...world.floor.washbasins, ...world.floor.basinBanks].map(basin => basin.at)
     .concat(layouts.map(layout => layout.basin.at));
   for (const ante of world.floor.districts.filter(d => d.wardBathroomAnte)) {

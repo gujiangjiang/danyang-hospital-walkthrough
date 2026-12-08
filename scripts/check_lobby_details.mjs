@@ -1,4 +1,4 @@
-import { MAT } from '../src/materials.js';
+import { MAT } from '../src/render/materials/palette.js';
 
 // Test the visible installed scene, not just a window material or a column's
 // data polygon. The old checks accepted opaque masonry behind clear panes.

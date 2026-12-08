@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { block, pane, rectangle, span } from './geometry.js';
 import { cylinder, finishEquipment, panelMaterial, rounded, screen, tube } from './clinical-models.js';
-import { canvasTex, MAT } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { placePhone } from './office-devices.js';
 import { analyzer } from './models/equipment/medical/lab/analyzer.js';
 import { biosafetyCabinet } from './models/equipment/medical/lab/biosafety-cabinet.js';

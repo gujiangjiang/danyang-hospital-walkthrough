@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { ceilingFittings, ATRIUM_CEILING } from '../src/building/ceilings/layout.js';
 import { rectangle } from '../src/geometry.js';
 import { footprintsOverlap } from '../src/clearance.js';
-import { MAT } from '../src/materials.js';
-import { finish } from '../src/finishes.js';
+import { MAT } from '../src/render/materials/palette.js';
+import { finish } from '../src/render/materials/finishes.js';
 
 export async function checkCeilings(h, floors = [1, 2, 3]) {
   const plans = await fetch('/src/ceiling-plans.json').then(response => response.json());

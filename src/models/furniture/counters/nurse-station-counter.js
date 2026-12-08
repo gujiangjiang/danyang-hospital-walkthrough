@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { MAT } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
 import { block, prism } from '../../../geometry.js';
-import { finish } from '../../../finishes.js';
+import { finish } from '../../../render/materials/finishes.js';
 import { counterCorner, rounded } from '../../../clinical-models.js';
 
 export const NURSE_STATION_WORKTOP = .76;

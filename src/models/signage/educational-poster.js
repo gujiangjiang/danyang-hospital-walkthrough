@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
+import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { box } from '../../render/geometry/model-parts.js';
 
 export function poster({ w = 0.8, h = 1.1, title = '健康宣教', tint = '#e8f2f5' } = {}) {

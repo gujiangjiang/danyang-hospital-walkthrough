@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
+import { finish } from './render/materials/finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { block, rectangle } from './geometry.js';
 import { drawIcon } from './icons.js';
 import { LIFT_STOPS, STOREY, floorElevation, floorLabel } from './plan.js';

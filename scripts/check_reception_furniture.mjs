@@ -1,6 +1,6 @@
 import { wheelchair } from '../src/models/equipment/medical/mobility/wheelchair.js';
-import { finish } from '../src/finishes.js';
-import { MAT } from '../src/materials.js';
+import { finish } from '../src/render/materials/finishes.js';
+import { MAT } from '../src/render/materials/palette.js';
 import { ceilingFittings, ceilingZoneAt } from '../src/building/ceilings/layout.js';
 import { rectangle } from '../src/geometry.js';
 import { footprintsOverlap } from '../src/clearance.js';

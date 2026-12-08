@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import plans from '../../ceiling-plans.json';
 import { clinicalFinish } from '../../clinical-shell.js';
-import { finish } from '../../finishes.js';
+import { finish } from '../../render/materials/finishes.js';
 import { inPolygon, polygonEdges, verticalFace } from '../../geometry.js';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { ceilingSurface } from '../../render/geometry/ceiling-surface.js';
 import { fittingOutline } from '../../models/ceiling/fitting-outline.js';
 import { chandelier } from '../../models/lighting/crystal-chandelier.js';

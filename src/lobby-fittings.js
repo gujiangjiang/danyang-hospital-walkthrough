@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import source from './plan-data.json';
-import { MAT } from './materials.js';
-import { finish } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
 import { batch, block } from './geometry.js';
 import { LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
 import { benchRow, benchRowSize } from './waiting-benches.js';

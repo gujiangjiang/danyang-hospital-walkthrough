@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { block, pane } from './geometry.js';
 import { cylinder, link, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
-import { sign } from './finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';
 
 export const supportSizes = { hotWater: [.90, .64], cupCabinet: [.72, .56],

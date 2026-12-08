@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { block, pane, rectangle, span } from './geometry.js';
 import { computer } from './models/equipment/office/computer.js';
 import { desk } from './models/furniture/desks/office-desk.js';

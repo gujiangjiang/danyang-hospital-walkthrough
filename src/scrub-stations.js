@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MAT, canvasTex } from './materials.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { batch, block } from './geometry.js';
 
 const steel = () => MAT.steel;

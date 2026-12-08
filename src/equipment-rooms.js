@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { block, boundaryDistanceSq, inPolygon, rectangle } from './geometry.js';
 import { cylinder, finishEquipment } from './clinical-models.js';
-import { sign } from './finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { footprintsOverlap } from './clearance.js';
 
 const paint = new THREE.MeshStandardMaterial({ color: 0x879d9b, roughness: .65, metalness: .26 });

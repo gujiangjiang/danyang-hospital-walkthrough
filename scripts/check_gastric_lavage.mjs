@@ -3,7 +3,7 @@ export async function checkGastricLavage(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const { inPolygon } = await import('../src/geometry.js');
   const { footprintsOverlap, openingClearances } = await import('../src/clearance.js');
-  const { MAT } = await import('../src/materials.js');
+  const { MAT } = await import('../src/render/materials/palette.js');
   const b = h.built[0], view = b.floor.views.find(v => v.name === '洗胃室');
   assert(view, '地图缺少洗胃室入口');
   await h.go(1, view.x, view.z, view.lookX, view.lookZ, 0, view.pitch);

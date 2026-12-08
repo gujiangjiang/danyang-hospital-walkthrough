@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { block, rectangle } from '../../geometry.js';
-import { sign } from '../../finishes.js';
+import { sign } from '../../models/signage/framed-sign.js';
 import { finishEquipment } from '../../clinical-models.js';
 import { computer } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';

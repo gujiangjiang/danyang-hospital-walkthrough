@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { canvasTex } from './materials.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { inPolygon, rectangle, span, surface } from './geometry.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from './clearance.js';
 import { floorDecalMaterial, FLOOR_OVERVIEW_SIZE } from './floor-decals.js';

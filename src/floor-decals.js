@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { canvasTex } from './materials.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { drawIcon } from './icons.js';
 import { WeakCache } from './resources.js';
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { block, pane, rectangle } from './geometry.js';
 import { cylinder, finishEquipment, tube } from './clinical-models.js';
 import { lockers } from './models/furniture/storage/lockers.js';

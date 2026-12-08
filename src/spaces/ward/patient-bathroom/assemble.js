@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import layouts from './layout.json';
-import { MAT } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
 import { block, pane } from '../../../geometry.js';
 import { clinicalCollision, cylinder, finishEquipment } from '../../../clinical-models.js';
 import { patientHeadWall } from '../../../bed-layout.js';

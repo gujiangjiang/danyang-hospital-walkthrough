@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
+import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { box } from '../../render/geometry/model-parts.js';
 
 export function noticeBoard({ w = 1.6, h = 1.0, title = '院内公告' } = {}) {

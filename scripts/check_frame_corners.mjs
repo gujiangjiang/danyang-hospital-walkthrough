@@ -6,7 +6,7 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   const { span } = await import('../src/geometry.js');
   const { clinicalOpening } = await import('../src/clinical-layout.js');
   const { doorDesign, doorRoom } = await import('../src/doors.js');
-  const { finish } = await import('../src/finishes.js');
+  const { finish } = await import('../src/render/materials/finishes.js');
   const counts = { doors: 0, windows: 0, glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = (root, material) => {

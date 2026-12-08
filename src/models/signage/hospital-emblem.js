@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import hospitalLogoUrl from '../../assets/hospital-logo.jpg?inline';
 import { put, cyl } from '../../render/geometry/model-parts.js';
 

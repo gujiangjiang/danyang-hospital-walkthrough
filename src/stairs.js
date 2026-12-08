@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import stairwells from './stairs.json';
 import { batch, block, distanceToSegmentSq, inPolygon, prism, surface } from './geometry.js';
-import { finish, sign } from './finishes.js';
-import { MAT } from './materials.js';
+import { finish } from './render/materials/finishes.js';
+import { sign } from './models/signage/framed-sign.js';
+import { MAT } from './render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from './outdoor-access.js';
 import { STOREY, floorElevation } from './plan.js';
 import ward from './ward-structure.json';

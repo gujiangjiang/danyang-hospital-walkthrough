@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
+import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { put, box } from '../../render/geometry/model-parts.js';
 
 export function eyeChart() {

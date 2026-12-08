@@ -1,85 +1,14 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
-import { block } from './geometry.js';
-import { drawIcon } from './icons.js';
-import { WeakCache } from './resources.js';
+import { canvasTex } from '../materials/canvas-texture.js';
+import { drawIcon } from '../../icons.js';
+import { WeakCache } from '../../resources.js';
 
-const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
-export const finish = {};
-
-export function finishMaterials() {
-  finish.greige = paint(0xd8d2c5);
-  finish.quartz = paint(0xf5efe7, .37);
-  finish.clay = paint(0x9c4638, .43);
-  finish.teal = paint(0x30796f, .38);
-  finish.ocean = paint(0x466b83, .44);
-  finish.skirting = paint(0x7a827d, .55);
-  finish.cladding = paint(0xe4dfd2);
-  finish.colonnadeCap = paint(0x9c9f98, .74);
-  const marble = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#b6b9b3'; g.fillRect(0, 0, w, h);
-    for (let i = -2; i < 7; i++) {
-      g.beginPath();
-      for (let y = 0; y <= h; y += 4) {
-        const x = i * 137 + y * .48 + Math.sin(y / 83 + i * 1.7) * 22
-          + Math.sin(y / 27 + i) * 4;
-        if (y === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.strokeStyle = 'rgba(139,135,123,.10)'; g.lineWidth = 7; g.stroke();
-      g.strokeStyle = 'rgba(139,135,123,.16)'; g.lineWidth = 1.2; g.stroke();
-    }
-    g.strokeStyle = '#92988f'; g.lineWidth = 2.2;
-    g.strokeRect(0, 0, w, h);
-  }, { repeat: [1 / 1.2, 1 / .6] });
-  finish.facadeStone = new THREE.MeshStandardMaterial({ color: 0xc0c3bc, map: marble, roughness: .64, metalness: 0 });
-  finish.facadeStone.name = '外立面大理石';
-  finish.panel = paint(0xe0e8de, .54);
-  finish.greenVinyl = MAT.epoxy.clone();
-  finish.greenVinyl.color.set(0x9ebdaf);
-  finish.warmVinyl = MAT.epoxy.clone();
-  finish.warmVinyl.color.set(0xdcd2bd);
-  finish.blueVinyl = MAT.epoxy.clone();
-  finish.blueVinyl.color.set(0xafc6d5);
-  finish.frame = new THREE.MeshStandardMaterial({ color: 0x657978, metalness: .58, roughness: .37 });
-  finish.brass = new THREE.MeshStandardMaterial({ color: 0x987943, metalness: .62, roughness: .34 });
-  finish.columnGuard = new THREE.MeshStandardMaterial({ color: 0xaeb8b8, metalness: .78, roughness: .29 });
-  finish.profileFrame = new THREE.MeshStandardMaterial({ color: 0x536b60, metalness: .18, roughness: .48 });
-  finish.doorFrame = new THREE.MeshStandardMaterial({ color: 0xa0aba1, metalness: .34, roughness: .53 });
-  finish.doorLeaf = paint(0xd8dfd5, .56);
-  finish.fireDoorLeaf = paint(0xd9d3c8, .59);
-  finish.doorGuard = paint(0xb7c2b7, .57);
-  finish.clinicDoor = paint(0xd8ccba, .56);
-  finish.surgicalDoor = paint(0x629c94, .40);
-  finish.imagingDoor = paint(0x728eab, .43);
-  finish.resusDoor = paint(0xcedbd5, .48);
-  finish.fixture = paint(0xe5e5df, .52);
-  finish.exit = new THREE.MeshBasicMaterial({ color: 0x42c78d });
-  finish.glazingSeal = paint(0x465a55, .68);
-  finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .12,
-    roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15, depthWrite: false,
-    side: THREE.DoubleSide, forceSinglePass: true });
-  // Keep privacy door panes separate too, so their two faces sort correctly
-  // while opening and retain the same finish as the fixed side/transom glass.
-  finish.privacyGlass = new THREE.MeshPhysicalMaterial({ color: 0xe6eff0, metalness: 0, roughness: .35,
-    transparent: true, opacity: .55, envMapIntensity: 1.2, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true });
-  finish.manifest = new THREE.MeshBasicMaterial({ color: 0xc0e0d7, transparent: true, opacity: .49, depthWrite: false });
-
-  const shadow = canvasTex(64, 64, (g, w, h) => {
-    const fade = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
-    fade.addColorStop(0, 'rgba(59,53,43,.42)');
-    fade.addColorStop(.55, 'rgba(59,53,43,.22)');
-    fade.addColorStop(1, 'rgba(59,53,43,0)');
-    g.fillStyle = fade;
-    g.fillRect(0, 0, w, h);
-  });
-  finish.shadow = new THREE.MeshBasicMaterial({ map: shadow, depthWrite: false, transparent: true });
-  finish.shadow.mergeOK = true;
-  finish.shadow.userData.order = 1;
-}
 
 const signMaterials = new WeakCache();
-const scrollingSigns = new Set();
+
+export const scrollingSigns = new Set();
+
 const colors = { wayfinding: '#2d6848', emergency: '#8d382c', inpatient: '#186860', clinical: '#215770', staff: '#4e5c62', exit: '#126945', light: '#e7e4d8', brass: '#94733d' };
 
 export function signFace(title, sub, options = {}) {
@@ -393,46 +322,4 @@ export function updateSignAnimations(dt) {
       material.map.offset.x = scroll.centre + Math.sin(scroll.elapsed * .7) * .035;
     } else material.map.offset.x = (material.map.offset.x + dt * .16) % 1;
   }
-}
-
-export function sign(group, x, y, z, yaw, width, height, title, sub, options = {}) {
-  const frame = new THREE.Group();
-  frame.name = title;
-  frame.position.set(x, y, z);
-  frame.rotation.y = yaw;
-  frame.userData.sign = { width, height, kind: options.kind || 'standard', title, icons: options.icons || [] };
-  const print = { ...options, aspect: (width - .016) / (height - .016) };
-  const base = options.theme === 'light' ? MAT.corian : options.theme === 'brass' ? finish.brass
-    : options.kind === 'profile' ? finish.profileFrame : MAT.wallDark;
-  block(frame, base, 0, 0, 0, width, height, .039);
-  const warningItems = options.kind === 'warning' && options.items?.length ? options.items : null;
-  const cells = warningItems || [{ label: title, sub }];
-  const gap = cells.length > 1 ? .004 : 0;
-  const cellWidth = (width - .016 - gap * (cells.length - 1)) / cells.length;
-  const geo = new THREE.PlaneGeometry(cellWidth, height - .016);
-  for (const [index, item] of cells.entries()) {
-    const cellPrint = warningItems ? { ...print, theme: item.theme, items: [], aspect: cellWidth / (height - .016) } : print;
-    const face = new THREE.Mesh(geo, signFace(item.label, item.sub || '', cellPrint));
-    if (options.kind === 'warning') {
-      scrollingSigns.add(face.material);
-      face.userData.warningSegment = item.label;
-      if (warningItems && !face.material.userData.warningScroll) {
-        const centre = (1 - face.material.map.repeat.x) / 2;
-        face.material.userData.warningScroll = { centre, elapsed: 0 };
-        face.material.map.offset.x = centre;
-      }
-    }
-    face.position.set((index - (cells.length - 1) / 2) * (cellWidth + gap), 0, .021);
-    frame.add(face);
-  }
-  if (options.back) {
-    const rearGeo = cells.length === 1 ? geo : new THREE.PlaneGeometry(width - .016, height - .016);
-    const rear = new THREE.Mesh(rearGeo, signFace(options.back.title, options.back.sub, { ...print, ...options.back }));
-    if (options.kind === 'warning') scrollingSigns.add(rear.material);
-    rear.position.z = -.021;
-    rear.rotation.y = Math.PI;
-    frame.add(rear);
-  }
-  group.add(frame);
-  return frame;
 }

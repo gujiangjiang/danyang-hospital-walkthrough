@@ -55,7 +55,7 @@ export async function checkDentalUnit(h, THREE, { inPolygon, boundaryDistanceSq 
   });
   for (const geometry of geometries) geometry.dispose();
   // Shared project materials belong to the running scene; leave them alive.
-  const { MAT } = await import('/src/materials.js');
+  const { MAT } = await import('/src/render/materials/palette.js');
   const shared = new Set(Object.values(MAT));
   for (const material of materials) if (!shared.has(material)) material.dispose();
   return { vertices, collisionSamples, renderedParts, screenSightlines, fullFootprint: true };

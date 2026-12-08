@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, signMaterial } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
+import { signMaterial } from '../../render/screens/label-texture.js';
 import { put, box, cyl } from '../../render/geometry/model-parts.js';
 
 export function fireCabinet() {

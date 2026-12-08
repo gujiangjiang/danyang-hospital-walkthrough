@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { canvasTex } from '../../materials.js';
+import { canvasTex } from '../materials/canvas-texture.js';
 
 const clocks = new Set();
 export function updateNursingClocks(now = new Date()) {

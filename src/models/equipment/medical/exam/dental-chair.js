@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../../../materials.js';
+import { MAT } from '../../../../render/materials/palette.js';
 import { put, box, cushion, cyl } from '../../../../render/geometry/model-parts.js';
 import { scrMat } from '../../../../render/screens/screen-material.js';
 import { washBowl } from '../../../sanitary/wash-bowl.js';

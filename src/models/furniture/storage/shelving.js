@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
 
 export function shelving({ w = 1.2, h = 1.9, d = 0.5, levels = 4 } = {}) {

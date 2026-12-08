@@ -1,4 +1,4 @@
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { block } from '../../geometry.js';
 
 export function addSlottedFloorDrain(group, x, y, z) {

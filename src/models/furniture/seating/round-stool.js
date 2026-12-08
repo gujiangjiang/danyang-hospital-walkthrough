@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
 import { put, cyl } from '../../../render/geometry/model-parts.js';
 
 export function roundStool() {

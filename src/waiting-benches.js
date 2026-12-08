@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { cylinder, finishEquipment, rounded, tube } from './clinical-models.js';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { reusableModel, WeakCache } from './resources.js';
 
 const champagne = new THREE.MeshPhysicalMaterial({ color: 0xc9aa94, roughness: .48,

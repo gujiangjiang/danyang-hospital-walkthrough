@@ -1,4 +1,4 @@
-import { MAT } from '../../../../materials.js';
+import { MAT } from '../../../../render/materials/palette.js';
 import { put, box, cyl } from '../../../../render/geometry/model-parts.js';
 import { opticalStand, opticalHeadrest } from './ophthalmic-mount.js';
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { block, component, cylinder, finishEquipment, link, panelMaterial, pivot, rounded, screen, tube } from './clinical-models.js';
 
 function flower(scale = 1) {

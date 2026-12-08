@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
-import { finish } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
 import { batch, block, boundaryDistanceSq, prism, rectangle, surface, verticalFace } from './geometry.js';
 import { buildCeilingTray } from './building/ceilings/assemble.js';
 import ward from './ward-structure.json';

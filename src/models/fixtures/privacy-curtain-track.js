@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { put, box } from '../../render/geometry/model-parts.js';
 
 export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12, opaque = false } = {}) {

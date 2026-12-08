@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
-import { finish } from '../../finishes.js';
+import { MAT } from '../../render/materials/palette.js';
+import { finish } from '../../render/materials/finishes.js';
 import { rounded } from '../../clinical-models.js';
 
 export function nursingDisplay(width, material) {

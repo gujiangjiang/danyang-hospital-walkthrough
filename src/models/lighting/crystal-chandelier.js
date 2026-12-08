@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { finish } from '../../finishes.js';
+import { finish } from '../../render/materials/finishes.js';
 
 const crystal = new THREE.MeshPhysicalMaterial({ color: 0xe4ecec, metalness: .18, roughness: .17,
   clearcoat: 1, clearcoatRoughness: .12 });

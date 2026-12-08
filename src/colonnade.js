@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { finish } from './finishes.js';
+import { finish } from './render/materials/finishes.js';
 import { batch, block, onSpan, prism, span } from './geometry.js';
 
 // The roof is open between beams. This assembly lives with each floor shell

@@ -1,5 +1,5 @@
-import { MAT } from './materials.js';
-import { sign } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { sign } from './models/signage/framed-sign.js';
 import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
 import { queueDisplay } from './models/displays/queue-display.js';
 import { fireCabinetMounts } from './wall-fixtures.js';

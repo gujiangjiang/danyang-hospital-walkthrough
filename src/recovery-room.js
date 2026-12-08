@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { clinicalCollision, component, cylinder, finishEquipment, link, pivot, rounded } from './clinical-models.js';
 import { hospitalBed } from './models/equipment/medical/beds/hospital-bed.js';
 import { patientMonitor } from './models/equipment/medical/monitoring/patient-monitor.js';

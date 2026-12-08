@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
-import { finish } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
 import { batch, batchPhases, block, boundaryDistanceSq, CollisionMap, facadeSegments, inPolygon, onSpan, pane, polygonEdges,
   prism, rectangle, span, surface, verticalFace, wallContinuity } from './geometry.js';
 import { buildCashierWindow, furnish } from './interior.js';

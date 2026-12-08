@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { batch, block, pane, rectangle } from './geometry.js';
 import { desk } from './models/furniture/desks/office-desk.js';
 import { computer as computerModel } from './models/equipment/office/computer.js';

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { finish } from './finishes.js';
+import { finish } from './render/materials/finishes.js';
 import { block, onSpan, pane, span } from './geometry.js';
 import { clinicalOpening } from './clinical-layout.js';
 import { lobbyWindowReveal } from './lobby-enclosure.js';

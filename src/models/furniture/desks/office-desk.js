@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
 
 export function desk({ w = 1.5, d = 0.72, h = 0.75, mat = MAT.laminate, drawers = true } = {}) {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { finish } from '../../finishes.js';
+import { finish } from '../../render/materials/finishes.js';
 import { rectangle, verticalFace } from '../../geometry.js';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { fittingOutline } from '../ceiling/fitting-outline.js';
 import { ceilingSurface } from '../../render/geometry/ceiling-surface.js';
 

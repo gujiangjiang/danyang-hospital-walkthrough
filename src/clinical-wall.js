@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { block, component, cylinder, finishEquipment, link, panelMaterial, rounded, screen } from './clinical-models.js';
 import { nursingWorkstation } from './nursing-workstation.js';
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from './materials.js';
+import { MAT } from './render/materials/palette.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
 import { block, clinicalCollision, component, cylinder, finishEquipment, rounded, screen, tube } from './clinical-models.js';
 import { contrastInjector } from './contrast-injector.js';
 

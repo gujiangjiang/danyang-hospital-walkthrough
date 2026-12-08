@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
+import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { box } from '../../render/geometry/model-parts.js';
 
 export function tvDisplay({ w = 1.4, title = '丹阳市人民医院', sub = '急诊就诊流程' } = {}) {

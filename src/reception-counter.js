@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
-import { sign } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { sign } from './models/signage/framed-sign.js';
 import { prism, block } from './geometry.js';
 import { finishEquipment, rounded } from './clinical-models.js';
 

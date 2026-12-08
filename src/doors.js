@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { canvasTex, MAT } from './materials.js';
-import { finish, sign } from './finishes.js';
+import { canvasTex } from './render/materials/canvas-texture.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
+import { sign } from './models/signage/framed-sign.js';
 import { block, inPolygon, pane } from './geometry.js';
 import { shaftAtDoor } from './service-shafts.js';
 import { WARD_ROOMS } from './ward-layout.js';

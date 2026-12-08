@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from '../../materials.js';
+import { MAT } from '../../render/materials/palette.js';
 import { box, put } from '../../render/geometry/model-parts.js';
 
 export function binPair() {

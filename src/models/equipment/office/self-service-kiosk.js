@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { MAT, canvasTex } from '../../../materials.js';
+import { MAT } from '../../../render/materials/palette.js';
+import { canvasTex } from '../../../render/materials/canvas-texture.js';
 import { finishEquipment } from '../../../clinical-models.js';
-import { finish } from '../../../finishes.js';
+import { finish } from '../../../render/materials/finishes.js';
 import { WeakCache } from '../../../resources.js';
 import { put, box, cushion, cyl } from '../../../render/geometry/model-parts.js';
 import { hospitalLogo } from '../../signage/hospital-emblem.js';

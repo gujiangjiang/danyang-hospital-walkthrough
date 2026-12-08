@@ -1,4 +1,4 @@
-import { canvasTex } from '../../materials.js';
+import { canvasTex } from '../materials/canvas-texture.js';
 
 let dentalTex;
 

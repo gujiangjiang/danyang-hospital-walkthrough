@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
-import { finish } from './finishes.js';
+import { MAT } from './render/materials/palette.js';
+import { finish } from './render/materials/finishes.js';
 import { surface } from './geometry.js';
 import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube, wheels } from './clinical-models.js';
 import { cabinet } from './models/furniture/storage/cabinet.js';

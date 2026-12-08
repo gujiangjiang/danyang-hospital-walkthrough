@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT } from './materials.js';
+import { MAT } from './render/materials/palette.js';
 import { block, clinicalCollision, cylinder, finishEquipment } from './clinical-models.js';
 import { installClinicalInsets } from './clinical-insets.js';
 import { anesthesiaWorkstation, emergencyCart, mayoTray, medicalPendant, mobileCArm,
