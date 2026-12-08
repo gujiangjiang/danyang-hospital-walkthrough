@@ -26,7 +26,11 @@ export function checkClinicRoutes(h, { inPolygon, boundaryDistanceSq }) {
     const audit = group.children.find(child => child.userData.furnitureClearance).userData.furnitureClearance;
     // Include the actual offset footprint of equipment, notably the dental
     // lamp/console: the nominal collision rectangle can be smaller than it.
-    const footprints = audit.placed.map(item => [item.polygon]);
+    const footprints = audit.placed.map(({ name: item, polygon }) => {
+      assert(polygon.length >= 3 && polygon.every(point => point.length === 2 && point.every(Number.isFinite)),
+        `家具占地坐标无效：${item}`);
+      return [polygon];
+    });
     const clear = (x, z, r = radius) => collision.clear(x, z, r, false)
       && footprints.every(poly => !inPolygon(poly, x, z) && boundaryDistanceSq(poly, x, z) >= r ** 2);
     const segment = (a, b, test = clear) => {

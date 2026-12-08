@@ -28,8 +28,8 @@ function publicEdge(inset) {
 
 function footprint(inset = 0) {
   const inside = CAD.length - CAD.returnWidth, radius = .12;
-  return [...publicEdge(inset), [inside, -CAD.returnDepth], [inside, -CAD.depth - radius],
-    ...counterCorner(inside - radius, -CAD.depth - radius, 1, radius).reverse(), [inset, -CAD.depth]];
+  return [...publicEdge(inset), [inside, -CAD.returnDepth],
+    ...counterCorner(inside - radius, -CAD.depth - radius, 1, radius).reverse()];
 }
 
 function dailyItems() {
@@ -68,16 +68,16 @@ function dailyItems() {
 }
 
 export function furnishGuideCounter(rig, floor) {
-  const polygon = footprint().map(([x, z]) => [CAD.x - z, CAD.z + x]);
-  if (!rig.reserve([polygon], '导医台 · CAD圆角L形布局')) throw new Error('导医台与原门洞净空冲突');
-  rig.collision.add([polygon]);
+  const outline = footprint().map(([x, z]) => [CAD.x - z, CAD.z + x]);
+  if (!rig.reserve(outline, '导医台 · CAD圆角L形布局')) throw new Error('导医台与原门洞净空冲突');
+  rig.collision.add([outline]);
   const group = new THREE.Group();
   group.name = '导医 · 圆角高低工作台';
   group.userData.guideCounter = { ...CAD, low: LOW, high: HIGH,
     transition: [PROFILE.start, PROFILE.end] };
   const wrap = (material, inset, thickness, bottomAt, topAt) => {
-    const outline = [...publicEdge(inset), ...publicEdge(inset + thickness).reverse()];
-    profiledCounterPrism(group, outline, bottomAt, topAt, PROFILE, material);
+    const band = [...publicEdge(inset), ...publicEdge(inset + thickness).reverse()];
+    profiledCounterPrism(group, band, bottomAt, topAt, PROFILE, material);
   };
 
   // The north low top and high south return share a complete public fascia
