@@ -16,6 +16,7 @@ import { furnishEicuRestroom } from '../../spaces/ward/eicu/restroom.js';
 import { furnishServiceRooms } from '../../spaces/service/support/assemble.js';
 import { furnishImagingReading } from '../../spaces/imaging/reading/assemble.js';
 import { furnishGastricLavage } from '../../spaces/emergency/gastric-lavage.js';
+import { furnishTreatmentRooms } from '../../spaces/treatment/assemble.js';
 import { furnishDsaSupportRooms } from '../../spaces/surgery/dsa/support-rooms.js';
 import { furnishSurgicalRecovery } from '../../spaces/surgery/recovery/assemble.js';
 import { furnishChangingRooms } from '../../spaces/staff/changing/assemble.js';
@@ -46,6 +47,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishLaboratory(rig, floor);
   furnishInpatientLobby(rig, floor);
   furnishGastricLavage(rig, floor);
+  furnishTreatmentRooms(rig, floor);
   furnishDsaSupportRooms(rig, floor);
   furnishChangingRooms(rig, floor);
   furnishChangingBathrooms(rig, floor);

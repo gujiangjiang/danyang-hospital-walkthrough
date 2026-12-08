@@ -1,3 +1,48 @@
+export function checkTreatmentRooms(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const cases = [
+    [1, '抢救大厅', 1, [27.599, 21.1535], [[26.89, 21.1535], [28.63, 21.1535], [28.63, 21.07]], [28.793, 22.6925]],
+    [2, '输液区', 2, [18.489, 19.4735], [[19.13, 19.4735], [17.67, 19.4735], [17.67, 19.86], [15.77, 20.12], [15.57, 20.56]], [15.922, 19.169]],
+    [3, '急诊病房', 2, [27.599, 12.7885], [[28.37, 12.7885], [26.23, 12.7885], [26.23, 13.03]]],
+    [3, 'EICU', 2, [5.2685, 27.301], [[5.2685, 26.65], [5.2685, 28.17], [4.60, 28.17]]],
+  ];
+  let counterRuns = 0, doorModes = 0, walkingSamples = 0, insetSinks = 0;
+  h.scene.updateMatrixWorld(true);
+  for (const [floor, unit, count, [x, z], path, sink] of cases) {
+    const b = h.built[floor - 1], name = `${unit} · 治疗室`;
+    const cabinets = b.group.getObjectsByProperty('name', `${name} · 配药台及玻璃吊柜`);
+    assert(cabinets.length === count && cabinets.every(g => g.children.some(o => o.material?.transparent)),
+      `${name}缺少配药台或玻璃门吊柜`);
+    assert(b.group.getObjectByName(`${name} · 不锈钢治疗车`), `${name}缺少不锈钢治疗车`);
+    counterRuns += cabinets.length;
+    if (sink) {
+      const hit = new THREE.Raycaster(new THREE.Vector3(sink[0], b.floor.y + 1.34, sink[1]),
+        new THREE.Vector3(0, -1, 0), 0, .65).intersectObject(b.group, true)[0];
+      assert(hit && Math.abs(hit.point.y - b.floor.y - .788) < .005, `${name}的洗手池须嵌入台面`);
+      insetSinks++;
+    }
+    const door = b.doors.find(d => Math.hypot(d.x - x, d.z - z) < .003);
+    assert(door?.label === '治疗室 · 开门', `${name}门牌与开门提示须指向治疗室`);
+    for (const mode of ['auto', 'manual']) {
+      door.hold = 0; door.update(10, null, 'manual');
+      if (mode === 'manual') door.activate();
+      door.update(.55, { x: path[0][0], z: path[0][1] }, mode);
+      assert(door.open > .99, `${name}原门无法开启：${mode}`);
+      for (let i = 1; i < path.length; i++) {
+        const [a, b0] = path[i - 1], [c, d] = path[i];
+        const steps = Math.ceil(Math.hypot(c - a, d - b0) / .04);
+        for (let j = 0; j <= steps; j++) {
+          assert(b.collision.clear(a + (c - a) * j / steps, b0 + (d - b0) * j / steps, .235), `${name}通道被陈设占用`);
+          walkingSamples++;
+        }
+      }
+      doorModes++;
+    }
+    door.hold = 0; door.update(10, null, 'manual');
+  }
+  return { rooms: cases.length, counterRuns, doorModes, walkingSamples, insetSinks };
+}
+
 // Inspect actual staff furniture and the meeting layout, including
 // complete collisions, visible screen/logo faces and continuous walking.
 export function checkCareSpaces(h, THREE) {

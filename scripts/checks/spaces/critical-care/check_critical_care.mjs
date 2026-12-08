@@ -130,7 +130,7 @@ export function checkRoomDirectory(h) {
     result.groups+=groups.length; result.rooms+=views.length;
     result.perFloor.push({ floor: b.floor.id, groups: groups.length, rooms: views.length });
   }
-  assert(result.groups === 17 && result.rooms === 73, '房间目录须保留17个功能区、73处有效房间观察点');
+  assert(result.groups === 17 && result.rooms === 79, '房间目录须包含17个功能区、79处有效房间观察点');
   return result;
 }
 

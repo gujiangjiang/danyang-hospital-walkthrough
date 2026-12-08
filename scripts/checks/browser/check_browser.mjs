@@ -14,7 +14,7 @@ import { checkDsaSuite, checkDsaFittings } from '../spaces/clinical/check_dsa_su
 import { checkScrubStations } from '../spaces/clinical/check_scrub_stations.mjs';
 import { checkOperatingRoom } from '../spaces/clinical/check_operating_room.mjs';
 import { checkClinicalShell } from '../spaces/clinical/check_clinical_shell.mjs';
-import { checkCareSpaces } from '../spaces/critical-care/check_care_spaces.mjs';
+import { checkCareSpaces, checkTreatmentRooms } from '../spaces/critical-care/check_care_spaces.mjs';
 import { checkComputerScreens } from '../spaces/staff/check_computer_screens.mjs';
 import { checkComputerPeripherals } from '../spaces/staff/check_computer_peripherals.mjs';
 import { checkOfficeDevices } from '../spaces/staff/check_office_devices.mjs';
@@ -728,7 +728,8 @@ try {
       ultrasoundRest:(${checkUltrasoundRest.toString()})(h,THREE),
       equipment:(${checkEquipmentRooms.toString()})(h,THREE,inPolygon,updateEquipmentRooms),
       dutyLayouts:(${checkDutyLayouts.toString()})(h,THREE,dutyLayouts,inPolygon),
-      infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
+       infusion:(${checkInfusionSuite.toString()})(h,THREE,inPolygon,footprintsOverlap),
+       treatment:(${checkTreatmentRooms.toString()})(h,THREE),
       critical:(${checkCriticalCare.toString()})(h,THREE,inPolygon)};
     const roomDirectory=(${checkRoomDirectory.toString()})(h);
     const roomLabels=(${checkRoomLabels.toString()})(h,currentRoom);
