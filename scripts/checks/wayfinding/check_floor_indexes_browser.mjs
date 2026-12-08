@@ -23,8 +23,12 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
       const result = await browser.evaluate(`(async () => {
         const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
         const stairs = await fetch('/src/data/config/stairs.json').then(r => r.json());
+        const expectedRanges = { 'emergency-lifts': [0, 15], 'patient-lifts': [0, 16],
+          'patient-lifts-west': [1, 16], 'service-lift': [0, 16], 'service-stair': [0, 16],
+          'stair-west': [1, 4], 'stair-east': [0, 16] };
         const result = { boards: 0, maps: 0, printedRows: 0, faceRays: 0, backingRays: 0,
-          serviceLiftBoards: 0, serviceStairBoards: 0, liftCoverage: 0, stairCoverage: 0 };
+          serviceLiftBoards: 0, serviceStairBoards: 0, liftCoverage: 0, stairCoverage: 0,
+          mixedBasementBoards: 0, roofBoards: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
           const boards = [], maps = [];
@@ -96,18 +100,34 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             } else {
               const active = data.rows.filter(row => row.active);
               if (active.length !== 1 || active[0].label !== data.current) throw new Error('当前楼层未唯一高亮');
-              if (data.rows.length !== 17 || data.rows.some((row, i) => row.floors[0] !== 16 - i || row.floors[1] !== 16 - i))
-                throw new Error('索引必须完整逐层列出B1–16F');
+              const [first, last] = expectedRanges[data.id];
+              if (data.rows.length !== last - first + 1
+                || data.rows.some((row, i) => row.floors[0] !== last - i || row.floors[1] !== last - i))
+                throw new Error(board.name + ' 未按对应楼梯/电梯的实际停靠范围展示楼层');
               const wards = ['四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
               for (const [i, name] of wards.entries()) {
                 const row = data.rows.find(row => row.floors[0] === i + 4);
-                if (row.title !== name + '病区' || row.detail !== '暂未开放') throw new Error('未开放楼层病区名称错误');
+                if (!row) continue;
+                const title = data.id === 'stair-west' ? '四层天台' : name + '病区';
+                if (row.title !== title || row.detail !== '暂未开放') throw new Error('病区或天台名称、开放状态错误');
               }
               const labels = printed.filter(p => /^(B1|[1-9]F|1[0-6]F)$/.test(p.text)).slice(1);
-              if (labels.length !== 17 || labels.some((p, i) => p.text !== data.rows[i].label
+              if (labels.length !== data.rows.length || labels.some((p, i) => p.text !== data.rows[i].label
                 || p.y - p.size * .6 < 0 || p.y + p.size * .6 > face.material.map.image.height))
                 throw new Error(board.name + ' 实际印刷缺少楼层或超出牌面：' + JSON.stringify({
                   labels: labels.length, last: labels.at(-1), height: face.material.map.image.height }));
+              const titles = printed.filter(p => data.rows.some(row => row.title === p.text));
+              if (titles.length !== data.rows.length || titles.some((p, i) => p.text !== data.rows[i].title))
+                throw new Error(board.name + ' 实际印刷的楼层用途与停靠范围不符');
+              if (data.id === 'patient-lifts') {
+                if (!labels.some(p => p.text === 'B1')) throw new Error('DT3/DT4共用索引必须保留DT3可达的B1');
+                result.mixedBasementBoards++;
+              }
+              if (data.id === 'stair-west') {
+                if (!printed.some(p => p.text === '四层天台') || printed.some(p => /病区|B1/.test(p.text)))
+                  throw new Error('LT3只能显示1–4F，4F应标注天台');
+                result.roofBoards++;
+              }
               if (printed.some(p => /您在此处|本层平面|当前位置|北 ↑/.test(p.text))) throw new Error('索引仍包含位置地图');
               if (data.height < 2 || board.position.y - data.height / 2 < .5 || board.position.y + data.height / 2 > 2.75)
                 throw new Error('索引高度或安装净高不合适');
@@ -155,9 +175,10 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             if (isMap) result.maps++; else result.boards++;
           }
         }
-        if (result.boards !== 21 || result.maps !== 9 || result.printedRows !== 357
+        if (result.boards !== 21 || result.maps !== 9 || result.printedRows !== 312
           || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
-          || result.liftCoverage !== 21 || result.stairCoverage !== 9)
+          || result.liftCoverage !== 21 || result.stairCoverage !== 9
+          || result.mixedBasementBoards !== 3 || result.roofBoards !== 3)
           throw new Error('楼层索引覆盖不足');
         return result;
       })()`);

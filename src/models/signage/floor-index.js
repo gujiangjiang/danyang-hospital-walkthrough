@@ -20,20 +20,22 @@ export function floorIndex({ floor, rows, at, location, width = .68, height = 2.
     const rowHeight = (bottom - top) / rows.length, labelX = w * .17, textX = w * .32;
     for (const [i, row] of rows.entries()) {
       const y = top + i * rowHeight, active = floor.id >= row.floors[0] && floor.id <= row.floors[1];
+      // Short routes keep each title/detail together within the taller band.
+      const textHeight = Math.min(rowHeight, unit * .12), textY = y + (rowHeight - textHeight) / 2;
       ctx.fillStyle = active ? C.green : i % 2 ? '#e8eee5' : C.paper;
       ctx.fillRect(24, y, w - 48, rowHeight - 2);
       if (active) { ctx.fillStyle = C.accent; ctx.fillRect(24, y, 7, rowHeight - 2); }
       ctx.textAlign = 'center'; ctx.fillStyle = active ? C.paper : C.teal;
       ctx.font = `700 ${unit * .041}px ${C.font}`;
-      ctx.fillText(row.label, labelX, y + rowHeight * .40, w * .22);
+      ctx.fillText(row.label, labelX, textY + textHeight * .40, w * .22);
       if (active) {
         ctx.font = `550 ${unit * .016}px ${C.font}`; ctx.fillStyle = C.mint;
-        ctx.fillText('当前楼层', labelX, y + rowHeight * .77);
+        ctx.fillText('当前楼层', labelX, textY + textHeight * .77);
       }
       ctx.textAlign = 'left'; ctx.fillStyle = active ? C.paper : C.ink;
-      ctx.font = `650 ${unit * .030}px ${C.font}`; ctx.fillText(row.title, textX, y + rowHeight * .34, w - textX - 35);
+      ctx.font = `650 ${unit * .030}px ${C.font}`; ctx.fillText(row.title, textX, textY + textHeight * .34, w - textX - 35);
       ctx.fillStyle = active ? C.mint : C.muted;
-      ctx.font = `500 ${unit * .020}px ${C.font}`; ctx.fillText(row.detail, textX, y + rowHeight * .73, w - textX - 35);
+      ctx.font = `500 ${unit * .020}px ${C.font}`; ctx.fillText(row.detail, textX, textY + textHeight * .73, w - textX - 35);
     }
     ctx.fillStyle = C.mint; ctx.fillRect(0, h - footer, w, footer);
     ctx.fillStyle = C.green; ctx.textAlign = 'center'; ctx.font = `500 ${unit * .017}px ${C.font}`;
