@@ -33,7 +33,10 @@ export function checkAreaGateSigns(h, THREE) {
     for (const board of boards) {
       const tag = board.userData.areaGate, key = b.floor.id + ':' + tag.id;
       const titles = expected.get(key), index = tag.side > 0 ? 0 : 1;
-      assert(titles && tag.title === titles[index] && tag.back.title === titles[1 - index], 'Wrong gateway destination or return: ' + key);
+      const lift = ['lift-infusion', 'lift-ward'].includes(tag.id);
+      const turn = lift && index === 1;
+      assert(titles && tag.title === titles[index] && tag.back.title === titles[turn ? index : 1 - index],
+        'Wrong gateway destination or return: ' + key);
       assert(!seen.has(key + ':' + tag.side), 'Duplicate gateway sign: ' + key);
       seen.add(key + ':' + tag.side);
       assert(board.userData.hanging.category === 'direction' && tag.suspended, 'Gateway board must be a suspended direction sign');
@@ -44,14 +47,22 @@ export function checkAreaGateSigns(h, THREE) {
       const high = at.height ?? (at.type === 'entrance' ? 2.10 : Math.hypot(at.b[0] - at.a[0], at.b[1] - at.a[1]) > 1.56 ? 2.30 : 2.22);
       assert(board.position.y - board.userData.sign.height / 2 - high >= .10, 'Gateway board intrudes into a moving leaf: ' + key);
       const [nx, nz] = tag.normal;
-      assert(Math.abs((board.position.x - tag.at[0]) * nz - (board.position.z - tag.at[1]) * nx) < .001,
-        'Gateway board is not centred on its threshold: ' + key);
-      const expectedArrow = ['lift-infusion','lift-ward'].includes(tag.id) && index === 0
+      if (turn) {
+        const { corridor } = board.userData.hanging;
+        assert(corridor?.axis === 'z' && board.getWorldDirection(new THREE.Vector3()).x < -.999
+          && Math.abs(board.position.z - corridor.middle) < .001 && Math.abs(board.position.x - tag.at[0]) <= .5
+          && board.position.z > tag.at[1] && tag.arrow === 'arrow-left' && tag.back.arrow === 'arrow-right',
+        'Lift turn sign must span the corridor and point both faces into the same doorway: ' + key);
+      } else {
+        assert(Math.abs((board.position.x - tag.at[0]) * nz - (board.position.z - tag.at[1]) * nx) < .001,
+          'Gateway board is not centred on its threshold: ' + key);
+      }
+      const expectedArrow = lift && index === 0
         || ['lab','dsa'].includes(tag.id) && index === 1 ? 'arrow-right' : 'arrow-up';
-      assert(tag.arrow === expectedArrow, 'Gateway turn points the wrong way: ' + key);
-      const visible = from => {
+      if (!turn) assert(tag.arrow === expectedArrow, 'Gateway turn points the wrong way: ' + key);
+      const visible = (from, face) => {
         for (const x of [-.42, 0, .42]) for (const y of [-.12, .12]) {
-          const target = board.localToWorld(new THREE.Vector3(board.userData.sign.width * x, y, .021));
+          const target = board.localToWorld(new THREE.Vector3(board.userData.sign.width * x, y, face * .021));
           const hit = new THREE.Raycaster(from, target.clone().sub(from).normalize(), 0, from.distanceTo(target) + .02)
             .intersectObject(b.group, true)[0];
           if (!hit || hit.point.distanceTo(target) > .004) return false;
@@ -59,22 +70,25 @@ export function checkAreaGateSigns(h, THREE) {
         }
         return true;
       };
-      let approach;
-      for (const distance of [1.3, 1.8, 2.4, .9]) for (const shift of [0, -.4, .4, -.8, .8, 1.2, -1.2]) {
-        if (approach) break;
-        const from = new THREE.Vector3(board.position.x + nx * distance + nz * shift, b.floor.y + 1.67,
-          board.position.z + nz * distance - nx * shift);
-        if (b.collision.clear(from.x, from.z, .235, false) && visible(from)) approach = from;
-      }
-      assert(approach, 'No walkable approach can read the complete gateway face with the door closed: ' + key + '/' + tag.side);
+      const findApproach = face => {
+        const distances = turn ? [3.2, 2.4, 1.8] : [1.3, 1.8, 2.4, .9];
+        const shifts = turn ? [0, -.2, .2] : [0, -.4, .4, -.8, .8, 1.2, -1.2];
+        for (const distance of distances) for (const shift of shifts) {
+          const from = new THREE.Vector3(board.position.x + nx * distance * face + nz * shift, b.floor.y + 1.67,
+            board.position.z + nz * distance * face - nx * shift);
+          if (b.collision.clear(from.x, from.z, .235, false) && visible(from, face)) return from;
+        }
+        throw new Error('No walkable approach can read the complete gateway face with the door closed: ' + key + '/' + face);
+      };
+      const approaches = (turn ? [1, -1] : [1]).map(face => ({ face, from: findApproach(face) }));
       viewpoints.push({ floor: b.floor.id, id: tag.id, side: tag.side, title: tag.title,
-        position: approach.toArray(), lookAt: board.getWorldPosition(new THREE.Vector3()).toArray() });
+        position: approaches[0].from.toArray(), lookAt: board.getWorldPosition(new THREE.Vector3()).toArray() });
       // Real moving assemblies must remain clear at both half-open and open.
       const door = b.doors.find(d => Math.hypot(d.x - tag.at[0], d.z - tag.at[1]) < .02);
       assert(door, 'Missing interactive gateway door: ' + key);
       for (const dt of [.19, .40]) {
         door.activate(); door.update(dt, null, 'manual'); h.scene.updateMatrixWorld(true);
-        assert(visible(approach), 'Moving door hides the gateway board: ' + key);
+        assert(approaches.every(({ from, face }) => visible(from, face)), 'Moving door hides the gateway board: ' + key);
         doorStates++;
       }
       closeDoors();
@@ -134,6 +148,6 @@ export function checkDirectionPlacement(h, THREE, inPolygon) {
       signs++;
     }
   }
-  assert(signs === 35 && transverse === 12, '指路牌及横跨走道牌数量不符');
+  assert(signs === 35 && transverse === 14, '指路牌及横跨走道牌数量不符');
   return { signs, transverse, sightRays, viewpoints };
 }

@@ -43,7 +43,7 @@ export const AREA_GATES = {
       ] },
   ],
   2: [
-    { id: 'lift-infusion', at: [40.044, 14.37], normal: [0, -1], width: 2.60,
+    { id: 'lift-infusion', at: [40.044, 14.37], normal: [0, -1], width: 2.60, corridorTurn: true,
       front: '输液区 · 急诊手术', rear: '病员电梯厅', sub: '出门右转 / DSA', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
     // The door at 28.8245, 14.4 belongs to the isolation room, not a public
     // infusion entrance. Use the reviewed west entrance for public guidance.
@@ -57,7 +57,7 @@ export const AREA_GATES = {
       front: 'DSA · 介入检查', rear: '急诊电梯 · 输液区', sub: 'DSA通道入口', backSub: '出门后右转前往急诊电梯', backArrow: 'arrow-right' },
   ],
   3: [
-    { id: 'lift-ward', at: [40.014, 14.37], normal: [0, -1], width: 2.60,
+    { id: 'lift-ward', at: [40.014, 14.37], normal: [0, -1], width: 2.60, corridorTurn: true,
       front: '急诊病房 · 护士站', rear: '病员电梯厅', sub: '出门右转 / EICU', backSub: '病员电梯 / 楼层导览', arrow: 'arrow-right' },
     { id: 'eicu', at: [5.781, 21.5495], normal: [1, 0], width: 2.35, sides: [1],
       front: 'EICU · 急诊重症监护', rear: '急诊电梯 · 病房', sub: '重症监护 / 护士站', backSub: 'JZ1 / JZ2 / 急诊病房' },
@@ -366,26 +366,37 @@ export function wayfinding(group, floor, decks) {
       return light;
     },
     gateway(gate, edge, side) {
-      const [nx, nz] = gate.normal.map(value => value * side);
+      const [doorX, doorZ] = gate.normal;
+      const turn = side < 0 && gate.corridorTurn;
+      const corridor = turn ? corridorCenter(edge.x - doorX * .78, edge.z - doorZ * .78, doorX ? 'x' : 'z') : null;
+      if (turn && !corridor) throw new Error(`电梯入口吊牌缺少走廊净空：${floor.id}F / ${gate.id}`);
+      // A side door is a turn from the aisle. Rotate the corridor-side sign
+      // so its front's left and its back's right both point into the doorway.
+      const [nx, nz] = corridor ? [doorZ, -doorX] : [doorX * side, doorZ * side];
+      const originX = corridor?.axis === 'x' ? corridor.middle : edge.x;
+      const originZ = corridor?.axis === 'z' ? corridor.middle : edge.z;
       const yaw = Math.atan2(nx, nz), height = gate.height ?? .36, y = floor.ceiling - .09 - height / 2;
       const title = side > 0 ? gate.front : gate.rear;
-      const sub = side > 0 ? gate.sub : gate.backSub;
-      const arrow = (side > 0 ? gate.arrow : gate.backArrow) || 'arrow-up';
-      const back = { title: side > 0 ? gate.rear : gate.front,
-        sub: side > 0 ? gate.backSub : gate.sub,
-        arrow: (side > 0 ? gate.backArrow : gate.arrow) || 'arrow-up', kind: 'standard', items: [] };
-      // Centre on the measured threshold; move only along its normal. Mount
-      // above the 2.1–2.3 m leaves, below the soffit, with two readable faces.
-      for (const width of [gate.width, gate.width * .88, gate.width * .76, gate.width * .68, gate.width * .56]) {
-        for (const offset of [.48, .64, .82, 1.0]) {
-          const x = edge.x + nx * offset, z = edge.z + nz * offset;
-          if (!publicApproach(x, z) || !fits(x, z, yaw, width, true, true)) continue;
+      const sub = turn ? 'INPATIENT LIFTS' : side > 0 ? gate.sub : gate.backSub;
+      const arrow = turn ? 'arrow-left' : (side > 0 ? gate.arrow : gate.backArrow) || 'arrow-up';
+      const back = turn ? { title, sub, arrow: 'arrow-right' } : {
+        title: side > 0 ? gate.rear : gate.front, sub: side > 0 ? gate.backSub : gate.sub,
+        arrow: (side > 0 ? gate.backArrow : gate.arrow) || 'arrow-up', kind: 'standard', items: [],
+      };
+      const maxWidth = corridor ? Math.min(gate.width, corridor.width - .52) : gate.width;
+      const offsets = corridor ? [0, .24, -.24, .48, -.48] : [.48, .64, .82, 1.0];
+      for (const factor of [1, .88, .76, .68, .56]) {
+        const width = maxWidth * factor;
+        for (const offset of offsets) {
+          const x = originX + nx * offset, z = originZ + nz * offset;
+          if (!publicApproach(x, z) || !fits(x, z, yaw, width, true, true)
+            || corridor && !aisleSight(x, z, yaw, width, corridor)) continue;
           reserve(x, z, yaw, width);
           const board = sign(group, x, y, z, yaw, width, height, title, sub,
             { theme: hangingThemes.direction, kind: gate.items ? 'routes' : 'standard', items: gate.items,
               arrow, back: { ...back, theme: hangingThemes.direction } });
           board.name = `区域导向 · ${gate.id} · ${side > 0 ? '去向' : '返回'}`;
-          board.userData.hanging = { category: 'direction', theme: hangingThemes.direction, corridor: null };
+          board.userData.hanging = { category: 'direction', theme: hangingThemes.direction, corridor };
           board.userData.areaGate = { id: gate.id, side, at: [edge.x, edge.z], normal: [nx, nz], offset,
             title, sub, arrow, back, suspended: true };
           const roof = floor.id === 1 && inPolygon([floor.atrium], x, z) ? 7.5 : floor.ceiling;
