@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { clinicalCollision, component, cylinder, finishEquipment, link, pivot, rounded } from './clinical-models.js';
-import { desk, hospitalBed, patientMonitor, roundStool } from './props.js';
+import { hospitalBed, patientMonitor } from './props.js';
 import { bedsideCabinet } from './bedside-cabinet.js';
 
 function monitorArm(ceiling, number) {
@@ -57,21 +57,7 @@ function recovery(rig, floor) {
   }
 }
 
-function consultation(rig) {
-  // FF-活动家具12633–12643: a conversation table and four round stools.
-  // Keep every seat inside this room; the old label-relative chair crossed
-  // the south partition and appeared facing the wall in the recovery area.
-  const table = finishEquipment(desk({ w: 1.0, d: 1.10, drawers: false }));
-  table.name = '谈话间 · 洽谈桌';
-  rig.place(table, .695, 33.95, 0, [1.0, 1.10]);
-  for (const x of [-.085, 1.475]) for (const z of [33.635, 34.265]) {
-    const stool = finishEquipment(roundStool()); stool.name = '谈话间 · 圆凳';
-    if (!rig.place(stool, x, z, 0, [.35, .35])) throw new Error('谈话间圆凳无法归位');
-  }
-}
-
 export function furnishSurgicalRecovery(rig, floor) {
   if (floor.id !== 2) return;
   rig.defer('恢复区床位与监护', [-1.64, 35.53, 5.80, 39.44], r => recovery(r, floor));
-  rig.defer('手术区谈话间', [-1.64, 33.328, 3.77, 35.27], consultation);
 }
