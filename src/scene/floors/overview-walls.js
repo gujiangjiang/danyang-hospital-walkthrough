@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { batch } from '../../render/geometry/batch.js';
 import { surface } from '../../render/geometry/mesh-primitives.js';
 import { rectangle, span } from '../spatial/polygons.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 
 // Walking walls are mostly vertical skins. In the orthographic view their
 // CAD footprints give rooms a readable cut edge without changing the model.

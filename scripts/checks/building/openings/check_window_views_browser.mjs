@@ -14,7 +14,7 @@ for (const mobile of [false, true]) {
     const full = await browser.evaluate(`(async () => {
       const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
       const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
-      const { currentRoom } = await import('/src/data/plan.js');
+      const { currentRoom } = await import('/src/interaction/navigation/room-location.js');
       const { checkOffices } = await import('/scripts/checks/spaces/staff/check_offices.mjs');
       const { checkDutyLayouts } = await import('/scripts/checks/spaces/staff/check_duty_layouts.mjs');
       const { checkChangingRooms } = await import('/scripts/checks/spaces/staff/check_changing_rooms.mjs');

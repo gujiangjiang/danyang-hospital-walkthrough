@@ -6,7 +6,8 @@ import { sign } from '../../models/signage/framed-sign.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
 import { rectangle } from '../../scene/spatial/polygons.js';
 import { drawIcon } from '../../ui/icons.js';
-import { LIFT_STOPS, STOREY, floorElevation, floorLabel } from '../../data/plan.js';
+import { LIFT_STOPS } from '../../data/elevator-stops.js';
+import { STOREY, floorElevation, floorLabel } from '../../data/floor-levels.js';
 import { buildCeilingTray } from '../../building/ceilings/assemble.js';
 
 const LIFT_HEIGHT = 2.42;

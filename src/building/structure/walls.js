@@ -2,7 +2,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { surface } from '../../render/geometry/mesh-primitives.js';
 import { facadeSegments, polygonEdges, rectangle, span, wallContinuity } from '../../scene/spatial/polygons.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 import { bordersStair } from '../vertical/stair-enclosure.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { windowFrame, windowProfile } from '../openings/window-assemblies.js';

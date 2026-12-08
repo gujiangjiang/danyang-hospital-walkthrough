@@ -1,7 +1,7 @@
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { surface } from '../../render/geometry/mesh-primitives.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 import { sides } from './wall-faces.js';
 
 function buildSlabs(group, polygons, top, material, scale) {

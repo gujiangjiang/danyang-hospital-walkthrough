@@ -701,7 +701,7 @@ try {
     const THREE=await import('/node_modules/three/build/three.module.js');
     const {default:source}=await import('/src/data/generated/plan-data.json');
     const {doorRoom}=await import('/src/building/openings/door-specs.js');
-    const {currentRoom}=await import('/src/data/plan.js');
+    const {currentRoom}=await import('/src/interaction/navigation/room-location.js');
     const checkMedicalDisplays=(${checkMedicalDisplays.toString()});
     const medicalDoors=(${checkMedicalDoors.toString()})(h,THREE,source.floors,doorRoom);
     medicalDoors.rendering=(${checkMedicalTrackRendering.toString()})(h,THREE);
@@ -1424,7 +1424,7 @@ try {
   })()`, 180000);
   scene.mobileCareSuite = await evaluate(`(async()=>{
     const h=window.__hospital,THREE=await import('/node_modules/three/build/three.module.js');
-    const {currentRoom}=await import('/src/data/plan.js');
+    const {currentRoom}=await import('/src/interaction/navigation/room-location.js');
     const {inPolygon}=await import('/scripts/checks/shared/scene-geometry.mjs'),{footprintsOverlap}=await import('/src/scene/spatial/opening-clearance.js');
     const {shaftAtDoor}=await import('/src/building/structure/service-shafts.js');
     const dutyLayouts=await (await fetch('/src/spaces/staff/duty-layouts.json')).json();

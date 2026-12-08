@@ -6,7 +6,8 @@ import { batch } from '../../render/geometry/batch.js';
 import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitives.js';
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
 import { span } from '../../scene/spatial/polygons.js';
-import { BASEMENT, FLOORS, STOREY, floorElevation, floorLabel } from '../../data/plan.js';
+import { BASEMENT, FLOORS } from '../../data/plan.js';
+import { STOREY, floorElevation, floorLabel } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
 
 const SLAB = .29;

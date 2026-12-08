@@ -1,3 +1,3 @@
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 
 export const skinTop = STOREY - .29;

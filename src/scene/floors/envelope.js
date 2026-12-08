@@ -5,7 +5,7 @@ import { batch } from '../../render/geometry/batch.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
 import { boundaryDistanceSq, rectangle, span } from '../spatial/polygons.js';
 import { CollisionMap } from '../spatial/collision-map.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 import { outdoorSurfaces } from '../spatial/outdoor-surfaces.js';
 import { buildColonnade } from '../../building/exterior/colonnade.js';
 import { bordersLobby, lobbyWallFaces, lobbyWindowRecesses } from '../../building/structure/lobby-enclosure.js';

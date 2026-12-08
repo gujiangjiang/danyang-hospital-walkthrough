@@ -2,7 +2,7 @@
 // the exterior landing. A 2D doorway-only check cannot catch missing support.
 export async function checkEmergencyEntrance(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const { currentRoom } = await import('/src/data/plan.js');
+  const { currentRoom } = await import('/src/interaction/navigation/room-location.js');
   const result = { modes: 0, walkingSamples: 0, supports: 0, edges: 0 };
   try {
     for (const x of [16.55, 17.157, 17.75]) for (const mode of ['manual', 'auto']) {

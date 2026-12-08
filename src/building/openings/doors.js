@@ -3,7 +3,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitives.js';
 import { boundaryDistanceSq, rectangle, span } from '../../scene/spatial/polygons.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 import { surgicalDoorSign } from '../../spaces/wayfinding/surgical-door-signs.js';
 import { doorDesign, doorRoom, suiteRoomEntrance } from './door-specs.js';
 import { gastricLavageDoor } from '../../spaces/emergency/gastric-lavage.js';

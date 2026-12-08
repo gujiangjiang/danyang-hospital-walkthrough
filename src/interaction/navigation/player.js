@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { EYE } from '../../data/plan.js';
+import { EYE } from '../../data/floor-levels.js';
 
 const LOOK_SCALE = .00217;
 const FIRST_REPEAT_GRACE_MS = 1600;

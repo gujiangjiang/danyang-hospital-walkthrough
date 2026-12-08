@@ -7,7 +7,7 @@ import { finish } from '../../render/materials/finishes.js';
 import { sign } from '../../models/signage/framed-sign.js';
 import { MAT } from '../../render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from '../../scene/spatial/outdoor-surfaces.js';
-import { STOREY, floorElevation } from '../../data/plan.js';
+import { STOREY, floorElevation } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
 
 const HALF = STOREY / 2, STEPS = 14;

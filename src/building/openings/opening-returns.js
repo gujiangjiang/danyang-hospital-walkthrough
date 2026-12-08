@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { surface } from '../../render/geometry/mesh-primitives.js';
 import { polygonEdges, rectangle } from '../../scene/spatial/polygons.js';
-import { STOREY } from '../../data/plan.js';
+import { STOREY } from '../../data/floor-levels.js';
 import { sides } from '../structure/wall-faces.js';
 import { skinTop } from '../structure/level-height.js';
 
