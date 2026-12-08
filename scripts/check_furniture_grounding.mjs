@@ -1,10 +1,38 @@
+import { desk } from '../src/models/furniture/desks/office-desk.js';
+import { officeChair } from '../src/models/furniture/seating/office-chair.js';
+import { sideChair } from '../src/models/furniture/seating/side-chair.js';
+import { roundStool } from '../src/models/furniture/seating/round-stool.js';
+import { cabinet } from '../src/models/furniture/storage/cabinet.js';
+import { instrumentWorkCabinet } from '../src/models/furniture/storage/instrument-work-cabinet.js';
+import { shelving } from '../src/models/furniture/storage/shelving.js';
+import { lockers } from '../src/models/furniture/storage/lockers.js';
+import { hospitalBed } from '../src/models/equipment/medical/beds/hospital-bed.js';
+import { stretcher } from '../src/models/equipment/medical/beds/stretcher.js';
+import { examBed } from '../src/models/equipment/medical/beds/exam-bed.js';
+import { dentalChair } from '../src/models/equipment/medical/exam/dental-chair.js';
+import { gynecologyBed } from '../src/models/equipment/medical/beds/gynecology-bed.js';
+import { clinicalExamChair } from '../src/models/equipment/medical/exam/clinical-exam-chair.js';
+import { slitLamp } from '../src/models/equipment/medical/exam/slit-lamp.js';
+import { autorefractor } from '../src/models/equipment/medical/exam/autorefractor.js';
+import { labBench } from '../src/models/equipment/medical/lab/lab-bench.js';
+import { analyzer } from '../src/models/equipment/medical/lab/analyzer.js';
+import { biosafetyCabinet } from '../src/models/equipment/medical/lab/biosafety-cabinet.js';
+import { sinkUnit } from '../src/models/sanitary/sink-unit.js';
+import { waterDispenser } from '../src/models/fixtures/water-dispenser.js';
+import { linenTrolley } from '../src/models/furniture/trolleys/linen-trolley.js';
+import { medCart } from '../src/models/equipment/medical/carts/medical-cart.js';
+import { privacyScreen } from '../src/models/fixtures/privacy-screen.js';
+import { supplyTrolley } from '../src/models/equipment/medical/carts/supply-trolley.js';
+import { seatedToilet } from '../src/models/sanitary/seated-toilet.js';
+import { scrubStation as scrubSink } from '../src/scrub-stations.js';
+import { dutyBed } from '../src/staff-furniture.js';
+import { toiletGrabRails } from '../src/models/sanitary/toilet-grab-rails.js';
+
 // Inspect floor placements before spatial batching removes the individual
 // furniture meshes. Ceiling/wall fittings use their own mounting paths.
 export async function checkFurnitureGrounding(THREE) {
   const { FLOORS } = await import('../src/plan.js');
   const { buildFloorPhases } = await import('../src/building.js');
-  const props = await import('../src/props.js');
-  const { dutyBed } = await import('../src/staff-furniture.js');
   const result = { floors: [], families: [], supportRays: 0 };
   for (const floor of FLOORS) {
     const build = buildFloorPhases(floor); let step;
@@ -23,17 +51,26 @@ export async function checkFurnitureGrounding(THREE) {
       mounted: items.length - grounded.length, gaps: gaps.length });
     build.return();
   }
-  for (const name of ['desk', 'officeChair', 'sideChair', 'roundStool', 'cabinet', 'instrumentWorkCabinet',
-    'shelving', 'lockers', 'hospitalBed', 'stretcher', 'examBed', 'dentalChair', 'gynecologyBed',
-    'clinicalExamChair', 'slitLamp', 'autorefractor', 'labBench', 'analyzer', 'biosafetyCabinet',
-    'sinkUnit', 'waterDispenser', 'linenTrolley', 'medCart', 'privacyScreen', 'supplyTrolley', 'dutyBed',
-    'seatedToilet', 'accessibleToilet', 'scrubSink']) {
-    const object = name === 'dutyBed' ? dutyBed() : props[name]();
+  const accessibleToilet = () => {
+    const fixture = seatedToilet();
+    fixture.add(toiletGrabRails({ accessible: true }));
+    return fixture;
+  };
+  const factories = {
+    desk, officeChair, sideChair, roundStool, cabinet,
+    instrumentWorkCabinet, shelving, lockers, hospitalBed, stretcher,
+    examBed, dentalChair, gynecologyBed, clinicalExamChair, slitLamp,
+    autorefractor, labBench, analyzer, biosafetyCabinet, sinkUnit,
+    waterDispenser, linenTrolley, medCart, privacyScreen, supplyTrolley,
+    dutyBed, seatedToilet, accessibleToilet, scrubSink,
+  };
+  for (const [name, create] of Object.entries(factories)) {
+    const object = create();
     const bounds = new THREE.Box3().setFromObject(object);
     if (bounds.min.y > .008) throw new Error(`家具缺少接地支撑：${name} / ${bounds.min.y}`);
     result.families.push({ name, bottom: bounds.min.y });
   }
-  const bench = props.labBench({ w: 2.65, d: .77 }); bench.updateMatrixWorld(true);
+  const bench = labBench({ w: 2.65, d: .77 }); bench.updateMatrixWorld(true);
   for (const x of [-.8, 0, .8]) for (const y of [.02, .09, .15, .4, .8]) {
     const hits = new THREE.Raycaster(new THREE.Vector3(x, y, .50), new THREE.Vector3(0, 0, -1), 0, .55)
       .intersectObject(bench, true).filter(hit => !hit.object.material.transparent);

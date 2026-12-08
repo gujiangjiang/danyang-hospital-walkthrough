@@ -6,7 +6,7 @@ import { block, cylinder, finishEquipment, panelMaterial, rounded, screen, tube,
 import { cabinet } from './models/furniture/storage/cabinet.js';
 import { examBed } from './models/equipment/medical/beds/exam-bed.js';
 import { oxygenPanel } from './models/equipment/medical/suspended/oxygen-panel.js';
-import { sinkUnit } from './props.js';
+import { sinkUnit } from './models/sanitary/sink-unit.js';
 
 export function gastricLavageRoom(floor) {
   return floor.id === 1 ? floor.districts.find(room => room.sourceLabel === '洗胃') : null;

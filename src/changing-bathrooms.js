@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { block, rectangle } from './geometry.js';
 import { cylinder, finishEquipment, tube } from './clinical-models.js';
-import { squatToilet } from './props.js';
+import { squatToilet } from './models/sanitary/squat-toilet.js';
 import { addSlottedFloorDrain } from './models/sanitary/floor-drain.js';
 
 const diagonal = -3 * Math.PI / 4;

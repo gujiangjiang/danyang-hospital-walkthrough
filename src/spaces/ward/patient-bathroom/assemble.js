@@ -4,7 +4,7 @@ import { MAT } from '../../../materials.js';
 import { block, pane } from '../../../geometry.js';
 import { clinicalCollision, cylinder, finishEquipment } from '../../../clinical-models.js';
 import { patientHeadWall } from '../../../bed-layout.js';
-import { handWashBasin } from '../../../props.js';
+import { handWashBasin } from '../../../models/sanitary/hand-wash-basin.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { SEATED_TOILET_SIZE, seatedToilet } from '../../../models/sanitary/seated-toilet.js';
 import { toiletGrabRails } from '../../../models/sanitary/toilet-grab-rails.js';

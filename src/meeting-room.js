@@ -4,7 +4,7 @@ import { finish } from './finishes.js';
 import { block } from './geometry.js';
 import { clinicalCollision, component, finishEquipment, link, rounded, tube } from './clinical-models.js';
 import { computer } from './models/equipment/office/computer.js';
-import { hospitalLogo } from './props.js';
+import { hospitalLogo } from './models/signage/hospital-emblem.js';
 import { reusableModel } from './resources.js';
 
 const tableX = 39.443 - .75;

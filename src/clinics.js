@@ -13,7 +13,9 @@ import { autorefractor } from './models/equipment/medical/exam/autorefractor.js'
 import { clinicalExamChair } from './models/equipment/medical/exam/clinical-exam-chair.js';
 import { entScope } from './models/equipment/medical/exam/ent-scope.js';
 import { ultrasound } from './models/equipment/medical/imaging/ultrasound.js';
-import * as prop from './props.js';
+import { sinkUnit } from './models/sanitary/sink-unit.js';
+import { eyeChart } from './models/signage/eye-chart.js';
+import { curtainTrack } from './models/fixtures/privacy-curtain-track.js';
 import { dutyBed } from './staff-furniture.js';
 import { placePhone, placePrinter } from './office-devices.js';
 
@@ -80,7 +82,7 @@ const clinics = {
       // Reserve the whole unit, including the tray, hoses, bowl and lamp arm.
       // The south edge stays north of 17.64, outside the 0.80 m staff aisle.
       ['口腔综合治疗椅', dentalChair, 3.50, 16.80, WEST, 1.68, 2.04],
-      ['清洗台', () => prop.sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
+      ['清洗台', () => sinkUnit({ mirror: false, width: 1.55 }), 2.443, 15.591, SOUTH, 1.55, .52],
       // Spare seat behind the south entrance leaf, outside its swing and the
       // main aisle. Keep its complete footprint clear of both adjacent walls.
       ['诊疗圆凳', roundStool, 5.66, 18.29, SOUTH, .35, .35],
@@ -107,7 +109,7 @@ const clinics = {
       ['眼科检查椅', clinicalExamChair, 4.822, 25.604, NORTH, .79, 1.06],
       ['检查圆凳', roundStool, 4.10, 24.858, SOUTH, .35, .35],
     ],
-    wallItems: [['E字视力表', prop.eyeChart, 3.85, 1.62, 22.82, SOUTH, .60]],
+    wallItems: [['E字视力表', eyeChart, 3.85, 1.62, 22.82, SOUTH, .60]],
   },
   急诊耳鼻喉科: {
     // FF-活动家具 5583; layer 0: 5431 / 5458, mirrored bench and treatment chair.
@@ -233,7 +235,7 @@ export function furnishClinics(rig, floor) {
       signs.mounted(item, x, y, z, yaw, width);
     }
     for (const [x, z, yaw, length, retracted = .76, opaque = opaqueCurtains, label = '床旁隐私帘'] of curtains) {
-      const rail = prop.curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque });
+      const rail = curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque });
       rail.name = `${name} · ${label}`;
       if (label.startsWith('值班区')) rail.userData.restCurtain = { opaque, length, bottom: .12, retracted };
       rail.position.set(x, 0, z);

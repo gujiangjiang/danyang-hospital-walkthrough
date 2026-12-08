@@ -5,7 +5,7 @@ import { finish } from './finishes.js';
 import { batch, block } from './geometry.js';
 import { LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
 import { benchRow, benchRowSize } from './waiting-benches.js';
-import { selfKiosk } from './props.js';
+import { selfKiosk } from './models/equipment/office/self-service-kiosk.js';
 
 // User-confirmed side supply outlets on the north spandrel below the inner
 // windows. Bay widths follow the CAD piers; grille height is preview fit-out.

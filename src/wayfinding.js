@@ -1,7 +1,7 @@
 import { MAT } from './materials.js';
 import { sign } from './finishes.js';
 import { block, CollisionMap, inPolygon, rectangle, span } from './geometry.js';
-import { queueDisplay } from './props.js';
+import { queueDisplay } from './models/displays/queue-display.js';
 import { fireCabinetMounts } from './wall-fixtures.js';
 import { medicalDoorDimensions } from './medical-doors.js';
 
