@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { canvasTex } from '../materials/canvas-texture.js';
 import { WeakCache } from '../resources.js';
 
-export const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
+const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
 
 const materials = new WeakCache();
 
 const animations = new Set();
 
-export function displayMaterial(key, width, height, draw, animation) {
+function displayMaterial(key, width, height, draw, animation) {
   if (materials.has(key)) return materials.get(key);
   const map = canvasTex(width, height, draw);
   const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
@@ -40,4 +40,29 @@ export function updateWardDisplays(now = new Date(), seconds = performance.now()
       state.map.needsUpdate = true;
     }
   }
+}
+
+export function wardCorridorMaterials(messages) {
+  const quiet = displayMaterial('quiet', 240, 376, (c, w, h) => {
+    c.fillStyle = '#1b232a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f5f5ec'; c.textAlign = 'center';
+    c.font = `700 176px ${font}`; c.fillText('静', w / 2, 234);
+    c.font = `600 26px ${font}`; c.fillText('KEEP QUIET', w / 2, 306);
+  });
+  const drawClock = (c, text) => {
+    c.fillStyle = '#291b20'; c.fillRect(0, 0, 1360, 136);
+    c.fillStyle = '#ff7962'; c.font = `600 51px ${font}`;
+    c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText(text, 680, 68);
+  };
+  const time = displayMaterial('corridor-clock', 1360, 136,
+    c => drawClock(c, wardDateTime(new Date())), { type: 'clock', draw: drawClock, second: null });
+  const ticker = displayMaterial(JSON.stringify(messages), 4096, 168, (c, w, h) => {
+    c.fillStyle = '#291b20'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#ff5b48'; c.textBaseline = 'middle'; c.font = `600 107px ${font}`;
+    const text = messages.join('　·　') + '　·　';
+    c.fillText(text, 0, h / 2, w - 36);
+  }, { type: 'marquee', speed: .022 });
+  ticker.map.repeat.x = (1.396 / .205) * 168 / 4096;
+  updateWardDisplays();
+  return { quiet, time, ticker };
 }

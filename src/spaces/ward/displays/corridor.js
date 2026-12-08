@@ -1,5 +1,6 @@
 import { inPolygon, rectangle } from '../../../scene/spatial/polygons.js';
-import { WARD_CORRIDOR_DISPLAYS } from './corridor-layout.js';
+import { wardCorridorMaterials } from '../../../render/screens/ward-corridor.js';
+import { WARD_CORRIDOR_DISPLAYS, WARD_MESSAGES } from './corridor-layout.js';
 import { corridorDisplay } from '../../../models/displays/ward-corridor-display.js';
 
 export function furnishWardCorridorDisplays(rig, floor) {
@@ -10,7 +11,7 @@ export function furnishWardCorridorDisplays(rig, floor) {
     const bounds = rectangle(x, z, 2.0, .30, yaw);
     rig.defer('病房走廊信息屏', [Math.min(...bounds.map(p => p[0])), Math.min(...bounds.map(p => p[1])),
       Math.max(...bounds.map(p => p[0])), Math.max(...bounds.map(p => p[1]))], r => {
-      const display = corridorDisplay(floor.ceiling, id);
+      const display = corridorDisplay(floor.ceiling, id, wardCorridorMaterials(WARD_MESSAGES));
       r.place(display, x, z, yaw);
     });
   }
