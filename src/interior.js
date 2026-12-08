@@ -360,7 +360,7 @@ function furnishPediatrics({ group, place }, floor) {
 function cadWorkplaces(rig, floor) {
   if (floor.id === 1) {
     furnishNurseStation(rig, floor, 'resuscitation');
-    furnishGuideCounter(rig);
+    furnishGuideCounter(rig, floor);
   } else if (floor.id === 2) {
     furnishPediatrics(rig, floor);
     // 建筑15：护士站、穿刺共用 L 台，外侧 3600 / 6550 mm。

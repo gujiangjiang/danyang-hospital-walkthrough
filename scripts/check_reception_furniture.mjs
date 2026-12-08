@@ -168,7 +168,35 @@ export function checkReceptionFurniture(h, THREE) {
   for (const b of h.built) b.group.traverse(o => { if (o.name === '轮椅') result.wheelchairs++; });
   assert(result.wheelchairs === 3, '原轮椅停放点须使用修正后的模型');
   result.guideCounter = checkGuideCounter(h, THREE);
+  result.guideHeader = checkGuideHeader(h, THREE);
   return result;
+}
+
+export function checkGuideHeader(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const scene = h.built[0].group, board = scene.getObjectByName('导医 · 双面吊牌');
+  assert(board?.userData.sign.kind === 'station' && board.userData.sign.title === '导医', '导医吊牌须采用护士站同款版式');
+  h.scene.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(board);
+  assert(bounds.min.y > 2.71 && Math.abs(bounds.max.y - h.built[0].floor.ceiling) < .008,
+    '导医吊牌须保留通行净高并连接实际吊顶');
+  const faces = board.children.filter(o => o.isMesh && o.material.map);
+  assert(faces.length === 2, '导医吊牌须有两个独立可读牌面');
+  let sightRays = 0, ceilingRays = 0;
+  for (const face of faces) {
+    const p = face.getWorldPosition(new THREE.Vector3()), n = face.getWorldDirection(new THREE.Vector3());
+    const first = new THREE.Raycaster(p.clone().addScaledVector(n, 1.25), n.clone().negate(), 0, 1.3)
+      .intersectObject(scene, true).find(hit => !hit.object.material.transparent);
+    assert(first?.object === face, '导医吊牌两面均须可读且不被墙柱遮挡'); sightRays++;
+  }
+  for (const side of [-1, 1]) {
+    const p = board.localToWorld(new THREE.Vector3(side * 1.98 * .36, .12, 0));
+    const hits = new THREE.Raycaster(p, new THREE.Vector3(0, 1, 0), 0, .30).intersectObject(scene, true);
+    assert(hits.some(hit => Math.abs(hit.point.y - h.built[0].floor.ceiling) < .001)
+      && hits.some(hit => hit.point.y > bounds.min.y + .37 && hit.point.y < h.built[0].floor.ceiling),
+      '导医吊杆上端须有实际吊顶承托'); ceilingRays++;
+  }
+  return { sightRays, ceilingRays, clearance: bounds.min.y };
 }
 
 export function checkGuideCounter(h, THREE) {

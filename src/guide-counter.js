@@ -60,7 +60,7 @@ function dailyItems() {
   return [[tissue, .72, -.176], [sanitizer, 1.63, -.175], [leaflets, 2.48, -.174], [writing, 3.65, -.175]];
 }
 
-export function furnishGuideCounter(rig) {
+export function furnishGuideCounter(rig, floor) {
   const polygon = footprint().map(([x, z]) => [CAD.x - z, CAD.z + x]);
   if (!rig.reserve([polygon], '导医台 · CAD圆角L形布局')) throw new Error('导医台与原门洞净空冲突');
   rig.collision.add([polygon]);
@@ -113,5 +113,25 @@ export function furnishGuideCounter(rig) {
   placePhone(group, 'counter-导医', 4.48, LOW, -1.28, Math.PI / 2);
   placePrinter(group, 'counter-导医', 4.47, LOW, -2.13, Math.PI / 2, .86, 'return');
   rig.place(finishEquipment(group), CAD.x, CAD.z, -Math.PI / 2);
+  hangGuideCounterSign(rig.group, floor);
   return group;
+}
+
+function hangGuideCounterSign(group, floor) {
+  // Use the nurse-station face and its two-sided lettering directly over the
+  // long counter, below the actual 1F soffit rather than the double-height hall.
+  const width = 1.98, height = .38, y = floor.ceiling - .27;
+  const board = sign(group, CAD.x + .17, y, CAD.z + CAD.length / 2, -Math.PI / 2,
+    width, height, '导医', 'INFORMATION', {
+      theme: 'light', kind: 'station', back: { title: '导医', sub: 'INFORMATION' },
+    });
+  board.name = '导医 · 双面吊牌';
+  board.userData.guideHeader = true;
+  board.userData.ceilingAttachment = 'signage';
+  const rod = floor.ceiling - y - height / 2 + .006;
+  for (const side of [-1, 1]) {
+    block(board, MAT.aluminium, side * width * .36, height / 2 + rod / 2, 0, .018, rod, .018);
+    rounded(board, MAT.aluminium, side * width * .36, floor.ceiling - y - .005, 0, .070, .010, .050, .004);
+  }
+  return finishEquipment(board);
 }
