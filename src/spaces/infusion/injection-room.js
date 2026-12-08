@@ -1,7 +1,7 @@
 import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
 import { injectionArmrest } from '../../models/equipment/medical/exam/injection-armrest.js';
 import { supplyTrolley } from '../../models/equipment/medical/carts/supply-trolley.js';
-import { ivPole } from '../../models/equipment/medical/infusion/iv-pole.js';
+import { ceilingIvTrack } from '../../models/equipment/medical/infusion/ceiling-iv-track.js';
 import { roundStool } from '../../models/furniture/seating/round-stool.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { MAT } from '../../render/materials/palette.js';
@@ -16,7 +16,7 @@ export function furnishInjectionRoom(rig, floor) {
       rig.place(item, x, z, yaw, size);
     };
     place(examBed({ upholstery: MAT.fabricTeal }), '软包诊疗床', 13.23, 17.23, TURN, [.68, 1.90]);
-    place(ivPole({ bag: false }), '输液架', 12.98, 17.93, 0, [.59, .56]);
+    place(ceilingIvTrack(floor.ceiling, { bag: false }), '输液架', 12.98, 17.93, TURN);
     place(injectionArmrest(), '注射扶手及托盘', 13.88, 18.24, 0, [.64, .42]);
     place(roundStool(), '注射座凳', 13.93, 18.72, 0, [.35, .35]);
     place(supplyTrolley({ stainless: true }), '不锈钢治疗车', 14.69, 17.22, -TURN, [.70, .50]);

@@ -3,10 +3,15 @@ import { MAT } from '../../../../render/materials/palette.js';
 import { block } from '../../../../render/geometry/mesh-primitives.js';
 import { component, finishEquipment } from '../../../../render/geometry/finish-model.js';
 import { cylinder, rounded } from '../../../../render/geometry/component-primitives.js';
+import { reusableModel } from '../../../../render/resources.js';
 import { brushed } from '../../../furniture/seating/infusion-chair.js';
 import { hangBag, hook } from './iv-bag.js';
 
-export function ceilingIvTrack(ceiling) {
+export function ceilingIvTrack(ceiling, { bag = true } = {}) {
+  return reusableModel(`ceiling-iv-track:${ceiling}:${bag}`, () => buildIvTrack(ceiling, bag));
+}
+
+function buildIvTrack(ceiling, bag) {
   const g = new THREE.Group(), length = 1.18;
   g.userData.ceilingAttachment = 'medical';
   block(g, brushed, 0, ceiling - .013, 0, .072, .026, length);
@@ -24,7 +29,7 @@ export function ceilingIvTrack(ceiling) {
   cylinder(trolley, MAT.plasticDark, 0, grip, 0, .023, .075);
   const reach = .16;
   for (let i = 0; i < 4; i++) hook(trolley, i * Math.PI / 2, hooks, reach);
-  hangBag(trolley, reach - .025, hooks - .095);
+  if (bag) hangBag(trolley, reach - .025, hooks - .095);
   g.add(component(trolley, '输液轨滑车与伸缩四钩架', 'ivTrackTrolley'));
   return finishEquipment(g);
 }

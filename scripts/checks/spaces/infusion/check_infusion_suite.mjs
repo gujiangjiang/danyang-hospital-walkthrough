@@ -11,7 +11,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => {
     if (o.userData.infusionSeat) seats.push(o);
-    if (o.userData.ivStand && o.name !== '注射室 · 输液架') stands.push(o);
+    if (o.userData.ivStand && !o.parent.userData.criticalCareBranch) stands.push(o);
     if (o.userData.patientBed) beds.push(o);
     if (o.userData.bedHeadwall?.zone === '成人隔离') headwalls.push(o);
     if (o.userData.nebulizerCounter) nebulizer.counter = o;
@@ -152,7 +152,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
       '输液座椅、脚踏与独立架的实际占地不能重叠'); result.separationPairs++;
   }
   const ward = h.built[2], wardPoles = [];
-  ward.group.traverse(o => { if (o.userData.ivStand) wardPoles.push(o); });
+  ward.group.traverse(o => { if (o.userData.ivStand && o.parent.parent.userData.eicuPendant) wardPoles.push(o); });
   assert(wardPoles.length === 14 && wardPoles.every(pole => pole.userData.ivStand.mounted),
     '三层 EICU 每床须有两套随吊臂安装的输液架');
   for (const pole of wardPoles) {

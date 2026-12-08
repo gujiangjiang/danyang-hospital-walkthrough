@@ -4,6 +4,7 @@ export async function checkWardHeadwalls(h) {
   const { patientHeadWall } = await import('/src/scene/spatial/wall-mount.js');
   const { boundaryDistanceSq, inPolygon, span } = await import('/scripts/checks/shared/scene-geometry.mjs');
   const { checkRecoveryRoom } = await import('/scripts/checks/spaces/clinical/check_recovery_room.mjs');
+  const { checkBedsideTracks } = await import('./check_bedside_tracks.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, 成人隔离: 0, serviceModules: 0, terminals: 0, callKeys: 0, screenRays: 0,
     sillUnits: 0, sillBedGaps: [], raisedTerminals: 0, sideUnits: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0,
@@ -127,6 +128,7 @@ export async function checkWardHeadwalls(h) {
   assert(pendants.length === 7, 'EICU七套供气监护吊梁须保留');
   result.eicuPendants = pendants.length;
   result.recovery = checkRecoveryRoom(h, T, inPolygon);
+  result.bedsideTracks = checkBedsideTracks(h, T, inPolygon);
   return result;
 }
 

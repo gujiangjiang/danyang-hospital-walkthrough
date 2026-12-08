@@ -61,7 +61,7 @@ export function mountBedsideCabinet(rig, floor, bed) {
 }
 
 export function mountWardBedsideCabinets(rig, floor, room) {
-  const clearances = openingClearances(floor), reserved = [];
+  const clearances = openingClearances(floor), reserved = [], installed = [];
   const [width, depth] = BEDSIDE_SIZE;
   for (const [rowIndex, row] of wardBedRows(room).entries()) {
     const beds = row.map(info => {
@@ -88,7 +88,7 @@ export function mountWardBedsideCabinets(rig, floor, room) {
             const u = (i / 4 - .5) * width * .91, v = (j / 4 - .5) * depth * .87;
             if (!rig.collision.clear(x + u * c + v * s, z - u * s + v * c, .025, false)) { clear = false; break; }
           }
-          if (clear) { pose = { info, x, z, yaw, side, polygon }; break; }
+          if (clear) { pose = { info, bed, x, z, yaw, side, polygon }; break; }
         }
         if (!pose) break;
         planned.push(pose);
@@ -96,12 +96,14 @@ export function mountWardBedsideCabinets(rig, floor, room) {
       if (planned.length === beds.length) { layout = planned; break; }
     }
     if (!layout) throw new Error('同排床头柜缺少一致摆位净空：' + room.code + '/' + (rowIndex + 1));
-    for (const { info, x, z, yaw, side, polygon } of layout) {
+    for (const { info, bed, x, z, yaw, side, polygon } of layout) {
       const item = bedsideCabinet();
       Object.assign(item.userData.bedsideCabinet, { room: room.code, number: info.number, row: rowIndex + 1, side });
       item.name = `${room.code}房${info.number}床 · 医用床头柜`;
       if (!rig.place(item, x, z, yaw, BEDSIDE_SIZE)) throw new Error('床头柜规划与实际净空不符：' + item.name);
       reserved.push({ polygon });
+      installed.push({ bed, side, polygon });
     }
   }
+  return installed;
 }

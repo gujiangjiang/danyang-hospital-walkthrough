@@ -68,9 +68,11 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     const pendant = eicuPendant(floor.ceiling, nextIntensiveBedNumber());
     onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
   }
-  onObject(group, setup, x, 0, z, yaw);
+  if (setup.children.length || !wardInfo) onObject(group, setup, x, 0, z, yaw);
   if (resusNumber !== null) clinicalCollision(collision, setup);
-  onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
+  if (!wardInfo) {
+    onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
+  }
   if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
   return true;
 }

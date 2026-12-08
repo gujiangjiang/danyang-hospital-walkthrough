@@ -4,6 +4,7 @@ import { E } from '../../scene/spatial/headings.js';
 import { clinicalCollision } from '../../scene/spatial/mesh-collision.js';
 import { headwallRuns, mountHeadwallRun } from '../ward/headwall.js';
 import { mountWardBedsideCabinets } from '../ward/bedside-cabinet.js';
+import { mountBedsideTracks } from '../ward/bedside-tracks.js';
 
 export function furnishInfusionIsolation(rig, floor) {
   rig.defer('成人隔离 · 病床与设备带', [28.05, 8.59, 31.11, 14.40], room => {
@@ -20,7 +21,8 @@ export function furnishInfusionIsolation(rig, floor) {
     const layout = { code, beds }, runs = headwallRuns(floor, layout);
     if (runs.length !== 1) throw new Error('成人隔离病床须共用东侧连续墙面');
     mountHeadwallRun(room, runs[0], { zone: code, terminals: false });
-    mountWardBedsideCabinets(room, floor, layout);
+    const cabinets = mountWardBedsideCabinets(room, floor, layout);
+    mountBedsideTracks(room, floor, layout, cabinets);
   });
 
   rig.defer('儿童隔离 · 输液座椅', [13.17, 8.10, 17.13, 10.48], room => {
