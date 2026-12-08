@@ -23,6 +23,26 @@ for index, pdf in enumerate(sorted((ROOT / 'blueprints').glob('*.pdf'))):
     source = unary_union(lines)
     floor = floors[index]
     shape = lambda key: unary_union([Polygon(p[0], p[1:]) for p in floor[key]])
+    # LT2 western landing face is continuous in the PDF, including where the
+    # horizontal guard strokes meet it. The navigation enclosure starts 41 mm
+    # inside this wall; it must not define the guard removal's masonry cut.
+    wall = shape('walls')
+    for z in [.20 + i * .025 for i in range(93)]:
+        original = Point(10.2912, z)
+        # 建筑14内面在栏杆符号接点留100mm线迹间断，外侧墙线连续；
+        # 这里只延续同一直线的已测墙厚，不把栏杆横线作为凹槽边界。
+        assert source.distance(original) < .002 or (1.278 <= z <= 1.381
+               and source.distance(Point(10.1092, z)) < .002), (
+            floor['id'], 'LT2 west wall CAD evidence missing', z)
+        assert wall.covers(Point(10.285, z)), (floor['id'], 'LT2 west wall recessed or cracked', z)
+    door = next(d for d in floor['doors'] if abs(d['a'][1] - 2.701) < .002
+                and abs(d['a'][0] - 10.29) < .02)
+    assert abs(door['a'][0] - 10.290) < .0005, (floor['id'], 'LT2 south head must join west wall')
+    if floor['id'] == 1:
+        north = next(d for d in floor['doors'] if abs(d['a'][1]) < .002
+                     and abs(d['a'][0] - 10.29) < .02)
+        assert wall.covers(box(10.115, -.110, 10.285, .110)), 'LT2 north-west corner is not closed'
+        assert abs(north['a'][0] - 10.290) < .0005, 'LT2 north head leaves an exterior light slit'
     for stair in stairs:
         ring = stair['enclosures'][index]
         shaft = Polygon(ring)

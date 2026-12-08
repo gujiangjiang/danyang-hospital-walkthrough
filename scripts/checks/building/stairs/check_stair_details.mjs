@@ -106,10 +106,11 @@ export function checkStairSoffits(h, THREE, stairs) {
   return result;
 }
 
-export function checkFlightWallJoints(h, THREE, stairs) {
+export function checkFlightWallJoints(h, THREE, stairs, floorId = null) {
   const result = { flights: 0, treads: 0, wallFaces: 0 };
   h.scene.updateMatrixWorld(true);
   for (const s of stairs) for (const [index, ring] of s.enclosures.entries()) {
+    if (floorId !== null && index + 1 !== floorId) continue;
     const base = index * 4.5;
     const assembly = h.staircases.group.getObjectByName(`${s.id} · ${base.toFixed(2)}–${(base + 4.5).toFixed(2)}m`);
     for (const lane of ['north', 'south']) {

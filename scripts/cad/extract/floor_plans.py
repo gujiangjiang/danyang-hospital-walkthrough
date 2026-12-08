@@ -15,6 +15,7 @@ from shapely import from_wkb, make_valid, set_precision, union_all
 from shapely.geometry import LineString, Polygon, box
 from scripts.cad.rules.clinical import restore_clinical_rooms
 from scripts.cad.rules.wall_junctions import restore_wall_junctions
+from scripts.cad.rules.stair_walls import restore_stair_landing_walls
 from scripts.cad.rules.wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces
 from scripts.cad.rules.exterior_windows import restore_exterior_windows
 from scripts.cad.rules.ward_glazing import restore_ward_ante_glazing
@@ -125,7 +126,11 @@ def build_floor(page, number):
     wall = close_assembly_joints(wall, columns, glass_region, partitions, windows, final_passages, doors)
     # LT1/LT2 centre lines belong to the stair guard, not a storey-high wall.
     # Retain all surrounding CAD walls, columns and the DT5 lift jambs.
-    stair_guards = union_all([box(*s['separator']) for s in STAIRWELLS if 'separator' in s])
+    # Keep room classification on the original conservative navigation extent.
+    # Its overlap with the LT2 west masonry is restored from the CAD face after
+    # all global precision/room passes, so unrelated rooms keep their geometry.
+    stair_guards = union_all([box(min(s['bounds'][0], s['separator'][0]), *s['separator'][1:])
+                             for s in STAIRWELLS if 'separator' in s])
     wall = wall.difference(stair_guards)
     # Drop the precision model after snapping: other CAD assemblies retain
     # their measured precision and must not inherit this wall-only grid.
@@ -347,6 +352,7 @@ def build_floor(page, number):
         result['glazingJoints'] = [{'a': [27.9992, 22.724], 'b': [28.012, 22.724],
                                     'depth': .0339,
                                     'evidence': ['建筑16', 'COLUMN2119至WALL-增加32023–32027框接头']}]
+    restore_stair_landing_walls(result)
     return result
 
 def main():
