@@ -143,7 +143,9 @@ DSA 与急诊手术区采用同一导视层级：绿色吊牌设在外侧区域�
 | 楼层索引 | [`floor-index.js`](../src/models/signage/floor-index.js) | [`floor-index-content.js`](../src/spaces/wayfinding/floor-index-content.js) 管内容，[`floor-index-layouts.js`](../src/spaces/wayfinding/floor-index-layouts.js) 管摆位 |
 | 公共卫生间双面侧牌 | [`restroom-blade.js`](../src/models/signage/restroom-blade.js) | [`restroom-blade-layouts.js`](../src/spaces/wayfinding/restroom-blade-layouts.js) 关联公共用房并指定实墙面 |
 
-印刷材质、配色与牌体共用 [`wayfinding-board.js`](../src/models/signage/wayfinding-board.js)。人物、轮椅及方向图形通过 [`icons.js`](../src/ui/icons.js) 绘制，模型不包含逐房安装坐标。
+印刷材质、配色与牌体共用 [`wayfinding-board.js`](../src/models/signage/wayfinding-board.js)。站立男女和轮椅的公共图形定义位于 [`pictograms.js`](../src/render/graphics/pictograms.js)，门头牌、侧牌和界面通过 [`icons.js`](../src/ui/icons.js) 统一调用SVG/画布渲染。画布路径首次编译后复用，直接印到已有牌面纹理，不额外生成图标材质。模型不包含逐房安装坐标。
+
+图形复核覆盖24、48、96像素下的人形头身双腿与轮椅中空主轮。以三种图形各绘制100次作同条件对比，`Path2D`构造由700次降为首次6次，后续同量绘制为0次；该结果衡量路径准备开销，不代表场景帧率变化。
 
 楼梯设39块当前楼层牌、35块半平台方向牌，覆盖B1及上部连续梯段。有门的平台在门内侧上方安装；LT1二、三层没有对外门洞，改用平台侧墙。楼层索引安装在1–3F，每层5块，共15块，显示本层平面、红色当前位置与唯一当前楼层高亮。4–16F只列框架及暂未开放状态，不编造科室。污物电梯DT5与LT2出口共用一牌；**LT3保留出口正对面的标准位置，以关门时完整可见为准，允许相邻通道门开启时临时遮挡。**
 

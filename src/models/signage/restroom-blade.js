@@ -7,8 +7,7 @@ import { WAYFINDING as C, printedBoard, wayfindingPrint } from './wayfinding-boa
 // Local +Z projects from the wall; the two printed faces look along the corridor.
 export function restroomBlade({ accessible = false } = {}) {
   const width = .56, height = .60, gap = .055;
-  const icons = accessible ? ['restroom-man', 'accessible', 'restroom-woman']
-    : ['restroom-man', 'restroom-woman'];
+  const icons = accessible ? ['male', 'accessible', 'female'] : ['male', 'female'];
   const material = wayfindingPrint(`restroom-blade:${accessible}`, 560, 600, (ctx, w, h) => {
     ctx.fillStyle = C.green; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.strokeRect(15, 15, w - 30, h - 30);

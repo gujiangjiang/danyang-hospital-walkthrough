@@ -1,41 +1,10 @@
+import { PICTOGRAMS } from '../render/graphics/pictograms.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// All project icon geometry lives here as SVG paths. The same definitions are
-// mounted as SVG in the interface and painted from Path2D onto scene textures.
+// UI icons and shared wayfinding silhouettes use the same SVG/canvas renderer.
 const ICONS = Object.freeze({
-  male: {
-    paths: [
-      { d: 'M9.5 8.25a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 0 0 0-12.5M9.5 10.25a4.25 4.25 0 1 1 0 8.5a4.25 4.25 0 0 1 0-8.5', fillRule: 'evenodd' },
-      { d: 'm14.2 8.45 5.1-5.1h-3.2v-2h6.6v6.6h-2v-3.2l-5.1 5.1z' },
-    ],
-  },
-  female: {
-    paths: [
-      { d: 'M12 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 0 0 0-12.5M12 3.75a4.25 4.25 0 1 1 0 8.5a4.25 4.25 0 0 1 0-8.5', fillRule: 'evenodd' },
-      { d: 'M11 13.5h2v4h4v2h-4v4h-2v-4H7v-2h4z' },
-    ],
-  },
-  'restroom-man': {
-    paths: [
-      { d: 'M12 1a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 12 1z' },
-      { d: 'M8.2 6.5h7.6c1.3 0 2.2 1 2.2 2.3v6.4h-2V9h-.8v14h-2.4v-8h-1.6v8H8.8V9H8v6.2H6V8.8c0-1.3.9-2.3 2.2-2.3z' },
-    ],
-  },
-  'restroom-woman': {
-    paths: [
-      { d: 'M12 1a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 12 1z' },
-      { d: 'M9 6.5h6c1 0 1.6.7 2 1.7l2.2 6.1-1.9.7-2.1-5.7h-.6L18 18h-3.6v5h-2v-5h-.8v5h-2v-5H6l3.4-8.7h-.6L6.7 15l-1.9-.7L7 8.2c.4-1 1-1.7 2-1.7z' },
-    ],
-  },
-  accessible: {
-    paths: [
-      // A large rear wheel sits behind one seated person, with an open upper
-      // right arc so the back, seat and forward leg remain clear at sign size.
-      { d: 'M6.96 10.72a6 6 0 1 0 8.24 7.03', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2 },
-      { d: 'M9.2 1a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 0 0 0-3.8' },
-      { d: 'M9.25 5.45c-1.1 0-1.77.94-1.55 2.2l1.1 6.15c.14.8.68 1.2 1.5 1.2h5.3l3.2 6.9c.23.5.79.69 1.3.43l2.5-1.23-.9-1.7-1.3.6-2.8-6.4c-.25-.58-.76-.9-1.4-.9h-5.1l-.3-2.7h4.5a1 1 0 0 0 0-2h-4.85l-.2-1.4c-.1-.77-.43-1.15-1-1.15z' },
-    ],
-  },
+  ...PICTOGRAMS,
   'arrow-right': { paths: [{ d: 'M2 10.1h10V6l10 6-10 6v-4.1H2z' }] },
   'arrow-down-right': { paths: [{ d: 'M2 10.1h10V6l10 6-10 6v-4.1H2z', rotate: 45 }] },
   'arrow-down': { paths: [{ d: 'M2 10.1h10V6l10 6-10 6v-4.1H2z', rotate: 90 }] },
@@ -79,6 +48,10 @@ const ICONS = Object.freeze({
     ],
   },
 });
+
+// Compile each vector path once. Painting it on another sign does not parse
+// the path again or allocate a separate icon texture/material.
+const canvasPaths = new Map();
 
 function iconSvgMarkup(name) {
   const definition = ICONS[name];
@@ -147,7 +120,8 @@ export function drawIcon(ctx, name, x, y, size, color = '#ffffff') {
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 24, size / 24);
   for (const shape of definition.paths) {
-    const path = new Path2D(shape.d);
+    if (!canvasPaths.has(shape.d)) canvasPaths.set(shape.d, new Path2D(shape.d));
+    const path = canvasPaths.get(shape.d);
     ctx.save();
     if (shape.rotate !== undefined) {
       ctx.translate(12, 12);
