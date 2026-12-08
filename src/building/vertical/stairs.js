@@ -11,6 +11,7 @@ import { STOREY, floorElevation } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
 import { flightEdges, halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
 import { buildStairCeilings } from './stair-ceilings.js';
+import { buildStairSigns } from '../../spaces/wayfinding/stair-signs.js';
 
 const HALF = STOREY / 2, STEPS = 14;
 const LEVELS = [0, 1, 2, 3, 4].map(floorElevation);
@@ -265,6 +266,7 @@ export function createStaircases(scene, basement) {
     batch(mainRails);
   }
   batch(overhead);
+  buildStairSigns(group);
   return {
     group, lights,
     at: stairAt,
