@@ -35,14 +35,13 @@ export const NURSE_STATIONS = {
   eicu: {
     unit: 'EICU', summary: ['监护床位', '护理交接', '床旁设备'],
     face: [3.478, 24.86, -Math.PI / 2], wall: [5.910, 25.05, 2.14],
-    // 建筑16：EICU 护士站朝西，北端短台承托共用设备。
+    // 建筑16 13100–13107、13328–13335：北端台面止于 x=4.889，
+    // 与 x=5.690 的柱边之间留 800 mm 出入口。南端在 z=27.212 的玻璃窗台前收口。
     counter: {
-      front: [3.49, 22.48, EAST], runs: [[.76, 2.46], [4.22, .75]],
-      // High end joins the near face of the masonry pier at x=5.688.
-      wallEnd: { side: -1, depth: 2.198 },
+      front: [3.493, 22.522, EAST], runs: [[.748, 1.396], [3.938, .766]],
       highEnd: 1.96, drawers: [2.72],
       seats: [[3.98, 24.06, WEST], [3.98, 26.20, WEST]],
-      printer: [5.25, 22.96], phone: [4.55, 22.885],
+      printer: [4.53, 23.005], phone: [4.02, 22.935],
     },
   },
 };

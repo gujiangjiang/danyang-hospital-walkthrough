@@ -23,7 +23,7 @@ export function checkReceptionFurniture(h, THREE) {
     inpatientSeats: 0, wheelchairs: 0 };
 
   h.scene.updateMatrixWorld(true);
-  const stations = [[1, '抢救大厅', 2, 5.31, 2.10, 1.60], [3, 'EICU', 2, 4.98, 1.96, 2.198, [-1, 2.198]],
+  const stations = [[1, '抢救大厅', 2, 5.31, 2.10, 1.60], [3, 'EICU', 2, 4.686, 1.96, 1.316],
     [3, '急诊病房', 4, 6.482, 2.68, .72, [1, 2.701]]];
   for (const [floor, unit, expectedSeats, length, bendStart, returnEnd, wallJoin] of stations) {
     const scene = h.built[floor - 1].group;
@@ -69,6 +69,17 @@ export function checkReceptionFurniture(h, THREE) {
       }
       assert(near(heightAt(counter, x, -depth + .003), height), `${unit}靠墙端的外缘须有台面收口`);
       result.wallJoints++;
+    }
+    if (unit === 'EICU') {
+      // 建筑16: stop at the solid furniture line, clear of the dashed opening and the glazed sill.
+      const bounds = new THREE.Box3().setFromObject(counter, true);
+      const opening = 5.690 - bounds.max.x;
+      assert(near(opening, .800) && bounds.max.z <= 27.210 && bounds.max.z > 27.20,
+        'EICU 台柜须留出北端 800 mm 出入口，并在治疗室窗台前收口');
+      for (let i = 0; i <= 30; i++) {
+        assert(h.built[2].collision.clear(5.285, 21.84 + i * .05, .235, false), 'EICU 护士站北端柜口须可步行进入');
+      }
+      result.eicuOpening = +opening.toFixed(3);
     }
     for (const x of [.35, .52]) for (const y of [.84, .91]) {
       const hit = frontHit(counter, x, y, -.37, 1);
