@@ -79,8 +79,8 @@ function caster(group, x, z, yaw) {
 export function stretcher() {
   return reusableModel('hydraulic-patient-stretcher', () => {
     const g = new THREE.Group(); g.name = '液压患者转运车';
-    // Reference: supplied blue-pad hydraulic trolley photos. Fixed preview
-    // pose: raised back, far rail up and near rail folded below the mattress.
+    // Reference: supplied blue-pad hydraulic trolley photos. Park with the
+    // backrest raised and both side rails closed above the mattress.
     rounded(g, MAT.plasticWhite, 0, .315, 0, .68, .17, 1.76, .052);
     rounded(g, MAT.plasticGrey, 0, .403, 0, .50, .026, 1.42, .012);
     for (const side of [-1, 1]) {
@@ -122,7 +122,7 @@ export function stretcher() {
       cylinder(g, MAT.aluminium, x, .807, -.277, .035, .07, 'x', 16);
     }
     for (const side of [-1, 1]) {
-      const railY = side === -1 ? .839 : .465;
+      const railY = .839;
       sideRail(g, side * .384, railY);
       for (const z of [-.51,.31]) {
         link(g, [side*.35,.77,z], [side*.384,railY+.06,z], .027, .039, MAT.aluminium);
