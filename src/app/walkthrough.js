@@ -25,6 +25,7 @@ import { createFloorOverview } from '../render/viewport/floor-overview.js';
 import { audioSetup } from '../interaction/audio/ambience.js';
 import { nearestAction } from '../interaction/actions/nearest-action.js';
 import { activateAction } from '../interaction/actions/activate.js';
+import { updateCurtains } from '../interaction/actions/curtain-control.js';
 import { bindWalkthroughControls } from '../interaction/input/walkthrough-bindings.js';
 
 const clock = new THREE.Clock();
@@ -290,6 +291,7 @@ export async function runWalkthrough(surface, fade) {
     updateWardDisplays();
     if (!overview) updateWalk(dt);
     updateStream(dt);
+    updateCurtains(built, dt);
     viewport.draw(overview, dt);
     if (stream && !stream.preparing) {
       // Submit the current view first. Keep an escape hatch for busy frames

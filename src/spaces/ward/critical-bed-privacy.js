@@ -3,6 +3,7 @@ import { onObject } from '../../scene/placement/mount-object.js';
 import { inPolygon, polygonEdges } from '../../scene/spatial/polygons.js';
 import { patientHeadWall } from '../../scene/spatial/wall-mount.js';
 import { headwallFacesWindow } from './headwall.js';
+import { registerCurtainControl } from '../../interaction/actions/curtain-control.js';
 
 // Find the back of the CAD room on a line down the side of the installed bed.
 function roomBack(edges, x) {
@@ -54,23 +55,6 @@ export function mountCriticalBedCurtain(rig, floor, bed, pendant) {
   curtain.name = `${label} · 床旁围帘`;
   curtain.userData.criticalBedCurtain = { rearRail: layout.rearRail, number: eicu?.number ?? bed.userData.patientBed.resusNumber };
   for (const part of curtain.children) if (part.userData.ceilingAttachment) part.name = `${label} · ${part.name}`;
-  const parked = curtain.getObjectByName('收拢帘布'), drawn = curtain.getObjectByName('拉合帘布');
-  const state = { closed: false };
-  const restore = () => {
-    for (const [panel, visible] of [[parked, !state.closed], [drawn, state.closed]]) {
-      panel.visible = visible;
-      // Hidden curtains must not intercept scene rays while parked or drawn.
-      panel.traverse(mesh => { if (mesh.isMesh) mesh.layers.mask = visible ? 1 : 0; });
-    }
-  };
-  curtain.userData.control = { state, restore };
-  restore();
   onObject(rig.group, curtain, x, 0, z, yaw);
-
-  rig.exhibits.push({
-    x: x + Math.sin(yaw) * CRITICAL_CURTAIN_FOOT, z: z + Math.cos(yaw) * CRITICAL_CURTAIN_FOOT,
-    type: 'roomControl', range: 1.95, canReach: p => inPolygon(room, p.x, p.z),
-    get label() { return state.closed ? '拉开围帘' : '拉合围帘'; },
-    activate() { state.closed = !state.closed; restore(); },
-  });
+  registerCurtainControl(rig, floor, curtain, { handle: [0, CRITICAL_CURTAIN_FOOT] });
 }
