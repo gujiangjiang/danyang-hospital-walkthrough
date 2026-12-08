@@ -113,8 +113,8 @@ function addSideRails(bed) {
     rounded(guard, MAT.aluminium, 0, .856, 0, .045, .029, 1.54, .011);
     rounded(guard, enamel, 0, .548, .036, .045, .036, 1.55, .010);
     for (const z of [-.68, -.407, -.134, .139, .412, .685]) {
-      link(guard, [0, .556, z + .082], [0, .836, z], .019, .019, MAT.steel);
-      cylinder(guard, MAT.darkMetal, 0, .560, z + .082, .015, .043, 'x', 12);
+      link(guard, [0, .556, z], [0, .836, z], .019, .019, MAT.steel);
+      cylinder(guard, MAT.darkMetal, 0, .560, z, .015, .043, 'x', 12);
       cylinder(guard, MAT.plasticGrey, 0, .830, z, .015, .037, 'x', 12);
     }
     rounded(guard, MAT.plasticGrey, 0, .831, .720, .050, .051, .097, .012);
