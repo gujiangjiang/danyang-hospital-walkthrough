@@ -4,7 +4,7 @@ import { finish, sign } from './finishes.js';
 import { block, rectangle } from './geometry.js';
 import { drawIcon } from './icons.js';
 import { LIFT_STOPS, STOREY, floorElevation, floorLabel } from './plan.js';
-import { buildCeilingTray } from './ceiling.js';
+import { buildCeilingTray } from './building/ceilings/assemble.js';
 
 const LIFT_HEIGHT = 2.42;
 const approach = (car, distance) => [car.x + car.nx * distance, car.z + car.nz * distance];

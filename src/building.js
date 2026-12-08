@@ -21,7 +21,7 @@ import { windowFrame, windowProfile } from './window-assemblies.js';
 import { buildColonnade } from './colonnade.js';
 import { bordersLobby, lobbyFaces, lobbyWallFaces, lobbyWindowRecesses, LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
 import { buildLobbySupplyGrilles, lobbySupplyGrilles } from './lobby-fittings.js';
-import { buildFloorCeilings } from './ceiling.js';
+import { buildFloorCeilings } from './building/ceilings/assemble.js';
 
 const publicHalls = {
   1: [

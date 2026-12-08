@@ -128,7 +128,7 @@ export async function checkWardScreens(h) {
   const { rectangle, inPolygon } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
   const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
-  const { ceilingZoneAt, ceilingFittings } = await import('/src/ceiling.js');
+  const { ceilingZoneAt, ceilingFittings } = await import('/src/building/ceilings/layout.js');
   const { footprintsOverlap } = await import('/src/clearance.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0,

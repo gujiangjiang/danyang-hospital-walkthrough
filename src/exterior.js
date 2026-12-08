@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './materials.js';
 import { finish } from './finishes.js';
 import { batch, block, boundaryDistanceSq, prism, rectangle, surface, verticalFace } from './geometry.js';
-import { buildCeilingTray } from './ceiling.js';
+import { buildCeilingTray } from './building/ceilings/assemble.js';
 import ward from './ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from './outdoor-access.js';
 

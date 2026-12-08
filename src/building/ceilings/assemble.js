@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import plans from '../../ceiling-plans.json';
+import { clinicalFinish } from '../../clinical-shell.js';
+import { finish } from '../../finishes.js';
+import { inPolygon, polygonEdges, verticalFace } from '../../geometry.js';
+import { MAT } from '../../materials.js';
+import { ceilingSurface } from '../../render/geometry/ceiling-surface.js';
+import { fittingOutline } from '../../models/ceiling/fitting-outline.js';
+import { chandelier } from '../../models/lighting/crystal-chandelier.js';
+import { recessedLight } from '../../models/lighting/recessed-light.js';
+import { recessedGrille } from '../../models/hvac/ceiling-grille.js';
+import { ceilingFittings, ATRIUM_CEILING } from './layout.js';
+
+const plaster = new THREE.MeshStandardMaterial({ color: 0xf6f7f5, roughness: .91 });
+
+function installFitting(group, item, y, taskMaterial) {
+  const { kind, x, z } = item;
+  if (kind === 'chandelier') {
+    ceilingSurface(group, [fittingOutline(item)], y, finish.brass);
+    chandelier(group, x, y, z);
+  } else if (['panel', 'task', 'downlight'].includes(kind)) {
+    recessedLight(group, item, y, taskMaterial);
+  } else {
+    recessedGrille(group, item, y);
+  }
+}
+
+function buildCeilingZone(group, zone, y, material, taskMaterial) {
+  const fittings = ceilingFittings(zone);
+  for (const polygon of zone.polygons) {
+    const holes = fittings.filter(({ x, z }) => inPolygon(polygon, x, z)).map(item => fittingOutline(item));
+    ceilingSurface(group, [...polygon, ...holes], y, material, zone.grid, zone.angle);
+  }
+  for (const item of fittings) installFitting(group, item, y, taskMaterial);
+  return fittings;
+}
+
+export function buildCeilingTray(group, polygon, low, high, material, fixtures, grid) {
+  for (const [a, b] of polygonEdges(polygon)) verticalFace(group, material, a, b, low, low, high, high);
+  buildCeilingZone(group, { polygons: [polygon], grid, fixtures }, low, material);
+}
+
+export function* buildFloorCeilings(group, floor, incremental) {
+  const plan = plans[floor.id - 1];
+  const lights = [];
+  let taskPanels;
+  for (const polygon of plan.infill) ceilingSurface(group, polygon, floor.ceiling, plaster);
+  for (const [index, zone] of plan.zones.entries()) {
+    if (incremental && index % 8 === 0) yield;
+    const y = zone.kind === 'atrium' ? ATRIUM_CEILING : floor.ceiling;
+    const clinical = zone.kind === 'or' || zone.kind === 'dsa';
+    const material = clinical ? clinicalFinish : zone.grid ? MAT.ceiling : plaster;
+    const taskMaterial = zone.kind === 'dsa' ? MAT.lightPanel.clone() : undefined;
+    const fittings = buildCeilingZone(group, zone, y, material, taskMaterial);
+    if (taskMaterial) taskPanels = { material: taskMaterial, baseIntensity: taskMaterial.emissiveIntensity,
+      locations: fittings.filter(item => item.kind === 'task') };
+    for (const { kind, x, z } of fittings) {
+      if (kind === 'panel' || kind === 'downlight' || kind === 'chandelier')
+        lights.push([x, y - (kind === 'chandelier' ? 1.58 : .16), z, zone]);
+    }
+  }
+  return { lights, taskPanels };
+}
