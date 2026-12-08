@@ -8,11 +8,17 @@ export function checkRecoveryRoom(h, THREE, inPolygon) {
   group.traverse(o => {
     if (o.userData.recovery) furniture.push(o);
     if (o.name === '谈话间 · 圆凳') stools.push(o);
+    if (o.userData.ceilingAttachment === 'curtain') {
+      const { x, z } = o.getWorldPosition(new THREE.Vector3());
+      assert(!inPolygon(room.poly, x, z), '恢复区输液轨不能附带隔帘');
+    }
   });
   const beds = furniture.filter(o => o.userData.recovery.role === 'bed');
-  const arms = furniture.filter(o => o.userData.recovery.role === 'monitor');
-  assert(beds.length === 4 && arms.length === 4, '恢复区须有四床及四套简易吊臂监护');
-  const result = { beds: beds.length, monitors: arms.length, gasTerminals: 0, returnedSeats: stools.length, screenRays: 0, samples: 0 };
+  const pendants = furniture.filter(o => o.userData.recovery.role === 'pendant');
+  const tracks = furniture.filter(o => o.userData.recovery.role === 'iv');
+  assert(beds.length === 4 && pendants.length === 4 && tracks.length === 4, '恢复区须有四床、四套双吊臂和四条输液轨');
+  const result = { beds: beds.length, pendants: pendants.length, monitors: 0, ventilators: 0, tracks: tracks.length,
+    gasTerminals: 0, returnedSeats: stools.length, screenRays: 0, samples: 0 };
   for (const object of furniture) {
     const bounds = new THREE.Box3().setFromObject(object);
     for (const x of [bounds.min.x, bounds.max.x]) for (const z of [bounds.min.z, bounds.max.z])
@@ -23,24 +29,44 @@ export function checkRecoveryRoom(h, THREE, inPolygon) {
     assert(bed.getWorldDirection(new THREE.Vector3()).z < -.999, '恢复床床头须朝南');
     assert(bounds.max.z > 39.34 && bounds.max.z < 39.40, '恢复床须沿南墙排列');
     assert(Math.abs(bounds.min.y - floor.y) < .005, '恢复病床脚轮须接地');
-  }
-  for (const arm of arms) {
+    const { number } = bed.userData.recovery;
+    const pendant = pendants.find(o => o.userData.recovery.number === number);
+    const track = tracks.find(o => o.userData.recovery.number === number);
+    assert(pendant && track, '恢复区每床须独立配置双吊臂及输液轨');
+    const arms = pendant.children.filter(o => o.userData.recoveryArm);
+    assert(arms.length === 2, '恢复区一个顶座应分出两条短臂');
+    const pendantBounds = new THREE.Box3().setFromObject(pendant), trackBounds = new THREE.Box3().setFromObject(track);
+    for (const b of [pendantBounds, trackBounds])
+      assert(Math.abs(b.max.y - floor.y - floor.ceiling) < .002, '恢复区吊臂与输液轨均须接吊顶');
+    assert(pendantBounds.max.x - pendantBounds.min.x < 1.4, '恢复区双吊臂应保持紧凑');
+
+    const trolley = track.children.find(o => o.userData.ivTrackTrolley);
+    let hooks = 0;
+    trolley?.traverse(o => { if (o.userData.ivHook) hooks++; });
+    assert(hooks === 4 && trolley.userData.ivBag && trackBounds.min.y > floor.y + 1.75,
+      '输液轨须带滑车、四钩、输液袋且不占用地面');
+
+    const ventilator = arms.find(o => o.userData.recoveryArm === '呼吸机短臂');
+    const monitor = arms.find(o => o.userData.recoveryArm === '监护仪短臂');
     let gas;
-    arm.traverse(o => { if (o.userData.pendantGas) gas = o; });
-    assert(gas?.userData.pendantGas.gases.includes('O₂'), '恢复区供氧必须集成在吊臂上');
+    ventilator?.traverse(o => { if (o.userData.pendantGas) gas = o; });
+    assert(gas?.userData.pendantGas.gases.includes('O₂'), '恢复区供氧必须集成在呼吸机吊臂上');
     result.gasTerminals++;
-    const bounds = new THREE.Box3().setFromObject(arm);
-    assert(Math.abs(bounds.max.y - floor.y - floor.ceiling) < .002, '监护吊臂必须接吊顶');
-    let face;
-    arm.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.map) face = o; });
-    assert(face, '恢复区缺少实际监护屏面');
-    assert(face.getWorldDirection(new THREE.Vector3()).z < -.999, '监护屏须朝向北侧医护通路');
-    for (const dx of [-.07, 0, .07]) {
-      const target = face.localToWorld(new THREE.Vector3(dx, 0, 0));
-      const normal = face.getWorldDirection(new THREE.Vector3());
-      const hit = new THREE.Raycaster(target.clone().addScaledVector(normal, .50), normal.negate(), 0, .51)
-        .intersectObject(group, true)[0];
-      assert(hit?.object === face, '恢复监护屏被设备外壳遮挡'); result.screenRays++;
+    for (const [arm, side] of [[ventilator, 1], [monitor, -1]]) {
+      let face;
+      arm?.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.map) face = o; });
+      assert(face && (face.getWorldPosition(new THREE.Vector3()).x - bed.position.x) * side > .3,
+        '从床尾看应是左侧呼吸机、右侧监护仪');
+      assert(face.getWorldDirection(new THREE.Vector3()).z < -.999, '呼吸机和监护屏须朝向北侧医护通路');
+      for (const dx of [-.07, 0, .07]) {
+        const target = face.localToWorld(new THREE.Vector3(dx, 0, 0));
+        const normal = face.getWorldDirection(new THREE.Vector3());
+        const hit = new THREE.Raycaster(target.clone().addScaledVector(normal, .38), normal.negate(), 0, .39)
+          .intersectObject(group, true).find(hit => !hit.object.material.transparent);
+        assert(hit?.object === face, '恢复区设备外壳遮挡屏面：' + arm.name); result.screenRays++;
+      }
+      if (side > 0) result.ventilators++;
+      else result.monitors++;
     }
   }
   assert(stools.length === 4 && group.getObjectByName('谈话间 · 洽谈桌'), '谈话桌与四个圆凳须恢复');

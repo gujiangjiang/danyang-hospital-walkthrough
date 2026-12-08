@@ -262,7 +262,7 @@ export async function checkWardStreaming(h) {
       if (o.userData.bedsideTerminal) result.terminals.push(o.userData.bedsideTerminal);
       if (o.userData.wardEntranceDisplay) result.entrances.push(o.userData.wardEntranceDisplay.id);
       if (o.userData.bedHeadwall) result.headwalls.push(o.userData.bedHeadwall.zone);
-      if (o.userData.recovery?.role === 'monitor') result.recoveryArms++;
+      if (o.userData.recovery?.role === 'pendant') result.recoveryArms++;
       if (o.userData.pendantGas) result.gasTerminals++;
       if (o.userData.wardBedsideScreen || o.userData.wardEntranceScreen)
         assert(o.material.map.image.width > 1, '重载后的屏幕纹理未恢复');

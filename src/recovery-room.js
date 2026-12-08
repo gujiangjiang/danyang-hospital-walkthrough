@@ -3,36 +3,55 @@ import { MAT } from './materials.js';
 import { clinicalCollision, component, cylinder, finishEquipment, link, pivot, rounded } from './clinical-models.js';
 import { hospitalBed, patientMonitor } from './props.js';
 import { bedsideCabinet } from './bedside-cabinet.js';
+import { ceilingIvTrack } from './infusion-furniture.js';
+import { ventilator } from './surgical-equipment.js';
 
-function monitorArm(ceiling, number) {
-  const root = new THREE.Group();
-  root.name = `恢复区 · ${number}床供气监护吊臂`;
-  root.userData.ceilingAttachment = 'medical';
-  root.userData.recovery = { role: 'monitor', number };
-  const chain = [[.62, ceiling - .02, -.80], [.62, ceiling - .27, -.80],
-    [.62, 2.49, -.55], [.62, 2.28, -.30], [.62, 1.62, -.30]];
-  cylinder(root, MAT.plasticWhite, .62, ceiling - .035, -.80, .115, .07);
-  for (let i = 1; i < chain.length; i++) link(root, chain[i - 1], chain[i], .055, .065);
-  for (const point of chain.slice(1, -1)) pivot(root, point, .065, .09);
-  const monitor = patientMonitor({ mount: 'arm' });
-  monitor.name = `恢复区 · ${number}床监护仪`;
-  monitor.position.set(...chain.at(-1));
-  monitor.userData.recoveryDisplay = number;
-  root.add(monitor);
-  // Gas runs through the ceiling arm to a compact terminal below the monitor.
-  // The head wall stays free of a second, redundant service band.
+function gasTerminal(x, z, number) {
   const gas = new THREE.Group();
+  gas.position.set(x, 2.04, z);
   gas.userData.pendantGas = { number, gases: ['O₂', 'VAC', 'AIR'] };
-  rounded(gas, MAT.plasticWhite, .62, 1.35, -.30, .24, .15, .12, .025);
+  rounded(gas, MAT.plasticWhite, 0, 0, .035, .25, .14, .13);
   for (const [i, material] of [MAT.greenAccent, MAT.yellow, MAT.blueAccent].entries()) {
-    const x = .54 + i * .08;
-    cylinder(gas, MAT.aluminium, x, 1.35, -.23, .026, .016, 'z');
-    cylinder(gas, material, x, 1.35, -.219, .021, .010, 'z');
-    cylinder(gas, MAT.black, x, 1.35, -.211, .009, .006, 'z', 12);
+    const port = (i - 1) * .08;
+    cylinder(gas, MAT.aluminium, port, 0, .105, .026, .016, 'z');
+    cylinder(gas, material, port, 0, .116, .021, .010, 'z');
+    cylinder(gas, MAT.black, port, 0, .124, .009, .006, 'z', 12);
   }
-  link(gas, [.62, 1.62, -.30], [.62, 1.35, -.30], .055, .065);
-  root.add(component(gas, '吊臂供氧、负压及空气终端'));
-  root.userData.recovery.joints = chain;
+  return component(gas, '吊臂供氧、负压及空气终端');
+}
+
+function recoveryPendant(ceiling, number) {
+  const root = new THREE.Group();
+  root.name = `恢复区 · ${number}床双臂吊塔`;
+  root.userData.ceilingAttachment = 'medical';
+  root.userData.recovery = { role: 'pendant', number };
+  const axisZ = -.85, dropZ = -.66, deviceZ = -.47;
+  cylinder(root, MAT.plasticWhite, 0, ceiling - .04, axisZ, .135, .08);
+  cylinder(root, MAT.aluminium, 0, ceiling - .22, axisZ, .047, .32);
+
+  // Two short branches pivot at different heights on the same ceiling stem.
+  // Left/right are as seen from the foot of the bed.
+  const breathing = ventilator({ mount: 'arm' });
+  const monitor = patientMonitor({ mount: 'arm' });
+  for (const [name, device, x, swingY, mountY, deviceY] of [
+    ['呼吸机', breathing, -.41, ceiling - .37, 1.49, .52],
+    ['监护仪', monitor, .48, ceiling - .21, 1.82, 1.82],
+  ]) {
+    const arm = new THREE.Group();
+    const shoulder = [0, swingY, axisZ], elbow = [x, swingY, -.80], drop = [x, swingY - .05, dropZ];
+    const bracket = [x, mountY, dropZ];
+    pivot(arm, shoulder, .087, .12);
+    link(arm, shoulder, elbow, .093, .105);
+    pivot(arm, elbow, .068, .098);
+    link(arm, elbow, drop, .078, .089);
+    link(arm, drop, bracket, .074, .084);
+    link(arm, bracket, [x, mountY, deviceZ - .036], .061, .060, MAT.aluminium);
+    device.name = `恢复区 · ${number}床${name}`;
+    device.position.set(x, deviceY, deviceZ);
+    arm.add(finishEquipment(device));
+    if (device === breathing) arm.add(gasTerminal(x, dropZ, number));
+    root.add(component(arm, `${name}短臂`, 'recoveryArm'));
+  }
   return finishEquipment(root);
 }
 
@@ -51,13 +70,18 @@ function recovery(rig, floor) {
     bedside.name = `恢复区 · ${number}床床头柜`;
     bedside.userData.recovery = { role: 'bedside', number };
     if (!rig.place(bedside, x - .73, 38.95, Math.PI, [.38, .42])) throw new Error('恢复区床头柜无法安装：' + number);
-    const arm = monitorArm(floor.ceiling, number);
-    rig.place(arm, x, z, Math.PI);
-    clinicalCollision(rig.collision, arm);
+    const pendant = recoveryPendant(floor.ceiling, number);
+    rig.place(pendant, x, z, Math.PI);
+    clinicalCollision(rig.collision, pendant);
+    const track = ceilingIvTrack(floor.ceiling);
+    track.name = `恢复区 · ${number}床轨道输液架`;
+    track.userData.recovery = { role: 'iv', number };
+    rig.place(track, x + .50, z - .25, Math.PI);
+    clinicalCollision(rig.collision, track);
   }
 }
 
 export function furnishSurgicalRecovery(rig, floor) {
   if (floor.id !== 2) return;
-  rig.defer('恢复区床位与监护', [-1.64, 35.53, 5.80, 39.44], r => recovery(r, floor));
+  rig.defer('恢复区床位与吊装设备', [-1.64, 35.53, 5.80, 39.44], r => recovery(r, floor));
 }

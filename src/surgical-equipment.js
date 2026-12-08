@@ -149,10 +149,13 @@ export function anesthesiaWorkstation() {
   return g;
 }
 
-export function ventilator() {
+export function ventilator({ mount = 'cart' } = {}) {
   const g = new THREE.Group(); g.name = '呼吸机';
-  rounded(g, MAT.plasticGrey, 0, .13, 0, .48, .065, .45); wheels(g, .38, .34, .04);
-  link(g, [0, .15, 0], [0, 1.18, 0], .055, .07, MAT.aluminium);
+  if (mount === 'cart') {
+    rounded(g, MAT.plasticGrey, 0, .13, 0, .48, .065, .45);
+    wheels(g, .38, .34, .04);
+  }
+  link(g, [0, mount === 'cart' ? .15 : .98, 0], [0, 1.18, 0], .055, .07, MAT.aluminium);
   rounded(g, MAT.plasticWhite, 0, 1.22, 0, .44, .30, .22);
   screen(g, 0, 1.24, .118, .35, .21, panelMaterial('呼吸支持', ['压力 / 流速 / 容量', '待机   回路自检']), '呼吸机 · 控制屏');
   rounded(g, MAT.plasticGrey, 0, .98, .05, .38, .045, .30);

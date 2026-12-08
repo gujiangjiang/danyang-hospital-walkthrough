@@ -37,11 +37,48 @@ function hook(g, angle, height, reach) {
   const points = [p(.012, height), p(.11, height), p(reach - .018, height), p(reach + .016, height - .025),
     p(reach + .021, height - .060), p(reach, height - .090), p(reach - .032, height - .097),
     p(reach - .058, height - .077), p(reach - .059, height - .047)];
-  const mesh = tube(g, points, .0095, brushed);
-  mesh.name = '回弯防脱挂钩'; mesh.userData.ivHook = { angle, height, reach };
+  const mesh = component(tube(g, points, .0095, brushed), '回弯防脱挂钩', 'ivHookPart');
+  mesh.userData.ivHook = { angle, height, reach };
   cylinder(g, rearShell, Math.cos(angle) * (reach - .059), height - .046,
     Math.sin(angle) * (reach - .059), .012, .020);
-  return points;
+}
+
+function hangBag(g, x, hanger) {
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(.020, .004, 6, 16), MAT.plasticWhite);
+  loop.position.set(x, hanger + .006, 0); loop.rotation.y = Math.PI / 2; g.add(loop);
+  component(loop, '吊袋挂环', 'ivLoop');
+  link(g, [x, hanger - .012, 0], [x, hanger - .043, 0], .026, .016, MAT.plasticWhite);
+  rounded(g, bagShell, x, hanger - .18, 0, .14, .28, .055, .024);
+  rounded(g, fluid, x, hanger - .205, 0, .119, .185, .038, .018);
+  rounded(g, MAT.plasticWhite, x + .001, hanger - .16, .029, .087, .075, .0015, .001);
+  for (let j = 0; j < 3; j++) block(g, MAT.plasticGrey, x, hanger - .14 - j * .018, .031, .055, .003, .001);
+  cylinder(g, MAT.plasticWhite, x, hanger - .336, 0, .009, .034);
+  cylinder(g, bagShell, x, hanger - .40, 0, .015, .085);
+  cylinder(g, fluid, x, hanger - .423, 0, .012, .025);
+  g.userData.ivBag = { hook: 0, loop: [x, hanger + .006, 0], bottom: hanger - .44 };
+}
+
+export function ceilingIvTrack(ceiling) {
+  const g = new THREE.Group(), length = 1.18;
+  g.userData.ceilingAttachment = 'medical';
+  block(g, brushed, 0, ceiling - .013, 0, .072, .026, length);
+  for (const x of [-.027, .027]) block(g, MAT.aluminium, x, ceiling - .036, 0, .018, .025, length);
+  for (const z of [-length / 2, length / 2])
+    rounded(g, MAT.plasticGrey, 0, ceiling - .027, z, .076, .053, .022, .008);
+
+  const trolley = new THREE.Group();
+  rounded(trolley, MAT.plasticGrey, 0, ceiling - .053, 0, .054, .048, .105, .012);
+  for (const z of [-.036, .036]) cylinder(trolley, brushed, 0, ceiling - .035, z, .015, .043, 'x', 16);
+  const hooks = 2.32, collar = 2.61, grip = 2.15, top = ceiling - .077;
+  cylinder(trolley, brushed, 0, (top + collar) / 2, 0, .019, top - collar);
+  cylinder(trolley, MAT.chrome, 0, (collar + grip) / 2, 0, .013, collar - grip);
+  cylinder(trolley, MAT.plasticGrey, 0, collar, 0, .028, .070);
+  cylinder(trolley, MAT.plasticDark, 0, grip, 0, .023, .075);
+  const reach = .16;
+  for (let i = 0; i < 4; i++) hook(trolley, i * Math.PI / 2, hooks, reach);
+  hangBag(trolley, reach - .025, hooks - .095);
+  g.add(component(trolley, '输液轨滑车与伸缩四钩架', 'ivTrackTrolley'));
+  return finishEquipment(g);
 }
 
 export function ivPole({ pediatric = false, mounted = false, bag = true } = {}) {
@@ -85,25 +122,12 @@ function buildIvPole({ pediatric, mounted, bag }) {
     // The hanging loop crosses the hook's lower return, and the bag hangs
     // directly below it. The tube reaches a capped connector beside the arm.
     const x = reach - .025, hanger = height - .095;
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(.020, .004, 6, 16), MAT.plasticWhite);
-    loop.position.set(x, hanger + .006, 0); loop.rotation.y = Math.PI / 2; g.add(loop);
-    component(loop, '吊袋挂环', 'ivLoop');
-    link(g, [x, hanger - .012, 0], [x, hanger - .043, 0], .026, .016, MAT.plasticWhite);
-    rounded(g, bagShell, x, hanger - .18, 0, .14, .28, .055, .024);
-    rounded(g, fluid, x, hanger - .205, 0, .119, .185, .038, .018);
-    rounded(g, MAT.plasticWhite, x + .001, hanger - .16, .029, .087, .075, .0015, .001);
-    for (let j = 0; j < 3; j++) block(g, MAT.plasticGrey, x, hanger - .14 - j * .018, .031, .055, .003, .001);
-    cylinder(g, MAT.plasticWhite, x, hanger - .336, 0, .009, .034);
-    cylinder(g, bagShell, x, hanger - .40, 0, .015, .085);
-    cylinder(g, fluid, x, hanger - .423, 0, .012, .025);
+    hangBag(g, x, hanger);
     tube(g, [[x, hanger - .44, 0], [x + .035, hanger - .58, .025],
       [x + .03, .73, .06], [x + .03, .62, .15]], .0035, clearTube);
     cylinder(g, MAT.plasticWhite, x + .03, .62, .15, .008, .026);
     rounded(g, foot, x + .028, .96, .045, .025, .065, .022, .007);
-    g.userData.ivBag = { hook: 0, loop: [x, hanger + .006, 0], bottom: hanger - .44 };
   }
-  // Preserve hooks as identifiable meshes after the surrounding furniture batches.
-  g.traverse(o => { if (o.userData.ivHook) component(o, o.name, 'ivHookPart'); });
   return finishEquipment(g);
 }
 

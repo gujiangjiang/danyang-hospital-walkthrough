@@ -5,6 +5,7 @@
 ## 未发布
 
 - 一楼抢救室谈话间沿用二楼的洽谈桌与四张圆凳，按狭长房间纵向布置，留出东侧通路并更新地图观察点。
+- 二楼恢复区四床各设一套紧凑双吊臂，从床尾看左侧为呼吸机、右侧为监护仪，医用气体接口集成在呼吸机侧。每床另设独立顶轨与四钩输液架。造型参考 [Getinge 吊装设备](https://www.getinge.com/us/products/maquet-moduevo-intensive-care-and-recovery-solutions)与 [Provita 输液顶轨](https://www.provita.de/en/Ceiling-IV-Pole-IV-Hanger-w.-thread/I1021252)。
 
 ## 1.26.1
 
