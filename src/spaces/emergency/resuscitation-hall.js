@@ -2,6 +2,7 @@ import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
 import { stretcher } from '../../models/equipment/medical/beds/stretcher.js';
 import { linenTrolley } from '../../models/furniture/trolleys/linen-trolley.js';
 import { TURN, E } from '../../scene/spatial/headings.js';
+import { CRITICAL_CURTAIN_FOOT } from '../../models/fixtures/critical-bed-curtain.js';
 
 export function furnishResuscitationHall(rig, { fixed, place, bed }) {
   const { exhibit, signs } = rig;
@@ -35,7 +36,7 @@ export function furnishResuscitationHall(rig, { fixed, place, bed }) {
      [21.00, 28.13, Math.PI, '心肺'],
      [26.26, 28.34, Math.PI, '卒中'],
    ]) {
-     const tail = 1.18;
+      const tail = CRITICAL_CURTAIN_FOOT + .17;
      signs.hanging(x + Math.sin(yaw) * tail, z + Math.cos(yaw) * tail,
        yaw, .98, title, '抢救床位', {
          category: 'reminder', kind: 'room', back: { title, sub: '抢救床位' },

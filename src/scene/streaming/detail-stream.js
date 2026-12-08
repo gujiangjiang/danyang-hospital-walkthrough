@@ -95,7 +95,8 @@ export class DetailStream {
       batch(group);
       if (task.state) controls(group, (name, control) => {
         if (task.state[name]) Object.assign(control.state, task.state[name]);
-        control.setBrightness(control.state.brightness);
+        if (control.restore) control.restore();
+        else control.setBrightness(control.state.brightness);
       });
       const operating = group.userData.operatingRoom;
       if (operating) operating.lights.userData.setBrightness(operating.control.state.brightness);

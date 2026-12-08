@@ -64,6 +64,7 @@ const chinese = {
 };
 
 const names = new Map(Object.entries({
+  '拉合围帘': 'Close privacy curtain', '拉开围帘': 'Open privacy curtain',
   '急诊诊室': 'Emergency Clinics', '抢救与治疗': 'Resuscitation & Treatment',
   '医技检查': 'Diagnostic Services', '影像阅片与值班': 'Imaging Reading & Rest Rooms',
   '儿科诊疗与值班': 'Pediatrics & Staff Rest', '检验采样': 'Laboratory & Sampling',

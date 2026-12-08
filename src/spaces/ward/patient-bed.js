@@ -12,6 +12,7 @@ import { mountBedsideCabinet } from './bedside-cabinet.js';
 import { reusableModel } from '../../render/resources.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
+import { mountCriticalBedCurtain } from './critical-bed-privacy.js';
 
 export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   { icu = false, resusNumber = null, pendantYaw = 0, beamForward = 0, wardInfo = null } = {}) {
@@ -55,23 +56,24 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     onObject(setup, panel, 0, 0,
       mount.distance < 1.6 ? -mount.distance + .025 : head);
   }
+  let pendant;
   if (resusBedNumber !== null) {
     // Critical-care beds already receive gas and power from this ceiling
     // pendant. The old extra panel had no backing at freestanding beds.
-    const pendant = resuscitationPendant(floor.ceiling, resusBedNumber, { beamForward });
+    pendant = resuscitationPendant(floor.ceiling, resusBedNumber, { beamForward });
     // An optional local yaw allows the bed and pendant to be adjusted
     // independently; verify their final world directions, not local angles.
     pendant.rotation.y = pendantYaw;
     setup.add(pendant);
-  }
-  if (icu && resusNumber === null) {
-    const pendant = eicuPendant(floor.ceiling, nextIntensiveBedNumber());
+  } else if (icu) {
+    pendant = eicuPendant(floor.ceiling, nextIntensiveBedNumber());
     onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
   }
-  if (setup.children.length || !wardInfo) onObject(group, setup, x, 0, z, yaw);
+  if (setup.children.length || !wardInfo && !pendant) onObject(group, setup, x, 0, z, yaw);
   if (resusNumber !== null) clinicalCollision(collision, setup);
-  if (!wardInfo) {
-    onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
+  if (pendant) mountCriticalBedCurtain(rig, floor, item, pendant);
+  else if (!wardInfo) {
+    onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: .54 }), -.65, 0, 0, TURN);
   }
   if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
   return true;
