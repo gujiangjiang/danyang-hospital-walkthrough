@@ -133,3 +133,60 @@ export function checkRoomDirectory(h) {
   assert(result.groups === 16 && result.rooms === 56, '房间目录须保留16个功能区、56处有效房间观察点');
   return result;
 }
+
+// Inspect the real pre-batch fit-out: every critical bed has a fixed ceiling
+// supply; no loose legacy gas panel is generated behind freestanding heads.
+export function checkCriticalHeadPanels(h, THREE) {
+  const assert = (ok, text) => { if (!ok) throw new Error(text); };
+  const result = { beds: 0, legacyPanels: 0, eicuBridges: 0, resuscitationPendants: 0,
+    suspensionRays: 0, monitorSupports: 0 };
+  h.scene.updateMatrixWorld(true);
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (const world of h.built) {
+    const beds = [], panels = [], pendants = [];
+    world.group.traverse(o => {
+      if (o.userData.criticalCareBed) beds.push(o);
+      if (o.userData.oxygenPanel) panels.push(o);
+      if (o.userData.eicuPendant || /抢救床 \d+ · 吊塔与心电监护/.test(o.name)) pendants.push(o);
+    });
+    assert(beds.length === [16, 1, 9][world.floor.id - 1], '实际重症床位数量不完整');
+    for (const bed of beds) {
+      const p = bed.getWorldPosition(vec()), yaw = bed.userData.patientBed.yaw;
+      const head = p.clone().add(vec(-Math.sin(yaw) * 1.17, 1.27, -Math.cos(yaw) * 1.17));
+      for (const panel of panels) {
+        const centre = panel.localToWorld(vec(0, 1.27, 0));
+        assert(centre.distanceTo(head) > .40, '重症床头仍有无承托的旧三色面板');
+      }
+      assert(pendants.some(o => o.getWorldPosition(vec()).distanceTo(p) < .01), '重症床须有对应供气吊塔');
+      result.beds++;
+    }
+    for (const pendant of pendants) {
+      const mounts = [];
+      pendant.traverse(o => { if (o.userData.eicuSuspension) mounts.push(o); });
+      for (const mount of mounts) {
+        const box = new THREE.Box3().setFromObject(mount);
+        const p = vec((box.min.x + box.max.x) / 2, box.max.y - .12, (box.min.z + box.max.z) / 2);
+        const hits = new THREE.Raycaster(p, vec(0, 1, 0), 0, .13).intersectObject(world.group, true);
+        assert(hits.some(hit => Math.abs(hit.point.y - world.floor.y - world.floor.ceiling) < .002),
+          'EICU吊梁悬挂座上方须有实际吊顶'); result.suspensionRays++;
+      }
+      if (pendant.userData.eicuPendant) {
+        result.eicuBridges++;
+        const monitor = pendant.getObjectByName('监护终端与屏幕后承托臂');
+        assert(monitor && !new THREE.Box3().setFromObject(monitor).isEmpty(), 'EICU监护屏须保留承托臂');
+        result.monitorSupports++;
+      } else {
+        const p = pendant.localToWorld(vec(-.37, world.floor.ceiling - .15, -.57));
+        const hits = new THREE.Raycaster(p, vec(0, 1, 0), 0, .16).intersectObject(world.group, true);
+        assert(hits.some(hit => Math.abs(hit.point.y - world.floor.y - world.floor.ceiling) < .001)
+          && hits.some(hit => hit.point.y < world.floor.y + world.floor.ceiling - .01),
+          '抢救供气吊塔须保留悬挂座与实际吊顶承托');
+        result.suspensionRays++; result.resuscitationPendants++;
+      }
+    }
+    result.legacyPanels += panels.length;
+  }
+  assert(result.legacyPanels === 5 && result.eicuBridges === 7 && result.resuscitationPendants === 19,
+    '墙挂面板或供气吊塔配置异常：' + JSON.stringify(result));
+  return result;
+}

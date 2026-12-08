@@ -1744,6 +1744,8 @@ export function directoryBoard(title, lines) {
 
 export function oxygenPanel({ y = 1.35 } = {}) {
   const g = new THREE.Group();
+  g.name = '床头供气面板';
+  g.userData.oxygenPanel = true;
   put(g, box(0.5, 0.28, 0.05, MAT.plasticWhite), 0, y, 0);
   const colors = [MAT.greenAccent, MAT.yellow, MAT.plasticWhite];
   for (let i = 0; i < 3; i++) {

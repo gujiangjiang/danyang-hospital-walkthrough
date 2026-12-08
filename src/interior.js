@@ -917,7 +917,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
     if (floor.id === 3) {
       if (!wardInfo && (!icu || resusNumber !== null))
         mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward', bed: wardInfo });
-    } else if (!icu || resusNumber !== null) {
+    } else if (!icu) {
       const mount = patientHeadWall(floor, x, z, yaw);
       const panel = prop.oxygenPanel({ y: 1.27 });
       // Keep exact triangle provenance in the development audit after batching;
@@ -929,6 +929,8 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
         mount.distance < 1.6 ? -mount.distance + .025 : head);
     }
     if (resusNumber !== null) {
+      // Critical-care beds already receive gas and power from this ceiling
+      // pendant. The old extra panel had no backing at freestanding beds.
       const number = String(resusNumber).padStart(2, '0');
       const pendant = prop.resuscitationPendant(floor.ceiling, number);
       // An optional local yaw allows the bed and pendant to be adjusted
