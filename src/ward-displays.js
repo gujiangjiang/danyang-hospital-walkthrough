@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT, canvasTex } from './materials.js';
-import { block, inPolygon } from './geometry.js';
+import { block, inPolygon, rectangle } from './geometry.js';
 import { finishEquipment, rounded } from './clinical-models.js';
 import { WeakCache } from './resources.js';
 
@@ -9,10 +9,11 @@ const materials = new WeakCache();
 const animations = new Set();
 export const WARD_MESSAGES = ['请保持安静', '病房内请勿吸烟', '请遵守探视时间', '关爱患者，文明陪护'];
 export const WARD_CORRIDOR_DISPLAYS = [
-  { id: 'ward-west', x: 23.20, z: 15.60 },
+  { id: 'ward-west', x: 26.20, z: 15.60 },
   { id: 'ward-east', x: 45.10, z: 15.60 },
   { id: 'observation', x: 25.40, z: 6.90 },
   { id: 'observation-east', x: 45.10, z: 6.90 },
+  { id: 'staff-connector', x: 22.65, z: 11.20, yaw: 0 },
 ];
 
 function displayMaterial(key, width, height, draw, animation) {
@@ -104,12 +105,14 @@ function corridorDisplay(ceiling, id) {
 
 export function furnishWardCorridorDisplays(rig, floor) {
   if (floor.id !== 3) return;
-  for (const { id, x, z } of WARD_CORRIDOR_DISPLAYS) {
+  for (const { id, x, z, yaw = Math.PI / 2 } of WARD_CORRIDOR_DISPLAYS) {
     // Cross the corridor at its centre; preserve 2.30 m below the enclosure.
     if (!floor.soffit.some(poly => inPolygon(poly, x, z))) throw new Error('走廊屏缺少吊顶：' + id);
-    rig.defer('病房走廊信息屏', [x - .15, z - .90, x + .15, z + .90], r => {
+    const bounds = rectangle(x, z, 2.0, .30, yaw);
+    rig.defer('病房走廊信息屏', [Math.min(...bounds.map(p => p[0])), Math.min(...bounds.map(p => p[1])),
+      Math.max(...bounds.map(p => p[0])), Math.max(...bounds.map(p => p[1]))], r => {
       const display = corridorDisplay(floor.ceiling, id);
-      r.place(display, x, z, Math.PI / 2);
+      r.place(display, x, z, yaw);
     });
   }
 }

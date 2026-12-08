@@ -1,0 +1,1074 @@
+{
+  "sha256": "c908c73eb5e47640310e9ec0807df40df3ee0d67d7a97556b5130e71db9a4525",
+  "bytes": 2063486,
+  "results": [
+    {
+      "mobile": false,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "glassAudit": [
+          {
+            "floor": 1,
+            "glazedDoors": 13,
+            "sideGlazingDoors": 7
+          },
+          {
+            "floor": 2,
+            "glazedDoors": 4,
+            "sideGlazingDoors": 1
+          },
+          {
+            "floor": 3,
+            "glazedDoors": 14,
+            "sideGlazingDoors": 14
+          }
+        ],
+        "glazing": {
+          "panes": 24,
+          "sightlines": 438,
+          "collisions": 24,
+          "glazedDoors": 12,
+          "doorSightlines": 144,
+          "doorModes": 24,
+          "walkingSamples": 504,
+          "bathroomSigns": 17
+        },
+        "storage": {
+          "banks": 19,
+          "bays": 46,
+          "rooms": 18,
+          "lowBanks": 5,
+          "boundarySamples": 76,
+          "wallSamples": 57,
+          "fronts": 19,
+          "bedside": 46,
+          "cabinetRows": [
+            {
+              "room": "301",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "302",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "303",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "304",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "305",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "306",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "307",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "308",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "309",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "309",
+              "beds": [
+                "03",
+                "04"
+              ],
+              "side": -1
+            },
+            {
+              "room": "310",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "311",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "312",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "313",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "314",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "315",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "316",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "317",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "318",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "318",
+              "beds": [
+                "03",
+                "04",
+                "05"
+              ],
+              "side": 1
+            }
+          ]
+        },
+        "screens": {
+          "entrances": 18,
+          "wardRooms": 18,
+          "roomSigns": 18,
+          "displayedWardBeds": 46,
+          "screenRays": 110,
+          "wallSamples": 54,
+          "corridor": 5,
+          "north": 2,
+          "south": 2,
+          "connector": 1,
+          "suspensionSamples": 25,
+          "approachRays": 20,
+          "nearApproaches": 0,
+          "clockChecks": 30,
+          "marqueeChecks": 10,
+          "corridorAxes": [
+            {
+              "id": "ward-west",
+              "zone": "急诊病房主走廊",
+              "x": 26.2,
+              "z": 15.6,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "ward-east",
+              "zone": "急诊病房主走廊",
+              "x": 45.1,
+              "z": 15.6,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "observation",
+              "zone": "急诊留观北走廊",
+              "x": 25.4,
+              "z": 6.9,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "observation-east",
+              "zone": "急诊留观北走廊",
+              "x": 45.1,
+              "z": 6.9,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "staff-connector",
+              "zone": "医生办公室与病房之间走廊",
+              "x": 22.65,
+              "z": 11.2,
+              "yaw": 0
+            }
+          ],
+          "fittingChecks": 248
+        },
+        "headwalls": {
+          "ward": 22,
+          "EICU": 0,
+          "抢救室": 2,
+          "恢复区": 0,
+          "serviceModules": 46,
+          "terminals": 46,
+          "callKeys": 46,
+          "screenRays": 184,
+          "sillUnits": 0,
+          "sillBedGaps": [],
+          "raisedTerminals": 0,
+          "sideUnits": 2,
+          "backingSamples": 986,
+          "continuitySamples": 986,
+          "bedClearances": 48,
+          "fullWallEnds": 44,
+          "blankLength": 31.77805016960513,
+          "eicuPendants": 7,
+          "recovery": {
+            "beds": 4,
+            "monitors": 4,
+            "gasTerminals": 4,
+            "returnedSeats": 4,
+            "screenRays": 12,
+            "samples": 806
+          }
+        }
+      },
+      "rooms": [
+        {
+          "room": "301",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "302",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "303",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "304",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "305",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "306",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "307",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "308",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 2,
+          "bays": 6,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "309",
+          "beds": 4,
+          "bedside": 4,
+          "banks": 1,
+          "bays": 4,
+          "terminals": 4,
+          "entrance": 1
+        },
+        {
+          "room": "310",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "311",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "312",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "313",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "314",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "315",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "316",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "317",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "318",
+          "beds": 5,
+          "bedside": 5,
+          "banks": 1,
+          "bays": 6,
+          "terminals": 5,
+          "entrance": 1
+        }
+      ],
+      "streaming": {
+        "unloaded": true,
+        "regenerated": true,
+        "beds": 5,
+        "cabinets": 5,
+        "connectorReloaded": true
+      },
+      "offline": [
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.050000000000004,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间储物区",
+          "pose": {
+            "x": 24.6,
+            "z": 23.199999999999996,
+            "yaw": -2.0344439357957027
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 医护走廊",
+          "pose": {
+            "x": 22.65,
+            "z": 8.8,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.050000000000004,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 医护走廊",
+          "pose": {
+            "x": 22.65,
+            "z": 8.8,
+            "yaw": 3.141592653589793
+          }
+        }
+      ],
+      "images": [
+        "desktop-318-storage-glass.jpg",
+        "desktop-318-storage-reverse.jpg",
+        "desktop-318-west-row.jpg",
+        "desktop-318-east-row.jpg",
+        "desktop-316-row.jpg",
+        "desktop-connector-north.jpg",
+        "desktop-connector-south.jpg",
+        "desktop-ward-west-screen.jpg",
+        "desktop-offline-318.jpg",
+        "desktop-offline-connector.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/158.0.8127.108",
+      "geometry": {
+        "glassAudit": [
+          {
+            "floor": 1,
+            "glazedDoors": 13,
+            "sideGlazingDoors": 7
+          },
+          {
+            "floor": 2,
+            "glazedDoors": 4,
+            "sideGlazingDoors": 1
+          },
+          {
+            "floor": 3,
+            "glazedDoors": 14,
+            "sideGlazingDoors": 14
+          }
+        ],
+        "glazing": {
+          "panes": 24,
+          "sightlines": 438,
+          "collisions": 24,
+          "glazedDoors": 12,
+          "doorSightlines": 144,
+          "doorModes": 24,
+          "walkingSamples": 504,
+          "bathroomSigns": 17
+        },
+        "storage": {
+          "banks": 19,
+          "bays": 46,
+          "rooms": 18,
+          "lowBanks": 5,
+          "boundarySamples": 76,
+          "wallSamples": 57,
+          "fronts": 19,
+          "bedside": 46,
+          "cabinetRows": [
+            {
+              "room": "301",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "302",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "303",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "304",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "305",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "306",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "307",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "308",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "309",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "309",
+              "beds": [
+                "03",
+                "04"
+              ],
+              "side": -1
+            },
+            {
+              "room": "310",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "311",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "312",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "313",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": 1
+            },
+            {
+              "room": "314",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "315",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "316",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "317",
+              "beds": [
+                "01",
+                "02",
+                "03"
+              ],
+              "side": 1
+            },
+            {
+              "room": "318",
+              "beds": [
+                "01",
+                "02"
+              ],
+              "side": -1
+            },
+            {
+              "room": "318",
+              "beds": [
+                "03",
+                "04",
+                "05"
+              ],
+              "side": 1
+            }
+          ]
+        },
+        "screens": {
+          "entrances": 18,
+          "wardRooms": 18,
+          "roomSigns": 18,
+          "displayedWardBeds": 46,
+          "screenRays": 110,
+          "wallSamples": 54,
+          "corridor": 5,
+          "north": 2,
+          "south": 2,
+          "connector": 1,
+          "suspensionSamples": 25,
+          "approachRays": 20,
+          "nearApproaches": 0,
+          "clockChecks": 30,
+          "marqueeChecks": 10,
+          "corridorAxes": [
+            {
+              "id": "ward-west",
+              "zone": "急诊病房主走廊",
+              "x": 26.2,
+              "z": 15.6,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "ward-east",
+              "zone": "急诊病房主走廊",
+              "x": 45.1,
+              "z": 15.6,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "observation",
+              "zone": "急诊留观北走廊",
+              "x": 25.4,
+              "z": 6.9,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "observation-east",
+              "zone": "急诊留观北走廊",
+              "x": 45.1,
+              "z": 6.9,
+              "yaw": 1.5707963267948966
+            },
+            {
+              "id": "staff-connector",
+              "zone": "医生办公室与病房之间走廊",
+              "x": 22.65,
+              "z": 11.2,
+              "yaw": 0
+            }
+          ],
+          "fittingChecks": 248
+        },
+        "headwalls": {
+          "ward": 22,
+          "EICU": 0,
+          "抢救室": 2,
+          "恢复区": 0,
+          "serviceModules": 46,
+          "terminals": 46,
+          "callKeys": 46,
+          "screenRays": 184,
+          "sillUnits": 0,
+          "sillBedGaps": [],
+          "raisedTerminals": 0,
+          "sideUnits": 2,
+          "backingSamples": 986,
+          "continuitySamples": 986,
+          "bedClearances": 48,
+          "fullWallEnds": 44,
+          "blankLength": 31.77805016960513,
+          "eicuPendants": 7,
+          "recovery": {
+            "beds": 4,
+            "monitors": 4,
+            "gasTerminals": 4,
+            "returnedSeats": 4,
+            "screenRays": 12,
+            "samples": 806
+          }
+        }
+      },
+      "rooms": [
+        {
+          "room": "301",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "302",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "303",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "304",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "305",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "306",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "307",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "308",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 2,
+          "bays": 6,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "309",
+          "beds": 4,
+          "bedside": 4,
+          "banks": 1,
+          "bays": 4,
+          "terminals": 4,
+          "entrance": 1
+        },
+        {
+          "room": "310",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "311",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "312",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "313",
+          "beds": 2,
+          "bedside": 2,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 2,
+          "entrance": 1
+        },
+        {
+          "room": "314",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "315",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "316",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "317",
+          "beds": 3,
+          "bedside": 3,
+          "banks": 1,
+          "bays": 2,
+          "terminals": 3,
+          "entrance": 1
+        },
+        {
+          "room": "318",
+          "beds": 5,
+          "bedside": 5,
+          "banks": 1,
+          "bays": 6,
+          "terminals": 5,
+          "entrance": 1
+        }
+      ],
+      "streaming": {
+        "unloaded": true,
+        "regenerated": true,
+        "beds": 5,
+        "cabinets": 5,
+        "connectorReloaded": true
+      },
+      "offline": [
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.05,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间储物区",
+          "pose": {
+            "x": 24.6,
+            "z": 23.200000000000003,
+            "yaw": -2.0344439357957027
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 医护走廊",
+          "pose": {
+            "x": 22.65,
+            "z": 8.8,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "floor": 1,
+          "name": "急救大厅",
+          "pose": {
+            "x": 17.157000000000004,
+            "z": 43,
+            "yaw": 0
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 五人间",
+          "pose": {
+            "x": 27.05,
+            "z": 18.81,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "floor": 3,
+          "name": "急诊病房 · 医护走廊",
+          "pose": {
+            "x": 22.65,
+            "z": 8.8,
+            "yaw": 3.141592653589793
+          }
+        }
+      ],
+      "images": [
+        "touch-318-storage-glass.jpg",
+        "touch-318-storage-reverse.jpg",
+        "touch-318-west-row.jpg",
+        "touch-318-east-row.jpg",
+        "touch-316-row.jpg",
+        "touch-connector-north.jpg",
+        "touch-connector-south.jpg",
+        "touch-ward-west-screen.jpg",
+        "touch-offline-318.jpg",
+        "touch-offline-connector.jpg"
+      ],
+      "errors": []
+    }
+  ]
+}

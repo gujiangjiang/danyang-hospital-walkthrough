@@ -128,9 +128,12 @@ export async function checkWardScreens(h) {
   const { rectangle, inPolygon } = await import('/src/geometry.js');
   const { blocksOpening, openingClearances } = await import('/src/clearance.js');
   const { updateWardDisplays, wardDateTime } = await import('/src/ward-displays.js');
+  const { ceilingZoneAt, ceilingFittings } = await import('/src/ceiling.js');
+  const { footprintsOverlap } = await import('/src/clearance.js');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { entrances: 0, wardRooms: 0, roomSigns: 0, displayedWardBeds: 0, screenRays: 0, wallSamples: 0,
-    corridor: 0, north: 0, south: 0, suspensionSamples: 0, approachRays: 0, nearApproaches: 0, clockChecks: 0, marqueeChecks: 0 };
+    corridor: 0, north: 0, south: 0, connector: 0, suspensionSamples: 0, approachRays: 0, nearApproaches: 0, clockChecks: 0, marqueeChecks: 0,
+    corridorAxes: [], fittingChecks: 0 };
   h.scene.updateMatrixWorld(true);
   for (const world of h.built.filter(w => w.floor.id >= 2)) {
     const displays = [], roomSigns = [], headwalls = new Map();
@@ -181,6 +184,10 @@ export async function checkWardScreens(h) {
   h.built[2].group.traverse(o => {
     if (!o.userData.wardCorridorDisplay) return;
     const world = h.built[2], at = o.getWorldPosition(new T.Vector3());
+    const zone = ceilingZoneAt(3, at.x, at.z), normal = o.getWorldDirection(new T.Vector3());
+    assert(zone?.kind === 'corridor' && Math.abs(normal.x * Math.cos(zone.angle ?? 0)
+      + normal.z * Math.sin(zone.angle ?? 0)) > .999, '走廊屏应横跨所属通道，不能顺着另一条走廊悬挂');
+    result.corridorAxes.push({ id: o.userData.wardCorridorDisplay.id, zone: zone.name, x: at.x, z: at.z, yaw: o.rotation.y });
     const box = new T.Box3().setFromObject(o);
     assert(Math.abs(box.min.y - 11.30) < .002 && Math.abs(box.max.y - 12.00) < .002, '走廊屏吊装净高错误');
     for (const t of [-.88, -.44, 0, .44, .88]) {
@@ -191,7 +198,16 @@ export async function checkWardScreens(h) {
     }
     if (Math.abs(at.z - 6.9) < .01) result.north++;
     else if (Math.abs(at.z - 15.6) < .01) result.south++;
-    else assert(false, '走廊屏未安装在南北走廊中线');
+    else if (Math.abs(at.x - 22.65) < .01 && Math.abs(o.rotation.y) < .001) result.connector++;
+    else assert(false, '走廊屏未安装在所属走廊中线');
+    for (const side of [-1, 1]) {
+      const point = o.localToWorld(new T.Vector3(side * 1.76 * .34, world.floor.ceiling - .009, 0));
+      const plate = rectangle(point.x, point.z, .10, .08, o.rotation.y);
+      for (const fitting of ceilingFittings(zone)) {
+        assert(!footprintsOverlap(plate, rectangle(fitting.x, fitting.z, fitting.w + .02, fitting.d + .02, fitting.yaw)),
+          '走廊屏吊座与灯具或风口冲突：' + o.userData.wardCorridorDisplay.id); result.fittingChecks++;
+      }
+    }
     o.traverse(mesh => {
       if (!mesh.isMesh || !mesh.material.userData.wardAnimation) return;
       const state = mesh.material.userData.wardAnimation, n = mesh.getWorldDirection(new T.Vector3()), p = mesh.getWorldPosition(new T.Vector3());
@@ -223,7 +239,8 @@ export async function checkWardScreens(h) {
     result.corridor++;
   });
   updateWardDisplays();
-  assert(result.corridor === 4 && result.north === 2 && result.south === 2, '南北走廊应各有两块双面吊屏');
+  assert(result.corridor === 5 && result.north === 2 && result.south === 2 && result.connector === 1,
+    '南北走廊各两块，医护纵向走廊一块双面吊屏');
   return result;
 }
 
