@@ -33,6 +33,7 @@ import { fitRooms } from '../../spaces/shared/default-fitout.js';
 import { furnishPublicRestrooms } from '../../spaces/restrooms/public-fixtures.js';
 import { furnishFireCabinets } from '../../building/finishes/fire-cabinets.js';
 import { cadWorkplaces } from '../../spaces/shared/cad-workplaces.js';
+import { emergencyWayfinding } from '../../spaces/wayfinding/emergency-signs.js';
 
 export function* furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
   const rig = furnishingRig(group, floor, collision, signs, defer);
@@ -71,6 +72,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   furnishWardHandrails(rig, floor);
   furnishWardCorridorDisplays(rig, floor);
   furnishWardEntranceDisplays(rig, floor);
+  emergencyWayfinding(signs, floor, group);
   if (import.meta.env.DEV && !defer) {
     const audit = group.userData.furnitureClearance;
     const placedObjects = rig.placedObjects;

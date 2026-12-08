@@ -31,10 +31,12 @@
 ```sh
 python3 -m pip install PyMuPDF 'Shapely>=2,<3'
 python3 -m scripts.cad.extract.floor_plans
+python3 -m scripts.cad.extract.fire_safety
 python3 -m scripts.cad.checks.structure.plans
 ```
 
 - `floor_plans` 默认读取 `blueprints/` 并写入 `src/data/generated/plan-data.json`；可指定 `--pdf-dir` 和 `--output`，先在临时文件中对比差异。
+- `fire_safety` 在平面数据更新后读取三张原图中的消防图层与右下角疏散小图，生成 `src/data/generated/fire-safety-data.json`。出口、路线箭头及消火栓坐标保留原始图号、图层和源 PDF 坐标；小图以重复消防设施符号校准到主平面。复核记录见[消防疏散图与设施位置复核](fire-safety-cad-review.md)。
 - `python3 -m scripts.cad.extract.ward_structure --pdf-dir '<2019 初版图目录>'` 生成 B1 与 4–16F 框架；`--podium-only` 仅用当前低层数据更新裙房衔接。依据见[住院楼框架复核](ward-structure-review.md)。
 - 手工维护的楼梯井、标高衔接及锁定门配置见 [`src/data/config/stairs.json`](../src/data/config/stairs.json)。专项校核按主题在 [`scripts/cad/checks/`](../scripts/cad/checks/) 查找。
 - LT1出口门垛、LT2平台西墙与外门接头的原图依据及局部提取修正见[楼梯平台墙面复核](stair-landing-walls-review.md)。中央栏杆的去墙范围须止于实际墙面之后，不能直接使用保守导航井口边界；导视门位还须包含实际出口通道。
@@ -60,6 +62,7 @@ python3 -m scripts.ceilings.check
 | 合批、资源释放、按需加载 | `node scripts/checks/runtime/check_resources.mjs`、`node scripts/checks/runtime/check_streaming.mjs` |
 | 改动特定房间或物件 | 在 [`scripts/checks/spaces/`](../scripts/checks/spaces/) 选择对应脚本，如病房专项 `node scripts/checks/spaces/ward/check_ward_fitout_browser.mjs` |
 | 楼梯、楼层索引及卫生间标识 | 按类型选择 `scripts/checks/wayfinding/check_stair_signs_browser.mjs`、`check_floor_indexes_browser.mjs` 或 `check_restroom_blades_browser.mjs` |
+| 消防出口牌、疏散路线牌及消火栓 | `node scripts/checks/wayfinding/check_emergency_signs_browser.mjs` |
 | 共用底层或核心流程 | `node scripts/checks/browser/check_browser.mjs` 用实际场景执行集成回归 |
 
 浏览器专项默认访问 <http://127.0.0.1:5196/>，可用 `TEST_URL`、`CHROME_PATH` 和 `TEST_ARTIFACTS` 指定开发地址、浏览器与报告目录。开发时可访问 `?scene=full` 对照完整模型；常规预览和离线产物使用按需加载。触屏验收使用 Chrome 设备仿真。
