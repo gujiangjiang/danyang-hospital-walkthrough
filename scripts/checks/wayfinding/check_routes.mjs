@@ -103,7 +103,18 @@ export function checkFloorGuides(h, THREE) {
       'Sampling arrow leaves its real public approach');
     counts.walkingSamples++;
   }
-  counts.serviceDirections = 2;
+  const nebulizer = installed.get('2:infusion-nebulizer');
+  assert(nebulizer, 'Missing nebulizer approach arrow');
+  const face = new THREE.Vector3(0, 0, 1).transformDirection(nebulizer.matrixWorld);
+  const heading = new THREE.Vector3(0, 1, 0).transformDirection(nebulizer.matrixWorld);
+  assert(face.y > .999999 && Math.abs(heading.x) < .0001 && heading.z < -.999999,
+    'Nebulizer floor arrow must lie flat and point straight along the north–south aisle');
+  const approach = nebulizer.getWorldPosition(new THREE.Vector3());
+  for (let z = approach.z; z >= 11.07; z -= .06) {
+    assert(second.collision.clear(approach.x, z, .235, false), 'Nebulizer arrow points into furniture or a column');
+    counts.walkingSamples++;
+  }
+  counts.serviceDirections = 3;
   counts.eicuOnly = true;
   return counts;
 }
