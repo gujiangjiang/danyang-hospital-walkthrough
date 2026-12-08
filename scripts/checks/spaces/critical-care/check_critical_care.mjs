@@ -144,9 +144,49 @@ export function checkRoomDirectory(h) {
 export function checkCriticalHeadPanels(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const result = { beds: 0, legacyPanels: 0, eicuBridges: 0, resuscitationPendants: 0,
-    suspensionRays: 0, eicuVentilators: 0, resuscitationVentilators: 0, trays: 0, ivStands: 0, ports: 0, screenRays: 0, beamFaceRays: 0 };
+    suspensionRays: 0, eicuVentilators: 0, resuscitationVentilators: 0, trays: 0, ivStands: 0, ports: 0, screenRays: 0,
+    beamFaceRays: 0, centeredBadges: 0, lampGaps: 0 };
   h.scene.updateMatrixWorld(true);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const checkBeam = pendant => {
+    const beam = pendant.children.find(o => o.userData.pendantBeam);
+    const shell = beam?.children.find(o => o.userData.pendantBeamShell);
+    const badge = beam?.children.find(o => o.userData.pendantBeamLabel);
+    const lamp = beam?.children.find(o => o.userData.pendantBeamLight);
+    assert(shell && badge && lamp && Math.abs(shell.position.x - badge.position.x) < .001
+      && Math.abs(shell.position.y - badge.position.y) < .001, '床号牌须位于横梁正中：' + pendant.name);
+    const canvas = badge.material.map.image, { width, height } = canvas;
+    const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+    let left = width, right = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 210 || data[i + 1] < 210 || data[i + 2] < 210) continue;
+      const x = (i / 4) % width;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+    assert(right - left > width * .20 && Math.abs((left + right) / 2 - width / 2) < width * .025,
+      '床号牌的实际文字须完整、居中：' + pendant.name);
+    result.centeredBadges++;
+
+    const inverse = beam.matrixWorld.clone().invert();
+    const boundsInBeam = object => {
+      const bounds = new THREE.Box3();
+      object.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const local = new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
+        bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(local));
+      });
+      return bounds;
+    };
+    const strip = boundsInBeam(lamp);
+    for (const branch of pendant.children.filter(o => o.userData.criticalCareBranch)) {
+      const joint = boundsInBeam(branch.getObjectByName('分支吊臂转接座'));
+      assert(Math.max(strip.min.x - joint.max.x, joint.min.x - strip.max.x) >= .019,
+        '灯带端部须与分支转接座留缝：' + pendant.name);
+      result.lampGaps++;
+    }
+  };
   const checkTray = (tray, name, pendant, world) => {
     const objects = tray.children.filter(o => o.isGroup);
     const device = objects[0];
@@ -229,6 +269,7 @@ export function checkCriticalHeadPanels(h, THREE) {
       result.beds++;
     }
     for (const pendant of pendants) {
+      checkBeam(pendant);
       const mounts = [];
       const devices = pendant.getObjectsByProperty('name', '呼吸机');
       pendant.traverse(o => { if (o.userData.eicuSuspension) mounts.push(o); });

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
-import { signMaterial } from '../../../../render/screens/label-texture.js';
-import { put, box, cushion, cyl } from '../../../../render/geometry/model-parts.js';
-import { addCriticalCareBranches } from './critical-care-branches.js';
+import { put, cushion, cyl } from '../../../../render/geometry/model-parts.js';
+import { addCriticalCareBeam } from './critical-care-beam.js';
 
 export function resuscitationPendant(ceiling, bedNumber, { beamForward = 0 } = {}) {
   const g = new THREE.Group();
@@ -19,13 +18,6 @@ export function resuscitationPendant(ceiling, bedNumber, { beamForward = 0 } = {
   returnArm.rotation.y = .78;
   put(g, cyl(.081, .21, MAT.aluminium), .43, beamY + .16, beamZ);
 
-  put(g, cushion(1.62, .20, .233, .058, MAT.plasticWhite), .01, beamY, beamZ);
-  put(g, cushion(1.44, .102, .012, .005, MAT.plasticGrey), .01, beamY, beamZ + .119);
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.43, .071), signMaterial(
-    `抢救床旁 ${bedNumber}`, '', { w: 768, h: 128, bg: '#963f34', fg: '#fff7e9', accent: '#c67e6b' }));
-  put(g, plaque, .26, beamY + .001, beamZ + .129);
-  put(g, box(1.23, .011, .036, MAT.ledBlue), 0, beamY - .104, beamZ + .028);
-
-  addCriticalCareBranches(g, beamY - .10, beamZ, -.62, .63);
+  addCriticalCareBeam(g, 'resuscitation', beamY, beamZ, `抢救床旁 ${bedNumber}`);
   return g;
 }

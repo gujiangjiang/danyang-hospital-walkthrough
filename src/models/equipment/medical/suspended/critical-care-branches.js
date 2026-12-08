@@ -13,6 +13,7 @@ import { ventilator } from '../surgery/ventilator.js';
 const RIGHT_BOTTOM = 1.06;
 const RIGHT_IV_TOP = 2.30;
 const IV_CAP_HEIGHT = .030;
+export const BRANCH_JOINT_RADIUS = .065;
 const LEFT = { side: -1, top: 2.06, columnX: 0, width: .222, supports: [-.072, .072] };
 const RIGHT = { side: 1, top: 2.18, columnX: .145, width: .158, supports: [-.170, .145] };
 
@@ -29,7 +30,7 @@ export function addCriticalCareBranches(beam, beamBottom, beamZ, leftX, rightX) 
     const joint = new THREE.Group(), top = config.top, height = beamLocalY - top + .012;
     cylinder(joint, MAT.plasticWhite, 0, top + height / 2, 0, .039, height);
     cylinder(joint, MAT.plasticDark, 0, top + .009, 0, .055, .029);
-    cylinder(joint, MAT.plasticGrey, 0, beamLocalY - .017, 0, .065, .040);
+    cylinder(joint, MAT.plasticGrey, 0, beamLocalY - .017, 0, BRANCH_JOINT_RADIUS, .040);
     branch.add(component(joint, '分支吊臂转接座'));
     branch.scale.setScalar(scale);
     branch.position.set(x, offsetY, beamZ);

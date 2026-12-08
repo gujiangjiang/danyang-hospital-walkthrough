@@ -7,9 +7,9 @@ const signCache = new WeakCache();
 
 export function signTexture(title, sub = '', {
   w = 1024, h = 256, bg = '#ffffff', fg = '#0d3b52', accent = '#0f7f9e',
-  dir = 'row', arrow = '', kind = 'plate', small = '',
+  dir = 'row', arrow = '', kind = 'plate', small = '', align = 'left',
 } = {}) {
-  const key = [title, sub, w, h, bg, fg, accent, dir, arrow, kind, small].join('|');
+  const key = [title, sub, w, h, bg, fg, accent, dir, arrow, kind, small, align].join('|');
   if (signCache.has(key)) return signCache.get(key);
 
   const tex = canvasTex(w, h, (g) => {
@@ -50,8 +50,9 @@ export function signTexture(title, sub = '', {
       g.fillStyle = accent;
       g.fillRect(0, 0, 12, h);
       g.fillStyle = fg;
-      g.textAlign = 'left';
+      g.textAlign = align;
       g.textBaseline = 'middle';
+      const textX = align === 'center' ? w / 2 : 46;
       const fs = Math.min(96, h * (sub ? 0.42 : 0.5));
       g.font = `600 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
       // shrink to fit
@@ -60,16 +61,16 @@ export function signTexture(title, sub = '', {
         size -= 4;
         g.font = `600 ${size}px "PingFang SC",sans-serif`;
       }
-      g.fillText(title, 46, sub ? h * 0.38 : h * 0.52);
+      g.fillText(title, textX, sub ? h * 0.38 : h * 0.52);
       if (sub) {
         g.fillStyle = '#5b7d8d';
         g.font = `400 ${Math.min(40, h * 0.18)}px "PingFang SC",sans-serif`;
-        g.fillText(sub, 46, h * 0.72);
+        g.fillText(sub, textX, h * 0.72);
       }
       if (small) {
         g.fillStyle = '#7d99a6';
         g.font = '400 26px "PingFang SC",sans-serif';
-        g.fillText(small, 46, h * 0.9);
+        g.fillText(small, textX, h * 0.9);
       }
     }
   }, { repeat: [1, 1] });
