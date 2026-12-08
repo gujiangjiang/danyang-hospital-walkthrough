@@ -70,6 +70,18 @@ export async function checkFurnitureGrounding(THREE) {
     if (bounds.min.y > .008) throw new Error(`家具缺少接地支撑：${name} / ${bounds.min.y}`);
     result.families.push({ name, bottom: bounds.min.y });
   }
+  const patientBed = hospitalBed(); patientBed.updateMatrixWorld(true);
+  const head = patientBed.getObjectByName('床头板'), foot = patientBed.getObjectByName('床尾板');
+  const tops = [head, foot].map(board => new THREE.Box3().setFromObject(board, true).max.y);
+  const heightDifference = tops[0] - tops[1];
+  if (heightDifference < .05 || heightDifference > .09) throw new Error('普通病床床头板应略高于床尾板');
+  for (const [i, board] of [head, foot].entries()) {
+    const ray = new THREE.Raycaster(new THREE.Vector3(0, tops[i] - .067, board.position.z - .15), new THREE.Vector3(0, 0, 1), 0, .30);
+    if (ray.intersectObject(board, true).length) throw new Error('普通病床的头尾把手须贯通');
+  }
+  const wheels = patientBed.children.filter(o => o.userData.hospitalCaster);
+  if (wheels.length !== 4 || wheels.some(o => Math.abs(new THREE.Box3().setFromObject(o, true).min.y) > .002))
+    throw new Error('普通病床四个转向脚轮须实际接地');
   const bench = labBench({ w: 2.65, d: .77 }); bench.updateMatrixWorld(true);
   for (const x of [-.8, 0, .8]) for (const y of [.02, .09, .15, .4, .8]) {
     const hits = new THREE.Raycaster(new THREE.Vector3(x, y, .50), new THREE.Vector3(0, 0, -1), 0, .55)

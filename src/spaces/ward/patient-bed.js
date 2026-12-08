@@ -4,12 +4,10 @@ import { oxygenPanel } from '../../models/equipment/medical/suspended/oxygen-pan
 import { resuscitationPendant } from '../../models/equipment/medical/suspended/resuscitation-pendant.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { clinicalCollision } from '../../scene/spatial/mesh-collision.js';
-import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { eicuPendant } from '../../models/equipment/medical/suspended/eicu-pendant.js';
 import { patientHeadWall } from '../../scene/spatial/wall-mount.js';
 import { headwallFacesWindow, headwallRuns, mountBedHeadwall, mountHeadwallRun } from './headwall.js';
 import { mountBedsideCabinet } from './bedside-cabinet.js';
-import { reusableModel } from '../../render/resources.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { mountCriticalBedCurtain } from './critical-bed-privacy.js';
@@ -18,7 +16,7 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   { icu = false, resusNumber = null, pendantYaw = 0, beamForward = 0, wardInfo = null } = {}) {
   const { group, collision, place } = rig;
   const resusBedNumber = resusNumber === null ? null : String(resusNumber).padStart(2, '0');
-  const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(hospitalBed())) : hospitalBed({ icu });
+  const item = hospitalBed({ icu });
   item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
   const wall = patientHeadWall(floor, x, z, yaw);
   // Leave the original 40 mm finish plus 5 mm clearance behind the ICU

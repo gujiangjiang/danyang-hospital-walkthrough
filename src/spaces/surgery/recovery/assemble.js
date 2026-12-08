@@ -1,5 +1,4 @@
 import { clinicalCollision } from '../../../scene/spatial/mesh-collision.js';
-import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { recoveryPendant } from '../../../models/equipment/medical/suspended/recovery-pendant.js';
 import { hospitalBed } from '../../../models/equipment/medical/beds/hospital-bed.js';
 import { ceilingIvTrack } from '../../../models/equipment/medical/infusion/ceiling-iv-track.js';
@@ -10,7 +9,7 @@ function recovery(rig, floor) {
   // to keep its headboard clear of the original southwest column.
   for (const [index, x] of [-.70, .984, 2.584, 4.184].entries()) {
     const number = index + 1, z = 38.29;
-    const bed = finishEquipment(hospitalBed());
+    const bed = hospitalBed();
     bed.name = `恢复区 · ${number}床`;
     bed.userData.recovery = { role: 'bed', number };
     if (!rig.place(bed, x, z, Math.PI, [1.03, 2.14])) throw new Error('恢复床侵入原墙或门洞：' + number);
