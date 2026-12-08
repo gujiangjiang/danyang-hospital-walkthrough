@@ -60,11 +60,11 @@
 ```sh
 npm run dev
 # 在另一个终端运行：
-node scripts/check_resources.mjs
-node scripts/check_streaming.mjs
-node scripts/check_browser.mjs
+node scripts/checks/runtime/check_resources.mjs
+node scripts/checks/runtime/check_streaming.mjs
+node scripts/checks/browser/check_browser.mjs
 npm run build
-node scripts/check_memory.mjs
+node scripts/checks/runtime/check_memory.mjs
 ```
 
 `TEST_ARTIFACTS`指定输出位置；`TEST_BASELINE_URL=file:///绝对路径/旧版.html`使内存脚本顺序比较旧版与当前产物。每版使用独立Chrome进程，不向用户现有浏览器注入探针。生产HTML不暴露`window.__hospital`。

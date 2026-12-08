@@ -101,11 +101,11 @@ LT2还存在共享墙叠加：B1框架北外墙内表面位于 `z=0.176 m`，比
 ```sh
 python3 -m scripts.cad.checks.structure.lobby_cad
 python3 -m scripts.cad.checks.structure.stair_cad
-TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_browser.mjs
-TEST_ARTIFACTS='<输出目录>' node scripts/check_stair_ends_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/spaces/public/check_lobby_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/building/stairs/check_stair_ends_browser.mjs
 ```
 
-四部B1电梯与框架地图复用 `scripts/check_ward_traffic.mjs` 的 `checkWardTraffic`，在完整模型中独立运行。数值、截图索引、源码与离线产物SHA-256保存在[验证记录](inpatient-lobby/validation.json)。触屏结果是浏览器仿真，未据此声称完成实体手机实测。
+四部B1电梯与框架地图复用 `scripts/checks/spaces/ward/check_ward_traffic.mjs` 的 `checkWardTraffic`，在完整模型中独立运行。数值、截图索引、源码与离线产物SHA-256保存在[验证记录](inpatient-lobby/validation.json)。触屏结果是浏览器仿真，未据此声称完成实体手机实测。
 
 ## 离线交付
 

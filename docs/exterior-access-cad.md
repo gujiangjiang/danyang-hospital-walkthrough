@@ -8,7 +8,7 @@
 
 将原有两块预览铺地移入 `outdoor-access.js` 的共用地面列表，供详细模型、常驻碰撞外壳、步行标高与两种地图共同读取。急诊正门平台沿用原范围 x=10.75–23.95、z=43.30–46.90 m，顶面 −0.021 m；西侧平台也沿用原尺寸与材质。铺地与室内楼板重叠处，步行标高和地图均以室内楼板为准，出门后才降至平台高度。原始 CAD、门框、门扇和固定侧玻璃未调整，平台外缘仍按人物半径阻止踏空；平台边界属于既有场地预览。
 
-针对本次影响范围运行 `node scripts/check_emergency_entrance_browser.mjs`，未执行全楼回归：
+针对本次影响范围运行 `node scripts/checks/building/exterior/check_emergency_entrance_browser.mjs`，未执行全楼回归：
 
 | 范围 | 验证结果 |
 | --- | --- |

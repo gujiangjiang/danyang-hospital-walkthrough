@@ -242,11 +242,11 @@ python3 -m scripts.cad.checks.structure.scene
 python3 -m scripts.cad.checks.structure.stair_cad
 python3 -m scripts.cad.checks.structure.photo_facade_cad
 python3 -m scripts.cad.checks.spaces.clinical_cad
-node scripts/check_clearance.mjs
-node scripts/check_restrooms.mjs
-node scripts/check_pharmacy.mjs
-node scripts/check_input.mjs
-node scripts/check_navigation.mjs
+node scripts/checks/spaces/placement/check_clearance.mjs
+node scripts/checks/spaces/sanitary/check_restrooms.mjs
+node scripts/checks/spaces/public/check_pharmacy.mjs
+node scripts/checks/runtime/check_input.mjs
+node scripts/checks/runtime/check_navigation.mjs
 npm run build
 ```
 
@@ -257,26 +257,26 @@ npm run build
 启动开发预览后，可用本机 Google Chrome 运行实际键鼠、触屏设备仿真、场景及离线文件验收：
 
 ```sh
-node scripts/check_browser.mjs
+node scripts/checks/browser/check_browser.mjs
 ```
 
 脚本使用独立临时浏览器配置；macOS 默认查找已安装的 Google Chrome，其他系统可用 `CHROME_PATH` 指定浏览器路径。`TEST_URL` 可指定开发地址，`TEST_ARTIFACTS` 可指定截图目录。触屏验收属于浏览器设备仿真，不替代实体手机实测。
 
-实景外立面专项可运行 `node scripts/check_photo_facade_browser.mjs`：检查南槽、天井、顶部退台、外墙接缝、固定楼梯、B1 乘梯与框架地图，以及离线55个房间观察点。
+实景外立面专项可运行 `node scripts/checks/building/exterior/check_photo_facade_browser.mjs`：检查南槽、天井、顶部退台、外墙接缝、固定楼梯、B1 乘梯与框架地图，以及离线55个房间观察点。
 
-渲染稳定性专项可运行 `node scripts/check_render_stability_browser.mjs`：在独立平面上检查假阴影及真实接触阴影，使用 MSAA 检查实际外墙覆盖，并验证三层毫米级短面、台阶和缓坡接头及两种门模式的入口往返。原因与验证口径见[渲染稳定性复核](docs/render-stability-review.md)。
+渲染稳定性专项可运行 `node scripts/checks/building/surfaces/check_render_stability_browser.mjs`：在独立平面上检查假阴影及真实接触阴影，使用 MSAA 检查实际外墙覆盖，并验证三层毫米级短面、台阶和缓坡接头及两种门模式的入口往返。原因与验证口径见[渲染稳定性复核](docs/render-stability-review.md)。
 
 流式场景与内存专项：
 
 ```sh
-node scripts/check_resources.mjs
-node scripts/check_streaming.mjs
-node scripts/check_memory.mjs
+node scripts/checks/runtime/check_resources.mjs
+node scripts/checks/runtime/check_streaming.mjs
+node scripts/checks/runtime/check_memory.mjs
 ```
 
 `check_streaming.mjs` 使用默认流式入口，检查桌面/触屏的区域卸载重访、55个离线房间、楼梯与电梯，以及中控状态保持。`check_memory.mjs` 默认测量离线产物；用 `TEST_BASELINE_URL` 指定旧产物，可在相同条件下比较。`check_browser.mjs` 的开发端几何验收使用 `?scene=full` 完整参考模型，生产离线段仍使用真实流式策略；完整参考入口只在开发环境有效。详细步骤见[性能复核与扩展说明](docs/performance-1.13.0/README.md)。
 
-门厅内窗跨层专项：`node scripts/check_lobby_streaming_browser.mjs`，检查示教室、值班室、更衣室透窗所见的吊顶与装修、双向GPU完整场景对照、加载失败恢复和离开后的资源释放；加 `TEST_OFFLINE=1` 单独核对生产单文件的公开地图跳转及拖动转向，见[验证记录与画面](docs/lobby-streaming-review.md)。
+门厅内窗跨层专项：`node scripts/checks/spaces/public/check_lobby_streaming_browser.mjs`，检查示教室、值班室、更衣室透窗所见的吊顶与装修、双向GPU完整场景对照、加载失败恢复和离开后的资源释放；加 `TEST_OFFLINE=1` 单独核对生产单文件的公开地图跳转及拖动转向，见[验证记录与画面](docs/lobby-streaming-review.md)。
 
 玻璃回归覆盖全楼166段窗中的164段普通窗／隔断、4块固定玻璃隔墙和20组防火标记，逐窗保留7,272条双向、多高度残墙视线；新增单光学面、四边封边、原墙厚、洞口返口及短接头检查。收费、发药两处服务窗由各自专用检查覆盖，并采用单光学面。结构遮挡须落在已核对的原始CAD墙柱面或射线封堵内，家具遮挡另按实际陈设范围核准。所有门扇观察窗、玻璃门与门上玻璃继续独立检查。
 
@@ -286,13 +286,13 @@ node scripts/check_memory.mjs
 
 输入回归覆盖首次进入后的所有方向、Shift 释放顺序、持续快走、丢失松键和重复事件、反向切换及键盘与屏幕按钮交替操作；Chrome 验收还包含鼠标多键释放、触屏方向按钮和离线单文件中的快走停止。键盘在首次按下后 1.6 秒、开始重复后 0.6 秒收不到后续方向事件时自动停止，过期输入须重新按下才能恢复。
 
-楼梯专项直接检查实际网格和行走逻辑，覆盖三座楼梯的围护、原门窗、贴墙无栏杆、临空扶手、平台接墙及实体梯底；LT1、LT2从B1完整走至4F并原路返回，LT3从1F起步，检查每段踏面承托和上方净空。楼梯入口另验证自动、手动开门、双向通行与单层门底渲染，原PDF内墙线由独立脚本核对。门厅专项运行 `python3 scripts/cad/checks/structure/lobby_cad.py`、`node scripts/check_lobby_browser.mjs`；楼梯端部专项运行 `node scripts/check_stair_ends_browser.mjs`，覆盖真实墙线与跨层对齐、单道内墙、地下半平台及按需加载导航，见[门厅与端部复核](docs/inpatient-lobby-review.md)。
+楼梯专项直接检查实际网格和行走逻辑，覆盖三座楼梯的围护、原门窗、贴墙无栏杆、临空扶手、平台接墙及实体梯底；LT1、LT2从B1完整走至4F并原路返回，LT3从1F起步，检查每段踏面承托和上方净空。楼梯入口另验证自动、手动开门、双向通行与单层门底渲染，原PDF内墙线由独立脚本核对。门厅专项运行 `python3 scripts/cad/checks/structure/lobby_cad.py`、`node scripts/checks/spaces/public/check_lobby_browser.mjs`；楼梯端部专项运行 `node scripts/checks/building/stairs/check_stair_ends_browser.mjs`，覆盖真实墙线与跨层对齐、单道内墙、地下半平台及按需加载导航，见[门厅与端部复核](docs/inpatient-lobby-review.md)。
 
 手术区专项独立读取原PDF的8条圆弧及实际加厚完成面，检查13处嵌件的墙内深度、避柱与背层；实际场景核对墙厚截面、平滑墙角、墙顶和墙地圆弧。4组8工位刷手台、两间房在两种门模式下的实际往返、0.80米连续通路、柜前操作、全部低位设备外伸碰撞，以及灯臂承托、屏面和玻璃柜空腔均纳入浏览器回归。桌面、触屏仿真及离线版分别操作4个灯光与计时中控；离线版从公开房间目录进入后，以实际键盘行走至面板。设备摆位、装修、竖向圆弧半径和屏幕内容属于场景预览。
 
 值班／会议与输液专项检查普通床、原图长桌及14席、电脑和院徽承托、大屏朝向、52席与52架一一对应、208个真实挂钩、50个儿童脚轮及52处挂环承托；1,903,918个输液低位顶点同时核对碰撞和原净空间边界，两种门模式完成全部52席的实际到达及往返。重症专项核对26床、104处护栏贯通开孔、7套EICU吊梁、14悬点及14终端，1,606,636个低位顶点与0.80米通路；三层ICU共用架及全楼玻璃继续回归。当前目录共55个公开房间观察点，完整回归分别检查桌面、触屏与离线版的逐点跳转，构造及细部检查机位由独立脚本管理。1.10.0阶段验收与当时的离线产物指纹保存在[护理空间验证记录](docs/care-spaces/validation.json)。
 
-更衣室、示教室与卫生间优化专项：`node scripts/check_layout_refinements_browser.mjs`，在桌面、触屏仿真下核对五处更衣空间的7排41格、柜背贴墙与柜门前可达性、示教室西端座位与连续平台、18处门头牌及七处卫生间隔断重面；验证按需加载、跨层重访和离线版相关观察点，见[CAD依据与效果复核](docs/layout-refinements-review.md)。
+更衣室、示教室与卫生间优化专项：`node scripts/checks/spaces/sanitary/check_layout_refinements_browser.mjs`，在桌面、触屏仿真下核对五处更衣空间的7排41格、柜背贴墙与柜门前可达性、示教室西端座位与连续平台、18处门头牌及七处卫生间隔断重面；验证按需加载、跨层重访和离线版相关观察点，见[CAD依据与效果复核](docs/layout-refinements-review.md)。
 
 三楼及配套用房专项检查8间值班房的11张普通床、4张电脑桌、8组衣柜和4件床边柜，两间办公室的11套桌椅电脑、2组储物柜及1台打印复印机，以及4处独立厕位。EICU卫生间验证205个入口至厕位、淋浴和洗手盆的通路采样；超声科普通值班床验证三段不透明围帘、123个通路采样及七条隐私视线。小值班房以实际玩家半径检查可达性。
 

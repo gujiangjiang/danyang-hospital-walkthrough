@@ -12,7 +12,7 @@
 
 ![建筑14导医台原平面，含南端圆角及至东墙的回折](guide-counter/cad-guide.png)
 
-`scripts/check_reception_furniture.mjs` 的 `checkGuideCounter` 对实际模型检查51条圆角饰面射线、8件台上用品与设备承托、12条工位腿部射线和168处内外通路采样，并检查高台短边及原墙面的衔接。
+`scripts/checks/spaces/public/check_reception_furniture.mjs` 的 `checkGuideCounter` 对实际模型检查51条圆角饰面射线、8件台上用品与设备承托、12条工位腿部射线和168处内外通路采样，并检查高台短边及原墙面的衔接。
 
 ## 导医吊牌
 
@@ -39,4 +39,4 @@
 
 两端分别完成导医台及吊牌跨层释放、重载；断网直接打开生产HTML，从公开地图进入探视门厅、抢救室、EICU，再返回门厅，共4次跳转，无运行异常。触屏为Chrome设备仿真。实际结果及受测离线文件SHA-256见[validation.json](guide-counter/validation.json)，断网画面见[桌面](guide-counter/desktop-offline-lobby.jpg)／[触屏](guide-counter/touch-offline-lobby.jpg)。
 
-复测入口：`TEST_ARTIFACTS=docs/guide-counter node scripts/check_guide_counter_browser.mjs`，开发服务器使用默认5196端口。
+复测入口：`TEST_ARTIFACTS=docs/guide-counter node scripts/checks/spaces/public/check_guide_counter_browser.mjs`，开发服务器使用默认5196端口。

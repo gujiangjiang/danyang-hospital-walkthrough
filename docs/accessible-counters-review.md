@@ -44,4 +44,4 @@
 
 断网直接打开`dist/index.html`，从公开地图依次访问急救大厅、探视门厅、三楼EICU，再返回急救大厅和探视门厅，两端各5次访问均正常，无运行异常。断网画面见[桌面急救大厅](accessible-counters/desktop-offline-emergency.jpg)、[桌面探视门厅](accessible-counters/desktop-offline-inpatient.jpg)及对应[触屏大厅](accessible-counters/touch-offline-emergency.jpg)／[触屏门厅](accessible-counters/touch-offline-inpatient.jpg)。
 
-复测入口：先启动默认5196端口开发服务器并执行`npm run build`，再执行`TEST_ARTIFACTS=docs/accessible-counters node scripts/check_accessible_counters_browser.mjs`。
+复测入口：先启动默认5196端口开发服务器并执行`npm run build`，再执行`TEST_ARTIFACTS=docs/accessible-counters node scripts/checks/spaces/public/check_accessible_counters_browser.mjs`。

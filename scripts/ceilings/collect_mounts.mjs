@@ -3,7 +3,7 @@
 // or walking collision data. Regenerate after moving beds, curtains or signs.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { browserSession } from '../browser-session.mjs';
+import { browserSession } from '../checks/shared/browser-session.mjs';
 
 async function collect() {
   const THREE = await import('/node_modules/three/build/three.module.js');

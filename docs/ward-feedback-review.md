@@ -53,4 +53,4 @@
 
 两端分别从入口逐间进入301–318房，床、柜列、床头柜、床头屏及门口屏同步加载正常；318与新走廊屏的跨层释放、重新生成检查通过。断网直接打开生产HTML，从公开地图访问五人间、储物区、医护走廊，离开至一层后返回，每端6次地图访问正常，无运行异常。`npm run build`及Cloudflare单文件检查通过，生产HTML约2.06 MB；20张桌面／触屏效果图已归档。原始结果及受测离线文件SHA-256见[validation.json](ward-feedback/validation.json)。
 
-复测入口：默认5196端口开发服务器运行后，执行`npm run build`及`TEST_ARTIFACTS=docs/ward-feedback node scripts/check_ward_feedback_browser.mjs`。
+复测入口：默认5196端口开发服务器运行后，执行`npm run build`及`TEST_ARTIFACTS=docs/ward-feedback node scripts/checks/spaces/ward/check_ward_feedback_browser.mjs`。

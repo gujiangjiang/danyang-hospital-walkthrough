@@ -4,7 +4,7 @@
 
 ## 排除原始 PDF
 
-三张原始 PDF 仍留在 GitHub 的 `blueprints/` 目录，供平面提取、校核与后续维护使用；Cloudflare 只发布 Vite 生成的 `dist/`。`vite.config.js` 关闭 Vite 的 `public/` 静态目录复制，构建后 `scripts/check_cloud_build.js` 会递归检查产物并在发现 PDF 时失败。因此原始 PDF 不会进入 Pages 上传目录或 Workers 静态资源包。
+三张原始 PDF 仍留在 GitHub 的 `blueprints/` 目录，供平面提取、校核与后续维护使用；Cloudflare 只发布 Vite 生成的 `dist/`。`vite.config.js` 关闭 Vite 的 `public/` 静态目录复制，构建后 `scripts/build/check-cloud-build.js` 会递归检查产物并在发现 PDF 时失败。因此原始 PDF 不会进入 Pages 上传目录或 Workers 静态资源包。
 
 ## Cloudflare Pages
 

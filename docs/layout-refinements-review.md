@@ -41,4 +41,4 @@
 
 两端分别完成八处相关场景的按需加载，逐对象核对坐标、朝向与实际外形边界，并跨层重访一层更衣室、二层示教室确认重建一致。直接打开生产离线单文件后，通过公开地图验证男更衣室、示教室、DSA南北值班室／更衣室及卫浴五处观察点的坐标和朝向，浏览器未记录脚本异常。
 
-专项入口：`node scripts/check_layout_refinements_browser.mjs`。机器结果与实际截图保存在[验证数据](layout-refinements/layout-refinements-validation.json)及同目录中；触屏检查属于浏览器设备仿真。
+专项入口：`node scripts/checks/spaces/sanitary/check_layout_refinements_browser.mjs`。机器结果与实际截图保存在[验证数据](layout-refinements/layout-refinements-validation.json)及同目录中；触屏检查属于浏览器设备仿真。

@@ -62,7 +62,7 @@
 node scripts/ceilings/collect_mounts.mjs
 python3 -m scripts.ceilings.layout
 python3 -m scripts.ceilings.check
-node scripts/check_ceiling_browser.mjs
+node scripts/checks/building/ceilings/check_ceiling_browser.mjs
 ```
 
 开发服务器供上述浏览器采集与专项使用。`collect_ceiling_mounts.mjs --check` 和 `layout_ceilings.py --check` 分别核对吊点和排布是否可重复生成。
@@ -87,8 +87,8 @@ node scripts/check_ceiling_browser.mjs
 python3 -m scripts.ceilings.check
 node scripts/ceilings/collect_mounts.mjs --check
 python3 -m scripts.ceilings.layout --check
-node scripts/check_ceiling_browser.mjs
-node scripts/check_ceiling_streaming_browser.mjs
+node scripts/checks/building/ceilings/check_ceiling_browser.mjs
+node scripts/checks/building/ceilings/check_ceiling_streaming_browser.mjs
 ```
 
 数值、覆盖范围及源码与离线文件摘要见[验证记录](ceiling-layout/validation.json)。触屏使用Mac Chrome仿真，不代表实体手机实测；本方案未进行照度、风量或净化等级的工程计算。

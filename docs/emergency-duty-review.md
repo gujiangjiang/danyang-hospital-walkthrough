@@ -47,7 +47,7 @@
 
 ```sh
 npm run build
-TEST_ARTIFACTS='<输出目录>' node scripts/check_furniture_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/browser/check_furniture_browser.mjs
 ```
 
 本地离线单文件为[dist/index.html](../dist/index.html)。桌面离线画面见[跨层返回值班室](emergency-duty/desktop-offline-revisit.webp)，触屏仿真见[四床布局](emergency-duty/mobile-entrance.webp)及[离线重访](emergency-duty/mobile-offline-revisit.webp)。触屏检查采用390×844、DPR 3的Chrome设备仿真。

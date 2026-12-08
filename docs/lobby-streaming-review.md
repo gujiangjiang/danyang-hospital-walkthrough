@@ -32,8 +32,8 @@
 ## 验证
 
 ```sh
-TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_streaming_browser.mjs
-TEST_OFFLINE=1 TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_streaming_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/spaces/public/check_lobby_streaming_browser.mjs
+TEST_OFFLINE=1 TEST_ARTIFACTS='<输出目录>' node scripts/checks/spaces/public/check_lobby_streaming_browser.mjs
 npm run build
 ```
 

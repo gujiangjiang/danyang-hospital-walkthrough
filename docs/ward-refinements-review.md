@@ -86,7 +86,7 @@ EICU（含隔离床）和恢复区使用吊臂提供供气、监护，取消整�
 
 ```sh
 npm run build
-WARD_CHECK=headwalls node scripts/check_ward_systems_browser.mjs
-WARD_CHECK=screens node scripts/check_ward_systems_browser.mjs
-WARD_CHECK=experience node scripts/check_ward_systems_browser.mjs
+WARD_CHECK=headwalls node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
+WARD_CHECK=screens node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
+WARD_CHECK=experience node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
 ```

@@ -1051,7 +1051,7 @@
 - 图纸、楼梯场景、家具净空、卫生间、输入状态、楼梯导航与单文件构建检查通过。
 - 使用本机 Google Chrome 158.0.8127.108 的独立临时配置验收真实键盘前进/后退和松键停止、真实鼠标悬停/左键拖拽/松键、移动视口触屏方向按钮及松手停止。
 - Chrome 场景验收覆盖全部 37 件卫生间洁具成功安装、三层楼 250 处标牌与六处消火栓防重叠、自动/手动开门、地图 CAD 切换、轿厢实际跨层、4–15F 锁定及离线单文件直接打开，无未捕获运行错误。
-- 新增 `scripts/check_browser.mjs`，通过 Chrome DevTools Protocol 复现上述验收，不复用用户日常浏览器配置；先启动 `npm run dev`，再运行 `node scripts/check_browser.mjs`（其他系统可设置 `CHROME_PATH`）。触屏为 Chrome 设备仿真，本次未使用实体手机。
+- 新增 `scripts/checks/browser/check_browser.mjs`，通过 Chrome DevTools Protocol 复现上述验收，不复用用户日常浏览器配置；先启动 `npm run dev`，再运行 `node scripts/checks/browser/check_browser.mjs`（其他系统可设置 `CHROME_PATH`）。触屏为 Chrome 设备仿真，本次未使用实体手机。
 
 ### 清创室器械柜
 
@@ -1104,7 +1104,7 @@
 
 ### 验收
 
-- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/check_clearance.mjs`、`scripts/check_navigation.mjs` 与 `npm run build` 全部通过；新增检查覆盖全部 67 个圆形池的墙/柱支撑以及清创室三件新设施的门口净空。
+- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/checks/spaces/placement/check_clearance.mjs`、`scripts/checks/runtime/check_navigation.mjs` 与 `npm run build` 全部通过；新增检查覆盖全部 67 个圆形池的墙/柱支撑以及清创室三件新设施的门口净空。
 - Chromium 场景复核清创室床、推车、到顶柜、围帘及洗手池支撑；开发审计确认清创室新增家具未被拒绝或移动，67 个圆形池均记录墙面/柱面固定方式。
 - 现有楼层门洞、门扇开启、楼梯和 Cloudflare 单文件产物检查均通过。iPhone Safari 的改动依据设备像素比上限与多重渲染通道问题实施；当前环境未连接实体 iPhone，仍建议发布后用目标机型实测帧率与细节。
 
@@ -1116,7 +1116,7 @@
 
 - 移动设备的当前地点框移至右下角，方向按键放在左下角；适配横竖屏及屏幕安全区，交互提示上移以免遮挡地点信息，桌面布局保持原样。
 - 清创室诊疗床改为横向布置，恢复从创伤科进入清创室的通道；对三层全部门洞及无扇门洞统一预留进出和门扇开启空间，以完整家具占地检查床尾、座椅、柜体及设备，固定预览家具同样避门并优先在原房间内就近调整。两处狭窄后侧诊疗隔间改用窄型检查床。
-- 新增 `node scripts/check_clearance.mjs`，覆盖旋转家具、门两侧净空、门扇开启和清创室床尾堵门回归；开发场景同时提供完整家具与低位附属设备的逐门检查数据。
+- 新增 `node scripts/checks/spaces/placement/check_clearance.mjs`，覆盖旋转家具、门两侧净空、门扇开启和清创室床尾堵门回归；开发场景同时提供完整家具与低位附属设备的逐门检查数据。
 - 对照建筑15主平面修正二层缓冲、水处理、清洗入口的“下2步”线迹及采样区“新增门洞”残留墙段：在原门垛净宽内贯通门前后误生成的高墙，保留原门位与邻墙；提取数据记录出处，并增加带行走半径的双向入口回归检查。
 
 ### 验收
@@ -1145,7 +1145,7 @@
 
 ### 验收
 
-- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/check_navigation.mjs` 与 `npm run build` 通过；312 个门洞与 6696 个楼梯移动采样通过检查。
+- `scripts/cad/checks/structure/plans.py`、`scripts/cad/checks/structure/scene.py`、`scripts/checks/runtime/check_navigation.mjs` 与 `npm run build` 通过；312 个门洞与 6696 个楼梯移动采样通过检查。
 - 浏览器复核急诊入口单行导视、CT/DR 操作台与整块玻璃、窗边报告工位及门牌清理；40 个观察点均可定位，两扇防护观察窗的 12 个视线采样点无遮挡。
 - 复测普通门靠近自动开启与按 `E` 开启、`M` 地图及 CAD 对照、JZ1 实际到达 2F（+4.500 m）和 3F（+9.000 m）并出梯；4–15F 的 12 个选层按钮保持锁定。
 - 直接打开 `dist/index.html` 可进入三维漫游，未请求外部网络资源，浏览器控制台无错误；Cloudflare 产物检查确认未包含图纸 PDF。

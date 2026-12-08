@@ -21,7 +21,7 @@
 
 ## 专项结果
 
-`node scripts/check_window_views_browser.mjs`在桌面及触屏仿真下分别通过：
+`node scripts/checks/building/openings/check_window_views_browser.mjs`在桌面及触屏仿真下分别通过：
 
 - 五间办公室共18张办公桌、18把办公椅、18台电脑、六个储物柜及一台打印机；整件家具网格在原房间边界内。
 - 八间值班房的11张床、八个衣柜、四套电脑桌及四个床边柜；入口至11张床旁均可达。
@@ -56,7 +56,7 @@
 
 ## 综合检查与离线交付
 
-`node scripts/check_streaming.mjs`已在桌面和触屏仿真下完整通过，每端分别完成：
+`node scripts/checks/runtime/check_streaming.mjs`已在桌面和触屏仿真下完整通过，每端分别完成：
 
 - 120次场景访问与资源重访、60处离线地图观察点跳转，控制状态在卸载重建后保留。
 - 六条楼梯路线，共6,728个行走采样；六组开门模式检查，共1,458个门口行走采样；两次电梯行程。

@@ -44,11 +44,11 @@
 ```sh
 python3 -m scripts.cad.checks.structure.lobby_cad
 python3 -m scripts.cad.checks.structure.columns
-TEST_ARTIFACTS='<输出目录>' node scripts/check_lobby_browser.mjs
-TEST_ARTIFACTS='<输出目录>' node scripts/check_furniture_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/spaces/public/check_lobby_browser.mjs
+TEST_ARTIFACTS='<输出目录>' node scripts/checks/browser/check_furniture_browser.mjs
 ```
 
-`scripts/check_furniture_grounding.mjs` 检查全层家具在合批前的实际最低点及工作台的连续承托；`scripts/check_lobby_details.mjs` 检查窗洞全厚度的双向通视、两侧柱面跨层接缝和风口暗腔。截图与最终验证记录随离线版本一并归档。
+`scripts/checks/spaces/placement/check_furniture_grounding.mjs` 检查全层家具在合批前的实际最低点及工作台的连续承托；`scripts/checks/spaces/public/check_lobby_details.mjs` 检查窗洞全厚度的双向通视、两侧柱面跨层接缝和风口暗腔。截图与最终验证记录随离线版本一并归档。
 
 全层实际摆放625处，其中549件落地家具／设备通过最低点检查，76件按墙挂、柱挂或吊装形式记录；29类公共落地模型和15条工作台底座／柜身侧向射线通过。底部检查允许圆形脚轮的有限边数带来的毫米级几何离地误差，最大允许8毫米；本轮补齐的底座与脚垫均接至楼层完成面。
 

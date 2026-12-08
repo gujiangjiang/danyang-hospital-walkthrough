@@ -2,7 +2,7 @@
 
 复核日期：2026-12-05。原文与坐标取自未经改写的建筑14–16主平面，处理结果来自实际三维场景的315条语义回归。此表包括真实功能名称、说明、门厅及庭院区域名、图号和分行名称；条目数不是封闭房间数。
 
-对应独立清单为[check_room_labels.mjs](../scripts/check_room_labels.mjs)，方法与实际问题见[全图复核](cad-full-audit.md)。原PDF中的文字保持可读。
+对应独立清单为[check_room_labels.mjs](../scripts/checks/wayfinding/check_room_labels.mjs)，方法与实际问题见[全图复核](cad-full-audit.md)。原PDF中的文字保持可读。
 
 ## 1F / 建筑14
 

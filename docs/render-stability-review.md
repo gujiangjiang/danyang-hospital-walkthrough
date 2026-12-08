@@ -28,7 +28,7 @@ Three.js r180 的 GTAO 及其降噪步骤使用最近邻深度值，却按未对
 
 ## 独立验证
 
-`scripts/check_render_stability_browser.mjs` 在桌面与触屏仿真中执行专项。GPU 覆盖检查已纳入脚本，失败会使整个专项退出。
+`scripts/checks/building/surfaces/check_render_stability_browser.mjs` 在桌面与触屏仿真中执行专项。GPU 覆盖检查已纳入脚本，失败会使整个专项退出。
 
 | 检查 | 范围与判定 |
 | --- | --- |
@@ -63,9 +63,9 @@ Three.js r180 的 GTAO 及其降噪步骤使用最近邻深度值，却按未对
 复现命令：启动开发预览并构建离线文件后，运行以下脚本。
 
 ```sh
-node scripts/check_render_stability_browser.mjs
-node scripts/check_photo_facade_browser.mjs
-node scripts/check_browser.mjs
+node scripts/checks/building/surfaces/check_render_stability_browser.mjs
+node scripts/checks/building/exterior/check_photo_facade_browser.mjs
+node scripts/checks/browser/check_browser.mjs
 ```
 
 ## 1.17.4 天井窗上墙与楼板饰带
@@ -86,7 +86,7 @@ node scripts/check_browser.mjs
 
 ### 专项验证
 
-`scripts/check_facade_flicker_browser.mjs` 只检查本次涉及的外立面交接、楼梯／门厅围护及离线加载。完整室内、设备交互、电梯和通行回归未重复执行。
+`scripts/checks/building/exterior/check_facade_flicker_browser.mjs` 只检查本次涉及的外立面交接、楼梯／门厅围护及离线加载。完整室内、设备交互、电梯和通行回归未重复执行。
 
 新增检查直接采样安装后的楼板饰带三角形，再沿法线发射短射线查找同一平面的外墙；GPU 检查将真实外墙与楼板分别绘为红、绿两色，在用户圈出的两处饰带内统计冲突和透空像素。旧版构建函数用于独立对照，两项检查都能检出原问题。
 
@@ -105,6 +105,6 @@ node scripts/check_browser.mjs
 复现命令：启动开发预览并完成生产构建后运行专项。仅检查离线文件时可追加 `--offline`，无需重跑已通过的几何与 GPU 项。
 
 ```sh
-node scripts/check_facade_flicker_browser.mjs
-node scripts/check_facade_flicker_browser.mjs --offline
+node scripts/checks/building/exterior/check_facade_flicker_browser.mjs
+node scripts/checks/building/exterior/check_facade_flicker_browser.mjs --offline
 ```

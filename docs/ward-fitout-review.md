@@ -69,7 +69,7 @@ B1和4–16F仍按项目阶段展示结构框架，尚未配置室内卫浴装�
 ```sh
 python3 -m scripts.cad.checks.spaces.ward_fitout_cad
 npm run build
-FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/check_ward_fitout_browser.mjs
+FITOUT_CHECK=all TEST_ARTIFACTS=/path/to/results node scripts/checks/spaces/ward/check_ward_fitout_browser.mjs
 ```
 
 ## 1.24.0 逐房复核

@@ -75,9 +75,9 @@ EICU隔离入口左侧是玻璃，右侧实墙垛仅376毫米宽，因此使用2
 
 ```sh
 npm run build
-WARD_CHECK=headwalls node scripts/check_ward_systems_browser.mjs
-WARD_CHECK=screens node scripts/check_ward_systems_browser.mjs
-WARD_CHECK=experience node scripts/check_ward_systems_browser.mjs
+WARD_CHECK=headwalls node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
+WARD_CHECK=screens node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
+WARD_CHECK=experience node scripts/checks/spaces/ward/check_ward_systems_browser.mjs
 ```
 
 默认不设置`WARD_CHECK`时执行上述全部病区专项。`TEST_ARTIFACTS`可指定截图和JSON输出目录。

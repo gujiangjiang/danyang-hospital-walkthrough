@@ -35,8 +35,8 @@
 ## 验证方法
 
 - `python3 scripts/cad/checks/glazing/eicu_glazing.py` 独立读取建筑16原始框线，核对完整框厚、转角、库房和南隔墙的实体属性，以及三处原门洞。
-- `scripts/check_surfaces.mjs` 在实际合批场景中，从两面、三个高度检查治疗室玻璃和完整厚度，复核900 mm窗台与框线、库房两面的连续白墙、玻璃碰撞，以及三处门的自动/手动开启和通行。
-- `node scripts/check_browser.mjs` 在Chrome桌面、触屏仿真和离线单文件中执行完整回归，包含CAD地图、普通门、电梯实际跨层及4–15F锁定。
+- `scripts/checks/building/surfaces/check_surfaces.mjs` 在实际合批场景中，从两面、三个高度检查治疗室玻璃和完整厚度，复核900 mm窗台与框线、库房两面的连续白墙、玻璃碰撞，以及三处门的自动/手动开启和通行。
+- `node scripts/checks/browser/check_browser.mjs` 在Chrome桌面、触屏仿真和离线单文件中执行完整回归，包含CAD地图、普通门、电梯实际跨层及4–15F锁定。
 
 独立PDF检查通过152处原图框线采样、9条完整厚度截面及3处门洞；旧数据会在治疗室北框检查失败。实际场景单次检查通过54条双向玻璃视线、36处窗台与框面、24处库房白墙、9处玻璃碰撞及126次门口通行采样。
 

@@ -86,7 +86,7 @@
 
 ![二层分组房间目录](care-spaces/rooms-desktop-directory-2f.jpg)
 
-细部机位集中保存在[审阅脚本](../scripts/review-viewpoints.mjs)。正式离线文件只含房间目录：从手术室或DSA房间进入后步行至墙内面板，仍可操作灯光与计时。离线验收通过真实键盘移动和小地图位置反馈走到检查位置，未向生产文件加入开发场景接口。
+细部机位集中保存在[审阅脚本](../scripts/checks/shared/review-viewpoints.mjs)。正式离线文件只含房间目录：从手术室或DSA房间进入后步行至墙内面板，仍可操作灯光与计时。离线验收通过真实键盘移动和小地图位置反馈走到检查位置，未向生产文件加入开发场景接口。
 
 ## 原图与保护范围
 
@@ -116,7 +116,7 @@
 
 其余同位对照：[天井北侧](care-spaces/court-north-1f-after.jpg)、[二层东侧](care-spaces/court-east-2f-after.jpg)、[天井斜窗](care-spaces/court-diagonal-3f-after.jpg)、[东南斜窗](care-spaces/southeast-2f-after.jpg)、[DSA观察窗](care-spaces/dsa-observation-2f-after.jpg)。原图接缝裁图：[1F固定屏](care-spaces/cad-glazing-1f-joint.png)、[2F注射间](care-spaces/cad-glazing-2f-joint.png)、[3F柱边](care-spaces/cad-glazing-3f-joint.png)、[3F斜窗](care-spaces/cad-glazing-diagonal.png)、[3F北侧防火窗](care-spaces/cad-glazing-north-fire.png)。
 
-[实际网格专项](../scripts/check_window_assemblies.mjs)检查168组总成、1,008条双向光学射线、6,048条四边封边射线、834条洞口返口射线、180处窗下墙／上槛／台板厚度、600条短接缝射线及164处行走碰撞。另对166段窗的332个完整端面核对CAD墙柱、相邻门窗与接件，最大未覆盖距离5毫米，处于现有框宽覆盖范围；临时加入第二片相隔玻璃时，新检查能拒绝该错误。原7,272条残墙视线继续使用独立原墙柱交接清单。
+[实际网格专项](../scripts/checks/building/openings/check_window_assemblies.mjs)检查168组总成、1,008条双向光学射线、6,048条四边封边射线、834条洞口返口射线、180处窗下墙／上槛／台板厚度、600条短接缝射线及164处行走碰撞。另对166段窗的332个完整端面核对CAD墙柱、相邻门窗与接件，最大未覆盖距离5毫米，处于现有框宽覆盖范围；临时加入第二片相隔玻璃时，新检查能拒绝该错误。原7,272条残墙视线继续使用独立原墙柱交接清单。
 
 天井西侧的三条未填充收口轮廓曾被拉成整高墙，向走廊突出102毫米并遮住邻窗约698毫米，现按原窗洞与柱面的齐平关系移除附加实体，并从旧遮挡豁免中删除。[窗柱齐平复核](courtyard-flush-review.md)记录全166段窗的平行墙面检查、36条实际齐平面及594条窗端射线，以及三层严格同位前后图。原图真实隔墙、井墙和射线封堵保留。
 
