@@ -5,8 +5,8 @@ const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI;
 // (建筑14–16 WALL1579/1642/32391, WALL2556/2595, WALL2551/2590).
 // LT3 stays opposite the stair exit; an open passage leaf may temporarily cover it.
 // DT1/2 and DT3/4 face opposite sides of the patient lift hall: each bank needs
-// its own board on the solid pier between its doors. LT1 has no north exit
-// on 2/3F; use the landing's north inner wall, not the lab/ward corridor wall.
+// its own board on the solid pier between its doors. LT1 uses the solid
+// western FMZ1423 exit wall, with the round floor marker over the actual door.
 export const FLOOR_INDEX_LAYOUTS = {
   1: [
     { id: 'emergency-lifts', at: [9.845, 10.89], yaw: W, location: '急诊电梯厅', serves: ['JZ1', 'JZ2'] },
@@ -15,7 +15,7 @@ export const FLOOR_INDEX_LAYOUTS = {
     { id: 'service-lift', at: [12.86, 5.415], yaw: N, width: .68, location: '污物电梯厅', serves: ['DT5'] },
     { id: 'service-stair', at: [10.3162, 1.365], yaw: E, location: 'LT2 楼梯间', serves: ['LT2'] },
     { id: 'stair-west', at: [11.815, 31.70], yaw: E, location: 'LT3 楼梯出口', serves: ['LT3'] },
-    { id: 'stair-east', at: [48.264, 5.815], yaw: 0, location: 'LT1 楼梯出口', serves: ['LT1'] },
+    { id: 'stair-east', at: [45.745, 10.85], yaw: E, location: 'LT1 楼梯出口', serves: ['LT1'] },
   ],
   2: [
     { id: 'emergency-lifts', at: [9.797, 10.89], yaw: W, location: '急诊电梯厅', serves: ['JZ1', 'JZ2'] },
@@ -24,7 +24,7 @@ export const FLOOR_INDEX_LAYOUTS = {
     { id: 'service-lift', at: [12.86, 5.415], yaw: N, width: .68, location: '污物电梯厅', serves: ['DT5'] },
     { id: 'service-stair', at: [10.3162, 1.365], yaw: E, location: 'LT2 楼梯间', serves: ['LT2'] },
     { id: 'stair-west', at: [11.815, 31.7245], yaw: E, location: 'LT3 楼梯出口', serves: ['LT3'] },
-    { id: 'stair-east', at: [48.25, 8.275], yaw: 0, location: 'LT1 楼梯间', serves: ['LT1'] },
+    { id: 'stair-east', at: [45.745, 10.85], yaw: E, location: 'LT1 楼梯出口', serves: ['LT1'] },
   ],
   3: [
     { id: 'emergency-lifts', at: [9.845, 10.89], yaw: W, location: '急诊电梯厅', serves: ['JZ1', 'JZ2'] },
@@ -33,6 +33,6 @@ export const FLOOR_INDEX_LAYOUTS = {
     { id: 'service-lift', at: [12.86, 5.415], yaw: N, width: .68, location: '污物电梯厅', serves: ['DT5'] },
     { id: 'service-stair', at: [10.3162, 1.365], yaw: E, location: 'LT2 楼梯间', serves: ['LT2'] },
     { id: 'stair-west', at: [11.815, 31.7245], yaw: E, location: 'LT3 楼梯出口', serves: ['LT3'] },
-    { id: 'stair-east', at: [48.25, 8.275], yaw: 0, location: 'LT1 楼梯间', serves: ['LT1'] },
+    { id: 'stair-east', at: [45.745, 10.85], yaw: E, location: 'LT1 楼梯出口', serves: ['LT1'] },
   ],
 };

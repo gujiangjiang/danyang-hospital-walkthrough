@@ -27,6 +27,21 @@ for index, pdf in enumerate(sorted((ROOT / 'blueprints').glob('*.pdf'))):
     # horizontal guard strokes meet it. The navigation enclosure starts 41 mm
     # inside this wall; it must not define the guard removal's masonry cut.
     wall = shape('walls')
+    # LT1 FMZ1423 exit: the long inner CAD face starts 118.5 mm before
+    # the outer face's T junction. Both the short jamb and long wall are flush.
+    for z in [9.70 + i * .025 for i in range(81)]:
+        assert source.distance(Point(45.7199, z)) < .002, (floor['id'], 'LT1 exit CAD face missing', z)
+        assert wall.covers(Point(45.714, z)), (floor['id'], 'LT1 exit wall has a false notch', z)
+    west_exit = next(d for d in floor['doors'] if 'FMZ1423' in d.get('evidence', [])
+                     and abs(d['a'][0] - 45.599) < .003)
+    assert wall.intersection(LineString([west_exit['a'], west_exit['b']]).buffer(.001)).area < .0001, (
+        floor['id'], 'LT1 exit opening must remain clear')
+    # Compare the same doorway-wall family at LT3; retain its actual floor
+    # offsets and the narrow southern jamb rather than imposing an LT1 repair.
+    lt3_face = 14.4905 if floor['id'] == 1 else 14.300
+    for z in [29.90 + i * .025 for i in range(21)] + [32.50 if floor['id'] == 1 else 32.548]:
+        assert source.distance(Point(lt3_face, z)) < .003, (floor['id'], 'LT3 exit CAD face missing', z)
+        assert wall.covers(Point(lt3_face - .006, z)), (floor['id'], 'LT3 exit wall has a notch', z)
     for z in [.20 + i * .025 for i in range(93)]:
         original = Point(10.2912, z)
         # 建筑14内面在栏杆符号接点留100mm线迹间断，外侧墙线连续；

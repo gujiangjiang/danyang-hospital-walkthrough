@@ -35,10 +35,10 @@ for (const mobile of [false, true]) {
           for (const stair of stairs) {
             const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(stair.id));
             if (assigned.length !== 1) throw new Error(stair.id + '楼梯索引缺失或重复');
-            if (stair.id === 'LT1' && world.floor.id > 1) {
+            if (stair.id === 'LT1') {
               const [x, z] = assigned[0].userData.floorIndex.at;
-              if (x < stair.bounds[0] || x > stair.start || z < 8.25 || z > 8.30)
-                throw new Error('LT1索引应设在平台北侧内墙，不能借用检验或病区走廊外墙');
+              if (Math.abs(x - 45.745) > .002 || z < 10.1 || z > 11.3)
+                throw new Error('LT1索引应设在FMZ1423出口旁的西内墙');
             }
             result.stairCoverage++;
           }

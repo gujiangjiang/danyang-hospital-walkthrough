@@ -9,11 +9,13 @@ import { floorMarker } from '../../models/signage/floor-marker.js';
 import { stairDirection } from '../../models/signage/stair-direction.js';
 
 export function stairDoors(stair, floor) {
-  const [a, b, , d] = stair.bounds;
+  // LT1's actual FMZ1423 exit is in the western approach, outside the
+  // conservative flight enclosure. Include it before choosing a wall fallback.
+  const [a, b, c, d] = stair.exitBounds || [stair.bounds[0] - .36, stair.bounds[1] - .20,
+    stair.start, stair.bounds[3] + .20];
   return floor.doors.filter(door => {
     const edge = span(door.a, door.b);
-    return door.type === 'fire' && edge.x > a - .36 && edge.x < stair.start
-      && edge.z > b - .20 && edge.z < d + .20;
+    return door.type === 'fire' && edge.x > a && edge.x < c && edge.z > b && edge.z < d;
   });
 }
 

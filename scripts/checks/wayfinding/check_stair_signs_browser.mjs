@@ -6,7 +6,8 @@ try {
   await browser.navigate(new URL('?scene=full', process.env.TEST_URL || 'http://127.0.0.1:5196/').href);
   const result = await browser.evaluate(`(async () => {
     const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
-    const result = { markers: 0, halfLandings: 0, printedFaces: 0, backingRays: 0 };
+    const { floorElevation } = await import('/src/data/floor-levels.js');
+    const result = { markers: 0, halfLandings: 0, printedFaces: 0, backingRays: 0, lt1Exits: 0 };
     h.scene.updateMatrixWorld(true);
     h.staircases.group.traverse(board => {
       const data = board.userData.floorMarker || board.userData.stairDirection;
@@ -26,15 +27,22 @@ try {
       }
       if (board.userData.floorMarker) {
         if (data.label !== (data.floor === 0 ? 'B1' : data.floor + 'F')) throw new Error('楼层牌层数错误');
-        if (data.door && board.position.y - (data.floor - 1) * 4.5 - .26 < 2.4)
+        if (data.door && board.position.y - floorElevation(data.floor) - .26 < 2.4)
           throw new Error('楼层牌侵入门扇范围');
+        if (data.stair === 'LT1' && data.floor >= 1 && data.floor <= 3) {
+          if (!data.door) throw new Error('LT1楼层圆牌必须安装于实际出口门上方');
+          if (Math.hypot(board.position.x - data.door[0], board.position.z - data.door[1]) > .16)
+            throw new Error('LT1楼层圆牌偏离出口门中心');
+          if (Math.abs(data.door[0] - 45.599) < .003) result.lt1Exits++;
+        }
         result.markers++;
       } else {
         if (data.upperFloor !== data.lowerFloor + 1) throw new Error('半平台楼层顺序错误');
         result.halfLandings++;
       }
     });
-    if (result.markers !== 39 || result.halfLandings !== 35) throw new Error('楼层标识覆盖不足：' + JSON.stringify(result));
+    if (result.markers !== 40 || result.halfLandings !== 35 || result.lt1Exits !== 3)
+      throw new Error('楼层标识覆盖不足：' + JSON.stringify(result));
     return result;
   })()`);
   assert.deepEqual(browser.errors, []);

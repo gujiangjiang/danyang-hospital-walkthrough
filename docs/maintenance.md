@@ -37,7 +37,7 @@ python3 -m scripts.cad.checks.structure.plans
 - `floor_plans` 默认读取 `blueprints/` 并写入 `src/data/generated/plan-data.json`；可指定 `--pdf-dir` 和 `--output`，先在临时文件中对比差异。
 - `python3 -m scripts.cad.extract.ward_structure --pdf-dir '<2019 初版图目录>'` 生成 B1 与 4–16F 框架；`--podium-only` 仅用当前低层数据更新裙房衔接。依据见[住院楼框架复核](ward-structure-review.md)。
 - 手工维护的楼梯井、标高衔接及锁定门配置见 [`src/data/config/stairs.json`](../src/data/config/stairs.json)。专项校核按主题在 [`scripts/cad/checks/`](../scripts/cad/checks/) 查找。
-- LT2平台西墙与外门接头的原图依据及局部提取修正见[楼梯平台墙面复核](stair-landing-walls-review.md)。中央栏杆的去墙范围须止于实际墙面之后，不能直接使用保守导航井口边界。
+- LT1出口门垛、LT2平台西墙与外门接头的原图依据及局部提取修正见[楼梯平台墙面复核](stair-landing-walls-review.md)。中央栏杆的去墙范围须止于实际墙面之后，不能直接使用保守导航井口边界；导视门位还须包含实际出口通道。
 
 ## 生成和核对吊顶
 

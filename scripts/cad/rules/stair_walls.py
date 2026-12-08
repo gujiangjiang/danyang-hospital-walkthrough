@@ -1,4 +1,4 @@
-"""Finish LT2's measured landing wall after global room/precision extraction."""
+"""Finish measured stair landing/exit walls after room/precision extraction."""
 
 from shapely import union_all
 from shapely.geometry import Polygon, box
@@ -12,7 +12,12 @@ def restore_stair_landing_walls(floor):
     # 比实墙内面保守41mm，不能把该余量当作中央栏杆的去墙范围。
     # Match the installed 2 mm wall grid, including the final door jamb face.
     patches = [box(10.250, 1.240, 10.290, 1.450),
-               box(10.110, 2.600, 10.290, 2.790)]
+               box(10.110, 2.600, 10.290, 2.790),
+               # LT1西出口FMZ1423：建筑14 WALL1355/1476、建筑15
+               # WALL2383/2461、建筑16 WALL4134/2437。内墙面x=45.7199
+               # 从门垛连续到z=11.7094；内外线端点相差118.5mm，按较短
+               # 平行线截墙会在z=9.8213–9.9398留下整高假豁口。
+               box(45.479, 9.699, 45.720, 11.712)]
     if floor['id'] == 1:
         # 建筑14 WALL3486：西墙与北外墙的237mm厚转角。
         patches.append(box(10.110, -.120, 10.290, .120))

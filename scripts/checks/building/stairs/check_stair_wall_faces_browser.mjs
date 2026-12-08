@@ -12,12 +12,28 @@ for (const mobile of [false, true]) {
         const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
         const stairs = (await import('/src/data/config/stairs.json')).default;
         const { checkFlightWallJoints } = await import('/scripts/checks/building/stairs/check_stair_details.mjs');
-        const result = { flatWallRays: 0, cornerRays: 0, flightJoints: 0 };
+        const result = { flatWallRays: 0, exitWallRays: 0, cornerRays: 0, flightJoints: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 11.1, 1.1, 10.29, 1.35, 0, .3);
-          h.scene.updateMatrixWorld(true);
+           h.scene.updateMatrixWorld(true);
+          // Start behind wall-mounted boards, testing the actual masonry face.
+          for (const z of Array.from({ length: 81 }, (_, i) => 9.70 + i * .025)) for (const y of [.15, .55, 1.6, 2.5, 3.1, 4.2]) {
+            const hit = new T.Raycaster(new T.Vector3(45.730, world.floor.y + y, z), new T.Vector3(-1, 0, 0), 0, .3)
+              .intersectObject(world.group, true)[0];
+            if (!hit || Math.abs(hit.point.x - 45.720) > .003 || Math.abs(hit.face.normal.x) < .999)
+              throw new Error(world.floor.id+'F LT1出口墙豁口：'+JSON.stringify({z,y,at:hit?.point.toArray()}));
+            result.exitWallRays++;
+          }
+          const lt3Face = world.floor.id === 1 ? 14.491 : 14.300;
+          for (const z of [...Array.from({ length: 21 }, (_, i) => 29.90 + i * .025), world.floor.id === 1 ? 32.50 : 32.548]) for (const y of [.55, 1.6, 2.5, 3.1, 4.2]) {
+            const hit = new T.Raycaster(new T.Vector3(lt3Face + .01, world.floor.y + y, z), new T.Vector3(-1, 0, 0), 0, .3)
+              .intersectObject(world.group, true)[0];
+            if (!hit || Math.abs(hit.point.x - lt3Face) > .003)
+              throw new Error(world.floor.id+'F LT3出口墙接头不连续：'+JSON.stringify({z,y,at:hit?.point.toArray()}));
+            result.exitWallRays++;
+          }
           for (const z of Array.from({ length: 93 }, (_, i) => .20 + i * .025)) for (const y of [.55, 1.6, 2.5, 3.1, 4.2]) {
-            const hit = new T.Raycaster(new T.Vector3(10.8, world.floor.y + y, z), new T.Vector3(-1, 0, 0), 0, .7)
+            const hit = new T.Raycaster(new T.Vector3(10.300, world.floor.y + y, z), new T.Vector3(-1, 0, 0), 0, .3)
               .intersectObject(world.group, true)[0];
             if (!hit || Math.abs(hit.point.x - 10.290) > .003 || Math.abs(hit.face.normal.x) < .999)
               throw new Error(world.floor.id+'F LT2西墙凹槽或缺口：'+JSON.stringify({z,y,at:hit?.point.toArray()}));
