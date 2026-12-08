@@ -14,7 +14,7 @@
 | --- | --- |
 | B1 | 地下层框架与交通核，指定电梯可达 |
 | 1F | 急救大厅、预检分诊、诊室、药房、CT／DR、抢救大厅和住院部门厅 |
-| 2F | 成人及儿童输液、检验采样、急诊手术室、DSA 和医护用房 |
+| 2F | 成人及儿童输液、隔离用房、雾化台、检验采样、急诊手术室、DSA 和医护用房 |
 | 3F | 急诊病房、留观、护士站和 EICU |
 | 4–16F | 住院楼外立面和结构框架，可在楼层地图中切换查看 |
 
@@ -37,6 +37,46 @@ npm run dev
 ```
 
 打开 <http://127.0.0.1:5196/>。运行 `npm run build` 可生成离线交付文件 `dist/index.html`。
+
+## 项目目录树
+
+```text
+GPT3D/
+├── blueprints/                 # 建筑 14–16 原始 CAD 图纸（PDF）
+├── dist/
+│   └── index.html              # 可下载离线漫游的单文件产物
+├── docs/                       # 开发维护、图纸复核与导视资料
+├── scripts/
+│   ├── build/                  # 产物检查
+│   ├── cad/                    # 图纸提取与核对
+│   ├── ceilings/               # 吊点采集、吊顶排布与验收
+│   ├── checks/                 # 场景、浏览器与漫游回归
+│   └── shared/                 # 脚本共用路径配置
+├── src/
+│   ├── main.js                 # 前端入口
+│   ├── app/                    # 漫游启动与场景状态
+│   ├── assets/                 # 项目静态资源
+│   ├── building/               # 墙柱、门窗、楼梯、吊顶和外立面
+│   ├── data/                   # 楼层定义和地图观察点
+│   │   ├── config/             # 手工核对的楼梯几何
+│   │   └── generated/          # 平面、塔楼与吊顶生成数据
+│   ├── interaction/            # 行走、开门、电梯和设备交互
+│   ├── models/                 # 家具、医用设备、灯具和标牌模型
+│   ├── render/                 # 材质、纹理、灯光与渲染
+│   ├── scene/                  # 楼层装配、净空碰撞和按需加载
+│   ├── spaces/                 # 各科室陈设布置与导视
+│   └── ui/                     # 操作界面、地图和中英文文案
+├── index.html                  # 开发页面入口
+├── package.json                # 项目依赖与命令
+├── package-lock.json
+├── vite.config.js              # 开发与单文件构建配置
+├── worker.js                   # Cloudflare Worker 入口
+├── wrangler.jsonc              # Worker 配置
+├── wrangler.pages.jsonc        # Pages 配置
+├── AGENTS.md                   # 项目协作约定
+├── changelog.md                # 版本变更记录
+└── README.md
+```
 
 ## 项目资料
 
