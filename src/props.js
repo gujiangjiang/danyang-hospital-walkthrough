@@ -9,7 +9,8 @@ import { seatedToilet } from './seated-toilet.js';
 export { seatedToilet };
 import { scrubStation } from './scrub-stations.js';
 import { criticalCareBed } from './critical-care-bed.js';
-import { finishEquipment } from './clinical-models.js';
+import { component, finishEquipment, link } from './clinical-models.js';
+import { ventilator } from './surgical-equipment.js';
 import { finish } from './finishes.js';
 import { WeakCache } from './resources.js';
 
@@ -955,7 +956,7 @@ export function ceilingArm({ length = 1.6, monitor = true } = {}) {
   return g;
 }
 
-export function resuscitationPendant(ceiling, bedNumber) {
+export function resuscitationPendant(ceiling, bedNumber, { withVentilator = false } = {}) {
   const g = new THREE.Group();
   g.name = `抢救床 ${bedNumber} · 吊塔与心电监护`;
   g.userData.ceilingAttachment = 'medical';
@@ -998,6 +999,17 @@ export function resuscitationPendant(ceiling, bedNumber) {
   put(g, box(.102, .044, .012, MAT.ledGreen), towerX - .019, 1.335, beamZ + .233);
   const canister = put(g, cyl(.054, .155, MAT.plasticGrey, 16), -.62, 1.59, beamZ + .03);
   put(g, cyl(.058, .025, MAT.blueAccent, 16), canister.position.x, 1.675, canister.position.z);
+  if (withVentilator) {
+    // Suspend the tray between the IV pole and the monitor, over the bed head.
+    const trayX = -.28, trayY = 1.50, trayZ = beamZ + .14, scale = .84;
+    const mount = new THREE.Group(), drop = [trayX, trayY - .035, beamZ - .055];
+    link(mount, [trayX, beamY - .085, drop[2]], drop, .075, .074, MAT.plasticWhite);
+    link(mount, drop, [trayX, drop[1], trayZ + .015], .066, .082, MAT.aluminium);
+    g.add(component(mount, '呼吸机托架'));
+    const breathing = ventilator({ mount: 'arm' });
+    breathing.scale.setScalar(scale);
+    put(g, finishEquipment(breathing), trayX, trayY - .98 * scale, trayZ - .05 * scale);
+  }
   return g;
 }
 

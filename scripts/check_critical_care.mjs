@@ -139,7 +139,7 @@ export function checkRoomDirectory(h) {
 export function checkCriticalHeadPanels(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const result = { beds: 0, legacyPanels: 0, eicuBridges: 0, resuscitationPendants: 0,
-    suspensionRays: 0, monitorSupports: 0, eicuVentilators: 0, ventilatorScreenRays: 0 };
+    suspensionRays: 0, monitorSupports: 0, eicuVentilators: 0, resuscitationVentilators: 0, ventilatorScreenRays: 0 };
   h.scene.updateMatrixWorld(true);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   const checkVentilator = (device, pendant, world) => {
@@ -179,6 +179,7 @@ export function checkCriticalHeadPanels(h, THREE) {
     }
     for (const pendant of pendants) {
       const mounts = [];
+      const devices = pendant.getObjectsByProperty('name', '呼吸机');
       pendant.traverse(o => { if (o.userData.eicuSuspension) mounts.push(o); });
       for (const mount of mounts) {
         const box = new THREE.Box3().setFromObject(mount);
@@ -192,7 +193,6 @@ export function checkCriticalHeadPanels(h, THREE) {
         const monitor = pendant.getObjectByName('监护终端与屏幕后承托臂');
         assert(monitor && !new THREE.Box3().setFromObject(monitor).isEmpty(), 'EICU监护屏须保留承托臂');
         result.monitorSupports++;
-        const devices = pendant.getObjectsByProperty('name', '呼吸机');
         assert(devices.length === 1 && devices[0].parent.userData.eicuTerminal
           && devices[0].parent.getObjectByName('负压吸引瓶与连接管'), 'EICU吊梁供气侧须配置一台呼吸机并保留吸引瓶');
         checkVentilator(devices[0], pendant, world);
@@ -204,11 +204,17 @@ export function checkCriticalHeadPanels(h, THREE) {
           && hits.some(hit => hit.point.y < world.floor.y + world.floor.ceiling - .01),
           '抢救供气吊塔须保留悬挂座与实际吊顶承托');
         result.suspensionRays++; result.resuscitationPendants++;
+        if (world.floor.id === 1) {
+          assert(devices.length === 1 && devices[0].parent === pendant, '一楼抢救床须在吊塔上安装一台呼吸机');
+          checkVentilator(devices[0], pendant, world);
+          result.resuscitationVentilators++;
+        } else assert(devices.length === 0, '其他楼层的抢救吊塔应沿用原配置');
       }
     }
     result.legacyPanels += panels.length;
   }
   assert(result.legacyPanels === 5 && result.eicuBridges === 7 && result.resuscitationPendants === 19,
     '墙挂面板或供气吊塔配置异常：' + JSON.stringify(result));
+  assert(result.eicuVentilators === 7 && result.resuscitationVentilators === 16, 'EICU及一楼抢救区呼吸机须逐床配齐');
   return result;
 }

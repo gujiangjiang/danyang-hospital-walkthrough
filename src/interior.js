@@ -567,7 +567,7 @@ function showcase(rig, floor, taskPanels) {
      }
     exhibit('CT 扫描机', '一层 / 急诊医技', 'SOMATOM Force 机架、78 厘米扫描孔和升降检查床沿原图轴线布置。床侧为吊装双筒造影剂注射器，控制终端设在防护观察窗后的 CT 工位。', 25.70, 3.97);
     exhibit('DR 数字化摄影', '一层 / 急诊医技', '吊轨上的伸缩球管与摄影床对准，床头配置立式平板探测器。房间西北侧停靠一台备用移动 DR。', 35.90, 3.60);
-    exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊臂塔、医用气体接口与心电监护屏，室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
+    exhibit('抢救与床旁监护', '一层 / 急诊急救', '各床位配独立吊塔，集成呼吸机、心电监护屏和医用气体接口。室内按原图保留床位方向和医护工作台。', 22.68, 26.21);
   } else if (floor.id === 2) {
      banner(40.76, 6.90, -TURN, 2.05, '急诊检验 · 检验大厅', 'EMERGENCY LABORATORY', 'arrow-up', 'z',
        { title: '采样 · 急诊电梯', sub: 'SAMPLING / LIFTS', arrow: 'arrow-up' });
@@ -951,7 +951,7 @@ export function furnishingRig(group, floor, collision, signs, defer = null) {
       // Critical-care beds already receive gas and power from this ceiling
       // pendant. The old extra panel had no backing at freestanding beds.
       const number = String(resusNumber).padStart(2, '0');
-      const pendant = prop.resuscitationPendant(floor.ceiling, number);
+      const pendant = prop.resuscitationPendant(floor.ceiling, number, { withVentilator: floor.id === 1 });
       // An optional local yaw allows the bed and pendant to be adjusted
       // independently; verify their final world directions, not local angles.
       pendant.rotation.y = pendantYaw;
