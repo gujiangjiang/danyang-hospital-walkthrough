@@ -8,6 +8,10 @@ export function checkRecoveryRoom(h, THREE, inPolygon) {
   group.traverse(o => {
     if (o.userData.recovery) furniture.push(o);
     if (o.name === '谈话间 · 圆凳') stools.push(o);
+    if (o.userData.bedsideCabinet) {
+      const { x, z } = o.getWorldPosition(new THREE.Vector3());
+      assert(!inPolygon(room.poly, x, z), '恢复区用吊臂下层置物台，不应放床头柜');
+    }
     if (o.userData.ceilingAttachment === 'curtain') {
       const { x, z } = o.getWorldPosition(new THREE.Vector3());
       assert(!inPolygon(room.poly, x, z), '恢复区输液轨不能附带隔帘');

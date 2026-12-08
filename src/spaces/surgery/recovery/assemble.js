@@ -2,7 +2,6 @@ import { clinicalCollision } from '../../../scene/spatial/mesh-collision.js';
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { recoveryPendant } from '../../../models/equipment/medical/suspended/recovery-pendant.js';
 import { hospitalBed } from '../../../models/equipment/medical/beds/hospital-bed.js';
-import { bedsideCabinet } from '../../ward/bedside-cabinet.js';
 import { ceilingIvTrack } from '../../../models/equipment/medical/infusion/ceiling-iv-track.js';
 
 function recovery(rig, floor) {
@@ -15,11 +14,6 @@ function recovery(rig, floor) {
     bed.name = `恢复区 · ${number}床`;
     bed.userData.recovery = { role: 'bed', number };
     if (!rig.place(bed, x, z, Math.PI, [1.03, 2.14])) throw new Error('恢复床侵入原墙或门洞：' + number);
-    const bedside = bedsideCabinet();
-    bedside.scale.set(.86, 1, .90); // Compact footprint beside the original recovery beds/column.
-    bedside.name = `恢复区 · ${number}床床头柜`;
-    bedside.userData.recovery = { role: 'bedside', number };
-    if (!rig.place(bedside, x - .73, 38.95, Math.PI, [.38, .42])) throw new Error('恢复区床头柜无法安装：' + number);
     const pendant = recoveryPendant(floor.ceiling, number);
     rig.place(pendant, x, z, Math.PI);
     clinicalCollision(rig.collision, pendant);
