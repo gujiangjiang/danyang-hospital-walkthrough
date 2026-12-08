@@ -14,7 +14,7 @@ import { onObject } from '../../scene/placement/mount-object.js';
 import { TURN } from '../../scene/spatial/headings.js';
 
 export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
-  { icu = false, resusNumber = null, pendantYaw = 0, wardInfo = null } = {}) {
+  { icu = false, resusNumber = null, pendantYaw = 0, beamForward = 0, wardInfo = null } = {}) {
   const { group, collision, place } = rig;
   const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(hospitalBed())) : hospitalBed({ icu });
   item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
@@ -49,12 +49,11 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     onObject(setup, panel, 0, 0,
       mount.distance < 1.6 ? -mount.distance + .025 : head);
   }
-  const hallPendant = floor.id === 1 && resusNumber !== null;
   if (resusNumber !== null) {
     // Critical-care beds already receive gas and power from this ceiling
     // pendant. The old extra panel had no backing at freestanding beds.
     const number = String(resusNumber).padStart(2, '0');
-    const pendant = resuscitationPendant(floor.ceiling, number, { dualBranches: hallPendant });
+    const pendant = resuscitationPendant(floor.ceiling, number, { beamForward });
     // An optional local yaw allows the bed and pendant to be adjusted
     // independently; verify their final world directions, not local angles.
     pendant.rotation.y = pendantYaw;
@@ -65,7 +64,7 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     onObject(group, pendant, x, 0, z, yaw); clinicalCollision(collision, pendant);
   }
   onObject(group, setup, x, 0, z, yaw);
-  if (hallPendant) clinicalCollision(collision, setup);
+  if (resusNumber !== null) clinicalCollision(collision, setup);
   onObject(setup, curtainTrack(2.0, { y: floor.ceiling - .12, bottom: .12, retracted: icu ? .69 : .54 }), -.65, 0, 0, TURN);
   if (!icu && !wardInfo && resusNumber === null) mountBedsideCabinet(rig, floor, item);
   return true;

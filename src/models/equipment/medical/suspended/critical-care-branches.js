@@ -11,19 +11,29 @@ import { ventilator } from '../surgery/ventilator.js';
 
 const COLUMN_DEPTH = .196;
 const TRAY_Z = .257;
+const RIGHT_BOTTOM = 1.06;
+const RIGHT_IV_TOP = 2.30;
+const IV_CAP_HEIGHT = .030;
 const LEFT = { side: -1, top: 2.06, columnX: 0, width: .222, supports: [-.072, .072] };
 const RIGHT = { side: 1, top: 2.18, columnX: .145, width: .158, supports: [-.170, .145] };
 
 // Branches are oriented as seen from the foot of the bed (+Z).
 export function addCriticalCareBranches(beam, beamBottom, beamZ, leftX, rightX) {
+  // Under the lower 2F/3F resuscitation beams, keep the hooks clear while
+  // preserving the clearance under the bottom platforms and above the bed.
+  const tallest = RIGHT_IV_TOP + IV_CAP_HEIGHT / 2;
+  const scale = Math.min(1, (beamBottom - .035 - RIGHT_BOTTOM) / (tallest - RIGHT_BOTTOM));
+  const offsetY = RIGHT_BOTTOM * (1 - scale);
+  const beamLocalY = (beamBottom - offsetY) / scale;
   for (const [config, x] of [[LEFT, leftX], [RIGHT, rightX]]) {
     const branch = reusableModel(`critical-care-branch:${config.side}`, () => buildBranch(config));
-    const joint = new THREE.Group(), top = config.top, height = beamBottom - top + .012;
+    const joint = new THREE.Group(), top = config.top, height = beamLocalY - top + .012;
     cylinder(joint, MAT.plasticWhite, 0, top + height / 2, 0, .039, height);
     cylinder(joint, MAT.plasticDark, 0, top + .009, 0, .055, .029);
-    cylinder(joint, MAT.plasticGrey, 0, beamBottom - .017, 0, .065, .040);
+    cylinder(joint, MAT.plasticGrey, 0, beamLocalY - .017, 0, .065, .040);
     branch.add(component(joint, '分支吊臂转接座'));
-    branch.position.set(x, 0, beamZ);
+    branch.scale.setScalar(scale);
+    branch.position.set(x, offsetY, beamZ);
     beam.add(branch);
   }
 }
@@ -32,7 +42,7 @@ function buildBranch({ side, top, columnX, width, supports }) {
   const branch = new THREE.Group(), left = side === -1;
   branch.name = left ? '左侧分支吊臂' : '右侧分支吊臂';
   branch.userData.criticalCareBranch = left ? 'left' : 'right';
-  const bottom = left ? 1.11 : 1.06;
+  const bottom = left ? 1.11 : RIGHT_BOTTOM;
   const columnTop = left ? top - .04 : 2.11;
   const column = new THREE.Group();
   rounded(column, MAT.plasticWhite, columnX, (bottom + columnTop) / 2, 0,
@@ -64,7 +74,7 @@ function buildBranch({ side, top, columnX, width, supports }) {
     monitor.name = '监护仪';
     monitor.position.y = .21;
     addTray(branch, '监护仪托盘', 0, 1.77, .47, supports, monitor);
-    addIvStand(branch, supports[0] - .026, -.267, 2.30);
+    addIvStand(branch, supports[0] - .026, -.267, RIGHT_IV_TOP);
   }
   return finishEquipment(branch);
 }
@@ -115,7 +125,7 @@ function addIvStand(branch, mountX, poleX, top) {
   cylinder(iv, MAT.steel, 0, (shaftBottom + collar) / 2, 0, .012, collar - shaftBottom);
   cylinder(iv, MAT.chrome, 0, (top + collar) / 2, 0, .009, top - collar);
   cylinder(iv, MAT.plasticDark, 0, collar, 0, .017, .043);
-  cylinder(iv, MAT.plasticDark, 0, top, 0, .019, .030);
+  cylinder(iv, MAT.plasticDark, 0, top, 0, .019, IV_CAP_HEIGHT);
   for (const y of [1.40, 1.88]) {
     const span = mountX - poleX;
     rounded(iv, MAT.aluminium, span / 2, y, 0, Math.abs(span) + .024, .031, .037, .008);
