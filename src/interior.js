@@ -497,7 +497,7 @@ function showcase(rig, floor, taskPanels) {
     fixed(prop.binPair, 14.37, 43.35, 0, [.72, .34]);
     fixed(prop.sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
     for (const x of [35.67, 47.73]) fixed(() => prop.plant({ s: 1.34 }), x, 29.2, 0, [.65, .63]);
-    fixed(prop.wheelchair, 47.9, 24.62, TURN, [.68, .82]);
+    fixed(prop.wheelchair, 47.9, 24.62, -TURN, [.68, .82]);
     fixed(prop.waterDispenser, 35.10, 23.08, TURN, [.45, .42]);
     signs.mounted(prop.wallClock(), 48.31, 2.54, 25.46, -TURN, .36);
     signs.wall(10.20, 1.88, 35.61, 0, 1.38, 1.45, '急诊就诊指引', '急诊部 · 就诊流程', {
