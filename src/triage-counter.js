@@ -5,7 +5,7 @@ import { pane, prism } from './geometry.js';
 import { block, counterCorner, cylinder, finishEquipment, panelMaterial, rounded, tube } from './clinical-models.js';
 import { computer, officeChair } from './props.js';
 import { placePhone } from './office-devices.js';
-import { clipCounterOutline, counterHeightProfile, profiledCounterPrism } from './reception-counter.js';
+import { clipCounterOutline, counterHeightProfile, hangReceptionSign, profiledCounterPrism } from './reception-counter.js';
 
 function cardAndCodeReader() {
   const g = new THREE.Group();
@@ -73,7 +73,7 @@ function counterOutline(half, front, back, radius) {
     ...counterCorner(half - radius, z, 1, radius), [half, back]];
 }
 
-export function triageCounter() {
+export function triageCounter(floor) {
   const group = new THREE.Group();
   group.name = '预检分诊 · 双层工作台';
   const half = 2.015, front = .400, back = -.392, radius = .255;
@@ -130,5 +130,7 @@ export function triageCounter() {
     group.add(pc, chair);
   }
   placePhone(group, 'counter-预检分诊-1', -.30, worktop, -.18, Math.PI);
+  hangReceptionSign(group, floor, { z: .13, title: '预检分诊', sub: 'PRE-EXAMINATION / TRIAGE',
+    width: 2.18, id: 'triageHeader' });
   return finishEquipment(group);
 }

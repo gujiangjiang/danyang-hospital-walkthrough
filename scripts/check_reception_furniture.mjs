@@ -141,11 +141,16 @@ export function checkReceptionFurniture(h, THREE) {
   assert(result.wheelchairs === 3, '原轮椅停放点须使用修正后的模型');
   result.guideCounter = checkGuideCounter(h, THREE);
   result.guideHeader = checkGuideHeader(h, THREE);
+  result.triageHeader = checkTriageHeader(h, THREE);
   return result;
 }
 
 export function checkGuideHeader(h, THREE) {
   return checkReceptionHeader(h, THREE, '导医');
+}
+
+export function checkTriageHeader(h, THREE) {
+  return checkReceptionHeader(h, THREE, '预检分诊');
 }
 
 function checkReceptionHeader(h, THREE, title) {

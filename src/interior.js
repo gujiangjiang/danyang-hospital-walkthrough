@@ -463,7 +463,7 @@ function showcase(rig, floor, taskPanels) {
   });
   if (floor.id === 1) {
     const triageYaw = -3 * Math.PI / 4;
-    fixed(triageCounter, 24.41, 41.18, triageYaw, [4.14, .85]);
+    fixed(() => triageCounter(floor), 24.41, 41.18, triageYaw, [4.14, .85]);
     fixed(triageBackdrop, 25.40, 42.10, triageYaw, [3.23, .18]);
     // Centre the board on the M2421 entrance axis (x = 17.157), so its
     // complete single-line message is visible immediately after entering.
