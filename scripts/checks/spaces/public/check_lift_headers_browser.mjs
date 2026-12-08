@@ -9,7 +9,7 @@ const results = [];
 const checks = `(async () => {
   const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { landings: 0, headRays: 0, signRays: 0, displayRays: 0, walkSteps: 0, floors: [] };
+  const result = { landings: 0, headRays: 0, signRays: 0, displayRays: 0, innerHeadRays: 0, walkSteps: 0, floors: [] };
   const headers = [];
   h.scene.traverse(object => { if (object.userData.liftHeader) headers.push(object); });
   assert(headers.length === 25, 'Missing a landing header');
@@ -58,6 +58,22 @@ const checks = `(async () => {
       for (let tick = 0; tick < 1000 && (car.floor !== floor || car.door < .99); tick++)
         car.update(.025, floor, h.player.position, () => {});
       assert(car.floor === floor && car.door > .98, car.id + ' did not open');
+      h.scene.updateMatrixWorld(true);
+      // The open doorway must have one visible soffit at each depth, even
+      // where the moving cabin ceiling overlaps the fixed landing head.
+      for (const side of [-.42, -.21, 0, .21, .42]) for (const z of [-.105, -.06, -.02, .04]) {
+        const point = group.localToWorld(new THREE.Vector3(side * car.width, 2.41, z));
+        for (const retreat of [0, .45]) {
+          const eye = point.clone().addScaledVector(normal, -retreat); eye.y -= .55;
+          const ray = new THREE.Raycaster(eye, point.clone().sub(eye).normalize(), 0, 1.2);
+          const hits = ray.intersectObject(h.scene, true).filter(hit => !hit.object.material.transparent);
+          assert(hits.length && hits[0].point.y >= floor * 4.5 - 4.5 + 2.409, car.id + ' inner head has a gap');
+          const nearest = hits[0];
+          assert(!hits.some(hit => hit.object !== nearest.object && Math.abs(hit.distance - nearest.distance) < .002),
+            car.id + ' cabin ceiling and landing header share a visible plane');
+          result.innerHeadRays++;
+        }
+      }
       for (const destination of [-.75, .75]) {
         const p = h.player.position;
         const x = car.x + car.nx * destination, z = car.z + car.nz * destination;

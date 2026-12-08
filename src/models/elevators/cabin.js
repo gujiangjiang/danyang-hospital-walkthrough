@@ -10,7 +10,9 @@ export function buildElevatorCabin(g, { cabinWidth: w, depth: d, width, stops, d
   block(g, MAT.stone, 0, -.034, -d / 2, w, .075, d);
   block(g, MAT.steel, 0, 2.51, -d / 2, w, .04, d);
   const panels = [-.40, .40].flatMap(x => [.30, .60].map(at => ['panel', x, -d * at, .60, .30]));
-  buildCeilingTray(g, [rectangle(0, -d / 2, w, d)], 2.41, 2.49, MAT.steel,
+  // Keep the moving cabin ceiling 30 mm above the landing header's 2.410 m
+  // soffit. Coplanar steel/cladding surfaces flickered from inside an open car.
+  buildCeilingTray(g, [rectangle(0, -d / 2, w, d)], 2.44, 2.49, MAT.steel,
     [...panels, ['return', 0, -d * .83, .60, .30]]);
   block(g, MAT.steel, 0, 1.2, -d, w, 2.41, .065);
   block(g, finish.greige, 0, 1.61, -d + .047, w * .74, .87, .035);
