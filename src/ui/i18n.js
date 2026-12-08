@@ -155,7 +155,7 @@ const names = new Map(Object.entries({
   '成人隔离': 'Adult Isolation', '儿童隔离': 'Pediatric Isolation', '雾化台': 'Nebulization Station',
   '大型输液库': 'IV Fluids Store', '注射室': 'Injection Room', '治疗室': 'Treatment Room',
   '玻璃仓库 · 氯化钠、甘露醇与袋装、瓶装输液': 'Glazed storeroom · saline, mannitol and bagged and bottled IV fluids',
-  '床旁围帘、吊装输液架与注射座凳': 'Bedside curtain, ceiling-track IV hanger and injection stool',
+  '床旁围帘、移动输液架与注射座凳': 'Bedside curtain, mobile IV stand and injection stool',
   '抢救大厅 · 治疗室': 'Resuscitation Hall · Treatment Room', '输液区 · 治疗室': 'Infusion · Treatment Room',
   '急诊病房 · 治疗室': 'Emergency Ward · Treatment Room', 'EICU · 治疗室': 'EICU · Treatment Room',
   '护士配药 · 连续操作台、玻璃吊柜与洗手池': 'Medication preparation · continuous worktop, glazed wall cabinets and sink',

@@ -11,7 +11,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   h.scene.updateMatrixWorld(true);
   b.group.traverse(o => {
     if (o.userData.infusionSeat) seats.push(o);
-    if (o.userData.ivStand && !o.parent.userData.criticalCareBranch) stands.push(o);
+    if (o.userData.ivStand && o.name !== '注射室 · 输液架' && !o.parent.userData.criticalCareBranch) stands.push(o);
     if (o.userData.patientBed) beds.push(o);
     if (o.userData.bedHeadwall?.zone === '成人隔离') headwalls.push(o);
     if (o.userData.nebulizerCounter) nebulizer.counter = o;
@@ -31,6 +31,12 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
   assert(shelves.length === 2 && b.collision.clear(17.75, 23.52, .235, false), '大型输液库须有两个货架和可通行的取物走道');
   for (const name of ['软包诊疗床', '输液架', '注射扶手及托盘', '注射座凳', '不锈钢治疗车', '床旁隐私帘'])
     assert(b.group.getObjectByName(`注射室 · ${name}`), `注射室缺少${name}`);
+  const injectionStand = b.group.getObjectByName('注射室 · 输液架');
+  const injectionCasters = [];
+  injectionStand.traverse(o => { if (o.userData.ivCaster) injectionCasters.push(o); });
+  assert(injectionStand.userData.ivStand?.mounted === false && injectionCasters.length === 5
+    && injectionCasters.every(o => Math.abs(new THREE.Box3().setFromObject(o).min.y - b.floor.y) < .002),
+  '注射室须使用五轮接地的移动输液架');
   result.supportRoomPlaques = 3;
   result.infusionSupplyShelves = shelves.length;
   const adults = seats.filter(o => !o.userData.infusionSeat.pediatric);

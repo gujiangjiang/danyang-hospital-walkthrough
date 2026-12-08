@@ -73,10 +73,5 @@ export function checkBedsideTracks(h, THREE, inPolygon) {
     }
   }
 
-  const injection = h.built[1], track = injection.group.getObjectByName('注射室 · 输液架');
-  assert(track, '注射诊疗床缺少吊装输液轨');
-  const { x, z } = track.position;
-  checkIV(injection, track, injection.floor.rooms.find(poly => inPolygon(poly, x, z)), false);
-  assert(injection.collision.clear(x, z, .235, false), '注射床旁原落地架位置须可通行');
   return result;
 }
