@@ -199,6 +199,32 @@ export function checkGuideHeader(h, THREE) {
   return { sightRays, ceilingRays, clearance: bounds.min.y };
 }
 
+function counterBody(hit, counter) {
+  for (let o = hit.object; o && o !== counter; o = o.parent) {
+    if (o.userData.desktopComputer || o.userData.countertopItem || o.userData.deskPhone
+      || o.userData.desktopPrinter || o.userData.sign) return false;
+  }
+  return !hit.object.material.transparent;
+}
+
+function checkCompleteCounterFront(THREE, counter, { start, end, front }) {
+  const assert = (ok, message) => { if (!ok) throw new Error(counter.name + '：' + message); };
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const direction = vec(0, 0, -1).transformDirection(counter.matrixWorld);
+  let fasciaRays = 0;
+  const steps = Math.ceil((end - start) / .10);
+  for (let i = 0; i <= steps; i++) {
+    const x = start + (end - start) * i / steps;
+    for (const [y, material] of [[.025, finish.skirting], [.15, finish.cladding], [.46, finish.cladding], [.68, finish.cladding]]) {
+      const origin = counter.localToWorld(vec(x, y, front + .12));
+      const hit = new THREE.Raycaster(origin, direction, 0, .24).intersectObject(counter, true)
+        .find(hit => counterBody(hit, counter));
+      assert(hit?.object.material === material && hit.distance < .17, '患者侧前板及踢脚须连续封闭，不留膝部开口'); fasciaRays++;
+    }
+  }
+  return { fasciaRays };
+}
+
 export function checkGuideCounter(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -207,25 +233,33 @@ export function checkGuideCounter(h, THREE) {
   const result = { cornerRays: 0, itemSupports: 0, kneePaths: 0, travelSamples: 0 };
   const ray = (point, direction, distance, root = counter) => new THREE.Raycaster(
     counter.localToWorld(vec(...point)), vec(...direction).transformDirection(counter.matrixWorld), 0, distance)
-    .intersectObject(root, true).filter(hit => !hit.object.material.transparent);
+    .intersectObject(root, true).filter(hit => root === counter ? counterBody(hit, counter) : !hit.object.material.transparent);
   const heightAt = (x, z) => ray([x, 1.3, z], [0, -1, 0], 1.4)[0]?.point.y;
-  for (const x of [.5, 2.95, 4.15]) {
+  for (const x of [2.95, 3.75, 4.15]) {
     assert(Math.abs(heightAt(x, -.12) - .96) < .002 && Math.abs(heightAt(x, -.60) - .75) < .002,
       '导医台高低两层台面须有实际可使用的水平面');
   }
+  for (const x of [.55, 1.15, 1.80]) for (const z of [-.12, -.40, -.60])
+    assert(Math.abs(heightAt(x, z) - .75) < .002, '导医患者侧低台须连至外缘，与员工台面同高');
+  const transition = Array.from({ length: 31 }, (_, i) => heightAt(2 + .60 * i / 30, -.12));
+  assert(Math.abs(transition[0] - .75) < .002 && Math.abs(transition.at(-1) - .96) < .002
+    && transition.slice(1).every((y, i) => y >= transition[i] - .0001 && y - transition[i] < .012),
+  '导医高低台须平顺上升，无台阶或中间凸起');
+  assert(transition[1] < .751 && transition.at(-2) > .959, '导医过渡弧线须平顺接入两端平台');
+  result.transitionRays = transition.length;
   // Sample actual surfaces through the CAD bend, including trim and plinth.
   for (let i = 0; i <= 16; i++) {
     const angle = i * Math.PI / 32, cx = 4.5487, cz = -.5016;
     const s = Math.sin(angle), c = Math.cos(angle);
     assert(Math.abs(heightAt(cx + s * .38, cz + c * .38) - .96) < .002, '导医高台转角须连续等高');
-    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [.885, finish.teal]]) {
+    for (const [y, material] of [[.03, finish.skirting], [.46, finish.cladding], [.932, finish.teal]]) {
       const hit = ray([cx + s * .62, y, cz + c * .62], [-s, 0, -c], .20)[0];
       assert(hit?.object.material === material, '导医台圆角饰面、饰条及踢脚不得断开'); result.cornerRays++;
     }
   }
   for (const z of [-1.05, -1.6, -2.60])
     assert(Math.abs(heightAt(4.88, z) - .96) < .002, '导医高台短边须连续延伸至东墙');
-  for (const [y, x] of [[.03, 4.9853], [.46, 5.0063], [.885, 5.0323]]) {
+  for (const [y, x] of [[.03, 4.9853], [.46, 5.0063], [.932, 5.0473]]) {
     const casing = ray([x, y, -2.78], [0, 0, 1], .16)[0];
     const wall = ray([x, y, -2.64], [0, 0, -1], .10, scene)
       .find(hit => { for (let o = hit.object; o; o = o.parent) if (o === counter) return false; return true; });
@@ -256,5 +290,6 @@ export function checkGuideCounter(h, THREE) {
         a[1] + (b[1] - a[1]) * i / steps, .235, false), '导医台内外通路受阻'); result.travelSamples++;
     }
   }
+  result.front = checkCompleteCounterFront(THREE, counter, { start: .42, end: 4.50, front: 0 });
   return result;
 }

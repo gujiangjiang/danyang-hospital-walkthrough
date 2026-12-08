@@ -5,12 +5,14 @@ import { block, pane, prism } from './geometry.js';
 import { counterCorner, cylinder, finishEquipment, panelMaterial, rounded } from './clinical-models.js';
 import { computer, officeChair } from './props.js';
 import { placePhone, placePrinter } from './office-devices.js';
+import { clipCounterOutline, counterHeightProfile, profiledCounterPrism } from './reception-counter.js';
 
 // 建筑14 PM-固定家具12323–12326 / 12461 / 12695–12697.
 // Local +X follows the long front southward; -Z returns to the east wall.
 const CAD = { x: 46.4099, z: 16.6751, length: 5.0503, depth: .8001,
   returnDepth: 2.7001, returnWidth: .7493, radius: .5016, ledge: .3471 };
 const LOW = .75, HIGH = .96, NORTH_RADIUS = .40;
+const PROFILE = counterHeightProfile(2.00, 2.60, true);
 
 function publicEdge(inset) {
   return [[inset, -CAD.depth],
@@ -57,7 +59,7 @@ function dailyItems() {
   form.rotation.x = -Math.PI / 2;
   cylinder(writing, MAT.plasticDark, .072, .025, .007, .004, .132, 'z', 10);
   rounded(writing, MAT.aluminium, 0, .020, -.106, .058, .016, .022, .004);
-  return [[tissue, .72, -.176], [sanitizer, 1.63, -.175], [leaflets, 2.48, -.174], [writing, 3.65, -.175]];
+  return [[tissue, 2.85, -.176], [sanitizer, 3.35, -.175], [leaflets, 3.87, -.174], [writing, 4.28, -.175]];
 }
 
 export function furnishGuideCounter(rig, floor) {
@@ -66,22 +68,27 @@ export function furnishGuideCounter(rig, floor) {
   rig.collision.add([polygon]);
   const group = new THREE.Group();
   group.name = '导医 · 圆角高低工作台';
-  group.userData.guideCounter = { ...CAD, low: LOW, high: HIGH };
-  const wrap = (material, inset, thickness, bottom, top) =>
-    prism(group, [[...publicEdge(inset), ...publicEdge(inset + thickness).reverse()]], bottom, top, material);
+  group.userData.guideCounter = { ...CAD, low: LOW, high: HIGH,
+    transition: [PROFILE.start, PROFILE.end] };
+  const wrap = (material, inset, thickness, bottomAt, topAt) => {
+    const outline = [...publicEdge(inset), ...publicEdge(inset + thickness).reverse()];
+    profiledCounterPrism(group, outline, bottomAt, topAt, PROFILE, material);
+  };
 
-  // The two tops, facade, trim and plinth share the same curved public edge.
-  // The high ledge continues around the CAD half-metre bend to the east wall.
-  wrap(finish.skirting, .038, .056, 0, .066);
-  wrap(finish.cladding, .018, .052, .066, HIGH - .05);
-  wrap(finish.teal, .014, .008, .873, .900);
-  prism(group, [footprint(.068)], LOW - .045, LOW, MAT.corian);
-  prism(group, [[...publicEdge(0), ...publicEdge(CAD.ledge).reverse()]], HIGH - .05, HIGH, MAT.corian);
+  // The north low top and high south return share a complete public fascia
+  // and continuous floor-reaching plinth, including the CAD rounded ends.
+  wrap(finish.skirting, .038, .056, () => 0, () => .066);
+  wrap(finish.cladding, .018, .052, () => .066, x => PROFILE.at(x) - .045);
+  wrap(MAT.corian, 0, CAD.ledge, x => PROFILE.at(x) - .045, PROFILE.at);
+  wrap(finish.teal, -.001, .008, x => PROFILE.at(x) - .036, x => PROFILE.at(x) - .020);
+  prism(group, [footprint(CAD.ledge)], LOW - .045, LOW, MAT.corian);
+  const shelf = [...publicEdge(.068), ...publicEdge(CAD.ledge).reverse()];
+  prism(group, [clipCounterOutline(shelf, PROFILE.end, Infinity)], LOW - .045, LOW, MAT.corian);
 
   // Knee space stays open at both workstations, with storage between them.
-  const shelfHeight = HIGH - .05 - LOW;
-  block(group, finish.quartz, 2.53, LOW + shelfHeight / 2, -.195, .024, shelfHeight, .254);
-  for (const x of [.76, 4.01]) {
+  const shelfHeight = HIGH - .045 - LOW;
+  block(group, finish.quartz, 3.45, LOW + shelfHeight / 2, -.195, .024, shelfHeight, .254);
+  for (const x of [2.95, 4.01]) {
     block(group, MAT.wardrobeUpper, x, LOW + .008, -.18, .28, .016, .17);
     block(group, MAT.bedSheet, x, LOW + .024, -.18, .25, .016, .15);
   }
@@ -95,7 +102,7 @@ export function furnishGuideCounter(rig, floor) {
   block(group, finish.cladding, endX, (LOW - .045 + .06) / 2, -CAD.returnDepth + .022,
     CAD.returnWidth - .14, LOW - .105, .044);
   block(group, finish.skirting, endX, .03, -CAD.returnDepth + .022, CAD.returnWidth - .17, .06, .044);
-  sign(group, 2.45, .54, .002, 0, 1.08, .234, '导医', '', { kind: 'room', theme: 'inpatient' });
+  sign(group, 3.35, .54, .002, 0, 1.08, .234, '导医', '', { kind: 'room', theme: 'inpatient' });
 
   for (const [item, x, z] of dailyItems()) {
     item.position.set(x, HIGH, z);
