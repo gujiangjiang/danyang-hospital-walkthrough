@@ -6,7 +6,8 @@ export async function checkWardHeadwalls(h) {
   const { checkRecoveryRoom } = await import('/scripts/checks/spaces/clinical/check_recovery_room.mjs');
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const result = { ward: 0, EICU: 0, 抢救室: 0, 恢复区: 0, 成人隔离: 0, serviceModules: 0, terminals: 0, callKeys: 0, screenRays: 0,
-    sillUnits: 0, sillBedGaps: [], raisedTerminals: 0, sideUnits: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0 };
+    sillUnits: 0, sillBedGaps: [], raisedTerminals: 0, sideUnits: 0, backingSamples: 0, continuitySamples: 0, bedClearances: 0, fullWallEnds: 0, blankLength: 0,
+    resuscitationWidths: [] };
   h.scene.updateMatrixWorld(true);
   for (const index of [1, 2]) {
     const world = h.built[index], units = [], terminals = [], beds = [], keys = new Set();
@@ -69,7 +70,7 @@ export async function checkWardHeadwalls(h) {
         const hits = new T.Raycaster(point, normal.clone().negate(), 0, .25).intersectObject(band, true);
         assert(hits.length > 0, '连续设备带中间出现缺口：' + unit.name); result.continuitySamples++;
       }
-      if (data.zone === 'ward' || data.zone === '成人隔离') {
+      if (data.zone === 'ward' || data.zone === '成人隔离' || data.zone === '抢救室') {
         assert(data.fullWall && data.numbers.length >= 1 && data.width > 1.36, '同墙设备带须延伸到连续实墙两端：' + unit.name);
         const poly = world.floor.rooms.find(poly => inPolygon(poly, ...data.beds[0].bed));
         for (const side of [-1, 1]) {
@@ -86,6 +87,11 @@ export async function checkWardHeadwalls(h) {
             '设备带端部没有延伸到墙角或墙垛：' + unit.name); result.fullWallEnds++;
         }
         result.blankLength += data.width - data.numbers.length * 1.36;
+      }
+      if (data.zone === '抢救室') {
+        assert(data.width > 3 && unit.children.filter(o => o.userData.bedHeadwallModule).length === 1,
+          '抢救室设备带须铺满床头墙，仅在床位处安装接口');
+        result.resuscitationWidths.push(data.width);
       }
       for (let j = i + 1; j < units.length; j++) assert(!box.intersectsBox(boxes[j]),
         '相邻床头设备带重叠：' + unit.name + ' / ' + units[j].name);
@@ -110,7 +116,7 @@ export async function checkWardHeadwalls(h) {
       result.terminals++; result.callKeys++;
     }
   }
-  assert(result.ward === 22 && result.成人隔离 === 1 && result.serviceModules === 49
+  assert(result.ward === 22 && result.成人隔离 === 1 && result.serviceModules === 51
     && result.EICU === 0 && result.抢救室 === 2 && result.恢复区 === 0,
     '病区设备带配置不匹配：' + JSON.stringify(result));
   assert(result.terminals === 46 && result.callKeys === 46, '46张普通病床须逐床配一体机');

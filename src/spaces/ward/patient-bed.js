@@ -7,7 +7,7 @@ import { clinicalCollision } from '../../scene/spatial/mesh-collision.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { eicuPendant } from '../../models/equipment/medical/suspended/eicu-pendant.js';
 import { patientHeadWall } from '../../scene/spatial/wall-mount.js';
-import { headwallFacesWindow, mountBedHeadwall } from './headwall.js';
+import { headwallFacesWindow, headwallRuns, mountBedHeadwall, mountHeadwallRun } from './headwall.js';
 import { mountBedsideCabinet } from './bedside-cabinet.js';
 import { reusableModel } from '../../render/resources.js';
 import { onObject } from '../../scene/placement/mount-object.js';
@@ -16,6 +16,7 @@ import { TURN } from '../../scene/spatial/headings.js';
 export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   { icu = false, resusNumber = null, pendantYaw = 0, beamForward = 0, wardInfo = null } = {}) {
   const { group, collision, place } = rig;
+  const resusBedNumber = resusNumber === null ? null : String(resusNumber).padStart(2, '0');
   const item = wardInfo ? reusableModel('ward-patient-bed', () => finishEquipment(hospitalBed())) : hospitalBed({ icu });
   item.name = resusNumber !== null ? `抢救床 ${resusNumber}` : '病房床位';
   const wall = patientHeadWall(floor, x, z, yaw);
@@ -25,19 +26,24 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
   // actual bed end, including the headboard, and keep 80 mm beyond the band.
   const sillBand = wardInfo && (wardInfo.headwallBelowWindow ?? headwallFacesWindow(floor, wall));
   const headDepth = icu ? 1.05 : sillBand ? -new THREE.Box3().setFromObject(item).min.z + .192 : 1.12;
-  const againstWall = floor.id === 3 && resusNumber !== null;
+  const againstWall = floor.id === 3 && resusBedNumber !== null;
   if (wall.distance < headDepth || againstWall && wall.distance < 3) {
     const offset = headDepth - wall.distance;
     x += Math.sin(yaw) * offset; z += Math.cos(yaw) * offset;
   }
-  item.userData.patientBed = { headDepth, resusNumber, yaw, room: wardInfo?.room, number: wardInfo?.number };
+  const room = againstWall ? '抢救室' : wardInfo?.room;
+  const number = againstWall ? resusBedNumber : wardInfo?.number;
+  item.userData.patientBed = { headDepth, resusNumber, yaw, room, number };
   if (!place(item, x, z, yaw, [1.03, 2.14 * item.scale.z], true, !sillBand)) return false;
   if (icu) clinicalCollision(collision, item);
   x = item.position.x; z = item.position.z;
   const setup = new THREE.Group();
   const head = icu ? -1.17 : -1.10;
-  if (floor.id === 3 && !wardInfo && (!icu || resusNumber !== null)) {
-    mountBedHeadwall(rig, floor, x, z, yaw, { zone: icu ? '抢救室' : 'ward' });
+  if (againstWall) {
+    const [run] = headwallRuns(floor, { code: room, beds: [{ x, z, yaw, number }] });
+    mountHeadwallRun(rig, run, { zone: '抢救室', terminals: false });
+  } else if (floor.id === 3 && !wardInfo && !icu) {
+    mountBedHeadwall(rig, floor, x, z, yaw);
   } else if (floor.id !== 3 && !icu && !wardInfo) {
     const mount = patientHeadWall(floor, x, z, yaw);
     const panel = oxygenPanel({ y: 1.27 });
@@ -49,11 +55,10 @@ export function placePatientBed(rig, floor, nextIntensiveBedNumber, x, z, yaw,
     onObject(setup, panel, 0, 0,
       mount.distance < 1.6 ? -mount.distance + .025 : head);
   }
-  if (resusNumber !== null) {
+  if (resusBedNumber !== null) {
     // Critical-care beds already receive gas and power from this ceiling
     // pendant. The old extra panel had no backing at freestanding beds.
-    const number = String(resusNumber).padStart(2, '0');
-    const pendant = resuscitationPendant(floor.ceiling, number, { beamForward });
+    const pendant = resuscitationPendant(floor.ceiling, resusBedNumber, { beamForward });
     // An optional local yaw allows the bed and pendant to be adjusted
     // independently; verify their final world directions, not local angles.
     pendant.rotation.y = pendantYaw;
