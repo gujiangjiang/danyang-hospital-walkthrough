@@ -491,6 +491,10 @@ export async function checkWardRoomStreaming(h) {
     assert(data.beds === room.beds.length && data.bedside === data.beds && data.terminals === data.beds
       && data.banks === banks.length && data.bays === banks.reduce((sum, b) => sum + b.bays, 0) && data.entrance === 1,
     '实际漫游病房设备或柜子不完整：' + JSON.stringify(data));
+    const bins = world.group.getObjectByName(`分类脚踏垃圾桶组 · ${room.title}`);
+    assert(bins && inPolygon(poly, bins.position.x, bins.position.z) && bins.children.length === 2
+      && bins.getObjectByName('黄色医疗废物桶') && bins.getObjectByName('灰色生活垃圾桶'),
+    '病房内缺少黄／黑分类桶：' + room.code);
     result.push(data);
   }
   assert(!h.stream.failures.size, '逐房访问发现流式加载错误');
