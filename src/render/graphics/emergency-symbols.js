@@ -7,7 +7,8 @@ const runner = [
 ];
 
 export const EMERGENCY_SYMBOLS = Object.freeze({
-  'emergency-door': { paths: [{ d: 'M6 1.1h14v21.8H6z' }] },
+  // The lower light spill slopes away from the right-facing route arrow.
+  'emergency-door': { paths: [{ d: 'M6 1.1h14v19.5L17.1 24H2.9L6 20.6z' }] },
   'emergency-runner': { paths: runner },
   // The outline keeps the trailing leg legible where it crosses the doorway.
   'emergency-runner-outline': {
