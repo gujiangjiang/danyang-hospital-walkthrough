@@ -134,6 +134,20 @@ def southwest_colonnade(floors):
         {'polygons': encode(corner.buffer(depth / 2, cap_style=2, join_style=2)),
          'low': low, 'high': high, 'cap': cap}
         for depth, low, high, cap in [(.24, 0, 1.10, False), (.32, 1.10, 1.18, True),
-                                      (.46, 3.43, 4.50, False), (.54, 4.32, 4.40, True),
-                                      (.60, 4.44, 4.525, True)]
+                                      (.46, 3.43, 4.50, False)]
     ]
+    # 建筑16: the roof returns into the EICU south wall and the wind-room
+    # front/diagonal/east wall. The photo's cornice continues across both joins;
+    # do not stop its stone fascia at the end of the open structural beam.
+    # Centre-line offsets and moulding sections are photo-based finish preview.
+    cornice = LineString([(-1.69, 35.50), (-1.69, 39.521), (5.89, 39.521),
+                          (5.89, 43.719), (24.846, 43.719), (27.49, 41.053), (27.49, 35.50)])
+    floor['openColonnade']['cornicePath'] = list(map(list, cornice.coords))
+    floor['openColonnade']['corniceProfiles'] = [
+        {'polygons': encode(cornice.buffer(.26, cap_style=2, join_style=2)),
+         'low': 4.21, 'high': 4.50},
+        *[{'polygons': encode(cornice.buffer(depth / 2, cap_style=2, join_style=2)),
+           'low': low, 'high': high}
+          for depth, low, high in [(.54, 4.32, 4.40), (.60, 4.44, 4.525)]],
+    ]
+    floor['openColonnade']['evidence'].append('2026-12-10实拍：石材横梁、顶部檐口与两侧外墙连续衔接')

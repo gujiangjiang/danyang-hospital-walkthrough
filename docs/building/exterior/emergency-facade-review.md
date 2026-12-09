@@ -13,3 +13,11 @@
 维护入口为 `src/building/exterior/window-surrounds.js`，完整楼层与按需远景外壳共用；石材纹理使用米制坐标，避免整跨拉伸。原CAD窗洞、玻璃轴线和固定窗碰撞沿用原数据。
 
 专项 `node scripts/checks/building/exterior/check_emergency_facade_browser.mjs` 在桌面／触屏、完整／按需四种组合中逐一验证145段外窗的286条窗台、290条窗檐及2条跨柱连接射线，均通过。构建通过，Cloudflare产物未包含原PDF。
+
+## 三楼西南柱廊与相邻外墙
+
+建筑16的西南屋面仍按原柱COLUMN2232、2107、2208和+9.000标高定位，顶部沿用+13.500米。原柱廊的两道顶部线脚只沿独立L形横梁生成，到风机房墙面即停止；相邻屋面楼板的浅色封边与横梁形成断点。
+
+现按同一灰石饰面连接EICU南墙、柱廊西侧回折、柱廊前梁及风机房南墙和斜角。封檐、两道顶部线脚及齿饰沿同一路径生成；原横梁、柱面、护墙使用与外墙相同的米制石材纹理。修改记录在 `scripts/cad/extract/podium/facade.py` 的 `southwest_colonnade` 中，原墙、门窗、楼板、柱位与开敞范围均沿用原图。
+
+独立PDF柱廊复核通过；重新提取前后只有3F的 `openColonnade` 字段变化。`node scripts/checks/building/exterior/check_photo_facade_browser.mjs --emergency-only` 覆盖桌面／触屏、完整楼层及远景／活跃／卸载后三种状态，15条柱间视线、15条露天射线和24条檐口连接射线全部通过。

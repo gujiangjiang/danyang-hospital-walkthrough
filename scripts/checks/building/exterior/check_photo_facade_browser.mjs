@@ -5,6 +5,7 @@ import path from 'node:path';
 import { browserSession } from '../../shared/browser-session.mjs';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
+const emergencyOnly = process.argv.includes('--emergency-only');
 const views = {
   south: [1, 42, 51.7, 39, 13, -.35, .66],
   southwest: [1, -21, 52, 25, 18, 3, .60],
@@ -29,6 +30,7 @@ for (const mobile of [false, true]) {
       const {checkExteriorJoints,checkUpperFacade}=await import('/scripts/checks/building/exterior/check_facade.mjs');
       const {checkPhotoFacade}=await import('/scripts/checks/building/exterior/check_photo_facade.mjs');
       const {checkColumnCladding}=await import('/scripts/checks/building/surfaces/check_surfaces.mjs');
+      if (${emergencyOnly}) return {photo:checkPhotoFacade(h,THREE)};
       const stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
       return {photo:checkPhotoFacade(h,THREE),
         joints:checkExteriorJoints(h,THREE,geometry.polygonEdges,geometry.facadeSegments,geometry.inPolygon),
@@ -37,6 +39,7 @@ for (const mobile of [false, true]) {
     })()`);
     const prefix = mobile ? 'photo-mobile' : 'photo-desktop', screenshots = [];
     for (const [name, pose] of Object.entries(views)) {
+      if (emergencyOnly && !['southwest', 'colonnade', 'open-roof'].includes(name)) continue;
       await browser.evaluate(`window.__hospital.go(...${JSON.stringify(pose)})`);
       await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
       screenshots.push(await browser.capture(prefix + '-' + name));
@@ -54,6 +57,7 @@ for (const mobile of [false, true]) {
       const released=checkPhotoFacade(h,THREE);
       assert(JSON.stringify(remote)===JSON.stringify(active)&&JSON.stringify(remote)===JSON.stringify(released),
         'Facade changed across streaming shells');
+      if (${emergencyOnly}) return {remote,active,released};
       h.ui.guide(3);document.getElementById('cadMode').click();
       assert(document.getElementById('cadMode').getAttribute('aria-pressed')==='true','CAD map failed');
       document.getElementById('guide').close();
@@ -67,6 +71,11 @@ for (const mobile of [false, true]) {
       await h.go(1,42,51.7,39,13,-.35,.66);
       return {remote,active,released,navigation,cadMap:true,reservedFloors:13,catalog};
     })()`);
+    if (emergencyOnly) {
+      assert.deepEqual(browser.errors, []);
+      results.push({ mobile, browser: browser.version.product, full, streaming, screenshots, errors: browser.errors });
+      continue;
+    }
     const traffic = await browser.evaluate(`(async()=>{
       const THREE=await import('/node_modules/three/build/three.module.js');
       const {checkWardTraffic}=await import('/scripts/checks/spaces/ward/check_ward_traffic.mjs');
@@ -101,6 +110,7 @@ for (const mobile of [false, true]) {
     results.push({ mobile, browser: browser.version.product, full, streaming, traffic, offline, screenshots, errors: browser.errors });
   } finally { await browser.close(); }
 }
-const file = path.join(process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode'), 'photo-facade-validation.json');
+const file = path.join(process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode'),
+  emergencyOnly ? 'emergency-colonnade-validation.json' : 'photo-facade-validation.json');
 fs.writeFileSync(file, JSON.stringify(results, null, 2));
 console.log(JSON.stringify({ file, results }, null, 2));
