@@ -22,12 +22,17 @@ try {
     }
     const cabinetWidths = new Set(data.floors.flatMap(floor => floor.hydrants.map(item => item.mount.width)));
     for (const width of cabinetWidths) {
-      const bounds = new THREE.Box3().setFromObject(fireCabinet(width));
+      const cabinet = fireCabinet(width);
+      const bounds = new THREE.Box3().setFromObject(cabinet);
       check(Math.abs(bounds.min.x + width / 2) < .001 && Math.abs(bounds.max.x - width / 2) < .001
         && Math.abs(bounds.min.y - (FIRE_CABINET.y - FIRE_CABINET.height / 2)) < .001
         && Math.abs(bounds.max.y - (FIRE_CABINET.y + FIRE_CABINET.height / 2)) < .001
-        && bounds.min.z >= -.004 && bounds.max.z <= FIRE_CABINET.depth + .0001,
+        && bounds.min.z >= -FIRE_CABINET.depth - .004 && bounds.max.z <= .0045,
         '消防柜超出实墙安装及碰撞范围：' + width);
+      cabinet.traverse(mesh => {
+        if (!mesh.isMesh || mesh.material.transparent || (mesh.material.alphaTest && mesh.material.map)) return;
+        check(new THREE.Box3().setFromObject(mesh).max.z < .0001, '柜框或柜身凸出墙面：' + width);
+      });
     }
     const summaries = [];
     const placements = [];

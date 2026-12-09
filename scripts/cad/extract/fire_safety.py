@@ -132,7 +132,9 @@ def mount_hydrants(floor, symbols):
                                              (width / 2, far), (-width / 2, far)]])
 
             front = strip(.003, .12)
-            if (not backing.covers(strip(-.023, -.002)) or not slab.covers(front)
+            # The 120 mm recessed cabinet and its rear liner must both fit
+            # within the wall, keeping the finish on the far side intact.
+            if (not backing.covers(strip(-.132, -.002)) or not slab.covers(front)
                     or masonry.intersection(front).area > .00001):
                 continue
             best = abs(depth), {'at': [round(px, 4), round(pz, 4)],

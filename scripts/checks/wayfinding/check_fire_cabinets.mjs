@@ -1,7 +1,40 @@
 import { MAT } from '../../../src/render/materials/palette.js';
 import { finish } from '../../../src/render/materials/finishes.js';
+import { FIRE_CABINET } from '../../../src/models/fixtures/fire-cabinet.js';
 import { rectangle } from '../../../src/scene/spatial/polygons.js';
 import { blocksOpening, openingClearances } from '../../../src/scene/spatial/opening-clearance.js';
+
+const whiteInk = new WeakMap();
+
+function readInk(texture) {
+  if (whiteInk.has(texture)) return whiteInk.get(texture);
+  const image = texture.image;
+  const { width, height } = image;
+  const pixels = image.getContext('2d').getImageData(0, 0, width, height).data;
+  let left = width, right = -1, colored = 0, count = 0, sample, nearest = Infinity;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) < 250) colored++;
+    if (pixels[i + 3] < 128) continue;
+    const x = (i / 4) % width, y = Math.floor(i / 4 / width);
+    count++;
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    const u = (x + .5) / width, v = 1 - (y + .5) / height;
+    const distance = Math.hypot(u - .5, v - .5);
+    if (distance < nearest) { sample = [u - .5, v - .5]; nearest = distance; }
+  }
+  const ink = { sample, centered: Math.abs((left + right + 1) / width - 1) < .04,
+    white: colored === 0, onlyText: count > 100 && count < width * height * .4 && pixels[3] === 0,
+    alpha({ x, y }) {
+      const col = Math.max(0, Math.min(width - 1, Math.floor(x * width)));
+      const row = Math.max(0, Math.min(height - 1, Math.floor((1 - y) * height)));
+      return pixels[(row * width + col) * 4 + 3] / 255;
+    },
+  };
+  whiteInk.set(texture, ink);
+  return ink;
+}
 
 export function checkFireCabinets(world, THREE, source) {
   const objects = [], cabinets = new Map();
@@ -42,39 +75,62 @@ export function checkFireCabinets(world, THREE, source) {
       && cabinet.userData.fireSafety.evidence.drawingIndex === evidence.drawingIndex, '消防柜偏离原图点位或面向：' + id);
 
     const p = (x, y, z) => cabinet.localToWorld(new THREE.Vector3(x, y, z));
-    const centre = p(0, 1.38, .06);
-    check(!blocksOpening(rectangle(centre.x, centre.z, mount.width, .12, yaw), openings), '消防柜与门洞冲突：' + id);
-    check(!world.collision.clear(centre.x, centre.z, 0, false), '消防柜缺少碰撞：' + id);
+    const { depth, glassProjection } = FIRE_CABINET;
+    const centre = p(0, 1.38, glassProjection / 2);
+    check(!blocksOpening(rectangle(centre.x, centre.z, mount.width, glassProjection, yaw), openings), '消防柜与门洞冲突：' + id);
+    const inside = p(0, 1.38, -.02), outside = p(0, 1.38, .035);
+    check(!world.collision.clear(inside.x, inside.z, 0, false)
+      && world.collision.clear(outside.x, outside.z, 0, false), '消防柜的墙体阻挡或走廊净空有误：' + id);
     for (const x of [-mount.width / 2 + .008, 0, mount.width / 2 - .008]) for (const y of [.835, 1.407, 1.936]) {
-      const hit = hits(p(x, y, .004), p(x, y, -.006)).find(hit => wallFinish.includes(hit.object.material));
-      check(hit && Math.abs(cabinet.worldToLocal(hit.point).z) < .004, '消防柜背面缺少完整实墙承托：' + id);
+      const hit = hits(p(x, y, .035), p(x, y, -depth - .018)).find(hit => wallFinish.includes(hit.object.material));
+      const back = hit && cabinet.worldToLocal(hit.point).z;
+      check(back < -depth - .003 && back > -depth - .012, '消防柜墙槽被堵住或缺少封闭背墙：' + id);
+    }
+    for (const y of [.776, 1.984]) {
+      const hit = hits(p(0, y, .025), p(0, y, -.008)).find(hit => wallFinish.includes(hit.object.material));
+      check(hit && Math.abs(cabinet.worldToLocal(hit.point).z) < .004, '消防柜周围墙面被误切：' + id);
     }
 
     const upper = cabinet.getObjectByName('消火栓上柜透明玻璃');
     const lower = cabinet.getObjectByName('灭火器下柜透明玻璃');
-    const labels = ['消火栓标识', '火警 119标识', '灭火器箱标识'].map(name => cabinet.getObjectByName(name));
+    const labels = ['消火栓标识', '火警标识', '灭火器箱标识'].map(name => cabinet.getObjectByName(name));
     check([upper, lower].every(pane => pane?.geometry.type === 'PlaneGeometry'
-      && pane.material.transparent && !pane.material.depthWrite && pane.material.opacity < .35)
-      && labels.every(label => label?.material.map), '消防柜缺上下分仓的玻璃或标识：' + id);
+      && pane.material.transparent && !pane.material.depthWrite && pane.material.opacity < .35
+      && Math.abs(cabinet.worldToLocal(pane.getWorldPosition(new THREE.Vector3())).z - glassProjection) < .0002)
+      && labels.every(label => label?.material.map && label.material.alphaTest > 0), '消防柜玻璃凸出量或印字设置有误：' + id);
+    const inkMasks = new Map();
+    for (const label of labels) {
+      const pane = label === labels[2] ? lower : upper;
+      const ink = readInk(label.material.map), centre = cabinet.worldToLocal(label.getWorldPosition(new THREE.Vector3()));
+      check(ink.white && ink.centered && ink.onlyText && label.parent === pane.parent
+        && Math.abs(centre.x) < .001 && Math.abs(centre.z - glassProjection) < .0005,
+      '消防柜须在玻璃上水平居中印刷无底色的白字：' + id + '/' + label.name);
+      inkMasks.set(label, ink);
+    }
+    const visibleHits = (eye, point) => hits(eye, point).filter(hit => {
+      const ink = inkMasks.get(hit.object);
+      return !ink || ink.alpha(hit.uv) >= hit.object.material.alphaTest;
+    });
     const gap = upper.getWorldPosition(new THREE.Vector3()).y - upper.scale.y / 2
       - lower.getWorldPosition(new THREE.Vector3()).y - lower.scale.y / 2;
     check(gap > .06 && gap < .09, '上下柜门缺少实体分隔：' + id);
     const parts = [
-      { point: p(-.08, 1.76, .076), name: '消防卷盘烤漆', pane: upper },
-      { point: p(-.207, 1.294, .090), material: MAT.darkMetal, pane: upper },
-      { point: p(.142, 1.248, .061), name: '折叠消防水带', pane: upper },
-      { point: p(.202, 1.626, .066), material: MAT.aluminium, pane: upper },
-      ...[-.126, .126].map(x => ({ point: p(x, .88, .090), material: MAT.red, pane: lower })),
+      { point: p(-.08, 1.76, .076 - depth), name: '消防卷盘烤漆', pane: upper },
+      { point: p(-.207, 1.294, .090 - depth), material: MAT.darkMetal, pane: upper },
+      { point: p(.142, 1.248, .061 - depth), name: '折叠消防水带', pane: upper },
+      { point: p(.202, 1.626, .066 - depth), material: MAT.aluminium, pane: upper },
+      ...[-.126, .126].map(x => ({ point: p(x, .88, .090 - depth), material: MAT.red, pane: lower })),
     ];
-    for (const depth of [.85, 1.12, 1.4, .64, .5]) for (const side of [0, -.27, .27, -.50, .50]) {
-      const eye = p(side, 1.65, depth);
+    for (const distance of [.85, 1.12, 1.4, .64, .5]) for (const side of [0, -.27, .27, -.50, .50]) {
+      const eye = p(side, 1.65, distance);
       if (!world.collision.clear(eye.x, eye.z, .235, false)) continue;
-      if (!labels.every(label => [-.31, 0, .31].every(fraction => {
-        const target = label.localToWorld(new THREE.Vector3(fraction, 0, 0));
-        return hits(eye, target).find(opaque)?.object === label;
-      }))) continue;
+      if (!labels.every(label => {
+        const [u, v] = inkMasks.get(label).sample;
+        const target = label.localToWorld(new THREE.Vector3(u, v, 0));
+        return visibleHits(eye, target).find(opaque)?.object === label;
+      })) continue;
       if (parts.every(({ point, material, name, pane }) => {
-        const ray = hits(eye, point), part = ray.find(opaque);
+        const ray = visibleHits(eye, point), part = ray.find(opaque);
         const painted = part?.object.material;
         return ray[0]?.object === pane && painted && (name ? painted.name === name : painted === material);
       })) return { id, floor: world.floor.id, eye: [eye.x, eye.z], at: [x, z] };

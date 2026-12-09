@@ -66,6 +66,7 @@ export function wallFinish(group, faces, top, recesses = []) {
       for (const recess of recesses) {
         const dx = recess.x - face.a[0], dz = recess.z - face.a[1];
         if (Math.abs(-dx * edge.dz + dz * edge.dx) > .006) continue;
+        if (recess.faceYaw != null && Math.cos(edge.yaw - recess.faceYaw) < .99999) continue;
         const at = dx * edge.dx + dz * edge.dz;
         const left = at - recess.width / 2, right = at + recess.width / 2;
         pieces = pieces.flatMap(piece => {
