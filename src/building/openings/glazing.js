@@ -79,13 +79,14 @@ export function* glazing(group, floor, collision, incremental = false) {
     // Finish the original opening's jambs, including oblique window ends.
     // These narrow reveals stay inside the CAD wall thickness.
     if (!feature) for (const side of [-1, 1]) {
+      if (w.sharedJamb === (side < 0 ? 'a' : 'b')) continue;
       const shift = side * (body.length / 2 + .003);
       block(group, MAT.wall, body.x + body.dx * shift, (low + high) / 2,
         body.z + body.dz * shift, .012, high - low, bodyDepth, body.yaw);
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
       w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
-      { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miters.get(w),
+      { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miters.get(w), sharedJamb: w.sharedJamb,
         count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
         fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
           : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });

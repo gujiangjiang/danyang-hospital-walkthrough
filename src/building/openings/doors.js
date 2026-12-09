@@ -92,7 +92,8 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       && (other.depth || .18) === depth
       && (other.height ?? (['auto', 'entrance'].includes(other.type) ? 2.10 : span(other.a, other.b).length > 1.56 ? 2.30 : 2.22)) === high
       && Math.abs(span(other.a, other.b).dx * edge.dx + span(other.a, other.b).dz * edge.dz) > .999);
-    const capLeft = sharesCap(item.a) ? 0 : jambFace / 2, capRight = sharesCap(item.b) ? 0 : jambFace / 2;
+    const capLeft = item.sharedJamb === 'a' || sharesCap(item.a) ? 0 : jambFace / 2;
+    const capRight = item.sharedJamb === 'b' || sharesCap(item.b) ? 0 : jambFace / 2;
     const capLining = { ...lining, length: width + capLeft + capRight,
       x: lining.x + edge.dx * (capRight - capLeft) / 2, z: lining.z + edge.dz * (capRight - capLeft) / 2 };
     const exterior = boundaryDistanceSq([floor.slab[0][0], floor.court], edge.x, edge.z) < .30 ** 2;
@@ -149,7 +150,11 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     if (!clinical?.polygons) onSpan(group, frame, jambTop > high ? { ...lining, length: width - jambFace } : capLining,
       high, high + jambFace, liningDepth + .011);
     side.forEach((s, index) => {
-      const l = width / 2 * s;
+      const end = index ? 'b' : 'a';
+      // At the shared stop the window supplies the other half of the trim.
+      // Keep the door's inner face in place so the leaf still clears the jamb.
+      const jambWidth = item.sharedJamb === end ? jambFace / 2 : jambFace;
+      const l = (width - jambFace + jambWidth) / 2 * s;
       const jamb = clinical?.jambs[index];
       const offset = jamb ? (jamb.near + jamb.far) / 2 : liningOffset;
       const bodyDepth = jamb ? jamb.far - jamb.near : liningDepth;
@@ -158,12 +163,12 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       if (clinical?.polygons && !item.medicalSlide) block(group, frame, x + edge.dx * s * jambFace / 4,
         high + jambFace / 2, z + edge.dz * s * jambFace / 4,
         jambFace / 2, jambFace, bodyDepth + .011, edge.yaw);
-      const key = String(index ? item.b : item.a);
+      const key = String(item[end]);
       if (jambs.has(key)) return;
       jambs.add(key);
       if (!clinical?.polygons || !item.medicalSlide)
-        block(group, frame, x, jambTop / 2, z, jambFace, jambTop, bodyDepth + .011, edge.yaw);
-      collision.add([rectangle(x, z, jambFace, bodyDepth, edge.yaw)]);
+        block(group, frame, x, jambTop / 2, z, jambWidth, jambTop, bodyDepth + .011, edge.yaw);
+      collision.add([rectangle(x, z, jambWidth, bodyDepth, edge.yaw)]);
     });
 
     const leaves = buildDoorLeaves(node, item, design, { depth, frame, high, jambFace, medicalSize, outward, side, sliding, width });

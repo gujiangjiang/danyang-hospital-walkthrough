@@ -38,4 +38,10 @@ def restore_stair_landing_walls(floor):
             door['evidence'] += ['西止口接原CAD西内墙；WALL1581/2558/2553']
         if floor['id'] == 1 and abs(door['a'][0] - 10.302) < .002 and abs(door['a'][1]) < .002:
             door['a'][0] = 10.290
-            door['evidence'] += ['西止口接原CAD西内墙；WALL3486']
+            door['evidence'] += ['西止口接原CAD西内墙；WALL3486', '东止口与窄窗共线；WINDOW3476']
+            door['sharedJamb'] = 'b'
+            # WINDOW3471–3476：四线框外缘和两端收口完整，无独立墙垛。
+            light, = [w for w in floor['windows'] if w['outside'] and abs(w['a'][1]) < .002
+                      and abs(w['a'][0] - door['b'][0]) < .002 and abs(w['b'][0] - 12.090) < .002]
+            light.update(a=door['b'], frameDepth=.0762, sharedJamb='a')
+            light['evidence'] = ['建筑14', 'LT2北门东侧外窗；WINDOW3471–3476，与FMZ1323共用止口']

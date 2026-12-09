@@ -13,10 +13,10 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   const meshes = (root, material) => {
     const result = []; root.traverse(o => { if (o.isMesh && o.material === material) result.push(o); }); return result;
   };
-  const surface = (objects, at, normal, label) => {
+  const surface = (objects, at, normal, label, expected = 1) => {
     const hits = new THREE.Raycaster(at.clone().addScaledVector(normal, .06), normal.clone().negate(), 0, .062)
       .intersectObjects(objects, false).filter(hit => Math.abs(hit.distance - .06) < .001);
-    if (hits.length !== 1) throw new Error(`门窗框接头表面不连续或重复：${label} / ${hits.length}`);
+    if (hits.length !== expected) throw new Error(`门窗框接头缺失、重复或越界：${label} / ${hits.length}`);
     counts.surfaceRays++;
   };
   for (const b of h.built) {
@@ -42,6 +42,7 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
       }
       const head = item.type === 'auto' ? 2.664 : glazed ? Math.min(b.floor.ceiling - .19, 4.21) - .016 : high + .016;
       for (const side of [-1, 1]) {
+        const shared = item.sharedJamb === (side < 0 ? 'a' : 'b');
         const jamb = clinical?.jambs[side < 0 ? 0 : 1];
         const near = (jamb?.near ?? clinical?.near ?? -(item.depth || .18) / 2) - .0055;
         const far = (jamb?.far ?? clinical?.far ?? (item.depth || .18) / 2) + .0055;
@@ -49,8 +50,14 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
           const along = side * (edge.length / 2 + outside * .0081), depth = face < 0 ? near : far;
           const at = new THREE.Vector3(edge.x + edge.dx * along - edge.dz * depth,
             b.floor.y + head, edge.z + edge.dz * along + edge.dx * depth);
-          surface(doorFrames, at, new THREE.Vector3(-edge.dz * face, 0, edge.dx * face),
-            `${b.floor.id}F/门/${edge.x},${edge.z}/${side},${face},${outside}`);
+          const normal = new THREE.Vector3(-edge.dz * face, 0, edge.dx * face);
+          const label = `${b.floor.id}F/门/${edge.x},${edge.z}/${side},${face},${outside}`;
+          const expected = shared && outside > 0 ? 0 : 1;
+          surface(doorFrames, at, normal, label, expected);
+          if (shared) {
+            at.y = b.floor.y + high / 2;
+            surface(doorFrames, at, normal, label + '/共用立框', expected);
+          }
         }
       }
       counts.doors++;
@@ -67,13 +74,20 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
         for (const side of [-1, 1]) for (const end of [-1, 1]) for (const inset of [-1, 1]) for (const face of [-1, 1]) {
           const y = end < 0 ? frame.low + .0231 : frame.high - .0221;
           const joint = (side < 0 ? frame.miter?.start : frame.miter?.end)?.[face < 0 ? 0 : 1];
+          const shared = frame.sharedJamb === (side < 0 ? 'a' : 'b');
           const at = joint
             ? glass.parent.localToWorld(new THREE.Vector3(joint[0], y, joint[1]))
               .addScaledVector(along, -side * (inset < 0 ? .0031 : .0171))
             : glass.localToWorld(new THREE.Vector3((side * (width / 2 + inset * .0101)) / glass.scale.x,
               (y - glass.position.y) / glass.scale.y, face * frame.frameDepth / 2));
-          surface(windowFrames, at, glass.getWorldDirection(new THREE.Vector3()).multiplyScalar(face),
-            `${b.floor.id}F/窗/${frame.index}/${side},${end},${inset},${face}`);
+          const normal = glass.getWorldDirection(new THREE.Vector3()).multiplyScalar(face);
+          const label = `${b.floor.id}F/窗/${frame.index}/${side},${end},${inset},${face}`;
+          const expected = shared && inset > 0 ? 0 : 1;
+          surface(windowFrames, at, normal, label, expected);
+          if (shared) {
+            at.y = b.floor.y + (frame.low + frame.high) / 2;
+            surface(windowFrames, at, normal, label + '/共用立框', expected);
+          }
           if (joint && inset < 0) {
             // Verify the exposed post also reaches the same corner line.
             at.y = b.floor.y + (end < 0 ? frame.low + .14 : frame.high - .13);

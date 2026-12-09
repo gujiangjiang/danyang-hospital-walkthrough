@@ -50,12 +50,16 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
     low, high, frameDepth, glassThickness: thickness, divisions: count };
   const bottom = low + .046, top = high - .045, clearHeight = top - bottom;
   const cap = { ...edge, length: edge.length + .043 };
-  const { miter } = options;
   const section = along => frameCrossSection(edge, along, frameDepth);
-  if (miter) {
-    const start = miter.start ?? section(-cap.length / 2), end = miter.end ?? section(cap.length / 2);
-    frameSegment(group, start, end, low, bottom);
-    frameSegment(group, start, end, top, high);
+  // Fit the rails and the end post to the common stop, without extending
+  // through the adjoining door trim. Mitred window corners use the same cut.
+  const { miter, sharedJamb } = options;
+  const start = miter?.start ?? (sharedJamb === 'a' ? section(-edge.length / 2) : null);
+  const end = miter?.end ?? (sharedJamb === 'b' ? section(edge.length / 2) : null);
+  if (start || end) {
+    const capStart = start ?? section(-cap.length / 2), capEnd = end ?? section(cap.length / 2);
+    frameSegment(group, capStart, capEnd, low, bottom);
+    frameSegment(group, capStart, capEnd, top, high);
   } else {
     onSpan(group, finish.frame, cap, low, bottom, frameDepth);
     onSpan(group, finish.frame, cap, top, high, frameDepth);
@@ -64,8 +68,8 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
     onSpan(group, finish.glazingSeal, { ...edge, length: edge.length - .043 }, y - .003, y + .003, thickness + .004);
   for (let i = 0; i <= count; i++) {
     const shift = (i / count - .5) * edge.length;
-    if (i === 0 && miter?.start) frameSegment(group, miter.start, section(shift + .0215), bottom, top);
-    else if (i === count && miter?.end) frameSegment(group, section(shift - .0215), miter.end, bottom, top);
+    if (i === 0 && start) frameSegment(group, start, section(shift + .0215), bottom, top);
+    else if (i === count && end) frameSegment(group, section(shift - .0215), end, bottom, top);
     else block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
       edge.z + edge.dz * shift, .043, clearHeight, frameDepth, edge.yaw);
     for (const side of i === 0 ? [1] : i === count ? [-1] : [-1, 1]) {
