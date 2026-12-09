@@ -22,6 +22,7 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
       await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
       const result = await browser.evaluate(`(async () => {
         const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
+        const { fireCabinetMounts } = await import('/src/building/finishes/wall-fixture-mounts.js');
         const stairs = await fetch('/src/data/config/stairs.json').then(r => r.json());
         const expectedRanges = { 'emergency-lifts': [0, 15], 'patient-lifts': [0, 16],
           'patient-lifts-west': [1, 16], 'service-lift': [0, 16], 'service-stair': [0, 16],
@@ -45,9 +46,9 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(lift.id));
             if (assigned.length !== 1) throw new Error(lift.id + '电梯口索引缺失或重复');
             const board = assigned[0], data = board.userData.floorIndex;
-            if (Math.hypot(data.at[0] - lift.front[0], data.at[1] - lift.front[1]) > 2)
-              throw new Error(lift.id + '索引不在电梯口');
             if (lift.id !== 'DT5') {
+              if (Math.hypot(data.at[0] - lift.front[0], data.at[1] - lift.front[1]) > 2)
+                throw new Error(lift.id + '索引不在电梯口');
               const n = board.getWorldDirection(new THREE.Vector3());
               if (n.x * lift.normal[0] + n.z * lift.normal[1] < .99)
                 throw new Error(lift.id + '索引不朝向电梯到达侧');
@@ -156,15 +157,30 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
                 if (hit?.object !== face) throw new Error(board.name + ' 被遮挡：' + [x, y]);
                 result.faceRays++;
               }
-              const backing = new THREE.Raycaster(p.clone().addScaledVector(normal, -.03), normal.clone().negate(), 0, .045)
+              const backing = new THREE.Raycaster(p.clone().addScaledVector(normal, -.026), normal.clone().negate(), 0, .045)
                 .intersectObject(world.group, true).find(hit => !hit.object.material.transparent);
               if (!backing) throw new Error(board.name + ' 未贴合实墙');
               result.backingRays++;
             }
             if (!isMap && data.serves.includes('DT5')) {
               if (data.serves.includes('LT2')) throw new Error('污物电梯仍与楼梯共用索引');
-              if (Math.hypot(...data.at.map((v, i) => v - [12.86, 5.415][i])) > .001)
-                throw new Error('污物电梯门旁原索引被移动');
+              const lift = world.floor.lifts.find(item => item.id === 'DT5');
+              if (world.floor.id === 1) {
+                const entry = world.doors.find(door => Math.hypot(door.x - 10.94, door.z - 2.701) < .02);
+                if (!entry || Math.abs(centre.x - entry.x) > .02 || Math.abs(centre.z - 5.44) > .025 || normal.z > -.99)
+                  throw new Error(board.name + ' 未对正LT2南门');
+                const cabinet = fireCabinetMounts(1).find(item => item.x > 12 && item.x < 13
+                  && Math.abs(item.z - centre.z) < .04);
+                if (!cabinet || cabinet.x - cabinet.width / 2 - (centre.x + data.width / 2) < .10)
+                  throw new Error(board.name + ' 距同墙消火栓不足100毫米');
+              } else if (Math.abs(centre.z - lift.front[1]) > .02 || Math.abs(centre.x - 9.516) > .025 || normal.x < .99) {
+                throw new Error(board.name + ' 未设在电梯门正对的西墙');
+              }
+              const eye = new THREE.Vector3(lift.front[0] - .85, centre.y, lift.front[1]);
+              const print = centre.clone().addScaledVector(normal, .013);
+              const hit = new THREE.Raycaster(eye, print.clone().sub(eye).normalize(), 0, eye.distanceTo(print) + .01)
+                .intersectObject(world.group, true)[0];
+              if (hit?.object !== face) throw new Error(board.name + ' 从污物电梯候梯位置不可见');
               result.serviceLiftBoards++;
             }
             if (data.serves.includes('LT2')) {
