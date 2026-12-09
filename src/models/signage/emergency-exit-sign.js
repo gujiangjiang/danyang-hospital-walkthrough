@@ -3,19 +3,25 @@ import { MAT } from '../../render/materials/palette.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
 import { drawEmergencySignFace } from '../../render/screens/emergency-sign-face.js';
 import { wayfindingPrint } from './wayfinding-board.js';
+import { EMERGENCY_SIGN_SIZE } from './emergency-sign-dimensions.js';
+
+const { width, height } = EMERGENCY_SIGN_SIZE;
+// A 2 mm rim per edge; print at the actual face aspect ratio to keep the
+// runner and arrows in proportion on the fixed 330 × 120 mm enclosure.
+const faceWidth = width - .004, faceHeight = height - .004;
 
 function emergencyPrint(arrow) {
   const key = `emergency-exit-sign:${arrow || 'door'}`;
-  return wayfindingPrint(key, 960, 320, (ctx, width, height) => {
+  return wayfindingPrint(key, Math.round(faceWidth * 3000), Math.round(faceHeight * 3000), (ctx, width, height) => {
     drawEmergencySignFace(ctx, width, height, arrow);
   });
 }
 
 // Both exit-over-door and route-arrow signs share the same illuminated panel.
-export function emergencyExitSign({ arrow = null, width = .82, height = .28, doubleSided = false } = {}) {
+export function emergencyExitSign({ arrow = null, doubleSided = false } = {}) {
   const group = new THREE.Group();
   block(group, MAT.ledGreen, 0, 0, 0, width, height, .024);
-  const faceGeometry = new THREE.PlaneGeometry(width - .012, height - .012);
+  const faceGeometry = new THREE.PlaneGeometry(faceWidth, faceHeight);
   const faceMaterial = emergencyPrint(arrow);
   for (const side of doubleSided ? [1, -1] : [1]) {
     const face = new THREE.Mesh(faceGeometry, faceMaterial);

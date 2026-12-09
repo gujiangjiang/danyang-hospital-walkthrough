@@ -10,7 +10,14 @@ try {
     const data = (await import('/src/data/generated/fire-safety-data.json')).default;
     const { rectangle } = await import('/src/scene/spatial/polygons.js');
     const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
+    const { emergencyExitSign } = await import('/src/models/signage/emergency-exit-sign.js');
     const check = (condition, message) => { if (!condition) throw new Error(message); };
+    for (const arrow of [null, 'left', 'right']) {
+      const board = emergencyExitSign({ arrow, doubleSided: !arrow });
+      const size = new THREE.Box3().setFromObject(board).getSize(new THREE.Vector3());
+      check(Math.abs(size.x - .33) < .000001 && Math.abs(size.y - .12) < .000001
+        && size.z <= .026001, '消防牌实际外廓须为330 × 120毫米，固定件不得外露：' + arrow);
+    }
     const summaries = [];
     const placements = [];
     const printed = new Set();
@@ -75,11 +82,19 @@ try {
         const tag = board.userData.emergencyExitSign;
         const faces = board.children.filter(child => child.isMesh && child.geometry.type === 'PlaneGeometry');
         const isRoute = Boolean(tag.routeId);
+        const scale = board.getWorldScale(new THREE.Vector3());
+        check(Math.abs(tag.width - .33) < .000001 && Math.abs(tag.height - .12) < .000001
+          && scale.distanceTo(new THREE.Vector3(1, 1, 1)) < .000001,
+          '安装后的消防牌须为33 × 12厘米且不得缩放：' + (tag.exitId || tag.routeId));
         check(faces.length === (isRoute ? 1 : 2), '牌面数量错误：' + board.name);
         for (const face of faces) {
           const image = face.material.map?.image;
           const context = image?.getContext?.('2d');
           check(context, '缺少安全出口牌面纹理：' + board.name);
+          const { width, height } = face.geometry.parameters;
+          check(Math.abs(width - .326) < .000001 && Math.abs(height - .116) < .000001
+            && Math.abs(image.width / image.height - width / height) < .000001,
+            '消防牌面尺寸或纹理比例错误：' + (tag.exitId || tag.routeId));
           const green = [...context.getImageData(50, 50, 1, 1).data];
           check(green[1] > 80 && green[1] > green[0] * 2 && green[1] > green[2],
             '安全出口牌底色不是绿色：' + board.name);
@@ -143,7 +158,8 @@ try {
 
       summaries.push({ floor, exits: exits.length, routeSigns: routes.length,
         skippedArrows: skippedIds.size, hydrants: cabinets.length, exitFaces, routeFaces,
-        routeCenterHeight: .35, windowSillSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'window-sill').length });
+        signSizeCm: [33, 12], routeCenterHeight: .35,
+        windowSillSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'window-sill').length });
     }
     return { summaries, placements };
   })()`);

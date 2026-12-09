@@ -7,6 +7,7 @@ import { queueDisplay } from '../../models/displays/queue-display.js';
 import { fireCabinetMounts } from '../../building/finishes/wall-fixture-mounts.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
 import { emergencyExitSign } from '../../models/signage/emergency-exit-sign.js';
+import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensions.js';
 import { emergencyRouteMounts } from './emergency-route-mounts.js';
 
 // Purpose controls colour independently of the face layout (kind).
@@ -297,24 +298,21 @@ export function wayfinding(group, floor, decks) {
       return light;
     },
     emergencyHeader(edge, doorHeight, outward, id) {
-      const height = .28;
+      const { width, height } = EMERGENCY_SIGN_SIZE;
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
-      const nx = -edge.dz * outward, nz = edge.dx * outward;
       const y = Math.min(doorHeight + height / 2 + .035, floor.ceiling - height / 2 - .10);
-      for (const width of [.82, .74, .66]) {
-        for (const gap of [.11, .16, .22, .30, .38]) {
-          const offset = (edge.depth || .18) / 2 + gap;
-          const x = edge.x - edge.dz * offset * outward;
-          const z = edge.z + edge.dx * offset * outward;
-          if (!fits(x, z, yaw, width, false, false, y - height / 2 > cabinetTop + .04)) continue;
-          reserve(x, z, yaw, width);
-          const board = emergencyExitSign({ width, height, doubleSided: true });
-          board.position.set(x, y, z); board.rotation.y = yaw;
-          board.userData.emergencyExitSign.exitId = id;
-          board.userData.emergencyExitSign.mount = 'door-header';
-          group.add(board);
-          return board;
-        }
+      for (const gap of [.11, .16, .22, .30, .38]) {
+        const offset = (edge.depth || .18) / 2 + gap;
+        const x = edge.x - edge.dz * offset * outward;
+        const z = edge.z + edge.dx * offset * outward;
+        if (!fits(x, z, yaw, width, false, false, y - height / 2 > cabinetTop + .04)) continue;
+        reserve(x, z, yaw, width);
+        const board = emergencyExitSign({ doubleSided: true });
+        board.position.set(x, y, z); board.rotation.y = yaw;
+        board.userData.emergencyExitSign.exitId = id;
+        board.userData.emergencyExitSign.mount = 'door-header';
+        group.add(board);
+        return board;
       }
       return null;
     },
@@ -324,7 +322,7 @@ export function wayfinding(group, floor, decks) {
       if (!pose) return null;
       const axisX = Math.cos(pose.yaw), axisZ = -Math.sin(pose.yaw);
       const arrow = direction[0] * axisX + direction[1] * axisZ >= 0 ? 'right' : 'left';
-      const board = emergencyExitSign({ arrow, width: pose.width, height: pose.height });
+      const board = emergencyExitSign({ arrow });
       board.position.set(pose.x, pose.y, pose.z);
       board.rotation.y = pose.yaw;
       Object.assign(board.userData.emergencyExitSign, {

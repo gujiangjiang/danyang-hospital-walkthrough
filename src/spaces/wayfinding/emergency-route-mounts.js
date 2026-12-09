@@ -3,11 +3,13 @@ import { polygonEdges, rectangle, span } from '../../scene/spatial/polygons.js';
 import { windowProfile } from '../../building/openings/window-assemblies.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
 import { blocksOpening, openingClearances } from '../../scene/spatial/opening-clearance.js';
+import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensions.js';
 
 // Low route signs use their own wall band: room boards and door headers above
 // them do not occupy it. Window sills are real mounting surfaces at this height.
 export function emergencyRouteMounts(floor, decks, obstacles) {
-  const y = .35, height = .22;
+  const y = .35;
+  const { width, height } = EMERGENCY_SIGN_SIZE;
   const clearance = new CollisionMap([...floor.slab, ...decks]);
   const sight = new CollisionMap([...floor.slab, ...decks]);
   const reserved = new CollisionMap([...floor.slab, ...decks]);
@@ -18,7 +20,7 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
     clearance.add(polygon);
     if (support) for (const [start, end] of polygonEdges(polygon)) {
       const edge = span(start, end);
-      if (edge.length >= .40) faces.push({ start, ...edge, surface });
+      if (edge.length >= width + .06) faces.push({ start, ...edge, surface });
     }
     if (surface) sight.add(polygon);
   };
@@ -51,35 +53,33 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
 
   return (x, z, direction) => {
     for (const maxDistance of [1.65, 2.2, 2.8, 4, 6, 8]) {
-      for (const width of [.66, .60, .54, .34]) {
-        let best;
-        for (const edge of faces) {
-          if (Math.abs(edge.dx * direction[0] + edge.dz * direction[1]) < .985
-            || edge.length < width + .06) continue;
-          const [sx, sz] = edge.start;
-          const projected = (x - sx) * edge.dx + (z - sz) * edge.dz;
-          for (const shift of [0, -.4, .4, -.8, .8, -1.2, 1.2]) {
-            const t = Math.max(width / 2 + .03, Math.min(edge.length - width / 2 - .03, projected + shift));
-            const px = sx + t * edge.dx - edge.dz * .038;
-            const pz = sz + t * edge.dz + edge.dx * .038;
-            const distance = Math.hypot(px - x, pz - z);
-            if (distance > maxDistance || best && distance >= best.distance
-              || -edge.dz * (x - px) + edge.dx * (z - pz) < .03) continue;
-            let fits = true;
-            for (let i = 0; i <= 10; i++) {
-              const across = (i / 10 - .5) * width;
-              const a = px + edge.dx * across, b = pz + edge.dz * across;
-              if (!clearance.clear(a, b, .025) || !reserved.clear(a, b, .04)) { fits = false; break; }
-            }
-            if (!fits || blocksOpening(rectangle(px, pz, width + .02, .04, edge.yaw), openings)
-              || !visible(x, z, px, pz)) continue;
-            best = { x: px, y, z: pz, yaw: edge.yaw, width, height: width / 3, distance, surface: edge.surface };
+      let best;
+      for (const edge of faces) {
+        if (Math.abs(edge.dx * direction[0] + edge.dz * direction[1]) < .985
+          || edge.length < width + .06) continue;
+        const [sx, sz] = edge.start;
+        const projected = (x - sx) * edge.dx + (z - sz) * edge.dz;
+        for (const shift of [0, -.4, .4, -.8, .8, -1.2, 1.2]) {
+          const t = Math.max(width / 2 + .03, Math.min(edge.length - width / 2 - .03, projected + shift));
+          const px = sx + t * edge.dx - edge.dz * .038;
+          const pz = sz + t * edge.dz + edge.dx * .038;
+          const distance = Math.hypot(px - x, pz - z);
+          if (distance > maxDistance || best && distance >= best.distance
+            || -edge.dz * (x - px) + edge.dx * (z - pz) < .03) continue;
+          let fits = true;
+          for (let i = 0; i <= 10; i++) {
+            const across = (i / 10 - .5) * width;
+            const a = px + edge.dx * across, b = pz + edge.dz * across;
+            if (!clearance.clear(a, b, .025) || !reserved.clear(a, b, .04)) { fits = false; break; }
           }
+          if (!fits || blocksOpening(rectangle(px, pz, width + .02, .04, edge.yaw), openings)
+            || !visible(x, z, px, pz)) continue;
+          best = { x: px, y, z: pz, yaw: edge.yaw, width, height, distance, surface: edge.surface };
         }
-        if (best) {
-          reserved.add([rectangle(best.x, best.z, best.width + .12, .06, best.yaw)]);
-          return best;
-        }
+      }
+      if (best) {
+        reserved.add([rectangle(best.x, best.z, width + .12, .06, best.yaw)]);
+        return best;
       }
     }
     return null;
