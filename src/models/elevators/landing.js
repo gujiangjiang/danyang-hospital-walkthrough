@@ -26,12 +26,13 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
     block(g, finish.cladding, s * (w / 2 + .09), 1.26, .02, .182, 2.52, .212);
     block(g, MAT.steel, s * w / 2, LIFT_HEIGHT / 2, .077, .059, LIFT_HEIGHT, .16);
   }
-  // Close the entire shaft head up to this landing's ceiling. A fixed
-  // 3.01 m top left a visible slot on 1F and a smaller seam on 2F.
-  // B1 has an exposed slab instead of a suspended ceiling.
+  // Continue the stainless landing surround to the ceiling instead of
+  // stopping the metal finish at the 2.42 m door opening. This gives the
+  // lobby a single, modern full-height elevator portal; B1 still follows
+  // its exposed-slab ceiling height.
   const headBottom = LIFT_HEIGHT - .01;
   const headTop = (ceiling ?? STOREY - .29) + .025;
-  const head = block(g, finish.cladding, 0, (headBottom + headTop) / 2, fascia,
+  const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
     w + .37, headTop - headBottom, .23);
   head.name = '电梯门头 · 顶面封板';
   head.userData.liftHeader = { id, floor, bottom: headBottom, top: headTop };

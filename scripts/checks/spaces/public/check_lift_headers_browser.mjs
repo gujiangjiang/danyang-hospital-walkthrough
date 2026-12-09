@@ -8,6 +8,7 @@ const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
 const checks = `(async () => {
   const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
+  const { MAT } = await import('/src/render/materials/palette.js');
   const { nearestAction } = await import('/src/interaction/actions/nearest-action.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const peers = { JZ1: 'JZ2', JZ2: 'JZ1', DT1: 'DT2', DT2: 'DT1', DT3: 'DT4', DT4: 'DT3' };
@@ -20,6 +21,9 @@ const checks = `(async () => {
     const world = floor ? h.built[floor - 1] : h.basement;
     const onFloor = headers.filter(o => o.userData.liftHeader.floor === floor);
     for (const head of onFloor) {
+      assert(head.material === MAT.steel, head.userData.liftHeader.id + ' ' + floor + 'F 金属门头材质未延伸至顶部');
+      assert(head.userData.liftHeader.top >= (floor ? world.floor.ceiling : 4.21),
+        head.userData.liftHeader.id + ' ' + floor + 'F 门头未到天花板');
       const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
       await h.go(floor, car.x + car.nx * .75, car.z + car.nz * .75, car.x, car.z);
       h.scene.updateMatrixWorld(true);
