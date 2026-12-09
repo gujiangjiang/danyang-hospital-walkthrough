@@ -21,7 +21,7 @@ export function addUI(actions) {
   try { language = initialLanguage(localStorage.getItem(LANGUAGE_KEY)); }
   catch { language = initialLanguage(); }
 
-  function renderLocation(floor, wing, room, pos, yaw) {
+  function renderLocation(floor, wing, room, pos, yaw, area) {
     const reserved = !floor.structure && (floor.id === 0 || floor.id === 4);
     const levelName = floor.structure ? text('structureFloors', language) : reserved ? `${floorLabel(floor.id)} 预留楼梯间`
       : language === 'en' ? `Floor ${floor.id}` : levels[floor.id - 1];
@@ -30,7 +30,10 @@ export function addUI(actions) {
     $('wingText').textContent = displayName(wing, language);
     $('roomText').textContent = displayName(room, language);
     $('miniLevel').textContent = floor.structure ? floorLabel(floor.id) : reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
-    $('floorText').textContent = `${floorValue} m · ${levelName}`;
+    const areaText = Number.isFinite(area) && area > 0
+      ? language === 'en' ? `Area ${area.toFixed(2)}m² · ` : `面积 ${area.toFixed(2)}m² · ` : '';
+    const elevationText = language === 'en' ? `Elev. ${floorValue}m · ${levelName}` : `标高 ${floorValue}m · ${levelName}`;
+    $('floorText').textContent = areaText + elevationText;
     mini(floor, pos, yaw);
   }
 
@@ -314,11 +317,11 @@ export function addUI(actions) {
       $('interact').hidden = !target;
       if (target) $('interactText').textContent = displayName(target.label, language);
     },
-    location(floor, wing, room, pos, yaw) {
+    location(floor, wing, room, pos, yaw, area) {
       currentFloor = floor.structure ? floor.id : Math.min(3, Math.max(1, floor.id));
       location = pos;
       look = yaw;
-      lastLocation = [floor, wing, room, pos, yaw];
+      lastLocation = [floor, wing, room, pos, yaw, area];
       renderLocation(...lastLocation);
     },
     resize() { if ($('guide').open) drawGuide(); },

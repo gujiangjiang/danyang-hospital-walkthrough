@@ -60,11 +60,15 @@ const manualRooms = {
     ['急诊留观走廊', 'corridor', 30, 6.9], ['EICU', 'resus', 2.3, 32.8], ['EICU', 'resus', 2.3, 22.55] ],
 };
 
-function area([ring]) {
+function ringArea(ring) {
   return Math.abs(ring.reduce((sum, [x, z], i) => {
     const [a, b] = ring[(i + 1) % ring.length];
     return sum + x * b - z * a;
   }, 0) / 2);
+}
+
+function polygonArea(poly) {
+  return Math.max(0, ringArea(poly[0]) - poly.slice(1).reduce((sum, hole) => sum + ringArea(hole), 0));
 }
 
 function enrich(floor) {
@@ -82,7 +86,14 @@ function enrich(floor) {
   const labelled = floor.labels.flatMap(([name, [x, z]]) => {
     if (preparation && ['EICU', '准备'].includes(name) && inPolygon(preparation, x, z)) return [];
     const kind = roomKinds[name] ?? (/^[2345]人间$/.test(name) ? 'ward' : null);
-    return kind ? [{ name: floor.id === 3 && name === '配餐' ? '配餐间' : displayNames[name] ?? name, sourceLabel: name, kind, x, z }] : [];
+    const display = name === '扩大前室' ? (floor.id === 1 && x > 40 ? '病员电梯厅 · 走廊' : '急诊走廊')
+      : floor.id === 1 && name === '治疗室' ? '抢救大厅 · 治疗室'
+        : floor.id === 3 && name === '医办' ? '急诊医生办公室'
+          : floor.id === 3 && name === '治疗室' && x < 10 ? 'EICU治疗室'
+            : floor.id === 3 && name === '治疗室' ? '急诊治疗室'
+              : floor.id === 3 && name === 'EICU' && x < 4 ? 'EICU治疗区'
+                : floor.id === 3 && name === '护士站' && x < 10 ? 'EICU护士站' : displayNames[name] ?? name;
+    return kind ? [{ name: floor.id === 3 && name === '配餐' ? '配餐间' : display, sourceLabel: name, kind, x, z }] : [];
   });
   const districts = [...labelled, ...manualRooms[floor.id].map(([name, kind, x, z]) => ({ name, kind, x, z }))];
   for (const restroom of privateRestrooms.filter(r => r.floor === floor.id)) {
@@ -124,7 +135,11 @@ function enrich(floor) {
   ] : [];
   for (const place of districts) {
     const poly = floor.rooms.find(p => inPolygon(p, place.x, place.z));
-    if (poly && area(poly) < 280) place.poly = poly;
+    if (poly) {
+      place.locationPoly = poly;
+      place.area = polygonArea(poly);
+      if (place.area < 280) place.poly = poly;
+    }
     if (place.wardBathroomAnte && poly) place.anteHasWashbasin = wardBasinLocations.some(at => inPolygon(poly, ...at));
     const wardRoom = floor.id === 3 && place.kind === 'ward' && poly
       && WARD_ROOMS.find(room => inPolygon(poly, room.beds[0].x, room.beds[0].z));
@@ -138,7 +153,8 @@ function enrich(floor) {
     if (place.sourceLabel === '机房' && poly && floor.labels.some(([name, xy]) => name === '新风' && inPolygon(poly, ...xy)))
       place.name = '新风机房'; // 建筑15/16 split the real room name over two lines.
   }
-  return { ...floor, ...DIRECTORY[floor.id], doors: medicalDoorFitouts(floor),
+  return { ...floor, ...DIRECTORY[floor.id], stairs: stairwells.filter(stair => floor.id >= (stair.firstFloor ?? 0)
+      && (floor.id <= 3 || ward.towerStairs.includes(stair.id))), doors: medicalDoorFitouts(floor),
     ...lobbyColumns(floor), y: LEVELS[floor.id], districts, staffRooms };
 }
 

@@ -261,7 +261,7 @@ export async function runWalkthrough(surface, fade) {
       statusTime = .105;
       if (player.playing) {
         const car = traveling || lifts.inside(floor, p);
-        const info = currentRoom(world.floor, p.x, p.z);
+        const info = currentRoom(world.floor, p.x, p.z, { car });
         if (['resus', 'ecg', 'or', 'dsa'].includes(info.kind)) updateBedsideDisplay(clock.elapsedTime);
         if (floor === 2) {
           updateOperatingRoom(world, clock.elapsedTime);
@@ -272,7 +272,8 @@ export async function runWalkthrough(surface, fade) {
         const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
         const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–4F`;
         ui.location(level, stair ? `${stair.id} · 楼梯间` : wing,
-          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name, p, player.yaw);
+          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name,
+          p, player.yaw, info.area);
         ui.prompt(target);
       }
       viewport.trackLights(world, p, traveling, stair ? staircases.lights.get(stair.id) : null);

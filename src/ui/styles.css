@@ -344,6 +344,10 @@ kbd {
   color: #bdd5c6;
   letter-spacing: 0.08em;
 }
+.status-copy small {
+  max-width: 52vw;
+  line-height: 1.25;
+}
 .status-copy strong {
   font-size: 18px;
   margin: 2px 0;
