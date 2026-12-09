@@ -1,6 +1,6 @@
 # 丹阳市人民医院 · 3D 空间漫游
 
-[![版本 1.33.2](https://img.shields.io/badge/version-1.33.2-256d4a)](changelog.md#1332)
+[![版本 1.33.3](https://img.shields.io/badge/version-1.33.3-256d4a)](changelog.md#1333)
 
 基于建筑 CAD 图纸制作的第一人称 3D 预览。可以查看急诊部与内科住院楼的空间、就医动线、导视以及室内陈设。
 
