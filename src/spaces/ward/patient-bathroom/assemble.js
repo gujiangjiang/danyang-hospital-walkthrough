@@ -25,7 +25,7 @@ function shower(rig, floor, layout) {
   item.position.set(wall.x + Math.sin(yaw) * .057, 0, wall.z + Math.cos(yaw) * .057);
   item.rotation.y = yaw; rig.group.add(finishEquipment(item)); clinicalCollision(rig.collision, item);
   const trap = tag(new THREE.Group(), layout, '地漏');
-  addSlottedFloorDrain(trap, x, .013, z);
+  addSlottedFloorDrain(trap, x, z);
   rig.group.add(finishEquipment(trap));
 }
 

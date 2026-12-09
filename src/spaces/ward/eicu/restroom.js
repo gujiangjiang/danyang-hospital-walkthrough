@@ -4,6 +4,7 @@ import { block } from '../../../render/geometry/mesh-primitives.js';
 import { rectangle } from '../../../scene/spatial/polygons.js';
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { cylinder, tube } from '../../../render/geometry/component-primitives.js';
+import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 
 // 建筑16 PM-成品隔断9736–9751：原结构房间内的成品隔间。
 // 隔间门按完全敞开姿态展示，碰撞跟随实物；外侧原M1023门保留交互。
@@ -35,6 +36,6 @@ export function furnishEicuRestroom(rig, floor) {
   tube(shower, [[14.22, 1.26, 37.67], [14.22, 1.88, 37.67], [14.03, 2.02, 37.67]], .012, MAT.chrome);
   const head = cylinder(shower, MAT.chrome, 14.03, 1.995, 37.67, .075, .025);
   head.rotation.z = -.3;
-  block(shower, MAT.steel, 13.70, .012, 37.70, .12, .018, .12);
+  addSlottedFloorDrain(shower, 13.70, 37.70);
   root.add(finishEquipment(shower)); rig.group.add(root);
 }

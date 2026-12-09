@@ -15,25 +15,28 @@ export const CHANGING_BATHROOMS = [
   { id: 'women', name: '女更衣室卫生间/淋浴间', bounds: [49.0, 19.64, 54.11, 24.75],
     toilets: [[49.50, 24.13, Math.PI / 2], [52.70, 24.13, -Math.PI / 2]],
     showers: [[49.10, 22.90, Math.PI / 2], [53.443, 21.427, diagonal]],
+    // 图层0路径47998、48005、48012：两个淋浴隔间及洗手区的圆栅。
+    drains: [[53.947, 21.296], [49.223, 22.536], [50.624, 21.338]],
     entries: [[50.178, 23.02, Math.PI / 2, .60], [50.178, 24.13, Math.PI / 2, .60],
       [52.01, 24.13, -Math.PI / 2, .60], [52.90, 20.88, diagonal, .70]],
     panels: [[[49.018, 23.575], [50.178, 23.575]]] },
   { id: 'men', name: '男更衣室卫生间/淋浴间', bounds: [52.64, 16.14, 57.64, 21.14],
     toilets: [[57.00, 17.74, diagonal], [56.36, 18.38, diagonal], [55.73, 19.01, diagonal]],
     showers: [[55.12, 19.75, diagonal], [54.345, 20.525, diagonal]],
+    // 图层0路径47984、47991、48019：最后一点按完成面内退40毫米。
+    drains: [[55.560, 19.683], [54.781, 20.462], [55.03, 17.305]],
     entries: [[56.53, 17.21, diagonal, .60], [55.89, 17.85, diagonal, .60],
       [55.25, 18.48, diagonal, .60], [54.55, 19.19, diagonal, .70], [53.78, 19.96, diagonal, .70]],
     panels: [] },
 ];
 
 function shower() {
-  const root = new THREE.Group(); root.name = '壁挂淋浴与地漏';
+  const root = new THREE.Group(); root.name = '壁挂淋浴';
   cylinder(root, MAT.chrome, 0, 1.16, 0, .045, .035, 'z');
   tube(root, [[0, 1.16, .02], [0, 1.96, .02], [0, 2.10, .28]], .014, MAT.chrome);
   const head = cylinder(root, MAT.chrome, 0, 2.075, .28, .085, .025); head.rotation.x = .25;
   tube(root, [[.04, 1.15, .02], [.16, .74, .08], [.26, 1.27, .02]], .009, MAT.chrome);
   block(root, MAT.corian, .30, 1.12, .08, .20, .025, .18);
-  addSlottedFloorDrain(root, 0, .014, .22);
   return finishEquipment(root);
 }
 
@@ -51,6 +54,7 @@ export function furnishChangingBathrooms(rig, floor) {
       rig.collision.add([rectangle(x, z, .43, .60, yaw)], null, .10);
     }
     for (const [x, z, yaw] of room.showers) put(shower(), '淋浴房', x, z, yaw);
+    for (const [x, z] of room.drains) addSlottedFloorDrain(rig.group, x, z);
     // Source dividers live in floor.partitions and therefore in the map too.
     // Add the short west divider and fully open doors with matching collision.
     for (const [a, b] of room.panels) {

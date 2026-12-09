@@ -29,7 +29,7 @@ export function furnishPrivateRestrooms(rig, floor) {
         mirror.rotation.y = room.mirror.degrees * Math.PI / 180;
         accessories.add(mirror);
       }
-      if (room.drain) addSlottedFloorDrain(accessories, room.drain[0], .013, room.drain[1]);
+      if (room.drain) addSlottedFloorDrain(accessories, ...room.drain);
       rig.group.add(finishEquipment(accessories));
     }
     });

@@ -1,4 +1,5 @@
 import { binPair, generalWasteBin, medicalWasteBin, WASTE_BIN_PAIR_SIZE, WASTE_BIN_SIZE } from '../../models/fixtures/waste-bin.js';
+import { RESTROOM_WASTE_BINS } from '../restrooms/waste-bin-layouts.js';
 import { CLINICAL_WASTE_BINS } from './clinical-layouts.js';
 import { SUPPORT_WASTE_BINS } from './support-layouts.js';
 
@@ -9,7 +10,7 @@ const variants = {
 };
 
 export function furnishWasteBins(rig, floor) {
-  const layouts = [...CLINICAL_WASTE_BINS[floor.id], ...SUPPORT_WASTE_BINS[floor.id]];
+  const layouts = [...CLINICAL_WASTE_BINS[floor.id], ...SUPPORT_WASTE_BINS[floor.id], ...RESTROOM_WASTE_BINS[floor.id]];
   for (const [room, ...positions] of layouts) {
     const bins = positions.map(([type, x, z, degrees = 0, scale = 1]) => {
       const [create, footprint] = variants[type], yaw = degrees * Math.PI / 180;

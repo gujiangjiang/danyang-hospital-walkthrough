@@ -1,7 +1,7 @@
 [
-  {"id":"emergency-resuscitation-wc","floor":1,"name":"抢救区内部卫生间","anchor":[18.28,13.26],"noDoorSign":true,"entries":[[15.8009,13.0704],[19.6489,13.1635]],"toilet":{"kind":"seated","at":[19.15,13.94],"degrees":-90},"mirror":{"at":[18.4,12.601],"degrees":0},"drain":[18.65,13.94],"evidence":"建筑14 W2（建施28）：西侧WINDOW3044的M1023通缓冲，东侧DOOR_FIRE3063–3066的FM乙门；北墙保留原圆盆16399，东墙坐便器按原图朝西。镜子及地漏为装修预览。"},
+  {"id":"emergency-resuscitation-wc","floor":1,"name":"抢救区内部卫生间","anchor":[18.28,13.26],"noDoorSign":true,"entries":[[15.8009,13.0704],[19.6489,13.1635]],"toilet":{"kind":"seated","at":[19.15,13.94],"degrees":-90},"mirror":{"at":[18.4,12.601],"degrees":0},"drain":[17.465,14.133],"evidence":"建筑14 W2（建施28）：西侧WINDOW3044的M1023通缓冲，东侧DOOR_FIRE3063–3066的FM乙门；北墙保留原圆盆16399，东墙坐便器按原图朝西，地漏按图层0路径35711的圆栅定位。"},
   {"id":"ward-resuscitation-wc","floor":3,"name":"抢救室内卫生间","anchor":[34.08,-0.26],"noDoorSign":true,"entries":[[33.403,-0.3005]],"toilet":{"kind":"seated","at":[34.305,-0.72],"degrees":-90},"evidence":"建筑16北侧抢救室，M5隔断门内，坐便器靠东墙；外侧沿用原CAD洗手盆。"},
-  {"id":"ward-duty-north-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,27.38],"toilet":{"kind":"seated","at":[24.58,27.65],"degrees":90},"evidence":"建筑16病房北值班房M5独立厕位；本轮装修预览在原蹲厕位置换为无扶手坐便器，保留东墙洗手盆。"},
-  {"id":"ward-duty-middle-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,29.00],"toilet":{"kind":"seated","at":[24.58,28.65],"degrees":90},"evidence":"建筑16病房中值班房M5独立厕位；本轮装修预览在原蹲厕位置换为无扶手坐便器，保留东墙洗手盆。"},
-  {"id":"ward-duty-south-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,32.80],"toilet":{"kind":"seated","at":[24.58,32.45],"degrees":90},"evidence":"建筑16病房南值班房M5独立厕位；本轮装修预览在原蹲厕位置换为无扶手坐便器，保留东墙洗手盆。"}
+  {"id":"ward-duty-north-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,27.38],"toilet":{"kind":"seated","at":[24.58,27.65],"degrees":90},"drain":[25.55,27.81],"evidence":"建筑16病房北值班房M5独立厕位；按原图保留东墙洗手盆，坐便器与地漏为装修预览。"},
+  {"id":"ward-duty-middle-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,29.00],"toilet":{"kind":"seated","at":[24.58,28.65],"degrees":90},"drain":[25.55,28.65],"evidence":"建筑16病房中值班房M5独立厕位；按原图保留东墙洗手盆，坐便器与地漏为装修预览。"},
+  {"id":"ward-duty-south-wc","floor":3,"name":"值班室内卫生间","anchor":[24.98,32.80],"toilet":{"kind":"seated","at":[24.58,32.45],"degrees":90},"drain":[25.55,32.45],"evidence":"建筑16病房南值班房M5独立厕位；按原图保留东墙洗手盆，坐便器与地漏为装修预览。"}
 ]

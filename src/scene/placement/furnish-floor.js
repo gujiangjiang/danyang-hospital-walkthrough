@@ -31,6 +31,7 @@ import { furnishClinicDutyRooms } from '../../spaces/staff/duty-rooms.js';
 import { furnishFeaturedSpaces } from './featured-spaces.js';
 import { fitRooms } from '../../spaces/shared/default-fitout.js';
 import { furnishPublicRestrooms } from '../../spaces/restrooms/public-fixtures.js';
+import { furnishRestroomDrains } from '../../spaces/restrooms/drains.js';
 import { furnishFireCabinets } from '../../building/finishes/fire-cabinets.js';
 import { cadWorkplaces } from '../../spaces/shared/cad-workplaces.js';
 import { emergencyWayfinding } from '../../spaces/wayfinding/emergency-signs.js';
@@ -63,6 +64,7 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
   yield* areaGateSigns(signs, floor, !!defer);
   fitRooms(rig, floor, furnishedClinics);
   furnishPublicRestrooms(rig, floor);
+  furnishRestroomDrains(rig, floor);
   furnishFireCabinets(rig, floor);
   furnishBathroomFinishes(rig, floor);
   if (defer) yield;

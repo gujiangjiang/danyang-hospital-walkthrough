@@ -83,7 +83,8 @@ function bathroom(rig) {
   tube(shower, [[25.57, 1.15, 37.30], [25.69, .74, 37.24], [25.79, 1.27, 37.30]], .009, MAT.chrome);
   block(shower, MAT.corian, 26.03, 1.14, 37.20, .20, .025, .25);
   block(shower, MAT.plasticWhite, 26.03, 1.23, 37.23, .055, .15, .065);
-  addSlottedFloorDrain(shower, 26.00, .014, 37.29);
+  // 建筑15图层0路径48026：淋浴隔间圆栅。
+  addSlottedFloorDrain(shower, 25.995, 37.302);
   root.add(finishEquipment(shower));
   block(root, MAT.plasticWhite, 27.395, 1.0, 36.62, .055, .13, .13);
   cylinder(root, MAT.bedSheet, 27.35, 1.0, 36.62, .05, .09, 'x');
