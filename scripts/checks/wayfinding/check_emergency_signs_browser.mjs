@@ -16,7 +16,7 @@ try {
       const board = emergencyExitSign({ arrow, doubleSided: !arrow });
       const size = new THREE.Box3().setFromObject(board).getSize(new THREE.Vector3());
       check(Math.abs(size.x - .33) < .000001 && Math.abs(size.y - .12) < .000001
-        && size.z <= .026001, '消防牌实际外廓须为330 × 120毫米，固定件不得外露：' + arrow);
+        && size.z <= .011001, '消防牌实际外廓须为330 × 120毫米、总厚度不超过11毫米：' + arrow);
     }
     const summaries = [];
     const placements = [];
@@ -84,8 +84,9 @@ try {
         const isRoute = Boolean(tag.routeId);
         const scale = board.getWorldScale(new THREE.Vector3());
         check(Math.abs(tag.width - .33) < .000001 && Math.abs(tag.height - .12) < .000001
+          && Math.abs(tag.thickness - .01) < .000001
           && scale.distanceTo(new THREE.Vector3(1, 1, 1)) < .000001,
-          '安装后的消防牌须为33 × 12厘米且不得缩放：' + (tag.exitId || tag.routeId));
+          '安装后的消防牌须为33 × 12厘米、牌体厚10毫米且不得缩放：' + (tag.exitId || tag.routeId));
         check(faces.length === (isRoute ? 1 : 2), '牌面数量错误：' + board.name);
         for (const face of faces) {
           const image = face.material.map?.image;
@@ -130,8 +131,8 @@ try {
               for (const up of [-tag.height * .30, 0, tag.height * .30]) {
                 const sample = center.clone().addScaledVector(tangent, across);
                 sample.y += up;
-                const support = new THREE.Raycaster(sample.clone().addScaledVector(normal, -.05),
-                  normal.clone().negate(), 0, .15).intersectObject(world.group, true)
+                const support = new THREE.Raycaster(sample.clone().addScaledVector(normal, -.002),
+                  normal.clone().negate(), 0, .06).intersectObject(world.group, true)
                   .find(hit => !hit.object.material?.transparent || hit.object.material.opacity >= .99);
                 check(support, '路线牌没有完整墙面承托：' + tag.routeId);
               }

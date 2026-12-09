@@ -32,11 +32,11 @@ python3 -m scripts.cad.extract.fire_safety
 
 ### 低位安装与净空
 
-- 门头出口牌与路线牌外廓统一为宽0.33 × 高0.12米（33 × 12厘米），按用户指定的实物规格固定建模，安装时不放大或缩小。路线牌中心离地0.35米，牌底离地0.29米、牌顶离地0.41米，高于0.105–0.12米踢脚线；门头牌按实际高度保留门洞上方净空。
+- 门头出口牌与路线牌外廓统一为宽0.33 × 高0.12米（33 × 12厘米），牌体厚度10毫米、含两侧发光面总厚度11毫米，按实物规格固定建模，安装时不放大或缩小。路线牌中心离地0.35米，牌底离地0.29米、牌顶离地0.41米，高于0.105–0.12米踢脚线；门头牌按实际高度保留门洞上方净空。
 - [`emergency-route-mounts.js`](../src/spaces/wayfinding/emergency-route-mounts.js) 单独检查低位墙带，使用墙柱、矮隔墙和真实窗台下实墙作支撑；落地玻璃及收费、取药、采样服务窗不作为安装面。高处科室牌和门头牌的平面占位不阻挡低位安装。
 - 按CAD箭头寻找同向、朝向走廊的墙面，并检查原点至安装点间的结构可见性。宽门厅可扩大墙面搜索范围；点位始终保留原始CAD坐标，安装位移不修改提取数据。
 - 洗手池、候诊椅和自助终端在按需陈设加载前登记低位避让范围，避免低牌被固定设施遮挡。门洞、门扇开启范围、医用移门停放范围及牌间间距分别检查，牌体不新增行走碰撞。
-- `node scripts/checks/wayfinding/check_emergency_signs_browser.mjs` 检查三层101块牌的33 × 12厘米外廓、场景缩放与纹理比例，以及89块低位牌的高度、唯一编号、箭头方向、门洞净空、牌面可见性与九点墙面支撑，同时验证正常视线没有被设施遮挡，并逐层对比完整场景与按需加载场景的牌位。
+- `node scripts/checks/wayfinding/check_emergency_signs_browser.mjs` 检查三层101块牌的33 × 12厘米外廓、10毫米牌体/11毫米总厚度、场景缩放与纹理比例，以及89块低位牌的高度、唯一编号、箭头方向、门洞净空、牌面可见性与九点墙面支撑，同时验证正常视线没有被设施遮挡，并逐层对比完整场景与按需加载场景的牌位。
 
 ## 消火栓/灭火器组合标记
 
@@ -58,7 +58,7 @@ python3 -m scripts.cad.extract.fire_safety
 | 门洞图形、消防箭头 | 同文件的 `emergency-door`、`emergency-arrow`；粗杆折角箭头独立于普通导视的细三角箭头 |
 | 图形调用 | [`pictograms.js`](../src/render/graphics/pictograms.js) 注册共用组件，沿用SVG/Canvas图标绘制与路径缓存 |
 | 左右组合、分隔线、中英文与配色 | [`emergency-sign-face.js`](../src/render/screens/emergency-sign-face.js)；左向只镜像共用人物与箭头，并调换文字和箭头分区，文字保持正向 |
-| 实物尺寸 | [`emergency-sign-dimensions.js`](../src/models/signage/emergency-sign-dimensions.js) 统一定义宽0.33、高0.12米；牌体及门头、低位安装净空共用固定规格 |
+| 实物尺寸 | [`emergency-sign-dimensions.js`](../src/models/signage/emergency-sign-dimensions.js) 统一定义宽0.33、高0.12、牌体厚0.01米；牌体及门头、低位安装净空共用固定规格 |
 | LED牌体和印刷缓存 | [`emergency-exit-sign.js`](../src/models/signage/emergency-exit-sign.js)，门头、左向、右向各共用一份牌面纹理；2毫米边框内的牌面按实际宽高比绘制，人物与箭头不拉伸 |
 
 点位与门洞匹配结果、路线箭头方向均留在生成数据中，牌体外观和安装逻辑分别维护。以后优化人物只改 `runner`，所有左、右路线牌同步更新；调整箭头只改 `emergency-arrow`。
