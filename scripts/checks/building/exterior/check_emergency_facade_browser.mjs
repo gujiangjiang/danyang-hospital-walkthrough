@@ -46,6 +46,55 @@ export function checkWindowSurrounds(h, T, inPolygon, windowProfile) {
   return result;
 }
 
+export function checkSouthWindowBand(h, T) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const world = h.built[1], result = { exteriorGlassRays: 0, shieldRays: 0, interiorShieldRays: 0,
+    fixedCollisions: 0, firstFloorWallRays: 0 };
+  h.scene.updateMatrixWorld(true);
+  const meshes = [];
+  world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
+  // Independent source observations: 建筑15 CURTWALL4493–4496 and
+  // CURTWALL4358–4361 flank COLUMN at x=14.1986–14.6007.
+  for (const [a, b, panes, shielded] of [[9.0085, 14.1986, 4, false], [14.6007, 20.9888, 5, true]]) {
+    for (let pane = 0; pane < panes; pane++) for (const fraction of [.25, .5, .75]) {
+      const x = a + (b - a) * (pane + fraction) / panes;
+      for (const y of [5.8, 6.4, 6.8]) {
+        const hits = new T.Raycaster(new T.Vector3(x, y, 44.5), new T.Vector3(0, 0, -1), 0, 1)
+          .intersectObjects(meshes, false);
+        const glass = hits.findIndex(hit => hit.object.userData.architecturalGlass?.kind === 'window');
+        assert(glass >= 0 && hits.slice(0, glass).every(hit => hit.object.material.transparent),
+          'An exterior stone wall hides the CAD south window: ' + [x, y]);
+        if (shielded) {
+          assert(hits[glass].object.userData.sealedExteriorWindow, 'DSA exterior window lost its sealed finish');
+          assert(hits.slice(glass + 1).some(hit => !hit.object.material.transparent), 'DSA radiation shield was removed');
+          if (y === 6.8 && (!world.envelope || world.detailRoot?.visible)) {
+            // Above the inset cupboards and control screens, inspect the
+            // continuous clinical face without hitting their glass doors.
+            const inside = new T.Raycaster(new T.Vector3(x, 7.2, 43.0), new T.Vector3(0, 0, 1), 0, 1)
+              .intersectObjects(meshes, false);
+            assert(inside[0] && !inside[0].object.material.transparent && inside[0].point.z < 43.5,
+              'DSA must retain the continuous inner protective wall: ' + [x, y]);
+            result.interiorShieldRays++;
+          }
+          result.shieldRays++;
+        }
+        result.exteriorGlassRays++;
+      }
+      if (!world.envelope || world.detailRoot?.visible) {
+        assert(!world.collision.clear(x, 43.8, .02, false), 'South fixed glass lost collision');
+        result.fixedCollisions++;
+      }
+    }
+  }
+  for (const x of [19.5, 20.4]) {
+    const hit = new T.Raycaster(new T.Vector3(x, 1.7, 44.3), new T.Vector3(0, 0, -1), 0, 1)
+      .intersectObject(h.built[0].group, true)[0];
+    assert(hit && !hit.object.material.transparent, '建筑14 WALL3557 must remain solid');
+    result.firstFloorWallRays++;
+  }
+  return result;
+}
+
 async function main() {
   const results = [], origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
   for (const mobile of [false, true]) {
@@ -57,14 +106,24 @@ async function main() {
           const h=window.__hospital,T=await import('/node_modules/three/build/three.module.js');
           const {inPolygon}=await import('/src/scene/spatial/polygons.js');
           const {windowProfile}=await import('/src/building/openings/window-assemblies.js');
-          return (${checkWindowSurrounds.toString()})(h,T,inPolygon,windowProfile);
+          return {surrounds:(${checkWindowSurrounds.toString()})(h,T,inPolygon,windowProfile),
+            south:(${checkSouthWindowBand.toString()})(h,T)};
         })()`);
         await browser.evaluate(`window.__hospital.go(1,42,51.7,12,42,-.35,.36)`);
         await browser.evaluate('window.__hospital.player.moveTo(27,53,-.35,12,42,.36)');
         await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
         const screenshot = await browser.capture(`emergency-${mobile ? 'touch' : 'desktop'}-${full ? 'full' : 'streamed'}`);
+        await browser.evaluate('window.__hospital.player.moveTo(13,58,-.35,13,40,.4)');
+        await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+        const southScreenshot = await browser.capture(`emergency-south-${mobile ? 'touch' : 'desktop'}-${full ? 'full' : 'streamed'}`);
+        const activeSouth = full ? null : await browser.evaluate(`(async()=>{
+          const h=window.__hospital,T=await import('/node_modules/three/build/three.module.js');
+          const view=h.built[1].floor.views.find(v=>v.name==='DSA');
+          if(!view||!await h.go(2,view.x,view.z,view.lookX,view.lookZ))throw new Error('DSA floor could not load');
+          return (${checkSouthWindowBand.toString()})(h,T);
+        })()`);
         assert.deepEqual(browser.errors, []);
-        results.push({ mobile, full, ...result, screenshot, errors: browser.errors });
+        results.push({ mobile, full, ...result, activeSouth, screenshot, southScreenshot, errors: browser.errors });
       }
     } finally { await browser.close(); }
   }

@@ -13,6 +13,7 @@ import { bordersLobby } from '../structure/lobby-enclosure.js';
 import { ceilingHeight } from '../ceilings/height-at.js';
 import { openingFootprint, cladOpening } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
+import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
@@ -85,11 +86,23 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
         body.z + body.dz * shift, .012, high - low, bodyDepth, body.yaw);
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
-      w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
+      w.radiationProtection ? finish.sealedFacadeGlass
+        : w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
       { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miter?.frame, sharedJamb: w.sharedJamb,
         count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
         fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
           : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });
+    if (w.radiationProtection) {
+      // 建筑15 CURTWALL4358–4361 and PM-完成面7218–7220 coexist:
+      // the exterior window remains visible while the complete inner shield
+      // stays opaque. Mount the sealed exterior frame 12 mm off that face;
+      // never cut through the clinical wall or move its inset equipment.
+      const offset = (w.depth / 2 + .012) * exteriorWindowNormal(floor, w, edge);
+      glass.parent.position.set(-edge.dz * offset, 0, edge.dx * offset);
+      glass.parent.userData.glazingAssembly.exteriorCoverOffset = offset;
+      glass.name = 'DSA南侧 · 原图窗带及连续防护背墙';
+      glass.userData.sealedExteriorWindow = true;
+    }
     if (singlePane) glass.userData.protectiveWindow = w.evidence[1];
     if (!singlePane && (feature || w.type === 'vision')) {
       onSpan(group, pale, edge, Math.max(low + .06, 1.07), 1.17, .018);

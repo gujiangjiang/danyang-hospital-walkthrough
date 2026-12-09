@@ -42,6 +42,12 @@ export function finishMaterials() {
   finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .12,
     roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15, depthWrite: false,
     side: THREE.DoubleSide, forceSinglePass: true });
+  finish.sealedFacadeGlass = finish.glass.clone();
+  finish.sealedFacadeGlass.name = '防护墙外侧 · 封闭窗玻璃';
+  finish.sealedFacadeGlass.color.set(0x4c6870);
+  finish.sealedFacadeGlass.opacity = .90;
+  finish.sealedFacadeGlass.metalness = .18;
+  finish.sealedFacadeGlass.roughness = .19;
   // Keep privacy door panes separate too, so their two faces sort correctly
   // while opening and retain the same finish as the fixed side/transom glass.
   finish.privacyGlass = new THREE.MeshPhysicalMaterial({ color: 0xe6eff0, metalness: 0, roughness: .35,

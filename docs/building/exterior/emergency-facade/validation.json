@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-10",
+  "facade": [
+    {
+      "mobile": false,
+      "full": true,
+      "surrounds": {
+        "floors": 3,
+        "windows": 145,
+        "sillRays": 286,
+        "headRays": 290,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "activeSouth": null,
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "full": false,
+      "surrounds": {
+        "floors": 3,
+        "windows": 145,
+        "sillRays": 286,
+        "headRays": 290,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 0,
+        "fixedCollisions": 0,
+        "firstFloorWallRays": 2
+      },
+      "activeSouth": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": true,
+      "surrounds": {
+        "floors": 3,
+        "windows": 145,
+        "sillRays": 286,
+        "headRays": 290,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "activeSouth": null,
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": false,
+      "surrounds": {
+        "floors": 3,
+        "windows": 145,
+        "sillRays": 286,
+        "headRays": 290,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 0,
+        "fixedCollisions": 0,
+        "firstFloorWallRays": 2
+      },
+      "activeSouth": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "errors": []
+    }
+  ],
+  "colonnade": [
+    {
+      "mobile": false,
+      "browser": "Chrome/159.0.8154.59",
+      "full": {
+        "photo": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        }
+      },
+      "streaming": {
+        "remote": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        },
+        "active": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        },
+        "released": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        }
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "browser": "Chrome/159.0.8154.59",
+      "full": {
+        "photo": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        }
+      },
+      "streaming": {
+        "remote": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        },
+        "active": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        },
+        "released": {
+          "openFrontRays": 15,
+          "openRoofRays": 15,
+          "parapetRays": 5,
+          "beamRays": 5,
+          "columnRays": 15,
+          "corniceRays": 24
+        }
+      },
+      "errors": []
+    }
+  ],
+  "cad": {
+    "sourceExteriorFrames": [
+      41,
+      46,
+      53
+    ],
+    "clinicalCurves": 8,
+    "clinicalCurveSamples": 328,
+    "clinicalInsets": 13
+  },
+  "windowAssemblies": {
+    "windows": 202,
+    "partitions": 4,
+    "frameRays": 7416,
+    "collisionSamples": 202
+  },
+  "clinicalScene": {
+    "rooms": 2,
+    "wallSections": 8,
+    "cornerRays": 56,
+    "coveRays": 150,
+    "insets": 13
+  }
+}

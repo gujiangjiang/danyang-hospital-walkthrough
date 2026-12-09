@@ -80,6 +80,12 @@ export function checkWindowAssemblies(h, THREE) {
         // must cover the original wall depth, including oblique facades.
         for (const side of [-1, 1]) for (const fraction of [.13, .5, .87]) {
           const end = centre.clone().addScaledVector(along, side * (width + .04) / 2);
+          // A sealed cover window sits in front of the retained radiation
+          // wall. Its masonry jamb remains at the original CAD axis.
+          if (w.radiationProtection) {
+            end.x -= -along.z * frame.exteriorCoverOffset;
+            end.z -= along.x * frame.exteriorCoverOffset;
+          }
           end.y += (fraction - .5) * height;
           const at = end.clone().addScaledVector(normal, w.depth * .4);
           const hits = ray(b, at.clone().addScaledVector(along, -side * .045), along.clone().multiplyScalar(side), .07)

@@ -21,7 +21,7 @@ export function checkRestoredWindows(h, T, id, source) {
       for (const y of [1.65, 2.1]) for (const side of [-1, 1]) {
         // Include the full measured envelope plus encoding precision. Original
         // cross-wall ends sit 4 mm behind its inner face, outside the pane.
-        const distance = w.depth / 2 + .002;
+        const distance = w.depth / 2 + .002 + (w.radiationProtection ? .08 : 0);
         const hits = new T.Raycaster(new T.Vector3(x + nx * distance * side, world.floor.y + y, z + nz * distance * side),
           new T.Vector3(-nx * side, 0, -nz * side), 0, distance * 2).intersectObjects(meshes, false);
         const context = JSON.stringify([id, w.a, w.b, t, y, side]);
