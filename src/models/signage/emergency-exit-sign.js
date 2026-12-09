@@ -24,9 +24,6 @@ export function emergencyExitSign({ arrow = null, width = .82, height = .28, dou
     face.userData.keepSeparate = true;
     group.add(face);
   }
-  for (const side of [-1, 1]) {
-    block(group, MAT.steel, side * width * .34, -height * .49, -.046, .035, .075, .12);
-  }
   group.name = arrow ? `安全出口 · ${arrow}向 LED发光指示牌` : '安全出口 · LED发光指示牌';
   group.userData.wallMounted = { width, height };
   group.userData.emergencyExitSign = { width, height, arrow, doubleSided, illuminated: true };

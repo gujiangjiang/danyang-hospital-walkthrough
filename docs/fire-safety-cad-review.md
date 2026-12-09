@@ -61,3 +61,5 @@ python3 -m scripts.cad.extract.fire_safety
 | LED牌体和印刷缓存 | [`emergency-exit-sign.js`](../src/models/signage/emergency-exit-sign.js)，门头、左向、右向各共用一份牌面纹理，窄柱牌按现有比例缩放 |
 
 点位与门洞匹配结果、路线箭头方向均留在生成数据中，牌体外观和安装逻辑分别维护。以后优化人物只改 `runner`，所有左、右路线牌同步更新；调整箭头只改 `emergency-arrow`。
+
+LED牌体采用背部隐藏固定的外观，正面、侧面和下沿均不设置外露托钩；门头牌与低位路线牌共用这一构造。
