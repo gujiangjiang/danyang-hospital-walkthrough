@@ -8,7 +8,7 @@ try {
     const h = window.__hospital;
     const THREE = await import('/node_modules/three/build/three.module.js');
     const data = (await import('/src/data/generated/fire-safety-data.json')).default;
-    const { rectangle } = await import('/src/scene/spatial/polygons.js');
+    const { polygonEdges, rectangle, span } = await import('/src/scene/spatial/polygons.js');
     const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
     const { emergencyExitSign } = await import('/src/models/signage/emergency-exit-sign.js');
     const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
@@ -23,6 +23,7 @@ try {
     const placements = [];
     const cabinetViews = [];
     const printed = new Set();
+    const columnRouteIds = new Set(['F1-R18', 'F1-R19', 'F1-R27', 'F2-R23', 'F2-R26']);
     h.scene.updateMatrixWorld(true);
 
     for (const world of h.built) {
@@ -66,6 +67,7 @@ try {
 
       const openings = openingClearances(world.floor);
       const routeFootprints = [];
+      const columnFaces = world.floor.columns.flatMap(polygon => polygonEdges(polygon).map(([a, b]) => span(a, b)));
       for (const board of routes) {
         const tag = board.userData.emergencyExitSign;
         check(tag.mount === 'route-low-wall' && Math.abs(board.position.y - .35) < .001
@@ -74,6 +76,15 @@ try {
         const footprint = rectangle(board.position.x, board.position.z, tag.width + .02, .04, board.rotation.y);
         check(!blocksOpening(footprint, openings), '低位路线牌侵入门洞或门扇净空：' + tag.routeId);
         check(!routeFootprints.some(other => footprintsOverlap(footprint, other)), '低位路线牌相互重叠：' + tag.routeId);
+        const onIsolatedColumn = tag.surface === 'isolated-column';
+        check(onIsolatedColumn === columnRouteIds.has(tag.routeId), '独立柱路线牌覆盖有误：' + tag.routeId);
+        if (onIsolatedColumn) {
+          const { x, z } = board.position;
+          check(columnFaces.some(face => Math.cos(face.yaw - board.rotation.y) > .9999
+            && Math.abs((x - face.x) * face.dx + (z - face.z) * face.dz) < .001
+            && Math.abs((z - face.z) * face.dx - (x - face.x) * face.dz - .038) < .001),
+          '低位路线牌未在柱面中心：' + tag.routeId);
+        }
         routeFootprints.push(footprint);
         placements.push({ floor, id: tag.routeId, position: board.position.toArray(), yaw: board.rotation.y,
           width: tag.width, height: tag.height });
@@ -154,6 +165,7 @@ try {
       summaries.push({ floor, exits: exits.length, routeSigns: routes.length,
         skippedArrows: skippedIds.size, hydrants: cabinets.length, exitFaces, routeFaces,
         signSizeCm: [33, 12], routeCenterHeight: .35,
+        centeredColumnSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'isolated-column').length,
         windowSillSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'window-sill').length });
     }
     return { summaries, placements, cabinetViews };

@@ -26,7 +26,7 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
     }
     if (surface) sight.add(polygon);
   };
-  for (const polygon of [...floor.walls, ...floor.columns, ...(floor.partitions || [])]) add(polygon, 'wall');
+  for (const polygon of [...floor.walls, ...(floor.partitions || [])]) add(polygon, 'wall');
   for (const polygon of floor.glassPartitions || []) add(polygon, 'partition-sill', floor.id === 3);
   const miters = windowFrameMiters(floor);
   for (const window of floor.windows) {
@@ -47,6 +47,17 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
     add([rectangle(edge.x + edge.dx * along - edge.dz * normal,
       edge.z + edge.dz * along + edge.dx * normal, leafWidth + .10, .22, edge.yaw)], '', false);
   }
+  // Check the whole perimeter before adding the columns themselves. Allow
+  // for small CAD gaps at wall, window and doorway junctions.
+  const isolatedColumns = new Set(floor.columns.filter(polygon => polygonEdges(polygon).every(([a, b]) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .04));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      if (!clearance.clear(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, .03)) return false;
+    }
+    return true;
+  })));
+  for (const polygon of floor.columns) add(polygon, isolatedColumns.has(polygon) ? 'isolated-column' : 'wall');
 
   const visible = (x, z, px, pz) => {
     const steps = Math.max(1, Math.ceil(Math.hypot(px - x, pz - z) / .06));
@@ -65,8 +76,10 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
           || edge.length < width + .06) continue;
         const [sx, sz] = edge.start;
         const projected = (x - sx) * edge.dx + (z - sz) * edge.dz;
-        for (const shift of [0, -.4, .4, -.8, .8, -1.2, 1.2]) {
-          const t = Math.max(width / 2 + .03, Math.min(edge.length - width / 2 - .03, projected + shift));
+        const positions = edge.surface === 'isolated-column' ? [edge.length / 2]
+          : [0, -.4, .4, -.8, .8, -1.2, 1.2].map(shift =>
+            Math.max(width / 2 + .03, Math.min(edge.length - width / 2 - .03, projected + shift)));
+        for (const t of positions) {
           const px = sx + t * edge.dx - edge.dz * .038;
           const pz = sz + t * edge.dz + edge.dx * .038;
           const distance = Math.hypot(px - x, pz - z);
