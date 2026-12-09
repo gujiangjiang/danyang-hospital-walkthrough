@@ -7,6 +7,7 @@ import { queueDisplay } from '../../models/displays/queue-display.js';
 import { fireCabinetMounts } from '../../building/finishes/wall-fixture-mounts.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
 import { emergencyExitSign } from '../../models/signage/emergency-exit-sign.js';
+import { emergencyRouteMounts } from './emergency-route-mounts.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -14,6 +15,8 @@ const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity
 // Signs have their own clearance check: a door appears as a header at sign
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
+  let lowRouteMount;
+  const lowRouteObstacles = [];
   const clearance = new CollisionMap([...floor.slab, ...decks]);
   const cabinetClearance = new CollisionMap([...floor.slab, ...decks]);
   const medicalClearance = new CollisionMap([...floor.slab, ...decks]);
@@ -178,6 +181,9 @@ export function wayfinding(group, floor, decks) {
   }
 
   return {
+    reserveLowRoute(x, z, width, depth, yaw = 0) {
+      lowRouteObstacles.push([rectangle(x, z, width, depth, yaw)]);
+    },
     mounted(item, x, y, z, yaw, width) {
       width = Math.max(width, item.userData.wallMounted?.width || 0);
       const p = wallPose(x, z, yaw, width, true);
@@ -313,36 +319,19 @@ export function wayfinding(group, floor, decks) {
       return null;
     },
     emergencyRoute(x, z, direction, id) {
-      const travelYaw = -Math.atan2(direction[1], direction[0]);
-      const height = .28;
-      const y = Math.min(2.30, floor.ceiling - height / 2 - .10);
-      const aboveCabinets = y - height / 2 > cabinetTop + .04;
-      for (const maxDistance of [1.65, 2.2, 2.8]) {
-        for (const width of [.82, .72, .62]) {
-          const poses = [travelYaw, travelYaw + Math.PI]
-            .map(yaw => wallPose(x, z, yaw, width, true, maxDistance, aboveCabinets))
-            .filter(Boolean)
-            .filter(pose => {
-              const normalX = Math.sin(pose.yaw), normalZ = Math.cos(pose.yaw);
-              return normalX * (x - pose.x) + normalZ * (z - pose.z) > .03;
-            })
-            .sort((a, b) => a.score - b.score);
-          const pose = poses[0];
-          if (!pose) continue;
-          const axisX = Math.cos(pose.yaw), axisZ = -Math.sin(pose.yaw);
-          const arrow = direction[0] * axisX + direction[1] * axisZ >= 0 ? 'right' : 'left';
-          reserve(pose.x, pose.z, pose.yaw, pose.width);
-          const board = emergencyExitSign({ arrow, width: pose.width, height });
-          board.position.set(pose.x, y, pose.z);
-          board.rotation.y = pose.yaw;
-          board.userData.emergencyExitSign.routeId = id;
-          board.userData.emergencyExitSign.direction = direction;
-          board.userData.emergencyExitSign.mount = 'route-wall';
-          group.add(board);
-          return board;
-        }
-      }
-      return null;
+      lowRouteMount ??= emergencyRouteMounts(floor, decks, lowRouteObstacles);
+      const pose = lowRouteMount(x, z, direction);
+      if (!pose) return null;
+      const axisX = Math.cos(pose.yaw), axisZ = -Math.sin(pose.yaw);
+      const arrow = direction[0] * axisX + direction[1] * axisZ >= 0 ? 'right' : 'left';
+      const board = emergencyExitSign({ arrow, width: pose.width, height: pose.height });
+      board.position.set(pose.x, pose.y, pose.z);
+      board.rotation.y = pose.yaw;
+      Object.assign(board.userData.emergencyExitSign, {
+        routeId: id, direction, mount: 'route-low-wall', surface: pose.surface, source: [x, z],
+      });
+      group.add(board);
+      return board;
     },
     gateway(gate, edge, side) {
       const [doorX, doorZ] = gate.normal;

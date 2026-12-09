@@ -17,17 +17,8 @@ export function emergencyWayfinding(signs, floor, group) {
   }
 
   for (const route of source.routeArrows) {
-    const nearestExit = Math.min(...source.exits.map(exit => Math.hypot(
-      route.at[0] - exit.at[0], route.at[1] - exit.at[1])));
-    if (nearestExit < 1.05) {
-      result.skippedRouteArrows.push({ id: route.id, reason: '出口门头牌已覆盖该位置' });
-      continue;
-    }
     const board = signs.emergencyRoute(route.at[0], route.at[1], route.direction, route.id);
-    if (!board) {
-      result.skippedRouteArrows.push({ id: route.id, reason: '邻近墙段无足够安装净空' });
-      continue;
-    }
+    if (!board) throw new Error(`疏散箭头缺少低位墙面安装位置：${route.id} / 建筑${floor.id + 13}`);
     result.routeSigns.push(route.id);
   }
 

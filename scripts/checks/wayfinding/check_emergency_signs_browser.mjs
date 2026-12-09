@@ -8,8 +8,11 @@ try {
     const h = window.__hospital;
     const THREE = await import('/node_modules/three/build/three.module.js');
     const data = (await import('/src/data/generated/fire-safety-data.json')).default;
+    const { rectangle } = await import('/src/scene/spatial/polygons.js');
+    const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     const summaries = [];
+    const placements = [];
     const printed = new Set();
     h.scene.updateMatrixWorld(true);
 
@@ -33,9 +36,9 @@ try {
         '安全出口门头牌缺失或重复：' + floor);
       check(source.exits.every(item => exitIds.has(item.id)), '未安装每个CAD出口牌：' + floor);
       check(routes.length === routeIds.size, '路线牌ID重复：' + floor);
-      check(source.routeArrows.length === routeIds.size + skippedIds.size
-        && source.routeArrows.every(item => routeIds.has(item.id) !== skippedIds.has(item.id)),
-        '路线箭头没有且仅有一个安装/净空结论：' + floor);
+      check(skippedIds.size === 0 && source.routeArrows.length === routeIds.size
+        && source.routeArrows.every(item => routeIds.has(item.id)),
+        'CAD路线箭头未全部安装：' + floor);
       check(signage.exits.length === exits.length && signage.routeSigns.length === routes.length,
         '楼层安装记录与实际牌体数量不一致：' + floor);
       check(cabinets.length === source.hydrants.length && new Set(cabinets.map(item => item.userData.fireSafety.id)).size === cabinets.length,
@@ -50,6 +53,21 @@ try {
           '出口牌须安装在对应门洞上方：' + exit.id);
         check(board.position.y - tag.height / 2 > exit.height,
           '出口牌侵入门洞净高：' + exit.id);
+      }
+
+      const openings = openingClearances(world.floor);
+      const routeFootprints = [];
+      for (const board of routes) {
+        const tag = board.userData.emergencyExitSign;
+        check(tag.mount === 'route-low-wall' && Math.abs(board.position.y - .35) < .001
+          && board.position.y - tag.height / 2 >= .20 && board.position.y + tag.height / 2 <= .50,
+          '路线牌须安装在踢脚线上方低位墙面：' + tag.routeId);
+        const footprint = rectangle(board.position.x, board.position.z, tag.width + .02, .04, board.rotation.y);
+        check(!blocksOpening(footprint, openings), '低位路线牌侵入门洞或门扇净空：' + tag.routeId);
+        check(!routeFootprints.some(other => footprintsOverlap(footprint, other)), '低位路线牌相互重叠：' + tag.routeId);
+        routeFootprints.push(footprint);
+        placements.push({ floor, id: tag.routeId, position: board.position.toArray(), yaw: board.rotation.y,
+          width: tag.width, height: tag.height });
       }
 
       let routeFaces = 0, exitFaces = 0;
@@ -78,7 +96,7 @@ try {
           const center = face.getWorldPosition(new THREE.Vector3());
           const normal = face.getWorldDirection(new THREE.Vector3());
           const tangent = new THREE.Vector3(1, 0, 0).transformDirection(face.matrixWorld);
-          for (const across of isRoute ? [-.25, 0, .25] : [0]) {
+          for (const across of isRoute ? [-tag.width * .35, 0, tag.width * .35] : [0]) {
             const sample = center.clone().addScaledVector(tangent, across);
             const hits = new THREE.Raycaster(sample.clone().addScaledVector(normal, .25),
               normal.clone().negate(), 0, .4).intersectObject(world.group, true);
@@ -93,10 +111,22 @@ try {
             const dot = direction[0] * axis[0] + direction[1] * axis[1];
             check(Math.abs(dot) > .98, '路线牌没有沿墙朝向疏散方向：' + tag.routeId);
             check((dot >= 0) === (tag.arrow === 'right'), '路线牌左右箭头与CAD方向相反：' + tag.routeId);
-            const support = new THREE.Raycaster(center.clone().addScaledVector(normal, -.05),
-              normal.clone().negate(), 0, .25).intersectObject(world.group, true)
+            for (const across of [-tag.width * .35, 0, tag.width * .35]) {
+              for (const up of [-tag.height * .30, 0, tag.height * .30]) {
+                const sample = center.clone().addScaledVector(tangent, across);
+                sample.y += up;
+                const support = new THREE.Raycaster(sample.clone().addScaledVector(normal, -.05),
+                  normal.clone().negate(), 0, .15).intersectObject(world.group, true)
+                  .find(hit => !hit.object.material?.transparent || hit.object.material.opacity >= .99);
+                check(support, '路线牌没有完整墙面承托：' + tag.routeId);
+              }
+            }
+            const eye = center.clone().addScaledVector(normal, .8);
+            eye.y += 1.2;
+            const seen = new THREE.Raycaster(eye, center.clone().sub(eye).normalize(), 0, eye.distanceTo(center) + .01)
+              .intersectObject(world.group, true)
               .find(hit => !hit.object.material?.transparent || hit.object.material.opacity >= .99);
-            check(support, '路线牌没有墙面承托：' + tag.routeId);
+            check(seen?.object === face, '低位路线牌被终端、洗手池或家具挡住：' + tag.routeId);
           } else exitFaces++;
         }
       }
@@ -112,12 +142,31 @@ try {
       }
 
       summaries.push({ floor, exits: exits.length, routeSigns: routes.length,
-        skippedArrows: skippedIds.size, hydrants: cabinets.length, exitFaces, routeFaces });
+        skippedArrows: skippedIds.size, hydrants: cabinets.length, exitFaces, routeFaces,
+        routeCenterHeight: .35, windowSillSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'window-sill').length });
     }
-    return summaries;
+    return { summaries, placements };
   })()`);
+  await browser.navigate(process.env.TEST_URL || 'http://127.0.0.1:5196/');
+  const streamed = await browser.evaluate(`(async () => {
+    const h = window.__hospital, placements = [];
+    if (!h.stream) throw new Error('常规预览未启用按需加载');
+    for (const world of h.built) {
+      const view = world.floor.views[0];
+      if (!await h.go(world.floor.id, view.x, view.z, view.lookX, view.lookZ))
+        throw new Error('无法进入楼层检查低位路线牌：' + world.floor.id);
+      world.group.traverse(board => {
+        const tag = board.userData.emergencyExitSign;
+        if (tag?.routeId) placements.push({ floor: world.floor.id, id: tag.routeId, position: board.position.toArray(),
+          yaw: board.rotation.y, width: tag.width, height: tag.height });
+      });
+    }
+    return placements;
+  })()`);
+  const byId = (a, b) => a.id.localeCompare(b.id);
+  assert.deepEqual(streamed.sort(byId), result.placements.sort(byId), '按需场景与完整场景的路线牌位置不一致');
   assert.deepEqual(browser.errors, []);
-  console.log(JSON.stringify(result));
+  console.log(JSON.stringify({ floors: result.summaries, streamingRouteSigns: streamed.length }));
 } finally {
   await browser.close();
 }

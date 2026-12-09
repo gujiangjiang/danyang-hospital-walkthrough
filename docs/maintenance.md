@@ -21,6 +21,7 @@
 - **护士站**：大屏模型在 [`nursing-display.js`](../src/models/displays/nursing-display.js)，画面与时钟在 [`nursing-summary.js`](../src/render/screens/nursing-summary.js)，四处文案与安装位置在 [`nursing-stations/layouts.js`](../src/spaces/nursing-stations/layouts.js)。
 - **吊顶**：[`src/building/ceilings/`](../src/building/ceilings/) 读取房间分区并统一处理面层和开孔；灯具与风口分别在 [`models/lighting/`](../src/models/lighting/) 和 [`models/hvac/`](../src/models/hvac/)。
 - **门窗和导视**：建筑开口改动同时核对三维构造、碰撞、楼层地图。牌体在 [`models/signage/`](../src/models/signage/)，方向、文案及吊点在 [`spaces/wayfinding/`](../src/spaces/wayfinding/) 与对应空间。楼层牌、半平台牌、楼层索引、当前位置牌及公共卫生间侧牌分别使用独立模型，内容与逐处安装位置分开维护，见[导视说明](wayfinding.md#楼梯楼层索引与公共卫生间)。
+- **消防疏散路线牌**：出口牌保留门头安装，路线箭头牌中心离地0.35米，使用独立低位墙面净空；沿墙设施须在陈设按需加载前通过 `signs.reserveLowRoute` 登记避让范围。当前三层89个箭头全部安装，依据与专项检查见[消防疏散复核](fire-safety-cad-review.md#低位安装与净空)。
 
 同一种物件通过尺寸、材质、朝向和内容适配不同房间。场景用 `furnishingRig` 登记摆位、净空、碰撞与加载范围；保留 CAD 坐标、设备标记与加载顺序，才能用同一套专项检查对照完整场景和按需场景。
 

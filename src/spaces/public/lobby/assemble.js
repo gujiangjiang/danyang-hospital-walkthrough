@@ -59,6 +59,7 @@ export function furnishInpatientLobby(rig, floor) {
     ['西北靠墙', 35.31, 18.29, east], ['西北外排', 36.60, 18.29, east],
     ['西南', 36.06, 26.67, east], ['东南', 47.21, 26.67, west],
   ]) {
+    rig.signs.reserveLowRoute(x, z, ...benchRowSize(2), yaw);
     rig.defer('探视门厅候诊椅', [x - .3, z - 1.64, x + .3, z + 1.64], r => {
       const row = benchRow(2);
       row.name = `探视门厅 · ${name}候诊椅`;
@@ -72,6 +73,8 @@ export function furnishInpatientLobby(rig, floor) {
     [[35.48, 21.06, 36.06, 22.65], east, [[35.75, 21.40], [35.75, 22.35]]],
     [[43.45, 14.52, 45.98, 15.10], 0, [[43.78, 14.83], [44.73, 14.83], [45.68, 14.83]]],
   ]) {
+    rig.signs.reserveLowRoute((bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2,
+      bounds[2] - bounds[0], bounds[3] - bounds[1]);
     rig.defer('探视门厅自助终端', bounds, r => {
       for (const [x, z] of positions) {
         const terminal = selfKiosk({ area: '住院部门厅', services: INPATIENT_SERVICES });
