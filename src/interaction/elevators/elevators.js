@@ -60,7 +60,7 @@ class Car {
   buildLanding(entry) {
     const floor = entry.floor.id;
     const group = this.oriented(entry.group, 0);
-    const panels = buildElevatorLanding(group, {
+    const { panels, callPosition } = buildElevatorLanding(group, {
       floor, ceiling: entry.floor.ceiling, title: entry.floor.title, id: this.id, name: this.name,
       width: this.width, hasBasement: this.canRide(0), displayMaterial: this.display.material,
     });
@@ -72,7 +72,7 @@ class Car {
     }
     const [backX, backZ] = approach(this, -this.depth);
     entry.collision.add([rectangle(backX, backZ, this.cabinWidth, .12, this.angle)]);
-    this.landings.push({ floor, panels });
+    this.landings.push({ floor, panels, call: callPosition ? group.localToWorld(callPosition.clone()) : null });
     entry.collision.add([rectangle(this.x, this.z, this.width + .018, .105, this.angle)],
       () => this.floor !== floor || this.door < .86);
   }

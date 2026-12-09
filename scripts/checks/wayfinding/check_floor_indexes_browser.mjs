@@ -25,11 +25,11 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
         const { fireCabinetMounts } = await import('/src/building/finishes/wall-fixture-mounts.js');
         const stairs = await fetch('/src/data/config/stairs.json').then(r => r.json());
         const expectedRanges = { 'emergency-lifts': [0, 15], 'patient-lifts': [0, 16],
-          'patient-lifts-west': [1, 16], 'service-lift': [0, 16], 'service-stair': [0, 16],
+          'service-lift': [0, 16], 'service-stair': [0, 16],
           'stair-west': [1, 4], 'stair-east': [0, 16] };
         const result = { boards: 0, maps: 0, printedRows: 0, faceRays: 0, backingRays: 0,
           serviceLiftBoards: 0, serviceStairBoards: 0, liftCoverage: 0, stairCoverage: 0,
-          mixedBasementBoards: 0, roofBoards: 0, fixedRowPitches: 0, boardHeights: {} };
+          mixedBasementBoards: 0, westLiftSightlines: 0, roofBoards: 0, fixedRowPitches: 0, boardHeights: {} };
         for (const world of h.built) {
           await h.go(world.floor.id, 8, 10.89, 10, 10.89);
           const boards = [], maps = [];
@@ -37,7 +37,7 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             if (o.userData.floorIndex) boards.push(o);
             if (o.userData.currentLocation) maps.push(o);
           });
-          if (boards.length !== 7) throw new Error(world.floor.id + 'F 索引缺失或重复');
+          if (boards.length !== 6) throw new Error(world.floor.id + 'F 索引缺失或重复');
           if (maps.length !== 3 || maps.some(map => map.userData.currentLocation.serves.some(id => !id.startsWith('LT'))))
             throw new Error('当前位置牌应仅设在三处楼梯，电梯口只设索引');
           // A count and wall check alone allowed an LT1 board on the lab wall.
@@ -46,7 +46,9 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             const assigned = boards.filter(b => b.userData.floorIndex.serves.includes(lift.id));
             if (assigned.length !== 1) throw new Error(lift.id + '电梯口索引缺失或重复');
             const board = assigned[0], data = board.userData.floorIndex;
-            if (lift.id !== 'DT5') {
+            if (['DT1', 'DT2'].includes(lift.id)) {
+              if (data.id !== 'patient-lifts') throw new Error(lift.id + '未使用东侧共用索引');
+            } else if (lift.id !== 'DT5') {
               if (Math.hypot(data.at[0] - lift.front[0], data.at[1] - lift.front[1]) > 2)
                 throw new Error(lift.id + '索引不在电梯口');
               const n = board.getWorldDirection(new THREE.Vector3());
@@ -87,6 +89,12 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             }
             h.scene.updateMatrixWorld(true);
             const face = board.children.find(o => o.geometry?.type === 'PlaneGeometry');
+            const readableFrom = lift => {
+              const eye = new THREE.Vector3(lift.front[0] + .85 * lift.normal[0], centre.y, lift.front[1] + .85 * lift.normal[1]);
+              const print = centre.clone().addScaledVector(normal, .013);
+              return new THREE.Raycaster(eye, print.clone().sub(eye).normalize(), 0, eye.distanceTo(print) + .01)
+                .intersectObject(world.group, true)[0]?.object === face;
+            };
             const printed = window.__indexPrints.get(face.material.map.image) || [];
             if (isMap) {
               if (!printed.some(p => p.text === data.current + ' · 当前位置') || !printed.some(p => p.text === '北 ↑'))
@@ -121,7 +129,11 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
               if (titles.length !== data.rows.length || titles.some((p, i) => p.text !== data.rows[i].title))
                 throw new Error(board.name + ' 实际印刷的楼层用途与停靠范围不符');
               if (data.id === 'patient-lifts') {
-                if (!labels.some(p => p.text === 'B1')) throw new Error('DT3/DT4共用索引必须保留DT3可达的B1');
+                if (!labels.some(p => p.text === 'B1')) throw new Error('病员电梯共用索引必须保留DT3可达的B1');
+                for (const lift of world.floor.lifts.filter(lift => ['DT1', 'DT2'].includes(lift.id))) {
+                  if (!readableFrom(lift)) throw new Error(lift.id + '从西侧电梯出门看不到东侧索引');
+                  result.westLiftSightlines++;
+                }
                 result.mixedBasementBoards++;
               }
               if (data.id === 'stair-west') {
@@ -176,11 +188,7 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
               } else if (Math.abs(centre.z - lift.front[1]) > .02 || Math.abs(centre.x - 9.516) > .025 || normal.x < .99) {
                 throw new Error(board.name + ' 未设在电梯门正对的西墙');
               }
-              const eye = new THREE.Vector3(lift.front[0] - .85, centre.y, lift.front[1]);
-              const print = centre.clone().addScaledVector(normal, .013);
-              const hit = new THREE.Raycaster(eye, print.clone().sub(eye).normalize(), 0, eye.distanceTo(print) + .01)
-                .intersectObject(world.group, true)[0];
-              if (hit?.object !== face) throw new Error(board.name + ' 从污物电梯候梯位置不可见');
+              if (!readableFrom(lift)) throw new Error(board.name + ' 从污物电梯候梯位置不可见');
               result.serviceLiftBoards++;
             }
             if (data.serves.includes('LT2')) {
@@ -205,8 +213,8 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
             if (isMap) result.maps++; else result.boards++;
           }
         }
-        if (result.boards !== 21 || result.maps !== 9 || result.printedRows !== 312
-          || result.fixedRowPitches !== 291
+        if (result.boards !== 18 || result.maps !== 9 || result.printedRows !== 264
+          || result.fixedRowPitches !== 246 || result.westLiftSightlines !== 6
           || result.serviceLiftBoards !== 3 || result.serviceStairBoards !== 3
           || result.liftCoverage !== 21 || result.stairCoverage !== 9
           || result.mixedBasementBoards !== 3 || result.roofBoards !== 3)

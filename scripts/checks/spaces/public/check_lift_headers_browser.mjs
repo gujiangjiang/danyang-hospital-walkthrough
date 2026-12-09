@@ -8,8 +8,10 @@ const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const results = [];
 const checks = `(async () => {
   const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
+  const { nearestAction } = await import('/src/interaction/actions/nearest-action.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { landings: 0, headRays: 0, signRays: 0, displayRays: 0, innerHeadRays: 0, walkSteps: 0, floors: [] };
+  const peers = { JZ1: 'JZ2', JZ2: 'JZ1', DT1: 'DT2', DT2: 'DT1', DT3: 'DT4', DT4: 'DT3' };
+  const result = { landings: 0, headRays: 0, signRays: 0, displayRays: 0, pairedCalls: 0, innerHeadRays: 0, walkSteps: 0, floors: [] };
   const headers = [];
   h.scene.traverse(object => { if (object.userData.liftHeader) headers.push(object); });
   assert(headers.length === 25, 'Missing a landing header');
@@ -52,6 +54,33 @@ const checks = `(async () => {
         assert(ray.intersectObject(world.group, true)[0]?.object === display, car.id + ' floor display is covered');
         result.displayRays++;
       }
+      if (onFloor.some(o => o.userData.liftHeader.id === peers[car.id])) {
+        const peer = h.lifts.cars.find(c => c.id === peers[car.id]);
+        const [north, south] = car.z < peer.z ? [car, peer] : [peer, car];
+        const middle = (north.z + south.z) / 2;
+        const panel = group.getObjectByName('厅门呼叫按钮');
+        assert(panel, car.id + ' 缺少呼叫面板');
+        const bounds = new THREE.Box3().setFromObject(panel);
+        assert(bounds.min.z > north.z + north.width / 2 && bounds.max.z < south.z - south.width / 2
+          && (car === north ? bounds.max.z < middle : bounds.min.z > middle), car.id + ' 面板未各自安装在两门间');
+        const point = panel.getWorldPosition(new THREE.Vector3());
+        const backing = point.clone();
+        backing.x = (car.nx > 0 ? bounds.min.x : bounds.max.x) + car.nx * .004;
+        const wall = new THREE.Raycaster(backing, normal.clone().negate(), 0, .012)
+          .intersectObject(h.scene, true).find(hit => hit.object.parent !== panel);
+        assert(wall, car.id + ' 面板未贴实墙');
+        const position = new THREE.Vector3(point.x + normal.x * .95, world.floor.y, middle);
+        const eye = position.clone(); eye.y += 1.67;
+        for (const button of panel.children.slice(1)) {
+          const centre = button.getWorldPosition(new THREE.Vector3());
+          const visible = new THREE.Raycaster(eye, centre.clone().sub(eye).normalize(), 0, eye.distanceTo(centre))
+            .intersectObject(h.scene, true)[0]?.object;
+          assert(visible === button, car.id + ' 呼叫按钮被挡');
+        }
+        const yaw = Math.atan2(position.x - point.x, position.z - point.z);
+        assert(nearestAction(world, floor, { position, yaw }, h.lifts, 'manual')?.car === car, car.id + ' 面板呼叫到了另一部电梯');
+        result.pairedCalls++;
+      }
       // Use the existing car state machine and player movement to cross the
       // real landing threshold after calling it to this floor.
       assert(car.request(floor), car.id + ' call rejected');
@@ -93,6 +122,7 @@ const checks = `(async () => {
     }
     result.floors.push({ floor, landings: onFloor.length });
   }
+  assert(result.pairedCalls === (h.stream ? 26 : 20), '成对电梯呼叫面板覆盖不足');
   for (const car of h.lifts.cars) {
     car.request(1);
     for (let tick = 0; tick < 1000 && (car.floor !== 1 || car.door < .99); tick++)

@@ -6,6 +6,17 @@ import { block } from '../../render/geometry/mesh-primitives.js';
 import { sign } from '../signage/framed-sign.js';
 import { LIFT_HEIGHT, slidingPanels } from './sliding-panels.js';
 
+// Local offsets along the landing and to the measured pier face, by floor
+// (B1 first). Each car uses the half of the shared pier nearest its door.
+const EMERGENCY_PIER = [.210, .240, .288, .240];
+const PATIENT_WEST_PIER = [null, .358, .358, .358];
+const PATIENT_EAST_PIER = [null, .180, .180, .180];
+const PAIRED_CALL_MOUNTS = {
+  JZ1: [.880, EMERGENCY_PIER], JZ2: [-.880, EMERGENCY_PIER],
+  DT1: [-.918, PATIENT_WEST_PIER], DT2: [.917, PATIENT_WEST_PIER],
+  DT3: [.760, PATIENT_EAST_PIER], DT4: [-.759, PATIENT_EAST_PIER],
+};
+
 export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width: w, hasBasement, displayMaterial }) {
   g.name = `${floorLabel(floor)} · ${id} 厅门`;
   // B1 uses full-depth concrete shaft walls. Bring its controls forward to
@@ -33,9 +44,15 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   const landingLabel = floor === 1 && hasBasement ? 'B1、1–3F · 开放' : floor === 1 ? '1–3F · 开放' : `${floorLabel(floor)}  /  ${title}`;
   sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${id}  ${name}`, landingLabel,
     { theme: id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
-  const buttonX = w / 2 + .16;
-  block(g, MAT.steel, buttonX, 1.24, .174 + fascia, .114, .37, .065);
-  block(g, MAT.ledGreen, buttonX, 1.28, .215 + fascia, .043, .04, .022);
-  block(g, MAT.plasticDark, buttonX, 1.18, .214 + fascia, .043, .04, .020);
-  return slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel);
+  const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];
+  const pierFace = depths?.[floor], paired = pierFace != null;
+  const depth = paired ? .026 : .065;
+  const panel = new THREE.Group();
+  panel.name = '厅门呼叫按钮';
+  panel.position.set(paired ? offset : w / 2 + .16, 1.24, (pierFace ?? (.1415 + fascia)) + depth);
+  g.add(panel);
+  block(panel, MAT.steel, 0, 0, -depth / 2, .114, .37, depth);
+  block(panel, MAT.ledGreen, 0, .04, .0085, .043, .04, .022);
+  block(panel, MAT.plasticDark, 0, -.06, .0075, .043, .04, .020);
+  return { panels: slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel), callPosition: paired ? panel.position : null };
 }
