@@ -8,8 +8,15 @@ export function checkPhotoFacade(h, THREE) {
   h.scene.traverseVisible(object => { if (object.isMesh && !object.material.transparent) visible.push(object); });
   const cast = (origin, direction, far) => new THREE.Raycaster(new THREE.Vector3(...origin),
     new THREE.Vector3(...direction), 0, far).intersectObjects(visible, false);
-  const result = { openFrontRays: 0, openRoofRays: 0, parapetRays: 0, beamRays: 0, columnRays: 0, corniceRays: 0 };
+  const result = { openFrontRays: 0, openRoofRays: 0, parapetRays: 0, beamRays: 0, columnRays: 0, corniceRays: 0, westJoints: 0 };
   assert(model && model.columnIndices.length === 2, 'Missing original southwest roof columns');
+  for (const z of [43.57, 43.72, 43.82]) {
+    const below = cast([5, 8.5, z], [1, 0, 0], 1.3)[0];
+    const above = cast([5, 11.5, z], [1, 0, 0], 1.3)[0];
+    assert(below && above && Math.abs(below.point.x - above.point.x) < .003,
+      'Southwest added corner post must meet the original lower west wall without projecting');
+    result.westJoints++;
+  }
   for (const x of [7.2, 9.9, 12.9, 16.1, 19.3]) {
     for (const y of [10.5, 11.2, 12.1]) {
       assert(!cast([x, y, 44.1], [0, 0, -1], 4.05).length, 'Southwest colonnade must open through the facade');

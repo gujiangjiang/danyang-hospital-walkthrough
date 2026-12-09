@@ -27,7 +27,7 @@ export function buildColonnade(group, floor, collision) {
   // Front columns outside the third-floor indoor slab are rendered here;
   // their original polygons stay in plan-data and in the collision map.
   for (const index of model.columnIndices) prism(frame, floor.columns[index], 0, model.beamBottom, stone);
-  block(frame, stone, 5.89, model.beamBottom / 2, 43.719, .46, model.beamBottom, .46);
+  prism(frame, model.cornerPost, 0, model.beamBottom, stone);
   for (const [x, z] of model.intermediatePosts)
     block(frame, stone, x, model.beamBottom / 2, z, .32, model.beamBottom, .36);
   onSpan(frame, stone, span(...model.rear), model.beamBottom, model.beamTop - .15, .36);

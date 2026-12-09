@@ -117,10 +117,13 @@ def southwest_colonnade(floors):
         'columnIndices': [i for i, p in enumerate(floor['columns'])
                           if 43.4 < Polygon(p[0]).centroid.y < 44.0
                           and 8.4 < Polygon(p[0]).centroid.x < 20.5],
-        'front': [[5.89, 43.719], [21.189, 43.719]],
-        'return': [[5.89, 39.521], [5.89, 43.719]],
-        'rear': [[5.89, 39.521], [21.189, 39.521]],
-        'crossBeams': [5.89, 8.809, 11.60, 14.399, 17.794, 21.189],
+        # 建筑15西南墙：西面x=5.850，东面x=6.090，南面z=43.921。
+        # 这根照片补柱并非COLUMN原柱，须沿下层240mm墙面收口。
+        'cornerPost': encode(box(5.850, 43.519, 6.090, 43.921))[0],
+        'front': [[5.97, 43.719], [21.189, 43.719]],
+        'return': [[5.97, 39.521], [5.97, 43.719]],
+        'rear': [[5.97, 39.521], [21.189, 39.521]],
+        'crossBeams': [5.97, 8.809, 11.60, 14.399, 17.794, 21.189],
         'parapet': 1.10, 'beamBottom': 3.43, 'beamTop': 4.50,
         'beamDepth': .46, 'postWidth': .402,
         'evidence': ['建筑16西南屋面标注、原柱COLUMN2232/2107/2208及屋面边线',
@@ -129,7 +132,7 @@ def southwest_colonnade(floors):
     }
     # Continuous L profiles have one top face at the corner, rather than two
     # coplanar overlapping boxes. The east end meets the original room column.
-    corner = LineString([(5.89, 39.521), (5.89, 43.719), (21.39, 43.719)])
+    corner = LineString([(5.97, 39.521), (5.97, 43.719), (21.39, 43.719)])
     floor['openColonnade']['profiles'] = [
         {'polygons': encode(corner.buffer(depth / 2, cap_style=2, join_style=2)),
          'low': low, 'high': high, 'cap': cap}
@@ -140,8 +143,8 @@ def southwest_colonnade(floors):
     # front/diagonal/east wall. The photo's cornice continues across both joins;
     # do not stop its stone fascia at the end of the open structural beam.
     # Centre-line offsets and moulding sections are photo-based finish preview.
-    cornice = LineString([(-1.69, 35.50), (-1.69, 39.521), (5.89, 39.521),
-                          (5.89, 43.719), (24.846, 43.719), (27.49, 41.053), (27.49, 35.50)])
+    cornice = LineString([(-1.69, 35.50), (-1.69, 39.521), (5.97, 39.521),
+                          (5.97, 43.719), (24.846, 43.719), (27.49, 41.053), (27.49, 35.50)])
     floor['openColonnade']['cornicePath'] = list(map(list, cornice.coords))
     floor['openColonnade']['corniceProfiles'] = [
         {'polygons': encode(cornice.buffer(.26, cap_style=2, join_style=2)),
