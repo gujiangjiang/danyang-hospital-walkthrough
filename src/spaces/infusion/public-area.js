@@ -1,7 +1,7 @@
 import { supplyTrolley } from '../../models/equipment/medical/carts/supply-trolley.js';
 import { plant } from '../../models/fixtures/potted-plant.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
-import { binPair } from '../../models/fixtures/waste-bin-pair.js';
+import { binPair } from '../../models/fixtures/waste-bin.js';
 import { furnishInfusion } from './seating-layout.js';
 import { furnishInfusionIsolation } from './isolation.js';
 import { furnishNebulization } from './nebulization.js';

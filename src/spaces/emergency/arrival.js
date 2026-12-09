@@ -5,7 +5,7 @@ import { selfKiosk } from '../../models/equipment/office/self-service-kiosk.js';
 import { plant } from '../../models/fixtures/potted-plant.js';
 import { sanitizerStand } from '../../models/fixtures/sanitizer-stand.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
-import { binPair } from '../../models/fixtures/waste-bin-pair.js';
+import { binPair, WASTE_BIN_PAIR_SIZE } from '../../models/fixtures/waste-bin.js';
 import { triageCounter } from '../../models/furniture/counters/triage-counter.js';
 import { triageBackdrop } from '../../models/fixtures/triage-backdrop.js';
 import { TURN } from '../../scene/spatial/headings.js';
@@ -45,7 +45,7 @@ export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   fixed(wheelchair, 25.94, 38.9, -1.15, [.68, .87]);
   fixed(plant, 23.9, 43.04, 0, [.48, .53]);
   fixed(() => plant({ seed: 92 }), 9.22, 36.36, 0, [.51, .52]);
-  fixed(binPair, 14.37, 43.30, Math.PI, [.72, .34]);
+  fixed(binPair, 14.37, 43.30, Math.PI, WASTE_BIN_PAIR_SIZE);
   fixed(sanitizerStand, 16.36, 40.65, 0, [.32, .34]);
   for (const x of [35.67, 47.73]) fixed(() => plant({ s: 1.34, seed: Math.round(x * 100) }), x, 29.2, 0, [.65, .63]);
   fixed(wheelchair, 47.9, 24.62, -TURN, [.68, .82]);

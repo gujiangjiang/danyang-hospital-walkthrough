@@ -7,6 +7,9 @@ import { put } from '../../render/geometry/model-parts.js';
 import { reusableModel } from '../../render/resources.js';
 import { wasteBinLabel } from '../../render/screens/waste-bin-label.js';
 
+export const WASTE_BIN_SIZE = [.32, .34];
+export const WASTE_BIN_PAIR_SIZE = [.72, .34];
+
 function pedalBin(medical) {
   return reusableModel(`pedal-waste-bin:${medical}`, () => {
     const group = new THREE.Group();
@@ -85,10 +88,13 @@ function pedalBin(medical) {
   });
 }
 
+export const medicalWasteBin = () => pedalBin(true);
+export const generalWasteBin = () => pedalBin(false);
+
 export function binPair() {
   const group = new THREE.Group();
   group.name = '分类脚踏垃圾桶组';
-  put(group, pedalBin(true), -.2, 0, 0);
-  put(group, pedalBin(false), .2, 0, 0);
+  put(group, medicalWasteBin(), -.2, 0, 0);
+  put(group, generalWasteBin(), .2, 0, 0);
   return group;
 }
