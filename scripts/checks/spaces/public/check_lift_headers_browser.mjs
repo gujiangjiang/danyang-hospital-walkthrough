@@ -24,6 +24,13 @@ const checks = `(async () => {
       assert(head.material === MAT.steel, head.userData.liftHeader.id + ' ' + floor + 'F 金属门头材质未延伸至顶部');
       assert(head.userData.liftHeader.top >= (floor ? world.floor.ceiling : 4.21),
         head.userData.liftHeader.id + ' ' + floor + 'F 门头未到天花板');
+      const sideMetals = head.parent.children.filter(o => o.userData.liftSideMetal);
+      assert(sideMetals.length === 2, head.userData.liftHeader.id + ' ' + floor + 'F 缺少两侧金属条');
+      for (const sideMetal of sideMetals) {
+        assert(sideMetal.material === MAT.steel, sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条材质错误');
+        assert(sideMetal.userData.liftSideMetal.top >= (floor ? world.floor.ceiling : 4.21),
+          sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条未到天花板');
+      }
       const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
       await h.go(floor, car.x + car.nx * .75, car.z + car.nz * .75, car.x, car.z);
       h.scene.updateMatrixWorld(true);

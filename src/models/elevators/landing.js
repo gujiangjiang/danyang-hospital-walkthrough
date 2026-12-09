@@ -22,16 +22,18 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   // B1 uses full-depth concrete shaft walls. Bring its controls forward to
   // the hall face while leaving the landing opening and sill on the lift axis.
   const fascia = floor === 0 ? .10 : 0;
+  const headTop = (ceiling ?? STOREY - .29) + .025;
   for (const s of [-1, 1]) {
     block(g, finish.cladding, s * (w / 2 + .09), 1.26, .02, .182, 2.52, .212);
-    block(g, MAT.steel, s * w / 2, LIFT_HEIGHT / 2, .077, .059, LIFT_HEIGHT, .16);
+    const sideMetal = block(g, MAT.steel, s * w / 2, headTop / 2, .077, .059, headTop, .16);
+    sideMetal.name = `电梯门侧金属条 · ${s < 0 ? '左' : '右'}`;
+    sideMetal.userData.liftSideMetal = { id, floor, bottom: 0, top: headTop };
   }
   // Continue the stainless landing surround to the ceiling instead of
   // stopping the metal finish at the 2.42 m door opening. This gives the
   // lobby a single, modern full-height elevator portal; B1 still follows
   // its exposed-slab ceiling height.
   const headBottom = LIFT_HEIGHT - .01;
-  const headTop = (ceiling ?? STOREY - .29) + .025;
   const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
     w + .37, headTop - headBottom, .23);
   head.name = '电梯门头 · 顶面封板';
