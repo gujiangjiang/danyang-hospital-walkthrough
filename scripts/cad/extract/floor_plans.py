@@ -22,6 +22,7 @@ from scripts.cad.rules.ward_glazing import restore_ward_ante_glazing
 from scripts.cad.rules.review import (
     BASIN_BANKS,
     EICU_ISOLATION_GLASS,
+    EICU_TREATMENT_FRAMES,
     EICU_TREATMENT_GLASS,
     FINAL_GLASS_SCREENS,
     GLASS_BANDS,
@@ -341,6 +342,7 @@ def build_floor(page, number):
              'evidence': ['建筑15', '大型输液库东侧玻璃变形缝接头；CURTWALL17833–17836']},
         ]
     if number == 3:
+        result['glassPartitionFrames'] = EICU_TREATMENT_FRAMES
         # Finish the WINDOW-layer frame before setting the low sill. Otherwise
         # the CURTWALL detector mistakes its first two strokes for a thin wall.
         balcony_light, = [w for w in result['windows'] if w['type'] == 'vision'

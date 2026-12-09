@@ -6,6 +6,7 @@ import { STOREY } from '../../data/floor-levels.js';
 import { bordersStair } from '../vertical/stair-enclosure.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { windowFrame, windowProfile } from '../openings/window-assemblies.js';
+import { windowFrameMiters } from '../openings/frame-miters.js';
 import { bordersLobby, lobbyWallFaces } from './lobby-enclosure.js';
 import { skinTop } from './level-height.js';
 import { lobbySpandrel, buildLobbyColumnSleeve } from './lobby-details.js';
@@ -82,6 +83,8 @@ export function* walls(group, floor, collision, recesses, incremental) {
     surface(group, poly, 2.02, finish.frame);
     collision.add(poly);
   }
+  const partitionFrames = floor.glassPartitionFrames ?? [];
+  const partitionMiters = windowFrameMiters({ ...floor, windows: partitionFrames });
   for (const [index, poly] of (floor.glassPartitions || []).entries()) {
     const sill = floor.id === 3 ? .90 : .065;
     const head = floor.ceiling + .025;
@@ -94,6 +97,12 @@ export function* walls(group, floor, collision, recesses, incremental) {
       surface(group, poly, sill, finish.frame);
     }
     collision.add(poly);
+    const frame = partitionFrames[index];
+    if (frame) {
+      windowFrame(group, span(frame.a, frame.b), sill, head, frame.frameDepth, finish.glass,
+        { kind: 'partition', index, miter: partitionMiters.get(frame)?.frame, name: '固定玻璃隔墙 · 一体总成' });
+      continue;
+    }
     const long = poly[0].reduce((best, point, i, ring) => {
       const edge = span(point, ring[(i + 1) % ring.length]);
       return edge.length > best.length ? edge : best;

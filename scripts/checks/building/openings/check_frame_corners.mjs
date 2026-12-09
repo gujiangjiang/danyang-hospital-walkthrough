@@ -1,5 +1,45 @@
 import ward from '../../../../src/data/generated/ward-structure.json';
 
+// The outer and inner faces are read from 建筑15 CURTWALL17940/17941/17947/17948
+// and the 17922 return. The probes do not derive the target from frame metadata.
+function checkSillCorners(world, THREE, finish) {
+  const meshes = [];
+  world.group.traverseVisible(o => {
+    if (o.isMesh && !o.material.transparent) meshes.push(o);
+  });
+  let rays = 0;
+  const lines = [
+    { points: [[11.2903, 17.1619], [11.8067, 16.6497], [15.7395, 16.6497], [15.7395, 17.5175]],
+      ys: [.046, .427, .883], skirting: true },
+    { points: [[15.5575, 17.5175], [15.5575, 16.8275], [11.8829, 16.8275], [11.4173, 17.2889]],
+      ys: [.046, .427, .883], skirting: true },
+    // 大型输液库南侧外角 CURTWALL17836/17916、北侧内角 17832/17912。
+    { points: [[18.5885, 23.292], [18.5885, 25.2687], [16.798, 25.2687]], ys: [.032, .071] },
+    { points: [[18.4107, 21.713], [18.4107, 21.5688], [16.891, 21.5688]], ys: [.032, .071] },
+  ];
+  for (const { points, ys, skirting } of lines) for (let i = 1; i < points.length - 1; i++) {
+    const [x, z] = points[i];
+    for (const [j, sign] of [[i - 1, -1], [i + 1, 1]]) {
+      const dx = points[j][0] - x, dz = points[j][1] - z, len = Math.hypot(dx, dz);
+      const toward = new THREE.Vector3(dx / len, 0, dz / len);
+      const normal = new THREE.Vector3(toward.z * sign, 0, -toward.x * sign);
+      for (const offset of [.0067, .0227, .0517]) for (const y of ys) {
+        const expected = new THREE.Vector3(x, world.floor.y + y, z).addScaledVector(toward, offset);
+        const from = expected.clone().addScaledVector(normal, .017);
+        const hits = new THREE.Raycaster(from, normal.clone().negate(), 0, .023).intersectObjects(meshes, false);
+        if (!hits[0] || Math.abs(hits[0].distance - .017) > .003
+          || skirting && y < .1 && hits[0].object.material !== finish.skirting)
+          throw new Error('窗下墙或踢脚未接齐CAD转角：' + [x, z, y, j, offset]);
+        rays++;
+      }
+      const inside = new THREE.Vector3(x, 0, z).addScaledVector(toward, .025).addScaledVector(normal, -.010);
+      if (world.collision.clear(inside.x, inside.z, 0, false))
+        throw new Error('窗台转角未同步行走碰撞：' + [x, z]);
+    }
+  }
+  return rays;
+}
+
 // Probe the actual batched surfaces, including the outer half of each jamb.
 // Mid-span reveal checks cannot detect a short cap or two coplanar corner faces.
 export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
@@ -8,10 +48,10 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   const { doorDesign, doorRoom } = await import('../../../../src/building/openings/door-specs.js');
   const { finish } = await import('../../../../src/render/materials/finishes.js');
   const counts = { doors: 0, windows: 0, samplingWindows: 0, miteredEnds: 0,
-    glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0 };
+    glazedLeaves: 0, stairDoors: 0, towerWindows: 0, surfaceRays: 0, sillCornerRays: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = (root, material) => {
-    const result = []; root.traverse(o => { if (o.isMesh && o.material === material) result.push(o); }); return result;
+    const result = []; root.traverseVisible(o => { if (o.isMesh && o.material === material) result.push(o); }); return result;
   };
   const surface = (objects, at, normal, label, expected = 1) => {
     const hits = new THREE.Raycaster(at.clone().addScaledVector(normal, .06), normal.clone().negate(), 0, .062)
@@ -63,13 +103,12 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
       counts.doors++;
     }
     let samplingWindows = 0, miteredEnds = 0;
-    b.group.traverse(glass => {
+    b.group.traverseVisible(glass => {
       const kind = glass.userData.architecturalGlass?.kind;
       if (kind === 'window' || kind === 'partition') {
         const frame = glass.parent.userData.glazingAssembly, width = glass.scale.x + .04;
         if (!frame) throw new Error(`${b.floor.id}F 缺少窗框总成：${glass.name}`);
-        const corner = frame.miter?.start ?? frame.miter?.end;
-        if (corner) miteredEnds++;
+        miteredEnds += Object.keys(frame.miter ?? {}).length;
         const along = new THREE.Vector3(1, 0, 0).transformDirection(glass.matrixWorld);
         for (const side of [-1, 1]) for (const end of [-1, 1]) for (const inset of [-1, 1]) for (const face of [-1, 1]) {
           const y = end < 0 ? frame.low + .0231 : frame.high - .0221;
@@ -120,9 +159,11 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
         counts.glazedLeaves++;
       }
     });
+    const frames = [...b.floor.windows, ...(b.floor.glassPartitionFrames ?? [])];
     if (samplingWindows !== b.floor.windows.filter(w => w.type === 'sampling').length
-      || miteredEnds !== b.floor.windows.filter(w => w.frameCorner).length)
+      || miteredEnds !== frames.reduce((count, w) => count + Object.keys(w.frameCorners ?? {}).length, 0))
       throw new Error(`${b.floor.id}F 采血窗或斜拼框检查覆盖不完整`);
+    if (b.floor.id === 2) counts.sillCornerRays += checkSillCorners(b, THREE, finish);
     counts.samplingWindows += samplingWindows;
     counts.miteredEnds += miteredEnds;
   }

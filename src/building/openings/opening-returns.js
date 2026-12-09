@@ -5,14 +5,19 @@ import { STOREY } from '../../data/floor-levels.js';
 import { sides } from '../structure/wall-faces.js';
 import { skinTop } from '../structure/level-height.js';
 
-export function openingFootprint(edge, depth, facade, jambs = []) {
+export function openingFootprint(edge, depth, facade, jambs = [], miter) {
   const polygon = [rectangle(edge.x, edge.z, edge.length, depth, edge.yaw)];
   // Opening centres/depths and wall outlines are rounded independently in
   // the CAD extract. Use the actual window jamb corner within the 2 mm
   // precision first, since the facade's simplified line can miss a diagonal
   // jamb tip and expose a sliver of its end face.
   const boundary = polygonEdges(facade);
-  for (const point of polygon[0]) {
+  for (const [index, point] of polygon[0].entries()) {
+    const joint = index === 0 || index === 3 ? miter?.start : miter?.end;
+    if (joint) {
+      point.splice(0, 2, ...joint[index < 2 ? 0 : 1]);
+      continue;
+    }
     let nearest = .002 ** 2, joined;
     for (const [x, z] of jambs) {
       const distance = (point[0] - x) ** 2 + (point[1] - z) ** 2;

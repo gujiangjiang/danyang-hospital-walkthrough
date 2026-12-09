@@ -1,6 +1,8 @@
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
 import { polygonEdges, rectangle, span } from '../../scene/spatial/polygons.js';
 import { windowProfile } from '../../building/openings/window-assemblies.js';
+import { windowFrameMiters } from '../../building/openings/frame-miters.js';
+import { openingFootprint } from '../../building/openings/opening-returns.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
 import { blocksOpening, openingClearances } from '../../scene/spatial/opening-clearance.js';
 import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensions.js';
@@ -26,9 +28,13 @@ export function emergencyRouteMounts(floor, decks, obstacles) {
   };
   for (const polygon of [...floor.walls, ...floor.columns, ...(floor.partitions || [])]) add(polygon, 'wall');
   for (const polygon of floor.glassPartitions || []) add(polygon, 'partition-sill', floor.id === 3);
+  const miters = windowFrameMiters(floor);
   for (const window of floor.windows) {
     const { body, depth, low } = windowProfile(floor, window);
-    add([rectangle(body.x, body.z, body.length, depth, body.yaw)], 'window-sill',
+    const miter = miters.get(window);
+    const footprint = miter ? openingFootprint(body, depth, floor.facade, [], miter.lining)
+      : [rectangle(body.x, body.z, body.length, depth, body.yaw)];
+    add(footprint, 'window-sill',
       !['cashier', 'pharmacy', 'sampling'].includes(window.type) && low > y + height / 2 + .04);
   }
   for (const opening of [...floor.doors, ...(floor.passages || [])]) {

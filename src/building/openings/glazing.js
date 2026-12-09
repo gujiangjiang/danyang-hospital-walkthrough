@@ -14,11 +14,10 @@ import { ceilingHeight } from '../ceilings/height-at.js';
 import { openingFootprint, cladOpening } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
 
-export function* glazing(group, floor, collision, incremental = false) {
+export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const jambs = floor.walls.flat(2);
-  const miters = windowFrameMiters(floor);
   for (const joint of floor.glazingJoints ?? []) {
     const edge = span(joint.a, joint.b);
     const ends = [joint.a, joint.b].map((point, index) => {
@@ -62,7 +61,8 @@ export function* glazing(group, floor, collision, incremental = false) {
     const ceil = ceilingHeight(floor, edge.x, edge.z);
     const inner = w.innerFireWindow;
     const sillTop = low > .3 ? low - .028 : low;
-    const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : []);
+    const miter = miters.get(w);
+    const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : [], miter?.lining);
     if (low > .3) {
       cladOpening(group, finish.skirting, lining, 0, .105, facade);
       cladOpening(group, finish.panel, lining, .105, sillTop, facade);
@@ -75,7 +75,7 @@ export function* glazing(group, floor, collision, incremental = false) {
       ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    cladOpening(group, feature && !w.outside ? finish.frame : MAT.wall, lining, high, windowTop, facade);
+    cladOpening(group, feature && (!w.outside || miter) ? finish.frame : MAT.wall, lining, high, windowTop, facade);
     // Finish the original opening's jambs, including oblique window ends.
     // These narrow reveals stay inside the CAD wall thickness.
     if (!feature) for (const side of [-1, 1]) {
@@ -86,7 +86,7 @@ export function* glazing(group, floor, collision, incremental = false) {
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
       w.privacy ? finish.privacyGlass : w.type === 'vision' && edge.x < 5 ? MAT.glassFrost : finish.glass,
-      { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miters.get(w), sharedJamb: w.sharedJamb,
+      { kind: 'window', index, a: w.a, b: w.b, glassThickness, miter: miter?.frame, sharedJamb: w.sharedJamb,
         count: singlePane ? 1 : Math.max(1, Math.ceil(edge.length / (feature ? 1.38 : 1.30))),
         fireRating: inner?.evidence[1], name: singlePane ? `${w.evidence[1]} · 整块玻璃`
           : inner ? `${inner.evidence[1]} · 防火玻璃一体总成` : '窗玻璃 · 一体总成' });

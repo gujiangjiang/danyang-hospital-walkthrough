@@ -66,12 +66,20 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
   }
   for (const y of [bottom + .003, top - .003])
     onSpan(group, finish.glazingSeal, { ...edge, length: edge.length - .043 }, y - .003, y + .003, thickness + .004);
+  // A mitre may already extend more than half a post past the centreline.
+  // Shift its actual cut inwards; a square inner edge can cross the cut and
+  // turn the post into a self-intersecting polygon at a right-angle corner.
+  const postInset = (joint, delta) => joint.map(([x, z]) => [x + edge.dx * delta, z + edge.dz * delta]);
   for (let i = 0; i <= count; i++) {
     const shift = (i / count - .5) * edge.length;
-    if (i === 0 && start) frameSegment(group, start, section(shift + .0215), bottom, top);
-    else if (i === count && end) frameSegment(group, section(shift - .0215), end, bottom, top);
-    else block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
-      edge.z + edge.dz * shift, .043, clearHeight, frameDepth, edge.yaw);
+    if (i === 0 && start) {
+      frameSegment(group, start, miter?.start ? postInset(start, .043) : section(shift + .0215), bottom, top);
+    } else if (i === count && end) {
+      frameSegment(group, miter?.end ? postInset(end, -.043) : section(shift - .0215), end, bottom, top);
+    } else {
+      block(group, finish.frame, edge.x + edge.dx * shift, (bottom + top) / 2,
+        edge.z + edge.dz * shift, .043, clearHeight, frameDepth, edge.yaw);
+    }
     for (const side of i === 0 ? [1] : i === count ? [-1] : [-1, 1]) {
       const along = shift + side * .023;
       block(group, finish.glazingSeal, edge.x + edge.dx * along, (bottom + top) / 2,

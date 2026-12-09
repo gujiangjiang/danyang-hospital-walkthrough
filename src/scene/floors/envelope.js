@@ -13,6 +13,7 @@ import { walkDecks, addCourtyardObstacles } from '../../building/exterior/walk-d
 import { buildFloorSlabs, buildTerraceRoofs } from '../../building/structure/slabs.js';
 import { lobbySpandrel, buildLobbyColumnSleeve } from '../../building/structure/lobby-details.js';
 import { glazing } from '../../building/openings/glazing.js';
+import { windowFrameMiters } from '../../building/openings/frame-miters.js';
 import { enclosureFaces, wallFinish, drawSides } from '../../building/structure/wall-faces.js';
 import { skinTop } from '../../building/structure/level-height.js';
 import { cladOpening, openingFootprint } from '../../building/openings/opening-returns.js';
@@ -46,9 +47,10 @@ export function buildFloorEnvelope(floor) {
   buildTerraceRoofs(envelope, floor);
   buildColonnade(envelope, floor, collision);
   lobbySpandrel(envelope, floor);
-  const facadeCorners = new Set(floor.windows.filter(w => w.outside && w.frameCorner).map(w => w.frameCorner.id));
-  const windows = floor.windows.filter(w => w.outside || w.lobbyWindow || facadeCorners.has(w.frameCorner?.id));
-  glazing(envelope, { ...floor, windows, glazingJoints: [] }, new CollisionMap(floor.slab)).next();
+  const corners = w => Object.values(w.frameCorners ?? {});
+  const facadeCorners = new Set(floor.windows.filter(w => w.outside).flatMap(corners));
+  const windows = floor.windows.filter(w => w.outside || w.lobbyWindow || corners(w).some(id => facadeCorners.has(id)));
+  glazing(envelope, { ...floor, windows, glazingJoints: [] }, new CollisionMap(floor.slab), false, windowFrameMiters(floor)).next();
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
     const lobby = bordersLobby(floor, [rectangle(edge.x, edge.z, edge.length, item.depth || .18, edge.yaw)]);

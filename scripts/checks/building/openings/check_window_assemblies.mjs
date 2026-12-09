@@ -41,12 +41,14 @@ export function checkWindowAssemblies(h, THREE) {
       // cannot be hidden by a correct-looking assembly metadata record.
       for (const [sx, sy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
         for (const fraction of [.19, .47, .81]) for (const depth of [-1, 0, 1]) {
-          const at = centre.clone().addScaledVector(along, sx ? sx * (width / 2 - .035) : (fraction - .5) * width);
+          const mitred = sx && (sx < 0 ? frame.miter?.start : frame.miter?.end);
+          const inset = mitred ? .060 : .035;
+          const at = centre.clone().addScaledVector(along, sx ? sx * (width / 2 - inset) : (fraction - .5) * width);
           at.y += sy ? sy * (height / 2 - .035) : (fraction - .5) * height;
           at.addScaledVector(normal, depth * Math.min(.009, frame.frameDepth * .3));
           const direction = sx ? along.clone().multiplyScalar(sx) : new THREE.Vector3(0, sy, 0);
           const hit = ray(b, at, direction, .055).find(hit => hit.object.material.color?.getHex() === 0x657978);
-          assert(hit && hit.distance >= .015 && hit.distance <= .037,
+          assert(hit && hit.distance >= .015 && hit.distance <= (mitred ? .055 : .037),
             'Open glazing edge or misplaced frame: ' + label + '/' + [sx, sy, fraction, depth]);
           counts.frameEdgeRays++;
         }

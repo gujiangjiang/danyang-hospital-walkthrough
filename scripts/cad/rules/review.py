@@ -189,6 +189,14 @@ GLASS_BANDS = {
 # 两段框在原始东面相接，分别输出，避免把转角当成1.26m深的直玻璃框。
 EICU_TREATMENT_GLASS = [(3.509, 27.212, 3.691, 31.712),
                         (3.691, 27.212, 4.767, 27.390)]
+# The two wall footprints already meet. Their inset frame axes meet at the
+# intersection of the original WALL-增加5425/5427/5429 and 5441–5443 runs.
+EICU_TREATMENT_FRAMES = [
+    dict(a=(3.600, 31.712), b=(3.600, 27.301), depth=.182, frameDepth=.08,
+         type='glass', frameCorners={'b': 'eicu-treatment'}),
+    dict(a=(3.600, 27.301), b=(4.767, 27.301), depth=.178, frameDepth=.08,
+         type='glass', frameCorners={'a': 'eicu-treatment'}),
+]
 
 # 建筑16 WALL-增加5539–5546：隔离玻璃的完整框厚及门端。
 # 原粗范围在东端少35mm，不能把该段留成白墙。
@@ -200,18 +208,18 @@ EICU_ISOLATION_GLASS = [(-1.6806, 18.6097, -.1185, 18.7917),
 INFUSION_STORE_DOOR = dict(a=(18.4996, 21.7127), b=(18.4996, 22.716), depth=.1778, height=2.30)
 INFUSION_STORE_GLASS = [
     dict(a=(16.891, 21.4778), b=(18.4996, 21.4778), depth=.182, frameDepth=.0593,
-         frameCorner={'id': 'infusion-store-north', 'end': 'b'},
+         frameCorners={'b': 'infusion-store-north'},
          evidence=['建筑15', '大型输液库北侧四线玻璃；CURTWALL17910–17913']),
     dict(a=(18.4996, 21.4778), b=INFUSION_STORE_DOOR['a'], depth=.1778, frameDepth=.0593,
-         frameCorner={'id': 'infusion-store-north', 'end': 'a'},
+         frameCorners={'a': 'infusion-store-north'},
          evidence=['建筑15', '大型输液库门北侧四线玻璃；CURTWALL17828/17830/17832']),
     dict(a=INFUSION_STORE_DOOR['b'], b=(18.4996, 23.1901), depth=.1778, frameDepth=.0593,
          evidence=['建筑15', '大型输液库门南侧四线玻璃；CURTWALL17829/17831/17833']),
     dict(a=(18.4996, 23.2917), b=(18.4996, 25.1798), depth=.1778, frameDepth=.0593,
-         frameCorner={'id': 'infusion-store-south', 'end': 'b'},
+         frameCorners={'b': 'infusion-store-south'},
          evidence=['建筑15', '大型输液库东侧四线玻璃；CURTWALL17834–17836']),
     dict(a=(18.4996, 25.1798), b=(16.7978, 25.1798), depth=.1778, frameDepth=.0593,
-         frameCorner={'id': 'infusion-store-south', 'end': 'a'},
+         frameCorners={'a': 'infusion-store-south'},
          evidence=['建筑15', '大型输液库南侧四线玻璃；CURTWALL17914–17917']),
 ]
 # 旧模型把向外偏约60 mm的玻璃轴线扩为整高墙。清除该背板及转角假墙，
@@ -225,8 +233,10 @@ FINAL_GLASS_SCREENS = {
     1: [dict(a=(1.4055, 32.7913), b=(1.4055, 33.1892), depth=.1016,
              frameDepth=.0339, evidence=['建筑14', '创伤科北端短玻璃：A-CURTWALL19711/19713/19715；止于原横墙'])],
     2: [dict(a=(11.8448, 16.7386), b=(15.6485, 16.7386), depth=.1777, frameDepth=.0593, low=.9,
+              frameCorners={'a': 'injection-west', 'b': 'injection-east'},
              evidence=['建筑15', '注射间窗台900玻璃；圈注23463–23621、31621–31743；CURTWALL17945–17948']),
-        dict(a=(15.6485, 16.7386), b=(15.6485, 17.5175), depth=.182, frameDepth=.0635, low=.9,
+         dict(a=(15.6485, 16.7386), b=(15.6485, 17.5175), depth=.182, frameDepth=.0635, low=.9,
+              frameCorners={'a': 'injection-east'},
               evidence=['建筑15', '注射间连续玻璃回折；CURTWALL17918/17920/17922；止于M1023门垛']),
         *INFUSION_STORE_GLASS],
     3: [dict(a=(a, 22.7245), b=(b, 22.7245), depth=.1016, frameDepth=.0339,

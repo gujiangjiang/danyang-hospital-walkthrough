@@ -8,7 +8,7 @@ Run this after room extraction so a local opening cannot reorder other rooms.
 import math
 
 from shapely import make_valid, union_all
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from scripts.cad.geometry import encode, polies
 
 
@@ -87,12 +87,9 @@ def restore_exterior_windows(floor, page, metres):
     if floor['id'] == 2:
         # 建筑15 CURTWALL17938–17941: the four sloping faces join the
         # already recovered 900 mm-sill injection-room screen at its west end.
-        straight, = [w for w in floor['windows'] if w['type'] == 'glass'
-                     and any('CURTWALL17945–17948' in note for note in w['evidence'])]
-        straight['frameCorner'] = {'id': 'injection-west', 'end': 'a'}
         merged.append(dict(a=(11.3538, 17.2254), b=(11.8448, 16.7386), depth=.1814,
                             frameDepth=.0605, low=.9, type='glass', outside=True,
-                            frameCorner={'id': 'injection-west', 'end': 'b'},
+                            frameCorners={'b': 'injection-west'},
                             evidence=['建筑15', '注射间900mm窗台玻璃连续斜回折；CURTWALL17938–17941']))
 
     open_windows = [w for w in merged if not w.get('radiationProtection')]
@@ -131,6 +128,11 @@ def restore_exterior_windows(floor, page, metres):
     legacy_cuts = [LineString([w['a'], w['b']]).buffer(w['depth'] / 2 + .004, cap_style=2)
                    for w in discarded if restored_axes.covers(LineString([w['a'], w['b']]))]
     cutout = union_all([*patches, *legacy_cuts])
+    if floor['id'] == 2:
+        # The join of CURTWALL17938–17941 / 17945–17948 is all frame, with
+        # no WALL or COLUMN path at the bend. Remove the isolated wedge of
+        # synthetic wall left outside the two square-ended opening cuts.
+        cutout = cutout.union(box(11.745, 16.620, 11.836, 16.713))
     walls = []
     for polygon in floor['walls']:
         shape = Polygon(polygon[0], polygon[1:])
