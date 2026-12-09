@@ -1,0 +1,334 @@
+{
+  "release": "1.8.25",
+  "date": "2026-12-05",
+  "source": {
+    "floors": [
+      {
+        "floor": 1,
+        "windows": 60,
+        "glassPartitions": 0,
+        "doors": 93,
+        "addedFireWindows": 6
+      },
+      {
+        "floor": 2,
+        "windows": 52,
+        "glassPartitions": 0,
+        "doors": 94,
+        "addedFireWindows": 6
+      },
+      {
+        "floor": 3,
+        "windows": 54,
+        "glassPartitions": 4,
+        "doors": 123,
+        "addedFireWindows": 8
+      }
+    ],
+    "originalPdfsUnchanged": true,
+    "pdfSha256": {
+      "docs/cad/source/建筑_14_一层平面图_A0(2).pdf": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f",
+      "docs/cad/source/建筑_15_二层平面图_A0(2).pdf": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2",
+      "docs/cad/source/建筑_16_三层平面图_A0(2).pdf": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+    }
+  },
+  "planSha256": "7d95768c6a6ce55b6cc11748a3b3de62c8e9a71faa33da5bc5401467886452b1",
+  "htmlSha256": "78740d6e67fa829a921e626907f76d1aea2b3dc631538f19446a4374e59d684e",
+  "repeatedExtractionByteIdentical": true,
+  "standardChecks": [
+    {
+      "check": "scripts/check_plans.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_columns.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_annotations.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_walls.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_courtyard.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_windows.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_eicu_glazing.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_scene.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_sampling_column.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_glass_screens.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_window_envelopes.py",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_clearance.mjs",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_restrooms.mjs",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_pharmacy.mjs",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_input.mjs",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_navigation.mjs",
+      "exit": 0
+    },
+    {
+      "check": "scripts/check_glazing_junctions.py",
+      "exit": 0
+    }
+  ],
+  "cadCoverage": {
+    "exteriorFourLineAssemblies": 129,
+    "addedFireWindows": 20,
+    "interiorSourceSamples": 174,
+    "fullDepthSections": 19,
+    "retainedJunctionGroups": 23,
+    "retainedSourcePaths": 38,
+    "radiationClosures": 4
+  },
+  "browser": {
+    "product": "Chrome/158.0.8127.108",
+    "desktopViewport": [
+      1440,
+      1000
+    ],
+    "touchViewport": [
+      390,
+      844
+    ],
+    "touchDeviceScaleFactor": 2,
+    "screenshotCount": 155,
+    "desktopGlazing": {
+      "glazingAudit": {
+        "windows": 166,
+        "serviceWindows": 2,
+        "glassPartitions": 4,
+        "addedFireWindows": 20,
+        "sightlines": 7272,
+        "clearSightlines": 6809,
+        "retainedJunctionHits": 192,
+        "radiationClosureHits": 144,
+        "furnitureHits": 146,
+        "retainedJunctions": [
+          "1F 东南斜窗内SLF送风井围墙",
+          "1F 天井南窗端横墙",
+          "1F 天井西侧102mm短墙",
+          "1F 西侧创伤科横墙",
+          "1F 西侧妇科横墙端部",
+          "1F 西侧真实结构柱",
+          "1F 西侧耳鼻喉科横墙",
+          "2F 东南斜窗内真实横墙",
+          "2F 南侧排烟长窗内真实结构柱",
+          "2F 南外窗内横墙回折",
+          "2F 天井南侧600×102mm短墙",
+          "2F 天井南窗端横墙",
+          "2F 天井西侧102mm短墙",
+          "2F 西侧洗消及手术横墙",
+          "2F 西侧窗边102mm短墙",
+          "3F 东侧病房分隔墙",
+          "3F 东南斜窗内横墙及端部回折",
+          "3F 北侧病房卫生间侧墙",
+          "3F 南侧病房分隔墙",
+          "3F 天井南侧600×102mm短墙",
+          "3F 天井南窗端横墙",
+          "3F 天井西侧102mm短墙",
+          "3F 西侧病房横墙"
+        ],
+        "furnishings": [
+          "1F 创伤科值班室 · 床尾衣柜",
+          "1F 口腔科值班室 · 床尾衣柜",
+          "1F 女卫生间 · 蹲式厕位",
+          "1F 妇产科值班室 · 床尾衣柜",
+          "1F 心电科值班室 · 床尾衣柜",
+          "1F 抢救床 15",
+          "1F 更衣室 · 室内陈设",
+          "1F 男卫生间 · 蹲式厕位",
+          "1F 眼科值班室 · 床尾衣柜",
+          "1F 耳鼻喉科值班室 · 床尾衣柜",
+          "1F 胸痛卒中科值班室 · 床尾衣柜",
+          "2F 儿科值班室 · 床尾衣柜",
+          "2F 室内家具",
+          "2F 工具间 · 室内陈设",
+          "2F 污物库 · 室内陈设",
+          "2F 试剂库 · 室内陈设",
+          "3F 卫生间 · 蹲式厕位",
+          "3F 库房 · 室内陈设",
+          "3F 病房床位"
+        ]
+      },
+      "northFireWindows": {
+        "addedPanes": 20,
+        "northBays": 2,
+        "sightlines": 60,
+        "sillHeads": 20,
+        "collisions": 20
+      },
+      "interiorScreens": {
+        "glassSightlines": 114,
+        "sillFaces": 24,
+        "collisions": 19,
+        "privacyPanes": 4,
+        "doorModes": 4,
+        "walkingSamples": 84
+      },
+      "exteriorGlazing": {
+        "sightlines": 60,
+        "protectedWallFaces": 12
+      },
+      "doorGlass": {
+        "leaf": 27,
+        "vision": 321,
+        "transom": 21,
+        "raySamples": 2214,
+        "openStates": 6
+      },
+      "courtyardWindows": {
+        "bays": 29,
+        "throughSamples": 522,
+        "solidSamples": 183,
+        "innerFireWindows": 18,
+        "collisionSamples": 141
+      },
+      "eicuGlazing": {
+        "glassSightlines": 54,
+        "sillFaces": 36,
+        "storeWallFaces": 24,
+        "collisions": 9,
+        "doorModes": 6,
+        "walkingSamples": 126
+      }
+    },
+    "mobileGlazing": {
+      "screens": {
+        "glassSightlines": 114,
+        "sillFaces": 24,
+        "collisions": 19,
+        "privacyPanes": 4,
+        "doorModes": 4,
+        "walkingSamples": 84
+      },
+      "exterior": {
+        "sightlines": 60,
+        "protectedWallFaces": 12
+      },
+      "northFireWindows": {
+        "addedPanes": 20,
+        "northBays": 2,
+        "sightlines": 60,
+        "sillHeads": 20,
+        "collisions": 20
+      },
+      "all": {
+        "windows": 166,
+        "serviceWindows": 2,
+        "glassPartitions": 4,
+        "addedFireWindows": 20,
+        "sightlines": 7272,
+        "clearSightlines": 6806,
+        "retainedJunctionHits": 192,
+        "radiationClosureHits": 144,
+        "furnitureHits": 149,
+        "retainedJunctions": [
+          "1F 东南斜窗内SLF送风井围墙",
+          "1F 天井南窗端横墙",
+          "1F 天井西侧102mm短墙",
+          "1F 西侧创伤科横墙",
+          "1F 西侧妇科横墙端部",
+          "1F 西侧真实结构柱",
+          "1F 西侧耳鼻喉科横墙",
+          "2F 东南斜窗内真实横墙",
+          "2F 南侧排烟长窗内真实结构柱",
+          "2F 南外窗内横墙回折",
+          "2F 天井南侧600×102mm短墙",
+          "2F 天井南窗端横墙",
+          "2F 天井西侧102mm短墙",
+          "2F 西侧洗消及手术横墙",
+          "2F 西侧窗边102mm短墙",
+          "3F 东侧病房分隔墙",
+          "3F 东南斜窗内横墙及端部回折",
+          "3F 北侧病房卫生间侧墙",
+          "3F 南侧病房分隔墙",
+          "3F 天井南侧600×102mm短墙",
+          "3F 天井南窗端横墙",
+          "3F 天井西侧102mm短墙",
+          "3F 西侧病房横墙"
+        ],
+        "furnishings": [
+          "1F 创伤科值班室 · 床尾衣柜",
+          "1F 口腔科值班室 · 床尾衣柜",
+          "1F 女卫生间 · 蹲式厕位",
+          "1F 妇产科值班室 · 床尾衣柜",
+          "1F 心电科值班室 · 床尾衣柜",
+          "1F 抢救床 15",
+          "1F 更衣室 · 室内陈设",
+          "1F 男卫生间 · 蹲式厕位",
+          "1F 眼科值班室 · 床尾衣柜",
+          "1F 耳鼻喉科值班室 · 床尾衣柜",
+          "1F 胸痛卒中科值班室 · 床尾衣柜",
+          "2F 儿科值班室 · 床尾衣柜",
+          "2F 室内家具",
+          "2F 工具间 · 室内陈设",
+          "2F 污物库 · 室内陈设",
+          "2F 试剂库 · 室内陈设",
+          "3F 卫生间 · 蹲式厕位",
+          "3F 库房 · 室内陈设",
+          "3F 病房床位"
+        ]
+      }
+    },
+    "desktopInput": {
+      "firstEntryDirections": true,
+      "shiftReleaseOrders": true,
+      "sustainedSprint": true,
+      "missingRelease": true,
+      "immediateReverse": true,
+      "crossSourceReverse": true,
+      "escapeStop": true,
+      "moveButtonDirections": true,
+      "moveButtonRelease": true,
+      "hover": true,
+      "leftDrag": true,
+      "mouseRelease": true,
+      "pointerLock": false
+    },
+    "touchInputPassed": true,
+    "cadMapPassed": true,
+    "elevatorTravelPassed": true,
+    "reservedFloors": 12,
+    "offlinePassed": true,
+    "offlineMovementPassed": true,
+    "uncaughtExceptionCheckPassed": true
+  },
+  "negativeControl": {
+    "opaqueBackingThicknessMetres": 0.042,
+    "rejected": true
+  }
+}

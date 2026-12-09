@@ -357,7 +357,7 @@ def build_floor(page, number):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    default_pdf_dir = ROOT / 'blueprints'
+    default_pdf_dir = ROOT / 'docs/cad/source'
     cli.add_argument('--pdf-dir', type=Path, default=default_pdf_dir if default_pdf_dir.is_dir() else ROOT,
                      help='directory containing the three original PDFs (default: %(default)s)')
     cli.add_argument('--output', type=Path, default=ROOT / 'src/data/generated/plan-data.json')

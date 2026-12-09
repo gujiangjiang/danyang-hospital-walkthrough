@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 
 from scripts.shared.paths import ROOT
-target = ROOT / 'docs/ceiling-layout'
+target = ROOT / 'docs/building/ceilings/ceiling-layout'
 target.mkdir(parents=True, exist_ok=True)
 plans = json.loads((ROOT / 'src/data/generated/ceiling-plans.json').read_text())
 floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']

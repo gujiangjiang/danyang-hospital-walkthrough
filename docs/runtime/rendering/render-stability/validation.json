@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-07",
+  "version": "1.16.1",
+  "implementationCommit": "d8460c64229fb1f6845b98237361b30b865e8b8f",
+  "source": "实际 Chrome 桌面、触屏设备仿真与离线 HTML",
+  "browser": "Chrome/158.0.8127.108",
+  "artifact": {
+    "file": "dist/index.html",
+    "sha256": "cacf31affe8429119c2d1d4ad822184e01d073a3842278f48d2001eda9d9d509",
+    "releaseBuildIdenticalToValidatedArtifact": true
+  },
+  "standardChecks": [
+    { "command": "python3 scripts/check_plans.py", "exitCode": 0 },
+    { "command": "python3 scripts/check_scene.py", "exitCode": 0 },
+    { "command": "python3 scripts/check_exterior_cad.py", "exitCode": 0 },
+    { "command": "python3 scripts/check_photo_facade_cad.py", "exitCode": 0 },
+    { "command": "node scripts/check_column_finish_rules.mjs", "exitCode": 0 },
+    { "command": "npm run build", "exitCode": 0, "blueprintPdfsInOutput": false }
+  ],
+  "protectedData": {
+    "unchangedFrom": "560ed37ad3f56592307faf7c90aa97233cc4b518",
+    "paths": [
+      "docs/cad/source/",
+      "src/plan-data.json",
+      "src/stairs.json",
+      "src/ward-structure.json",
+      "scripts/extract_plans.py"
+    ]
+  },
+  "coverageComparison": {
+    "frames": 10,
+    "pixels": 65535,
+    "before": 84,
+    "shortFacesPreserved": 15,
+    "facadeHeadsJoined": 0
+  },
+  "fullRegression": {
+    "command": "node scripts/check_browser.mjs",
+    "exitCode": 0,
+    "screenshots": 321,
+    "desktopDirectory": { "groups": 16, "rooms": 55, "jumps": 55, "touch": false },
+    "mobileDirectory": { "groups": 16, "rooms": 55, "jumps": 55, "touch": true },
+    "offlineDirectory": { "groups": 16, "rooms": 55, "jumps": 55, "touch": false },
+    "offlineReviewNavigation": { "source": "room-map-and-real-keyboard-input", "segments": 33, "developmentInterfaceAbsent": true },
+    "doorModes": 3,
+    "cadMap": true,
+    "elevatorTravel": true,
+    "reservedFloors": 12,
+    "hallFinishes": { "interiorFaces": 24, "exteriorFaces": 24 },
+    "glazing": { "windows": 166, "serviceWindows": 2, "glassPartitions": 4, "addedFireWindows": 20, "sightlines": 7272 },
+    "stairTravel": { "routes": 6, "walkingSamples": 6728, "supportRays": 880, "headroomRays": 880, "minimumHeadroom": 2.952, "groundSamples": 3 },
+    "offline": true,
+    "offlineMovement": true,
+    "uncaughtExceptions": 0
+  },
+  "photoFacade": {
+    "command": "node scripts/check_photo_facade_browser.mjs",
+    "exitCode": 0,
+    "desktopAndTouch": {
+      "identicalResults": true,
+      "joints": { "junctionRays": 2678, "slabTopRays": 889, "setbackRays": 60, "slabUndersides": 3, "overhangUndersides": 346 },
+      "columns": { "columns": 253, "exterior": 933, "boundarySamples": 8937, "cadJoints": 42 },
+      "tower": { "floors": 13, "windows": 458, "cornerRays": 1908, "walkingSamples": 1577 },
+      "streaming": { "stairRoutes": 6, "stairSteps": 6728, "doorModes": 6, "doorwaySteps": 1458, "elevatorTrips": 2, "cadMap": true, "reservedFloors": 13 },
+      "traffic": { "basementLandings": 4, "rides": 8, "walkSteps": 536, "shaftRays": 7, "reserveRooms": 2, "upperStairs": 24, "frameMaps": 14 },
+      "offline": { "views": 55, "developmentInterfaceAbsent": true },
+      "screenshotsPerDevice": 12,
+      "errors": []
+    }
+  },
+  "focused": [
+    {
+      "mobile": false,
+      "checks": {
+        "planar": {
+          "frames": 324,
+          "pixels": 12545820,
+          "min": 0.99951171875,
+          "falseOcclusionPixels": 0,
+          "contactPixels": 14733,
+          "convexCorner": { "frames": 6, "pixels": 316008, "falseOcclusionPixels": 0, "min": 0.99951171875 }
+        },
+        "shortFaces": { "floors": 3, "faces": 133, "rays": 399 },
+        "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 },
+        "joints": { "hiddenFaces": 12, "risers": 12, "equalHeightJoints": 9, "retainingWalls": 2, "slabJoints": 6 },
+        "pharmacy": { "modes": 2, "walkingSamples": 1138, "supports": 7, "edges": 4 },
+        "entrances": { "doorPairs": 12, "walkingSamples": 21282, "supportSamples": 27, "columnSamples": 12 }
+      },
+      "streaming": [
+        { "floor": 1, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 2, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 3, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 1, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } }
+      ],
+      "screenshots": [
+        "render-desktop-facade.jpg",
+        "render-desktop-ramp.jpg",
+        "render-desktop-stairs.jpg"
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "checks": {
+        "mobileDirect": true,
+        "shortFaces": { "floors": 3, "faces": 133, "rays": 399 },
+        "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 },
+        "joints": { "hiddenFaces": 12, "risers": 12, "equalHeightJoints": 9, "retainingWalls": 2, "slabJoints": 6 },
+        "pharmacy": { "modes": 2, "walkingSamples": 1138, "supports": 7, "edges": 4 },
+        "entrances": { "doorPairs": 12, "walkingSamples": 21282, "supportSamples": 27, "columnSamples": 12 }
+      },
+      "streaming": [
+        { "floor": 1, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 2, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 3, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } },
+        { "floor": 1, "coverage": { "frames": 10, "pixels": 65535, "uncoveredSamples": 0, "maxGreen": 0 }, "shortFaces": { "floors": 3, "faces": 133, "rays": 399 } }
+      ],
+      "screenshots": ["render-mobile-facade.jpg"],
+      "errors": []
+    }
+  ]
+}

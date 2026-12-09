@@ -5,7 +5,7 @@ import { browserSession } from '../../shared/browser-session.mjs';
 import { installReviewMapProbe } from '../../shared/review-viewpoints.mjs';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
-const cad = JSON.parse(fs.readFileSync(new URL('../../../../docs/courtyard-flush/wall-faces-cad.json', import.meta.url)));
+const cad = JSON.parse(fs.readFileSync(new URL('../../../../docs/building/openings/glazing/courtyard-flush/wall-faces-cad.json', import.meta.url)));
 const offlineOnly = process.argv.includes('--offline');
 const results = [];
 for (const mobile of [false, true]) {

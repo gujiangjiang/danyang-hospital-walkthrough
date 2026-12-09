@@ -39,7 +39,7 @@ import { checkEicuRestroom } from '../spaces/sanitary/check_eicu_restroom.mjs';
 import { checkServiceRooms } from '../spaces/service/check_service_rooms.mjs';
 import { checkImagingReading } from '../spaces/staff/check_imaging_reading.mjs';
 
-const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../../../docs/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
+const glazingJunctions = JSON.parse(fs.readFileSync(new URL('../../../docs/building/openings/glazing/glazing-audit/retained-junctions.json', import.meta.url), 'utf8'));
 
 function checkHangingSigns(h, THREE, includeTextures = false) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };

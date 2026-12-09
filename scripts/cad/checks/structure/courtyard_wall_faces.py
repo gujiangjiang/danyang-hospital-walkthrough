@@ -79,7 +79,7 @@ if __name__ == '__main__':
     args = cli.parse_args()
     faces, failures = [], []
     for floor in json.loads(args.plan.read_text())['floors']:
-        with fitz.open(next((ROOT / 'blueprints').glob(f'建筑_{floor["id"] + 13}_*.pdf'))) as doc:
+        with fitz.open(next((ROOT / 'docs/cad/source').glob(f'建筑_{floor["id"] + 13}_*.pdf'))) as doc:
             measured, errors = check(floor, doc[0])
         faces.extend(measured)
         failures.extend(errors)

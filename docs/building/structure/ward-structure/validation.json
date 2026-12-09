@@ -1,0 +1,147 @@
+{
+  "baseline": "2054c1e",
+  "geometryCommit": "e6b345a",
+  "releaseCommit": "51410c8",
+  "date": "2026-12-06",
+  "browser": "Chrome/158.0.8127.108",
+  "dataRebuilt": {
+    "src/plan-data.json": true,
+    "src/ward-structure.json": true
+  },
+  "standardChecks": [
+    "scripts/check_plans.py",
+    "scripts/check_scene.py",
+    "scripts/check_columns.py",
+    "scripts/check_annotations.py",
+    "scripts/check_walls.py",
+    "scripts/check_courtyard.py",
+    "scripts/check_windows.py",
+    "scripts/check_eicu_glazing.py",
+    "scripts/check_glass_screens.py",
+    "scripts/check_sampling_column.py",
+    "scripts/check_window_envelopes.py",
+    "scripts/check_glazing_junctions.py",
+    "scripts/check_stair_cad.py",
+    "scripts/check_photo_facade_cad.py",
+    "scripts/check_exterior_cad.py",
+    "scripts/check_clinical_cad.py",
+    "scripts/check_clearance.mjs",
+    "scripts/check_restrooms.mjs",
+    "scripts/check_pharmacy.mjs",
+    "scripts/check_input.mjs",
+    "scripts/check_navigation.mjs",
+    "scripts/check_resources.mjs"
+  ],
+  "focused": {
+    "desktop": {
+      "envelope": {
+        "floors": 13,
+        "windows": 446,
+        "solidBands": 892,
+        "cornerRays": 1884,
+        "roofSamples": 6,
+        "lightwellRays": 4,
+        "southSlotRays": 36,
+        "beamRays": 9,
+        "windowAxes": 420,
+        "northReturns": 11,
+        "views": 1,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      },
+      "navigation": {
+        "stairRoutes": 6,
+        "stairSteps": 7416,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "offline": {
+        "views": 55,
+        "developmentInterfaceAbsent": true
+      },
+      "uncaughtExceptions": 0
+    },
+    "touchEmulation": {
+      "envelope": {
+        "floors": 13,
+        "windows": 446,
+        "solidBands": 892,
+        "cornerRays": 1884,
+        "roofSamples": 6,
+        "lightwellRays": 4,
+        "southSlotRays": 36,
+        "beamRays": 9,
+        "windowAxes": 420,
+        "northReturns": 11,
+        "views": 1,
+        "walkingSamples": 1577,
+        "approachEdgeRays": 18
+      },
+      "traffic": {
+        "basementLandings": 4,
+        "rides": 8,
+        "walkSteps": 536,
+        "shaftRays": 7,
+        "reserveRooms": 2,
+        "upperStairs": 24,
+        "frameMaps": 14
+      },
+      "navigation": {
+        "stairRoutes": 6,
+        "stairSteps": 7416,
+        "doorModes": 6,
+        "doorwaySteps": 1458,
+        "elevatorTrips": 2
+      },
+      "offline": {
+        "views": 55,
+        "developmentInterfaceAbsent": true
+      },
+      "uncaughtExceptions": 0
+    }
+  },
+  "offlineRide": {
+    "start": "急诊电梯厅",
+    "car": "JZ1",
+    "stop": "B1",
+    "elevation": -4.5,
+    "keyboardBoarding": true,
+    "mapShowsBasement": true
+  },
+  "fullBrowserRegression": {
+    "script": "scripts/check_browser.mjs",
+    "exitCode": 0,
+    "desktopRoomJumps": 55,
+    "touchRoomJumps": 55,
+    "offlineRoomJumps": 55,
+    "offlineKeyboardSegments": 33,
+    "screenshots": 321,
+    "uncaughtExceptions": 0
+  },
+  "streamingRegression": {
+    "script": "scripts/check_streaming.mjs",
+    "exitCode": 0,
+    "desktop": true,
+    "touchEmulation": true
+  },
+  "artifactBytes": 1740036,
+  "sha256": {
+    "dist/index.html": "d72f1c10d6c48b53f031b4080249f0e68b85a5a4d2cec02e9bb42ba4d1c41fd9",
+    "src/plan-data.json": "95c09328f079b078300426b0027229a8fd52471ac9ce41bdae297348c9b627fa",
+    "src/stairs.json": "3527767b3cbe63171603dee8dab23234a0e406dd9b3c0b9693e3f82705dea238",
+    "src/ward-structure.json": "fa89fdd6051dbe83b8a155b4765e2cb12cec79dc50fea204999e5eb8c858e400",
+    "docs/cad/source/建筑_14_一层平面图_A0(2).pdf": "62b8ef66480718c448411b5f2526fe46161513aa9f00ff80b7e32306f189745f",
+    "docs/cad/source/建筑_15_二层平面图_A0(2).pdf": "9a7fed1c36265f7b5403ff8f23b075367ef6eeee76ed4510a6f8d17cc2d09ba2",
+    "docs/cad/source/建筑_16_三层平面图_A0(2).pdf": "a05630cd8eae589ff7f548353efd09bc36c570c3c887b6507b13f9c5453818d9"
+  }
+}

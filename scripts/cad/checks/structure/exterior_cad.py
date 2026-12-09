@@ -12,7 +12,7 @@ from scripts.cad.extract.podium.calibration import metres
 floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 floor = floors[0]
 access, = floor['exteriorAccess']
-with fitz.open(next((ROOT / 'blueprints').glob('建筑_14_*.pdf'))) as doc:
+with fitz.open(next((ROOT / 'docs/cad/source').glob('建筑_14_*.pdf'))) as doc:
     drawings = doc[0].get_drawings()
     borders = []
     for index in (1929, 1930, 1931, 1932, 1933):

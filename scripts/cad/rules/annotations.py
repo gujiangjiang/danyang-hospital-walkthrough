@@ -3,7 +3,7 @@
 Indices are zero-based page.get_drawings() paths, inclusive at both ends.
 Only reviewed glyphs, leader arrows and underlines are excluded. In particular,
 the dashed closure rectangles, short jambs and FC fire-window frames stay in
-the architectural input, even where a note touches them. See docs/cad-notes.md.
+the architectural input, even where a note touches them. See docs/cad/audits/cad-notes.md.
 """
 
 ANNOTATIONS = {

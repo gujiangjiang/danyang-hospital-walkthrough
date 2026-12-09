@@ -1,0 +1,72 @@
+# 开发维护指南
+
+[返回项目首页](../../README.md) · [版本变更记录](../../changelog.md) · [项目协作约定](../../AGENTS.md)
+
+## 找到要修改的文件
+
+| 要修改的内容 | 入口 |
+| --- | --- |
+| 家具、洁具、医用设备、办公设备、标牌 | [`src/models/`](../../src/models)，按品类和单件查找 |
+| 房间布局、科室文案、陈设组合 | [`src/spaces/`](../../src/spaces)，按用途或科室查找。逐房坐标放在对应的 `layout`／`layouts` 文件 |
+| 墙柱、楼板、门窗、饰面和吊顶 | [`src/building/`](../../src/building)；通用材质及纹理在 [`src/render/materials/`](../../src/render/materials) |
+| 楼层装配、净空与碰撞、按需加载 | [`src/scene/`](../../src/scene)，分别在 `floors/`、`placement/`、`spatial/` 和 `streaming/` |
+| 屏幕画面、灯光、渲染与资源 | [`src/render/`](../../src/render)，包括画布纹理、设备画面、视口、合批和资源回收 |
+| 开门、电梯、漫游输入和界面 | [`src/interaction/`](../../src/interaction) 和 [`src/ui/`](../../src/ui)。地图观察点在 [`src/data/room-directory.js`](../../src/data/room-directory.js) |
+| 图纸与生成数据 | [`docs/cad/source/`](../../docs/cad/source) 保存原始图纸，[`src/data/generated/`](../../src/data/generated) 保存提取的平面、塔楼及吊顶方案 |
+| 维护工具 | [`scripts/cad/`](../../scripts/cad) 提取并核对图纸；[`scripts/ceilings/`](../../scripts/ceilings) 计算吊顶；[`scripts/checks/`](../../scripts/checks) 验收建筑、各空间、导视和漫游 |
+
+### 常见修改
+
+- **病房卫浴**：[`seated-toilet.js`](../../src/models/sanitary/seated-toilet.js)、[`toilet-grab-rails.js`](../../src/models/sanitary/toilet-grab-rails.js) 和 [`floor-drain.js`](../../src/models/sanitary/floor-drain.js) 是独立物件，病房选择与摆位在 [`patient-bathroom/`](../../src/spaces/ward/patient-bathroom)。墙砖构造在 [`bathroom-wall-tiles.js`](../../src/building/finishes/bathroom-wall-tiles.js)，使用已核实的门窗裁切边界。
+- **护士站**：大屏模型在 [`nursing-display.js`](../../src/models/displays/nursing-display.js)，画面与时钟在 [`nursing-summary.js`](../../src/render/screens/nursing-summary.js)，四处文案与安装位置在 [`nursing-stations/layouts.js`](../../src/spaces/nursing-stations/layouts.js)。
+- **吊顶**：[`src/building/ceilings/`](../../src/building/ceilings) 读取房间分区并统一处理面层和开孔；灯具与风口分别在 [`models/lighting/`](../../src/models/lighting) 和 [`models/hvac/`](../../src/models/hvac)。
+- **门窗和导视**：建筑开口改动同时核对三维构造、碰撞、楼层地图。牌体在 [`models/signage/`](../../src/models/signage)，方向、文案及吊点在 [`spaces/wayfinding/`](../../src/spaces/wayfinding) 与对应空间。楼层牌、半平台牌、楼层索引、当前位置牌及公共卫生间侧牌分别使用独立模型，内容与逐处安装位置分开维护，见[导视说明](../wayfinding/wayfinding.md#楼梯楼层索引与公共卫生间)。
+- **消防疏散路线牌**：门头及路线牌均按 [`emergency-sign-dimensions.js`](../../src/models/signage/emergency-sign-dimensions.js) 固定为33 × 12厘米，牌体厚1厘米（含牌面不超过1.1厘米），禁止随墙段缩放。出口牌保留门头安装，路线箭头牌中心离地0.35米，使用独立低位墙面净空；沿墙设施须在陈设按需加载前通过 `signs.reserveLowRoute` 登记避让范围。当前三层89个箭头全部安装，依据与专项检查见[消防疏散复核](../wayfinding/fire-safety-cad-review.md#低位安装与净空)。
+- **消防牌面图形**：人物、门洞与粗杆折角箭头统一在 [`emergency-symbols.js`](../../src/render/graphics/emergency-symbols.js) 定义，双行门头、左右三分区与白色发光配色在 [`emergency-sign-face.js`](../../src/render/screens/emergency-sign-face.js) 组合。左右共用人物与箭头母版，人物轮廓也来自同一路径；维护入口见[牌体复用](../wayfinding/fire-safety-cad-review.md#牌体复用)。
+
+同一种物件通过尺寸、材质、朝向和内容适配不同房间。场景用 `furnishingRig` 登记摆位、净空、碰撞与加载范围；保留 CAD 坐标、设备标记与加载顺序，才能用同一套专项检查对照完整场景和按需场景。
+
+## 重新提取图纸
+
+日常前端开发直接读取仓库内的数据。只有需要调整 CAD 几何或布局来源时才运行以下工具。原始图为建筑 14、15、16；以 ①–⑮ 轴 **65.100 m** 校准，1–3F 楼面标高为 **0、4.500、9.000 m**。记录几何修正时注明图号、路径或尺寸依据。
+
+```sh
+python3 -m pip install PyMuPDF 'Shapely>=2,<3'
+python3 -m scripts.cad.extract.floor_plans
+python3 -m scripts.cad.extract.fire_safety
+python3 -m scripts.cad.checks.structure.plans
+```
+
+- `floor_plans` 默认读取 `docs/cad/source/` 并写入 `src/data/generated/plan-data.json`；可指定 `--pdf-dir` 和 `--output`，先在临时文件中对比差异。
+- `fire_safety` 在平面数据更新后读取三张原图中的消防图层与右下角疏散小图，生成 `src/data/generated/fire-safety-data.json`。出口、路线箭头及消火栓坐标保留原始图号、图层和源 PDF 坐标；小图以重复消防设施符号校准到主平面。复核记录见[消防疏散图与设施位置复核](../wayfinding/fire-safety-cad-review.md)。
+- `python3 -m scripts.cad.extract.ward_structure --pdf-dir '<2019 初版图目录>'` 生成 B1 与 4–16F 框架；`--podium-only` 仅用当前低层数据更新裙房衔接。依据见[住院楼框架复核](../building/structure/ward-structure-review.md)。
+- 手工维护的楼梯井、标高衔接及锁定门配置见 [`src/data/config/stairs.json`](../../src/data/config/stairs.json)。专项校核按主题在 [`scripts/cad/checks/`](../../scripts/cad/checks) 查找。
+- LT1出口门垛、LT2平台西墙与外门接头的原图依据及局部提取修正见[楼梯平台墙面复核](../building/stairs/stair-landing-walls-review.md)。中央栏杆的去墙范围须止于实际墙面之后，不能直接使用保守导航井口边界；导视门位还须包含实际出口通道。
+
+## 生成和核对吊顶
+
+吊牌、吊塔、围帘或其他顶挂件的安装范围改变时，先启动 `npm run dev`，在另一个终端从仓库根目录运行：
+
+```sh
+node scripts/ceilings/collect_mounts.mjs
+python3 -m scripts.ceilings.layout
+python3 -m scripts.ceilings.check
+```
+
+采集结果写入 `scripts/ceilings/mounts.json`，布局结果写入 `src/data/generated/ceiling-plans.json`。`python3 -m scripts.ceilings.draw` 可生成平面示意，实景与布置依据见[吊顶复核](../building/ceilings/ceiling-layout-review.md)。
+
+## 验收与交付
+
+| 改动范围 | 核对方式 |
+| --- | --- |
+| CAD 墙柱、通行和楼梯 | `python3 -m scripts.cad.checks.structure.plans`、`python3 -m scripts.cad.checks.structure.scene`，需要时再执行相关门窗或墙体专项 |
+| 键鼠和触屏输入、楼梯 | `node scripts/checks/runtime/check_input.mjs`、`node scripts/checks/runtime/check_navigation.mjs` |
+| 合批、资源释放、按需加载 | `node scripts/checks/runtime/check_resources.mjs`、`node scripts/checks/runtime/check_streaming.mjs` |
+| 改动特定房间或物件 | 在 [`scripts/checks/spaces/`](../../scripts/checks/spaces) 选择对应脚本，如病房专项 `node scripts/checks/spaces/ward/check_ward_fitout_browser.mjs` |
+| 楼梯、楼层索引及卫生间标识 | 按类型选择 `scripts/checks/wayfinding/check_stair_signs_browser.mjs`、`check_floor_indexes_browser.mjs` 或 `check_restroom_blades_browser.mjs` |
+| 消防出口牌、疏散路线牌及消火栓 | `node scripts/checks/wayfinding/check_emergency_signs_browser.mjs` |
+| 共用底层或核心流程 | `node scripts/checks/browser/check_browser.mjs` 用实际场景执行集成回归 |
+
+浏览器专项默认访问 <http://127.0.0.1:5196/>，可用 `TEST_URL`、`CHROME_PATH` 和 `TEST_ARTIFACTS` 指定开发地址、浏览器与报告目录。开发时可访问 `?scene=full` 对照完整模型；常规预览和离线产物使用按需加载。触屏验收使用 Chrome 设备仿真。
+
+`npm run build` 更新 `dist/index.html` 并检查构建目录没有源图纸。直接打开构建后的 HTML，复测受影响的操作和观察点。部署方式见 [Cloudflare 指南](../deployment/cloudflare.md)。

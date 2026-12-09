@@ -37,7 +37,7 @@ def main():
     sections = []
     for floor in floors:
         number = floor['id']
-        pdf = next((ROOT / 'blueprints').glob(f'建筑_{number + 13}_*.pdf'))
+        pdf = next((ROOT / 'docs/cad/source').glob(f'建筑_{number + 13}_*.pdf'))
         with fitz.open(pdf) as doc:
             drawings = doc[0].get_drawings()
         excluded = annotation_paths(drawings, number)
@@ -93,11 +93,11 @@ def main():
                 '结构柱、门洞和天井窗另由原始矢量检查验证。\n\n'
                 '下图按同一原图裁区并列显示原CAD、修复前与修复后墙体覆盖；红色为模型墙体。'
                 '“新增门洞”的字形曾在二层检验通道中形成额外墙块，真实北侧墙线仍保留。\n\n'
-                '![检验通道注记与修复前后墙体覆盖](images/cad-note-lab-review.webp)\n\n'
+                 '![检验通道注记与修复前后墙体覆盖](../../media/images/cad-note-lab-review.webp)\n\n'
                 '使用 `python3 -m scripts.cad.checks.annotations.annotations --write-report` 重新生成下表；'
                 '源清单在 `scripts/cad/rules/annotations.py`，源路径若换图须重新核对。\n\n'
                 + '\n\n'.join(sections) + '\n')
-        (ROOT / 'docs/cad-notes.md').write_text(text, encoding='utf-8')
+        (ROOT / 'docs/cad/audits/cad-notes.md').write_text(text, encoding='utf-8')
 
 
 if __name__ == '__main__':

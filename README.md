@@ -42,10 +42,22 @@ npm run dev
 
 ```text
 GPT3D/
-├── blueprints/                 # 建筑 14–16 原始 CAD 图纸（PDF）
+├── docs/
+│   ├── README.md               # 文档总目录
+│   ├── cad/                    # 原始图纸、CAD 审查与房间平面复核
+│   │   ├── source/             # 建筑 14–16 原始 CAD 图纸（PDF）
+│   │   ├── audits/             # 全图审查、房间标注与矢量核对
+│   │   └── room-layouts/       # 房间及通道 CAD 复核
+│   ├── building/               # 建筑构造、外立面、开口、楼梯与吊顶
+│   ├── spaces/                 # 科室空间、设备布置与专项验收
+│   ├── wayfinding/             # 楼层地图、导视与消防疏散资料
+│   ├── runtime/                # 渲染、按需加载与性能记录
+│   ├── guides/                 # 开发维护指南
+│   ├── deployment/             # Cloudflare 部署说明
+│   ├── media/                  # 跨主题参考图
+│   └── releases/               # 历史版本专项归档
 ├── dist/
 │   └── index.html              # 可下载离线漫游的单文件产物
-├── docs/                       # 开发维护、图纸复核与导视资料
 ├── scripts/
 │   ├── build/                  # 产物检查
 │   ├── cad/                    # 图纸提取与核对
@@ -80,6 +92,7 @@ GPT3D/
 
 ## 项目资料
 
-- [开发维护指南](docs/maintenance.md)：目录、场景装配、CAD 提取、吊顶生成和验收。
-- [原始图纸](blueprints/) · [房间目录](docs/room-directory-review.md) · [导视说明](docs/wayfinding.md) · [专项复核](docs/)
+- [文档总目录](docs/README.md)：按主题浏览设计依据、维护指南及验收记录。
+- [原始图纸与 CAD 复核](docs/cad/README.md) · [建筑复核](docs/building/README.md) · [科室空间复核](docs/spaces/README.md)
+- [开发维护指南](docs/guides/maintenance.md) · [房间目录](docs/wayfinding/room-directory-review.md) · [导视说明](docs/wayfinding/wayfinding.md) · [部署指南](docs/deployment/cloudflare.md)
 - [版本变更记录](changelog.md)

@@ -17,7 +17,7 @@ from shapely.geometry import LineString, Point, Polygon
 from scripts.cad.extract.podium.calibration import METRES_PER_POINT, metres
 from scripts.shared.paths import ROOT
 
-BLUEPRINTS = ROOT / 'blueprints'
+BLUEPRINTS = ROOT / 'docs/cad/source'
 PLAN_DATA = ROOT / 'src/data/generated/plan-data.json'
 STAIRS_CONFIG = ROOT / 'src/data/config/stairs.json'
 OUTPUT = ROOT / 'src/data/generated/fire-safety-data.json'
@@ -346,9 +346,9 @@ def main():
     result = {
         'coordinateSystem': '建筑14–16主平面校准坐标；单位米；与 plan-data.json 一致',
         'sources': [
-            'blueprints/建筑_14_一层平面图_A0(2).pdf · 一层消防疏散图',
-            'blueprints/建筑_15_二层平面图_A0(2).pdf · 二层消防疏散图',
-            'blueprints/建筑_16_三层平面图_A0(2).pdf · 三层消防疏散图',
+            'docs/cad/source/建筑_14_一层平面图_A0(2).pdf · 一层消防疏散图',
+            'docs/cad/source/建筑_15_二层平面图_A0(2).pdf · 二层消防疏散图',
+            'docs/cad/source/建筑_16_三层平面图_A0(2).pdf · 三层消防疏散图',
         ],
         'legend': {'hydrant': 'EQUIP_消火栓：三角形底边落墙，尖端给出面向；图例标注消火栓、灭火器',
                    'exit': '疏散指示层“安全出口”文字，与校准后的主平面门洞逐一匹配',

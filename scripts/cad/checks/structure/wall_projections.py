@@ -107,5 +107,5 @@ if __name__ == '__main__':
     parser.add_argument('--plan', type=str, default=str(ROOT / 'src/data/generated/plan-data.json'))
     args = parser.parse_args()
     for floor in json.loads(open(args.plan, encoding='utf-8').read())['floors']:
-        with fitz.open(next((ROOT / 'blueprints').glob(f'建筑_{floor["id"] + 13}_*.pdf'))) as document:
+        with fitz.open(next((ROOT / 'docs/cad/source').glob(f'建筑_{floor["id"] + 13}_*.pdf'))) as document:
             print(json.dumps(check(floor, document[0]), ensure_ascii=False))

@@ -16,7 +16,7 @@ shape = lambda floor, key: union_all([Polygon(ring, holes) for ring, *holes in f
 floor = floors[1]
 windows = [w for w in floor['windows'] if w.get('lobbyWindow')]
 assert len(windows) == 3, '建筑15三跨现状内窗缺失'
-page = fitz.open(next((ROOT / 'blueprints').glob('建筑_15_*')))[0]
+page = fitz.open(next((ROOT / 'docs/cad/source').glob('建筑_15_*')))[0]
 drawings = page.get_drawings()
 wall = shape(floor, 'walls')
 window_samples = 0
@@ -45,7 +45,7 @@ for w, ids in zip(windows, [(2863, 2864, 2865, 2866), (2811, 2812, 2813, 2814), 
         window_samples += 1
 
 face_samples = 0
-for floor, pdf in zip(floors[:2], sorted((ROOT / 'blueprints').glob('*.pdf'))):
+for floor, pdf in zip(floors[:2], sorted((ROOT / 'docs/cad/source').glob('*.pdf'))):
     page = fitz.open(pdf)[0]
     drawings = page.get_drawings()
     excluded = annotation_paths(drawings, floor['id'])

@@ -2,7 +2,7 @@
 """Compare EVERY column with the original PDF fills; report adjoining wall faces.
 
 This reads the unmodified drawing independently of the wall extraction. Run with
---write-report to refresh docs/columns-cad.md after a reviewed geometry change.
+--write-report to refresh docs/cad/audits/columns-cad.md after a reviewed geometry change.
 """
 
 import argparse
@@ -118,7 +118,7 @@ def adjoining_faces(column, walls):
 
 
 def review(floor):
-    pdf = next((ROOT / 'blueprints').glob(f'建筑_{floor["id"] + 13}_*.pdf'))
+    pdf = next((ROOT / 'docs/cad/source').glob(f'建筑_{floor["id"] + 13}_*.pdf'))
     with fitz.open(pdf) as document:
         original, fills, walls = source_geometry(document[0], floor)
         if floor['id'] == 3:
@@ -189,9 +189,9 @@ def main():
                   '未接连续实墙的构件保留原填充；短门垛、门窗接头和非矩形边角仍以对应原图及完整轮廓为准。'
                   '括号中的路径号可回查相接墙的原始矢量。\n\n'
                   '一层探视门厅按既有用户确认的开放合并方案移除小分隔，其余柱轮廓均直接对照原图。'
-                  '儿科门口假墙、窗下收口与截图见 [通道复核记录](corridor-cad.md)。\n\n'
+                  '儿科门口假墙、窗下收口与截图见 [通道复核记录](../room-layouts/corridor-cad.md)。\n\n'
                   + '\n\n'.join(sections) + '\n')
-        (ROOT / 'docs' / 'columns-cad.md').write_text(report, encoding='utf-8')
+        (ROOT / 'docs/cad/audits/columns-cad.md').write_text(report, encoding='utf-8')
 
 
 if __name__ == '__main__':

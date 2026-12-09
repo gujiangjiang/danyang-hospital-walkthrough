@@ -11,7 +11,7 @@ from scripts.cad.extract.podium.calibration import ORIGIN, METRES_PER_POINT
 
 
 def main():
-    pdf = next((ROOT / 'blueprints').glob('建筑_16_*.pdf'))
+    pdf = next((ROOT / 'docs/cad/source').glob('建筑_16_*.pdf'))
     with fitz.open(pdf) as document:
         page = document[0]
         paths = page.get_drawings()
@@ -71,7 +71,7 @@ def main():
     draw.rounded_rectangle((30, 1210, 1490, 1280), radius=12, fill='#e5eee8')
     draw.text((50, 1231), '21 mm只是柱填充与WALL线的差值，不能据此断言装修完成面凸出21 mm。',
               font=body, fill='#20382e')
-    output = ROOT / 'docs' / 'images' / 'column-duty-line-types.webp'
+    output = ROOT / 'docs' / 'media' / 'images' / 'column-duty-line-types.webp'
     image.save(output, quality=92)
     print(output)
 

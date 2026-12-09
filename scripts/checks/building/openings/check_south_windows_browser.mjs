@@ -57,7 +57,7 @@ async function main() {
         const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
         const { checkAllGlazing, checkExteriorGlazing } = await import('/scripts/checks/building/openings/check_glazing_audit.mjs');
         const { checkWindowAssemblies } = await import('/scripts/checks/building/openings/check_window_assemblies.mjs');
-        const source = await fetch('/docs/glazing-audit/retained-junctions.json').then(r => r.json());
+        const source = await fetch('/docs/building/openings/glazing/glazing-audit/retained-junctions.json').then(r => r.json());
         return { all: checkAllGlazing(h, T, source), exterior: checkExteriorGlazing(h, T, source),
           assemblies: checkWindowAssemblies(h, T),
           restored: [1,2,3].map(id => (${checkRestoredWindows.toString()})(h,T,id,source)) };
@@ -65,7 +65,7 @@ async function main() {
       await browser.navigate('http://127.0.0.1:5196/');
       const streamed = await browser.evaluate(`(async () => {
         const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
-        const source = await fetch('/docs/glazing-audit/retained-junctions.json').then(r => r.json());
+        const source = await fetch('/docs/building/openings/glazing/glazing-audit/retained-junctions.json').then(r => r.json());
         const results = [];
         for (const pose of [[1, 11.5, 42, 11.5, 44, 0, 0], [2, 2.6, 38.2, 2.6, 40, 4.5, 0],
                             [3, 10.6, 38.1, 10.6, 40, 9, 0]]) {

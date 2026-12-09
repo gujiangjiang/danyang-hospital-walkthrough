@@ -16,7 +16,7 @@ def bounds(path):
             (r.x1 - ORIGIN[0]) * SCALE, (r.y1 - ORIGIN[1]) * SCALE]
 
 
-with fitz.open(next((ROOT / 'blueprints').glob('建筑_16_*'))) as doc:
+with fitz.open(next((ROOT / 'docs/cad/source').glob('建筑_16_*'))) as doc:
     paths = doc[0].get_drawings()
     storage = json.loads((ROOT / 'src/spaces/ward/storage/layouts.json').read_text())
     for bank in storage:

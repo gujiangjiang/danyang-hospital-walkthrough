@@ -1,9 +1,9 @@
 {
   "coordinateSystem": "建筑14–16主平面校准坐标；单位米；与 plan-data.json 一致",
   "sources": [
-    "blueprints/建筑_14_一层平面图_A0(2).pdf · 一层消防疏散图",
-    "blueprints/建筑_15_二层平面图_A0(2).pdf · 二层消防疏散图",
-    "blueprints/建筑_16_三层平面图_A0(2).pdf · 三层消防疏散图"
+    "docs/cad/source/建筑_14_一层平面图_A0(2).pdf · 一层消防疏散图",
+    "docs/cad/source/建筑_15_二层平面图_A0(2).pdf · 二层消防疏散图",
+    "docs/cad/source/建筑_16_三层平面图_A0(2).pdf · 三层消防疏散图"
   ],
   "legend": {
     "hydrant": "EQUIP_消火栓：三角形底边落墙，尖端给出面向；图例标注消火栓、灭火器",

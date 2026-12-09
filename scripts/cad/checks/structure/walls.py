@@ -165,6 +165,6 @@ def check(floor, page):
 if __name__ == '__main__':
     plan = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())
     for floor in plan['floors']:
-        file, = (ROOT / 'blueprints').glob(f'建筑_{floor["id"] + 13}_*.pdf')
+        file, = (ROOT / 'docs/cad/source').glob(f'建筑_{floor["id"] + 13}_*.pdf')
         with fitz.open(file) as doc:
             check(floor, doc[0])

@@ -45,7 +45,7 @@ SOURCES = {
         ('EICU卫生间南窗内横墙端', 'WALL-增加', [5562, 5570]),
     ],
 }
-FIXTURE = ROOT / 'docs/glazing-audit/retained-junctions.json'
+FIXTURE = ROOT / 'docs/building/openings/glazing/glazing-audit/retained-junctions.json'
 
 
 def calibrated(point):
@@ -67,7 +67,7 @@ def path_vertices(path):
 def source_inventory():
     records = []
     for floor, groups in SOURCES.items():
-        with fitz.open(next((ROOT / 'blueprints').glob(f'建筑_{floor + 13}_*.pdf'))) as doc:
+        with fitz.open(next((ROOT / 'docs/cad/source').glob(f'建筑_{floor + 13}_*.pdf'))) as doc:
             drawings = doc[0].get_drawings()
             for label, layer, indices in groups:
                 edges = []
@@ -95,7 +95,7 @@ def source_inventory():
     # 建筑15 explicitly calls for 六面射线防护 / 铅防护. The separate
     # continuous PM-完成面 south line and its curved ends remain behind the
     # outer four-line frame. Limit this exception to that measured south strip.
-    with fitz.open(next((ROOT / 'blueprints').glob('建筑_15_*.pdf'))) as doc:
+    with fitz.open(next((ROOT / 'docs/cad/source').glob('建筑_15_*.pdf'))) as doc:
         drawings = doc[0].get_drawings()
         inner_paths = [7218, 7219, 7220]
         assert all(drawings[i]['layer'] == 'PM-完成面' for i in inner_paths)
@@ -113,7 +113,7 @@ def source_inventory():
     # around a failed sightline or from a WINDOW-layer stroke.
     vertices, references = [], []
     for floor, index in [(1, 1175), (2, 2062)]:
-        with fitz.open(next((ROOT / 'blueprints').glob(f'建筑_{floor + 13}_*.pdf'))) as doc:
+        with fitz.open(next((ROOT / 'docs/cad/source').glob(f'建筑_{floor + 13}_*.pdf'))) as doc:
             path = doc[0].get_drawings()[index]
             assert path['layer'] == 'COLUMN'
             vertices += path_vertices(path)

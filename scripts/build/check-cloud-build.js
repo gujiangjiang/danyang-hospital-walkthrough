@@ -18,4 +18,4 @@ const pdfs = files.filter(path => extname(path).toLowerCase() === '.pdf');
 if (pdfs.length) throw new Error(`Source PDFs must not be deployed: ${pdfs.join(', ')}`);
 const html = await readFile(join(root.pathname, 'index.html'), 'utf8');
 if (!html.includes('<canvas id="scene"')) throw new Error('Expected the self-contained hospital walkthrough in dist/index.html');
-console.log(`Cloudflare output verified: ${files.length} asset(s), no blueprint PDFs.`);
+console.log(`Cloudflare output verified: ${files.length} asset(s), no source PDFs.`);

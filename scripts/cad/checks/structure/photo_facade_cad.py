@@ -17,7 +17,7 @@ def metres(p):
     return ((p.x - 681.72) * scale, (p.y - 544.88) * scale)
 
 
-with fitz.open(next((root / 'blueprints').glob('建筑_16_*.pdf'))) as doc:
+with fitz.open(next((root / 'docs/cad/source').glob('建筑_16_*.pdf'))) as doc:
     page = doc[0]
     drawings = page.get_drawings()
     for path_index, centre in zip([2232, 2107, 2208], model['posts']):
