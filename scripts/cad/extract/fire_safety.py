@@ -12,6 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 import fitz
+from shapely import get_parts, union_all
 from shapely.geometry import LineString, Point, Polygon
 
 from scripts.cad.extract.podium.calibration import METRES_PER_POINT, metres
@@ -89,6 +90,57 @@ def hydrant_symbols(page, floor):
             },
         })
     return sorted(symbols, key=lambda item: (item['at'][1], item['at'][0]))
+
+
+def mount_hydrants(floor, symbols):
+    masonry = union_all([Polygon(outer, holes) for outer, *holes in floor['walls'] + floor['columns']])
+    backing = masonry.buffer(.002)
+    slab = union_all([Polygon(outer, holes) for outer, *holes in floor['slab']])
+    faces = []
+    for ring in get_parts(masonry.boundary.simplify(.001)):
+        points = list(ring.coords)
+        faces.extend(zip(points, points[1:]))
+    for serial, item in enumerate(symbols, 1):
+        x, z = item['at']
+        nx, nz = item['normal']
+        # The symbol can straddle the masonry. Retain its station and face
+        # direction, but seat the cabinet on the exposed, supported face.
+        width = round(item['width'] - .05, 3)
+        limit = item['evidence']['triangleDepthMetres'] + .12
+        best = None
+        for a, b in faces:
+            length = math.dist(a, b)
+            if length < .075:
+                continue
+            dx, dz = ((b[axis] - a[axis]) / length for axis in (0, 1))
+            alignment = dx * nz - dz * nx
+            if abs(alignment) < .999:
+                continue
+            if alignment < 0:
+                a, dx, dz = b, -dx, -dz
+            along = (x - a[0]) * dx + (z - a[1]) * dz
+            if not -.003 < along < length + .003:
+                continue
+            px, pz = a[0] + along * dx, a[1] + along * dz
+            depth = (px - x) * nx + (pz - z) * nz
+            if not -.085 < depth < limit or best and abs(depth) >= best[0]:
+                continue
+
+            def strip(near, far):
+                return Polygon([(px + u * dx - d * dz, pz + u * dz + d * dx)
+                                for u, d in [(-width / 2, near), (width / 2, near),
+                                             (width / 2, far), (-width / 2, far)]])
+
+            front = strip(.003, .12)
+            if (not backing.covers(strip(-.023, -.002)) or not slab.covers(front)
+                    or masonry.intersection(front).area > .00001):
+                continue
+            best = abs(depth), {'at': [round(px, 4), round(pz, 4)],
+                                'yaw': round(math.atan2(-dz, dx), 5), 'width': width}
+        identifier = f'F{floor["id"]}-H{serial:02}'
+        if best is None:
+            raise ValueError(f'{identifier} 缺少朝向正确且全宽承托的墙面')
+        yield {**item, 'id': identifier, 'mount': best[1]}
 
 
 def inset_registration(page, floor):
@@ -337,8 +389,7 @@ def main():
             'id': floor_id,
             'evidence': {'sheet': f'建筑{floor_id + 13}', 'plan': '消防疏散图',
                          'insetRegistration': registration},
-            'hydrants': [{**item, 'id': f'F{floor_id}-H{serial:02}'}
-                         for serial, item in enumerate(hydrants, 1)],
+            'hydrants': list(mount_hydrants(floor_data, hydrants)),
             'exits': exits,
             'routeArrows': arrows,
         })
@@ -350,7 +401,7 @@ def main():
             'docs/cad/source/建筑_15_二层平面图_A0(2).pdf · 二层消防疏散图',
             'docs/cad/source/建筑_16_三层平面图_A0(2).pdf · 三层消防疏散图',
         ],
-        'legend': {'hydrant': 'EQUIP_消火栓：三角形底边落墙，尖端给出面向；图例标注消火栓、灭火器',
+        'legend': {'hydrant': 'EQUIP_消火栓：保留主图底边及朝向，mount为同侧实际墙面上的预览安装位',
                    'exit': '疏散指示层“安全出口”文字，与校准后的主平面门洞逐一匹配',
                    'route': '疏散指示层的填充箭头；仅保留落在楼层板面范围内的箭头'},
         'floors': floors,

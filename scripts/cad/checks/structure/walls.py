@@ -52,6 +52,15 @@ def check_corners(number, paths, walls):
         core = profile.buffer(-.006)
         assert any(wall.buffer(.002).covers(core) for wall in polies(walls)), (
             number, name, '原图转角须由连续墙体覆盖')
+    # Short unpaired CAD runs can also terminate against a T-wall or a door
+    # stop. Sample inside the drawn wall, beyond the trim of the actual door.
+    returns = {
+        1: [box(1.37, 11.738, 1.44, 11.800), box(59.906, 3.24, 60.09, 3.365)],
+        2: [box(23.96, 4.058, 24.035, 4.100), box(61.73, 11.035, 61.87, 11.172)],
+        3: [box(56.316, 3.216, 56.54, 3.38), box(56.20, 11.262, 56.47, 11.40)],
+    }
+    for profile in returns[number]:
+        assert walls.covers(profile), (number, '门止口或T形墙漏接', profile.bounds)
 
 
 def check_facade_column_lines(floor, paths, solid):

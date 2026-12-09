@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { browserSession } from '../shared/browser-session.mjs';
 
-const browser = await browserSession();
+const browser = await browserSession({ mobile: process.env.TEST_MOBILE === '1' });
 try {
   await browser.navigate(new URL('?scene=full', process.env.TEST_URL || 'http://127.0.0.1:5196/').href);
   const result = await browser.evaluate(`(async () => {
@@ -11,6 +11,7 @@ try {
     const { rectangle } = await import('/src/scene/spatial/polygons.js');
     const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
     const { emergencyExitSign } = await import('/src/models/signage/emergency-exit-sign.js');
+    const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     for (const arrow of [null, 'left', 'right']) {
       const board = emergencyExitSign({ arrow, doubleSided: !arrow });
@@ -20,6 +21,7 @@ try {
     }
     const summaries = [];
     const placements = [];
+    const cabinetViews = [];
     const printed = new Set();
     h.scene.updateMatrixWorld(true);
 
@@ -96,7 +98,7 @@ try {
           check(Math.abs(width - .326) < .000001 && Math.abs(height - .116) < .000001
             && Math.abs(image.width / image.height - width / height) < .000001,
             '消防牌面尺寸或纹理比例错误：' + (tag.exitId || tag.routeId));
-          const green = [...context.getImageData(50, 50, 1, 1).data];
+          const green = [...context.getImageData(Math.floor(image.width / 2), 0, 1, 1).data];
           check(green[1] > 80 && green[1] > green[0] * 2 && green[1] > green[2],
             '安全出口牌底色不是绿色：' + board.name);
           const texture = face.material.map;
@@ -147,26 +149,21 @@ try {
         }
       }
 
-      for (const hydrant of source.hydrants) {
-        const cabinet = cabinets.find(item => item.userData.fireSafety.id === hydrant.id);
-        check(cabinet && Math.hypot(cabinet.position.x - hydrant.at[0], cabinet.position.z - hydrant.at[1]) < .001,
-          '消防柜偏离CAD符号位置：' + hydrant.id);
-        check(Math.abs(cabinet.rotation.y - hydrant.yaw) < .001,
-          '消防柜朝向与CAD符号不一致：' + hydrant.id);
-        check(cabinet.userData.fireSafety.evidence.sheet === '建筑' + (floor + 13)
-          && cabinet.userData.fireSafety.evidence.layer === 'EQUIP_消火栓', '消防柜缺少原图依据：' + hydrant.id);
-      }
+      cabinetViews.push(...checkFireCabinets(world, THREE, source.hydrants));
 
       summaries.push({ floor, exits: exits.length, routeSigns: routes.length,
         skippedArrows: skippedIds.size, hydrants: cabinets.length, exitFaces, routeFaces,
         signSizeCm: [33, 12], routeCenterHeight: .35,
         windowSillSigns: routes.filter(board => board.userData.emergencyExitSign.surface === 'window-sill').length });
     }
-    return { summaries, placements };
+    return { summaries, placements, cabinetViews };
   })()`);
   await browser.navigate(process.env.TEST_URL || 'http://127.0.0.1:5196/');
   const streamed = await browser.evaluate(`(async () => {
     const h = window.__hospital, placements = [];
+    const THREE = await import('/node_modules/three/build/three.module.js');
+    const data = (await import('/src/data/generated/fire-safety-data.json')).default;
+    const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
     if (!h.stream) throw new Error('常规预览未启用按需加载');
     for (const world of h.built) {
       const view = world.floor.views[0];
@@ -178,12 +175,20 @@ try {
           yaw: board.rotation.y, width: tag.width, height: tag.height });
       });
     }
-    return placements;
+    let cabinets = 0;
+    for (const { id, floor, eye, at } of ${JSON.stringify(result.cabinetViews)}) {
+      if (!await h.go(floor, ...eye, ...at)) throw new Error('无法进入消防柜观察点：' + id);
+      const source = data.floors[floor - 1].hydrants.find(item => item.id === id);
+      cabinets += checkFireCabinets(h.built[floor - 1], THREE, [source]).length;
+    }
+    return { placements, cabinets };
   })()`);
   const byId = (a, b) => a.id.localeCompare(b.id);
-  assert.deepEqual(streamed.sort(byId), result.placements.sort(byId), '按需场景与完整场景的路线牌位置不一致');
+  assert.deepEqual(streamed.placements.sort(byId), result.placements.sort(byId), '按需场景与完整场景的路线牌位置不一致');
+  assert.equal(streamed.cabinets, 31);
   assert.deepEqual(browser.errors, []);
-  console.log(JSON.stringify({ floors: result.summaries, streamingRouteSigns: streamed.length }));
+  console.log(JSON.stringify({ floors: result.summaries, streamingRouteSigns: streamed.placements.length,
+    streamingCabinets: streamed.cabinets }));
 } finally {
   await browser.close();
 }

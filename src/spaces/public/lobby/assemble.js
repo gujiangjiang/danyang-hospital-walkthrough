@@ -69,8 +69,9 @@ export function furnishInpatientLobby(rig, floor) {
 
   // FF-活动家具27294–27301、27840: two west-side and three north-side
   // terminal positions. Point each group into the lobby from its wall.
+  // Offset the northern west-side terminal to leave the F1-H07 face clear.
   for (const [bounds, yaw, positions] of [
-    [[35.48, 21.06, 36.06, 22.65], east, [[35.75, 21.40], [35.75, 22.35]]],
+    [[35.48, 20.08, 36.06, 22.65], east, [[35.75, 20.40], [35.75, 22.35]]],
     [[43.45, 14.52, 45.98, 15.10], 0, [[43.78, 14.83], [44.73, 14.83], [45.68, 14.83]]],
   ]) {
     rig.signs.reserveLowRoute((bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2,

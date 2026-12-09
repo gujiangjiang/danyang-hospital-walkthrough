@@ -8,7 +8,60 @@ the preview finish closes only that small recess, without widening a bay.
 import math
 
 from shapely import union_all
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
+from scripts.cad.geometry import encode
+
+
+def hot_water_joint(paths, metres):
+    # 建筑16 WALL4062/41565 share a straight corridor face beside 开水 M10.
+    # Pairing the shorter rear edges left a triangular void under the T-wall
+    # (WALL4102/4103). Trace the whole door-side band from the actual faces.
+    wall, jamb = (paths[i] for i in (4062, 41565))
+    assert wall['layer'] == jamb['layer'] == 'WALL'
+    left, back = metres(wall['items'][0][2])
+    cross_left, _ = metres(wall['items'][0][1])
+    _, front = metres(wall['items'][2][2])
+    right, _ = metres(jamb['items'][0][2])
+    cross_right, _ = metres(jamb['items'][2][2])
+    assert math.dist(metres(wall['items'][2][2]), metres(jamb['items'][0][1])) < .002
+    return box(left, back, right, front).union(box(cross_left, back - .004, cross_right, back + .004))
+
+
+def restore_interior_wall_joints(floor, page, metres):
+    # Traced short faces/door stops found by surveying both ends of the
+    # 1–3F doors. A few millimetres overlap the existing rounded wall edges.
+    # Do not extend any repair into the clear width of its door.
+    if floor['id'] == 1:
+        patches = [
+            box(1.354, 11.709, 1.456, 11.812),  # 建筑14 DOOR19841至WALL-增加19790，妇产科值班室
+            box(59.875, 3.204, 60.118, 3.387),  # WALL1778/1779、2855、2870，M1523北门垛
+        ]
+    elif floor['id'] == 2:
+        patches = [
+            box(23.948, 4.048, 24.049, 4.111),  # 建筑15 WALL-增加6945/7183，M9123门垛
+            box(61.705, 11.007, 61.887, 11.189),  # WALL3942/3943、4267–4269，检验科值班M1023
+        ]
+    else:
+        patches = [
+            hot_water_joint(page.get_drawings(), metres),
+            # 建筑16 WALL4690/4717/4744–4747，M6南门垛与原斜墙相接。
+            Polygon([(56.087, 11.235), (56.489, 11.235), (56.489, 11.418), (56.162, 11.418)]),
+        ]
+    for patch in patches:
+        join_wall_patch(floor, patch)
+
+
+def join_wall_patch(floor, patch):
+    affected, unchanged = [], []
+    for rings in floor['walls']:
+        wall = Polygon(rings[0], rings[1:])
+        if wall.intersects(patch):
+            affected.append(wall)
+        else:
+            unchanged.append(rings)
+    joined = encode(union_all([patch, *affected], grid_size=.001))
+    assert affected and len(joined) == 1, (floor['id'], patch.bounds)
+    floor['walls'] = unchanged + joined
 
 
 def restore_courtyard_wall_faces(floor, page, metres):
