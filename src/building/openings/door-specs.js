@@ -8,6 +8,12 @@ import { restroomAtDoor } from '../../spaces/restrooms/public-layouts.js';
 const signedKinds = new Set(['ct', 'dr', 'resus', 'or', 'dsa', 'lab', 'clinic', 'ecg', 'dental', 'ward',
   'control', 'nurse', 'treatment', 'wc', 'duty', 'locker', 'office', 'ultrasound', 'store', 'lift', 'meeting', 'pharmacy']);
 
+export const DOOR_FRAME_FACE = .037;
+
+export function doorLeafHeight(item, width) {
+  return item.height ?? (['auto', 'entrance'].includes(item.type) ? 2.10 : width > 1.56 ? 2.30 : 2.22);
+}
+
 export function doorRoom(floor, item, edge) {
   // Internal M1023 glass partitions, including 318's storage alcove, have
   // no plaque. The separate WC door retains its own room sign.

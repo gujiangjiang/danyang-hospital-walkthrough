@@ -1473,8 +1473,8 @@
           "depth": 0.178,
           "height": 2.1,
           "approach": [
-            -0.1412,
-            -0.99
+            0.1747,
+            0.9846
           ],
           "doorType": "fire",
           "doorEvidence": [
@@ -2619,8 +2619,8 @@
           "depth": 0.178,
           "height": 2.1,
           "approach": [
-            -0.1422,
-            -0.9898
+            0.1736,
+            0.9848
           ],
           "doorType": "fire",
           "doorEvidence": [

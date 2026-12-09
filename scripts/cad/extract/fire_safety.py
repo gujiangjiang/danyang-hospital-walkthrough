@@ -327,7 +327,7 @@ def safety_exits(page, floor_data, registration, arrows, floor):
             for opening in openings:
                 x, z = opening['at']
                 if opening['type'] == 'fire' and bounds[0] < x < bounds[2] and bounds[1] < z < bounds[3]:
-                    stair_openings.append(opening)
+                    stair_openings.append({**opening, 'stair': stair['id']})
         openings = stair_openings
     pairs = []
     for label_index, label in enumerate(labels):
@@ -352,7 +352,12 @@ def safety_exits(page, floor_data, registration, arrows, floor):
     for serial, label_index in enumerate(sorted(chosen), 1):
         opening_index, label_at, distance = chosen[label_index]
         opening = openings[opening_index]
-        nearest_route = min(arrows, key=lambda arrow: math.dist(arrow['at'], opening['at']))
+        routes = arrows
+        if opening.get('stair') == 'LT2':
+            # 建筑15/16: R01 is already inside the stair. Use the northward
+            # route on the south side of FMZ1321 at the corridor approach.
+            routes = [arrow for arrow in arrows if arrow['at'][1] > opening['at'][1] and arrow['direction'][1] < -.9]
+        nearest_route = min(routes, key=lambda arrow: math.dist(arrow['at'], opening['at']))
         approach = (nearest_route['at'][0] - opening['at'][0], nearest_route['at'][1] - opening['at'][1])
         length = math.hypot(*approach)
         if length < .25:

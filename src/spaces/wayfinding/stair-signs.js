@@ -4,8 +4,9 @@ import stairs from '../../data/config/stairs.json';
 import ward from '../../data/generated/ward-structure.json';
 import { floorElevation } from '../../data/floor-levels.js';
 import { stairEnclosure } from '../../building/vertical/stair-enclosure.js';
+import { DOOR_FRAME_FACE, doorLeafHeight } from '../../building/openings/door-specs.js';
 import { span } from '../../scene/spatial/polygons.js';
-import { floorMarker } from '../../models/signage/floor-marker.js';
+import { FLOOR_MARKER_DIAMETER, floorMarker } from '../../models/signage/floor-marker.js';
 import { stairDirection } from '../../models/signage/stair-direction.js';
 
 export function stairDoors(stair, floor) {
@@ -29,9 +30,13 @@ export function buildStairSigns(parent) {
       const markers = doors.length ? doors.map(door => {
         const edge = span(door.a, door.b), nx = -edge.dz, nz = edge.dx;
         const inside = (stair.start - .4 - edge.x) * nx + ((ring[0][1] + ring.at(-1)[1]) / 2 - edge.z) * nz;
-        const side = Math.sign(inside), offset = (door.depth || .18) / 2 + .025;
+        const side = Math.sign(inside), offset = (door.depth || .18) / 2 + .016;
+        // Keep the lower rim close to the finished frame so the entire disc
+        // still fits under the suspended ceiling in the exit approach.
+        const head = doorLeafHeight(door, edge.length) + DOOR_FRAME_FACE;
+        const height = head + .075 + FLOOR_MARKER_DIAMETER / 2;
         return { x: edge.x + nx * side * offset, z: edge.z + nz * side * offset,
-          yaw: edge.yaw + (side < 0 ? Math.PI : 0), height: (door.height ?? 2.1) + .62,
+          yaw: edge.yaw + (side < 0 ? Math.PI : 0), height,
           door: [edge.x, edge.z] };
       }) : floor >= 1 && floor <= 3
         ? [{ x: (ring[0][0] + stair.start) / 2, z: ring[0][1] + .025, yaw: 0, height: 2.77 }]

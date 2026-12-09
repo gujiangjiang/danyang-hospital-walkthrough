@@ -5,7 +5,7 @@ import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitive
 import { boundaryDistanceSq, rectangle, span } from '../../scene/spatial/polygons.js';
 import { STOREY } from '../../data/floor-levels.js';
 import { surgicalDoorSign } from '../../spaces/wayfinding/surgical-door-signs.js';
-import { doorDesign, doorRoom, suiteRoomEntrance } from './door-specs.js';
+import { DOOR_FRAME_FACE, doorDesign, doorLeafHeight, doorRoom, suiteRoomEntrance } from './door-specs.js';
 import { gastricLavageDoor } from '../../spaces/emergency/gastric-lavage.js';
 import { bordersStair } from '../vertical/stair-enclosure.js';
 import { restroomAtDoor } from '../../spaces/restrooms/public-layouts.js';
@@ -63,7 +63,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       + (restroom.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1) : roomOutward;
     const design = doorDesign(floor, item, edge, nearest);
     const roomTitle = nearest?.wardBathroom ? '卫生间' : nearest?.name;
-    const high = item.height ?? (item.type === 'auto' || item.type === 'entrance' ? 2.10 : edge.length > 1.56 ? 2.30 : 2.22);
+    const high = doorLeafHeight(item, edge.length);
     const node = new THREE.Group();
     node.rotation.y = edge.yaw;
     node.position.set(edge.x, 0, edge.z);
@@ -82,7 +82,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       medicalDoorSeals(node, width, high, depth, item.medicalSlide);
     }
     const side = [-1, 1];
-    const jambFace = .037;
+    const jambFace = DOOR_FRAME_FACE;
     const glazedOpening = Boolean(item.glazed && item.type !== 'auto' && design.kind !== 'shaft');
     const glassHead = Math.min(floor.ceiling - .19, STOREY - .29);
     const top = item.type === 'auto' ? 2.68 : glazedOpening ? glassHead : high + jambFace;
@@ -90,7 +90,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       && [other.a, other.b].some(end => String(end) === String(point))
       && other.type === item.type && Boolean(other.glazed) === Boolean(item.glazed)
       && (other.depth || .18) === depth
-      && (other.height ?? (['auto', 'entrance'].includes(other.type) ? 2.10 : span(other.a, other.b).length > 1.56 ? 2.30 : 2.22)) === high
+      && doorLeafHeight(other, span(other.a, other.b).length) === high
       && Math.abs(span(other.a, other.b).dx * edge.dx + span(other.a, other.b).dz * edge.dz) > .999);
     const capLeft = item.sharedJamb === 'a' || sharesCap(item.a) ? 0 : jambFace / 2;
     const capRight = item.sharedJamb === 'b' || sharesCap(item.b) ? 0 : jambFace / 2;
