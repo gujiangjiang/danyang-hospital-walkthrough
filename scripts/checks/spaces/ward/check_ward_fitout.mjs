@@ -214,6 +214,19 @@ export async function checkWardBathrooms(h) {
     }
     result.tiledRooms++; result.tilePanels += d.panels; result.windowPanels += d.windowPanels;
   }
+  // 建筑15 WALL-增加31464/31479从z=13.318起保留102mm短墙。
+  // 旧墙砖还盖住台阶和这面短墙之间的原窗，须核对两侧实际射线。
+  const westRestroom = h.built[1];
+  result.westRestroomWindowRays = 0;
+  for (const z of [13.283, 13.291, 13.304, 13.312]) for (const y of [1.08, 1.52, 2.13]) {
+    for (const side of [-1, 1]) {
+      const from = new T.Vector3(-1.80 + side * .33, westRestroom.floor.y + y, z);
+      const hits = new T.Raycaster(from, new T.Vector3(-side, 0, 0), 0, .66).intersectObject(westRestroom.group, true);
+      assert(hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'window') && !hits.some(hit => !hit.object.material.transparent),
+        '二楼女卫生间墙砖仍遮挡西侧原窗：' + [z, y, side]);
+      result.westRestroomWindowRays++;
+    }
+  }
   return result;
 }
 

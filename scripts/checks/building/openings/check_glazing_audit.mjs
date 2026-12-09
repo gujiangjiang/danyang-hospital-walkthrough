@@ -25,12 +25,18 @@ export function checkAllGlazing(h, THREE, source) {
     const furniture = b.group.children.find(o => o.userData.furnitureClearance).userData.furnitureClearance.placed;
     const allowed = [...source.junctions, ...(source.continuousPiers ?? [])].filter(r => r.floor === b.floor.id);
     const closures = source.radiationClosures.filter(r => r.floor === b.floor.id);
-    const scan = (a, end, type, label, partition = false, single = false) => {
+    const scan = (a, end, type, label, partition = false, single = false, corners) => {
       const length = Math.hypot(end[0] - a[0], end[1] - a[1]);
       const dx = (end[0] - a[0]) / length, dz = (end[1] - a[1]) / length, nx = -dz, nz = dx;
       const panes = single ? 1 : Math.max(1, Math.ceil(length / (type === 'glass' ? 1.38 : 1.30)));
       for (let i = 0; i < panes; i++) for (const fraction of [.2, .5, .8]) {
-        const t = (i + fraction) / panes, x = a[0] + dx * length * t, z = a[1] + dz * length * t;
+        // On a short angled return a shallow cross-ray can hit the ordinary
+        // mitred post even beyond its glass-axis intersection. The frame
+        // corner audit probes the post itself; these rays sample open glass.
+        const start = length * i / panes + (i === 0 && corners?.a ? .085 : 0);
+        const stop = length * (i + 1) / panes - (i === panes - 1 && corners?.b ? .085 : 0);
+        const offset = start + (stop - start) * fraction;
+        const t = offset / length, x = a[0] + dx * offset, z = a[1] + dz * offset;
         for (const y of [1.4, 1.7, 2.1]) for (const side of [-1, 1]) {
           // Cover the whole outer/inner assembly and nearby backing, including
           // the 330mm-offset north fire windows. Stay above sill/manifest bands.
@@ -102,10 +108,15 @@ export function checkAllGlazing(h, THREE, source) {
       }
       if (['cashier', 'pharmacy'].includes(w.type)) { counts.serviceWindows++; continue; }
       const single = w.type === 'vision' && w.evidence?.some(s => /^(CT|DR|DSA) 防护观察窗$/.test(s));
-      scan(w.a, w.b, w.type, 'window ' + index, false, single);
+      scan(w.a, w.b, w.type, 'window ' + index, false, single, w.frameCorners);
       if (w.innerFireWindow) counts.addedFireWindows++;
     }
     for (const [index, polygon] of b.floor.glassPartitions.entries()) {
+      const frame = b.floor.glassPartitionFrames?.[index];
+      if (frame) {
+        scan(frame.a, frame.b, 'window', 'partition ' + index, true, false, frame.frameCorners);
+        continue;
+      }
       const ring = polygon[0];
       const edges = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
       const [a, end] = edges.sort(([a, b], [c, d]) => Math.hypot(d[0] - c[0], d[1] - c[1])
