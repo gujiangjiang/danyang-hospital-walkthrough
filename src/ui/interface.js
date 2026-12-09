@@ -216,18 +216,19 @@ export function addUI(actions) {
       : `${car.id} · ${car.name} ｜ 当前停靠 ${floorLabel(car.floor)}`;
     const service = car.canRide(0) ? 'B1 · 1–3F' : '1–3F';
     $('liftService').textContent = language === 'en' ? `${service} available` : `${service} 可乘梯`;
+    const reserved = `4–${car.stops.at(-1)}F`;
+    $('liftReserved').textContent = language === 'en' ? `${reserved} · structural preview` : `${reserved} · 框架预留`;
     $('liftMessage').textContent = language === 'en' ? 'Exit after the elevator stops and the doors open.' : '轿厢停稳并开门后可走出。';
-    $('liftButtons').replaceChildren(...Array.from({ length: 17 }, (_, floor) => {
+    $('liftButtons').replaceChildren(...car.stops.map(floor => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const label = floorLabel(floor), serves = car.stops.includes(floor), enabled = car.canRide(floor);
+      const label = floorLabel(floor), enabled = car.canRide(floor);
       btn.textContent = label;
       btn.dataset.floor = floor;
       btn.setAttribute('aria-current', String(floor === car.floor));
       if (!enabled) {
         btn.setAttribute('aria-disabled', 'true');
-        btn.setAttribute('aria-label', language === 'en' ? `${label} ${serves ? 'reserved and locked' : 'not served'}`
-          : `${label} ${serves ? '预留锁定' : '不停靠'}`);
+        btn.setAttribute('aria-label', language === 'en' ? `${label} reserved and locked` : `${label} 预留锁定`);
         const lock = document.createElement('small');
         lock.className = 'lift-lock';
         lock.append(createIcon('lock'));
@@ -237,8 +238,7 @@ export function addUI(actions) {
       btn.addEventListener('click', () => {
         if (!enabled) {
           $('liftMessage').textContent = language === 'en'
-            ? serves ? `${label} is a structural preview.` : `This elevator does not serve ${label}.`
-            : serves ? `${label} 目前为框架预览。` : `本电梯不停靠 ${label}。`;
+            ? `${label} is a structural preview.` : `${label} 目前为框架预览。`;
         } else if (actions.ride(car, floor)) {
           $('lift').close();
         }

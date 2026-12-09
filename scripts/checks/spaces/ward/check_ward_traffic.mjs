@@ -4,7 +4,7 @@ export async function checkWardTraffic(h, THREE) {
   const basementCars = ['DT3', 'DT5', 'JZ1', 'JZ2'];
   const panel = document.getElementById('lift');
   const button = floor => panel.querySelector(`[data-floor="${floor}"]`);
-  const disabled = floor => button(floor).getAttribute('aria-disabled') === 'true';
+  const disabled = floor => button(floor)?.getAttribute('aria-disabled') === 'true';
   const wait = async (check, message) => {
     const deadline = performance.now() + 35000;
     while (!check()) {
@@ -25,8 +25,10 @@ export async function checkWardTraffic(h, THREE) {
     assert(!!hits.length !== servesBasement, `${car.id} 1F 楼板井口错误`);
     result.shaftRays++;
     h.ui.elevator(car);
-    assert(disabled(0) !== servesBasement && disabled(15) && disabled(16), `${car.id} 面板停靠错误`);
-    if (car.id.startsWith('JZ')) assert(button(16).ariaLabel.includes('不停靠'), '急诊梯 16F 应标为不停靠');
+    assert(!!button(0) === servesBasement && !disabled(0) && disabled(15), `${car.id} 面板停靠错误`);
+    assert(JSON.stringify([...panel.querySelectorAll('[data-floor]')].map(b => +b.dataset.floor)) === JSON.stringify(car.stops),
+      `${car.id} 面板必须只显示本梯停靠楼层`);
+    assert(car.id.startsWith('JZ') ? !button(16) : disabled(16), `${car.id} 16F停靠显示错误`);
     panel.close();
     if (servesBasement) result.basementLandings++;
     else assert(!car.request(0), `${car.id} 不应接受 B1 呼梯`);
