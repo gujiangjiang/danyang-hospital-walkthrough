@@ -11,6 +11,7 @@ try {
     const { polygonEdges, rectangle, span } = await import('/src/scene/spatial/polygons.js');
     const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
     const { emergencyExitSign } = await import('/src/models/signage/emergency-exit-sign.js');
+    const { fireCabinet, FIRE_CABINET } = await import('/src/models/fixtures/fire-cabinet.js');
     const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     for (const arrow of [null, 'left', 'right']) {
@@ -18,6 +19,15 @@ try {
       const size = new THREE.Box3().setFromObject(board).getSize(new THREE.Vector3());
       check(Math.abs(size.x - .33) < .000001 && Math.abs(size.y - .12) < .000001
         && size.z <= .011001, '消防牌实际外廓须为330 × 120毫米、总厚度不超过11毫米：' + arrow);
+    }
+    const cabinetWidths = new Set(data.floors.flatMap(floor => floor.hydrants.map(item => item.mount.width)));
+    for (const width of cabinetWidths) {
+      const bounds = new THREE.Box3().setFromObject(fireCabinet(width));
+      check(Math.abs(bounds.min.x + width / 2) < .001 && Math.abs(bounds.max.x - width / 2) < .001
+        && Math.abs(bounds.min.y - (FIRE_CABINET.y - FIRE_CABINET.height / 2)) < .001
+        && Math.abs(bounds.max.y - (FIRE_CABINET.y + FIRE_CABINET.height / 2)) < .001
+        && bounds.min.z >= -.004 && bounds.max.z <= FIRE_CABINET.depth + .0001,
+        '消防柜超出实墙安装及碰撞范围：' + width);
     }
     const summaries = [];
     const placements = [];

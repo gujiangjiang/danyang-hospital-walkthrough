@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAT } from '../materials/palette.js';
 
-export const rounded = (group, material, x, y, z, w, h, d, radius = .025) => {
-  const geometry = new RoundedBoxGeometry(w, h, d, 2, Math.min(radius, w / 3, h / 3, d / 3));
+export const rounded = (group, material, x, y, z, w, h, d, radius = .025, segments = 2) => {
+  const geometry = new RoundedBoxGeometry(w, h, d, segments, Math.min(radius, w / 3, h / 3, d / 3));
   const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); group.add(mesh); return mesh;
 };
 

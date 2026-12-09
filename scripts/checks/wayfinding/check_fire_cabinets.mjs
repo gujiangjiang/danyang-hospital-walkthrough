@@ -50,20 +50,33 @@ export function checkFireCabinets(world, THREE, source) {
       check(hit && Math.abs(cabinet.worldToLocal(hit.point).z) < .004, '消防柜背面缺少完整实墙承托：' + id);
     }
 
-    const label = cabinet.getObjectByName('消防柜标识'), glass = cabinet.getObjectByName('消防柜透明玻璃');
-    check(label?.material.map && glass?.material.transparent && glass.material.opacity < .35, '消防柜缺标识或透明玻璃：' + id);
+    const upper = cabinet.getObjectByName('消火栓上柜透明玻璃');
+    const lower = cabinet.getObjectByName('灭火器下柜透明玻璃');
+    const labels = ['消火栓标识', '火警 119标识', '灭火器箱标识'].map(name => cabinet.getObjectByName(name));
+    check([upper, lower].every(pane => pane?.geometry.type === 'PlaneGeometry'
+      && pane.material.transparent && !pane.material.depthWrite && pane.material.opacity < .35)
+      && labels.every(label => label?.material.map), '消防柜缺上下分仓的玻璃或标识：' + id);
+    const gap = upper.getWorldPosition(new THREE.Vector3()).y - upper.scale.y / 2
+      - lower.getWorldPosition(new THREE.Vector3()).y - lower.scale.y / 2;
+    check(gap > .06 && gap < .09, '上下柜门缺少实体分隔：' + id);
     const parts = [
-      { point: p(-.232, 1.48, .059), material: MAT.rubber },
-      { point: p(.188, 1.41, .075), material: MAT.red },
-      ...[-.119, .105].map(x => ({ point: p(x, .89, .074), material: MAT.red })),
+      { point: p(-.08, 1.76, .076), name: '消防卷盘烤漆', pane: upper },
+      { point: p(-.207, 1.294, .090), material: MAT.darkMetal, pane: upper },
+      { point: p(.142, 1.248, .061), name: '折叠消防水带', pane: upper },
+      { point: p(.202, 1.626, .066), material: MAT.aluminium, pane: upper },
+      ...[-.126, .126].map(x => ({ point: p(x, .88, .090), material: MAT.red, pane: lower })),
     ];
     for (const depth of [.85, 1.12, 1.4, .64, .5]) for (const side of [0, -.27, .27, -.50, .50]) {
       const eye = p(side, 1.65, depth);
       if (!world.collision.clear(eye.x, eye.z, .235, false)) continue;
-      if (![0, -.19, .19].every(x => hits(eye, p(x, label.position.y, label.position.z)).find(opaque)?.object === label)) continue;
-      if (parts.every(({ point, material }) => {
+      if (!labels.every(label => [-.31, 0, .31].every(fraction => {
+        const target = label.localToWorld(new THREE.Vector3(fraction, 0, 0));
+        return hits(eye, target).find(opaque)?.object === label;
+      }))) continue;
+      if (parts.every(({ point, material, name, pane }) => {
         const ray = hits(eye, point), part = ray.find(opaque);
-        return part?.object.material === material && ray[0]?.object === glass;
+        const painted = part?.object.material;
+        return ray[0]?.object === pane && painted && (name ? painted.name === name : painted === material);
       })) return { id, floor: world.floor.id, eye: [eye.x, eye.z], at: [x, z] };
     }
     throw new Error('消防柜标识、卷盘、阀门或灭火器在实际站位被遮挡：' + id);
