@@ -47,16 +47,18 @@ export function furnishNurseStation(rig, floor, id) {
 
 export function dressNurseStation(group, floor, id) {
   const { unit, summary, face: [x, z, yaw], wall: [wallX, wallZ, width] } = NURSE_STATIONS[id];
+  const headerTitle = id === 'resuscitation' ? '医护工作站' : '护士站';
   const root = new THREE.Group();
   root.name = '护士站';
   root.userData.nurseStation = { id, unit };
   group.add(root);
 
   const titleWidth = 1.98, titleHeight = .38;
-  const title = sign(root, x - Math.sin(yaw) * .21, floor.ceiling - .27, z, yaw, titleWidth, titleHeight, '护士站', 'NURSE STATION', {
-    theme: 'light', kind: 'station', back: { title: '护士站', sub: 'NURSE STATION' },
+  const title = sign(root, x - Math.sin(yaw) * .21, floor.ceiling - .27, z, yaw, titleWidth, titleHeight, headerTitle, 'NURSE STATION', {
+    theme: 'light', kind: 'station', back: { title: headerTitle, sub: 'NURSE STATION' },
   });
   title.userData.nurseHeader = true;
+  title.userData.nurseHeaderTitle = headerTitle;
   for (const side of [-1, 1]) block(title, MAT.aluminium, side * titleWidth * .36, .233, 0, .018, .091, .018);
 
   const display = nursingDisplay(width, nursingSummaryMaterial(unit, summary));
