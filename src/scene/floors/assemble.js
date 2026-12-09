@@ -8,6 +8,7 @@ import { footSwitchRecesses } from '../../building/openings/medical-door-fitouts
 import { clinicalRecesses } from '../../building/clinical/layout.js';
 import { buildClinicalShell } from '../../building/clinical/shell.js';
 import { buildColonnade } from '../../building/exterior/colonnade.js';
+import { buildWindowSurrounds } from '../../building/exterior/window-surrounds.js';
 import { lobbyWindowRecesses } from '../../building/structure/lobby-enclosure.js';
 import { buildFloorCeilings } from '../../building/ceilings/assemble.js';
 import { walkDecks, addCourtyardObstacles } from '../../building/exterior/walk-decks.js';
@@ -43,6 +44,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   buildColonnade(still, floor, collision);
   yield group;
   yield* glazing(still, floor, collision, streaming);
+  buildWindowSurrounds(still, floor);
   buildClinicalShell(still, floor, collision);
   const signs = wayfinding(still, floor, decks);
   const { live: liveDoors, controls: doorControls } = yield* doors(still, moving, floor, collision, signs, recesses, streaming);

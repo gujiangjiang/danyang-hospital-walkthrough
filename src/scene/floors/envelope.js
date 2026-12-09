@@ -8,6 +8,7 @@ import { CollisionMap } from '../spatial/collision-map.js';
 import { STOREY } from '../../data/floor-levels.js';
 import { outdoorSurfaces } from '../spatial/outdoor-surfaces.js';
 import { buildColonnade } from '../../building/exterior/colonnade.js';
+import { buildWindowSurrounds } from '../../building/exterior/window-surrounds.js';
 import { bordersLobby, lobbyWallFaces, lobbyWindowRecesses } from '../../building/structure/lobby-enclosure.js';
 import { walkDecks, addCourtyardObstacles } from '../../building/exterior/walk-decks.js';
 import { buildFloorSlabs, buildTerraceRoofs } from '../../building/structure/slabs.js';
@@ -51,6 +52,7 @@ export function buildFloorEnvelope(floor) {
   const facadeCorners = new Set(floor.windows.filter(w => w.outside).flatMap(corners));
   const windows = floor.windows.filter(w => w.outside || w.lobbyWindow || corners(w).some(id => facadeCorners.has(id)));
   glazing(envelope, { ...floor, windows, glazingJoints: [] }, new CollisionMap(floor.slab), false, windowFrameMiters(floor)).next();
+  buildWindowSurrounds(envelope, floor);
   for (const item of floor.doors) {
     const edge = span(item.a, item.b);
     const lobby = bordersLobby(floor, [rectangle(edge.x, edge.z, edge.length, item.depth || .18, edge.yaw)]);

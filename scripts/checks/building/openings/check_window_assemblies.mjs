@@ -61,7 +61,8 @@ export function checkWindowAssemblies(h, THREE) {
         assert(frame.glassThickness === .024, 'Composite edge preview changed: ' + label);
         // Measure both actual masonry faces, including the sill's stone cap.
         // No helper-produced wall bounds are used in these measurements.
-        for (const fraction of [.19, .53, .87]) for (const y of [frame.low / 2, frame.low - .014, frame.high + .15]) {
+        // Sample the masonry beyond the photographed exterior mouldings.
+        for (const fraction of [.19, .53, .87]) for (const y of [frame.low / 2, frame.low - .23, frame.high + .35]) {
           const at = centre.clone().addScaledVector(along, (fraction - .5) * (width + .04));
           at.y = b.floor.y + y;
           const faces = [-1, 1].map(side => ray(b, at.clone().addScaledVector(normal, side * .6),
