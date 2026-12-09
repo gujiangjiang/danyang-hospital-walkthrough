@@ -90,7 +90,8 @@ export function fireExtinguisher() {
   });
   const print = new THREE.Mesh(new THREE.CylinderGeometry(.0458, .0458, .086, 16, 1, true, -.90, 1.80),
     new THREE.MeshBasicMaterial({ map, toneMapped: false }));
-  print.position.y = .146;
+  // Set the bottle label below the white lettering at the center of the glass.
+  print.position.y = .080;
   group.add(print);
 
   cylinder(group, MAT.red, 0, .256, 0, .021, .020, 'y', 16);

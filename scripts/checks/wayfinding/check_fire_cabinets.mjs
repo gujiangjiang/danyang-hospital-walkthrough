@@ -11,7 +11,7 @@ function readInk(texture) {
   const image = texture.image;
   const { width, height } = image;
   const pixels = image.getContext('2d').getImageData(0, 0, width, height).data;
-  let left = width, right = -1, colored = 0, count = 0, sample, nearest = Infinity;
+  let left = width, right = -1, top = height, bottom = -1, colored = 0, count = 0, sample, nearest = Infinity;
   for (let i = 0; i < pixels.length; i += 4) {
     if (pixels[i + 3] === 0) continue;
     if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) < 250) colored++;
@@ -20,11 +20,14 @@ function readInk(texture) {
     count++;
     left = Math.min(left, x);
     right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
     const u = (x + .5) / width, v = 1 - (y + .5) / height;
     const distance = Math.hypot(u - .5, v - .5);
     if (distance < nearest) { sample = [u - .5, v - .5]; nearest = distance; }
   }
   const ink = { sample, centered: Math.abs((left + right + 1) / width - 1) < .04,
+    verticalCenter: (top + bottom + 1) / (2 * height), widthRatio: (right - left + 1) / width,
     white: colored === 0, onlyText: count > 100 && count < width * height * .4 && pixels[3] === 0,
     alpha({ x, y }) {
       const col = Math.max(0, Math.min(width - 1, Math.floor(x * width)));
@@ -93,20 +96,29 @@ export function checkFireCabinets(world, THREE, source) {
 
     const upper = cabinet.getObjectByName('消火栓上柜透明玻璃');
     const lower = cabinet.getObjectByName('灭火器下柜透明玻璃');
-    const labels = ['消火栓标识', '火警标识', '灭火器箱标识'].map(name => cabinet.getObjectByName(name));
+    const labels = ['消火栓标识', 'FIRE HYDRANT标识', '火警119标识', '灭火器箱标识']
+      .map(name => cabinet.getObjectByName(name));
     check([upper, lower].every(pane => pane?.geometry.type === 'PlaneGeometry'
       && pane.material.transparent && !pane.material.depthWrite && pane.material.opacity < .35
       && Math.abs(cabinet.worldToLocal(pane.getWorldPosition(new THREE.Vector3())).z - glassProjection) < .0002)
       && labels.every(label => label?.material.map && label.material.alphaTest > 0), '消防柜玻璃凸出量或印字设置有误：' + id);
     const inkMasks = new Map();
     for (const label of labels) {
-      const pane = label === labels[2] ? lower : upper;
+      const pane = label === labels.at(-1) ? lower : upper;
       const ink = readInk(label.material.map), centre = cabinet.worldToLocal(label.getWorldPosition(new THREE.Vector3()));
+      const minimumWidthRatio = label === labels[2] ? .44 : .52;
       check(ink.white && ink.centered && ink.onlyText && label.parent === pane.parent
-        && Math.abs(centre.x) < .001 && Math.abs(centre.z - glassProjection) < .0005,
+        && Math.abs(centre.x) < .001 && Math.abs(centre.z - glassProjection) < .0005
+        && ink.widthRatio * label.scale.x > pane.scale.x * minimumWidthRatio,
       '消防柜须在玻璃上水平居中印刷无底色的白字：' + id + '/' + label.name);
+      if (pane === lower) {
+        const centerY = label.position.y + (.5 - ink.verticalCenter) * label.scale.y;
+        check(Math.abs(centerY - pane.position.y) < .003, '灭火器箱须在下柜玻璃正中：' + id);
+      }
       inkMasks.set(label, ink);
     }
+    check(labels[0].position.y > labels[1].position.y && labels[1].position.y > labels[2].position.y,
+      '上柜应按消火栓、英文及火警119的顺序排版：' + id);
     const visibleHits = (eye, point) => hits(eye, point).filter(hit => {
       const ink = inkMasks.get(hit.object);
       return !ink || ink.alpha(hit.uv) >= hit.object.material.alphaTest;
@@ -115,11 +127,11 @@ export function checkFireCabinets(world, THREE, source) {
       - lower.getWorldPosition(new THREE.Vector3()).y - lower.scale.y / 2;
     check(gap > .06 && gap < .09, '上下柜门缺少实体分隔：' + id);
     const parts = [
-      { point: p(-.08, 1.76, .076 - depth), name: '消防卷盘烤漆', pane: upper },
+      { point: p(-.232, 1.786, .076 - depth), name: '消防卷盘烤漆', pane: upper },
       { point: p(-.207, 1.294, .090 - depth), material: MAT.darkMetal, pane: upper },
       { point: p(.142, 1.248, .061 - depth), name: '折叠消防水带', pane: upper },
-      { point: p(.202, 1.626, .066 - depth), material: MAT.aluminium, pane: upper },
-      ...[-.126, .126].map(x => ({ point: p(x, .88, .090 - depth), material: MAT.red, pane: lower })),
+      { point: p(.202, 1.653, .066 - depth), material: MAT.aluminium, pane: upper },
+      ...[-.126, .126].map(x => ({ point: p(x, 1.041, .090 - depth), material: MAT.red, pane: lower })),
     ];
     for (const distance of [.85, 1.12, 1.4, .64, .5]) for (const side of [0, -.27, .27, -.50, .50]) {
       const eye = p(side, 1.65, distance);

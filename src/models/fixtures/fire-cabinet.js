@@ -23,17 +23,25 @@ function doorFrame(group, width, height, rail) {
   put(group, new THREE.Mesh(geometry, MAT.aluminium), 0, 0, .103);
 }
 
-function glassLettering(door, text, y, width, height, glassZ) {
+function glassLettering(glass, text, fromTop, widthRatio, height) {
+  const width = glass.scale.x * widthRatio;
   const map = canvasTex(512, Math.round(512 * height / width), (ctx, w, h) => {
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `600 ${h * .76}px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`;
-    ctx.fillText(text, w / 2, h / 2);
+    ctx.textBaseline = 'alphabetic';
+    const font = size => `700 ${size}px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif`;
+    ctx.font = font(h);
+    const sample = ctx.measureText(text);
+    const fit = Math.min(w * .90 / (sample.actualBoundingBoxLeft + sample.actualBoundingBoxRight),
+      h * .82 / (sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent));
+    ctx.font = font(h * fit);
+    const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right,
+      actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
+    ctx.fillText(text, (w + left - right) / 2, (h + ascent - descent) / 2);
   });
   const ink = new THREE.MeshBasicMaterial({ map, alphaTest: .32, toneMapped: false });
   // Only the ink is visible; a fractional offset avoids depth fighting with the glass.
-  const print = pane(door, ink, 0, y - door.position.y, glassZ + .0002, width, height);
+  const print = pane(glass.parent, ink, 0, (.5 - fromTop) * glass.scale.y, glass.position.z + .0002, width, height);
   print.name = text + '标识';
   print.userData.keepSeparate = true;
 }
@@ -55,7 +63,7 @@ function cabinetDoor(parent, name, width, sill, head, lettering) {
   const glassZ = FIRE_CABINET.depth + FIRE_CABINET.glassProjection;
   const glass = pane(door, finish.glass, 0, 0, glassZ, glassWidth, glassHeight);
   glass.name = name + '透明玻璃';
-  for (const [text, y, w, h] of lettering) glassLettering(door, text, y, w, h, glassZ);
+  for (const [text, fromTop, widthRatio, height] of lettering) glassLettering(glass, text, fromTop, widthRatio, height);
   const latch = -width / 2 + .010;
   rounded(door, MAT.darkMetal, latch, .006, .117, .012, .060, .0045, .0015, 1);
   rounded(door, MAT.steel, latch, .014, .118, .006, .029, .0035, .001, 1);
@@ -86,10 +94,12 @@ export function fireCabinet(width) {
     block(insert, liner, 0, divider, .057, innerWidth, .020, .096);
     block(insert, MAT.aluminium, 0, divider, depth - .009, innerWidth, .018, .018);
     cabinetDoor(insert, '消火栓上柜', width - .035, divider + .016, top - .014, [
-      ['消火栓', top - .091, .25, .071], ['火警', divider + .205, .17, .056],
+      ['消火栓', .31, .65, .124],
+      ['FIRE HYDRANT', .43, .73, .054],
+      ['火警119', .72, .64, .097],
     ]);
     cabinetDoor(insert, '灭火器下柜', width - .035, bottom + .014, divider - .016, [
-      ['灭火器箱', divider - .074, .27, .056],
+      ['灭火器箱', .50, .68, .101],
     ]);
 
     hydrantEquipment(insert, divider + .010);
