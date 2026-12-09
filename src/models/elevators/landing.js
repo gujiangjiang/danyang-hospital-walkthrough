@@ -25,19 +25,23 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   const headTop = (ceiling ?? STOREY - .29) + .025;
   for (const s of [-1, 1]) {
     block(g, finish.cladding, s * (w / 2 + .09), 1.26, .02, .182, 2.52, .212);
-    const sideMetal = block(g, MAT.steel, s * w / 2, headTop / 2, .077, .059, headTop, .16);
+    const narrowWasteFrame = id === 'DT5';
+    const metalWidth = narrowWasteFrame ? .026 : .059;
+    const metalOffset = narrowWasteFrame ? s * (w / 2 - metalWidth / 2) : s * w / 2;
+    const sideMetal = block(g, MAT.steel, metalOffset, headTop / 2, .077, metalWidth, headTop, .16);
     sideMetal.name = `电梯门侧金属条 · ${s < 0 ? '左' : '右'}`;
-    sideMetal.userData.liftSideMetal = { id, floor, bottom: 0, top: headTop };
+    sideMetal.userData.liftSideMetal = { id, floor, bottom: 0, top: headTop, width: metalWidth };
   }
   // Continue the stainless landing surround to the ceiling instead of
   // stopping the metal finish at the 2.42 m door opening. This gives the
   // lobby a single, modern full-height elevator portal; B1 still follows
   // its exposed-slab ceiling height.
   const headBottom = LIFT_HEIGHT - .01;
+  const headerWidth = w + .37;
   const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
-    w + .37, headTop - headBottom, .23);
+    headerWidth, headTop - headBottom, .23);
   head.name = '电梯门头 · 顶面封板';
-  head.userData.liftHeader = { id, floor, bottom: headBottom, top: headTop };
+  head.userData.liftHeader = { id, floor, bottom: headBottom, top: headTop, width: headerWidth };
   block(g, MAT.aluminium, 0, .018, .027, w, .035, .25);
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(.35, .154), displayMaterial);
   screen.position.set(0, 2.56, .126 + fascia);

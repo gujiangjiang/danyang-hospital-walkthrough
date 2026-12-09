@@ -30,6 +30,9 @@ const checks = `(async () => {
         assert(sideMetal.material === MAT.steel, sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条材质错误');
         assert(sideMetal.userData.liftSideMetal.top >= (floor ? world.floor.ceiling : 4.21),
           sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条未到天花板');
+        if (sideMetal.userData.liftSideMetal.id === 'DT5')
+          assert(sideMetal.userData.liftSideMetal.width <= .027,
+            floor + 'F DT5侧金属条越过门洞进入墙体');
       }
       const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
       await h.go(floor, car.x + car.nx * .75, car.z + car.nz * .75, car.x, car.z);
