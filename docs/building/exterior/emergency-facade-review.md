@@ -42,6 +42,8 @@
 
 急诊专项在桌面／触屏、完整／按需场景分别检查南窗81条室外视线，确认先命中玻璃再命中防护背墙；详细楼层另检查15条室内防护面和27处固定窗碰撞。远景、活跃及释放后的窗带显示一致。一楼WALL3557仍为实墙，两处反向射线通过。数值见[本轮验证记录](emergency-facade/validation.json)。
 
+离线单文件在屏蔽HTTP/HTTPS请求后直接打开，桌面和触屏均确认开发接口不存在；从住院部入口外观观察区沿室外平台实际行走至南侧观察位置，并打开二楼CAD地图，浏览器无异常。离线画面见下方记录。
+
 扩大调用的旧全楼玻璃审计在EICU 4吊梁处触发与本次外窗无关的“碰撞占地范围”断言，本次没有修改吊梁或放宽该断言。以上结果来自受影响的独立窗框、南窗、柱廊和临床围护专项，不将其描述为全楼回归通过。
 
 ![修复前：东侧窗带被整厚防护墙遮住](emergency-facade/south-before.webp)
@@ -51,5 +53,9 @@
 ![触屏场景中的完整窗带](emergency-facade/south-touch.webp)
 
 ![原柱廊梁间仍保持露天](emergency-facade/open-roof.webp)
+
+![断网桌面版外立面观察](emergency-facade/desktop.webp)
+
+![断网触屏版外立面观察](emergency-facade/touch.webp)
 
 补充原图：[建筑14南侧入口及东端实墙](emergency-facade/cad-1f-south.webp)、[建筑16退台屋面及南窗](emergency-facade/cad-3f-south.webp)。

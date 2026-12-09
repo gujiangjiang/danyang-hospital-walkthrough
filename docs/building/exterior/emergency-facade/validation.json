@@ -200,5 +200,43 @@
     "cornerRays": 56,
     "coveRays": 150,
     "insets": 13
-  }
+  },
+  "offline": [
+    {
+      "mobile": false,
+      "blockedNetwork": true,
+      "developmentInterfaceAbsent": true,
+      "route": [
+        {
+          "x": 43.69999975783778,
+          "z": 51.258816675031525,
+          "yaw": -3.141592663825377
+        },
+        {
+          "x": 32.090067540459835,
+          "z": 51.287540928229966,
+          "yaw": -4.712388958576354
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "blockedNetwork": true,
+      "developmentInterfaceAbsent": true,
+      "route": [
+        {
+          "x": 43.70000016421608,
+          "z": 51.11829057019967,
+          "yaw": -3.141592646607359
+        },
+        {
+          "x": 32.01791962160247,
+          "z": 51.30018906839834,
+          "yaw": -4.709200646607359
+        }
+      ],
+      "errors": []
+    }
+  ]
 }
