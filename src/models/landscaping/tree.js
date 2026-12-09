@@ -7,7 +7,7 @@ export function landscapeTree(seed) {
   group.name = '景观树';
   const random = plantVariation(seed);
   const phase = random() * Math.PI * 2, height = 3.61 + random() * .19;
-  const lean = growthDirection(phase + .8, 0).multiplyScalar(.13 + random() * .12);
+  const lean = growthDirection(phase + .8, 0).multiplyScalar(.025 + random() * .015);
   const trunkPoint = (fraction, offset) => lean.clone().multiplyScalar(offset).setY(height * fraction);
   const trunkAt = stem(group, [new THREE.Vector3(0, -.042, 0), trunkPoint(.27, .35), trunkPoint(.57, .83),
     trunkPoint(.78, .53), trunkPoint(1, 1.2)], .145, .012, { steps: 16, sides: 9, material: MAT.treeBark });

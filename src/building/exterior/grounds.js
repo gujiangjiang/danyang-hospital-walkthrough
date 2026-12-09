@@ -59,15 +59,17 @@ export function buildExterior(scene, floors) {
     shell.add(soil);
     placeTree(shell, x, z, y, scale);
   };
-  for (const x of [9.3, 16.7, 24.6, 31.7, 52.1, 57.5, 63, 71]) streetTree(x, 51.8 + Math.sin(x * .9) * 1.2, 1.06);
+  const entrance = floors[0].doors.find(door => door.type === 'entrance' && door.a[1] > 43);
+  const doorAxis = (entrance.a[0] + entrance.b[0]) / 2;
+  // Straight pavement row, 2.29 m behind the road edge (z=52.59).
+  // Keep the emergency axis and the inpatient approach clear between trees.
+  for (const dx of [-13.6, -6.8, 6.8, 13.6, 34, 40.8, 47.6, 54.4]) streetTree(doorAxis + dx, 50.30, 1.06);
   for (const z of [1.4, 7.8, 16.1, 26.8, 33.5]) streetTree(-5.24, z, 1.22);
   for (const x of [14.7, 26.8, 43.2, 52.4, 63.1]) streetTree(x, -5.15, 1.22);
   for (const [x, z] of [[10, 45.4], [24.8, 44.6], [35.0, 32.0], [49.6, 31.45]]) {
     plantedBed(shell, x, z, 1.50, .65, groundAt(x, z), .32);
   }
   block(shell, MAT.aluminium, 17.35, 3.61, 44.85, 10.66, .16, 3.24);
-  const entrance = floors[0].doors.find(door => door.type === 'entrance' && door.a[1] > 43);
-  const doorAxis = (entrance.a[0] + entrance.b[0]) / 2;
   buildCeilingTray(shell, [rectangle(17.35, 44.85, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
     [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]));
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
