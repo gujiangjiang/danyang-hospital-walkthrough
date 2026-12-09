@@ -1,26 +1,13 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
-import { drawIcon } from '../../ui/icons.js';
+import { drawEmergencySignFace } from '../../render/screens/emergency-sign-face.js';
 import { wayfindingPrint } from './wayfinding-board.js';
-
-const FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
 function emergencyPrint(arrow) {
   const key = `emergency-exit-sign:${arrow || 'door'}`;
   return wayfindingPrint(key, 960, 320, (ctx, width, height) => {
-    ctx.fillStyle = '#087b50';
-    ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = '#ecfff5';
-    ctx.lineWidth = 12;
-    ctx.strokeRect(11, 11, width - 22, height - 22);
-    drawIcon(ctx, 'emergency-exit', width * .17, height * .52, height * .65, '#ffffff');
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${Math.round(height * .33)}px ${FONT}`;
-    ctx.fillText('安全出口', width * (arrow ? .52 : .62), height * .52);
-    if (arrow) drawIcon(ctx, `arrow-${arrow}`, width * .86, height * .52, height * .44, '#ffffff');
+    drawEmergencySignFace(ctx, width, height, arrow);
   });
 }
 

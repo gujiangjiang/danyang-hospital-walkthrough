@@ -50,4 +50,14 @@ python3 -m scripts.cad.extract.fire_safety
 
 ## 牌体复用
 
-`PICTOGRAMS` 中的「奔跑人员/出口」矢量图标由出口门头牌和路线箭头牌共用；LED牌模型统一处理发光底色、图标和「安全出口」文字，路线牌仅额外配置左右箭头。点位与门洞匹配结果、路线箭头方向均留在生成数据中，牌体外观和安装逻辑分别维护。
+牌面图形参考用户提供的安全出口样图重绘，保留绿色底板与白色发光图文。门头使用「安全出口 / EXIT」双行文字；路线牌采用三个等宽分区，右向为「文字—人物—箭头」，左向为「箭头—人物—文字」。人物通过白色门洞、绿色奔跑剪影与轮廓组合，伸出门洞的后腿仍有清晰边线。
+
+| 维护内容 | 共用入口 |
+| --- | --- |
+| 人物姿态 | [`emergency-symbols.js`](../src/render/graphics/emergency-symbols.js) 的 `runner` 路径，头部、身体和鞋尖各定义一次；剪影与描边共用这组路径 |
+| 门洞图形、消防箭头 | 同文件的 `emergency-door`、`emergency-arrow`；粗杆折角箭头独立于普通导视的细三角箭头 |
+| 图形调用 | [`pictograms.js`](../src/render/graphics/pictograms.js) 注册共用组件，沿用SVG/Canvas图标绘制与路径缓存 |
+| 左右组合、分隔线、中英文与配色 | [`emergency-sign-face.js`](../src/render/screens/emergency-sign-face.js)；左向只镜像共用人物与箭头，并调换文字和箭头分区，文字保持正向 |
+| LED牌体和印刷缓存 | [`emergency-exit-sign.js`](../src/models/signage/emergency-exit-sign.js)，门头、左向、右向各共用一份牌面纹理，窄柱牌按现有比例缩放 |
+
+点位与门洞匹配结果、路线箭头方向均留在生成数据中，牌体外观和安装逻辑分别维护。以后优化人物只改 `runner`，所有左、右路线牌同步更新；调整箭头只改 `emergency-arrow`。

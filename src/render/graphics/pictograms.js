@@ -1,15 +1,9 @@
+import { EMERGENCY_SYMBOLS } from './emergency-symbols.js';
+
 // Shared 24×24 wayfinding silhouettes for SVG and canvas printing.
 // Keep one definition per person; plaques and corridor blades use these names.
 export const PICTOGRAMS = Object.freeze({
-  'emergency-exit': {
-    paths: [
-      { d: 'M18 2h4v20h-2V4h-2z' },
-      { d: 'M8.2 2.1a2.25 2.25 0 1 0 0 4.5a2.25 2.25 0 0 0 0-4.5z' },
-      { d: 'M7.2 7.4c1.1-.6 2.2-.5 3.1.2l3.1 2.5 3.4.2c1.2.1 1.8 1.5.9 2.3l-1.1 1-3.6-.3-2.1-1.4-.9 2.3 3.7 2.2 1.8 5.1-2 .7-1.8-4.2-4.8-2.8c-.9-.5-1.2-1.4-.8-2.4l1.4-3.4-2.1 1.1-2 2.7-1.7-1.2 2.3-3.3z' },
-      { d: 'M2 15h9v2H2z' },
-      { d: 'm8 12 4 4-4 4-1.4-1.4 1.6-1.6H4v-2h4.2l-1.6-1.6z' },
-    ],
-  },
+  ...EMERGENCY_SYMBOLS,
   male: {
     paths: [
       { d: 'M12 1a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 12 1z' },
