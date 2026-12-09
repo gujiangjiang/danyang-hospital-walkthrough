@@ -5,6 +5,7 @@ import { buildElevatorLanding } from '../../models/elevators/landing.js';
 import { createElevatorDisplay } from '../../render/screens/elevator-floor.js';
 import { LIFT_STOPS } from '../../data/elevator-stops.js';
 import { STOREY, floorElevation, floorLabel } from '../../data/floor-levels.js';
+import { floorIndexRows } from '../../spaces/wayfinding/floor-index-content.js';
 
 const approach = (car, distance) => [car.x + car.nx * distance, car.z + car.nz * distance];
 
@@ -39,14 +40,20 @@ class Car {
     this.state = 'idle';
     this.notify = notify;
     this.display = createElevatorDisplay();
+    this.cabinDisplay = createElevatorDisplay({ vertical: true });
     this.landings = [];
     this.cabin = this.oriented(root, this.y);
-    this.innerPanels = buildElevatorCabin(this.cabin, {
+    const interior = buildElevatorCabin(this.cabin, {
       cabinWidth: this.cabinWidth, depth: this.depth, width: this.width, stops: this.stops,
-      displayMaterial: this.display.material, canRide: floor => this.canRide(floor),
+      id: this.id, name: this.name, indexRows: floorIndexRows([this.id]),
+      displayMaterial: this.cabinDisplay.material, canRide: floor => this.canRide(floor),
     });
+    this.innerPanels = interior.panels;
+    this.updateButtons = interior.updateButtons;
     for (const entry of byFloor) this.buildLanding(entry);
     this.display.show(this.floor);
+    this.cabinDisplay.show(this.floor);
+    this.updateButtons(this.floor);
   }
 
   oriented(root, y) {
@@ -155,6 +162,13 @@ class Car {
     if (this.lastDisplay !== value) {
       this.lastDisplay = value;
       this.display.show(shown, arrow);
+      this.cabinDisplay.show(shown, arrow);
+    }
+    const target = this.state === 'travel' || this.state === 'closing' ? this.stop : null;
+    const buttonState = `${this.floor}:${target}`;
+    if (this.lastButtonState !== buttonState) {
+      this.lastButtonState = buttonState;
+      this.updateButtons(this.floor, target);
     }
     showPanels(this.innerPanels, this.door);
     for (const landing of this.landings) showPanels(landing.panels, landing.floor === this.floor ? this.door : 0);

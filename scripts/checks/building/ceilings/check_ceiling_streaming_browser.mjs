@@ -77,8 +77,8 @@ for (const mobile of [false, true]) {
       const THREE = await import('/node_modules/three/build/three.module.js');
       h.scene.updateMatrixWorld(true);
       let cabinRays = 0;
-      for (const car of h.lifts.cars) for (const x of [-.40, .40]) for (const depth of [.30, .60]) {
-        const point = car.cabin.localToWorld(new THREE.Vector3(x, 2.41, -car.depth * depth));
+      for (const car of h.lifts.cars) for (const x of [-car.cabinWidth * .28, car.cabinWidth * .28]) for (const depth of [.30, .60]) {
+        const point = car.cabin.localToWorld(new THREE.Vector3(x, 2.44, -car.depth * depth));
         const ray = new THREE.Raycaster(point.clone().add(new THREE.Vector3(0, -.08, 0)), new THREE.Vector3(0, 1, 0), 0, .11);
         const hit = ray.intersectObject(car.cabin, true)[0];
         if (!hit || Math.abs(hit.point.y - point.y) > .00001 || !(hit.object.material.emissiveIntensity > .3))
