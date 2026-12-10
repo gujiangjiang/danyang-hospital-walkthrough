@@ -17,7 +17,7 @@ export function checkCurtainMotion(h) {
     const { floor, group, exhibits, collision } = world;
     const actions = exhibits.filter(action => action.curtain);
     const installed = new Set(actions.map(action => action.curtain));
-    assert(installed.size === actions.length && installed.size === [25, 6, 55][floor.id - 1],
+    assert(installed.size === actions.length && installed.size === [24, 6, 55][floor.id - 1],
       `${floor.id}F 的每幅围帘须有独立操作`);
     group.traverse(rail => {
       if (rail.userData.ceilingAttachment !== 'curtain') return;
@@ -67,6 +67,6 @@ export function checkCurtainMotion(h) {
       result.curtains++;
     }
   }
-  assert(result.initiallyClosed === 5, '妇科和超声值班区须保留原默认闭合状态');
+  assert(result.initiallyClosed === 4, '妇科连续帘和超声值班区须保留默认闭合状态');
   return result;
 }

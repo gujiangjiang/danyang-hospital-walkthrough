@@ -20,14 +20,15 @@ export function curtainTrack(len = 3.2, { y = 2.6, retracted = .63, bottom = .12
     path.add(new THREE.EllipseCurve(end - radius, -radius, radius, radius, Math.PI / 2, 0, true));
     path.add(line(end, -radius, end, -returnLength));
     addCurtainRail(g, ceiling, { edge: offset => curtainRailEdge(path, offset),
-      stops: [[-end, 0, Math.PI / 2], [end, -returnLength]], supports: [] });
+      stops: [[-end, 0, Math.PI / 2], [end, -returnLength]],
+      supports: [[-end + .13, 0], [end - radius, 0], [end, -returnLength + .13]] });
     channelBottom = ceiling - CURTAIN_RAIL_DROP;
   } else {
     put(g, box(len, .035, .045, MAT.aluminium), 0, y, 0);
     path = line(-end, 0, end, 0);
     channelBottom = y - .0175;
   }
-  for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
+  if (!returnLength) for (const s of [-1, 1]) put(g, box(.026, .20, .024, MAT.aluminium), s * (len / 2 - .13), y + .104, 0);
   const length = path.getLength(), start = .055;
   const width = (retracted === 0 ? .26 : 1 - retracted) * (len - .10);
   g.userData.drawCurtain = addCurtainPanel(g, path, ceiling, { channelBottom, opaque, floorGap: bottom,

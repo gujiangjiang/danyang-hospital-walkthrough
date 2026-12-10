@@ -58,9 +58,9 @@ const clinics = {
       ['妇科检查设备车', medCart, 5.25, 8.99, SOUTH, .60, .46],
       ['就诊圆凳', roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
-    // Close the entrance-facing side and its south return, so an open clinic
-    // door does not expose the patient. Keep the aisle outside the curtain.
-    curtains: [[2.86, 9.67, WEST, 2.00, 0], [2.17, 10.60, SOUTH, 1.52, 0, true, '床尾隐私帘']],
+    // One sheet follows the south return and rounds onto the entrance-facing
+    // side. Keep the aisle outside the continuous track and closed fabric.
+    curtains: [[2.135, 10.60, SOUTH, 1.45, 0, true, '床旁隐私帘', 1.93]],
     opaqueCurtains: true,
   },
   心电图室: {
@@ -235,14 +235,14 @@ export function furnishClinics(rig, floor) {
       item.name = `${name} · ${label}`;
       signs.mounted(item, x, y, z, yaw, width);
     }
-    for (const [x, z, yaw, length, retracted = .76, opaque = opaqueCurtains, label = '床旁隐私帘'] of curtains) {
-      const rail = curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque });
+    for (const [x, z, yaw, length, retracted = .76, opaque = opaqueCurtains, label = '床旁隐私帘', returnLength = 0] of curtains) {
+      const rail = curtainTrack(length, { y: floor.ceiling - .12, retracted, opaque, returnLength });
       rail.name = `${name} · ${label}`;
       if (label.startsWith('值班区')) rail.userData.restCurtain = { opaque, length, bottom: .12, retracted };
       rail.position.set(x, 0, z);
       rail.rotation.y = yaw;
       group.add(rail);
-      registerCurtainControl(room, floor, rail);
+      registerCurtainControl(room, floor, rail, { handle: returnLength ? [length / 2, 0] : [0, 0] });
     }
     });
     if (name !== '清创室') furnished.add(name);

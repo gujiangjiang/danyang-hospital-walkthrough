@@ -14,11 +14,24 @@ export function checkGynecologyPrivacy(h, THREE) {
   entry.activate(); entry.update(.5, null, 'manual');
   assert(entry.open === 1, '妇科隐私检查须在诊室门完全打开时进行');
   group.updateMatrixWorld(true);
+  const curtains = h.built[0].exhibits.filter(item => item.curtain?.name.startsWith('急诊妇科 ·'));
+  assert(curtains.length === 1, '妇科须只有一套连续围帘及开合操作');
   const cloth = [];
-  group.traverse(item => { if (item.isMesh && item.material.name === '不透明隐私帘布') cloth.push(item); });
-  assert(cloth.length, '妇科隐私帘未装入实际三维场景');
+  curtains[0].curtain.traverse(item => { if (item.isMesh && item.name === '床旁帘布') cloth.push(item); });
+  assert(cloth.length === 1, '妇科须使用一整片帘布，不能在转角分成两幅');
   assert(cloth.every(item => !item.material.transparent && item.material.opacity === 1),
     '妇科隐私帘须使用不透明帘布，防止透出患者');
+  const meshes = [];
+  group.traverse(item => { if (item.isMesh) meshes.push(item); });
+  let roundedRailSamples = 0;
+  for (let i = 0; i <= 20; i++) {
+    const angle = i * Math.PI / 40;
+    const from = new THREE.Vector3(2.755 + .105 * Math.cos(angle), floor.y + floor.ceiling - .06,
+      10.495 + .105 * Math.sin(angle));
+    const hit = new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0), 0, .07).intersectObjects(meshes, false)[0];
+    assert(hit?.object.material.metalness >= .7, '妇科转角须有连续圆弧金属轨道，不能由两根直轨拼接');
+    roundedRailSamples++;
+  }
   let sightlines = 0, aisleSamples = 0;
   for (const distance of [.20, .80, 1.40]) for (const offset of [-1.1, -.4, 0, .4, 1.1]) {
     for (const eye of [1.15, 1.67, 1.85]) for (const x of [-.45, -.3, 0, .3, .45]) {
@@ -52,5 +65,5 @@ export function checkGynecologyPrivacy(h, THREE) {
     }
   }
   entry.hold = 0; entry.update(1, null, 'manual');
-  return { sightlines, aisleSamples, opaque: true, doorFullyOpen: true };
+  return { sightlines, aisleSamples, roundedRailSamples, curtains: curtains.length, panels: cloth.length, opaque: true, doorFullyOpen: true };
 }
