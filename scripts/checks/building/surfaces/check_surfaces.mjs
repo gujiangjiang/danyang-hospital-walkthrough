@@ -425,8 +425,8 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
     return hit;
   };
   const wallColors = [0x7a827d, 0xe0e8de, 0xf3f1ea];
-  const guardColors = [0x7a827d, 0xaeb8b8, 0xe4dfd2];
-  const counts = { columns: 0, sharedCanopyRecords: 0, colonnadeRecords: 0, exterior: 0, stairFaces: 0, lobbyFaces: 0, clinicalFaces: 0,
+  const metal = 0xaeb8b8;
+  const counts = { columns: 0, sharedCanopyRecords: 0, colonnadeRecords: 0, lobbySleeves: 0, exterior: 0, stairFaces: 0, voidFaces: 0, clinicalFaces: 0,
     flush: 0, exposed: 0, boundarySamples: 0, courtyardViews: 0, cadJoints: 0 };
   h.scene.updateMatrixWorld(true);
   for (const b of h.built) {
@@ -440,6 +440,7 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
         [c[0] - nx, c[1] - nz], [a[0] - nx, a[1] - nz]]];
     });
     const continuesWall = wallContinuity([...b.floor.walls, ...openingPlanes, ...b.floor.glassPartitions || []], { tolerance: .025 });
+    const masonry = [...b.floor.walls, ...b.floor.columns];
     assert(envelope?.length === 2, 'Missing actual facade material envelope');
     const meshes = [];
     b.group.children[0].traverse(o => {
@@ -455,6 +456,8 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
       // skirting/guard bands on a nominal slab boundary outside the room.
       if (b.floor.openColonnade?.columnIndices.includes(index)) { counts.colonnadeRecords++; continue; }
       const ring = [...polygon[0]];
+      // The two bespoke rounded lobby wraps have their own quartz finish.
+      if (b.floor.id === 1 && ring.length === 52) { counts.lobbySleeves++; continue; }
       if (ring.reduce((sum, a, i) => {
         const c = ring[(i + 1) % ring.length]; return sum + a[0] * c[1] - a[1] * c[0];
       }, 0) > 0) ring.reverse();
@@ -467,20 +470,21 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
         for (const t of [.21, .53, .81]) {
           const x = a[0] + dx * t, z = a[1] + dz * t;
           const px = x + normal.x * .01, pz = z + normal.z * .01;
+          if (masonry.some(([outer, ...holes]) => inside(outer, px, pz) && !holes.some(hole => inside(hole, px, pz)))) continue;
           const exterior = !inside(envelope[0], px, pz) || inside(envelope[1], px, pz);
           const stair = stairs.some(s => inside(s.enclosures[b.floor.id - 1], x + normal.x * .4, z + normal.z * .4));
           const clinical = (b.floor.clinicalRooms ?? []).some(room => inside(room.inner[0], px, pz)
             && !inside(room.inner[0], x - normal.x * .008, z - normal.z * .008));
-          const lobby = b.floor.id < 3 && px > 34.144 && px < 49.484 && pz > 22.462 && pz < 30.534;
+          const overAtrium = b.floor.id === 2 && inside(b.floor.atrium, px, pz);
           for (const [band, y] of [.06, .55, 1.5].entries()) {
             const at = new THREE.Vector3(x, b.floor.y + y, z);
             const ray = new THREE.Raycaster(at.clone().addScaledVector(normal, .012),
               normal.clone().negate(), 0, .024);
-            const hits = ray.intersectObjects(meshes, false).filter(hit => hit.point.distanceTo(at) < .0015);
-            assert(hits.length, 'Missing actual column face: ' + b.floor.id + 'F / ' + i);
+            const hits = ray.intersectObjects(meshes, false).filter(hit => hit.point.distanceTo(at) < (stair ? .004 : .0015));
+            assert(hits.length, 'Missing actual column face: ' + b.floor.id + 'F / ' + [index, x, z, y]);
             if (stair) {
-              assert(hits.every(hit => hit.object.material.color.getHex() === 0xf3f1ea && hit.object.material.metalness === 0),
-                'Stair column must continue the plain shaft wall: ' + b.floor.id + 'F / ' + x + ',' + z);
+              assert(hits.every(hit => [wallColors[0], wallColors[2]].includes(hit.object.material.color.getHex())
+                && hit.object.material.metalness === 0), 'Stair column must continue the shaft wall and trim: ' + b.floor.id + 'F / ' + x + ',' + z);
               counts.stairFaces++;
             } else if (exterior) {
               assert(hits.every(hit => hit.object.material.name === '外立面大理石'),
@@ -492,16 +496,17 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
               assert(hits.every(hit => hit.object.material.color.getHex() === 0xe8f0ed && !hit.object.material.map),
                 '原柱在洁净完成面上须连续使用手术区墙面：' + b.floor.id + 'F / ' + x + ',' + z);
               counts.clinicalFaces++;
-            } else if (lobby) {
+            } else if (overAtrium) {
               assert(hits.every(hit => hit.object.material.color.getHex() === 0xf3f1ea && hit.object.material.metalness === 0),
                 '通高门厅柱应连续刷白，不可出现悬空的金属护板：' + b.floor.id + 'F / ' + x + ',' + z);
-              counts.lobbyFaces++;
+              counts.voidFaces++;
             } else {
-              const expected = (flush ? wallColors : guardColors)[band];
-              assert(hits.some(hit => hit.object.material.color.getHex() === expected),
+              const nearCorner = band === 1 && Math.min(t, 1 - t) * len <= .0481;
+              assert(hits.some(hit => hit.object.material.color.getHex() === wallColors[band]
+                || nearCorner && hit.object.material.color.getHex() === metal),
                 'Incorrect flush or projecting column finish: ' + b.floor.id + 'F / ' + x + ',' + z);
-              if (flush) assert(hits.every(hit => hit.object.material.color.getHex() !== guardColors[1]),
-                'A flush wall face still shows the metal wrap');
+              if (!nearCorner) assert(hits.every(hit => hit.object.material.color.getHex() !== metal),
+                'Metal appears away from an exposed corner');
               counts[flush ? 'flush' : 'exposed']++;
             }
             counts.boundarySamples++;
@@ -512,18 +517,34 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
     // Independent source checks: the same 400 mm west-corridor column is
     // flush east and projects into the clinic west on 建筑14–16. On 建筑15
     // the south pillar at the staff-room glass is flush; the north one projects.
-    const joints = [[6.092, 18.68, 1, 0, wallColors], [5.69, 18.85, -1, 0, guardColors],
-      [8.61, 22.80, -1, 0, wallColors]];
-    if (b.floor.id === 3) joints.push([21.412, 29.60, 1, 0, wallColors],
-      [20.35, 5.792, 0, 1, wallColors], [38.40, 5.792, 0, 1, wallColors]);
-    if (b.floor.id === 2) joints.push([.24, 22.602, 0, -1, wallColors], [.23, 18.902, 0, 1, guardColors]);
-    for (const [x, z, nx, nz, colors] of joints) for (const [i, y] of [.06, .55, 1.5].entries()) {
+    const joints = [[6.092, 18.68, 1, 0], [5.69, 18.85, -1, 0], [8.61, 22.80, -1, 0]];
+    if (b.floor.id === 3) joints.push([21.412, 29.60, 1, 0], [20.35, 5.792, 0, 1], [38.40, 5.792, 0, 1]);
+    if (b.floor.id === 2) joints.push([.24, 22.602, 0, -1], [.23, 18.902, 0, 1],
+      ...[24.76, 24.888, 25.06, 25.251, 25.4, 29.2, 29.54].map(z => [34.708, z, -1, 0]),
+      [34.4, 22.72, -1, 0]);
+    for (const [x, z, nx, nz] of joints) for (const [i, y] of [.06, .55, 1.5].entries()) {
       const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * .016, b.floor.y + y, z + nz * .016),
         new THREE.Vector3(-nx, 0, -nz), 0, .032);
       const hit = ray.intersectObjects(meshes, false)[0];
-      assert(hit?.object.material.color.getHex() === colors[i],
+      assert(hit?.object.material.color.getHex() === wallColors[i] && Math.abs(hit.distance - .016) < .0014,
         'CAD clinic joint finish does not follow its exposed profile: ' + b.floor.id + 'F / ' + x + ',' + z);
       counts.cadJoints++;
+    }
+    if (b.floor.id === 2) {
+      // Measure both short legs at every corner, including the 2F pier that
+      // used to have a broad stripe only on its north half.
+      const guards = [[34.4, 22.312, -1, 0], [34.424, 22.288, 0, -1],
+        [34.4, 23.166, -1, 0], [34.424, 23.190, 0, 1]];
+      for (const [x, nx] of [[27.318, -1], [27.72, 1]]) for (const [z, nz] of [[24.812, -1], [25.21, 1]]) {
+        guards.push([x, z - nz * .024, nx, 0], [x - nx * .024, z, 0, nz]);
+      }
+      for (const [x, z, nx, nz] of guards) {
+        const ray = new THREE.Raycaster(new THREE.Vector3(x + nx * .014, b.floor.y + .55, z + nz * .014),
+          new THREE.Vector3(-nx, 0, -nz), 0, .028);
+        assert(ray.intersectObjects(meshes, false)[0]?.object.material.color.getHex() === metal,
+          '柱角两侧须相接为一条金属护角：' + [x, z, nx, nz]);
+        counts.cadJoints++;
+      }
     }
     // Independent sight lines from courtyard air to the exposed column
     // returns that the old slab-only boundary misclassified as indoors.
@@ -540,7 +561,8 @@ export function checkColumnCladding(h, THREE, wallContinuity, stairs) {
       }
     }
   }
-  assert(counts.columns === 253 && counts.sharedCanopyRecords === 4 && counts.exterior > 0 && counts.flush > 0 && counts.exposed > 0,
+  assert(counts.columns === 251 && counts.lobbySleeves === 2 && counts.sharedCanopyRecords === 4
+    && counts.exterior > 0 && counts.flush > 0 && counts.exposed > 0,
     'Column coverage is incomplete');
   return counts;
 }

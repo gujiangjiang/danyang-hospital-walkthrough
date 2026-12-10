@@ -80,12 +80,44 @@ def restore_interior_wall_joints(floor, page, metres):
         ]
     for patch in patches:
         join_wall_patch(floor, patch)
+    align_lobby_wall_feet(floor)
     if floor['id'] == 2:
         # WALL4254/4255 reach the COLUMN2072/73 north face at different
         # stations. Continue both measured lines, removing the false step
         # inside the changing room as well as closing the corridor-side notch.
         join_wall_patch(floor, Polygon([(53.208, 14.050), (53.548, 14.050), (53.696, 13.902), (53.516, 13.742)]),
                         trim=Polygon([(53.548, 14.050), (53.722, 13.876), (53.789, 13.943), (53.682, 14.050)]))
+        # WALL4255 and WALL3931 share the corridor face up to the west
+        # M1023 jamb of 东侧急诊值班. Remove the millimetre jog where the
+        # column patch meets that wall, stopping on the original jamb return.
+        a, b = (53.208, 14.050), (53.992, 13.267)
+        join_wall_patch(floor, Polygon([a, b, (54.004, 13.279), (53.238, 14.050)]),
+                        trim=Polygon([a, b, (53.980, 13.255), (53.178, 14.050)]))
+    elif floor['id'] == 3:
+        # At the corresponding east corridor in 建筑16, WALL4676/4710
+        # continue on the same plane beside the shaft. The paired runs left
+        # a 4 mm jog at their joint; keep the actual setback at COLUMN2254.
+        join_wall_patch(floor, Polygon([(53.213, 14.114), (54.822, 12.505),
+                                        (54.842, 12.505), (53.233, 14.114)]))
+
+
+def align_lobby_wall_feet(floor):
+    # 建筑14 COLUMN1278/1334 and WALL3258/3259/3337/3762; 建筑15
+    # COLUMN2010/2060 and WALL22532/23206: the common west face is x=34.70899.
+    # The east side likewise shares x=48.97951 (WALL1550 / 2314, 31766).
+    # Wall pairing and column rings were rounded separately. Bring the wall
+    # edge onto the retained column plane; the east/west opening axes stay put.
+    if floor['id'] == 1:
+        runs = [(34.708, 23.190, 34.719, 23.389), (34.708, 24.388, 34.719, 24.808),
+                (34.708, 25.210, 34.719, 26.010), (34.708, 26.192, 34.719, 29.422),
+                (48.969, 25.210, 48.980, 29.422)]
+    elif floor['id'] == 2:
+        runs = [(34.708, 23.190, 34.719, 24.870), (34.708, 25.268, 34.719, 29.392),
+                (48.969, 22.392, 48.980, 24.672), (48.969, 25.268, 48.980, 29.392)]
+    else:
+        return
+    for bounds in runs:
+        join_wall_patch(floor, box(*bounds))
 
 
 def restore_courtyard_column_jamb(floor, page, metres):

@@ -10,7 +10,8 @@ import { windowFrameMiters } from '../openings/frame-miters.js';
 import { bordersLobby, lobbyWallFaces } from './lobby-enclosure.js';
 import { skinTop } from './level-height.js';
 import { lobbySpandrel, buildLobbyColumnSleeve } from './lobby-details.js';
-import { enclosureFaces, wallFinish, drawSides, enclosureEdge, sides } from './wall-faces.js';
+import { enclosureFaces, wallFinish, sides } from './wall-faces.js';
+import { columnFaces } from './column-faces.js';
 
 const onExterior = (poly, facade) => polygonEdges(poly)
   .some(([a, b]) => facadeSegments(a, b, facade).some(face => face.outside));
@@ -36,8 +37,9 @@ export function* walls(group, floor, collision, recesses, incremental) {
   }
   // 建筑16 COLUMN2246 projects 21.17 mm past WALL4368/2612 opposite the
   // duty rooms. Keep that real offset; shallow (<=25 mm) returns use the wall
-  // finish rather than exaggerating it with a full-height contrasting wrap.
-  const continuesWall = wallContinuity([...floor.walls, ...openingPlanes, ...floor.glassPartitions || []], { tolerance: .025 });
+  // finish rather than exaggerating it with metal corner guards.
+  const wallPlanes = [...floor.walls, ...openingPlanes, ...floor.glassPartitions || []];
+  const continuesWall = wallContinuity(wallPlanes, { tolerance: .025 });
   let processed = 0;
   for (const poly of floor.walls) {
     if (incremental && ++processed % 8 === 0) yield;
@@ -57,23 +59,8 @@ export function* walls(group, floor, collision, recesses, incremental) {
     if (buildLobbyColumnSleeve(group, floor, poly)) { collision.add(poly); continue; }
     const exterior = onExterior(poly, materialEnvelope);
     const top = bordersStair(poly) || bordersLobby(floor, poly) ? STOREY : exterior ? structureTop : floor.ceiling + .14;
-    const flush = [], other = [];
-    for (const [a, b] of polygonEdges(poly)) {
-      const flat = continuesWall(a, b);
-      for (const face of enclosureEdge(a, b, materialEnvelope, floor)) {
-        face.clinical = clinicalWallFace(floor, face.a, face.b);
-        const faces = flat && !face.outside ? flush : other;
-        faces.push(face);
-      }
-    }
-    wallFinish(group, [...flush.filter(face => !face.lobby), ...other.filter(face => face.clinical)], top, recesses, stairLevel);
-    // A double-height pier has one continuous painted finish. Per-storey
-    // skirtings/metal guards would otherwise float 4.5 m above the floor.
-    drawSides(group, [...flush, ...other].filter(face => face.lobby && !face.clinical), 0, top, MAT.wall, skinTop);
-    const ordinary = other.filter(face => !face.clinical && !face.lobby);
-    drawSides(group, ordinary, 0, .12, finish.skirting, skinTop, stairLevel);
-    drawSides(group, ordinary, .12, 1.02, finish.columnGuard, skinTop, stairLevel);
-    drawSides(group, ordinary, 1.02, top, finish.cladding, skinTop, stairLevel);
+    const faces = columnFaces(poly, floor, materialEnvelope, continuesWall, wallPlanes);
+    wallFinish(group, faces, top, recesses, stairLevel);
     if (top !== STOREY) surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }

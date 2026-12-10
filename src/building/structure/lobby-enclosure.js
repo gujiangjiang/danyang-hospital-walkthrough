@@ -134,7 +134,13 @@ export function lobbyFaces(floor, a, b) {
   const xs = floor.atrium.map(p => p[0]), zs = floor.atrium.map(p => p[1]);
   const x = Math.min(...xs), X = Math.max(...xs), z = Math.min(...zs), Z = Math.max(...zs);
   const envelope = [rectangle((x + X) / 2, (z + Z) / 2, X - x + 1.44, Z - z + 1.44)];
-  return facadeSegments(a, b, envelope).map(({ outside, ...face }) => ({ ...face, lobby: !outside }));
+  return facadeSegments(a, b, envelope).flatMap(({ a, b, outside }) => {
+    // The wider envelope controls visibility and wall height. Only the face
+    // actually looking over the second-floor opening has no floor to trim.
+    if (floor.id === 2 && !outside) return facadeSegments(a, b, [floor.atrium])
+      .map(part => ({ a: part.a, b: part.b, lobby: true, overAtrium: !part.outside }));
+    return [{ a, b, lobby: !outside }];
+  });
 }
 
 export const bordersLobby = (floor, polygon) => polygonEdges(polygon)

@@ -74,9 +74,11 @@ export function wallFinish(group, faces, top, recesses = [], stairLevel) {
   for (const [low, high, material] of [[0, .105, finish.skirting], [.105, .96, finish.panel], [.96, top, MAT.wall]]) {
     const bands = new Map();
     for (const face of faces) {
-      if (face.clinical && low !== 0) continue;
+      const continuous = face.clinical || face.overAtrium;
+      if (continuous && low !== 0) continue;
+      const mat = continuous ? MAT.wall : face.columnGuard && material === finish.panel ? finish.columnGuard : material;
       const edge = span(face.a, face.b);
-      let pieces = [{ start: 0, end: edge.length, low, high: face.clinical ? top : high }];
+      let pieces = [{ start: 0, end: edge.length, low, high: continuous ? top : high }];
       for (const recess of recesses) {
         const dx = recess.x - face.a[0], dz = recess.z - face.a[1];
         if (Math.abs(-dx * edge.dz + dz * edge.dx) > .006) continue;
@@ -95,13 +97,13 @@ export function wallFinish(group, faces, top, recesses = [], stairLevel) {
         });
       }
       for (const piece of pieces) {
-        const key = `${piece.low}:${piece.high}`;
-        if (!bands.has(key)) bands.set(key, { low: piece.low, high: piece.high, faces: [] });
+        const key = `${mat.id}:${piece.low}:${piece.high}`;
+        if (!bands.has(key)) bands.set(key, { low: piece.low, high: piece.high, material: mat, faces: [] });
         bands.get(key).faces.push({ ...face,
           a: [face.a[0] + edge.dx * piece.start, face.a[1] + edge.dz * piece.start],
           b: [face.a[0] + edge.dx * piece.end, face.a[1] + edge.dz * piece.end] });
       }
     }
-    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material, skinTop, stairLevel);
+    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, band.material, skinTop, stairLevel);
   }
 }
