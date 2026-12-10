@@ -10198,10 +10198,17 @@
         }
       ],
       "runtimeErrors": 0
+    },
+    "release": {
+      "version": "1.46.3",
+      "offline": true,
+      "ready": true,
+      "sha256": "bc790ef7bd4b7ef2c9b78b81ed4a84f96a57f13a243c8419d9f84679c032d2d9",
+      "runtimeErrors": 0
     }
   },
   "multiEntranceCorrection": {
-    "version": "1.46.2",
+    "version": "1.46.3",
     "scope": "恢复区外门真实来向、检验区西入口及1–3F不同功能内部连通门双向标识；保留洗胃同功能内门无牌。仅运行门牌专项及相关离线观察点。",
     "added": [
       {
@@ -15653,8 +15660,11 @@
       "runtimeErrors": 0
     },
     "release": {
-      "version": "1.46.2",
-      "sha256": "7cfd47292bfe9aef316ae8de5e574be882730ca39e39a16f815d0aba494f746c"
+      "version": "1.46.3",
+      "offline": true,
+      "ready": true,
+      "sha256": "bc790ef7bd4b7ef2c9b78b81ed4a84f96a57f13a243c8419d9f84679c032d2d9",
+      "runtimeErrors": 0
     }
   }
 }

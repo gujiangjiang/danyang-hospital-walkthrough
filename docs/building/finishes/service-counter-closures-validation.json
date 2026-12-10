@@ -1,5 +1,5 @@
 {
-  "version": "1.46.2",
+  "version": "1.46.3",
   "scope": "C2815收费台柜两端、低位侧封及高低台交界；排查全部5处收费、取药与采血服务窗",
   "sources": [
     "建筑14 C2815 标注2800毫米窗洞",
@@ -360,7 +360,10 @@
     "runtimeErrors": 0
   },
   "release": {
-    "version": "1.46.2",
-    "sha256": "5f949ee2a48eaf855b0706358e7eac1beec569f29f3c2f11859a986c505e92ce"
+    "version": "1.46.3",
+    "offline": true,
+    "ready": true,
+    "sha256": "bc790ef7bd4b7ef2c9b78b81ed4a84f96a57f13a243c8419d9f84679c032d2d9",
+    "runtimeErrors": 0
   }
 }
