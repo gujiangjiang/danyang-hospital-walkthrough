@@ -33,7 +33,7 @@ export function checkElevatorMotionGeometry(h, THREE) {
     for (let node = object; node; node = node.parent) if (node === root) return true;
     return false;
   };
-  let doorRays = 0;
+  let doorRays = 0, landingRays = 0;
   for (const cabin of h.lifts.cars) {
     const saved = { y: cabin.cabin.position.y, door: cabin.door };
     cabin.door = 0; cabin.update(0, -10, { x: 0, z: 0 }, () => {});
@@ -52,8 +52,73 @@ export function checkElevatorMotionGeometry(h, THREE) {
         }
       }
     }
+    // Sample each fixed sill exactly as it crosses the door face. A coarse
+    // floor-height sweep can miss the thin sill between its vertical samples.
+    for (const landing of cabin.landings) {
+      const objects = [cabin.cabin, landing.panels[0].mesh.parent];
+      for (const height of [.35, 1.1, 2.1]) {
+        cabin.cabin.position.y = (landing.floor - 1) * 4.5 + .018 - height;
+        for (const object of objects) object.updateWorldMatrix(true, true);
+        const eye = cabin.cabin.localToWorld(new THREE.Vector3(0, 1.67, -1.05));
+        for (const x of [-cabin.width / 4, cabin.width / 4]) {
+          const point = cabin.cabin.localToWorld(new THREE.Vector3(x, height, -.0965));
+          const hit = new THREE.Raycaster(eye, point.clone().sub(eye).normalize(), 0, eye.distanceTo(point) + .002)
+            .intersectObjects(objects, true)[0];
+          assert(hit && belongs(hit.object, cabin.cabin), cabin.id + ' 经过' + landing.floor + 'F时固定门槛从内门板前扫过：' + height);
+          landingRays++;
+        }
+      }
+    }
     cabin.cabin.position.y = saved.y;
     cabin.door = saved.door; cabin.update(0, -10, { x: 0, z: 0 }, () => {});
   }
-  return { landings, doorRays };
+  return { landings, doorRays, landingRays };
+}
+
+export function checkElevatorDoorTracking(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const empty = { x: 0, z: 0 }, view = h.camera.clone();
+  let rides = 0, samples = 0, maxDrift = 0;
+  const advance = car => car.update(.25, -10, empty, () => {});
+  const park = (car, floor) => {
+    assert(car.request(floor), car.id + ' 拒绝停靠' + floor + 'F');
+    for (let i = 0; i < 300 && !(car.floor === floor && car.state === 'open'); i++) advance(car);
+    assert(car.floor === floor && car.state === 'open', car.id + ' 未到站开门');
+  };
+  const projected = car => {
+    car.cabin.updateWorldMatrix(true, true);
+    view.position.copy(car.cabin.localToWorld(new THREE.Vector3(0, 1.67, -1.05)));
+    view.lookAt(car.cabin.localToWorld(new THREE.Vector3(0, 1.67, 0)));
+    view.updateMatrixWorld(true);
+    return car.innerPanels.flatMap(({ mesh }) => [-.5, .5].flatMap(x => [-.5, .5].map(y =>
+      mesh.localToWorld(new THREE.Vector3(x, y, -.5)).project(view))));
+  };
+  for (const car of h.lifts.cars) {
+    const savedFloor = car.floor, savedDoor = car.door;
+    park(car, car.stops[0]);
+    for (const stop of [car.stops.at(-1), car.stops[0]]) {
+      assert(car.request(stop), car.id + ' 拒绝上下行检查');
+      for (let i = 0; i < 10 && car.state !== 'travel'; i++) advance(car);
+      assert(car.state === 'travel', car.id + ' 未进入行驶');
+      const baseline = projected(car);
+      for (let i = 0; i < 300 && car.state === 'travel'; i++) {
+        const points = projected(car);
+        for (const [index, point] of points.entries()) {
+          const drift = Math.hypot(point.x - baseline[index].x, point.y - baseline[index].y);
+          assert(drift < 1e-7, car.id + ' 升降时内门板相对轿厢移动');
+          maxDrift = Math.max(maxDrift, drift);
+        }
+        assert(car.innerPanels.every(({ mesh }) => mesh.visible), car.id + ' 行驶中内门板消失');
+        samples++;
+        advance(car);
+      }
+      assert(car.floor === stop && car.state === 'opening', car.id + ' 未完成上下行');
+      while (car.state !== 'open') advance(car);
+      rides++;
+    }
+    park(car, savedFloor);
+    car.door = savedDoor;
+    car.update(0, -10, empty, () => {});
+  }
+  return { rides, samples, maxDrift };
 }

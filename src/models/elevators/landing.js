@@ -50,7 +50,10 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
     headerWidth, headTop - headBottom, .20);
   head.name = '电梯门头 · 顶面封板';
   head.userData.liftHeader = { id, floor, bottom: headBottom, top: headTop, width: headerWidth };
-  block(g, MAT.aluminium, 0, .018, .027, w, .035, .25);
+  // Preserve the hall edge at +152 mm. The shaft edge stays behind the cabin
+  // door's inner face, so the fixed sill cannot sweep across the closed leaf.
+  const sill = block(g, MAT.aluminium, 0, .018, .037, w, .035, .23);
+  sill.name = '电梯厅门槛';
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(.35, .154), displayMaterial);
   screen.position.set(0, 2.56, .126 + fascia);
   g.add(screen);

@@ -19,8 +19,9 @@ for (const mobile of [false, true]) {
           assert(car.floor === floor && car.state === 'open' && car.door > .99, car.id + ' 未在 ' + floor + 'F 开门');
         };
 
-        const { checkElevatorMotionGeometry } = await import('/scripts/checks/spaces/public/check_elevator_motion_geometry.mjs');
-        const { landings, doorRays } = checkElevatorMotionGeometry(h, THREE);
+        const { checkElevatorMotionGeometry, checkElevatorDoorTracking } = await import('/scripts/checks/spaces/public/check_elevator_motion_geometry.mjs');
+        const { landings, doorRays, landingRays } = checkElevatorMotionGeometry(h, THREE);
+        const doorTracking = checkElevatorDoorTracking(h, THREE);
 
         // Start a real passenger ride. Pointer, movement and panel input must
         // keep working through closing, travel and the eventual open landing.
@@ -35,7 +36,7 @@ for (const mobile of [false, true]) {
         await new Promise((resolve, reject) => {
           const start = performance.now();
           const frame = () => {
-            if (car.state === 'travel' && car.time > .1) { car.duration = 5; return resolve(); }
+            if (car.state === 'travel' && car.time > .1) { car.duration = 7; return resolve(); }
             if (performance.now() - start > 10000) return reject(Error('JZ1未开始实际乘梯：' + car.state));
             requestAnimationFrame(frame);
           };
@@ -44,7 +45,27 @@ for (const mobile of [false, true]) {
         await new Promise(requestAnimationFrame);
         h.scene.updateMatrixWorld(true);
         h.camera.updateMatrixWorld(true);
-        return { landings, doorRays, car: car.id, target: car.stop, y: car.y,
+        const panelPoints = () => {
+          car.cabin.updateWorldMatrix(true, true); h.camera.updateMatrixWorld(true);
+          return car.innerPanels.map(({ mesh }) => mesh.getWorldPosition(new THREE.Vector3()).project(h.camera));
+        };
+        const baseline = panelPoints(), started = performance.now(), startY = car.y;
+        let cameraDrift = 0, motionSamples = 0;
+        await new Promise((resolve, reject) => {
+          function frame() {
+            if (car.state !== 'travel') return reject(Error('内门板跟随检查期间电梯提前到站'));
+            panelPoints().forEach((point, index) => {
+              cameraDrift = Math.max(cameraDrift, Math.hypot(point.x-baseline[index].x, point.y-baseline[index].y));
+            });
+            motionSamples++;
+            if (performance.now()-started > 650) return resolve();
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        });
+        assert(cameraDrift < 1e-6, '实际乘梯时内门板在画面中上下移动');
+        assert(Math.abs(car.y-startY) > .1, '实际乘梯时没有发生升降');
+        return { landings, doorRays, landingRays, doorTracking, cameraDrift, motionSamples, car: car.id, target: car.stop, y: car.y,
           yaw: h.player.yaw, x: h.player.position.x, z: h.player.position.z };
       })()`);
 
