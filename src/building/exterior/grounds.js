@@ -84,9 +84,12 @@ export function buildExterior(scene, floors) {
   for (const [x, z] of [[10, 45.4], [24.8, 44.6], [35.0, 32.0], [49.6, 31.45]]) {
     plantedBed(shell, x, z, 1.50, .65, groundAt(x, z), .32);
   }
+  const emergencyCeiling = 3.4715;
   block(shell, MAT.aluminium, 17.35, 3.61, 44.85, 10.66, .16, 3.24);
-  buildCeilingTray(shell, [rectangle(17.35, 44.85, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
+  buildCeilingTray(shell, [rectangle(17.35, 44.85, 10.53, 3.20)], emergencyCeiling, 3.5425, finish.fixture,
     [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]));
+  // Set back from the lamp row so the full lettering fits the short approach.
+  hangCanopyName(shell, '急诊部', doorAxis, 44.72, emergencyCeiling, .60);
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
   for (const canopy of floors[0].exteriorCanopies ?? []) {
     const xs = canopy.polygon[0].map(p => p[0]), zs = canopy.polygon[0].map(p => p[1]);

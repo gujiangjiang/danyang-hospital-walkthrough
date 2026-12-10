@@ -12,6 +12,11 @@ const cases = {
     pose: [1, 42.001, 41.25, 42.001, 35.561, -.048, .67],
     canopy: { axis: 42.001, ceiling: 6.70, minHeight: 5.55 },
   },
+  emergency: {
+    model: '门外雨棚 · 急诊部', title: '急诊部',
+    pose: [1, 17.157, 46.55, 17.157, 44.72, -.021, .68],
+    canopy: { axis: 17.157, ceiling: 3.4715, minHeight: 2.80 },
+  },
 };
 const selection = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases);
 for (const key of selection) assert(Object.hasOwn(cases, key), '未知的外部标识：' + key);
