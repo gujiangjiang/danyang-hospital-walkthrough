@@ -100,6 +100,8 @@
 
 ## 维护入口与专项检查
 
+1.46.3调整：DSA过道门 `(14.290, 34.0045)` 与急诊手术室过道门 `(4.801, 23.749)` 分别已有「DSA · 介入检查」与「急诊手术室」公共方向牌，删除门旁「刷手」及门上「刷手准备」重复名称牌。两处作为既有公共导向登记，继续核对方向吊牌存在，不改变室内功能名称及刷手设施。
+
 - 独立实体模型：[room-wall-plaque.js](../../src/models/signage/room-wall-plaque.js)。
 - 按墙面选点及设施避让：[room-plaque-mounts.js](../../src/spaces/wayfinding/room-plaque-mounts.js)。
 - 逐门例外与理由：[room-plaque-layouts.js](../../src/spaces/wayfinding/room-plaque-layouts.js)。

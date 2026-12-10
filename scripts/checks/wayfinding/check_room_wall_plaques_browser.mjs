@@ -235,11 +235,11 @@ if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   assert.deepEqual(result.issues, [], '双层门牌存在承托、视线或门扇净空问题');
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
   assert.equal(result.requests.length, 222, '房间门牌清单覆盖变化');
-  assert.equal(result.plaques, 179, '双层墙牌数量变化');
-  assert.equal(result.headers, 44, '双层窄横牌数量变化');
+  assert.equal(result.plaques, 178, '双层墙牌数量变化');
+  assert.equal(result.headers, 43, '双层窄横牌数量变化');
   assert.equal(result.fixedGlass, 10, '固定玻璃牌数量变化');
   assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-  assert.equal(result.exceptions.length, 25, '窄墙改横牌及院区导视清单变化');
+  assert.equal(result.exceptions.length, 26, '窄墙改横牌及公共导视清单变化');
 }

@@ -10051,14 +10051,20 @@
     "title": "扩大前室",
     "checks": [
       {
-        "at": [12.2995, 35.399],
+        "at": [
+          12.2995,
+          35.399
+        ],
         "mount": "wall",
         "readableSightlines": 8,
         "prompt": "扩大前室 · 开门",
         "buttonOpens": true
       },
       {
-        "at": [7.3515, 31.801],
+        "at": [
+          7.3515,
+          31.801
+        ],
         "mount": "door-lintel",
         "readableSightlines": 8,
         "prompt": "扩大前室 · 开门",
@@ -10075,5 +10081,123 @@
       "runtimeErrors": 0
     },
     "scope": "仅复核两处门牌名称、16条可读视线、实际开门提示及按钮、断网单文件牌面；沿用1.46.0其他专项记录，未执行完整回归"
+  },
+  "scrubGatewayCleanup": {
+    "scope": "仅删除DSA与急诊手术室过道入口重复名称牌，保留各自公共方向吊牌",
+    "scenarios": [
+      {
+        "mobile": false,
+        "streaming": false,
+        "gateIds": [
+          "lift-infusion",
+          "lift-infusion",
+          "west-infusion",
+          "surgery",
+          "lab",
+          "dsa"
+        ],
+        "removedAt": [
+          [
+            14.29,
+            34.0045
+          ],
+          [
+            4.801,
+            23.749
+          ]
+        ],
+        "records": [
+          {
+            "title": "刷手",
+            "at": [
+              14.29,
+              34.0045
+            ],
+            "outward": 1,
+            "status": "exception",
+            "reason": "DSA过道入口已有介入检查公共方向牌，不重复设置「刷手」房间名称牌。",
+            "existingGuide": "dsa"
+          },
+          {
+            "title": "刷手准备",
+            "at": [
+              4.801,
+              23.749000000000002
+            ],
+            "outward": 1,
+            "status": "exception",
+            "reason": "急诊手术室过道入口已有手术区公共方向牌，不重复设置「刷手准备」房间名称牌。",
+            "existingGuide": "surgery"
+          }
+        ],
+        "surgicalEntrances": 6,
+        "rebuildVerified": false,
+        "issues": []
+      },
+      {
+        "mobile": true,
+        "streaming": true,
+        "gateIds": [
+          "lift-infusion",
+          "lift-infusion",
+          "west-infusion",
+          "surgery",
+          "lab",
+          "dsa"
+        ],
+        "removedAt": [
+          [
+            14.29,
+            34.0045
+          ],
+          [
+            4.801,
+            23.749
+          ]
+        ],
+        "records": [
+          {
+            "title": "刷手",
+            "at": [
+              14.29,
+              34.0045
+            ],
+            "outward": 1,
+            "status": "exception",
+            "reason": "DSA过道入口已有介入检查公共方向牌，不重复设置「刷手」房间名称牌。",
+            "existingGuide": "dsa"
+          },
+          {
+            "title": "刷手准备",
+            "at": [
+              4.801,
+              23.749000000000002
+            ],
+            "outward": 1,
+            "status": "exception",
+            "reason": "急诊手术室过道入口已有手术区公共方向牌，不重复设置「刷手准备」房间名称牌。",
+            "existingGuide": "surgery"
+          }
+        ],
+        "surgicalEntrances": 6,
+        "rebuildVerified": true,
+        "issues": []
+      }
+    ],
+    "offline": {
+      "version": "1.46.2",
+      "offline": true,
+      "views": [
+        {
+          "name": "刷手准备",
+          "floor": "2F"
+        },
+        {
+          "name": "DSA",
+          "floor": "2F"
+        }
+      ],
+      "runtimeErrors": 0
+    }
   }
 }
