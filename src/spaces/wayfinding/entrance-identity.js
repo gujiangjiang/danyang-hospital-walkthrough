@@ -23,6 +23,11 @@ export function entranceIdentity(floor, item, edge, nearest, outward) {
   // hall. The room's inside has no plaque; both actual approaches need one.
   if (floor.id === 1 && nearest?.privateRestroom === 'emergency-resuscitation-wc')
     return { room: { ...nearest, name: '卫生间' }, outward, sanitaryEntrance: true, required: true };
+  // 建筑15 FMZ1523: the west entry reaches the same laboratory lobby as
+  // the signed east entry, but is over 8 m from its text anchors.
+  if (floor.id === 2 && Math.hypot(edge.x - 24.9995, edge.z - 5.499) < .02)
+    return { room: floor.districts.find(room => room.name === '急诊检验'), outward: 1,
+      required: true, secondaryDepartment: true };
   // Reviewed main-plan thresholds whose cells carry no directory anchor.
   const entries = {
     1: [

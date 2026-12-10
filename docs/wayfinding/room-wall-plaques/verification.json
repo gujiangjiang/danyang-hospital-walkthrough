@@ -10199,5 +10199,5462 @@
       ],
       "runtimeErrors": 0
     }
+  },
+  "multiEntranceCorrection": {
+    "version": "1.46.2",
+    "scope": "恢复区外门真实来向、检验区西入口及1–3F不同功能内部连通门双向标识；保留洗胃同功能内门无牌。仅运行门牌专项及相关离线观察点。",
+    "added": [
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          4.2585,
+          32.7
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          4.2585,
+          2.5,
+          32.597500000000004
+        ],
+        "width": 1.07,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "清创室",
+        "at": [
+          4.2585,
+          32.7
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          4.2585,
+          2.5,
+          32.8025
+        ],
+        "width": 1.07,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "CT",
+        "at": [
+          28.099,
+          1.6805
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          28.21,
+          2.4200000000000004,
+          1.6805
+        ],
+        "width": 0.9240000000000002,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 1,
+        "title": "急诊综合科",
+        "at": [
+          4.3565000000000005,
+          35.509
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          4.3565000000000005,
+          2.4200000000000004,
+          35.408500000000004
+        ],
+        "width": 0.9239999999999997,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          4.3565000000000005,
+          35.509
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          4.3565000000000005,
+          2.4200000000000004,
+          35.6095
+        ],
+        "width": 0.9239999999999997,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 1,
+        "title": "急诊眼科",
+        "at": [
+          1.405,
+          23.5285
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          23.5285
+        ],
+        "width": 0.9239999999999988,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "急诊耳鼻喉科",
+        "at": [
+          1.405,
+          28.871499999999997
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          28.871499999999997
+        ],
+        "width": 0.9239999999999988,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          1.405,
+          33.688500000000005
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          33.688500000000005
+        ],
+        "width": 0.9240000000000024,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "胸痛卒中",
+        "at": [
+          1.405,
+          21.7845
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          21.7845
+        ],
+        "width": 0.9239999999999988,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "急诊口腔科",
+        "at": [
+          1.405,
+          17.860500000000002
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          17.860500000000002
+        ],
+        "width": 0.9239999999999988,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "心电图室",
+        "at": [
+          1.405,
+          13.7925
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          13.7925
+        ],
+        "width": 0.9240000000000006,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "急诊妇科",
+        "at": [
+          1.405,
+          11.2095
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.3425,
+          2.5,
+          11.2095
+        ],
+        "width": 0.9239999999999988,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 1,
+        "title": "DR",
+        "at": [
+          31.301,
+          4.9990000000000006
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          31.189999999999998,
+          2.5,
+          4.9990000000000006
+        ],
+        "width": 0.9070000000000003,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "刷手准备",
+        "at": [
+          2.4425,
+          24.691
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          2.4425,
+          2.4200000000000004,
+          24.99232184507444
+        ],
+        "width": 1.07,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "病员准备",
+        "at": [
+          1.1475,
+          31.001
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          1.1475,
+          2.4200000000000004,
+          30.697005276809552
+        ],
+        "width": 1.07,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "处置间",
+        "at": [
+          3.7885,
+          3.3
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          3.7885,
+          2.4200000000000004,
+          3.1679999999999997
+        ],
+        "width": 0.9240000000000002,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "洗消",
+        "at": [
+          -0.03,
+          26.3315
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          0.29089585337102575,
+          2.4200000000000004,
+          26.3315
+        ],
+        "width": 0.9239999999999988,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "病员准备",
+        "at": [
+          -0.8594999999999999,
+          31.001
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          -0.8594999999999999,
+          2.4200000000000004,
+          30.9005
+        ],
+        "width": 0.924,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "控制室",
+        "at": [
+          9.709,
+          40.299
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          9.709,
+          2.4200000000000004,
+          40.4015
+        ],
+        "width": 1.07,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "护士站",
+        "at": [
+          6.784,
+          40.801
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          6.784,
+          2.4200000000000004,
+          40.9015
+        ],
+        "width": 0.9289999999999996,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "库房",
+        "at": [
+          22.1525,
+          40.5
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          22.1525,
+          2.4200000000000004,
+          40.6005
+        ],
+        "width": 0.9240000000000024,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "急诊儿科",
+        "at": [
+          0.08,
+          19.9495
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          0.01750000000000001,
+          2.5,
+          19.9495
+        ],
+        "width": 0.9280000000000002,
+        "mount": "fixed-transom"
+      },
+      {
+        "floor": 2,
+        "title": "急诊检验",
+        "at": [
+          24.9995,
+          5.499
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          26.11,
+          1.65,
+          5.79
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "检验科办公",
+        "at": [
+          62.3905,
+          11.1
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          62.3905,
+          2.5,
+          11.2005
+        ],
+        "width": 0.9240000000000024,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "护士站",
+        "at": [
+          5.891,
+          38.574
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          5.7885,
+          2.5,
+          38.574
+        ],
+        "width": 0.925,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "DSA手术室",
+        "at": [
+          14.402,
+          38.820499999999996
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          14.189499999999999,
+          2.5,
+          38.820499999999996
+        ],
+        "width": 0.9240000000000024,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 2,
+        "title": "刷手",
+        "at": [
+          15.949,
+          35.399
+        ],
+        "outward": 1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          15.949,
+          2.4200000000000004,
+          35.82116
+        ],
+        "width": 1.07,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 3,
+        "title": "污物暂存",
+        "at": [
+          5.971,
+          4.1615
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          6.103,
+          2.4200000000000004,
+          4.1615
+        ],
+        "width": 0.9239999999999997,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 3,
+        "title": "EICU 准备",
+        "at": [
+          8.699,
+          36.2095
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          8.8545,
+          2.4200000000000004,
+          36.2095
+        ],
+        "width": 0.9280000000000002,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 3,
+        "title": "开水",
+        "at": [
+          57.1155,
+          0.959
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          57.1155,
+          2.4200000000000004,
+          0.827
+        ],
+        "width": 0.9240000000000024,
+        "mount": "door-lintel"
+      },
+      {
+        "floor": 3,
+        "title": "处置",
+        "at": [
+          4.2315,
+          16.3
+        ],
+        "outward": -1,
+        "status": "header",
+        "reason": "不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间",
+        "position": [
+          4.2315,
+          2.4200000000000004,
+          16.1975
+        ],
+        "width": 0.9279999999999997,
+        "mount": "door-lintel"
+      }
+    ],
+    "relocated": [
+      {
+        "floor": 2,
+        "at": [
+          4.9405,
+          35.399
+        ],
+        "title": "恢复区",
+        "previous": [
+          3.63,
+          1.65,
+          35.31
+        ],
+        "mount": "door-lintel",
+        "reason": "谈话间转角遮挡原门旁牌，从本门门前不可见"
+      }
+    ],
+    "sameFunctionUnsigned": [
+      {
+        "floor": 1,
+        "at": [
+          33.9195,
+          26.101
+        ],
+        "title": "洗胃室内部连通门"
+      }
+    ],
+    "preserved": [
+      {
+        "floor": 3,
+        "at": [
+          38.398,
+          2.7285
+        ],
+        "titles": [
+          "器械室",
+          "配餐间"
+        ]
+      }
+    ],
+    "doorCoverage": [
+      {
+        "floor": 1,
+        "at": [
+          50.9935,
+          13.116
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          1442
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "电井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          38.068,
+          6.900499999999999
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          1483
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          7.5375,
+          0
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          1609
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          14.4,
+          31.1995
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          1706
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT3"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          7.713,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          1719
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物电梯厅"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          27.599,
+          33.959500000000006
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          1794
+        ],
+        "classification": "抢救室门扇功能文字",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          27.599,
+          37.5135
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          1845
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          5.971,
+          1.9455
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          1925
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物电梯厅"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          12.941500000000001,
+          29.669
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3013
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "天井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          10.791,
+          15.439
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3026
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊交通核"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          30.7405
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3117
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          23.749000000000002
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3127
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          38.358000000000004
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3139
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          28.596
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3169
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          7.3515,
+          31.801
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3192
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "扩大前室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          14.4,
+          34.048500000000004
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3227
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "挂号收费处"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          12.2995,
+          35.399
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3242
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "扩大前室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          21.3,
+          34.048500000000004
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3341
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "挂号收费处"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          8.699,
+          30.890500000000003
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3538
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          22.0895,
+          9.9
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3569
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "存放"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          34.3595
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3643
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          21.7045
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3663
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          28.6005,
+          8.699
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3766
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "住院部通道"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          22.4725,
+          35.399
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3847
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          10.8965
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3980
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          4.2585,
+          32.7
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4050
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊创伤科",
+          "清创室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          17.1005
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4072
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          18.9,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4314
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          52.796,
+          13.033999999999999
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4382
+        ],
+        "classification": "同一电梯厅的通道门",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          8.699,
+          37.560500000000005
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4432
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          33.93,
+          9.925
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          15672
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          14.059000000000001,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          17968
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          28.503,
+          17.299
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          32810
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          54.364000000000004,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2885
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "新风机房"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          59.999,
+          6.5455000000000005
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2920
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "配电室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          6.001,
+          12.8855
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3801
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          29.0405,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          2014
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "控制室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          57.2595,
+          3.3
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2858
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "更衣室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          50.1475,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2946
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "首席值班室（东）"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          10.9195,
+          32.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3212
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "谈话间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          34.8,
+          23.8885
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3262
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          31.2,
+          25.51
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3288
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "洗胃室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          33.9195,
+          26.101
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3316
+        ],
+        "classification": "洗胃同功能区域内部联通门",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          31.2,
+          26.691499999999998
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3328
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "洗胃室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          23.3,
+          9.2265
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3355
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          28.099,
+          1.6805
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3629
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "控制室",
+          "CT"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          27.599,
+          21.1535
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3700
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "治疗室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          15.1005,
+          14.4
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3969
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "抢救观察"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          4.3565000000000005,
+          35.509
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4020
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊综合科",
+          "急诊创伤科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          49.824,
+          16.767
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4268
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "影像阅片/值班室（西）"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          52.639,
+          15.549
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4284
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "影像阅片/值班室（东）"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          39.3485,
+          3.101
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          14039
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          43.8065,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          14164
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "男卫生间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          42.0155,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          14179
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "无障碍卫生间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          44.2335,
+          3.101
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          14287
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          20.4,
+          11.6905
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          17986
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "设备存放"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          23.5285
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19576
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "眼科值班室",
+          "急诊眼科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          28.871499999999997
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19592
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "耳鼻喉科值班室",
+          "急诊耳鼻喉科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          33.688500000000005
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19719
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "创伤科值班室",
+          "急诊创伤科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          21.7845
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19738
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "胸痛卒中科值班室",
+          "胸痛卒中"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          17.860500000000002
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19750
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "口腔科值班室",
+          "急诊口腔科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          13.7925
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19780
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "心电科值班室",
+          "心电图室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.405,
+          11.2095
+        ],
+        "evidence": [
+          "DOOR",
+          "leaf+jambs",
+          19841
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "妇产科值班室",
+          "急诊妇科"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          17.805999999999997,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          1799
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "新风机房"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          39.3535,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          1817
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "女卫生间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          46.554,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2040
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "首席值班室（西）"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          35.655,
+          8.13
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          1376
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          47.4345,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          1418
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          59.552499999999995,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2902
+        ],
+        "classification": "原图未命名的小检修门",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          46.683,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          1400
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          17.157,
+          43.799
+        ],
+        "evidence": [
+          "建筑14",
+          "M2421"
+        ],
+        "classification": "外入口整体导视",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          40.5,
+          29.936
+        ],
+        "evidence": [
+          "建筑14",
+          "住院部入口"
+        ],
+        "classification": "外入口整体导视",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          41.9985,
+          29.936
+        ],
+        "evidence": [
+          "建筑14",
+          "住院部入口"
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          43.4995,
+          29.936
+        ],
+        "evidence": [
+          "建筑14",
+          "住院部入口"
+        ],
+        "classification": "外入口整体导视",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          7.5885,
+          39.598
+        ],
+        "evidence": [
+          "建筑14",
+          "M1822"
+        ],
+        "classification": "外入口整体导视",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          1.0855,
+          3.302
+        ],
+        "evidence": [
+          "建筑14",
+          "M1523"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊摆药"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          7.4315,
+          8.6
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1823-K"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊交通核"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          10.9405,
+          2.701
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1321",
+          "西止口接原CAD西内墙；WALL1581/2558/2553"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT2"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          10.9405,
+          0
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1323",
+          "西止口接原CAD西内墙；WALL3486",
+          "东止口与窄窗共线；WINDOW3476"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "室外出口"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          22.0495,
+          5.689
+        ],
+        "evidence": [
+          "建筑14",
+          "FHM1523"
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          33.2695,
+          5.689
+        ],
+        "evidence": [
+          "建筑14",
+          "FHM1523"
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          31.301,
+          4.9990000000000006
+        ],
+        "evidence": [
+          "建筑14",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "控制室",
+          "DR"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          26.7975,
+          8.1
+        ],
+        "evidence": [
+          "建筑14",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          29.599,
+          9.7455
+        ],
+        "evidence": [
+          "建筑14",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "医务人员休息室"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          15.801,
+          13.0705
+        ],
+        "evidence": [
+          "建筑14",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "卫生间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          19.649,
+          13.163499999999999
+        ],
+        "evidence": [
+          "建筑14",
+          "FM乙"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "卫生间"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          29.599,
+          13.547
+        ],
+        "evidence": [
+          "建筑14",
+          "FM甲1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "UPS"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          34.798,
+          15.439499999999999
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1523"
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          27.241,
+          16.06
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1323"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "护士站"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          48.263999999999996,
+          8.13
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1323"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT1"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          45.599,
+          8.9505
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1423"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT1"
+        ]
+      },
+      {
+        "floor": 1,
+        "at": [
+          59.999,
+          4.138
+        ],
+        "evidence": [
+          "建筑14",
+          "M1523"
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 1,
+        "at": [
+          55.426500000000004,
+          13.3155
+        ],
+        "evidence": [
+          "建筑14",
+          "FMZ1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "配电室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          9.91,
+          6.9005
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          1857
+        ],
+        "classification": "等候区至公共走廊",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          50.9935,
+          13.116
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2429
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "电井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          11.599499999999999,
+          5.616
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2579
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物电梯厅"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          40.114999999999995,
+          8.13
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2738
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          52.798,
+          6.9005
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          2776
+        ],
+        "classification": "检验区公共走廊通道",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          31.2,
+          21.2515
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          3845
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "输液区"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          46.173,
+          16.58
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4001
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊值班"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          15.911
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4141
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "新风机房/排烟机房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          21.8505
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4158
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          8.699,
+          30.903
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4371
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          42.959500000000006,
+          16.58
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4414
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊示教会议"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          22.317999999999998,
+          27.1
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4500
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "输液区"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          28.8245,
+          14.4
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4662
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "成人隔离"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          21.3,
+          34.0045
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4712
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "DSA通道"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          14.29,
+          34.0045
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4833
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          22.3435,
+          29.881
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4846
+        ],
+        "classification": "原图未命名前室通道",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          2.4425,
+          24.691
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4874
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊手术室",
+          "刷手准备"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          7.349,
+          35.399
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4892
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "护士站"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          4.801,
+          23.749000000000002
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          4903
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          1.1475,
+          31.001
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4959
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊手术室",
+          "病员准备"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          4.9405,
+          35.399
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          5002
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "恢复区"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          56.397999999999996,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          6915,
+          "建筑15",
+          "水处理 FM甲1223：下2步"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "水处理"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          23.999,
+          1.4605
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          6984
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "采样"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          14.228,
+          10.48
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          7187
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "儿童隔离"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          18.855,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          7196
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          33.93,
+          9.925
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          13709
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          28.8245,
+          8.596
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          16882
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "成人隔离"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          14.228,
+          8.1
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          16895
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "儿童隔离"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          12.746500000000001,
+          32.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          31768
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯前室 LT3"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          34.8,
+          18.83
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          62378
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊示教会议"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          14.211,
+          31.7245
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          62585
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT3"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.7905,
+          2.701
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2819
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物库"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          3.7885,
+          3.3
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2835
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物暂存",
+          "处置间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          10.9195,
+          32.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3773
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "工具间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          54.4995,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3790,
+          "建筑15",
+          "缓冲 FM乙1023：下2步"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "缓冲"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          48.4015,
+          16.58
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3865
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "女更衣室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          60.691,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3918
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          54.429500000000004,
+          12.9985
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3934
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊值班"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          55.397,
+          16.665
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3969
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          22.1525,
+          37.501
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          4781
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          23.4,
+          30.551499999999997
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          4795
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "值班室/更衣室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          21.3,
+          36.6435
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          4813
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "DSA手术室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          -0.03,
+          26.3315
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          4938
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊手术室",
+          "洗消"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          -0.8594999999999999,
+          31.001
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          4950
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "洗消",
+          "病员准备"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          10.532499999999999
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5074
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "无障碍卫生间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          12.4905
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5086
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "女卫生间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          2.1,
+          7.391500000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5099
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          2.1,
+          13.6165
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5113
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          2.83,
+          9.201
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5125
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          9.709,
+          35.399
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          5181
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "控制室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          21.3995,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          5200,
+          "建筑15",
+          "采样区污物出口：新增门洞"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "暂存"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          58.9805,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          6904,
+          "建筑15",
+          "清洗 M1023：下2步"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "清洗"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          23.999,
+          4.6105
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          6949
+        ],
+        "classification": "原图未命名检验辅助小间",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          22.001,
+          4.6015
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          6964
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "暂存"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          52.798,
+          4.191
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          7170
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "缓冲"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          17.3435,
+          26.6
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          16855
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "休息室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          19.189500000000002,
+          26.6
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          16865
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "抢救室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          18.489,
+          19.4735
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          17716
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "治疗室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          9.709,
+          40.299
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          17977
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "设备间",
+          "控制室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          23.4,
+          35.399
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          18155
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "卫生间/淋浴间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          23.4,
+          32.935500000000005
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          18355
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "值班室/更衣室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.784,
+          40.801
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          18417
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "UPS",
+          "护士站"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          22.1525,
+          40.5
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          22513
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "材料库",
+          "库房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          35.655,
+          8.13
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2400
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          47.4345,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          3874
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          59.400000000000006,
+          8.1
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          4309
+        ],
+        "classification": "原图未命名检修门",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          18.5,
+          22.2145
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          17839,
+          "建筑15",
+          "M1023；CURTWALL17832–17833 两端止口"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "大型输液库"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          15.68,
+          18.017
+        ],
+        "evidence": [
+          "WALL-增加",
+          "leaf+jambs",
+          17926
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "注射室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          46.683,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          3892
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          40.044,
+          14.37
+        ],
+        "evidence": [
+          "建筑15",
+          "FM1521"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          41.544,
+          14.37
+        ],
+        "evidence": [
+          "建筑15",
+          "FM1521"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          10.9405,
+          2.701
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1321",
+          "西止口接原CAD西内墙；WALL1581/2558/2553"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT2"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          45.599,
+          8.9755
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1423"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT1"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          42.4135,
+          8.13
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1623"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          0.08,
+          19.9495
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "儿科值班室",
+          "急诊儿科"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          4.2295
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          6.001,
+          8.509
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "男卫生间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          11.043,
+          15.583
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1523"
+        ],
+        "classification": "公共区域方向牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          24.9995,
+          5.499
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1523"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊检验"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          46.9985,
+          5.499
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1523"
+        ],
+        "classification": "科室三角牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          52.798,
+          -0.3015
+        ],
+        "evidence": [
+          "建筑15",
+          "FM甲1223"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "试剂库"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          61.051,
+          5.698
+        ],
+        "evidence": [
+          "建筑15",
+          "FM甲1223"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "新风机房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          61.798,
+          6.899
+        ],
+        "evidence": [
+          "建筑15",
+          "M1523"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "检验科办公"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          57.0105,
+          8.1
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          56.329,
+          10.469
+        ],
+        "evidence": [
+          "建筑15",
+          "FM甲1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "UPS"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          62.3905,
+          11.1
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "检验科值班",
+          "检验科办公"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          65.3375,
+          11.1
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "检验科办公"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          52.1485,
+          15.2805
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "男更衣室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          51.1085,
+          19.549
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 2,
+        "at": [
+          3.901,
+          32.2325
+        ],
+        "evidence": [
+          "建筑15",
+          "FMZ1523"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员准备"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          3.901,
+          33.811499999999995
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "谈话间"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          5.891,
+          38.574
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "恢复区",
+          "护士站"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          14.402,
+          38.820499999999996
+        ],
+        "evidence": [
+          "建筑15",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "控制室",
+          "DSA手术室"
+        ]
+      },
+      {
+        "floor": 2,
+        "at": [
+          15.949,
+          35.399
+        ],
+        "evidence": [
+          "建筑15",
+          "ZDM15-Q4"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "DSA手术室",
+          "刷手"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          50.9935,
+          13.116
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2406
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "电井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          11.6795,
+          5.616
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2574
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物电梯厅"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          14.211,
+          31.7245
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2646
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT3"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          22.5935,
+          35.399
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2758
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "风机房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          63.087,
+          10.501
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          2965
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "309房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          18.994999999999997,
+          35.399
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2977
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "汇流排"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          33.93,
+          9.925
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          2995
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          40.114999999999995,
+          8.13
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3070
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          5.781,
+          21.5495
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3081
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          8.699,
+          30.903
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3096
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          7.404,
+          35.399
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          3116
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU 准备"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          16.8,
+          15.509
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4178
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "抢救"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.3,
+          17.740000000000002
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4195
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊医生办公室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.3,
+          15.509
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4209
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊病房走廊"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          46.518,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4238
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "313房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          44.680499999999995,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4251
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "314房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          39.319,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4264
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "315房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          33.879,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4517
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "317房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          27.5995,
+          16.8
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          4531
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "318房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          37.488,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4596
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "316房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          51.876999999999995,
+          16.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4644
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "312房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          52.798,
+          15.801
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4664
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "311房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          51.876999999999995,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5063
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "307房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          46.704,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5076
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "306房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          44.494,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5107
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "305房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          26.494,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5164
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "303房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          30.0925,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5211
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "304房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          32.1205,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5255
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "抢救室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          38.398,
+          2.7285000000000004
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          5314
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "器械室",
+          "配餐间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          2.6245000000000003,
+          18.701
+        ],
+        "evidence": [
+          "DOOR",
+          "paired",
+          5549
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "隔离"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          3.6,
+          37.1265
+        ],
+        "evidence": [
+          "WALL-增加",
+          "paired",
+          5553
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU 准备"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          18.855,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          5722
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          12.838,
+          32.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          43204
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯前室 LT3"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.4525,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4969
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "302房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          19.344,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "paired",
+          4981
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "301房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          37.194,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          5272
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "器械室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          39.6035,
+          5.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "paired",
+          5299
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "配餐间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          6.001,
+          10.532499999999999
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          2812
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "无障碍卫生间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          5.971,
+          4.1615
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          2835
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污洗/晾晒",
+          "污物暂存"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          23.999,
+          31.009500000000003
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          2921
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "值班室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          23.999,
+          25.3915
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          2933
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "值班室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          14.1905,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3026
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          15.803,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          3054
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          8.699,
+          36.2095
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          3132
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU值班室",
+          "EICU 准备"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.3,
+          23.816499999999998
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4047
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "主任办公室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          54.2205,
+          3.3
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4065
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "卫生间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          57.1155,
+          0.959
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4094
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "晾衣",
+          "开水"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          27.599,
+          12.788499999999999
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4153
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "治疗室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          15.7905,
+          11.25
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4224
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污物间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          23.999,
+          34.51
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4353
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "值班室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.3,
+          27.076500000000003
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          4371
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "UPS"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          6.001,
+          12.4905
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4422
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "女卫生间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          7.0504999999999995,
+          5.7
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4447
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "污洗/晾晒"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          2.1,
+          7.391500000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4460
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          10.9195,
+          32.7
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          4487
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          2.1,
+          13.6165
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          4941
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          6.001,
+          16.9545
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          5362
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          4.2505,
+          18.701
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5410
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "处置"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          5.2684999999999995,
+          27.301
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5433
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "治疗室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          6.001,
+          32.5265
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          5453
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          3.6,
+          32.5265
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "leaf+jambs",
+          5469
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "库房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          11.999,
+          36.1525
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5573
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "卫生间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          4.2315,
+          16.3
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5599
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "倒便",
+          "处置"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          2.83,
+          9.201
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5644
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          6.001,
+          8.509
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          5660
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "男卫生间"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          15.1,
+          35.399
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          33352
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU医生办公室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          44.3995,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44029,
+          "建筑16：M1023与WALL-增加32029–32034组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          39.5985,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44083,
+          "建筑16：M1023与WALL-增加32005–32010组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          46.799499999999995,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44134,
+          "建筑16：M1023与WALL-增加32035–32040组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          51.5995,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44188,
+          "建筑16：M1023与WALL-增加32041–32046组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          37.210499999999996,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44283,
+          "建筑16：M1023与WALL-增加32011–32016组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          33.6045,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44337,
+          "建筑16：31889–32004玻璃隔墙详内装设计"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          28.7955,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44391,
+          "建筑16：31889–32004玻璃隔墙详内装设计"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.200499999999998,
+          1.321
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44402,
+          "建筑16：M1023与WALL-增加35067–35072组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          19.6005,
+          1.321
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44414,
+          "建筑16：M1023与WALL-增加35073–35078组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          26.801499999999997,
+          1.321
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44426,
+          "建筑16：M1023与WALL-增加35081–35086组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          30.3995,
+          1.321
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44438,
+          "建筑16：M1023与WALL-增加35087–35092组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          32.3515,
+          0.529
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44450
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          44.3995,
+          0.529
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44465
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          46.799499999999995,
+          0.529
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44516
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          51.5995,
+          0.529
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          44573
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          26.4035,
+          22.724
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          61122,
+          "建筑16：M1023与WALL-增加61114–61119组成玻璃隔断"
+        ],
+        "classification": "病房内部玻璃隔断",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          26.644,
+          14.4
+        ],
+        "evidence": [
+          "WINDOW",
+          "leaf+jambs",
+          2741
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "急诊治疗室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          35.655,
+          8.13
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2334
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "弱电井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          47.4345,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2358
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          59.400000000000006,
+          8.1
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2876
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          61.798,
+          9.36
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          2958
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          57.539500000000004,
+          9.8
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          4684
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          55.507000000000005,
+          11.946
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          4718
+        ],
+        "classification": "同一病房走廊的通道门",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          18.379,
+          0.11000000000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          4994
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          22.42,
+          0.11000000000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          5012
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          25.578,
+          0.11000000000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          5183
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          29.178,
+          0.11000000000000001
+        ],
+        "evidence": [
+          "WINDOW",
+          "jambs",
+          5224
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          46.683,
+          14.37
+        ],
+        "evidence": [
+          "DOOR_FIRE",
+          "jambs",
+          2376
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "管道井"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          40.014,
+          14.37
+        ],
+        "evidence": [
+          "建筑16",
+          "FM1521"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          41.514,
+          14.37
+        ],
+        "evidence": [
+          "建筑16",
+          "FM1521"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          10.9405,
+          2.701
+        ],
+        "evidence": [
+          "建筑16",
+          "FMZ1321",
+          "西止口接原CAD西内墙；WALL1581/2558/2553"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT2"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          45.599,
+          8.9755
+        ],
+        "evidence": [
+          "建筑16",
+          "FMZ1423"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "楼梯间 LT1"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          42.4135,
+          8.13
+        ],
+        "evidence": [
+          "建筑16",
+          "FMZ1623"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "病员电梯厅"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          15.1005,
+          39.601
+        ],
+        "evidence": [
+          "建筑16",
+          "M1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "EICU办公室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          21.298,
+          11.3705
+        ],
+        "evidence": [
+          "建筑16",
+          "FMZ1023"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "被服"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          56.398,
+          6.6850000000000005
+        ],
+        "evidence": [
+          "建筑16",
+          "M6"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "308房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          56.398,
+          10.59
+        ],
+        "evidence": [
+          "建筑16",
+          "M6"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "310房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          10.6,
+          15.4965
+        ],
+        "evidence": [
+          "建筑16",
+          "M6"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "抢救室"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          57.069500000000005,
+          3.302
+        ],
+        "evidence": [
+          "建筑16",
+          "M10"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "开水"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          57.7,
+          4.1865
+        ],
+        "evidence": [
+          "建筑16",
+          "FM15甲"
+        ],
+        "classification": "门口双层牌",
+        "titles": [
+          "新风机房"
+        ]
+      },
+      {
+        "floor": 3,
+        "at": [
+          55.2595,
+          14.37
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          57.15,
+          15.598
+        ],
+        "evidence": [
+          "建筑16",
+          "MLC1"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          53.551500000000004,
+          19.198
+        ],
+        "evidence": [
+          "建筑16",
+          "MLC1"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          24.9715,
+          26.596
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          24.9715,
+          29.796
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          24.9715,
+          33.598
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          29.8,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          32.603,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          36.214,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          40.6,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          43.402,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          47.801,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          50.603,
+          23.552
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          33.403,
+          -0.3005
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          43.402,
+          -0.3005
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          47.801,
+          -0.3005
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      },
+      {
+        "floor": 3,
+        "at": [
+          50.603,
+          -0.3005
+        ],
+        "evidence": [
+          "建筑16",
+          "M5"
+        ],
+        "classification": "内部卫浴不挂牌",
+        "titles": []
+      }
+    ],
+    "scenarios": [
+      {
+        "mobile": false,
+        "streaming": false,
+        "plaques": 178,
+        "headers": 74,
+        "supported": 252,
+        "readable": 252,
+        "solidLayers": 504,
+        "doorStates": 756,
+        "internalPairs": 29,
+        "doorwayApproaches": 1,
+        "triangles": 14,
+        "wardHeaders": 18,
+        "serviceWindows": 2,
+        "issues": [],
+        "checkScope": "先完成1–3F门牌专项；最后仅新增三层处置—倒便另一面，重跑三层并替换其逐门记录。两次原始检查均通过。",
+        "floor3Recheck": {
+          "plaques": 56,
+          "headers": 28,
+          "readable": 84,
+          "internalPairs": 5,
+          "doors": 123,
+          "issues": []
+        },
+        "doors": 310,
+        "requests": 253,
+        "exceptions": 57,
+        "omissions": 38
+      },
+      {
+        "mobile": true,
+        "streaming": true,
+        "plaques": 178,
+        "headers": 74,
+        "supported": 252,
+        "readable": 252,
+        "solidLayers": 504,
+        "doorStates": 756,
+        "internalPairs": 29,
+        "doorwayApproaches": 1,
+        "triangles": 14,
+        "wardHeaders": 18,
+        "serviceWindows": 2,
+        "issues": [],
+        "checkScope": "先完成1–3F门牌专项；最后仅新增三层处置—倒便另一面，重跑三层并替换其逐门记录。两次原始检查均通过。",
+        "floor3Recheck": {
+          "plaques": 56,
+          "headers": 28,
+          "readable": 84,
+          "internalPairs": 5,
+          "doors": 123,
+          "issues": []
+        },
+        "doors": 310,
+        "requests": 253,
+        "exceptions": 57,
+        "omissions": 38
+      }
+    ],
+    "offline": {
+      "version": "1.46.2",
+      "offline": true,
+      "views": [
+        {
+          "name": "急诊创伤科",
+          "floor": "1F"
+        },
+        {
+          "name": "急诊综合科",
+          "floor": "1F"
+        },
+        {
+          "name": "刷手准备",
+          "floor": "2F"
+        },
+        {
+          "name": "恢复区",
+          "floor": "2F"
+        },
+        {
+          "name": "EICU值班室",
+          "floor": "3F"
+        }
+      ],
+      "runtimeErrors": 0
+    },
+    "release": {
+      "version": "1.46.2",
+      "sha256": "7cfd47292bfe9aef316ae8de5e574be882730ca39e39a16f815d0aba494f746c"
+    }
   }
 }

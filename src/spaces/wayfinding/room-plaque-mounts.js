@@ -34,12 +34,12 @@ export function roomPlaqueMounts(group, floor) {
     occupied.push({ x, z, width: width + .18 });
   }
 
-  function mount(edge, outward, title, { icons = [], sliding, headerOnly, glassDoor, roomPolygon } = {}) {
+  function mount(edge, outward, title, { icons = [], sliding, headerOnly, headerReason, glassDoor, roomPolygon } = {}) {
     const reviewed = roomPlaqueException(floor, edge);
     const record = { title, at: [edge.x, edge.z], outward, status: 'exception' };
     audit.push(record);
     if (reviewed?.guide) { Object.assign(record, { reason: reviewed.reason, existingGuide: reviewed.guide }); return null; }
-    if (headerOnly) { record.reason = '病房门侧已有护理信息屏，房间名称统一使用门上窄横牌'; return null; }
+    if (headerOnly) { record.reason = headerReason || '病房门侧已有护理信息屏，房间名称统一使用门上窄横牌'; return null; }
     if (reviewed?.header) { record.reason = reviewed.reason; return null; }
     const nx = -edge.dz * outward, nz = edge.dx * outward;
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);

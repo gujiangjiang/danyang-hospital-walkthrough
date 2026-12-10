@@ -23,6 +23,7 @@ import { skinTop } from '../structure/level-height.js';
 import { enclosureFaces, drawSides } from '../structure/wall-faces.js';
 import { isOutpatientDepartment } from '../../spaces/wayfinding/room-plaque-mounts.js';
 import { entranceIdentity } from '../../spaces/wayfinding/entrance-identity.js';
+import { internalEntrances } from '../../spaces/wayfinding/internal-entrances.js';
 
 export function* doors(group, moving, floor, collision, signs, recesses, incremental) {
   const live = [], controls = [];
@@ -68,6 +69,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     const identity = doorSign || restroom || lavageDoor || suiteEntrance || wardEntrance || wardSupportHeaders?.length
       ? { room: nearest, outward } : entranceIdentity(floor, item, edge, nearest, outward);
     const signRoom = identity.room, signOutward = identity.outward;
+    const connectedRooms = internalEntrances(floor, item, edge), namedSides = new Set();
     const roomTitle = nearest?.wardBathroom ? '卫生间' : nearest?.name;
     const high = doorLeafHeight(item, edge.length);
     const node = new THREE.Group();
@@ -179,7 +181,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
 
     const leaves = buildDoorLeaves(node, item, design, { depth, frame, high, jambFace, medicalSize, outward, side, sliding, width });
 
-    if (isOutpatientDepartment(nearest)
+    if (isOutpatientDepartment(nearest) && !connectedRooms.length
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
       if (signs.department(edge, outward, nearest.name, item.medicalSlide)) {
         departments.add(nearest);
@@ -206,6 +208,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       if (!plate) throw new Error(`手术区门牌无可用净空：${doorSign.title}`);
       plate.name = `${doorSign.title} · 入口门牌`;
       plate.userData.surgicalDoorSign = { at: [edge.x, edge.z], outward, title: doorSign.title };
+      namedSides.add(outward);
     }
     for (const { room, outward } of wardSupportHeaders ?? []) {
       const plate = signs.roomName(edge, high + .20, outward, Math.min(width - .075, 1.07), .205, room.name, '',
@@ -213,9 +216,10 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       if (!plate) throw new Error('病区配套门牌无可用净空：' + room.name);
       plate.name = `${room.name} · 病区配套门牌`;
       plate.userData.wardSupportSign = { at: [edge.x, edge.z], outward, title: room.name };
+      namedSides.add(outward);
     }
     if (!doorSign && !restroom && !wardSupportHeaders?.length && !lavageDoor?.internal && signRoom && (!signRoom.noDoorSign || identity.sanitaryEntrance)
-      && !isOutpatientDepartment(signRoom) && (signRoom.kind !== 'wc' && !signRoom.privateRestroom || identity.sanitaryEntrance) && !signRoom.wardBathroom
+      && (!isOutpatientDepartment(signRoom) || identity.secondaryDepartment) && (signRoom.kind !== 'wc' && !signRoom.privateRestroom || identity.sanitaryEntrance) && !signRoom.wardBathroom
       && !insideBathroom && (signRoom.kind !== 'ward' || wardEntrance)
       && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)) {
@@ -230,6 +234,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
           roomPolygon: signRoom.poly,
           ...((infusionEntry || glazedOpening) && { frameHeight: high, frameDepth: liningDepth + .011 }) });
       if (plate) {
+        namedSides.add(signOutward);
         if (wardEntrance) {
           plate.name = `${name} · 病房入口门牌`;
           plate.userData.wardRoomSign = { room: nearest.ward, at: [edge.x, edge.z], outward };
@@ -252,6 +257,20 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     if (!doorSign && nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {
       signs.roomSide(edge, outward, nearest.name, item.medicalSlide);
+    }
+    for (const connection of connectedRooms) {
+      if (namedSides.has(connection.outward)) continue;
+      const face = clinical ? connection.outward > 0 ? clinical.far : -clinical.near : liningDepth / 2;
+      const plate = signs.roomName(edge, high + .20, connection.outward,
+        Math.min(width - .075, 1.07), .205, connection.title, '', {
+          kind: 'room', theme: 'clinical', headerOnly: true,
+          headerReason: '不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间',
+          frameDepth: face * 2 + .011,
+          ...(glazedOpening && { frameHeight: high }),
+        });
+      if (!plate) throw new Error('内部功能入口缺少门牌：' + connection.title);
+      plate.userData.internalEntrance = { at: [edge.x, edge.z], outward: connection.outward, title: connection.title };
+      namedSides.add(connection.outward);
     }
     if (warningTitle && !item.medicalSlide) {
       signs.warning(edge, high, outward, warningTitle);
