@@ -12,7 +12,7 @@ import { dutyBed } from '../../models/furniture/beds/staff-duty-bed.js';
 import officeLayouts from '../staff/offices/layouts.json';
 import { serviceRoomLayout } from '../service/support/assemble.js';
 import { imagingReadingLayout } from '../imaging/reading/assemble.js';
-import { workPod, counter } from './counter-workspaces.js';
+import { workPod } from './counter-workspaces.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { furnishDebridement } from '../emergency/debridement.js';
 import { furnishReviewedDutyRoom, furnishResuscitationRestRoom, furnishEmergencyDutyRoom } from '../staff/duty-rooms.js';
@@ -54,10 +54,6 @@ function furnishRoomLabels(rig, floor, labels) {
       case 'office': case 'meeting':
         fitted = put(workPod(name, kind === 'meeting' ? 2.55 : 1.34), work, [kind === 'meeting' ? 2.56 : 1.35, .75]);
         if (fitted) put(sideChair(), [[.14, 1.07], [1.16, .56]], [.42, .46], Math.PI);
-        break;
-      case 'nurse':
-        if (floor.id === 2 && z > 30)
-          fitted = put(counter(1.44, '护士站', 'inpatient', 1), service, [1.58, .74]);
         break;
       case 'wc':
         // Reviewed restroom fixtures and entry signs are installed once per

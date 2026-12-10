@@ -171,6 +171,20 @@ function drawerPedestal(group, x) {
   }
 }
 
+export function flatNurseStationCounter(width, depth) {
+  const group = new THREE.Group();
+  const x = width / 2, z = depth / 2;
+  worktop(group, [[-x, -z], [x, -z], [x, z], [-x, z]]);
+  for (const side of [-1, 1]) {
+    rounded(group, finish.panel, side * (x - .065), UNDERSIDE / 2, .01,
+      .045, UNDERSIDE, depth - .08, .012);
+  }
+  const panelZ = -z + .05;
+  block(group, finish.panel, 0, (UNDERSIDE + .12) / 2, panelZ, width - .13, UNDERSIDE - .12, .035);
+  block(group, finish.teal, 0, UNDERSIDE - .025, panelZ, width - .13, .05, .039);
+  return group;
+}
+
 export function nurseStationCounter({ runs, wallEnd, highEnd, drawers }) {
   const outline = [];
   let length = 0;

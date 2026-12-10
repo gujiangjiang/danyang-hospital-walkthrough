@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { sign } from '../../models/signage/framed-sign.js';
@@ -20,27 +19,6 @@ export function workPod(name, width = 1.4) {
   if (width < 1.30) for (let i = 0; i < 3; i++) block(g, [MAT.blueAccent, MAT.laminate, MAT.blanket][i],
     width * .35, .774 + .012 * i, .18, .22, .013, .31, -.10 * i);
   if (name === '控制室') onObject(g, computerModel({ scale: .79 }), .37, .757, -.18, -.24);
-  return g;
-}
-
-export function counter(width, name, theme, pods = 2) {
-  const g = new THREE.Group();
-  const accent = theme === 'emergency' ? finish.clay : finish.teal;
-  block(g, finish.greige, 0, .535, 0, width, .98, .69);
-  block(g, finish.skirting, 0, .067, -.02, width - .095, .135, .61);
-  block(g, MAT.corian, 0, 1.061, 0, width + .105, .061, .777);
-  block(g, finish.quartz, 0, .55, .352, width - .08, .75, .045);
-  block(g, accent, 0, .973, .368, width - .08, .082, .036);
-  const under = new THREE.MeshBasicMaterial({ color: theme === 'emergency' ? 0xffdcba : 0xc8f3de });
-  block(g, under, 0, .88, .381, width - .14, .009, .02);
-  sign(g, 0, .62, .382, 0, Math.min(1.58, width - .13), .28, name, '', { kind: 'room', theme });
-  for (let i = 0; i < pods; i++) {
-    const x = (i - (pods - 1) / 2) * Math.min(width / pods, 1.5);
-    onObject(g, computerModel({ scale: .82 }), x, 1.096, .063, Math.PI);
-    onObject(g, officeChair(), x, 0, -.70);
-    // One shared phone serves the counter, including counters with several workstations.
-    if (i === 0) placePhone(g, `counter-${name}-1`, x + .38, 1.096, -.06, Math.PI);
-  }
   return g;
 }
 
