@@ -126,7 +126,9 @@ for (const mobile of [false, true]) {
           stats.landingsGeometry=checkLandingEnclosureJoints(h,T,stairs);
         }
         const {checkTransportComponents}=await import('/scripts/checks/building/stairs/check_transport_components.mjs');
+        const {checkStairGround}=await import('/scripts/checks/building/stairs/check_stair_travel.mjs');
         stats.components=await checkTransportComponents(h,T);
+        stats.stairGround=await checkStairGround(h,T,stairs);
         h.player.resetInput();
         assert(stats.frames===14&&stats.landings===93&&stats.doors===97&&stats.rides===18,'交通专项覆盖不足 '+JSON.stringify(stats));
         return stats;

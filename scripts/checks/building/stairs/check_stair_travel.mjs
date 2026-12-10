@@ -1,3 +1,68 @@
+import { EYE } from '../../../../src/data/floor-levels.js';
+import { MAT } from '../../../../src/render/materials/palette.js';
+
+export async function checkStairGround(h, THREE, stairs) {
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const result = { spaces: 0, walkingSamples: 0, floorRays: 0, minimumHeadroom: Infinity };
+  const up = new THREE.Vector3(0, 1, 0), down = up.clone().negate();
+  const player = h.player, p = player.position;
+  try {
+    for (const stair of stairs) {
+      const level = stair.firstFloor ?? 0, world = h.worlds.get(level), y = world.floor.y;
+      const outward = stair.ascending, returning = outward === 'north' ? 'south' : 'north';
+      const centre = lane => (stair[lane][0] + stair[lane][1]) / 2;
+      const west = [stair.start - .42, centre(returning)];
+      const east = [stair.end + .32, centre(returning)];
+      const turn = [east[0], centre(outward)];
+      assert(await h.go(level, ...west, ...east) !== false, `${stair.id} 梯下场景未就绪`);
+      for (const [x, z] of [east, turn, east, west]) {
+        const distance = Math.hypot(p.x - x, p.z - z), count = Math.ceil(distance / .025);
+        player.yaw = Math.atan2(p.x - x, p.z - z);
+        player.keys.add('KeyW'); player.keyDeadline = Infinity;
+        for (let i = 0; i < count; i++) {
+          player.speed = 1.72;
+          player.update(distance / count / 1.72, h.staircases.navigation(world, p), false);
+          assert(Math.abs(p.y - y) < .001, `${stair.id} 梯下行走偏离本层地面`);
+          result.walkingSamples++;
+        }
+        player.resetInput();
+        assert(Math.hypot(p.x - x, p.z - z) < .003, `${stair.id} 梯下往返受阻：${p.toArray()} → ${[x, z]}`);
+      }
+      h.scene.updateMatrixWorld(true);
+      const meshes = [];
+      world.group.traverseVisible(object => { if (object.isMesh) meshes.push(object); });
+      const mid = [(stair.start + stair.end) / 2, centre(returning)];
+      for (const [x, z] of [west, [stair.start + .16, centre(returning)], mid, east, turn]) {
+        const surface = new THREE.Raycaster(new THREE.Vector3(x, y + .085, z), down, 0, .10)
+          .intersectObjects(meshes, false).find(hit => hit.face.normal.y > .5);
+        assert(surface?.object.material === MAT.terrazzo && Math.abs(surface.point.y - y) < .007,
+          `${stair.id} 梯下与平台应为同标高的水磨石：${[x, z]}`);
+        if (level === 0) assert(Math.abs(surface.point.y - y - .004) < .001
+          && Math.abs(surface.uv.x - x / 2.65) < .0001 && Math.abs(surface.uv.y + z / 2.65) < .0001,
+        `${stair.id} B1 水磨石标高或纹理未连续：${[x, z]}`);
+        if (x > stair.start) {
+          const soffit = new THREE.Raycaster(new THREE.Vector3(x, y + .15, z), up, 0, 5)
+            .intersectObject(h.staircases.group, true).find(hit => hit.face.normal.y < -.5);
+          const clearance = soffit && soffit.point.y - y;
+          assert(clearance > EYE + .1, `${stair.id} 梯下相机净空不足：${[x, z]}`);
+          result.minimumHeadroom = Math.min(result.minimumHeadroom, clearance);
+        }
+        result.floorRays++;
+      }
+      const nav = h.staircases.navigation(world, p);
+      assert(!nav.clear(mid[0], centre(outward)), `${stair.id} 起步梯段下方应保持碰撞`);
+      for (const door of world.floor.doors.filter(door => door.locked)) {
+        const x = (door.a[0] + door.b[0]) / 2, z = (door.a[1] + door.b[1]) / 2;
+        assert(!nav.clear(x, z), `${stair.id} 梯下通行不得绕过出口锁定`);
+      }
+      result.spaces++;
+    }
+  } finally { player.resetInput(); }
+  assert(result.spaces === 3 && result.floorRays === 15 && result.walkingSamples > 700, '梯下通行检查覆盖不足');
+  result.minimumHeadroom = Number(result.minimumHeadroom.toFixed(3));
+  return result;
+}
+
 export function checkStairTravel(h, THREE, stairs) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const result = { routes: 0, walkingSamples: 0, supportRays: 0, headroomRays: 0, minimumHeadroom: Infinity, groundSamples: 0 };

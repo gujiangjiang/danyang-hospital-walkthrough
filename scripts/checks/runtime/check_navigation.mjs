@@ -8,13 +8,14 @@ try {
   const stairs = JSON.parse(fs.readFileSync(new URL('../../../src/data/config/stairs.json', import.meta.url)));
   let samples = 0;
   for (const s of stairs) {
+    const firstFloor = s.firstFloor ?? 0;
     const lowLane = s.ascending;
     const highLane = lowLane === 'north' ? 'south' : 'north';
     const centre = lane => (s[lane][0] + s[lane][1]) / 2;
     const west = s.start - .5;
     const east = s.end + .32;
     const top = s.id === 'LT3' ? 4 : 16;
-    for (const base of Array.from({ length: top - (s.firstFloor ?? 0) }, (_, i) => ((s.firstFloor ?? 0) + i - 1) * 4.5)) {
+    for (const base of Array.from({ length: top - firstFloor }, (_, i) => (firstFloor + i - 1) * 4.5)) {
       const route = [[west, centre(lowLane)], [east, centre(lowLane)], [east, centre(highLane)], [west, centre(highLane)]];
       for (const descending of [false, true]) {
         const points = descending ? [...route].reverse() : route;
@@ -33,13 +34,15 @@ try {
         assert.ok(Math.abs(y - base - (descending ? 0 : 4.5)) < .001, 'Wrong landing elevation');
       }
     }
-    for (const y of [-4.5, 13.5]) {
-      assert.equal(stairSurface(s.bounds[0] + .02, (s.bounds[1] + s.bounds[3]) / 2, y), null, 'Reserved outer door must stay locked');
-    }
+    const base = (firstFloor - 1) * 4.5;
+    const midX = (s.start + s.end) / 2;
+    assert.equal(stairSurface(midX, centre(highLane), base)?.y, base, `${s.id} 折返梯段下的底层平地应可行走`);
+    assert.equal(stairSurface(east, centre(lowLane), base)?.y, base, `${s.id} 半平台下的底层平地应可行走`);
+    assert.equal(stairSurface(midX, centre(lowLane), base), null, `${s.id} 不得步入起步梯段的低矮空间`);
+    assert.equal(stairSurface(east, centre(lowLane), base + 4.5), null, `${s.id} 上一层不得增加悬空地面`);
     const middle = (s.north[1] + s.south[0]) / 2;
-    assert.equal(stairSurface((s.start + s.end) / 2, middle, 0), null, 'Cannot walk through centre rail');
-    if (s.firstFloor === 1) {
-      assert.equal(stairSurface(s.start + .45, centre(highLane), 0)?.y, 0, 'LT3 平地须可步行');
+    assert.equal(stairSurface(midX, middle, 0), null, 'Cannot walk through centre rail');
+    if (firstFloor === 1) {
       assert.equal(stairSurface(west, centre(lowLane), -4.5), null, 'LT3 不得返回地下层踏面');
     }
     assert.equal(stairAt(s.bounds[0] - .5, s.bounds[1] - .5), undefined);

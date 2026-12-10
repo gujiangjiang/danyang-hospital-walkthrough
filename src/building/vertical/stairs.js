@@ -40,7 +40,8 @@ export function stairSurface(x, z, currentY, radius = .235) {
   } else if (inPolygon([s.turn], x, z)) {
     for (let i = 1; i < s.turn.length - 1; i++)
       if (distanceToSegmentSq(x, z, s.turn[i], s.turn[i + 1]) < radius ** 2) return null;
-    if (firstFloor > 0) heights.push(levels[0]);
+    // The lowest storey has a slab below the half landing and return flight.
+    heights.push(levels[0]);
     for (const y of levels.slice(0, -1)) heights.push(y + HALF);
   } else {
     for (const lane of ['north', 'south']) {
@@ -49,7 +50,7 @@ export function stairSurface(x, z, currentY, radius = .235) {
       const t = THREE.MathUtils.clamp((x - s.start) / (s.end - s.start), 0, 1);
       const ascending = lane === s.ascending;
       const step = Math.ceil((ascending ? t : 1 - t) * STEPS - 1e-7);
-      if (firstFloor > 0 && !ascending) heights.push(levels[0]);
+      if (!ascending) heights.push(levels[0]);
       for (const y of levels.slice(0, -1)) heights.push(y + (ascending ? 0 : HALF) + step * HALF / STEPS);
     }
   }
@@ -238,7 +239,7 @@ export function createStaircases(scene, frames) {
             && floorClear(x, z);
           const hit = stairSurface(x, z, pos.y);
           if (!hit) return false;
-          const onFloor = x <= s.start || s.firstFloor > 0 && hit.y === floorElevation(s.firstFloor);
+          const onFloor = x <= s.start || hit.y === floorElevation(s.firstFloor ?? 0);
           return !onFloor || floorClear(x, z);
         },
         height(x, z) { return stairSurface(x, z, pos.y)?.y ?? outdoorHeight(world.floor, x, z) ?? world.floor.y; },

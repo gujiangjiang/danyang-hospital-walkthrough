@@ -7,7 +7,10 @@ import { inPolygon, rectangle, span } from '../scene/spatial/polygons.js';
 export function transportAccess(floor) {
   const areas = templates.areas.filter(area => area.stair
     ? floor.stairs.some(stair => stair.id === area.stair)
-    : floor.lifts.some(lift => area.lifts.includes(lift.id)));
+    : floor.lifts.some(lift => area.lifts.includes(lift.id)))
+    // The basement slab supports the entire stairwell footprint. Use one
+    // continuous finish there instead of repeating the upper-storey opening.
+    .map(area => floor.id === 0 && area.stair ? { ...area, surface: area.walkable } : area);
   const doors = areas.flatMap(area => area.doors.map(source => {
     const edge = span(source.a, source.b), nx = -edge.dz, nz = edge.dx;
     const inside = direction => area.walkable.some(poly => inPolygon(poly,
