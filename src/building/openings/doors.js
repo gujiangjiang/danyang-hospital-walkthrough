@@ -22,11 +22,11 @@ import { cladOpening, openingFootprint } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
 import { enclosureFaces, drawSides } from '../structure/wall-faces.js';
 import { isOutpatientDepartment } from '../../spaces/wayfinding/room-plaque-mounts.js';
+import { entranceIdentity } from '../../spaces/wayfinding/entrance-identity.js';
 
 export function* doors(group, moving, floor, collision, signs, recesses, incremental) {
   const live = [], controls = [];
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
-  const assigned = new Set();
   const departments = new Set();
   const sanitary = floor.districts.filter(room => room.poly && (room.kind === 'wc' || room.wardBathroom
     || room.wardBathroomAnte || room.restroomAnte || room.kind === 'wash' && /卫生|淋浴|盥洗/.test(room.name)));
@@ -65,6 +65,9 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       : restroom ? ((restroom.anchor[0] - edge.x) * -edge.dz
       + (restroom.anchor[1] - edge.z) * edge.dx > 0 ? -1 : 1) : roomOutward;
     const design = doorDesign(floor, item, edge, nearest);
+    const identity = doorSign || restroom || lavageDoor || suiteEntrance || wardEntrance || wardSupportHeaders?.length
+      ? { room: nearest, outward } : entranceIdentity(floor, item, edge, nearest, outward);
+    const signRoom = identity.room, signOutward = identity.outward;
     const roomTitle = nearest?.wardBathroom ? '卫生间' : nearest?.name;
     const high = doorLeafHeight(item, edge.length);
     const node = new THREE.Group();
@@ -184,9 +187,9 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     }
 
     const innerRestroom = restroom?.innerEntries?.some(([x, z]) => Math.hypot(edge.x - x, edge.z - z) < .035);
-    const audience = (depth / 2 + .30) * outward;
+    const audience = (depth / 2 + .30) * signOutward;
     const insideBathroom = sanitary.some(room => inPolygon(room.poly, edge.x - edge.dz * audience, edge.z + edge.dx * audience));
-    if (innerRestroom || nearest && (nearest.kind === 'wc' && !restroom || nearest.wardBathroom || nearest.privateRestroom
+    if (innerRestroom || !identity.sanitaryEntrance && nearest && (nearest.kind === 'wc' && !restroom || nearest.wardBathroom || nearest.privateRestroom
       || nearest.kind === 'ward' && !wardEntrance || insideBathroom)) {
       signs.omitRoomName(edge, roomTitle, '内部厕门、卫浴来向或病房内部次门不设置房间名称牌');
     }
@@ -210,29 +213,30 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       if (!plate) throw new Error('病区配套门牌无可用净空：' + room.name);
       plate.name = `${room.name} · 病区配套门牌`;
       plate.userData.wardSupportSign = { at: [edge.x, edge.z], outward, title: room.name };
-      assigned.add(room);
     }
-    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && !nearest.noDoorSign
-      && !isOutpatientDepartment(nearest) && nearest.kind !== 'wc' && !nearest.wardBathroom && !nearest.privateRestroom
-      && !insideBathroom && (nearest.kind !== 'ward' || wardEntrance)
+    if (!doorSign && !restroom && !wardSupportHeaders?.length && !lavageDoor?.internal && signRoom && (!signRoom.noDoorSign || identity.sanitaryEntrance)
+      && !isOutpatientDepartment(signRoom) && (signRoom.kind !== 'wc' && !signRoom.privateRestroom || identity.sanitaryEntrance) && !signRoom.wardBathroom
+      && !insideBathroom && (signRoom.kind !== 'ward' || wardEntrance)
       && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
-      && !['or', 'dsa', 'shielded'].includes(design.kind)
-      && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
-      const name = primaryEntrance ? '抢救室' : roomTitle;
+      && !['or', 'dsa', 'shielded'].includes(design.kind)) {
+      const name = primaryEntrance ? '抢救室' : signRoom.wardBathroom ? '卫生间' : signRoom.name;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
       // The three infusion rooms have glass transoms. Fasten their room
       // plates to the fixed crossbar rather than floating in front of glass.
       const infusionEntry = floor.id === 2 && ['治疗室', '大型输液库', '注射室'].includes(item.room);
-      const plate = signs.roomName(edge, high + .20, outward, size, .205, name, '',
-        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical', sliding: item.medicalSlide,
-          headerOnly: wardEntrance, ...((infusionEntry || glazedOpening) && { frameHeight: high, frameDepth: liningDepth + .011 }) });
+      const plate = signs.roomName(edge, high + .20, signOutward, size, .205, name, '',
+        { kind: 'room', theme: signRoom.kind === 'resus' ? 'emergency' : 'clinical', sliding: item.medicalSlide,
+          headerOnly: wardEntrance, glassDoor: glazedOpening || infusionEntry,
+          roomPolygon: signRoom.poly,
+          ...((infusionEntry || glazedOpening) && { frameHeight: high, frameDepth: liningDepth + .011 }) });
       if (plate) {
         if (wardEntrance) {
           plate.name = `${name} · 病房入口门牌`;
           plate.userData.wardRoomSign = { room: nearest.ward, at: [edge.x, edge.z], outward };
         }
         if (primaryEntrance) { plate.name = '抢救室 · 通道外门牌'; plate.userData.resuscitationEntrance = true; }
-        assigned.add(nearest);
+        if (identity.sanitaryEntrance) plate.userData.sanitaryEntrance = true;
+        if (identity.required) plate.userData.entranceIdentity = { kind: signRoom.kind, title: name };
         if (lavageEntrance) {
           plate.name = '洗胃室 · 入口门牌';
           plate.userData.gastricLavageEntrance = { at: [edge.x, edge.z], outward };
@@ -255,7 +259,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     const label = doorSign ? `${doorSign.title} · ${item.medicalSlide ? '拉手开门' : '开门'}`
         : restroom ? `${restroom.name} · 开门`
         : item.medicalSlide ? `${nearest.name} · 拉手开门`
-        : nearest ? `${roomTitle} · 开门` : glazed ? '打开玻璃门' : '开门';
+         : identity.required ? `${signRoom.name} · 开门` : nearest ? `${roomTitle} · 开门` : glazed ? '打开玻璃门' : '开门';
     const door = createDoorMotion({ edge, width, sliding, leaves, swing: item.swing, collision, label });
     for (const recess of recesses.filter(recess => recess.item === item)) {
       const control = footSwitch(group, recess, door);

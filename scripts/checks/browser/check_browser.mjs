@@ -687,7 +687,7 @@ try {
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
     assert(fixtures===38,'Wrong restroom fixture count: includes the reviewed EICU washbasin');
-    assert(departmentDisplays===13,'All 13 department queue displays must retain a separated room plaque');
+    assert(departmentDisplays===14,'All 14 department queue displays must retain a separated room plaque');
     const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorWayfinding||[]));
     assert(routes.length===57&&routes.filter(r=>r.kind==='overview').length===12,'Missing entrance overviews or corridor arrow stickers');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};

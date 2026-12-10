@@ -12,7 +12,7 @@ import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensi
 import { emergencyRouteMounts } from './emergency-route-mounts.js';
 import { roomPlaqueMounts } from './room-plaque-mounts.js';
 import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
-import { departmentMountLayout } from './room-plaque-layouts.js';
+import { departmentMountLayout, roomHeaderLayout } from './room-plaque-layouts.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -289,8 +289,9 @@ export function wayfinding(group, floor, decks) {
       // A fixed transom uses two short tabs anchored to its crossbar. Never
       // attach to the moving leaf or pretend glazing is a solid wall backing.
       const frame = options.frameHeight;
-      const center = Math.min(Math.max(y, frame ? frame + headerHeight / 2 + .055 : 0), floor.ceiling - .15);
-      const face = (options.frameDepth || edge.depth || .18) / 2;
+      const layout = roomHeaderLayout(floor, edge);
+      const center = Math.min(layout?.height ?? Math.max(y, frame ? frame + headerHeight / 2 + .055 : 0), floor.ceiling - .15);
+      const face = layout?.normalOffset ?? (options.frameDepth || edge.depth || .18) / 2;
       const gap = .006;
       const header = roomHeaderPlaque(title, { width: size, height: headerHeight, icons: options.icons });
       header.position.set(edge.x + nx * (face + gap), center, edge.z + nz * (face + gap));

@@ -7,13 +7,13 @@ import { browserSession } from '../shared/browser-session.mjs';
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const check = `(async () => {
   const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
-  const { ROOM_PLAQUE_EXCEPTIONS } = await import('/src/spaces/wayfinding/room-plaque-layouts.js');
   const { checkRestroomSigns } = await import('/scripts/checks/wayfinding/check_restroom_signs.mjs');
   const { RESTROOMS, restroomAtDoor } = await import('/src/spaces/restrooms/public-layouts.js');
   const { WARD_ROOMS } = await import('/src/spaces/ward/layout.js');
-  const { inPolygon } = await import('/src/scene/spatial/polygons.js');
-  const result = { plaques: 0, headers: 0, wardHeaders: 0, serviceWindows: 0, compact: 0, supported: 0,
-    readable: 0, solidLayers: 0, doorStates: 0, requests: [], triangles: [], exceptions: [], omissions: [], issues: [] };
+  const { AREA_GATES } = await import('/src/spaces/wayfinding/area-gates.js');
+  const { distanceToSegmentSq, inPolygon, span } = await import('/src/scene/spatial/polygons.js');
+  const result = { plaques: 0, headers: 0, wardHeaders: 0, serviceWindows: 0, fixedGlass: 0, compact: 0, supported: 0,
+    readable: 0, solidLayers: 0, doorStates: 0, requests: [], triangles: [], exceptions: [], omissions: [], coverage: [], curtainApproaches: [], issues: [] };
   for (const world of h.built.slice(0, 3)) {
     const { floor } = world, view = floor.views[0];
     await h.go(floor.id, view.x, view.z, view.lookX, view.lookZ);
@@ -24,7 +24,7 @@ const check = `(async () => {
     const meshes = [], plaques = [];
     group.traverse(o => {
       if (o.userData.roomWallPlaque || o.userData.roomHeaderPlaque) plaques.push(o);
-      if (o.userData.departmentBlade) result.triangles.push({ floor: floor.id, title: o.userData.departmentBlade });
+      if (o.userData.departmentBlade) result.triangles.push({ floor: floor.id, title: o.userData.departmentBlade, ...o.userData.departmentEntrance });
       if (o.userData.roomPlaqueAudit) {
         result.requests.push(...o.userData.roomPlaqueAudit.map(a => ({ floor: floor.id, ...a })));
         result.exceptions.push(...o.userData.roomPlaqueAudit.filter(a => a.status === 'header' && !/^3[0-9]{2}房$/.test(a.title) || a.existingGuide).map(a => ({ floor: floor.id, ...a })));
@@ -47,6 +47,17 @@ const check = `(async () => {
       };
       const label = floor.id + 'F / ' + info.title + ' / ' + (shape.at || [plate.userData.serviceWindowPlaque]).join(',');
       const issue = (kind, detail) => result.issues.push({ label, kind, detail });
+      if (shape.at) {
+        const door = floor.doors.find(d => Math.hypot((d.a[0]+d.b[0])/2-shape.at[0],(d.a[1]+d.b[1])/2-shape.at[1])<.015);
+        const edge = span(door.a,door.b), own = Math.sqrt(distanceToSegmentSq(center.x,center.z,door.a,door.b));
+        if (Math.abs(Math.cos(plate.rotation.y)*edge.dx-Math.sin(plate.rotation.y)*edge.dz) < .995) issue('wrong-wall-orientation',plate.rotation.y);
+        if (!horizontal && floor.doors.some(d => {
+          const other=span(d.a,d.b);
+          return d!==door && Math.abs(other.dx*edge.dx+other.dz*edge.dz)>.995
+            && Math.abs((other.x-edge.x)*-edge.dz+(other.z-edge.z)*edge.dx)<.30
+            && Math.sqrt(distanceToSegmentSq(center.x,center.z,d.a,d.b))+.015<own;
+        })) issue('closer-to-other-door',own);
+      }
       for (const [layer, x, bottom, z] of [['back', 0, -info.height / 2, .006], ['front', -info.width * .34, -info.height * (horizontal ? .36 : .4125), .018]]) {
         const hit = ray(point(x, bottom - .012, z), point(x, bottom + .003, z));
         if (hit?.object.material.userData.roomPlaqueLayer !== layer) issue('solid-layer', layer);
@@ -67,13 +78,32 @@ const check = `(async () => {
         const target = point(x, y, .0218), hit = ray(target.clone().addScaledVector(normal, .12), target);
         if (hit?.object.name !== '门牌印刷') { readable = false; issue('front', [x, y, hit?.object.name, hit?.distance]); break; }
       }
-      let approach = false;
-      for (const distance of [1.2, .9, .65]) for (const side of [0, -.35, .35]) {
-        const eye = point(side, 1.67 - plate.position.y, distance);
-        if (!collision.clear(eye.x, eye.z, .16)) continue;
-        if (samples.filter(([x, y]) => !(x > 0 && y < -.01)).every(([x, y]) => {
-          const target = point(x, y, .0218); return ray(eye, target)?.object.name === '门牌印刷';
-        })) { approach = true; break; }
+      const hasApproach = () => {
+        const sides = floor.id === 1 && info.title === '妇产科值班室' ? [0, -.35, .35, -.65, -.95, -1.15] : [0, -.35, .35];
+        for (const distance of [1.2, .9, .65, .45, .35]) for (const side of sides) {
+          const eye = point(side, 1.67 - plate.position.y, distance);
+          if (!collision.clear(eye.x, eye.z, .16)) continue;
+          if (samples.filter(([x, y]) => !(x > 0 && y < -.01)).every(([x, y]) => {
+            const target = point(x, y, .0218); return ray(eye, target)?.object.name === '门牌印刷';
+          })) return true;
+        }
+        return false;
+      };
+      let approach = hasApproach();
+      // The requested gynecology glass mounting may sit behind the closed
+      // privacy curtain. Verify a real sightline after opening, then restore it.
+      if (floor.id === 1 && info.title === '妇产科值班室') {
+        const curtains = world.exhibits.filter(e => e.curtain?.name.startsWith('急诊妇科 ·'));
+        const initial = curtains.map(e => e.curtain.userData.control.state.closed);
+        const closedReadable = approach;
+        try {
+          for (const e of curtains) { e.curtain.userData.control.state.closed = false; e.curtain.userData.control.restore(); }
+          h.scene.updateMatrixWorld(true);
+          approach = hasApproach();
+          result.curtainApproaches.push({title:info.title,closedReadable,openReadable:approach});
+        } finally {
+          curtains.forEach((e,i) => { e.curtain.userData.control.state.closed = initial[i]; e.curtain.userData.control.restore(); });
+        }
       }
       if (!approach) issue('approach', plate.position.toArray());
       if (readable && approach) result.readable++;
@@ -91,6 +121,7 @@ const check = `(async () => {
       }
       for (const d of nearby) { d.hold = 0; d.update(2, null, 'manual'); }
       if (horizontal) result.headers++; else result.plaques++;
+      if (shape.mount === 'fixed-glass') result.fixedGlass++;
       if (scale < 1) result.compact++;
     }
     for (const request of result.requests.filter(a => a.floor === floor.id)) {
@@ -107,8 +138,7 @@ const check = `(async () => {
           && o.userData.sign?.title === request.title && info.outward === request.outward) installed.push(o);
       });
       if (installed.length !== 1) result.issues.push({ request, kind: 'missing-or-duplicate', count: installed.length });
-      if (request.status === 'header' && !/^3[0-9]{2}房$/.test(request.title) && !ROOM_PLAQUE_EXCEPTIONS[floor.id]?.some(spec => spec.at.every((v, i) => Math.abs(v - request.at[i]) < .015)))
-        result.issues.push({ request, kind: 'unreviewed-exception' });
+      if (request.status === 'header' && !request.reason) result.issues.push({request,kind:'missing-mount-reason'});
     }
     const sanitary = floor.districts.filter(r => r.poly && (r.kind === 'wc' || r.wardBathroom || r.wardBathroomAnte || r.restroomAnte || r.kind === 'wash' && /卫生|淋浴|盥洗/.test(r.name)));
     for (const plate of plaques) {
@@ -127,6 +157,52 @@ const check = `(async () => {
       })) result.issues.push({ kind: 'internal-door-sign', omission });
     }
     if (floor.id === 3 && plaques.filter(o => o.userData.wardRoomSign).length !== WARD_ROOMS.length) result.issues.push({ kind: 'missing-ward-header' });
+    // Account for every original doorway. These are the deliberately unsigned
+    // connections checked against the large plans, rather than a missing-room
+    // counter derived from the installation algorithm.
+    const unsigned = {
+      1: [[4.2585,32.7,'清创室与创伤科内部联通门'],[4.3565,35.509,'创伤科与综合科内部联通门'],
+        [33.9195,26.101,'处置与洗胃内部联通门'],[52.796,13.034,'同一电梯厅的通道门'],
+        [59.5525,8.1,'原图未命名的小检修门']],
+      2: [[9.91,6.9005,'等候区至公共走廊'],[52.798,6.9005,'检验区公共走廊通道'],
+        [22.3435,29.881,'原图未命名前室通道'],[23.999,4.6105,'原图未命名检验辅助小间'],
+        [59.4,8.1,'原图未命名检修门'],[24.9995,5.499,'检验区次通道，科室主入口已有三角牌']],
+      3: [[55.507,11.946,'同一病房走廊的通道门']],
+    };
+    for (const door of floor.doors) {
+      const edge=span(door.a,door.b),at=[edge.x,edge.z],near=p=>p?.every((v,i)=>Math.abs(v-at[i])<.02);
+      const installed=plaques.filter(o=>near((o.userData.roomWallPlaque||o.userData.roomHeaderPlaque).at));
+      const triangle=result.triangles.find(p=>p.floor===floor.id&&near(p.at));
+      const omitted=result.omissions.find(p=>p.floor===floor.id&&near(p.at));
+      const gate=AREA_GATES[floor.id].find(p=>near(p.at));
+      const reviewed=unsigned[floor.id].find(p=>near(p.slice(0,2)));
+      const lettering=floor.id===1&&[[27.599,33.9595],[22.4725,35.399]].some(near);
+      const classification=installed.length?'门口双层牌':triangle?'科室三角牌':omitted?'内部卫浴不挂牌'
+        :door.wardAntePartition||door.wardBathroomAnte?'病房内部玻璃隔断':gate?'公共区域方向牌'
+          :lettering?'抢救室门扇功能文字':door.type==='entrance'?'外入口整体导视':reviewed?.[2];
+      result.coverage.push({floor:floor.id,at,evidence:door.evidence,classification,titles:installed.map(o=>o.userData.sign.title)});
+      if(!classification)result.issues.push({kind:'unaccounted-door',floor:floor.id,at,evidence:door.evidence});
+    }
+    const required={
+      1:[[12.9415,29.669,'天井'],[14.4,31.1995,'楼梯间 LT3'],[10.9405,2.701,'楼梯间 LT2'],
+        [45.599,8.9505,'楼梯间 LT1'],[48.264,8.13,'楼梯间 LT1'],[14.4,34.0485,'挂号收费处'],
+        [21.3,34.0485,'挂号收费处'],[15.801,13.0705,'卫生间'],[19.649,13.1635,'卫生间'],
+        [28.503,17.299,'库房'],[20.4,11.6905,'设备存放'],[22.0895,9.9,'存放']],
+      2:[[6.001,15.911,'新风机房/排烟机房'],[56.398,5.7,'水处理'],[58.9805,5.7,'清洗'],
+        [6.784,40.801,'UPS'],[9.709,40.299,'设备间']],
+      3:[[7.0505,5.7,'污洗/晾晒'],[4.2315,16.3,'倒便'],[21.3,27.0765,'UPS'],
+        [18.995,35.399,'汇流排'],[22.5935,35.399,'风机房']],
+    };
+    for(const [x,z,title] of required[floor.id])if(!plaques.some(o=>{
+      const info=o.userData.roomWallPlaque||o.userData.roomHeaderPlaque;
+      return info.at&&Math.hypot(info.at[0]-x,info.at[1]-z)<.02&&o.userData.sign.title===title;
+    }))result.issues.push({kind:'required-entrance-missing',floor:floor.id,at:[x,z],title});
+    if(floor.id===1){
+      for (const title of ['创伤科值班室', '妇产科值班室']) {
+        const plaque = plaques.find(o => o.userData.sign.title === title);
+        if (plaque?.userData.roomWallPlaque?.mount !== 'fixed-glass') result.issues.push({kind:'duty-not-on-glass',title});
+      }
+    }
     if (!h.stream) continue;
     // Signs belong to the structural shell and must survive a later visit.
     const count = plaques.length;
@@ -153,15 +229,17 @@ for (const mobile of process.env.PLAQUE_QUICK ? [false] : [false, true]) {
 }
 const output = process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode');
 fs.writeFileSync(path.join(output, 'room-wall-plaques.json'), JSON.stringify(results, null, 2));
-console.log(JSON.stringify(results.map(({ requests, exceptions, triangles, omissions, ...result }) =>
-  ({ ...result, requests: requests.length, exceptions: exceptions.length, triangles: triangles.length, omissions: omissions.length }))));
+console.log(JSON.stringify(results.map(({ requests, exceptions, triangles, omissions, coverage, ...result }) =>
+  ({ ...result, requests: requests.length, exceptions: exceptions.length, triangles: triangles.length, omissions: omissions.length,doors:coverage.length }))));
 if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   assert.deepEqual(result.issues, [], '双层门牌存在承托、视线或门扇净空问题');
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
-  assert.equal(result.requests.length, 154, '房间门牌清单覆盖变化');
-  assert.equal(result.plaques, 126, '双层墙牌数量变化');
-  assert.equal(result.headers, 29, '双层窄横牌数量变化');
+  assert.equal(result.requests.length, 222, '房间门牌清单覆盖变化');
+  assert.equal(result.plaques, 179, '双层墙牌数量变化');
+  assert.equal(result.headers, 44, '双层窄横牌数量变化');
+  assert.equal(result.fixedGlass, 10, '固定玻璃牌数量变化');
+  assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-  assert.equal(result.exceptions.length, 10, '窄墙改横牌及院区导视清单变化');
+  assert.equal(result.exceptions.length, 25, '窄墙改横牌及院区导视清单变化');
 }

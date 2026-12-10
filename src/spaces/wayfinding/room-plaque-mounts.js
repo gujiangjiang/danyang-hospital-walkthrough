@@ -1,6 +1,7 @@
 import { ROOM_WALL_PLAQUE, roomWallPlaque } from '../../models/signage/room-wall-plaque.js';
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
-import { inPolygon, span } from '../../scene/spatial/polygons.js';
+import { distanceToSegmentSq, inPolygon, span } from '../../scene/spatial/polygons.js';
+import { windowProfile } from '../../building/openings/window-assemblies.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
 import { fireCabinetMounts } from '../../building/finishes/wall-fixture-mounts.js';
 import { floorIndexLayouts } from './floor-index-layouts.js';
@@ -33,7 +34,7 @@ export function roomPlaqueMounts(group, floor) {
     occupied.push({ x, z, width: width + .18 });
   }
 
-  function mount(edge, outward, title, { icons = [], sliding, headerOnly } = {}) {
+  function mount(edge, outward, title, { icons = [], sliding, headerOnly, glassDoor, roomPolygon } = {}) {
     const reviewed = roomPlaqueException(floor, edge);
     const record = { title, at: [edge.x, edge.z], outward, status: 'exception' };
     audit.push(record);
@@ -44,8 +45,35 @@ export function roomPlaqueMounts(group, floor) {
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
     const y = ROOM_WALL_PLAQUE.center;
     const candidates = [];
+    // Fixed glazing belongs to the entrance itself. Use its pane, never the
+    // moving leaf or the neighbouring room's perpendicular return wall.
+    if (glassDoor) {
+      for (const window of floor.windows.filter(window => window.type === 'glass' && !window.outside)) {
+        const profile = windowProfile(floor, window), pane = profile.edge;
+        if (Math.abs(pane.dx * edge.dx + pane.dz * edge.dz) < .995
+          || Math.abs((pane.x - edge.x) * nx + (pane.z - edge.z) * nz) > .08) continue;
+        const divisions = Math.max(1, Math.ceil(pane.length / 1.30)), bay = pane.length / divisions;
+        for (const scale of [1, .8]) {
+          const width = ROOM_WALL_PLAQUE.width * scale;
+          if (bay < width + .09 || y - .24 * scale < profile.low + .06 || y + .24 * scale > profile.high - .06) continue;
+          for (let i = 0; i < divisions; i++) {
+            const offset = (i + .5) * bay - pane.length / 2;
+            const x = pane.x + pane.dx * offset, z = pane.z + pane.dz * offset;
+            const along = Math.abs((x - edge.x) * edge.dx + (z - edge.z) * edge.dz);
+            if (along < edge.length / 2 + width / 2 + .04 || along > edge.length / 2 + .78) continue;
+            if (occupied.some(p => Math.hypot(x - p.x, z - p.z) < (width + p.width) / 2 + .04)) continue;
+            if (![.55, .80].some(distance => clear.clear(x + nx * distance, z + nz * distance, .18))) continue;
+            candidates.push({ x, z, y, yaw, width, scale, mount: 'fixed-glass', glass: { a: window.a, b: window.b }, score: along + (1 - scale) * 3 });
+          }
+        }
+      }
+      if (!candidates.length) {
+        record.reason = '本入口固定玻璃净宽不足或被既有设施占用，改用门上固定横梁窄牌';
+        return null;
+      }
+    }
     const parking = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
-    for (const scale of [1, .8]) {
+    if (!glassDoor) for (const scale of [1, .8]) {
       const width = ROOM_WALL_PLAQUE.width * scale;
       for (const face of faces) {
         if (face.length < width + .06 || Math.abs(face.dx * edge.dx + face.dz * edge.dz) < .995) continue;
@@ -59,8 +87,19 @@ export function roomPlaqueMounts(group, floor) {
           const x = face.a[0] + face.dx * alongFace, z = face.a[1] + face.dz * alongFace;
           const along = (x - edge.x) * edge.dx + (z - edge.z) * edge.dz;
           const normal = (x - edge.x) * nx + (z - edge.z) * nz;
-          if (Math.abs(along) < endGap || Math.abs(along) > edge.length / 2 + 1.20
-            || Math.abs(normal - (edge.depth || .18) / 2) > .28) continue;
+            if (Math.abs(along) < endGap || Math.abs(along) > edge.length / 2 + .78
+              || Math.abs(normal - (edge.depth || .18) / 2) > .28) continue;
+            if (roomPolygon && ![-width * .4, 0, width * .4].some(shift => [.3, .6, 1.0].some(reach =>
+              inPolygon(roomPolygon, x + edge.dx * shift - nx * (normal + reach), z + edge.dz * shift - nz * (normal + reach))))) continue;
+            const own = Math.sqrt(distanceToSegmentSq(x, z, [edge.x - edge.dx * edge.length / 2, edge.z - edge.dz * edge.length / 2],
+              [edge.x + edge.dx * edge.length / 2, edge.z + edge.dz * edge.length / 2]));
+            if (floor.doors.some(door => {
+              const other = span(door.a, door.b);
+              return Math.hypot(other.x - edge.x, other.z - edge.z) > .02
+                && Math.abs(other.dx * edge.dx + other.dz * edge.dz) > .995
+                && Math.abs((other.x - edge.x) * nx + (other.z - edge.z) * nz) < .30
+                && Math.sqrt(distanceToSegmentSq(x, z, door.a, door.b)) + .015 < own;
+            })) continue;
           if (parking && along * sliding.direction > 0
             && along * sliding.direction - width / 2 < edge.length / 2 + parking.travel + parking.overlap + .06) continue;
           if (occupied.some(item => Math.hypot(x - item.x, z - item.z) < (width + item.width) / 2 + .04)) continue;
@@ -77,37 +116,6 @@ export function roomPlaqueMounts(group, floor) {
         }
       }
     }
-    // A door that ends at a corner may use the adjacent return, provided the
-    // plaque remains on the same entrance side and can be read before entering.
-    if (!candidates.length) for (const scale of [1, .8]) {
-      const width = ROOM_WALL_PLAQUE.width * scale;
-      for (const face of faces) {
-        if (face.length < width + .06 || Math.abs(face.dx * edge.dx + face.dz * edge.dz) > .20) continue;
-        for (const direction of [-1, 1]) {
-          const fx = -face.dz * direction, fz = face.dx * direction;
-          const projected = (edge.x - face.a[0]) * face.dx + (edge.z - face.a[1]) * face.dz;
-          for (const shift of [0, -.20, .20, -.40, .40]) {
-            const t = Math.max(width / 2 + .03, Math.min(face.length - width / 2 - .03, projected + shift));
-            const x = face.a[0] + face.dx * t, z = face.a[1] + face.dz * t;
-            const along = (x - edge.x) * edge.dx + (z - edge.z) * edge.dz;
-            const normal = (x - edge.x) * nx + (z - edge.z) * nz;
-            if (normal < .08 || normal > .70 || Math.abs(along) < edge.length / 2 - .06
-              || Math.abs(along) > edge.length / 2 + .65) continue;
-            if (occupied.some(item => Math.hypot(x - item.x, z - item.z) < (width + item.width) / 2 + .04)) continue;
-            if (![-.5, 0, .5].every(part => {
-              const px = x + face.dx * width * part, pz = z + face.dz * width * part;
-              return solid.some(p => inPolygon(p, px - fx * .008, pz - fz * .008))
-                && clear.clear(px + fx * .06, pz + fz * .06, .018);
-            })) continue;
-            if (![.50, .75].some(distance => {
-              const px = x + fx * distance, pz = z + fz * distance;
-              return (px - edge.x) * nx + (pz - edge.z) * nz > .10 && clear.clear(px, pz, .18);
-            })) continue;
-            candidates.push({ x, z, y, width, scale, yaw: Math.atan2(fx, fz), score: Math.hypot(x - edge.x, z - edge.z) + (1 - scale) * 3 });
-          }
-        }
-      }
-    }
     const p = candidates.sort((a, b) => a.score - b.score)[0];
     if (!p) {
       record.reason = reviewed?.reason || '门旁实墙、相邻设施或横拉门停靠区无法容纳最小 24 × 38.4 厘米牌体';
@@ -116,8 +124,8 @@ export function roomPlaqueMounts(group, floor) {
     record.status = 'wall';
     const plate = roomWallPlaque(title, { icons, scale: p.scale });
     plate.position.set(p.x, p.y, p.z); plate.rotation.y = p.yaw;
-    Object.assign(plate.userData.roomWallPlaque, { at: record.at, outward });
-    Object.assign(record, { position: [p.x, p.y, p.z], scale: p.scale });
+    Object.assign(plate.userData.roomWallPlaque, { at: record.at, outward, mount: p.mount || 'wall', glass: p.glass });
+    Object.assign(record, { position: [p.x, p.y, p.z], scale: p.scale, mount: p.mount || 'wall' });
     occupied.push(p); group.add(plate); return plate;
   }
 
