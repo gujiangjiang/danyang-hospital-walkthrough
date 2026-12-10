@@ -666,10 +666,15 @@ try {
       });
       for(const screen of screens){
         const blade=blades.get(screen.userData.queueDisplay.department);
-        assert(blade,'Missing side-facing department plaque beside '+screen.userData.queueDisplay.department+' queue display');
-        const verticalGap=blade.position.y-blade.userData.sign.height/2
-          -(screen.position.y+screen.userData.queueDisplay.height/2);
-        assert(verticalGap>=.10,'Department plaque must clear the queue display by at least 100 mm: '+screen.userData.queueDisplay.department);
+        if(blade){
+          const verticalGap=blade.position.y-blade.userData.sign.height/2
+            -(screen.position.y+screen.userData.queueDisplay.height/2);
+          assert(verticalGap>=.10,'Department plaque must clear the queue display by at least 100 mm: '+screen.userData.queueDisplay.department);
+        }else{
+          const name=screen.userData.queueDisplay.department;
+          const plaques=[];b.group.traverse(o=>{if(o.userData.roomWallPlaque&&o.userData.sign.title.startsWith(name))plaques.push(o)});
+          assert(plaques.length===1,'Missing wall plaque beside '+name+' queue display');
+        }
         departmentDisplays++;
       }
       boards+=signs.length;
@@ -685,7 +690,7 @@ try {
       for(let i=0;i<30;i++)d.update(.05,observer,'auto');assert(d.open>.99,'Auto door failed');doors++;
     }
     assert(fixtures===38,'Wrong restroom fixture count: includes the reviewed EICU washbasin');
-    assert(departmentDisplays===13,'All 13 department queue displays must retain a separated side plaque');
+    assert(departmentDisplays===13,'All 13 department queue displays must retain a separated room plaque');
     const routes=h.built.flatMap(b=>b.group.children.flatMap(c=>c.userData.floorWayfinding||[]));
     assert(routes.length===57&&routes.filter(r=>r.kind==='overview').length===12,'Missing entrance overviews or corridor arrow stickers');
     const pharmacy={desks:[],computers:[],fixtures:[],windows:[]};

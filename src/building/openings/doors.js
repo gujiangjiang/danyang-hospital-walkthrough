@@ -21,6 +21,7 @@ import { buildDoorLeaves } from '../../models/doors/door-leaves.js';
 import { cladOpening, openingFootprint } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
 import { enclosureFaces, drawSides } from '../structure/wall-faces.js';
+import { isConsultingRoom } from '../../spaces/wayfinding/room-plaque-mounts.js';
 
 export function* doors(group, moving, floor, collision, signs, recesses, incremental) {
   const live = [], controls = [];
@@ -173,23 +174,31 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
 
     const leaves = buildDoorLeaves(node, item, design, { depth, frame, high, jambFace, medicalSize, outward, side, sliding, width });
 
+    let departmentEntrance = false;
+    if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
+      && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
+      if (signs.department(edge, outward, nearest.name, item.medicalSlide, isConsultingRoom(nearest))) {
+        departments.add(nearest); departmentEntrance = true;
+      }
+    }
+
     if (restroom) {
       const title = restroom.name;
-      const plate = signs.header(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
+      const plate = signs.roomName(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
         title, '', { kind: 'room', theme: 'clinical', icons: restroom.icons });
       if (plate) plate.name = `${restroom.id} · ${title}`;
     }
     if (doorSign) {
-      // Sliding doors have status screens in their tracks. Mount the room
-      // name above the housing, matching the blue headers on the swing doors.
-      const plate = signs.header(edge, high + (item.medicalSlide ? .47 : .20), outward,
-        Math.min(width - .075, 1.07), .205, doorSign.title, '', { kind: 'room', theme: 'clinical' });
+      // Keep the original header height as the fallback if neither door-side
+      // masonry nor an adjacent wall return can carry a room plaque.
+      const plate = signs.roomName(edge, high + (item.medicalSlide ? .47 : .20), outward,
+        Math.min(width - .075, 1.07), .205, doorSign.title, '', { kind: 'room', theme: 'clinical', sliding: item.medicalSlide });
       if (!plate) throw new Error(`手术区门牌无可用净空：${doorSign.title}`);
       plate.name = `${doorSign.title} · 入口门牌`;
       plate.userData.surgicalDoorSign = { at: [edge.x, edge.z], outward, title: doorSign.title };
     }
     for (const { room, outward } of wardSupportHeaders ?? []) {
-      const plate = signs.header(edge, high + .20, outward, Math.min(width - .075, 1.07), .205, room.name, '',
+      const plate = signs.roomName(edge, high + .20, outward, Math.min(width - .075, 1.07), .205, room.name, '',
         { kind: 'room', theme: 'clinical' });
       if (!plate) throw new Error('病区配套门牌无可用净空：' + room.name);
       plate.name = `${room.name} · 病区配套门牌`;
@@ -197,15 +206,16 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       assigned.add(room);
     }
     if (!doorSign && !restroom && !lavageDoor?.internal && nearest && !nearest.noDoorSign && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
-      && !['or', 'dsa', 'shielded'].includes(design.kind)
+      && (!['or', 'dsa', 'shielded'].includes(design.kind) || departmentEntrance && ['ct', 'dr'].includes(nearest.kind))
       && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
       const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : roomTitle;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
       // The three infusion rooms have glass transoms. Fasten their room
       // plates to the fixed crossbar rather than floating in front of glass.
       const infusionEntry = floor.id === 2 && ['治疗室', '大型输液库', '注射室'].includes(item.room);
-      const plate = signs.header(edge, high + (infusionEntry ? jambFace / 2 : .20), outward, size, .205, name, '',
-        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical' });
+      const plate = (isConsultingRoom(nearest) ? signs.header.bind(signs) : signs.roomName.bind(signs))(
+        edge, high + (infusionEntry ? jambFace / 2 : .20), outward, size, .205, name, '',
+        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical', sliding: item.medicalSlide });
       if (plate) {
         if (wardEntrance) {
           plate.name = `${name} · 病房入口门牌`;
@@ -224,10 +234,6 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       }
       if (suiteEntrance && !plate) throw new Error('二层配套用房门牌无可用净空：' + name);
       if (wardEntrance && !plate) throw new Error('普通病房门牌无可用净空：' + name);
-    }
-    if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
-      && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
-      if (signs.department(edge, outward, nearest.name, item.medicalSlide)) departments.add(nearest);
     }
     if (!doorSign && nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
       && !['ct', 'dr', 'or'].includes(nearest.kind)) {

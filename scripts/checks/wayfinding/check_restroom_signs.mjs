@@ -32,7 +32,9 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       for (const [kind, name] of [['headers', room.name]]) {
         const mounted = signs.filter(o => o.name === `${room.id} · ${name}`
           && Math.hypot(o.getWorldPosition(new THREE.Vector3()).x - x,
-            o.getWorldPosition(new THREE.Vector3()).z - z) < .65);
+            o.getWorldPosition(new THREE.Vector3()).z - z) < 1.85
+          && (o.userData.roomWallPlaque?.at || o.userData.roomPlaqueException?.at || [x, z])
+            .every((value, i) => Math.abs(value - [x, z][i]) < .035));
         assert(mounted.length === 1, '卫生间入口缺少或重复标牌：' + room.id + ' / ' + kind);
         const plate = mounted[0], normal = plate.getWorldDirection(new THREE.Vector3());
         assert((x - room.anchor[0]) * normal.x + (z - room.anchor[1]) * normal.z > 0,

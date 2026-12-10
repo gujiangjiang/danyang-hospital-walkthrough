@@ -4,6 +4,7 @@
 
 - [房间与功能区目录](room-directory-review.md)：地图分组、观察点和定位结果。
 - [吊牌分类与配色](wayfinding.md)：楼层牌、目的地牌、导向牌及安装位置的维护入口。
+- [非诊室双层贴墙门牌](room-wall-plaques-review.md)：实体板尺寸、诊室保留范围、逐门覆盖及安装例外。
 - [地面导引](floor-guides-review.md)：各楼层地贴、路线和总览牌。
 - [消防疏散图与设施](fire-safety-cad-review.md)：原图依据、出口牌、路线箭头、消火栓和安装净空。
 - [EICU地面引导路线](eicu-route-review.md)：三楼西侧EICU路线记录。

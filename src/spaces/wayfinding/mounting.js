@@ -10,6 +10,7 @@ import { medicalDoorDimensions } from '../../building/openings/medical-door-fito
 import { emergencyExitSign } from '../../models/signage/emergency-exit-sign.js';
 import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensions.js';
 import { emergencyRouteMounts } from './emergency-route-mounts.js';
+import { roomPlaqueMounts } from './room-plaque-mounts.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -19,6 +20,7 @@ const WALL_SIGN_OFFSET = .038;
 // height, but a sign should never add an obstacle to the walking collision map.
 export function wayfinding(group, floor, decks) {
   let lowRouteMount;
+  let roomPlaques;
   const lowRouteObstacles = [];
   const clearance = new CollisionMap([...floor.slab, ...decks]);
   const cabinetClearance = new CollisionMap([...floor.slab, ...decks]);
@@ -246,7 +248,22 @@ export function wayfinding(group, floor, decks) {
       }
       return null;
     },
-    department(edge, outward, name, sliding) {
+    roomName(edge, y, outward, width, height, title, sub, options = {}) {
+      roomPlaques ??= roomPlaqueMounts(group, floor);
+      const plate = roomPlaques.mount(edge, outward, title, options);
+      if (plate) {
+        const nx = Math.sin(plate.rotation.y), nz = Math.cos(plate.rotation.y);
+        reserve(plate.position.x + nx * WALL_SIGN_OFFSET, plate.position.z + nz * WALL_SIGN_OFFSET,
+          plate.rotation.y, plate.userData.sign.width);
+        return plate;
+      }
+      const exception = group.userData.roomPlaqueAudit.at(-1);
+      if (exception.existingGuide) return null;
+      const fallback = this.header(edge, y, outward, width, height, title, sub, options);
+      if (fallback) fallback.userData.roomPlaqueException = exception;
+      return fallback;
+    },
+    department(edge, outward, name, sliding, consulting = true) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
       const size = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
@@ -265,16 +282,20 @@ export function wayfinding(group, floor, decks) {
             && tangent * sliding.direction < edge.length / 2 + parkingEnd + .34) continue;
           // Keep the lower edge at the original height above the queue screen.
           const bottom = Math.min(2.21, floor.ceiling - .90);
-          const blade = mountRoomSideSign(p, bottom + ROOM_SIDE_SIGN.height / 2, name);
-          if (!blade) continue;
-          blade.name = `${name} · 双面侧向科室牌`;
-          blade.userData.departmentBlade = name;
+          const blade = consulting ? mountRoomSideSign(p, bottom + ROOM_SIDE_SIGN.height / 2, name) : null;
+          if (consulting && !blade) continue;
+          if (blade) {
+            blade.name = `${name} · 双面侧向科室牌`;
+            blade.userData.departmentBlade = name;
+          }
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
           screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };
           screen.position.set(p.x, 1.44, p.z);
           screen.rotation.y = p.yaw;
           group.add(screen);
+          roomPlaques ??= roomPlaqueMounts(group, floor);
+          roomPlaques.reserve(p.x, p.z, .70);
           return { screen, blade };
         }
       }

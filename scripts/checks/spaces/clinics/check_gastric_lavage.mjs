@@ -14,7 +14,7 @@ export async function checkGastricLavage(h, THREE) {
   b.group.traverse(o => {
     if (o.userData.gastricLavageEntrance) signs.push(o);
     if (o.userData.gastricLavage) furniture.set(o.userData.gastricLavage, o);
-    if (o.userData.sign?.kind === 'room') {
+    if (['room', 'wall-room'].includes(o.userData.sign?.kind)) {
       const pos = o.getWorldPosition(new THREE.Vector3());
       assert(Math.abs(pos.x - connection[0]) > .02 || Math.abs(pos.z - connection[1]) > .37,
         '内连门不得安装房间门牌');
@@ -25,7 +25,8 @@ export async function checkGastricLavage(h, THREE) {
   for (const [x, z] of publicEntries) {
     const plate = signs.find(s => Math.hypot(s.userData.gastricLavageEntrance.at[0] - x,
       s.userData.gastricLavageEntrance.at[1] - z) < .005);
-    assert(plate && plate.userData.sign.title === '洗胃室' && plate.userData.sign.width === .92,
+    assert(plate && plate.userData.sign.title === '洗胃室' && plate.userData.roomWallPlaque
+      && Math.abs(plate.userData.sign.width - .30) < .001,
       '两处门牌必须同名同尺寸');
     const front = plate.getWorldDirection(new THREE.Vector3());
     const approach = plate.getWorldPosition(new THREE.Vector3()).addScaledVector(front, .65);

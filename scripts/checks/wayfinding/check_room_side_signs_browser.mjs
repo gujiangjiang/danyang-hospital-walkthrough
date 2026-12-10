@@ -10,8 +10,8 @@ const check = `(async () => {
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const titles = [
-    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科', '超声科', '心电图室', 'CT', 'DR'],
-    ['急诊儿科', '急诊检验'],
+    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科'],
+    ['急诊儿科'],
   ];
   const result = { signs: 0, doorStates: 0, readableFaces: 0 };
   for (const world of h.built.slice(0, 2)) {

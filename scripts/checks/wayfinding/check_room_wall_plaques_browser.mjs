@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { browserSession } from '../shared/browser-session.mjs';
+
+const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
+const check = `(async () => {
+  const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
+  const { ROOM_PLAQUE_EXCEPTIONS } = await import('/src/spaces/wayfinding/room-plaque-layouts.js');
+  const { checkRestroomSigns } = await import('/scripts/checks/wayfinding/check_restroom_signs.mjs');
+  const { RESTROOMS, restroomAtDoor } = await import('/src/spaces/restrooms/public-layouts.js');
+  const result = { plaques: 0, compact: 0, supported: 0, readable: 0, solidLayers: 0, doorStates: 0, requests: [], triangles: [], exceptions: [], issues: [] };
+  for (const world of h.built.slice(0, 3)) {
+    const { floor } = world, view = floor.views[0];
+    await h.go(floor.id, view.x, view.z, view.lookX, view.lookZ);
+    if (h.stream) await h.stream.prepare(floor.id, { x: view.x, z: view.z }, { overview: true });
+    const { group, doors, collision } = world;
+    for (const d of doors) { d.hold = 0; d.update(2, null, 'manual'); }
+    h.scene.updateMatrixWorld(true);
+    const meshes = [], plaques = [];
+    group.traverse(o => {
+      if (o.userData.roomWallPlaque) plaques.push(o);
+      if (o.userData.departmentBlade) result.triangles.push({ floor: floor.id, title: o.userData.departmentBlade });
+      if (o.userData.roomPlaqueAudit) {
+        result.requests.push(...o.userData.roomPlaqueAudit.map(a => ({ floor: floor.id, ...a })));
+        result.exceptions.push(...o.userData.roomPlaqueAudit.filter(a => a.status === 'exception').map(a => ({ floor: floor.id, ...a })));
+      }
+      if (o.isMesh) meshes.push(o);
+    });
+    const bounds = new Map(meshes.map(o => [o, new T.Box3().setFromObject(o)]));
+    const moving = (world.detailRoot ?? group).children[1];
+    for (const plate of plaques) {
+      const info = plate.userData.sign, shape = plate.userData.roomWallPlaque;
+      const point = (x, y, z) => plate.localToWorld(new T.Vector3(x, y, z));
+      const normal = plate.getWorldDirection(new T.Vector3()), center = point(0, 0, 0);
+      const box = new T.Box3().setFromCenterAndSize(center, new T.Vector3(3.2, .8, 3.2));
+      const near = meshes.filter(o => bounds.get(o).intersectsBox(box));
+      const ray = (from, to, items = near) => {
+        const direction = to.clone().sub(from), distance = direction.length();
+        return new T.Raycaster(from, direction.normalize(), 0, distance + .0002).intersectObjects(items, false)[0];
+      };
+      const label = floor.id + 'F / ' + info.title + ' / ' + shape.at.join(',');
+      const issue = (kind, detail) => result.issues.push({ label, kind, detail });
+      for (const [layer, x, bottom, z] of [['back', 0, -.24, .006], ['front', -.10, -.198, .018]]) {
+        const hit = ray(point(x * shape.scale, (bottom - .012) * shape.scale, z), point(x * shape.scale, (bottom + .003) * shape.scale, z));
+        if (hit?.object.material.userData.roomPlaqueLayer !== layer) issue('solid-layer', layer);
+        else result.solidLayers++;
+      }
+      // Sample the rounded blue backing and the printed ivory polygon, away
+      // from the deliberately exposed diagonal corner.
+      const samples = [-.10, 0, .10].flatMap(x => [-.13, 0, .13].map(y => [x * shape.scale, y * shape.scale]));
+      let supported = true;
+      for (const [x, y] of samples) {
+        const hit = ray(point(x, y, .04), point(x, y, -.025), near.filter(o => !o.material.userData.roomPlaquePart));
+        if (!hit || Math.abs(hit.distance - .04) > .009) { supported = false; issue('support', [x, y, hit?.distance, hit?.object.name]); break; }
+      }
+      if (supported) result.supported++;
+      let readable = true;
+      for (const [x, y] of samples.filter(([x, y]) => !(x > 0 && y < -.01))) {
+        const target = point(x, y, .0218), hit = ray(target.clone().addScaledVector(normal, .12), target);
+        if (hit?.object.name !== '门牌印刷') { readable = false; issue('front', [x, y, hit?.object.name, hit?.distance]); break; }
+      }
+      let approach = false;
+      for (const distance of [1.2, .9, .65]) for (const side of [0, -.35, .35]) {
+        const eye = point(side, 1.67 - plate.position.y, distance);
+        if (!collision.clear(eye.x, eye.z, .16)) continue;
+        if (samples.filter(([x, y]) => !(x > 0 && y < -.01)).every(([x, y]) => {
+          const target = point(x, y, .0218); return ray(eye, target)?.object.name === '门牌印刷';
+        })) { approach = true; break; }
+      }
+      if (!approach) issue('approach', plate.position.toArray());
+      if (readable && approach) result.readable++;
+      const nearby = doors.filter(d => Math.hypot(d.x - center.x, d.z - center.z) < 2.8);
+      for (const advance of [0, .20, .60]) {
+        if (advance) for (const d of nearby) { d.activate(); d.update(advance, null, 'manual'); }
+        h.scene.updateMatrixWorld(true);
+        let collisionHit;
+        for (const [x, y] of samples) {
+          const hit = new T.Raycaster(point(x, y, .022), normal.clone().negate(), 0, .022).intersectObject(moving, true)[0];
+          if (hit) { collisionHit = [advance, hit.object.name, hit.distance]; break; }
+        }
+        if (collisionHit) issue('door-contact', collisionHit);
+        result.doorStates++;
+      }
+      for (const d of nearby) { d.hold = 0; d.update(2, null, 'manual'); }
+      result.plaques++; if (shape.scale < 1) result.compact++;
+    }
+    for (const request of result.requests.filter(a => a.floor === floor.id)) {
+      if (request.existingGuide) {
+        let guide = false;
+        group.traverse(o => { if (o.userData.areaGate?.id === request.existingGuide) guide = true; });
+        if (!guide) result.issues.push({ request, kind: 'missing-area-guide' });
+        continue;
+      }
+      const installed = [];
+      group.traverse(o => {
+        const info = o.userData.roomWallPlaque || o.userData.roomPlaqueException;
+        if (info?.at && info.at.every((value, i) => Math.abs(value - request.at[i]) < .001)
+          && o.userData.sign?.title === request.title && info.outward === request.outward) installed.push(o);
+      });
+      if (installed.length !== 1) result.issues.push({ request, kind: 'missing-or-duplicate', count: installed.length });
+      if (request.status === 'exception' && !ROOM_PLAQUE_EXCEPTIONS[floor.id]?.some(spec => spec.at.every((v, i) => Math.abs(v - request.at[i]) < .015)))
+        result.issues.push({ request, kind: 'unreviewed-exception' });
+    }
+    if (!h.stream) continue;
+    // Signs belong to the structural shell and must survive a later visit.
+    const count = plaques.length;
+    h.stream.releaseShell(world);
+    await h.go(floor.id, view.x, view.z, view.lookX, view.lookZ);
+    let rebuilt = 0; world.group.traverse(o => { if (o.userData.roomWallPlaque) rebuilt++; });
+    if (rebuilt !== count) result.issues.push({ floor: floor.id, kind: 'rebuild', expected: count, actual: rebuilt });
+  }
+  if (!h.stream) result.restrooms = checkRestroomSigns(h, T, RESTROOMS, restroomAtDoor);
+  return result;
+})()`;
+
+const results = [];
+for (const mobile of process.env.PLAQUE_QUICK ? [false] : [false, true]) {
+  const browser = await browserSession({ mobile });
+  try {
+    for (const streaming of process.env.PLAQUE_QUICK ? [false] : [false, true]) {
+      await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
+      const result = await browser.evaluate(check);
+      results.push({ mobile, streaming, ...result });
+    }
+    assert.deepEqual(browser.errors, []);
+  } finally { await browser.close(); }
+}
+const output = process.env.TEST_ARTIFACTS || path.join(os.tmpdir(), 'opencode');
+fs.writeFileSync(path.join(output, 'room-wall-plaques.json'), JSON.stringify(results, null, 2));
+console.log(JSON.stringify(results.map(({ requests, exceptions, triangles, ...result }) =>
+  ({ ...result, requests: requests.length, exceptions: exceptions.length, triangles: triangles.length }))));
+if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
+  assert.deepEqual(result.issues, [], '双层门牌存在承托、视线或门扇净空问题');
+  assert.equal(result.triangles.length, 8, '诊室三角牌覆盖变化');
+  assert.equal(result.requests.length, 189, '非诊室门牌清单覆盖变化');
+  assert.equal(result.plaques, 177, '双层墙牌数量变化');
+  assert.equal(result.exceptions.length, 12, '门牌例外清单变化');
+}

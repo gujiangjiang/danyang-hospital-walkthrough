@@ -331,11 +331,12 @@ export async function checkWardSupportSigns(h) {
     assert(plate, '缺少配套间门牌：' + title);
     const face = new T.Vector3(0, 0, 1).transformDirection(plate.matrixWorld);
     const center = plate.getWorldPosition(new T.Vector3());
-    assert(face.x * nx + face.z * nz > .999 && (center.x - x) * nx + (center.z - z) * nz > .10,
+    assert(face.x * nx + face.z * nz > .999 && (center.x - x) * nx + (center.z - z) * nz > .075,
       '门牌未朝向进入对应房间的一侧：' + title);
     const eye = new T.Vector3(x + nx * 1.10, world.floor.y + 1.62, z + nz * 1.10);
     for (const fraction of [-.32, 0, .32]) {
-      const target = plate.localToWorld(new T.Vector3(plate.userData.sign.width * fraction, 0, .021));
+      const target = plate.localToWorld(new T.Vector3(plate.userData.sign.width * fraction, 0,
+        plate.userData.roomWallPlaque ? .0218 : .021));
       const offset = target.clone().sub(eye);
       const ray = new T.Raycaster(eye, offset.clone().normalize(), 0, offset.length() + .01);
       // Static meshes are batched; check the hit against the printed face.
