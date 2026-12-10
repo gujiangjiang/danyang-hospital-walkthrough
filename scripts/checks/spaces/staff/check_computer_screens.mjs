@@ -41,6 +41,9 @@ export function checkComputerScreens(h, THREE) {
       }
       const rear = cast([0, .32, -.048], [0, .32, .02]);
       assert(rear.material.map !== picture.material.map, '后壳不应显示屏幕贴图');
+      assert(picture.z - rear.z <= .015, '显示器上半部的屏体应采用薄型结构');
+      const lower = cast([.16, .207, -.048], [.16, .207, .02]);
+      assert(picture.z - lower.z <= .027, '后壳只在下缘局部加厚');
       computers++;
     });
     if (!computers) throw new Error(`${floor.id}F 无台式电脑可供检查`);

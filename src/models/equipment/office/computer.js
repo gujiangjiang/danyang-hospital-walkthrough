@@ -11,7 +11,7 @@ export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
   if (modality) g.name = `${modality} 影像控制电脑`;
   const m = scrMat(pharmacy ? pharmacyTexture() : modality ? imagingTexture(modality) : emrTexture(), 0.8);
   const panelWidth = .52, panelHeight = .32, panelY = .32;
-  const bezel = .015, rearZ = -.0355, frontZ = .015;
+  const bezel = .015, rearZ = .001, frontZ = .015;
   const panelZ = frontZ - .0025, backplateZ = panelZ - .001;
   const caseWidth = panelWidth + 2 * bezel, caseHeight = panelHeight + 2 * bezel;
   // Keep the replaceable image on one front surface, seated inside the bezel.
@@ -22,9 +22,14 @@ export function computer({ scale = 1, modality = '', pharmacy = false } = {}) {
     put(g, box(bezel, caseHeight, rimDepth, MAT.plasticDark), side * (panelWidth + bezel) / 2, panelY, rimZ);
     put(g, box(panelWidth, bezel, rimDepth, MAT.plasticDark), 0, panelY + side * (panelHeight + bezel) / 2, rimZ);
   }
-  const neck = box(0.05, 0.16, 0.05, MAT.plasticDark);
-  put(g, neck, 0, 0.12, -0.04);
-  put(g, box(0.26, 0.02, 0.16, MAT.plasticDark), 0, 0.04, -0.02);
+  // Only the lower rear housing projects beyond the thin display panel.
+  put(g, cushion(.394, .132, .015, .005, MAT.plasticDark), 0, .219, -.0055);
+  put(g, cushion(.068, .065, .013, .004, MAT.black), 0, .201, -.011);
+  put(g, cushion(.046, .198, .025, .007, MAT.plasticDark), 0, .111, -.026);
+  put(g, cushion(.26, .014, .16, .006, MAT.plasticDark), 0, .007, -.02);
+  for (const x of [-.149, -.131, -.113, -.095, .095, .113, .131, .149])
+    put(g, box(.011, .002, .0008, MAT.black), x, .255, -.013);
+  put(g, box(.004, .0018, .0008, MAT.ledBlue), .219, .154, frontZ);
   const part = (name, role, build, x, y, z) => {
     const item = new THREE.Group(); item.name = name;
     item.userData.computerPeripheral = role; build(item);

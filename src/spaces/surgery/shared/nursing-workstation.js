@@ -21,7 +21,7 @@ export function nursingWorkstation(group, { width, low, high, depth }) {
   // stay on the lower worktop; neither screen nor casing is stretched.
   for (const child of [...pc.children]) if (!child.userData.computerPeripheral) monitor.add(child);
   pc.add(monitor); monitor.scale.setScalar(1.4);
-  monitor.position.set(0, upper - bottom - .03 * 1.4, -.125);
+  monitor.position.set(0, upper - bottom, -.125);
   const positions = { host: [-.43, 0, -.14], keyboard: [-.12, 0, -.08],
     mousepad: [.31, 0, -.08], mouse: [.31, .004, -.08] };
   for (const child of pc.children) {

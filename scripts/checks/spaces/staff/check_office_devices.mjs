@@ -13,7 +13,7 @@ export function checkOfficeDevices(h, THREE, inPolygon) {
   const phoneLocations = {
     1: [...clinicWorkstations, 'station-resuscitation', 'cashier-main', 'counter-预检分诊-1', 'counter-导医',
       'imaging-reading-west', 'imaging-reading-east', 'ct-dr-window-report'],
-    2: ['pediatrics-west', 'station-infusion', 'counter-采样-1', 'counter-护士站-1',
+    2: ['pediatrics-west', 'station-infusion', 'counter-采样-1', '恢复区护士站',
       'office-lab-office-north-1', 'office-lab-office-south-1'],
     3: ['station-ward', 'station-eicu', 'office-director-1', 'office-physicians-1', 'office-eicu-office-1'],
   };
