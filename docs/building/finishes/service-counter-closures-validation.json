@@ -1,0 +1,366 @@
+{
+  "version": "1.46.2",
+  "scope": "C2815收费台柜两端、低位侧封及高低台交界；排查全部5处收费、取药与采血服务窗",
+  "sources": [
+    "建筑14 C2815 标注2800毫米窗洞",
+    "既有高低台装修预览参数"
+  ],
+  "baseline": [
+    {
+      "mobile": false,
+      "streaming": false,
+      "counters": [
+        {
+          "floor": 1,
+          "type": "cashier",
+          "at": [
+            16.700499999999998,
+            35.399
+          ],
+          "samples": 1055,
+          "recess": [
+            {
+              "along": -0.7007500000000002,
+              "normal": -0.14499838256836028,
+              "expected": -0.145
+            },
+            {
+              "along": 0.7007500000000002,
+              "normal": 0.09800164794921784,
+              "expected": 0.098
+            }
+          ],
+          "issues": [
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3985000000000005,
+              "y": 0.02
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3985000000000005,
+              "y": 0.09
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3985000000000005,
+              "y": 0.16
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3985000000000005,
+              "y": 0.35
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3985000000000005,
+              "y": 0.65
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3834623655913985,
+              "y": 0.02
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3834623655913985,
+              "y": 0.09
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3834623655913985,
+              "y": 0.16
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3834623655913985,
+              "y": 0.35
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": -1.3834623655913985,
+              "y": 0.65
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.383462365591398,
+              "y": 0.02
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.383462365591398,
+              "y": 0.09
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.383462365591398,
+              "y": 0.16
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.383462365591398,
+              "y": 0.35
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.383462365591398,
+              "y": 0.65
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.3985000000000005,
+              "y": 0.02
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.3985000000000005,
+              "y": 0.09
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.3985000000000005,
+              "y": 0.16
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.3985000000000005,
+              "y": 0.35
+            },
+            {
+              "kind": "counter-through-gap",
+              "along": 1.3985000000000005,
+              "y": 0.65
+            }
+          ]
+        },
+        {
+          "floor": 1,
+          "type": "pharmacy",
+          "at": [
+            6.001,
+            6.8895
+          ],
+          "samples": 855,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 1,
+          "at": [
+            20.051,
+            -0.29400000000000004
+          ],
+          "samples": 610,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 2,
+          "at": [
+            20.051,
+            1.8425
+          ],
+          "samples": 600,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 3,
+          "at": [
+            20.051,
+            3.2675
+          ],
+          "samples": 595,
+          "recess": [],
+          "issues": []
+        }
+      ],
+      "runtimeErrors": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "mobile": false,
+      "streaming": false,
+      "counters": [
+        {
+          "floor": 1,
+          "type": "cashier",
+          "at": [
+            16.700499999999998,
+            35.399
+          ],
+          "samples": 1055,
+          "recess": [
+            {
+              "along": -0.7007500000000002,
+              "normal": -0.14499838256836028,
+              "expected": -0.145
+            },
+            {
+              "along": 0.7007500000000002,
+              "normal": 0.09800164794921784,
+              "expected": 0.098
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 1,
+          "type": "pharmacy",
+          "at": [
+            6.001,
+            6.8895
+          ],
+          "samples": 855,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 1,
+          "at": [
+            20.051,
+            -0.29400000000000004
+          ],
+          "samples": 610,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 2,
+          "at": [
+            20.051,
+            1.8425
+          ],
+          "samples": 600,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 3,
+          "at": [
+            20.051,
+            3.2675
+          ],
+          "samples": 595,
+          "recess": [],
+          "issues": []
+        }
+      ],
+      "runtimeErrors": 0
+    },
+    {
+      "mobile": true,
+      "streaming": true,
+      "counters": [
+        {
+          "floor": 1,
+          "type": "cashier",
+          "at": [
+            16.700499999999998,
+            35.399
+          ],
+          "samples": 1055,
+          "recess": [
+            {
+              "along": -0.7007500000000002,
+              "normal": -0.14499838256836028,
+              "expected": -0.145
+            },
+            {
+              "along": 0.7007500000000002,
+              "normal": 0.09800164794921784,
+              "expected": 0.098
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 1,
+          "type": "pharmacy",
+          "at": [
+            6.001,
+            6.8895
+          ],
+          "samples": 855,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 1,
+          "at": [
+            20.051,
+            -0.29400000000000004
+          ],
+          "samples": 610,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 2,
+          "at": [
+            20.051,
+            1.8425
+          ],
+          "samples": 600,
+          "recess": [],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "type": "sampling",
+          "number": 3,
+          "at": [
+            20.051,
+            3.2675
+          ],
+          "samples": 595,
+          "recess": [],
+          "issues": []
+        }
+      ],
+      "runtimeErrors": 0
+    }
+  ],
+  "floorFinish": {
+    "floor": 1,
+    "regions": 26,
+    "edgeSamples": 3020,
+    "interiorSamples": 1192,
+    "counterApronSamples": 30,
+    "missingSamples": 0,
+    "conflictingSamples": 0
+  },
+  "offline": {
+    "version": "1.46.2",
+    "offline": true,
+    "debug": "undefined",
+    "reached": [
+      {
+        "name": "挂号收费窗口",
+        "floor": "1F"
+      }
+    ],
+    "runtimeErrors": 0
+  },
+  "release": {
+    "version": "1.46.2",
+    "sha256": "5f949ee2a48eaf855b0706358e7eac1beec569f29f3c2f11859a986c505e92ce"
+  }
+}

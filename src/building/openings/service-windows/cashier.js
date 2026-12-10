@@ -39,9 +39,19 @@ export function buildCashierWindow(group, floor, window, collision) {
     const glassBottom = sill + .18;
     const glassTop = head - .037;
     const plank = (bay - slot) / 2;
-    block(g, finish.panel, x, sill / 2, recess, bay - .05, sill, baseDepth);
-    block(g, finish.skirting, x, .062, recess + baseDepth / 2, bay - .09, .124, .025);
-    block(g, MAT.corian, x, sill - .024, -.065, bay - .006, .050, .70);
+    // C2815 is one closed sill below the fitted worktops. Extend the cabinet
+    // and skirting to their actual jambs, with a 1 mm join at each end.
+    const face = recess + baseDepth / 2;
+    block(g, finish.panel, x, sill / 2, recess, bay + .002, sill, baseDepth);
+    block(g, finish.skirting, x, .062, face, bay + .002, .124, .025);
+    block(g, MAT.corian, x, sill - .024, -.065, bay + .002, .050, .70);
+    if (face < wallFace) {
+      // Close the low bay's outer cheek back to the wall reveal while keeping
+      // its recessed centre free for wheelchair knees.
+      const end = x + side * (bay / 2 - .012), front = wallFace + .001;
+      block(g, finish.panel, end, sill / 2, (face + front) / 2, .026, sill, front - face + .002);
+      block(g, finish.skirting, end, .062, (face + front) / 2, .028, .124, front - face + .002);
+    }
     block(g, finish.teal, x, sill - .071, .257, bay - .08, .026, .021);
     block(g, MAT.steel, x, sill + .006, .136, slot + .05, .018, .24);
 
