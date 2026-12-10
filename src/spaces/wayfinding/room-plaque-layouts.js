@@ -27,6 +27,6 @@ export function roomPlaqueException(floor, edge) {
 // screen together along the east wall, beyond the gateway's lower corner.
 export function departmentMountLayout(floor, edge) {
   if (floor.id === 2 && Math.hypot(edge.x - 46.9985, edge.z - 5.499) < .02)
-    return { jambGaps: [1.36, 1.68, 1.04] };
+    return { jambGaps: [1.36, 1.68, 1.04], maxJambGap: 1.50 };
   return null;
 }

@@ -3,7 +3,7 @@ import { sign } from '../../models/signage/framed-sign.js';
 import { ROOM_SIDE_SIGN, roomSideSign } from '../../models/signage/room-side-sign.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
-import { inPolygon, rectangle, span } from '../../scene/spatial/polygons.js';
+import { distanceToSegmentSq, inPolygon, rectangle, span } from '../../scene/spatial/polygons.js';
 import { queueDisplay } from '../../models/displays/queue-display.js';
 import { fireCabinetMounts } from '../../building/finishes/wall-fixture-mounts.js';
 import { medicalDoorDimensions } from '../../building/openings/medical-door-fitouts.js';
@@ -70,9 +70,30 @@ export function wayfinding(group, floor, decks) {
       for (let i = 0; i < ring.length; i++) {
         const start = ring[i];
         const edge = span(start, ring[(i + 1) % ring.length]);
-        if (edge.length >= .48) faces.push({ start, ...edge });
+        if (edge.length >= .02) faces.push({ start, ...edge });
       }
     }
+  }
+  // A flush column and its adjoining wall form one mounting face. Keeping
+  // their CAD polygons separate must not discard a usable narrow door pier.
+  const departmentFaces = [];
+  for (const source of faces) {
+    let face = { ...source }, merged;
+    do {
+      merged = false;
+      for (const [i, other] of departmentFaces.entries()) {
+        if (face.dx * other.dx + face.dz * other.dz < .99999) continue;
+        const x = other.start[0] - face.start[0], z = other.start[1] - face.start[1];
+        const from = x * face.dx + z * face.dz, to = from + other.length;
+        if (Math.abs(x * face.dz - z * face.dx) > .003 || from > face.length + .004 || to < -.004) continue;
+        const first = Math.min(0, from), last = Math.max(face.length, to);
+        face.start = [face.start[0] + first * face.dx, face.start[1] + first * face.dz];
+        face.length = last - first;
+        face.x = face.start[0] + face.dx * face.length / 2; face.z = face.start[1] + face.dz * face.length / 2;
+        departmentFaces.splice(i, 1); merged = true; break;
+      }
+    } while (merged);
+    departmentFaces.push(face);
   }
 
   // Clearance alone cannot distinguish an aisle from the inside of a DSA,
@@ -161,19 +182,19 @@ export function wayfinding(group, floor, decks) {
 
   // Select the nearest usable face parallel to the intended sign. The rear
   // edge of the board sits just in front of it, with a small mounting gap.
-  function wallPose(x, z, yaw, width, fixedWidth = false, maxDistance = 1.65, aboveCabinets = false) {
+  function wallPose(x, z, yaw, width, fixedWidth = false, maxDistance = 1.65, aboveCabinets = false, margin = .03, surfaces = faces) {
     const tx = Math.cos(yaw);
     const tz = -Math.sin(yaw);
     let best;
-    for (const edge of faces) {
+    for (const edge of surfaces) {
       const align = edge.dx * tx + edge.dz * tz;
       if (Math.abs(align) < .985 || Math.hypot(edge.x - x, edge.z - z) > edge.length / 2 + 1.9) continue;
-      const size = Math.min(width, edge.length - .06);
+      const size = Math.min(width, edge.length - margin * 2);
       if (size < width * (fixedWidth ? .999 : .68)) continue;
       const [sx, sz] = edge.start;
       const projected = (x - sx) * edge.dx + (z - sz) * edge.dz;
       for (const shift of [0, -.40, .40, -.80, .80, -1.20, 1.20]) {
-        const t = Math.max(size / 2 + .03, Math.min(edge.length - size / 2 - .03, projected + shift));
+        const t = Math.max(size / 2 + margin, Math.min(edge.length - size / 2 - margin, projected + shift));
         const px = sx + t * edge.dx - Math.sign(align) * edge.dz * WALL_SIGN_OFFSET;
         const pz = sz + t * edge.dz + Math.sign(align) * edge.dx * WALL_SIGN_OFFSET;
         const heading = edge.yaw + (align < 0 ? Math.PI : 0);
@@ -293,25 +314,46 @@ export function wayfinding(group, floor, decks) {
       const size = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
       const parkingEnd = size ? size.travel + size.overlap : 0;
       const layout = departmentMountLayout(floor, edge);
+      const room = floor.districts.find(room => room.name === name && room.poly);
+      const candidates = [];
       for (const side of sliding ? [-sliding.direction, sliding.direction] : [1, -1]) {
         const parking = sliding && side === sliding.direction ? parkingEnd : 0;
         for (const extra of (layout?.jambGaps || [.40, .72, 1.04]).map(gap => gap + parking)) {
           const along = side * (edge.length / 2 + extra);
           const x = edge.x + edge.dx * along + nx * .15;
           const z = edge.z + edge.dz * along + nz * .15;
-          const p = wallPose(x, z, yaw, .64, true);
+          // The 620 mm screen fits the oral clinic's 648 mm CAD pier with
+          // 14 mm at each end. A blanket 30 mm margin skipped this entire pier.
+          const p = wallPose(x, z, yaw, .62, true, .82, false, .01, departmentFaces);
           if (!p || Math.hypot(p.x - x, p.z - z) > .82) continue;
           const tangent = (p.x - edge.x) * edge.dx + (p.z - edge.z) * edge.dz;
-          if (Math.abs(tangent) < edge.length / 2 + .34) continue;
+          if (Math.abs(tangent) < edge.length / 2 + .32) continue;
           if (sliding && tangent * sliding.direction > 0
             && tangent * sliding.direction < edge.length / 2 + parkingEnd + .34) continue;
+          const jambGap = Math.abs(tangent) - edge.length / 2;
+          if (jambGap > (layout?.maxJambGap ?? 1.0) + parking) continue;
+          const normal = Math.abs((p.x - edge.x) * nx + (p.z - edge.z) * nz);
+          if (room && ![-.25, 0, .25].some(shift => [.30, .60, 1.0].some(depth => inPolygon(room.poly,
+            p.x + edge.dx * shift - nx * (normal + depth), p.z + edge.dz * shift - nz * (normal + depth))))) continue;
+          const ownDistance = Math.hypot(Math.max(0, Math.abs(tangent) - edge.length / 2), normal);
+          if (floor.doors.some(door => {
+            const other = span(door.a, door.b);
+            return Math.hypot(other.x - edge.x, other.z - edge.z) > .02
+              && Math.abs(other.dx * edge.dx + other.dz * edge.dz) > .995
+              && Math.sqrt(distanceToSegmentSq(p.x, p.z, door.a, door.b)) + .02 < ownDistance;
+          })) continue;
+          candidates.push({ ...p, score: Math.hypot(p.x - edge.x, p.z - edge.z) });
+        }
+      }
+      for (const p of candidates.sort((a, b) => a.score - b.score)) {
           const screenY = Math.min(1.50, floor.ceiling - .15 - ROOM_SIDE_SIGN.height - .12 - 1.09 / 2);
           const bottom = screenY + 1.09 / 2 + .12;
           const blade = mountRoomSideSign(p, bottom + ROOM_SIDE_SIGN.height / 2, name);
           if (!blade) continue;
           blade.name = `${name} · 双面侧向科室牌`;
           blade.userData.departmentBlade = name;
-          blade.userData.departmentEntrance = { at: [edge.x, edge.z], outward };
+          blade.userData.departmentEntrance = { at: [edge.x, edge.z], outward,
+            jambGap: Math.abs((p.x - edge.x) * edge.dx + (p.z - edge.z) * edge.dz) - edge.length / 2 };
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
           screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };
@@ -321,7 +363,6 @@ export function wayfinding(group, floor, decks) {
           roomPlaques ??= roomPlaqueMounts(group, floor);
           roomPlaques.reserve(p.x, p.z, .70);
           return { screen, blade };
-        }
       }
       return null;
     },

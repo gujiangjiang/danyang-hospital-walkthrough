@@ -9,7 +9,8 @@ import { NURSE_STATIONS } from '../nursing-stations/layouts.js';
 import { roomPlaqueException } from './room-plaque-layouts.js';
 
 // Public-facing consultation and diagnostic departments share triangular blades.
-export const isOutpatientDepartment = room => ['clinic', 'dental', 'ecg', 'ultrasound', 'ct', 'dr', 'lab'].includes(room?.kind);
+export const isOutpatientDepartment = room => room?.name === '清创室'
+  || ['clinic', 'dental', 'ecg', 'ultrasound', 'ct', 'dr', 'lab'].includes(room?.kind);
 
 export function roomPlaqueMounts(group, floor) {
   const audit = group.userData.roomPlaqueAudit = [];

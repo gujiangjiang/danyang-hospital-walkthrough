@@ -10,10 +10,10 @@ const check = `(async () => {
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const titles = [
-    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科', '超声科', '心电图室', 'CT', 'DR', '取药'],
+    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科', '清创室', '超声科', '心电图室', 'CT', 'DR', '取药'],
     ['急诊儿科', '急诊检验'],
   ];
-  const result = { signs: 0, screens: 0, screenRays: 0, doorStates: 0, readableFaces: 0 };
+  const result = { signs: 0, screens: 0, screenRays: 0, doorStates: 0, readableFaces: 0, entrances: [] };
   for (const world of h.built.slice(0, 2)) {
     const { floor, group, doors, collision } = world;
     const view = floor.views[0];
@@ -28,6 +28,20 @@ const check = `(async () => {
       const screen = group.getObjectByName(title + ' · 竖屏叫号');
       assert(plate?.userData.sign.title === title, '缺少科室或取药三角牌：' + title);
       if (title !== '取药') {
+        const { span, inPolygon, distanceToSegmentSq } = await import('/src/scene/spatial/polygons.js');
+        const entry = plate.userData.departmentEntrance;
+        const door = floor.doors.find(d => Math.hypot((d.a[0] + d.b[0]) / 2 - entry.at[0], (d.a[1] + d.b[1]) / 2 - entry.at[1]) < .015);
+        const edge = span(door.a, door.b), nx = -edge.dz * entry.outward, nz = edge.dx * entry.outward;
+        const room = floor.districts.find(r => r.name === title && r.poly);
+        const p = plate.position, inward = Math.abs((p.x - edge.x) * nx + (p.z - edge.z) * nz);
+        assert(room && [-.25,0,.25].some(shift => [.30,.60,1.0].some(depth => inPolygon(room.poly,
+          p.x+edge.dx*shift-nx*(inward+depth),p.z+edge.dz*shift-nz*(inward+depth)))), '科室牌移到了其他房间墙面：' + title);
+        const own = Math.sqrt(distanceToSegmentSq(p.x, p.z, door.a, door.b));
+        const other = floor.doors.filter(d => d !== door && Math.abs(span(d.a,d.b).dx * edge.dx + span(d.a,d.b).dz * edge.dz) > .995)
+          .map(d => Math.sqrt(distanceToSegmentSq(p.x,p.z,d.a,d.b))).sort((a,b)=>a-b)[0];
+        assert(own <= other + .02, '科室牌更接近另一入口：' + title);
+        if (title === '急诊口腔科') assert(own < .45 && entry.jambGap - .31 < .10, '口腔科牌屏未贴近本门');
+        result.entrances.push({ floor: floor.id, title, at: entry.at, position: p.toArray(), jambGap: entry.jambGap, nearestDoor: own, nextDoor: other });
         assert(screen, '缺少科室叫号屏：' + title);
         assert(plate.position.y - .26 - screen.position.y - screen.userData.queueDisplay.height / 2 >= .10,
           '三角牌与叫号屏上下净空不足：' + title);
