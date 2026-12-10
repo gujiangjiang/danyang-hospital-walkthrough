@@ -8,6 +8,7 @@ import { lockers } from '../../../models/furniture/storage/lockers.js';
 import { dutyBed } from '../../../models/furniture/beds/staff-duty-bed.js';
 import { addWallTileRun } from '../../../building/finishes/bathroom-wall-tiles.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
+import { installCubicleDoor } from '../../restrooms/cubicle-doors.js';
 import { seatedToilet } from '../../../models/sanitary/seated-toilet.js';
 
 const HALF = Math.PI / 2;
@@ -36,30 +37,32 @@ function bathroom(rig) {
   root.userData.dsaBathroom = true;
   // A-LATRINE18482–18491: two partitions and two 600 mm paired entries.
   // Show both pairs fully open; collision follows the visible leaves.
-  const panel = (name, x, z, width, yaw = 0, door = false) => {
+  const panel = (name, x, z, width, yaw = 0) => {
     const item = new THREE.Group();
     item.name = 'DSA卫浴 · ' + name;
-    item.userData.dsaBathroomPartition = { door, width };
+    item.userData.dsaBathroomPartition = { door: false, width };
     // The board fits BETWEEN the two 24 mm stiles. A full-width board has
     // coincident end/top faces with the metal and flickers along every edge.
     block(item, MAT.laminate, 0, 1.06, 0, width - .048, 1.86, .025);
     block(item, MAT.aluminium, 0, 2.005, 0, width, .03, .033);
     for (const side of [-1, 1]) block(item, MAT.aluminium, side * (width / 2 - .012), 1.06, 0, .024, 1.86, .033);
-    if (door) block(item, MAT.chrome, 0, 1.10, .035, .035, .10, .04);
-    else for (const side of [-1, 1]) cylinder(item, MAT.steel, side * (width / 2 - .045), .065, 0, .016, .13);
+    for (const side of [-1, 1]) cylinder(item, MAT.steel, side * (width / 2 - .045), .068, 0, .016, .136);
     const footprint = rectangle(x, z, width, .033, yaw);
     if (!rig.reserve(footprint, item.name)) throw new Error('DSA卫浴隔间侵入入口：' + name);
     item.position.set(x, 0, z); item.rotation.y = yaw;
     root.add(finishEquipment(item)); rig.collision.add([footprint]);
   };
-  // Finished panels meet with small real joints; their 33 mm caps must not
-  // overlap at the T joints or at the fully opened door hinges.
+  // Finished panels meet with small joints so their caps do not overlap.
   for (const x of [24.88, 26.18]) panel('南北向隔板', x, 36.685, 1.31, HALF);
   for (const [x, width] of [[25.055, .35], [26.18, .70], [27.275, .29]])
     panel('隔间前板', x, 36.009, width);
   for (const [name, left, right] of [['淋浴', 25.231, 25.827], ['厕位', 26.534, 27.130]]) {
-    panel(name + '左门 · 敞开', left, 35.8365, .30, HALF, true);
-    panel(name + '右门 · 敞开', right, 35.8365, .30, HALF, true);
+    for (const [side, x, angle] of [['左', left, HALF], ['右', right, -HALF]]) {
+      const width = (right - left) / 2;
+      const item = installCubicleDoor(rig, root, `DSA卫浴 · ${name}${side}门 · 敞开`,
+        [x, 36.009], [(left + right) / 2, 36.009], angle);
+      item.userData.dsaBathroomPartition = { door: true, width };
+    }
   }
   const toilet = finishEquipment(seatedToilet());
   toilet.name = 'DSA卫浴 · 坐便器';

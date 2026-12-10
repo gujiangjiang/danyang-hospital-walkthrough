@@ -5,6 +5,7 @@ import { cylinder, rounded } from '../../render/geometry/component-primitives.js
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { reusableModel } from '../../render/resources.js';
 import { ovalProfile } from './bowl-profile.js';
+import { cubicleDoor } from './cubicle-door.js';
 
 const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf5f7f3, roughness: .24, clearcoat: .28 });
 const grip = new THREE.MeshStandardMaterial({ color: 0xecf0eb, roughness: .44 });
@@ -62,10 +63,9 @@ function addCubicle(root) {
     block(root, MAT.laminate, side * .465, 1.04, 0, .025, 1.83, 1.21);
     cylinder(root, MAT.aluminium, side * .465, .08, .49, .018, .14, 'y', 8);
   }
-  const hinge = new THREE.Group();
-  hinge.position.set(-.45, 0, .59); hinge.rotation.y = .72; root.add(hinge);
-  block(hinge, MAT.laminate, .425, 1.04, 0, .85, 1.78, .025);
-  block(hinge, MAT.chrome, .77, 1.02, .035, .035, .10, .04);
+  const door = cubicleDoor(.88, .72);
+  door.position.set(-.465, 0, .603);
+  root.add(door);
 }
 
 export function squatToilet({ cubicle = false } = {}) {

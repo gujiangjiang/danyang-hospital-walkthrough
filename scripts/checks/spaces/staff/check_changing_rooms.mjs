@@ -69,15 +69,16 @@ export function checkChangingRooms(h, THREE, inPolygon) {
 
 export function checkChangingBathrooms(h, THREE, layouts, tiles) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const world = h.built[1], doors = [], basins = [];
+  const world = h.built[1], doors = [], panels = [], basins = [];
   let corner;
   world.group.updateMatrixWorld(true);
   world.group.traverse(object => {
     if (object.userData.changingBathroom?.role === '隔间门（敞开）') doors.push(object);
+    if (object.userData.changingBathroom?.role === '厕位隔板') panels.push(object);
     if (object.userData.bathroomFinish?.name === '女更衣室卫生间/淋浴间') corner = object;
     if (object.userData.fixtureMount === 'wall' && Math.abs(object.position.x - 50.676) < .01) basins.push(object);
   });
-  const result = { doorPosts: 0, openEntries: 0, cornerRays: 0 };
+  const result = { doorPosts: 0, fixedHingeRays: 0, openEntries: 0, cornerRays: 0 };
   assert(doors.length === 9 && corner && basins.length === 2, '更衣室隔间或女更衣室洗手区缺少设备');
   for (const door of doors) {
     for (const y of [.009, .082, .45, 1.55]) {
@@ -87,10 +88,20 @@ export function checkChangingBathrooms(h, THREE, layouts, tiles) {
       assert(hit, '隔间门立柱未从地面接到铰链：' + door.name);
     }
     result.doorPosts++;
+    for (const y of [.39, 1.62]) {
+      const start = door.localToWorld(new THREE.Vector3(-.025, y, .06));
+      const end = door.localToWorld(new THREE.Vector3(-.025, y, 0));
+      assert(new THREE.Raycaster(start, end.sub(start).normalize(), 0, .06).intersectObjects(panels, true).length,
+        '合页立柱旁没有固定前板：' + door.name);
+      result.fixedHingeRays++;
+    }
   }
-  for (const room of layouts) for (const [x, z, yaw] of room.entries) {
-    for (const distance of [0, .10, .25]) {
-      assert(world.collision.clear(x + Math.sin(yaw) * distance, z + Math.cos(yaw) * distance, .235, false),
+  for (const room of layouts) for (const [[a, b], [c, d], angle] of room.entries) {
+    const x = (a + c) / 2, z = (b + d) / 2, width = Math.hypot(c - a, d - b);
+    // Test both sides of the door, and the deeper approach from the aisle.
+    // Several squat pans start just beyond the inside end of this passage.
+    for (const distance of [-.10, 0, .10, .25 * Math.sign(angle)]) {
+      assert(world.collision.clear(x + (b - d) / width * distance, z + (c - a) / width * distance, .235, false),
         '落地立柱或敞开的隔间门侵占通行口：' + [x, z]);
     }
     result.openEntries++;
