@@ -37,7 +37,10 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   // lobby a single, modern full-height elevator portal; B1 still follows
   // its exposed-slab ceiling height.
   const headBottom = LIFT_HEIGHT - .01;
-  const headerWidth = w + .37;
+  // The DT5 shaft is bounded by inward wall returns on both jambs. Its wide
+  // header overhang intersects those CAD walls, so it must end at the clear
+  // opening while all other lift headers retain their original overhang.
+  const headerWidth = id === 'DT5' ? w : w + .37;
   const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
     headerWidth, headTop - headBottom, .23);
   head.name = '电梯门头 · 顶面封板';

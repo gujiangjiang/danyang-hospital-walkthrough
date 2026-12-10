@@ -21,6 +21,7 @@ const checks = `(async () => {
     const world = floor ? h.built[floor - 1] : h.basement;
     const onFloor = headers.filter(o => o.userData.liftHeader.floor === floor);
     for (const head of onFloor) {
+      const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
       assert(head.material === MAT.steel, head.userData.liftHeader.id + ' ' + floor + 'F 金属门头材质未延伸至顶部');
       assert(head.userData.liftHeader.top >= (floor ? world.floor.ceiling : 4.21),
         head.userData.liftHeader.id + ' ' + floor + 'F 门头未到天花板');
@@ -30,19 +31,40 @@ const checks = `(async () => {
         assert(sideMetal.material === MAT.steel, sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条材质错误');
         assert(sideMetal.userData.liftSideMetal.top >= (floor ? world.floor.ceiling : 4.21),
           sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条未到天花板');
-        if (sideMetal.userData.liftSideMetal.id === 'DT5')
-          assert(sideMetal.userData.liftSideMetal.width <= .027,
-            floor + 'F DT5侧金属条越过门洞进入墙体');
+        if (sideMetal.userData.liftSideMetal.id === 'DT5') {
+          const { width } = sideMetal.userData.liftSideMetal;
+          assert(width <= .027 && Math.abs(Math.abs(sideMetal.position.x) + width / 2 - car.width / 2) < .001,
+            floor + 'F DT5侧金属条须收在门洞边线内');
+        }
       }
-      const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
+      if (head.userData.liftHeader.id === 'DT5') {
+        assert(Math.abs(head.userData.liftHeader.width - car.width) < .001,
+          floor + 'F DT5门头宽于门洞，将伸入相邻墙垛');
+      }
       await h.go(floor, car.x + car.nx * .75, car.z + car.nz * .75, car.x, car.z);
       h.scene.updateMatrixWorld(true);
       const ceiling = floor ? world.floor.ceiling : 4.21;
       const group = head.parent, normal = new THREE.Vector3(car.nx, 0, car.nz);
+      if (head.userData.liftHeader.id === 'DT5' && floor > 0) {
+        const { inPolygon } = await import('/src/scene/spatial/polygons.js');
+        for (let column = 0; column <= 28; column++) for (const depth of [-.11, 0, .11]) {
+          const point = group.localToWorld(new THREE.Vector3((column / 28 - .5) * car.width, 2.5, depth));
+          assert(!world.floor.walls.some(wall => inPolygon(wall, point.x, point.z)),
+            floor + 'F DT5金属门头与CAD墙体重叠：' + [point.x, point.z]);
+        }
+        assert(world.floor.walls.some(wall => inPolygon(wall, 13.4, 2.88)),
+          floor + 'F DT5门洞左上侧CAD短墙垛缺失');
+        const wallRay = new THREE.Raycaster(
+          new THREE.Vector3(12.5, world.floor.y + 2.5, 2.88), new THREE.Vector3(1, 0, 0));
+        const wallHit = wallRay.intersectObject(world.group, true)[0];
+        assert(wallHit && Math.abs(wallHit.point.x - 13.288) < .01,
+          floor + 'F DT5门洞左上侧短墙垛未生成实体墙');
+      }
       // Intersect the actual mesh from the hall at both level and upward
       // angles, including the last millimetre below the ceiling joint.
       for (let column = 0; column <= 12; column++) for (let row = 0; row <= 10; row++) {
-        const x = (column / 12 - .5) * (car.width + .35);
+        const headerSpan = head.userData.liftHeader.id === 'DT5' ? car.width - .01 : car.width + .35;
+        const x = (column / 12 - .5) * headerSpan;
         const y = 2.43 + (ceiling - .001 - 2.43) * row / 10;
         const point = group.localToWorld(new THREE.Vector3(x, y, floor === 0 ? .215 : .115));
         for (const tilt of [0, .18]) {
