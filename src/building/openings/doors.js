@@ -53,6 +53,11 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     const clinical = clinicalOpening(floor, item);
     const liningOffset = clinical ? (clinical.near + clinical.far) / 2 : 0;
     const liningDepth = clinical ? clinical.far - clinical.near : depth;
+    // Name plaques belong to the approach outside the operating room. Sample
+    // beyond the measured thick reveal to distinguish its two approaches.
+    const insideSurgery = side => clinical && inPolygon(clinical.room.inner,
+      edge.x - edge.dz * side * (Math.max(Math.abs(clinical.near), Math.abs(clinical.far)) + .30),
+      edge.z + edge.dx * side * (Math.max(Math.abs(clinical.near), Math.abs(clinical.far)) + .30));
     const lining = { ...edge, x: edge.x - edge.dz * liningOffset, z: edge.z + edge.dx * liningOffset };
     const lavageDoor = gastricLavageDoor(floor, edge);
     const lavageEntrance = lavageDoor && !lavageDoor.internal;
@@ -220,7 +225,7 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
     }
     if (!doorSign && !restroom && !wardSupportHeaders?.length && !lavageDoor?.internal && signRoom && (!signRoom.noDoorSign || identity.sanitaryEntrance)
       && (!isOutpatientDepartment(signRoom) || identity.secondaryDepartment) && (signRoom.kind !== 'wc' && !signRoom.privateRestroom || identity.sanitaryEntrance) && !signRoom.wardBathroom
-      && !insideBathroom && (signRoom.kind !== 'ward' || wardEntrance)
+      && !insideBathroom && !insideSurgery(signOutward) && (signRoom.kind !== 'ward' || wardEntrance)
       && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
       && !['or', 'dsa', 'shielded'].includes(design.kind)) {
       const name = primaryEntrance ? '抢救室' : signRoom.wardBathroom ? '卫生间' : signRoom.name;
@@ -255,11 +260,11 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       if (wardEntrance && !plate) throw new Error('普通病房门牌无可用净空：' + name);
     }
     if (!doorSign && nearest && ['or', 'dsa', 'shielded'].includes(design.kind)
-      && !['ct', 'dr', 'or'].includes(nearest.kind)) {
+      && !insideSurgery(outward) && !['ct', 'dr', 'or'].includes(nearest.kind)) {
       signs.roomSide(edge, outward, nearest.name, item.medicalSlide);
     }
     for (const connection of connectedRooms) {
-      if (namedSides.has(connection.outward)) continue;
+      if (namedSides.has(connection.outward) || insideSurgery(connection.outward)) continue;
       const face = clinical ? connection.outward > 0 ? clinical.far : -clinical.near : liningDepth / 2;
       const plate = signs.roomName(edge, high + .20, connection.outward,
         Math.min(width - .075, 1.07), .205, connection.title, '', {

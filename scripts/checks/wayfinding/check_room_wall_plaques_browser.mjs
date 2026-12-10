@@ -171,6 +171,7 @@ const check = `(async () => {
     for (const plate of plaques) {
       const p = plate.localToWorld(new T.Vector3(0, 0, .08));
       if (sanitary.some(r => inPolygon(r.poly, p.x, p.z))) result.issues.push({ floor: floor.id, kind: 'inside-bathroom', title: plate.userData.sign.title, at: [p.x, p.z] });
+      if (floor.clinicalRooms?.some(r => inPolygon(r.inner, p.x, p.z))) result.issues.push({ floor: floor.id, kind: 'inside-operating-room', title: plate.userData.sign.title, at: [p.x, p.z] });
       if (plate.userData.wardRoomSign) {
         result.wardHeaders++;
         if (!plate.userData.roomHeaderPlaque) result.issues.push({ kind: 'ward-portrait', title: plate.userData.sign.title });
@@ -252,13 +253,13 @@ const check = `(async () => {
         [1.405,33.6885,'创伤科值班室','急诊创伤科'],[1.405,21.7845,'胸痛卒中','胸痛卒中科值班室'],
         [1.405,17.8605,'急诊口腔科','口腔科值班室'],[1.405,13.7925,'心电科值班室','心电图室'],
         [1.405,11.2095,'急诊妇科','妇产科值班室']],
-      2: [[2.4425,24.691,'急诊手术室','刷手准备'],[1.1475,31.001,'病员准备','急诊手术室'],
-        [3.7885,3.3,'处置间','污物暂存'],[-.03,26.3315,'洗消','急诊手术室'],
+      2: [[2.4425,24.691,'急诊手术室',null],[1.1475,31.001,null,'急诊手术室'],
+        [3.7885,3.3,'处置间','污物暂存'],[-.03,26.3315,null,'急诊手术室'],
         [-.8595,31.001,'洗消','病员准备'],[9.709,40.299,'设备间','控制室'],
         [6.784,40.801,'UPS','护士站'],[22.1525,40.5,'材料库','库房'],
         [.08,19.9495,'儿科值班室','急诊儿科'],[62.3905,11.1,'检验科办公','检验科值班'],
-        [5.891,38.574,'护士站','恢复区'],[14.402,38.8205,'DSA手术室','控制室'],
-        [15.949,35.399,'DSA手术室','刷手']],
+        [5.891,38.574,'护士站','恢复区'],[14.402,38.8205,'DSA手术室',null],
+        [15.949,35.399,'DSA手术室',null]],
       3: [[5.971,4.1615,'污物暂存','污洗/晾晒'],[8.699,36.2095,'EICU 准备','EICU值班室'],
         [57.1155,.959,'开水','晾衣'],[38.398,2.7285,'器械室','配餐间'],[4.2315,16.3,'处置','倒便']],
     };
@@ -266,9 +267,9 @@ const check = `(async () => {
       for (const [outward,title] of [[-1,negative],[1,positive]]) {
         const matching = plaques.filter(o => {
           const p=o.userData.roomWallPlaque||o.userData.roomHeaderPlaque;
-          return p.at && Math.hypot(p.at[0]-x,p.at[1]-z)<.02 && p.outward===outward && o.userData.sign.title===title;
+          return p.at && Math.hypot(p.at[0]-x,p.at[1]-z)<.02 && p.outward===outward && (title === null || o.userData.sign.title===title);
         });
-        if (matching.length!==1) result.issues.push({kind:'internal-functional-entrance',floor:floor.id,at:[x,z],outward,title,count:matching.length});
+        if (matching.length!==(title === null ? 0 : 1)) result.issues.push({kind:'internal-functional-entrance',floor:floor.id,at:[x,z],outward,title,count:matching.length});
       }
       result.internalPairs++;
     }
@@ -320,14 +321,14 @@ if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   assert.deepEqual(result.issues, [], '双层门牌存在承托、视线或门扇净空问题');
   if (floorFilter) continue;
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
-  assert.equal(result.requests.length, 253, '房间门牌清单覆盖变化');
-  assert.equal(result.plaques, 213, '双层墙牌数量变化');
-  assert.equal(result.headers, 39, '双层窄横牌数量变化');
+   assert.equal(result.requests.length, 248, '房间门牌清单覆盖变化');
+   assert.equal(result.plaques, 209, '双层墙牌数量变化');
+   assert.equal(result.headers, 38, '双层窄横牌数量变化');
   assert.equal(result.fixedGlass, 18, '固定玻璃牌数量变化');
   assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-  assert.equal(result.exceptions.length, 22, '窄墙改横牌及公共导视清单变化');
-  assert.equal(result.internalPairs, 29, '不同功能连通门须按双面目的地覆盖');
+   assert.equal(result.exceptions.length, 21, '窄墙改横牌及公共导视清单变化');
+   assert.equal(result.internalPairs, 29, '不同功能连通门须覆盖目的地，手术间内侧不挂牌');
   assert.equal(result.doorwayApproaches, 1, '恢复区公共入口须从门前可读');
 }
