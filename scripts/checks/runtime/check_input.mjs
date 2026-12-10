@@ -209,7 +209,28 @@ try {
   assert.equal(player.drag, null, 'Right mouse must not capture the view');
   assert.equal(lockRequests, 0, 'Drag-to-look must never request pointer lock');
   assert.equal(keyCode({ code: 'Unidentified', key: 's' }), 'KeyS');
-  console.log('八向输入、Shift释放顺序、漏松键超时、持续组合键、跨来源反向切换、失焦/隐藏/弹窗/乘梯释放、输入法与快捷键、Esc、触屏及鼠标拖拽检查通过。');
+  document.querySelectorAll = () => [];
+  const { bindWalkthroughControls } = await server.ssrLoadModule('/src/interaction/input/walkthrough-bindings.js');
+  const activated = [];
+  let target = { type: 'roomControl', label: '拉合围帘' };
+  bindWalkthroughControls({ surface: canvas, player, closeOverview() {}, toggleMap() {},
+    activate: action => activated.push(action), getTarget: () => target });
+  reset();
+  for (const type of ['roomControl', 'door', 'lift', 'exhibit']) {
+    target = { type, label: type };
+    emit(canvas, 'click', { button: 0 });
+    emit(canvas, 'click', { button: 2 });
+    assert.equal(activated.length, 0, 'Scene clicks outside the prompt must never activate its target');
+  }
+  target = { type: 'roomControl', label: '拉合围帘' };
+  emit(document, 'keydown', { code: 'KeyE', key: 'e' });
+  assert.deepEqual(activated, [target], 'E must activate the current prompt once');
+  emit(document, 'keydown', { code: 'KeyE', key: 'e', repeat: true });
+  assert.equal(activated.length, 1, 'Holding E must not toggle the curtain repeatedly');
+  player.playing = false;
+  emit(document, 'keydown', { code: 'KeyE', key: 'e' });
+  assert.equal(activated.length, 1, 'E must not activate before walkthrough starts');
+  console.log('八向输入、Shift释放顺序、漏松键超时、持续组合键、跨来源反向切换、失焦/隐藏/弹窗/乘梯释放、输入法与快捷键、Esc、触屏、鼠标拖拽及按钮外点击不触发检查通过。');
 } finally {
   mock.restoreAll();
   await server.close();

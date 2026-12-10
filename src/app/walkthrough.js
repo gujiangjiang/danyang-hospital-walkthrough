@@ -179,7 +179,7 @@ export async function runWalkthrough(surface, fade) {
   }
 
   bindWalkthroughControls({
-    surface, player, activate,
+    player, activate,
     getTarget: () => target,
     closeOverview() { if (overview && !ui.modalOpen()) setOverview(false); },
     toggleMap() {

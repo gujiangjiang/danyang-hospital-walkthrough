@@ -7,7 +7,7 @@ export function suppressNativeGestures() {
   }
 }
 
-export function bindWalkthroughControls({ surface, player, closeOverview, toggleMap, activate, getTarget }) {
+export function bindWalkthroughControls({ player, closeOverview, toggleMap, activate, getTarget }) {
   document.addEventListener('keydown', event => {
     if (event.repeat || !player.playing) return;
     const code = keyCode(event);
@@ -15,8 +15,7 @@ export function bindWalkthroughControls({ surface, player, closeOverview, toggle
     if (code === 'KeyM') toggleMap();
     if (code === 'KeyE') activate(getTarget());
   });
-  surface.addEventListener('click', event => {
-    if (event.button === 0 && !player.didDrag) activate(getTarget());
-  });
+  // Pointer actions are bound to the visible interaction button in the UI.
+  // The scene surface is reserved for looking around, including simple clicks.
   for (const button of document.querySelectorAll('[data-move]')) player.bindMoveButton(button);
 }

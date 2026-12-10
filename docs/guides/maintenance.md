@@ -64,7 +64,7 @@ python3 -m scripts.ceilings.check
 | 改动范围 | 核对方式 |
 | --- | --- |
 | CAD 墙柱、通行和楼梯 | `python3 -m scripts.cad.checks.structure.plans`、`python3 -m scripts.cad.checks.structure.scene`，需要时再执行相关门窗或墙体专项 |
-| 键鼠和触屏输入、楼梯 | `node scripts/checks/runtime/check_input.mjs`、`node scripts/checks/runtime/check_navigation.mjs` |
+| 键鼠和触屏输入、楼梯 | `node scripts/checks/runtime/check_input.mjs`、`node scripts/checks/runtime/check_navigation.mjs`；按钮点击范围用 `node scripts/checks/runtime/check_interaction_browser.mjs`，断网产物加 `TEST_OFFLINE=1` |
 | 合批、资源释放、按需加载 | `node scripts/checks/runtime/check_resources.mjs`、`node scripts/checks/runtime/check_streaming.mjs` |
 | 改动特定房间或物件 | 在 [`scripts/checks/spaces/`](../../scripts/checks/spaces) 选择对应脚本，如病房专项 `node scripts/checks/spaces/ward/check_ward_fitout_browser.mjs` |
 | 楼梯、楼层索引及卫生间标识 | 按类型选择 `scripts/checks/wayfinding/check_stair_signs_browser.mjs`、`check_floor_indexes_browser.mjs` 或 `check_restroom_blades_browser.mjs` |
