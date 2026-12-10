@@ -108,9 +108,19 @@ export function checkPharmacyAccess(h, THREE) {
 export function checkInpatientCanopy(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const world = h.built[0], canopy = world.floor.exteriorCanopies[0];
-  const result = { ceilingSamples: 0, columns: 0, modes: 0, walkingSamples: 0, atrium: true };
+  const result = { ceilingSamples: 0, fasciaSamples: 0, columns: 0, modes: 0, walkingSamples: 0, atrium: true };
   assert(canopy?.columns.length === 2, '须使用原图两根门廊柱');
   h.scene.updateMatrixWorld(true);
+  // From the changing-room side, the wall and both parts of the canopy
+  // previously contributed a right-facing triangle on the plane x=48.98.
+  for (const z of [29.73, 29.84, 29.97, 30.05, 30.072, 30.42, 35.42]) {
+    for (const y of [(canopy.ceiling + canopy.underside) / 2, (canopy.underside + canopy.top) / 2]) {
+      const hits = new THREE.Raycaster(new THREE.Vector3(49.06, y, z), new THREE.Vector3(-1, 0, 0), 0, .09)
+        .intersectObject(h.scene, true);
+      assert(hits.length === 1 && Math.abs(hits[0].point.x - 48.98) < .001, '住院雨棚右侧接头重叠或透缝：' + [y, z]);
+      result.fasciaSamples++;
+    }
+  }
   for (const x of [35.7, 38.6, 42, 45.1, 47.5]) for (const z of [30.7, 31.4, 33.1, 34, 35, 35.8]) {
     const hit = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, 1, 0), 0, canopy.ceiling)
       .intersectObject(h.scene, true).find(hit => !hit.object.material.transparent);

@@ -3,8 +3,8 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { batch } from '../../render/geometry/batch.js';
 import { block, prism, surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
-import { boundaryDistanceSq, inPolygon, rectangle } from '../../scene/spatial/polygons.js';
-import { buildCeilingTray } from '../ceilings/assemble.js';
+import { boundaryDistanceSq, facadeSegments, inPolygon, polygonEdges, rectangle } from '../../scene/spatial/polygons.js';
+import { buildCeilingZone } from '../ceilings/assemble.js';
 import ward from '../../data/generated/ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { landscapeTree } from '../../models/landscaping/tree.js';
@@ -48,6 +48,24 @@ function mountCanopyName(group, title, x, front, roof, height) {
   }
 }
 
+function canopyFascia(group, polygon, facade, low, high, material) {
+  for (const [a, b] of polygonEdges(polygon)) {
+    // Sample on the canopy side: an outward sample keeps the duplicated
+    // face wherever the fascia runs flush with a facade return.
+    for (const part of facadeSegments(b, a, facade)) if (part.outside)
+      verticalFace(group, material, part.b, part.a, low, low, high, high);
+  }
+}
+
+function canopyRoof(group, facade, roof, ceiling) {
+  const soffit = ceiling.polygon ?? roof.polygon;
+  surface(group, roof.polygon, roof.top, roof.material);
+  surface(group, roof.polygon, roof.underside, roof.material, 1, true);
+  canopyFascia(group, roof.polygon, facade, roof.underside, roof.top, roof.material);
+  canopyFascia(group, soffit, facade, ceiling.y, roof.underside, ceiling.material);
+  buildCeilingZone(group, { polygons: [soffit], fixtures: ceiling.fixtures, grid: ceiling.grid }, ceiling.y, ceiling.material);
+}
+
 export function buildExterior(scene, floors) {
   const shell = new THREE.Group();
   const road = new THREE.MeshStandardMaterial({ color: 0x686f6f, roughness: .89 });
@@ -88,23 +106,24 @@ export function buildExterior(scene, floors) {
     plantedBed(shell, x, z, 1.50, .65, groundAt(x, z), .32);
   }
   const emergencyX = 17.35, emergencyTop = 3.69, emergencyZ = 44.85, emergencyDepth = 3.24;
-  block(shell, MAT.aluminium, emergencyX, emergencyTop - .08, emergencyZ, 10.66, .16, emergencyDepth);
-  buildCeilingTray(shell, [rectangle(emergencyX, emergencyZ, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
-    [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]));
+  canopyRoof(shell, floors[0].facade, {
+    polygon: [rectangle(emergencyX, emergencyZ, 10.66, emergencyDepth)],
+    underside: emergencyTop - .16, top: emergencyTop, material: MAT.aluminium,
+  }, {
+    polygon: [rectangle(emergencyX, emergencyZ, 10.53, 3.20)], y: 3.4715, material: finish.fixture,
+    fixtures: [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]),
+  });
   mountCanopyName(shell, '急诊部', emergencyX, emergencyZ + emergencyDepth / 2, emergencyTop, .60);
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
   for (const canopy of floors[0].exteriorCanopies ?? []) {
-    const xs = canopy.polygon[0].map(p => p[0]), zs = canopy.polygon[0].map(p => p[1]);
-    const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const width = Math.max(...xs) - Math.min(...xs), depth = Math.max(...zs) - Math.min(...zs);
-    block(shell, finish.cladding, x, (canopy.top + canopy.underside) / 2, z,
-      width, canopy.top - canopy.underside, depth);
     const doors = floors[0].doors.filter(door => door.type === 'entrance' && door.a[1] > 29 && door.a[1] < 31);
     const axis = (Math.min(...doors.map(door => door.a[0])) + Math.max(...doors.map(door => door.b[0]))) / 2;
     const panels = [-4.5, -1.5, 1.5, 4.5].flatMap(dx => [32, 34.4].map(lz => ['panel', axis + dx, lz, .60, .60]));
-    buildCeilingTray(shell, canopy.polygon, canopy.ceiling, canopy.underside, MAT.ceiling, panels, [axis, 31.7, .60]);
+    canopyRoof(shell, floors[1].facade, { ...canopy, material: finish.cladding },
+      { y: canopy.ceiling, material: MAT.ceiling, fixtures: panels, grid: [axis, 31.7, .60] });
     if (canopy.id === 'inpatient-entry') {
-      mountCanopyName(shell, '内科大楼', x, Math.max(...zs), canopy.top, 1.06);
+      const xs = canopy.polygon[0].map(p => p[0]), front = Math.max(...canopy.polygon[0].map(p => p[1]));
+      mountCanopyName(shell, '内科大楼', (Math.min(...xs) + Math.max(...xs)) / 2, front, canopy.top, 1.06);
     }
     for (const [ring] of canopy.columns) {
       const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
