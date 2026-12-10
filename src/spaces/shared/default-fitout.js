@@ -15,7 +15,8 @@ import { imagingReadingLayout } from '../imaging/reading/assemble.js';
 import { workPod } from './counter-workspaces.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { furnishDebridement } from '../emergency/debridement.js';
-import { furnishReviewedDutyRoom, furnishResuscitationRestRoom, furnishEmergencyDutyRoom } from '../staff/duty-rooms.js';
+import { furnishReviewedDutyRoom, furnishResuscitationRestRoom, furnishEmergencyDutyRoom,
+  furnishEastEmergencyDutyRoom } from '../staff/duty-rooms.js';
 import { furnishConsultation } from './consultation.js';
 
 function furnishRoomLabels(rig, floor, labels) {
@@ -86,6 +87,11 @@ function furnishRoomLabels(rig, floor, labels) {
         }
         if (floor.id === 2 && name === '急诊值班' && poly && inPolygon(poly, 45.851, 19.212)) {
           furnishEmergencyDutyRoom(rig);
+          fitted = true;
+          break;
+        }
+        if (floor.id === 2 && name === '急诊值班' && poly && inPolygon(poly, 57.616, 14.271)) {
+          furnishEastEmergencyDutyRoom(rig);
           fitted = true;
           break;
         }

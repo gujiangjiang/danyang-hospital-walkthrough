@@ -131,7 +131,7 @@ const names = new Map(Object.entries({
   '原三工位深槽刷手池 · 感应皂液、消毒剂、镜与擦手巾': 'Three-position scrub trough · touchless soap, sanitizer, mirrors and towels',
   '医护换装与储物柜': 'Staff changing area and lockers',
   '原图四床 · 一张电脑桌与入口侧两个窄柜': 'CAD layout · four beds, one workstation and two cupboards by the entrance',
-  '医护休息 · 普通值班床与原斜角围护': 'Staff rest · ordinary beds within the original angled room',
+  '原图四床 · 斜墙与北墙各一张电脑桌': 'CAD layout · four beds and two workstations along the angled and north walls',
   '中央长桌与14席 · 东墙居中大屏与连续讲台': 'Central table with 14 seats · centred east-wall display and continuous platform',
   '电动重症病床 · 桥式吊梁、呼吸机与床旁监护': 'Powered ICU beds · bridge pendants, ventilators and bedside monitoring',
   '急诊部': 'Emergency Department', '内科住院部入口': 'Inpatient Entrance',

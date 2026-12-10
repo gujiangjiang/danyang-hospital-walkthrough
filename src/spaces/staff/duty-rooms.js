@@ -93,6 +93,27 @@ export function furnishEmergencyDutyRoom(rig) {
   furnishDutyDesk(rig, name, 45.849, 21.940, Math.PI, 1.14, '电脑桌');
 }
 
+export function furnishEastEmergencyDutyRoom(rig) {
+  const name = '东侧急诊值班室';
+  // 建筑15 FF-活动家具11510–11567 / 11595–11706：两列各两床，
+  // 床头朝相反方向。东列避让斜窗，斜列沿西南实墙留出完成面净空。
+  for (const [side, x, z, yaw, length] of [
+    ['东墙北床', 59.136, 12.888, 0, 1.94],
+    ['东墙南床', 59.136, 14.839, Math.PI, 1.94],
+    ['斜墙西北床', 56.035, 15.057, Math.PI / 4, 1.99],
+    ['斜墙东南床', 57.466, 16.492, -3 * Math.PI / 4, 1.99],
+  ]) {
+    const bed = dutyBed(.884, length);
+    bed.name = `${name} · ${side}`;
+    rig.place(bed, x, z, yaw, [.884, length]);
+  }
+
+  // 工艺清河…$0$fur7224–7351 / 16932–17059：两台电脑各用一张桌，
+  // 一张沿入口后的斜边，一张平行于 UPS 南墙，桌面从墙线退让椅背。
+  furnishDutyDesk(rig, name, 56.319, 12.099, -3 * Math.PI / 4, 1.14, '斜墙电脑桌');
+  furnishDutyDesk(rig, name, 57.935, 12.483, Math.PI, 1.14, '北墙电脑桌');
+}
+
 export function furnishClinicDutyRooms(rig, floor) {
   for (const { name, bed: [x, z, heading], bedSize = [.884, 2.02], wardrobe } of floor.staffRooms) {
     rig.defer(name, [x - 3, z - 3, x + 3, z + 3], rig => {

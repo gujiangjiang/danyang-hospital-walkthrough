@@ -1,3 +1,6 @@
+import { boundaryDistanceSq, inPolygon as inside, rectangle } from '../../../../src/scene/spatial/polygons.js';
+import { blocksOpening, footprintsOverlap, openingClearances } from '../../../../src/scene/spatial/opening-clearance.js';
+
 export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const result = { rooms: 0, beds: 0, desks: 0, wardrobes: 0, bedside: 0, reachableBeds: 0 };
@@ -71,4 +74,74 @@ export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
     result.rooms++; result.beds += items.length; result.wardrobes++; result.bedside += bedside.length;
   }
   return result;
+}
+
+export function checkEastDutyRoom(h, THREE) {
+  const { floor, group, detailRoot, collision } = h.built[1];
+  const name = '东侧急诊值班室';
+  const room = floor.districts.find(r => r.kind === 'duty' && r.x === 57.616 && r.z === 14.271)?.poly;
+  const view = floor.views.find(v => v.name === name);
+  if (!room || !view) throw new Error('建筑15东侧急诊值班室或其地图观察点缺失');
+
+  const beds = [], desks = [], chairs = [];
+  const position = new THREE.Vector3();
+  (detailRoot ?? group).traverse(o => {
+    if (!o.userData.staffBed && !o.userData.officeDesk && o.name !== `${name} · 电脑椅`) return;
+    o.getWorldPosition(position);
+    if (!inside(room, position.x, position.z)) return;
+    if (o.userData.staffBed) beds.push(o);
+    else if (o.userData.officeDesk) desks.push(o);
+    else chairs.push(o);
+  });
+  if (beds.length !== 4 || desks.length !== 2 || chairs.length !== 2)
+    throw new Error(`东侧急诊值班室须有四床、两套电脑工位；实际：${[beds.length, desks.length, chairs.length]}`);
+
+  // Independent measurements of the four CAD bed outlines and two desk
+  // centres. Allow placement inset for the angled window and chair backs.
+  const matches = (items, positions, tolerance) => positions.every(([x, z, yaw]) => items.some(o =>
+    Math.hypot(o.position.x - x, o.position.z - z) < tolerance && Math.cos(o.rotation.y - yaw) > .999));
+  if (!matches(beds, [[59.267, 12.846, 0], [59.267, 14.846, Math.PI],
+    [56.057, 15.129, Math.PI / 4], [57.514, 16.472, -3 * Math.PI / 4]], .16)
+    || beds.some(o => !o.userData.staffBed.domestic || new THREE.Box3().setFromObject(o).max.y - floor.y > .85))
+    throw new Error('四张普通床须按建筑15成对沿东墙、斜墙布置');
+  if (!matches(desks, [[56.174, 11.885, -3 * Math.PI / 4], [57.935, 12.215, Math.PI]], .30)
+    || desks.some(o => !o.children.some(child => child.userData.desktopComputer)
+      || !chairs.some(chair => chair.position.distanceTo(o.position) < .40
+        && Math.cos(chair.rotation.y - o.rotation.y) < -.999)))
+    throw new Error('两个电脑工位须按建筑15布置在北墙和入口斜墙旁');
+
+  const footprint = o => {
+    const size = o.userData.staffBed ?? o.userData.officeDesk;
+    return rectangle(o.position.x, o.position.z, size?.width ?? .46, size?.length ?? size?.depth ?? .46, o.rotation.y);
+  };
+  const clearances = openingClearances(floor), furniture = [...beds, ...desks];
+  const footprints = furniture.map(footprint);
+  if (footprints.some((ring, i) => footprints.slice(i + 1).some(other => footprintsOverlap(ring, other))))
+    throw new Error('东侧急诊值班室床桌互相重叠');
+  for (const item of [...furniture, ...chairs]) {
+    const ring = footprint(item);
+    if (blocksOpening(ring, clearances)
+      || ring.some(([x, z]) => !inside(room, x, z) && boundaryDistanceSq(room, x, z) > .025 ** 2))
+      throw new Error(`${item.name}侵入原门洞或房间边界`);
+  }
+
+  // Flood the central aisle with the real player radius, starting at the
+  // directory's entry view. Each bed and desk must be approachable.
+  const step = .06, queue = [[0, 0]], seen = new Set(['0,0']);
+  const standing = [];
+  for (const [ix, iz] of queue) {
+    const x = view.x + ix * step, z = view.z + iz * step;
+    if (!inside(room, x, z) || !collision.clear(x, z, .235, false)) continue;
+    standing.push([x, z]);
+    for (const [a, b] of [[ix - 1, iz], [ix + 1, iz], [ix, iz - 1], [ix, iz + 1]]) {
+      const key = `${a},${b}`;
+      if (!seen.has(key)) { seen.add(key); queue.push([a, b]); }
+    }
+  }
+  for (const item of furniture) {
+    const outline = [footprint(item)];
+    if (!standing.some(([x, z]) => !inside(outline, x, z) && boundaryDistanceSq(outline, x, z) < .43 ** 2))
+      throw new Error(`从入口无法到达床侧或工位：${item.name} (${item.position.x}, ${item.position.z})`);
+  }
+  return { beds: beds.length, desks: desks.length, chairs: chairs.length, standing: standing.length };
 }

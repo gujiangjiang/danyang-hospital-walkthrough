@@ -1,3 +1,5 @@
+import { checkEastDutyRoom } from '../staff/check_duty_layouts.mjs';
+
 export function checkTreatmentRooms(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const cases = [
@@ -63,8 +65,9 @@ export function checkCareSpaces(h, THREE) {
   });
   const dutyBeds = all.filter(o => o.name.startsWith('急诊值班室 · 值班木床')).sort((a, z) => a.position.z - z.position.z);
   assert(dutyBeds.length === 4, '南侧急诊值班室须按原图有四张值班床');
-  const otherBeds = [all.find(o => Math.hypot(o.position.x - 57.616, o.position.z - 14.271) < 1.4),
-    ...all.filter(o => o.userData.reviewedDuty?.role === 'bed')];
+  result.eastDuty = checkEastDutyRoom(h, THREE);
+  result.staffBeds += result.eastDuty.beds;
+  const otherBeds = all.filter(o => o.userData.reviewedDuty?.role === 'bed');
   assert(otherBeds.filter(o => o?.userData.reviewedDuty?.id === 'lab-duty').length === 2,
     '检验科值班室须按原图保留南北两张普通床');
   for (const bed of [...dutyBeds, ...otherBeds]) {
