@@ -1,3 +1,5 @@
+import { finish } from '../../../../src/render/materials/finishes.js';
+
 // Sweep the actual CAD perimeter at several heights. The expected wall plane
 // comes from plan polygons/openings, independently of the rendered enclosure.
 export function checkStairEnclosures(h, THREE, stairs, geometry) {
@@ -66,9 +68,12 @@ export function checkStairEnclosures(h, THREE, stairs, geometry) {
             const hit = hits.find(hit => aperture ? hit.object.material.transparent
               : !hit.object.material.transparent);
             const near = hit && Math.abs(hit.distance - distance) < (aperture ? .27 : .06);
-            const white = hit && hit.object.material.metalness < .1
-              && hit.object.material.color?.getHexString() === 'f3f1ea';
-            if (!near || !aperture && !white) failures.push({ floor: floor.id, stair: s.id, kind, y,
+             const paintedWall = hit && hit.object.material.metalness < .1
+               && hit.object.material.color?.getHexString() === 'f3f1ea';
+             // An actual stair baseboard sits 3 mm in front of the CAD face.
+             // Accept only that measured finish offset, not an opaque gap cover.
+             const skirting = hit && hit.object.material === finish.skirting && Math.abs(hit.distance - distance) < .007;
+             if (!near || !aperture && !paintedWall && !skirting) failures.push({ floor: floor.id, stair: s.id, kind, y,
               at: [from[0] + out[0] * distance, from[1] + out[1] * distance],
               hit: hit && { distance: hit.distance, color: hit.object.material.color?.getHexString(), metal: hit.object.material.metalness } });
             result[aperture ? 'windowRays' : kind === 'column' ? 'columnRays'
