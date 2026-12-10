@@ -169,11 +169,11 @@ const clinics = {
   },
 };
 
-function deskPart([left, north, right, south], yaw) {
+function deskPart([left, north, right, south], yaw, worktop = true) {
   const x = (left + right) / 2, z = (north + south) / 2;
   const w = right - left, d = south - north;
   const size = Math.abs(Math.sin(yaw)) > .5 ? [d, w] : [w, d];
-  return { x, z, size, model: deskModel({ w: size[0], d: size[1], drawers: false }) };
+  return { x, z, size, model: deskModel({ w: size[0], d: size[1], drawers: false, worktop }) };
 }
 
 function onDesk(desk, item, x, z, yaw) {
@@ -184,7 +184,7 @@ function onDesk(desk, item, x, z, yaw) {
 }
 
 function installWorkstation(place, name, { top, turn, yaw, computer, seat, instrument }, index) {
-  const desk = deskPart(top, yaw), wing = deskPart(turn, yaw);
+  const desk = deskPart(top, yaw), wing = deskPart(turn, yaw, false);
   desk.model.name = `${name} · L形诊桌`;
   wing.model.name = `${name} · 诊桌回折`;
   const pc = computerModel({ scale: .84 });

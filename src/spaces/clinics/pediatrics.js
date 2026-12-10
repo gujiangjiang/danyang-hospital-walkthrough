@@ -31,7 +31,7 @@ export function furnishPediatrics(rig, floor) {
     if (side < 0) placePhone(desk, 'pediatrics-west', side * .60, .755, -.10);
     place(desk, x, deskZ, yaw, [1.50, .695]);
 
-    const returnTop = deskModel({ w: .902, d: .400, drawers: false });
+    const returnTop = deskModel({ w: .902, d: .400, drawers: false, worktop: false });
     returnTop.name = '急诊儿科 · 诊桌侧台';
     placePrinter(returnTop, `pediatrics-${side < 0 ? 'west' : 'east'}`, 0, .753, 0, 0, 1, 'return');
     place(returnTop, x + side * .80, 22.400, Math.PI, [.902, .400]);

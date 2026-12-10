@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
 
-export function desk({ w = 1.5, d = 0.72, h = 0.75, mat = MAT.laminate, drawers = true } = {}) {
+export function desk({ w = 1.5, d = 0.72, h = 0.75, mat = MAT.laminate, drawers = true, worktop = true } = {}) {
   const g = new THREE.Group();
+  if (worktop) g.userData.officeDesk = { width: w, depth: d, height: h };
   put(g, box(w, 0.045, d, mat), 0, h - 0.02, 0);
   put(g, box(w - 0.1, 0.5, 0.02, mat), 0, h - 0.28, -d / 2 + 0.06);
   const legMat = MAT.darkMetal;

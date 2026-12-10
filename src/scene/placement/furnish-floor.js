@@ -36,6 +36,7 @@ import { furnishFireCabinets } from '../../building/finishes/fire-cabinets.js';
 import { cadWorkplaces } from '../../spaces/shared/cad-workplaces.js';
 import { emergencyWayfinding } from '../../spaces/wayfinding/emergency-signs.js';
 import { furnishWasteBins } from '../../spaces/waste-bins/assemble.js';
+import { furnishRoomElectrical } from '../../spaces/electrical/assemble.js';
 
 export function* furnish(group, floor, collision, signs, { defer = null, taskPanels } = {}) {
   const rig = furnishingRig(group, floor, collision, signs, defer);
@@ -94,5 +95,6 @@ export function* furnish(group, floor, collision, signs, { defer = null, taskPan
       });
     }
   }
+  furnishRoomElectrical(rig, floor);
   return rig.exhibits;
 }
