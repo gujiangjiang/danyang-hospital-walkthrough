@@ -12,6 +12,7 @@ from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon, box
 
 from scripts.cad.geometry import encode, span_box
+from scripts.cad.extract.tower.circulation import shaft
 from scripts.shared.paths import ROOT
 
 
@@ -107,10 +108,13 @@ def extract_templates():
         infill = shape(ceilings['infill']).intersection(region)
         if stair:
             infill = infill.difference(Polygon(stair['enclosures'][2]))
+        # Navigation reaches the moving car across the threshold. Its physical
+        # floor stays in the shaft; do not repeat the hall finish inside it.
+        surface = floor.difference(union_all([shaft(lift)[0] for lift in lifts]))
         areas.append({'id': id, 'name': names.get(id, f'{id} 楼梯间'), 'bounds': bounds,
                       **({'stair': id} if stair else {'lifts': banks[id]}),
                       'walls': encode(walls), 'columns': encode(columns), 'doors': doors,
-                      'surface': encode(floor), 'walkable': encode(footprint),
+                      'surface': encode(surface), 'walkable': encode(footprint),
                       # The standalone 4F LT3 has no tower facade to supply
                       # its two original north windows and sill/head returns.
                       'windows': [w for w in plan['windows'] if id == 'LT3'

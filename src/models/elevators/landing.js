@@ -44,8 +44,10 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
   // header overhang intersects those CAD walls, so it must end at the clear
   // opening while all other lift headers retain their original overhang.
   const headerWidth = serviceLift ? w : w + .37;
-  const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
-    headerWidth, headTop - headBottom, .23);
+  // Keep the hall face at +115 mm and the shaft face beyond the moving
+  // cabin door's -96.5 mm inner face, so headers never sweep through it.
+  const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia + .015,
+    headerWidth, headTop - headBottom, .20);
   head.name = '电梯门头 · 顶面封板';
   head.userData.liftHeader = { id, floor, bottom: headBottom, top: headTop, width: headerWidth };
   block(g, MAT.aluminium, 0, .018, .027, w, .035, .25);

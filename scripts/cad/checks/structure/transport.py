@@ -5,7 +5,7 @@ from copy import deepcopy
 from shapely.geometry import LineString, box
 
 from scripts.cad.extract.transport import extract_templates, shape
-from scripts.cad.extract.tower.circulation import align_stair_end_walls
+from scripts.cad.extract.tower.circulation import align_stair_end_walls, shaft
 from scripts.shared.paths import ROOT
 
 read = lambda path: json.loads((ROOT / path).read_text())
@@ -26,6 +26,8 @@ for area in data['areas']:
     if area['id'] != 'emergency':
         assert shape(area['walls']).symmetric_difference(expected).area < .001, (area['id'], '原墙线改变')
     assert shape(area['columns']).symmetric_difference(shape(plan['columns']).intersection(region)).area < .001
+    for lift in plan['lifts']:
+        assert shape(area['surface']).intersection(shaft(lift)[0]).area < .001, (area['id'], lift['id'], '梯厅地面伸入井道')
     for door in area['doors']:
         if door['evidence'][0] == '交通区预览封闭':
             continue
