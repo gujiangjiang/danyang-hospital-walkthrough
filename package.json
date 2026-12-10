@@ -1,6 +1,6 @@
 {
   "name": "danyang-hospital-walkthrough",
-  "version": "1.46.1",
+  "version": "1.46.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,11 @@
     "deploy:worker": "npx wrangler deploy",
     "deploy:pages": "npx wrangler pages deploy dist --config wrangler.pages.jsonc --project-name danyang-hospital-walkthrough"
   },
-  "dependencies": { "three": "0.180.0" },
-  "devDependencies": { "vite": "7.3.6", "vite-plugin-singlefile": "2.3.4" }
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.6",
+    "vite-plugin-singlefile": "2.3.4"
+  }
 }

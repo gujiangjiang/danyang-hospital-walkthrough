@@ -1,5 +1,5 @@
 {
-  "version": "1.46.1",
+  "version": "1.46.2",
   "scope": "1–3F地面饰面沿墙、柱、玻璃及收费台柜退让收口；只运行地面专项及相关离线观察点，未执行完整回归",
   "sources": [
     "建筑14一层主平面及C2815收费窗",
@@ -2327,7 +2327,10 @@
     "docs/media/images/floor-cashier-after.jpg"
   ],
   "release": {
-    "version": "1.46.1",
-    "sha256": "c324524182764913c02e8d7aed20c206095bea7bfd426580e16d861da0c25f64"
+    "version": "1.46.2",
+    "offline": true,
+    "ready": true,
+    "sha256": "0ad51c04b28e4d39cacb4ffb86519544370266a3bb1caff67e31a9ad4c8a9f4f",
+    "runtimeErrors": 0
   }
 }
