@@ -2,12 +2,21 @@ import assert from 'node:assert/strict';
 import { browserSession } from '../../shared/browser-session.mjs';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
-const tower = {
-  model: '住院楼 · 楼顶院名', title: '丹阳市人民医院',
-  pose: [1, 34.8, 51.7, 34.8, 24.72, -.35, 1.185],
+const cases = {
+  tower: {
+    model: '住院楼 · 楼顶院名', title: '丹阳市人民医院',
+    pose: [1, 34.8, 51.7, 34.8, 24.72, -.35, 1.185],
+  },
+  inpatient: {
+    model: '门外雨棚 · 内科大楼', title: '内科大楼',
+    pose: [1, 42.001, 41.25, 42.001, 35.561, -.048, .67],
+    canopy: { axis: 42.001, ceiling: 6.70, minHeight: 5.55 },
+  },
 };
+const selection = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases);
+for (const key of selection) assert(Object.hasOwn(cases, key), '未知的外部标识：' + key);
 
-const check = `(async ({ model, title, pose }) => {
+const check = `(async ({ model, title, pose, canopy }) => {
   const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
   const assert = (ok, message) => { if (!ok) throw Error(title + '：' + message); };
   assert(await h.go(...pose) !== false, '外部观察点无法到达');
@@ -40,6 +49,19 @@ const check = `(async ({ model, title, pose }) => {
     const [x, y] = sample;
     const point = letters.localToWorld(new T.Vector3((x + .5) / width - .5, .5 - (y + .5) / height, 0));
     assert(aimAt(point)?.object === letters, '从室外看字面被遮挡：' + title[i]);
+    const screen = point.clone().project(h.camera);
+    assert(Math.abs(screen.x) < .98 && Math.abs(screen.y) < .98, '入口观察点看不全：' + title[i]);
+  }
+
+  if (canopy) {
+    const centre = letters.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(letters);
+    assert(Math.abs(centre.x - canopy.axis) < .005 && bounds.min.y >= canopy.minHeight - .002,
+      '未按门轴居中或下缘净高不足');
+    assert(Math.abs(bounds.max.y + .05 - canopy.ceiling) < .002, '未贴近雨棚底面');
+    const underCeiling = new T.Vector3(centre.x, bounds.max.y, centre.z + .06);
+    const surface = new T.Raycaster(underCeiling, new T.Vector3(0, 1, 0), 0, .12).intersectObject(h.scene, true)[0];
+    assert(surface && Math.abs(surface.point.y - canopy.ceiling) < .002, '标识上方缺少真实天花板');
+    return { characters: title.length, centre: centre.x, clearHeight: bounds.min.y };
   }
 
   const emblem = sign.getObjectByName('丹阳市人民医院院徽');
@@ -67,9 +89,11 @@ for (const mobile of [false, true]) {
   const browser = await browserSession({ mobile });
   try {
     await browser.navigate(origin);
-    const result = await browser.evaluate(check + '(' + JSON.stringify(tower) + ')');
-    const screenshot = await browser.capture('exterior-tower-name-' + (mobile ? 'mobile' : 'desktop'));
-    results.push({ mobile, ...result, screenshot });
+    for (const key of selection) {
+      const result = await browser.evaluate(check + '(' + JSON.stringify(cases[key]) + ')');
+      const screenshot = await browser.capture('exterior-' + key + '-name-' + (mobile ? 'mobile' : 'desktop'));
+      results.push({ key, mobile, ...result, screenshot });
+    }
     assert.deepEqual(browser.errors, []);
   } finally { await browser.close(); }
 }

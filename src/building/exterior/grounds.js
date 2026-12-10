@@ -9,6 +9,7 @@ import ward from '../../data/generated/ward-structure.json';
 import { COURT_BENCHES, COURT_PLANTERS, outdoorEdges, outdoorSurfaces, surfaceHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { landscapeTree } from '../../models/landscaping/tree.js';
 import { flowerBed } from '../../models/landscaping/flower-bed.js';
+import { exteriorLetters } from '../../models/signage/exterior-lettering.js';
 
 const plantingSeed = (x, z) => Math.round((x + 20) * 1009 + (z + 20) * 97);
 
@@ -28,6 +29,20 @@ function plantedBed(group, x, z, w, d, base, height) {
   plants.position.set(x, soilY, z);
   group.add(plants);
   return soilY;
+}
+
+function hangCanopyName(group, title, x, z, ceiling, height) {
+  const sign = new THREE.Group();
+  const gap = .05;
+  sign.name = `门外雨棚 · ${title}`;
+  sign.position.set(x, ceiling - height / 2 - gap, z);
+  group.add(sign);
+  const letters = exteriorLetters(sign, title, height);
+  const railY = height * .28, rod = height / 2 + gap - railY;
+  block(sign, MAT.steel, 0, railY, -.034, letters.scale.x * .94, .026, .068);
+  for (const side of [-1, 1]) {
+    block(sign, MAT.steel, side * letters.scale.x * .34, railY + rod / 2, -.047, .025, rod + .01, .031);
+  }
 }
 
 export function buildExterior(scene, floors) {
@@ -83,6 +98,9 @@ export function buildExterior(scene, floors) {
     const axis = (Math.min(...doors.map(door => door.a[0])) + Math.max(...doors.map(door => door.b[0]))) / 2;
     const panels = [-4.5, -1.5, 1.5, 4.5].flatMap(dx => [32, 34.4].map(lz => ['panel', axis + dx, lz, .60, .60]));
     buildCeilingTray(shell, canopy.polygon, canopy.ceiling, canopy.underside, MAT.ceiling, panels, [axis, 31.7, .60]);
+    if (canopy.id === 'inpatient-entry') {
+      hangCanopyName(shell, '内科大楼', axis, Math.max(...zs) - .46, canopy.ceiling, 1.06);
+    }
     for (const [ring] of canopy.columns) {
       const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
       block(shell, finish.cladding, (Math.min(...cx) + Math.max(...cx)) / 2,
