@@ -1,9 +1,10 @@
+import { floorElevation } from '../../../../src/data/floor-levels.js';
 import { MAT } from '../../../../src/render/materials/palette.js';
 import { finish } from '../../../../src/render/materials/finishes.js';
 
 export function checkHandrailJoints(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { junctions: 0, railSamples: 0, flights: 0, posts: 0, caps: 0 };
+  const result = { junctions: 0, terminalJunctions: 0, startCaps: 0, railSamples: 0, flights: 0, posts: 0, caps: 0 };
   h.scene.updateMatrixWorld(true);
   const paths = [], posts = [];
   h.staircases.group.traverse(o => {
@@ -15,13 +16,14 @@ export function checkHandrailJoints(h, THREE) {
     posts.push(...localPosts.map(({ foot, top }) => ({ foot: toWorld(foot), top: toWorld(top), group: o, tread })));
   });
   const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < .0001);
+  const down = new THREE.Vector3(0, -1, 0);
   for (const path of paths) for (let i = 1; i < path.length; i++) {
     const a = new THREE.Vector3(...path[i - 1]), b = new THREE.Vector3(...path[i]);
-    for (const t of [.02, .25, .5, .75, .98]) {
-      const at = a.clone().lerp(b, t), from = at.clone().add(new THREE.Vector3(0, .08, 0));
-      assert(new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0), 0, .16)
-        .intersectObject(h.staircases.group, true).some(hit => hit.object.material.metalness > .5),
-      '扶手中心线缺少实际连杆'); result.railSamples++;
+    for (const t of [0, .02, .25, .5, .75, .98, 1]) {
+      const at = a.clone().lerp(b, t), from = at.clone().add(new THREE.Vector3(0, .05, 0));
+      assert(new THREE.Raycaster(from, down, 0, .065)
+        .intersectObject(h.staircases.group, true).some(hit => hit.object.material === MAT.steel),
+      '扶手中心线或接头缺少实际连杆：' + at.toArray()); result.railSamples++;
     }
   }
   for (const path of paths.filter(p => p.length === 2 && Math.abs(p[0][1] - p[1][1]) > .5)) {
@@ -34,17 +36,33 @@ export function checkHandrailJoints(h, THREE) {
     assert(stations.length === 5 && stations.every((step, i) => Math.abs(step - (1.5 + i * 3)) < .001),
       '每跑立杆须在第2、5、8、11、14级踏面中心：' + JSON.stringify({ path, stations }));
     result.flights++;
+    const stair = h.staircases.at(a[0], a[2]);
+    const firstRail = floorElevation(stair.firstFloor ?? 0) + .98;
+    const topRail = floorElevation(stair.id === 'LT3' ? 4 : 16) + .98;
     for (const endpoint of path) {
-      const stair = h.staircases.at(endpoint[0], endpoint[2]);
-      const top = stair.id === 'LT3' ? 13.5 : 67.5;
-      const firstRail = stair.firstFloor === 1 ? .98 : 0;
-      if (endpoint[1] < firstRail + .0001 || endpoint[1] > top) continue;
-      assert(paths.some(other => other !== path && other.some(point => same(point, endpoint))),
-        '梯段与平台扶手端点未连接：' + endpoint);
+      // Only the first uphill rail starts without a neighboring rail.
+      if (endpoint === a && Math.abs(endpoint[1] - firstRail) < .0001) {
+        result.startCaps++;
+        continue;
+      }
+      const landing = paths.find(other => other !== path && other.some(point => same(point, endpoint)));
+      assert(landing, `${stair.id} 梯段与平台扶手端点未连接：${endpoint}`);
       result.junctions++;
+      if (Math.abs(endpoint[1] - topRail) >= .0001) continue;
+      const north = stair.ascending === 'north';
+      const outer = stair[stair.ascending][north ? 0 : 1];
+      assert(landing.some(([x, y, z]) => x < stair.start && Math.abs(y - topRail) < .0001 && Math.abs(z - outer) < .08),
+        `${stair.id} 顶层扶手未接到横向防护栏杆`);
+      const [low, high] = stair[north ? 'south' : 'north'];
+      const forward = new THREE.Vector3(1, 0, 0);
+      for (const offset of [-.20, 0, .20]) {
+        const from = new THREE.Vector3(stair.start - .35, topRail, (low + high) / 2 + offset);
+        assert(!new THREE.Raycaster(from, forward, 0, .6).intersectObject(h.staircases.group, true)
+          .some(hit => hit.object.material === MAT.steel), `${stair.id} 顶层下行入口被横栏挡住`);
+      }
+      result.terminalJunctions++;
     }
   }
-  const down = new THREE.Vector3(0, -1, 0);
   for (const { foot, top, group, tread } of posts) {
     const [x, y, z] = foot;
     const cast = (dx, dz, target) => new THREE.Raycaster(new THREE.Vector3(x + dx, y + .03, z + dz), down, 0, .04)
@@ -67,9 +85,9 @@ export function checkHandrailJoints(h, THREE) {
   }
   const unique = new Set(posts.map(({ foot, top }) => [...foot, ...top].map(v => v.toFixed(5)).join(',')));
   assert(unique.size === posts.length, '扶手交接处存在重叠立杆');
-  // 70 flights × 5 posts, 32 intermediate landings × 2, and 3 end guards × 3.
-  assert(result.junctions === 130 && result.flights === 70 && result.posts === 423
-    && result.caps === result.posts && result.railSamples === 1020,
+  // 70 flights × 5 posts, 32 intermediate landings × 2, and 3 end guards × 4.
+  assert(result.junctions === 137 && result.terminalJunctions === 3 && result.startCaps === 3
+    && result.flights === 70 && result.posts === 426 && result.caps === result.posts && result.railSamples === 1470,
     '楼梯扶手连接、临空防护或立杆检查覆盖不足：' + JSON.stringify(result));
   return result;
 }

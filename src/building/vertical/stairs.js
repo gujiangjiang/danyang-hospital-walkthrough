@@ -175,11 +175,17 @@ function stairFlight(s, base, enclosure) {
   return assembly;
 }
 
-function landingRail(group, s, y) {
+function landingRail(group, s, y, terminal = false) {
   const north = s.north[1] - RAIL_INSET, south = s.south[0] + RAIL_INSET;
-  const inset = s.start - LANDING_RAIL_SETBACK;
-  railPath(group, [[s.start, y + RAIL_HEIGHT, north], [inset, y + RAIL_HEIGHT, north],
-    [inset, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
+  const inset = s.start - LANDING_RAIL_SETBACK, height = y + RAIL_HEIGHT;
+  // At the last floor, turn the unused uphill end across its opening.
+  // The other end still meets the downhill rail, beside the way down.
+  const northEnd = terminal && s.ascending === 'north'
+    ? [inset, height, s.north[0] + RAIL_INSET] : [s.start, height, north];
+  const southEnd = terminal && s.ascending === 'south'
+    ? [inset, height, s.south[1] - RAIL_INSET] : [s.start, height, south];
+  railPath(group, [northEnd, [inset, height, north], [inset, height, south], southEnd],
+    x => x >= s.start - .02 ? null : y);
 }
 
 export function createStaircases(scene, frames) {
@@ -200,13 +206,7 @@ export function createStaircases(scene, frames) {
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
     group.add(mainRails);
     for (const y of levels.slice(1, -1)) landingRail(mainRails, s, y);
-    // At the last landing there is no next upward flight. Guard its open
-    // edge from the same platform setback, keeping each cap on the slab
-    // and the returning flight available for the descent.
-    const lane = s[s.ascending], roofY = floorElevation(top);
-    const edge = s.start - LANDING_RAIL_SETBACK;
-    railPath(mainRails, [[edge, roofY + RAIL_HEIGHT, lane[0] + RAIL_INSET],
-      [edge, roofY + RAIL_HEIGHT, lane[1] - RAIL_INSET]], () => roofY);
+    landingRail(mainRails, s, floorElevation(top), true);
     if (top > 4) {
       const template = stairFlight(s, 0, s.enclosures[2]);
       for (let floor = 4; floor < top; floor++) {
