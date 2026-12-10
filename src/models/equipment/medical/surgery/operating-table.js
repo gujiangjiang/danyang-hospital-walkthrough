@@ -7,7 +7,7 @@ import { panelMaterial } from '../../../../render/screens/equipment-panel.js';
 import { screen } from '../../../displays/equipment-screen.js';
 import { wheels } from '../../mobility/caster-base.js';
 
-export function segmentedOperatingTable() {
+export function segmentedOperatingTable({ sideBoards = true } = {}) {
   const g = new THREE.Group(); g.name = '手术室 · 分段电动手术床';
   rounded(g, MAT.plasticGrey, 0, .13, .18, .82, .16, 1.09, .075);
   wheels(g, .67, .88, .045);
@@ -23,6 +23,7 @@ export function segmentedOperatingTable() {
   }
   for (const side of [-1, 1]) {
     block(g, MAT.steel, side * .326, .855, .10, .028, .037, 1.50);
+    if (!sideBoards) continue;
     block(g, MAT.plasticGrey, side * .36, .84, -.38, .09, .05, .10);
     rounded(g, MAT.aluminium, side * .45, .86, -.24, .27, .045, .49, .02);
     rounded(g, pad, side * .45, .897, -.24, .27, .060, .49, .023);

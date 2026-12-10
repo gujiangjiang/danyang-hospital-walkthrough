@@ -123,8 +123,7 @@ const clinics = {
     ],
   },
   清创室: {
-    // ICU病床 4849 identifies the west work surface; keep the treatment bed,
-    // instrument cabinet and trolley installed by the treatment-room layout.
+    // ICU病床 4849：西侧诊桌。手术床、无影灯、器械柜和推车由清创室单独装配。
     desks: [{ top: [.155, 30.060, .704, 31.407], turn: [.704, 30.060, 1.367, 30.478],
       yaw: EAST, computer: [.342, 30.908], seat: [1.055, 30.908] }],
   },

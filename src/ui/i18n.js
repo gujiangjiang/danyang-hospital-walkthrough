@@ -117,7 +117,7 @@ const names = new Map(Object.entries({
   'CT / DR 控制室双工位': 'CT / DR Control Workstations',
   '候诊座席与采光窗': 'Waiting seats and daylight windows',
   '诊疗工位与帘内检查区': 'Consultation workstation and screened examination area',
-  '清创治疗床、器械柜与床旁围帘': 'Treatment couch, instrument storage and privacy curtain',
+  '手术床、单头无影灯与器械柜': 'Operating table, single-head surgical light and instrument storage',
   '高靠背软包座椅 · 承托扶手与背置四钩输液架': 'Upholstered high-back chairs · supported armrests and four-hook IV stands',
   '低坐面、圆角扶手与脚踏 · 五轮四钩输液架': 'Low seats, rounded armrests and footrests · five-caster IV stands with four hooks',
   '东墙三张病床 · 吊装输液架与连续床头设备带': 'Three beds along the east wall · ceiling-track IV hangers and a continuous headwall unit',

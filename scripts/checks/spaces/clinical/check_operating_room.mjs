@@ -199,7 +199,7 @@ export function checkOperatingRoom(h, THREE) {
       connected(mobile, [-.64, 1.08, 0], [-.36, 1.08, 0]);
     } finally { double.dispose(); }
     const control = wall.userData.control, lights = equipment.get('双头无影灯与屏幕吊臂');
-    const targets = b.exhibits.filter(item => item.type === 'roomControl' && item.x < 6);
+    const targets = b.exhibits.filter(item => item.type === 'roomControl' && !item.curtain && item.x < 6);
     assert(targets.length === 2, '中控须提供灯光和计时两个真实交互');
     assert(targets.every(t => t.canReach({ x: 4.85, z: 27.75 }) && !t.canReach({ x: 6.2, z: 28.1 })), '手术室中控须从房间内操作，不能穿过东侧实墙触发');
     const saved = { ...control.state };

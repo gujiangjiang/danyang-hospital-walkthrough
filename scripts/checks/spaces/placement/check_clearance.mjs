@@ -15,8 +15,8 @@ const wound = ground.find(o => Math.abs(o.x - 4.2585) < .01 && Math.abs(o.z - 32
 assert.ok(wound, '建筑14 清创室与创伤科之间的原门洞必须保留');
 assert.ok(blocksOpening(rectangle(4.34, 31.485, .72, 1.92), [wound]),
   '回归：床中心离门超过 0.73 m，床尾仍可能堵门');
-assert.ok(!blocksOpening(rectangle(2.5, 31.075, .72, 1.92, Math.PI / 2), ground),
-  '清创室横向诊疗床须避开两个入口');
+assert.ok(!blocksOpening(rectangle(2.5, 31.035, .78, 2.16, Math.PI / 2), ground),
+  '清创室横向手术床须避开两个入口');
 
 const debridementItems = [
   ['清创小推车', rectangle(4.37, 30.285, .72, .54)],
