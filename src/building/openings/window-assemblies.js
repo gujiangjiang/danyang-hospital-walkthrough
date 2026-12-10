@@ -64,8 +64,14 @@ export function windowFrame(parent, edge, low, high, frameDepth, material, optio
     onSpan(group, finish.frame, cap, low, bottom, frameDepth);
     onSpan(group, finish.frame, cap, top, high, frameDepth);
   }
-  for (const y of [bottom + .003, top - .003])
-    onSpan(group, finish.glazingSeal, { ...edge, length: edge.length - .043 }, y - .003, y + .003, thickness + .004);
+  const bay = edge.length / count;
+  for (let i = 0; i < count; i++) {
+    const shift = (i + .5) * bay - edge.length / 2;
+    const strip = { ...edge, x: edge.x + edge.dx * shift, z: edge.z + edge.dz * shift, length: bay - .043 };
+    // Fit a gasket between posts rather than laying it across their ends.
+    for (const y of [bottom + .003, top - .003])
+      onSpan(group, finish.glazingSeal, strip, y - .003, y + .003, thickness + .004);
+  }
   // A mitre may already extend more than half a post past the centreline.
   // Shift its actual cut inwards; a square inner edge can cross the cut and
   // turn the post into a self-intersecting polygon at a right-angle corner.

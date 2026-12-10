@@ -1,7 +1,7 @@
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
-import { block, onSpan } from '../../render/geometry/mesh-primitives.js';
-import { rectangle, span } from '../../scene/spatial/polygons.js';
+import { onSpan, verticalFace } from '../../render/geometry/mesh-primitives.js';
+import { polygonEdges, rectangle, span } from '../../scene/spatial/polygons.js';
 import { buildCashierWindow } from './service-windows/cashier.js';
 import { STOREY } from '../../data/floor-levels.js';
 import { bordersStair } from '../vertical/stair-enclosure.js';
@@ -83,8 +83,10 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
     if (!feature) for (const side of [-1, 1]) {
       if (w.sharedJamb === (side < 0 ? 'a' : 'b')) continue;
       const shift = side * (body.length / 2 + .003);
-      block(group, MAT.wall, body.x + body.dx * shift, (low + high) / 2,
-        body.z + body.dz * shift, .012, high - low, bodyDepth, body.yaw);
+      const jamb = [rectangle(body.x + body.dx * shift, body.z + body.dz * shift, .012, bodyDepth, body.yaw)];
+      // The head and sill close the ends. An extra cap under the rail would
+      // occupy the same plane as the window frame.
+      for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
       w.radiationProtection ? finish.sealedFacadeGlass

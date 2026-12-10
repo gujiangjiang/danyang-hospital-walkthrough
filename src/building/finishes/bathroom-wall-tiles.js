@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { inPolygon, polygonEdges, span } from '../../scene/spatial/polygons.js';
+import { facadeSegments, inPolygon, polygonEdges, span } from '../../scene/spatial/polygons.js';
 import { surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { windowProfile } from '../openings/window-assemblies.js';
@@ -45,7 +45,7 @@ function tileWindow(group, { profile, window }, sign) {
   }
 }
 
-function roomTiles(root, polygon, masonry, openings, details, returns) {
+function roomTiles(root, polygon, masonry, openings, details) {
   // Reverse the room perimeter so the fronts face inwards, including its holes.
   const boundary = polygonEdges(polygon).filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-6)
     .map(([b, a]) => ({ a, b, ...span(a, b) }));
@@ -85,10 +85,7 @@ function roomTiles(root, polygon, masonry, openings, details, returns) {
         if (window) details.windowPanels++;
       };
       if (opening) {
-        const { edge, low, high } = opening.profile;
-        const sign = Math.sign(-edge.dz * nx + edge.dx * nz);
-        const key = opening.index * 2 + Number(sign > 0);
-        if (!returns.has(key)) { tileWindow(root, opening, sign); returns.add(key); }
+        const { low, high } = opening.profile;
         add(0, Math.min(low + .004, HEIGHT), true);
         add(high, HEIGHT, true);
       } else add(0, HEIGHT);
@@ -96,30 +93,57 @@ function roomTiles(root, polygon, masonry, openings, details, returns) {
   }
 }
 
+function finishWindowReveals(rig, openings, rooms) {
+  for (const opening of openings) {
+    const { a, b, profile } = opening;
+    const { body, depth } = profile;
+    const sides = [-1, 1].filter(side => {
+      const offset = depth * side / 2;
+      const end = t => [body.x + body.dx * t - body.dz * offset, body.z + body.dz * t + body.dx * offset];
+      const start = end(-body.length * side / 2), finish = end(body.length * side / 2);
+      return rooms.some(poly => facadeSegments(start, finish, poly).some(({ a, b, outside }) =>
+        !outside && Math.hypot(b[0] - a[0], b[1] - a[1]) > .012));
+    });
+    if (!sides.length) continue;
+    // A continuous window can span two wet rooms. Give each window side a
+    // single sill task so either room can load it without duplicate faces.
+    const border = depth / 2 + .15;
+    rig.defer('卫浴 · 窗台与窗洞收边', [Math.min(a[0], b[0]) - border, Math.min(a[1], b[1]) - border,
+      Math.max(a[0], b[0]) + border, Math.max(a[1], b[1]) + border], rig => {
+      const root = new THREE.Group(); root.name = '卫浴 · 窗台与窗洞收边';
+      for (const side of sides) tileWindow(root, opening, side);
+      rig.group.add(finishEquipment(root));
+    });
+  }
+}
+
 export function furnishBathroomFinishes(rig, floor) {
   const seen = new Set();
+  const wetRooms = [];
   const masonry = [...floor.walls, ...floor.columns];
+  const windows = floor.windows.map(window => {
+    const profile = windowProfile(floor, window);
+    return { a: window.a, b: window.b, centre: profile.body, depth: profile.depth, profile, window };
+  });
   const openings = [
     ...[...floor.doors, ...(floor.passages ?? [])].map(({ a, b, depth }) => ({ a, b, depth, centre: span(a, b) })),
-    ...floor.windows.map((window, index) => {
-      const profile = windowProfile(floor, window);
-      return { a: window.a, b: window.b, centre: profile.body, depth: profile.depth, profile, window, index };
-    }),
+    ...windows,
   ];
   for (const room of floor.districts) {
     if (!room.poly || seen.has(room.poly) || !['wc', 'wash'].includes(room.kind)
       || room.wardBathroomAnte && !room.anteHasWashbasin) continue;
     seen.add(room.poly);
     const polygons = roomFinishPolygons(floor, room);
+    wetRooms.push(...polygons);
     const points = polygons.flatMap(([ring]) => ring), xs = points.map(p => p[0]), zs = points.map(p => p[1]);
     rig.defer(room.name + ' · 墙砖', [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], rig => {
       const root = new THREE.Group(); root.name = room.name + ' · 防水墙砖';
       const details = root.userData.bathroomFinish = {
         name: room.name, poly: room.poly, polygons, floor: floor.id, panels: 0, windowPanels: 0, runs: [],
       };
-      const returns = new Set();
-      for (const polygon of polygons) roomTiles(root, polygon, masonry, openings, details, returns);
+      for (const polygon of polygons) roomTiles(root, polygon, masonry, openings, details);
       rig.group.add(finishEquipment(root));
     });
   }
+  finishWindowReveals(rig, windows, wetRooms);
 }

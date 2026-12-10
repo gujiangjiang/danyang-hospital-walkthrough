@@ -18,7 +18,7 @@ function pedalBin(medical) {
 
     // Moulded plastic narrows towards the base; retain the original 54 cm
     // overall height and keep the pedal inside the 34 cm placement depth.
-    const height = .452, bottom = .039, depth = .29, taper = .13 / height;
+    const height = .448, bottom = .039, depth = .29, taper = .13 / height;
     const geometry = new RoundedBoxGeometry(.30, height, depth, 2, .023);
     const { position, normal } = geometry.attributes;
     const vertexNormal = new THREE.Vector3();
@@ -41,6 +41,7 @@ function pedalBin(medical) {
     for (const x of [-.100, .100]) for (const z of [-.084, .084])
       rounded(group, MAT.rubber, x, .009, z, .034, .018, .040, .005, 1);
 
+    // The rim covers the bucket's top, with its upper face 4 mm above it.
     // Separate rim, sealing seam and shallow crowned lid, with a finger lip
     // on the front and a real transverse hinge at the rear.
     rounded(group, material, 0, .484, 0, .306, .014, .296, .005);

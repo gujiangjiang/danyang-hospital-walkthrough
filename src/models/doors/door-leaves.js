@@ -35,7 +35,8 @@ export function buildDoorLeaves(node, item, design, { depth, frame, high, jambFa
       } else {
         block(pivot, frame, handleX, 1.002, normal * .026, .041, .092, .012);
         block(pivot, MAT.steel, handleX, 1.016, normal * .039, .022, .022, .031);
-        block(pivot, MAT.steel, handleX + s * .045, 1.016, normal * .055, .112, .018, .021);
+        // The lever turns inside the shaft's end; their two side faces need room to meet.
+        block(pivot, MAT.steel, handleX + s * .046, 1.016, normal * .055, .108, .018, .021);
       }
     }
     leaves.push({ pivot, s, doorWidth, from: pivot.position.x, travel: medicalSize?.travel ?? doorWidth + .02 });
