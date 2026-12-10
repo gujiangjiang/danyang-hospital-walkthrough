@@ -75,7 +75,7 @@ export async function runWalkthrough(surface, fade) {
     if (localStorage.getItem(doorPreference) === 'manual') doorMode = 'manual';
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
-  const player = new Player(camera, surface, () => !traveling && !overview && !ui.modalOpen());
+  const player = new Player(camera, surface, () => !overview && !ui.modalOpen());
   const lifts = createElevators(scene, [...built, ...frames], text => ui.toast(text));
   const stream = streaming ? new DetailStream(built, { mobile: coarsePointer, scene }) : null;
   const shellReady = id => worldAt(id).floor.structure || !stream || !!worldAt(id).detailRoot;
@@ -106,7 +106,11 @@ export async function runWalkthrough(surface, fade) {
     },
     toggleOverview() { setOverview(!overview); },
     ride(car, id) {
-      if (traveling || lifts.inside(floor, player.position) !== car) return false;
+      if (traveling) {
+        ui.toast(`电梯 ${traveling.id} · 正在前往 ${floorLabel(traveling.stop)}`);
+        return false;
+      }
+      if (lifts.inside(floor, player.position) !== car) return false;
       if (!car.request(id, id !== floor)) return false;
       if (id === floor) { ui.toast(`已在 ${floorLabel(floor)}，电梯开门`); return true; }
       destination?.resolve(false);
@@ -164,7 +168,7 @@ export async function runWalkthrough(surface, fade) {
   }
 
   function activate(item) {
-    if (!item || traveling || overview || ui.modalOpen()) return;
+    if (!item || overview || ui.modalOpen()) return;
     activateAction(item, { floor, doorMode, ui, sound });
   }
 
@@ -247,14 +251,16 @@ export async function runWalkthrough(surface, fade) {
       const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
-    foot += player.update(dt, staircases.navigation(world, p), traveling);
+    foot += player.update(dt, traveling ? traveling.navigation : staircases.navigation(world, p), false);
     const stair = staircases.at(p.x, p.z);
     if (!traveling && stair) {
       const level = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, stair.firstFloor ?? 0, 16);
       if (level !== floor) { floor = level; world = worldAt(floor); streamTime = statusTime = 0; }
     }
     if (foot > .74) { sound('step'); foot %= .74; }
-    if (player.playing && !traveling && !ui.modalOpen()) target = nearestAction(world, floor, player, lifts, doorMode);
+    if (player.playing && !ui.modalOpen()) target = traveling
+      ? { type: 'panel', car: traveling, label: `${traveling.id} · 查看楼层` }
+      : nearestAction(world, floor, player, lifts, doorMode);
     else target = null;
 
     statusTime -= dt;

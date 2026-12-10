@@ -50,6 +50,16 @@ class Car {
     });
     this.innerPanels = interior.panels;
     this.updateButtons = interior.updateButtons;
+    // Use the moving cabin's own bounds and height while carrying a passenger.
+    this.navigation = {
+      clear: (x, z, radius = .235) => {
+        const depth = -((x - this.x) * this.nx + (z - this.z) * this.nz);
+        const side = (x - this.x) * this.nz - (z - this.z) * this.nx;
+        return depth >= .14 + radius && depth <= this.depth - .08 - radius
+          && Math.abs(side) <= this.cabinWidth / 2 - .07 - radius;
+      },
+      height: () => this.y,
+    };
     for (const entry of byFloor) this.buildLanding(entry);
     this.display.show(this.floor);
     this.cabinDisplay.show(this.floor);

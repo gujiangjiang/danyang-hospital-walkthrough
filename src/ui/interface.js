@@ -210,8 +210,8 @@ export function addUI(actions) {
   function elevator(activeCar) {
     car = activeCar;
     $('liftSubtitle').textContent = language === 'en'
-      ? `${car.id} · ${displayName(car.name, language)} | Currently at ${floorLabel(car.floor)}`
-      : `${car.id} · ${car.name} ｜ 当前停靠 ${floorLabel(car.floor)}`;
+      ? `${car.id} · ${displayName(car.name, language)} | ${car.passenger ? 'Going to ' + floorLabel(car.stop) : 'Currently at ' + floorLabel(car.floor)}`
+      : `${car.id} · ${car.name} ｜ ${car.passenger ? '正在前往 ' + floorLabel(car.stop) : '当前停靠 ' + floorLabel(car.floor)}`;
     const service = `${car.canRide(0) ? 'B1 · ' : ''}1–${car.stops.at(-1)}F`;
     $('liftService').textContent = language === 'en' ? `${service} available` : `${service} 可乘梯`;
     $('liftReserved').textContent = language === 'en' ? 'B1 / 4–16F · access limited to transport areas' : 'B1、4–16F · 交通区开放，区域出口锁定';
