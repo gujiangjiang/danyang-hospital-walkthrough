@@ -1,10 +1,16 @@
 import stairwells from '../../data/config/stairs.json';
+import ward from '../../data/generated/ward-structure.json';
+import { STOREY } from '../../data/floor-levels.js';
 import { facadeSegments, polygonEdges } from '../../scene/spatial/polygons.js';
 
 const footprints = stairwells.flatMap(({ id, enclosures }) => enclosures.map(ring => ({ id, polygon: [ring] })));
 const landingEnds = new Map(stairwells.map(({ id, start }) => [id, start]));
 
 export const HALF_LANDING_THICKNESS = .22;
+export const STAIR_STEPS = 14;
+export const STAIR_RISE = STOREY / 2 / STAIR_STEPS;
+
+export const stairTopFloor = stair => ward.towerStairs.includes(stair.id) ? 16 : 4;
 
 export function stairEnclosure(stair, floorId) {
   return stair.enclosures[Math.max(0, Math.min(floorId - 1, 2))];
@@ -40,8 +46,8 @@ export function stairFaces(a, b) {
       a: shift(part.a, -1), b: shift(part.b, -1), ...(part.outside ? {} : { stair: id }),
     }));
   });
-  // The west approach has a real floor at each storey. Its skirting must
-  // reach the first riser; only the open flights omit horizontal trim.
+  // The west approach has a floor at each storey and uses the wall's
+  // normal baseboard. The flight and half landing use their own profile.
   return faces.flatMap(face => {
     if (!face.stair) return [face];
     const start = landingEnds.get(face.stair), dx = face.b[0] - face.a[0];

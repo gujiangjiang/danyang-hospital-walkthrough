@@ -13,12 +13,14 @@ import { glazing } from '../openings/glazing.js';
 import { rectangle, span } from '../../scene/spatial/polygons.js';
 import { floorIndexes } from '../../spaces/wayfinding/floor-indexes.js';
 import { buildStairCeilingJunctions } from './stair-ceiling-junctions.js';
+import { stairSkirtingLevel } from './stair-skirting.js';
 
-function componentShell(area, ceiling) {
-  return reusableModel(`transport-shell:${area.id}:${ceiling}`, () => {
+function componentShell(area, ceiling, id) {
+  const stairFinishFloor = area.stair ? stairSkirtingLevel(area.stair, id) : 4;
+  return reusableModel(`transport-shell:${area.id}:${ceiling}:${stairFinishFloor}`, () => {
     const group = new THREE.Group();
     const boundary = [[-100, -100], [100, -100], [100, 100], [-100, 100]];
-    const floor = { id: 4, ceiling, access: { areas: [area] }, slab: [[boundary]], facade: [boundary], court: [],
+    const floor = { id: 4, stairFinishFloor, ceiling, access: { areas: [area] }, slab: [[boundary]], facade: [boundary], court: [],
       walls: area.walls, columns: area.columns, doors: area.doors, windows: area.windows };
     const recesses = buildFireCabinetRecesses(group, floor);
     // Use the low-floor wall/column finish assembler as well as its geometry.
@@ -51,7 +53,7 @@ export function buildTransportLobbies(world) {
   const group = new THREE.Group(); group.name = '共用楼梯间与电梯厅';
   world.group.add(group);
   for (const area of access.areas) {
-    const room = componentShell(area, ceiling);
+    const room = componentShell(area, ceiling, id);
     room.name = `${area.name} · 共用三层样式`;
     room.userData.transportArea = { id: area.id, floor: id, templateFloor: 3 };
     // Only content/identity varies per floor; physical cabinets share meshes.

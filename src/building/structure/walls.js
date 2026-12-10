@@ -21,6 +21,7 @@ export function* walls(group, floor, collision, recesses, incremental) {
   const facade = [floor.slab[0][0], floor.court];
   const materialEnvelope = floor.facade ?? facade;
   const structureTop = skinTop;
+  const stairLevel = floor.stairFinishFloor ?? floor.id;
   // Openings are absent from floor.walls, but their measured sill/head planes
   // still continue the adjoining pier. Ignoring them leaves a metal stripe on
   // a flush window-side column. These footprints classify finishes only: no
@@ -46,7 +47,7 @@ export function* walls(group, floor, collision, recesses, incremental) {
     // Stair landing ceilings stop at the slab edges. Keep the full-height
     // enclosure behind them and through the open stair and atrium volumes.
     const top = faces.some(face => face.stair || face.lobby) ? STOREY : exterior ? structureTop : floor.ceiling + .09;
-    wallFinish(group, faces, top, recesses);
+    wallFinish(group, faces, top, recesses, stairLevel);
     collision.add(poly);
   }
   for (const [index, poly] of floor.columns.entries()) {
@@ -65,14 +66,14 @@ export function* walls(group, floor, collision, recesses, incremental) {
         faces.push(face);
       }
     }
-    wallFinish(group, [...flush.filter(face => !face.lobby), ...other.filter(face => face.clinical)], top, recesses);
+    wallFinish(group, [...flush.filter(face => !face.lobby), ...other.filter(face => face.clinical)], top, recesses, stairLevel);
     // A double-height pier has one continuous painted finish. Per-storey
     // skirtings/metal guards would otherwise float 4.5 m above the floor.
     drawSides(group, [...flush, ...other].filter(face => face.lobby && !face.clinical), 0, top, MAT.wall, skinTop);
     const ordinary = other.filter(face => !face.clinical && !face.lobby);
-    drawSides(group, ordinary, 0, .12, finish.skirting, skinTop);
-    drawSides(group, ordinary, .12, 1.02, finish.columnGuard, skinTop);
-    drawSides(group, ordinary, 1.02, top, finish.cladding, skinTop);
+    drawSides(group, ordinary, 0, .12, finish.skirting, skinTop, stairLevel);
+    drawSides(group, ordinary, .12, 1.02, finish.columnGuard, skinTop, stairLevel);
+    drawSides(group, ordinary, 1.02, top, finish.cladding, skinTop, stairLevel);
     if (top !== STOREY) surface(group, poly, top, finish.cladding);
     collision.add(poly);
   }

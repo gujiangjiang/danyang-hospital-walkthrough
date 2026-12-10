@@ -3,13 +3,15 @@ import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { facadeSegments, polygonEdges, span } from '../../scene/spatial/polygons.js';
 import { stairFaces } from '../vertical/stair-enclosure.js';
+import { appendStairSkirting, stairSkirtingBands } from '../vertical/stair-skirting.js';
 import { clinicalFinish } from '../clinical/shell.js';
 import { lobbyFaces } from './lobby-enclosure.js';
 import { skinTop } from './level-height.js';
 
-export function drawSides(group, faces, low, high, material, exteriorTop = Infinity) {
+export function drawSides(group, faces, low, high, material, exteriorTop = Infinity, stairLevel) {
   const bins = new Map();
-  for (const { a: [a, b], b: [c, d], outside, stair, stairLanding, clinical } of faces) {
+  for (const face of faces) {
+    const { a: [a, b], b: [c, d], outside, stair, stairLanding, clinical } = face;
     const len = Math.hypot(c - a, d - b);
     if (len < 1e-6) continue;
     // A shaft/lobby needs full-height inner walls, while its exterior skin
@@ -17,19 +19,30 @@ export function drawSides(group, faces, low, high, material, exteriorTop = Infin
     // the slab fascia and makes the two finishes fight for the same depth.
     const top = outside ? Math.min(high, exteriorTop) : high;
     if (top <= low) continue;
-    // Keep skirting on the supported main landing. Open flights and shaft
-    // walls stay painted so horizontal trim never floats across the void.
+    // Keep the baseboard at the main landing. The remaining stair trim
+    // follows the actual tread and half-landing heights.
     const stairMaterial = stairLanding && material === finish.skirting ? material : MAT.wall;
     const mat = clinical ? clinicalFinish : stair ? stairMaterial : outside ? finish.facadeStone : material;
-    if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [], normals: [] });
-    const bin = bins.get(mat);
-    bin.positions.push(a, low, b, c, low, d, c, top, d, a, low, b, c, top, d, a, top, b);
     const na = clinical ? [clinical.a[0], 0, clinical.a[1]] : [-(d - b) / len, 0, (c - a) / len];
     const nb = clinical ? [clinical.b[0], 0, clinical.b[1]] : na;
-    for (const normal of [na, nb, nb, na, nb, na]) bin.normals.push(...normal);
     const start = outside ? (a * (c - a) + b * (d - b)) / len : 0;
-    bin.uv.push(start, low, start + len, low, start + len, top,
-      start, low, start + len, top, start, top);
+    const bands = stair && !clinical && mat !== finish.skirting && stairLevel !== undefined
+      ? stairSkirtingBands(face, low, top, stairLevel)
+      : [{ a: face.a, b: face.b, lowA: low, lowB: low, highA: top, highB: top }];
+    for (const { a: [x, z], b: [X, Z], lowA, lowB, highA, highB, skirting } of bands) {
+      if (Math.max(highA - lowA, highB - lowB) < 1e-7) continue;
+      const faceMaterial = skirting ? finish.skirting : mat;
+      if (!bins.has(faceMaterial)) bins.set(faceMaterial, { positions: [], uv: [], normals: [] });
+      const bin = bins.get(faceMaterial);
+      if (stair && !clinical && stairLevel !== undefined && faceMaterial === finish.skirting) {
+        appendStairSkirting(bin, [[x, lowA, z], [X, lowB, Z], [X, highB, Z], [x, highA, z]], na);
+        continue;
+      }
+      bin.positions.push(x, lowA, z, X, lowB, Z, X, highB, Z, x, lowA, z, X, highB, Z, x, highA, z);
+      for (const normal of [na, nb, nb, na, nb, na]) bin.normals.push(...normal);
+      const u0 = start + Math.hypot(x - a, z - b), u1 = start + Math.hypot(X - a, Z - b);
+      bin.uv.push(u0, lowA, u1, lowB, u1, highB, u0, lowA, u1, highB, u0, highA);
+    }
   }
   for (const [mat, { positions, uv, normals }] of bins) {
     const geometry = new THREE.BufferGeometry();
@@ -52,12 +65,12 @@ export function enclosureFaces(polygon, facade, floor) {
   return polygonEdges(polygon).flatMap(([a, b]) => enclosureEdge(a, b, facade, floor));
 }
 
-export function sides(group, polygon, low, high, material, facade = null, exteriorTop = Infinity) {
+export function sides(group, polygon, low, high, material, facade = null, exteriorTop = Infinity, stairLevel) {
   const faces = facade ? enclosureFaces(polygon, facade) : polygonEdges(polygon).flatMap(([a, b]) => stairFaces(a, b));
-  drawSides(group, faces, low, high, material, exteriorTop);
+  drawSides(group, faces, low, high, material, exteriorTop, stairLevel);
 }
 
-export function wallFinish(group, faces, top, recesses = []) {
+export function wallFinish(group, faces, top, recesses = [], stairLevel) {
   for (const [low, high, material] of [[0, .105, finish.skirting], [.105, .96, finish.panel], [.96, top, MAT.wall]]) {
     const bands = new Map();
     for (const face of faces) {
@@ -89,6 +102,6 @@ export function wallFinish(group, faces, top, recesses = []) {
           b: [face.a[0] + edge.dx * piece.end, face.a[1] + edge.dz * piece.end] });
       }
     }
-    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material, skinTop);
+    for (const band of bands.values()) drawSides(group, band.faces, band.low, band.high, material, skinTop, stairLevel);
   }
 }

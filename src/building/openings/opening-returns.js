@@ -37,9 +37,9 @@ export function openingFootprint(edge, depth, facade, jambs = [], miter) {
   return polygon;
 }
 
-export function cladOpening(group, material, polygon, low, high, facade) {
+export function cladOpening(group, material, polygon, low, high, facade, stairLevel) {
   if (high <= low) return;
-  sides(group, polygon, low, high, material, facade, skinTop);
+  sides(group, polygon, low, high, material, facade, skinTop, stairLevel);
   // Shaft heads meet the next storey's slab/wall. A cap on that shared
   // plane would also cover its finished doorway floor and flicker in motion.
   if (high !== STOREY) surface(group, polygon, high, material);

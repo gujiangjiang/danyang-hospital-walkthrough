@@ -40,8 +40,11 @@ export function buildFloorEnvelope(floor) {
     const top = faces.some(face => face.stair || face.lobby) ? STOREY : skinTop;
     // Use the same reveal cutouts as the active floor. The distant shell must
     // never put a solid backing into a window as its room is unloaded.
-    if (recesses.length) wallFinish(envelope, faces, top, recesses);
-    else drawSides(envelope, faces, 0, top, MAT.wall, skinTop);
+    if (recesses.length) wallFinish(envelope, faces, top, recesses, floor.id);
+    else {
+      wallFinish(envelope, faces.filter(face => face.stair), top, [], floor.id);
+      drawSides(envelope, faces.filter(face => !face.stair), 0, top, MAT.wall, skinTop);
+    }
   }
   const collision = new CollisionMap([...floor.slab, ...outdoorSurfaces(floor).map(deck => deck.polygon)]);
   addCourtyardObstacles(floor, collision);

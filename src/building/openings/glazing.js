@@ -18,6 +18,7 @@ import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
+  const stairLevel = floor.stairFinishFloor ?? floor.id;
   const jambs = floor.walls.flat(2);
   for (const joint of floor.glazingJoints ?? []) {
     const edge = span(joint.a, joint.b);
@@ -65,18 +66,18 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
     const miter = miters.get(w);
     const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : [], miter?.lining);
     if (low > .3) {
-      cladOpening(group, finish.skirting, lining, 0, .105, facade);
-      cladOpening(group, finish.panel, lining, .105, sillTop, facade);
-      cladOpening(group, MAT.corian, lining, sillTop, low, facade);
+      cladOpening(group, finish.skirting, lining, 0, .105, facade, stairLevel);
+      cladOpening(group, finish.panel, lining, .105, sillTop, facade, stairLevel);
+      cladOpening(group, MAT.corian, lining, sillTop, low, facade, stairLevel);
     } else {
-      cladOpening(group, finish.panel, lining, 0, low, facade);
+      cladOpening(group, finish.panel, lining, 0, low, facade, stairLevel);
     }
     const windowBody = [rectangle(body.x, body.z, body.length, bodyDepth, body.yaw)];
     const windowTop = bordersStair(windowBody) || bordersLobby(floor, windowBody)
       ? STOREY : w.outside ? skinTop : Math.min(ceil, floor.ceiling);
     // Interior glass screens have one continuous outer frame up to the
     // ceiling. Door-leaf trim may differ, but the fixed top band must not.
-    cladOpening(group, feature && (!w.outside || miter) ? finish.frame : MAT.wall, lining, high, windowTop, facade);
+    cladOpening(group, feature && (!w.outside || miter) ? finish.frame : MAT.wall, lining, high, windowTop, facade, stairLevel);
     // Finish the original opening's jambs, including oblique window ends.
     // These narrow reveals stay inside the CAD wall thickness.
     if (!feature) for (const side of [-1, 1]) {

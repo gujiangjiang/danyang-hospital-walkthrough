@@ -7,14 +7,13 @@ import { finish } from '../../render/materials/finishes.js';
 import { MAT } from '../../render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { STOREY, floorElevation } from '../../data/floor-levels.js';
-import ward from '../../data/generated/ward-structure.json';
-import { flightEdges, halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
+import { flightEdges, halfLandingRing, stairEnclosure, stairTopFloor, HALF_LANDING_THICKNESS,
+  STAIR_RISE, STAIR_STEPS as STEPS } from './stair-enclosure.js';
 import { buildStairCeilings } from './stair-ceilings.js';
 import { buildStairSigns } from '../../spaces/wayfinding/stair-signs.js';
 
-const HALF = STOREY / 2, STEPS = 14;
+const HALF = STOREY / 2;
 const LEVELS = Array.from({ length: 17 }, (_, i) => floorElevation(i));
-const topFloor = s => ward.towerStairs.includes(s.id) ? 16 : 4;
 const inside = (s, x, z) => {
   const [a, b, c, d] = s.bounds;
   return x >= a && x <= c && z >= b && z <= d;
@@ -28,7 +27,7 @@ export function stairSurface(x, z, currentY, radius = .235) {
   if (!s) return null;
   const [, b, c, d] = s.bounds;
   const firstFloor = s.firstFloor ?? 0;
-  const levels = LEVELS.slice(firstFloor, topFloor(s) + 1);
+  const levels = LEVELS.slice(firstFloor, stairTopFloor(s) + 1);
   // Main-floor landings connect through CAD doors at the shaft boundary.
   // Their actual walls/jambs/leaves are checked by world.collision below.
   // The copied CAD landings on every floor use their actual walls and doors.
@@ -115,7 +114,7 @@ function flight(group, s, lane, base, enclosure) {
   const [low, high] = flightEdges(s, lane, enclosure), ascending = lane === s.ascending;
   const tread = (s.end - s.start) / STEPS;
   const nearY = base + (ascending ? 0 : STOREY), farY = base + HALF;
-  const stepY = i => base + (ascending ? i + 1 : 2 * STEPS - i) * HALF / STEPS;
+  const stepY = i => base + (ascending ? i + 1 : 2 * STEPS - i) * STAIR_RISE;
   const profile = new THREE.Shape();
   profile.moveTo(s.start, nearY - HALF_LANDING_THICKNESS);
   profile.lineTo(s.end, farY - HALF_LANDING_THICKNESS);
@@ -161,7 +160,7 @@ function stairFlight(s, base, enclosure) {
     const tread = (s.end - s.start) / STEPS;
     flight(assembly, s, lane, base, enclosure);
     for (let i = 0; i < STEPS; i++) {
-      const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * HALF / STEPS;
+      const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * STAIR_RISE;
       const x = s.start + (i + .5) * tread;
       block(assembly, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
         .024, .005, high - low - .04);
@@ -194,9 +193,9 @@ export function createStaircases(scene, frames) {
   scene.add(group);
   for (const s of stairwells) {
     const firstFloor = s.firstFloor ?? 0;
-    const tower = ward.towerStairs.includes(s.id);
-    lights.set(s.id, buildStairCeilings(overhead, s, tower ? 16 : 4));
-    const levels = LEVELS.slice(firstFloor, topFloor(s) + 1);
+    const top = stairTopFloor(s);
+    lights.set(s.id, buildStairCeilings(overhead, s, top));
+    const levels = LEVELS.slice(firstFloor, top + 1);
     for (const base of LEVELS.slice(firstFloor, 4)) {
       group.add(stairFlight(s, base, stairEnclosure(s, Math.round(base / STOREY) + 1)));
     }
@@ -205,12 +204,12 @@ export function createStaircases(scene, frames) {
     for (const y of levels.slice(1, -1)) landingRail(mainRails, s, y);
     // At the last landing there is no next upward flight. Guard its open
     // edge while leaving the returning flight available for the descent.
-    const lane = s[s.ascending], roofY = floorElevation(topFloor(s));
+    const lane = s[s.ascending], roofY = floorElevation(top);
     railPath(mainRails, [[s.start, roofY + RAIL_HEIGHT, lane[0] + .035],
       [s.start, roofY + RAIL_HEIGHT, lane[1] - .035]], () => roofY);
-    if (tower) {
+    if (top > 4) {
       const template = stairFlight(s, 0, s.enclosures[2]);
-      for (let floor = 4; floor < 16; floor++) {
+      for (let floor = 4; floor < top; floor++) {
         const flight = template.clone();
         flight.position.y = floorElevation(floor);
         flight.name = `${s.id} · ${floor}–${floor + 1}F`;

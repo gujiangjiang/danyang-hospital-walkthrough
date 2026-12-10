@@ -74,7 +74,10 @@ export async function checkTransportComponents(h, T) {
     for (const component of components) {
       const id = component.userData.transportArea.id, meshes = [];
       component.traverse(object => { if (object.isMesh) meshes.push(object); });
-      const key = id;
+      // First and last storeys only include their real arriving/departing trim.
+      // Intermediate storeys still share the same complete stairwell shell.
+      const stair = world.floor.stairs.some(stair => stair.id === id);
+      const key = stair && (floor === 0 || floor === 16) ? `${id}:${floor}` : id;
       const previous = shells.get(key);
       if (previous) {
         assert(previous.length === meshes.length && meshes.every((mesh, i) => mesh.geometry === previous[i].geometry),
