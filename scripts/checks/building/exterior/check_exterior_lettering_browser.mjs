@@ -9,13 +9,13 @@ const cases = {
   },
   inpatient: {
     model: '门外雨棚 · 内科大楼', title: '内科大楼',
-    pose: [1, 42.001, 44.5, 42.001, 36.021, -.182, .615],
-    canopy: { axis: 42.001, front: 36.021, roof: 7.03, ceiling: 6.70 },
+    pose: [1, 41.562, 44.5, 41.562, 35.861, -.182, .615],
+    canopy: { axis: 41.562, front: 36.021, roof: 7.03, ceiling: 6.70 },
   },
   emergency: {
     model: '门外雨棚 · 急诊部', title: '急诊部',
-    pose: [1, 17.157, 46.63, 17.157, 46.47, -.021, 1.36],
-    canopy: { axis: 17.157, front: 46.47, roof: 3.69, ceiling: 3.4715 },
+    pose: [1, 30.38, 50.85, 17.35, 46.31, -.35, .194],
+    canopy: { axis: 17.35, front: 46.47, roof: 3.69, ceiling: 3.4715 },
   },
 };
 const selection = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases);
@@ -31,9 +31,10 @@ const check = `(async ({ model, title, pose, canopy }) => {
   assert(letters?.material.alphaTest && letters.material.map, '缺少实体场景文字');
   if (canopy) {
     const centre = letters.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(letters);
-    assert(Math.abs(centre.x - canopy.axis) < .005, '未按入口中轴居中');
-    assert(bounds.min.y > canopy.roof && Math.abs(centre.z - canopy.front) < .015, '字样须完整位于雨棚顶面前沿上方');
-    const x = centre.x, z = canopy.front - .14;
+    assert(Math.abs(centre.x - canopy.axis) < .005, '未按雨棚自身中轴居中');
+    assert(bounds.min.y > canopy.roof && Math.abs(canopy.front - bounds.max.z - .16) < .005,
+      '字样须位于雨棚顶面之上，并较前沿内退16厘米');
+    const x = centre.x, z = canopy.front - .10;
     const surface = (y, direction) => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(0, direction, 0), 0, .22)
       .intersectObject(h.scene, true)[0]?.point.y;
     assert(Math.abs(surface(canopy.roof + .12, -1) - canopy.roof) < .002, '标识下面缺少现有雨棚顶面');

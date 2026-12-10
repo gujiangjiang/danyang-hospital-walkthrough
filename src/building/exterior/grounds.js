@@ -12,6 +12,7 @@ import { flowerBed } from '../../models/landscaping/flower-bed.js';
 import { exteriorLetters } from '../../models/signage/exterior-lettering.js';
 
 const plantingSeed = (x, z) => Math.round((x + 20) * 1009 + (z + 20) * 97);
+const CANOPY_NAME_INSET = .16;
 
 function placeTree(group, x, z, y, scale) {
   const tree = landscapeTree(plantingSeed(x, z));
@@ -34,12 +35,12 @@ function plantedBed(group, x, z, w, d, base, height) {
 function mountCanopyName(group, title, x, front, roof, height) {
   const sign = new THREE.Group();
   sign.name = `门外雨棚 · ${title}`;
-  sign.position.set(x, roof, front);
+  sign.position.set(x, roof, front - CANOPY_NAME_INSET);
   group.add(sign);
   const letters = exteriorLetters(sign, title, height);
   const standOff = .055;
   letters.position.y = standOff + height / 2;
-  // Keep the letter faces above the leading edge and the feet on the roof.
+  // Keep the feet behind the letter faces, seated in the roof.
   const railY = standOff + height * .19;
   block(sign, MAT.steel, 0, railY, -.048, letters.scale.x * .94, .026, .09);
   for (const side of [-1, 1]) {
@@ -86,11 +87,11 @@ export function buildExterior(scene, floors) {
   for (const [x, z] of [[10, 45.4], [24.8, 44.6], [35.0, 32.0], [49.6, 31.45]]) {
     plantedBed(shell, x, z, 1.50, .65, groundAt(x, z), .32);
   }
-  const emergencyTop = 3.69, emergencyZ = 44.85, emergencyDepth = 3.24;
-  block(shell, MAT.aluminium, 17.35, emergencyTop - .08, emergencyZ, 10.66, .16, emergencyDepth);
-  buildCeilingTray(shell, [rectangle(17.35, emergencyZ, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
+  const emergencyX = 17.35, emergencyTop = 3.69, emergencyZ = 44.85, emergencyDepth = 3.24;
+  block(shell, MAT.aluminium, emergencyX, emergencyTop - .08, emergencyZ, 10.66, .16, emergencyDepth);
+  buildCeilingTray(shell, [rectangle(emergencyX, emergencyZ, 10.53, 3.20)], 3.4715, 3.5425, finish.fixture,
     [-2.4, 0, 2.4].map(dx => ['panel', doorAxis + dx, 45.28, .60, .30]));
-  mountCanopyName(shell, '急诊部', doorAxis, emergencyZ + emergencyDepth / 2, emergencyTop, .60);
+  mountCanopyName(shell, '急诊部', emergencyX, emergencyZ + emergencyDepth / 2, emergencyTop, .60);
   for (const x of [12.35, 22.33]) block(shell, MAT.steel, x, 1.68, 46.32, .16, 3.47, .154);
   for (const canopy of floors[0].exteriorCanopies ?? []) {
     const xs = canopy.polygon[0].map(p => p[0]), zs = canopy.polygon[0].map(p => p[1]);
@@ -103,7 +104,7 @@ export function buildExterior(scene, floors) {
     const panels = [-4.5, -1.5, 1.5, 4.5].flatMap(dx => [32, 34.4].map(lz => ['panel', axis + dx, lz, .60, .60]));
     buildCeilingTray(shell, canopy.polygon, canopy.ceiling, canopy.underside, MAT.ceiling, panels, [axis, 31.7, .60]);
     if (canopy.id === 'inpatient-entry') {
-      mountCanopyName(shell, '内科大楼', axis, Math.max(...zs), canopy.top, 1.06);
+      mountCanopyName(shell, '内科大楼', x, Math.max(...zs), canopy.top, 1.06);
     }
     for (const [ring] of canopy.columns) {
       const cx = ring.map(p => p[0]), cz = ring.map(p => p[1]);
