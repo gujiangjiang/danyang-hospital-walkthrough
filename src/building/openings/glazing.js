@@ -1,6 +1,6 @@
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
-import { onSpan, verticalFace } from '../../render/geometry/mesh-primitives.js';
+import { onSpan, surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
 import { polygonEdges, rectangle, span } from '../../scene/spatial/polygons.js';
 import { buildCashierWindow } from './service-windows/cashier.js';
 import { STOREY } from '../../data/floor-levels.js';
@@ -14,6 +14,8 @@ import { ceilingHeight } from '../ceilings/height-at.js';
 import { openingFootprint, cladOpening } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
 import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
+import { clinicalWallFace } from '../clinical/shell.js';
+import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
@@ -66,8 +68,21 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
     const miter = miters.get(w);
     const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : [], miter?.lining);
     if (low > .3) {
-      cladOpening(group, finish.skirting, lining, 0, .105, facade, stairLevel);
-      cladOpening(group, finish.panel, lining, .105, sillTop, facade, stairLevel);
+      if (clinical) {
+        // The observation window's sill is part of the measured clean wall.
+        // Continue its finish above the 75 mm floor cove; the control-room
+        // approach keeps its ordinary skirting and panel. Do not cap the
+        // intermediate band, which would expose a grey edge on the clean face.
+        const faces = enclosureFaces(lining, facade, floor).map(face => ({ ...face,
+          clinical: clinicalWallFace(floor, face.a, face.b) }));
+        drawSides(group, faces, 0, .105, finish.skirting, skinTop, stairLevel);
+        drawSides(group, faces, .105, sillTop, finish.panel, skinTop, stairLevel);
+        surface(group, lining, 0, finish.skirting, 1, true);
+        surface(group, lining, sillTop, finish.panel);
+      } else {
+        cladOpening(group, finish.skirting, lining, 0, .105, facade, stairLevel);
+        cladOpening(group, finish.panel, lining, .105, sillTop, facade, stairLevel);
+      }
       cladOpening(group, MAT.corian, lining, sillTop, low, facade, stairLevel);
     } else {
       cladOpening(group, finish.panel, lining, 0, low, facade, stairLevel);

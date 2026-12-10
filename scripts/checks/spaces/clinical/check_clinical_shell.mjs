@@ -3,7 +3,7 @@
 export function checkClinicalShell(h, THREE) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
   const b = h.built[1], result = { rooms: 0, wallSections: 0, cornerRays: 0, coveRays: 0,
-    insets: 0, insetVertices: 0, portableVertices: 0, heightAwarePedals: 0 };
+    insets: 0, insetVertices: 0, portableVertices: 0, heightAwarePedals: 0, windowBaseRays: 0 };
   h.scene.updateMatrixWorld(true);
   const ray = (point, normal, reach = .05) => new THREE.Raycaster(point.clone().addScaledVector(normal, reach),
     normal.clone().negate(), 0, reach + .012).intersectObject(b.group, true).find(hit => !hit.object.material.transparent);
@@ -74,6 +74,20 @@ export function checkClinicalShell(h, THREE) {
       }
     }
     const entries = fixtures.filter(o => o.userData.clinicalInset.room === room.id);
+    // The cove itself can be correct while a separately assembled window
+    // base exposes its ordinary grey skirting immediately above the curve.
+    const wallFaces = { north: [1, top, 0, 1], east: [0, right, -1, 0],
+      south: [1, bottom, 0, -1], west: [0, left, 1, 0] };
+    for (const opening of room.openings.filter(o => o.kind === 'window')) {
+      const [axis, coordinate, nx, nz] = wallFaces[opening.wall];
+      for (const t of [.15, .5, .85]) for (const y of [room.floorCove + .012, .104, .13, .30, .60]) {
+        const p = opening.a.map((v, i) => v + (opening.b[i] - v) * t);
+        p[axis] = coordinate;
+        const hit = verify(new THREE.Vector3(p[0], b.floor.y + y, p[1]), new THREE.Vector3(nx, 0, nz), room.name + '观察窗下洁净墙');
+        assert(hit.object.material.color.getHex() === 0xe8f0ed, room.name + '观察窗下不得露出普通踢脚或墙裙');
+        result.windowBaseRays++;
+      }
+    }
     assert(new Set(entries.map(o => o.userData.clinicalInset.wall)).size === 3, room.name + '内嵌家具须分散三面墙');
     result.rooms++;
   }
