@@ -2,6 +2,7 @@ import stairwells from '../../data/config/stairs.json';
 import { facadeSegments, polygonEdges } from '../../scene/spatial/polygons.js';
 
 const footprints = stairwells.flatMap(({ id, enclosures }) => enclosures.map(ring => ({ id, polygon: [ring] })));
+const landingEnds = new Map(stairwells.map(({ id, start }) => [id, start]));
 
 export const HALF_LANDING_THICKNESS = .22;
 
@@ -39,7 +40,17 @@ export function stairFaces(a, b) {
       a: shift(part.a, -1), b: shift(part.b, -1), ...(part.outside ? {} : { stair: id }),
     }));
   });
-  return faces;
+  // The west approach has a real floor at each storey. Its skirting must
+  // reach the first riser; only the open flights omit horizontal trim.
+  return faces.flatMap(face => {
+    if (!face.stair) return [face];
+    const start = landingEnds.get(face.stair), dx = face.b[0] - face.a[0];
+    const t = (start - face.a[0]) / dx;
+    const cuts = Math.abs(dx) > 1e-8 && t > 0 && t < 1 ? [0, t, 1] : [0, 1];
+    const at = t => face.a.map((v, axis) => v + (face.b[axis] - v) * t);
+    return cuts.slice(0, -1).map((t, i) => ({ ...face, a: at(t), b: at(cuts[i + 1]),
+      stairLanding: (at(t)[0] + at(cuts[i + 1])[0]) / 2 <= start }));
+  });
 }
 
 export const bordersStair = polygon => polygonEdges(polygon)

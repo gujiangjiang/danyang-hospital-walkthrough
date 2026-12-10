@@ -9,7 +9,7 @@ import { skinTop } from './level-height.js';
 
 export function drawSides(group, faces, low, high, material, exteriorTop = Infinity) {
   const bins = new Map();
-  for (const { a: [a, b], b: [c, d], outside, stair, clinical } of faces) {
+  for (const { a: [a, b], b: [c, d], outside, stair, stairLanding, clinical } of faces) {
     const len = Math.hypot(c - a, d - b);
     if (len < 1e-6) continue;
     // A shaft/lobby needs full-height inner walls, while its exterior skin
@@ -17,9 +17,10 @@ export function drawSides(group, faces, low, high, material, exteriorTop = Infin
     // the slab fascia and makes the two finishes fight for the same depth.
     const top = outside ? Math.min(high, exteriorTop) : high;
     if (top <= low) continue;
-    // A stairwell is open vertically: per-floor skirting, metal column guards
-    // and misclassified exterior stone would appear to float in mid-air.
-    const mat = clinical ? clinicalFinish : stair ? MAT.wall : outside ? finish.facadeStone : material;
+    // Keep skirting on the supported main landing. Open flights and shaft
+    // walls stay painted so horizontal trim never floats across the void.
+    const stairMaterial = stairLanding && material === finish.skirting ? material : MAT.wall;
+    const mat = clinical ? clinicalFinish : stair ? stairMaterial : outside ? finish.facadeStone : material;
     if (!bins.has(mat)) bins.set(mat, { positions: [], uv: [], normals: [] });
     const bin = bins.get(mat);
     bin.positions.push(a, low, b, c, low, d, c, top, d, a, low, b, c, top, d, a, top, b);
