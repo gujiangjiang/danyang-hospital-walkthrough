@@ -26,7 +26,7 @@ function installFitting(group, item, y, taskMaterial) {
   }
 }
 
-function buildCeilingZone(group, zone, y, material, taskMaterial) {
+export function buildCeilingZone(group, zone, y, material, taskMaterial) {
   const fittings = ceilingFittings(zone);
   for (const polygon of zone.polygons) {
     const holes = fittings.filter(({ x, z }) => inPolygon(polygon, x, z)).map(item => fittingOutline(item));
@@ -41,11 +41,15 @@ export function buildCeilingTray(group, polygon, low, high, material, fixtures, 
   buildCeilingZone(group, { polygons: [polygon], grid, fixtures }, low, material);
 }
 
+export function buildCeilingInfill(group, polygons, y) {
+  for (const polygon of polygons) ceilingSurface(group, polygon, y, plaster);
+}
+
 export function* buildFloorCeilings(group, floor, incremental) {
   const plan = plans[floor.id - 1];
   const lights = [];
   let taskPanels;
-  for (const polygon of plan.infill) ceilingSurface(group, polygon, floor.ceiling, plaster);
+  buildCeilingInfill(group, plan.infill, floor.ceiling);
   for (const [index, zone] of plan.zones.entries()) {
     if (incremental && index % 8 === 0) yield;
     const y = zone.kind === 'atrium' ? ATRIUM_CEILING : floor.ceiling;

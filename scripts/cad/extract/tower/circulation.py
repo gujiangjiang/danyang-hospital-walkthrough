@@ -52,28 +52,25 @@ def podium_connections(podium, fourth_floor, shafts, stairs):
             'podiumRoof': encode(set_precision(roof, .001), .005)}
 
 def align_stair_end_walls(data, stairs):
-    """Give all frame floors shared wall thickness to one stair enclosure.
+    """Give shared circulation walls to the reusable 建筑16 interiors.
 
-    The old frame's 300 mm north wall reaches z=.176 inside LT2's .120
-    clear face; DT5's north shaft wall also overlaps its south enclosure.
-    Keep the rest of those walls behind the new 140 mm lining, including
-    their external faces. Save the registered source for repeatable updates.
+    Keep the registered structural source for repeatable updates. The copied
+    CAD walls own the interior, including LT1's west approach and LT2/DT5's
+    shared wall; the original frame remains beyond the replacement regions.
     """
+    from scripts.cad.extract.transport import transport_regions
+    regions = transport_regions()
     for profile in data['profiles']:
-        index = 0 if profile['floors'] == [0] else 2
-        ends = [s for s in stairs if s['id'] in data['towerStairs'] or profile['floors'] == [4]]
-        inner = union_all([Polygon(s['enclosures'][index]) for s in ends])
-        outer = inner.buffer(.14, join_style=2)
+        banks = {'emergency': ['JZ1', 'JZ2'], 'service': ['DT5'], 'inpatient': ['DT1', 'DT2', 'DT3', 'DT4']}
+        selected = [id for id in regions if id in data['towerStairs']
+                    or id == 'LT3' and profile['floors'] == [4]
+                    or id in banks and any(lift in profile['lifts'] for lift in banks[id])]
+        replacement = union_all([box(*regions[id]) for id in selected])
         source = profile.setdefault('endStairReference',
                                     {key: profile[key] for key in ('bands', 'cores', 'columns')})
         for key in ('bands', 'cores'):
-            profile[key] = [{**band, 'polygons': encode(set_precision(shape(band['polygons']).difference(outer), .001), .004)}
+            profile[key] = [{**band, 'polygons': encode(set_precision(shape(band['polygons']).difference(replacement), .001), .004)}
                             for band in source[key]]
-        profile['columns'] = encode(set_precision(shape(source['columns']).difference(outer), .001), .004)
-        doorways = []
-        for stair in ends:
-            x, north, _, south = stair['bounds']
-            z = (north + south) / 2
-            doorways.append(span_box((x, z - .525), (x, z + .525), .55))
-        profile['endStairWalls'] = encode(set_precision(outer.difference(inner).difference(union_all(doorways)), .001))
+        profile['columns'] = encode(set_precision(shape(source['columns']).difference(replacement), .001), .004)
+        profile.pop('endStairWalls', None)
     return data

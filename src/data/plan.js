@@ -167,7 +167,7 @@ export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(
     id, y: floorElevation(id), title: id === 0 ? '地下层交通区' : '住院楼交通区',
     source: `2019 参考 · ${profile.reference}`, structure: true,
     slab: profile.slab, columns: profile.columns, windows: profile.windows,
-    walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons, ...(profile.endStairWalls ?? [])],
+    walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons],
     lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
     stairs: stairwells.filter(stair => id >= (stair.firstFloor ?? 0) && (id <= 4 || ward.towerStairs.includes(stair.id))),
     doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [], ceiling: 3.18,
@@ -179,6 +179,7 @@ export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(
   };
   const access = transportAccess(floor);
   return { ...floor, access, walls: [...floor.walls, ...access.walls], doors: access.doors,
+    windows: [...floor.windows, ...access.areas.flatMap(area => area.windows)],
     districts: [...floor.districts, ...access.lobbies.map(lobby => ({ name: lobby.name, kind: 'liftLobby',
       x: (lobby.bounds[0] + lobby.bounds[2]) / 2, z: (lobby.bounds[1] + lobby.bounds[3]) / 2, poly: lobby.polygon }))] };
 }));

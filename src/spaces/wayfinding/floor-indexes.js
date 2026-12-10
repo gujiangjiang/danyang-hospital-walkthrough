@@ -1,10 +1,10 @@
 import { floorIndex } from '../../models/signage/floor-index.js';
 import { currentLocation } from '../../models/signage/current-location.js';
 import { floorIndexRows } from './floor-index-content.js';
-import { FLOOR_INDEX_LAYOUTS } from './floor-index-layouts.js';
+import { floorIndexLayouts } from './floor-index-layouts.js';
 
 export function floorIndexes(group, floor) {
-  for (const spec of FLOOR_INDEX_LAYOUTS[floor.id] || []) {
+  for (const spec of floorIndexLayouts(floor)) {
     const board = floorIndex({ floor, rows: floorIndexRows(spec.serves), at: spec.at, location: spec.location,
       width: spec.width });
     board.position.set(spec.at[0], spec.y ?? 1.65, spec.at[1]); board.rotation.y = spec.yaw;

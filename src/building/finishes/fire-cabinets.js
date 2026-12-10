@@ -6,7 +6,7 @@ import { fireCabinetMounts } from './wall-fixture-mounts.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 
 export function buildFireCabinetRecesses(group, floor) {
-  return fireCabinetMounts(floor.id).map(({ id, x, z, yaw, width, y, height, depth }) => {
+  return fireCabinetMounts(floor).map(({ id, x, z, yaw, width, y, height, depth }) => {
     const recess = new THREE.Group();
     recess.name = `${id} · 消火栓柜墙槽`;
     const reveal = .005, back = -depth - .005, front = -.001;
@@ -24,10 +24,10 @@ export function buildFireCabinetRecesses(group, floor) {
 }
 
 export function furnishFireCabinets(rig, floor) {
-  for (const { id, x, z, yaw, width, evidence } of fireCabinetMounts(floor.id)) {
+  for (const { id, x, z, yaw, width, evidence, template, sourceFloor } of fireCabinetMounts(floor)) {
     rig.defer('消火栓', [x - 1, z - 1, x + 1, z + 1], rig => {
       const cabinet = fireCabinet(width);
-      cabinet.userData.fireSafety = { id, evidence };
+      cabinet.userData.fireSafety = { id, evidence, template, sourceFloor };
       return onObject(rig.group, cabinet, x, 0, z, yaw);
     });
   }

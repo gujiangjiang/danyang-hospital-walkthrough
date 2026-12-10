@@ -61,8 +61,7 @@ export function buildWardStructure(scene) {
     (floor === 0 ? group : upper).add(shell);
     const data = FRAME_FLOORS.find(entry => entry.id === floor);
     const overhead = new THREE.Group(); overhead.name = `${floorLabel(floor)} · 顶板与梯厅吊顶`;
-    const collision = new CollisionMap([...data.access.lobbies.map(lobby => lobby.polygon),
-      ...data.stairs.map(stair => [stair.enclosures[floor === 0 ? 0 : 2]])]);
+    const collision = new CollisionMap([...data.access.walkable]);
     for (const p of [...data.walls, ...data.columns]) collision.add(p);
     const world = { floor: data, group: shell, overhead, collision,
       doors: [], doorControls: [], exhibits: [], lights: [] };

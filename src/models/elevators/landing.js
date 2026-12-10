@@ -17,17 +17,17 @@ const PAIRED_CALL_MOUNTS = {
   DT3: [.760, PATIENT_EAST_PIER], DT4: [-.759, PATIENT_EAST_PIER],
 };
 
-export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width: w, stops, displayMaterial }) {
+export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, title, id, name, width: w, stops, displayMaterial }) {
   g.name = `${floorLabel(floor)} · ${id} 厅门`;
-  // B1 uses full-depth concrete shaft walls. Bring its controls forward to
-  // the hall face while leaving the landing opening and sill on the lift axis.
-  const fascia = floor === 0 || floor >= 4 ? .10 : 0;
+  // Repeated halls use the same measured 3F pier and header faces. Floor text
+  // and actual lift stops remain specific to this landing.
+  const fascia = layoutFloor === 0 || layoutFloor >= 4 ? .10 : 0;
   const headTop = (ceiling ?? STOREY - .29) + .025;
   const serviceLift = id === 'DT5';
   for (const s of [-1, 1]) {
     // 建筑14–16 DT5's left wall pier stops short of the jamb. Continue the
     // existing cladding above 2.52 m to close the strip up to the ceiling.
-    const claddingTop = serviceLift && floor > 0 && s < 0 ? headTop : 2.52;
+    const claddingTop = serviceLift && layoutFloor > 0 && s < 0 ? headTop : 2.52;
     block(g, finish.cladding, s * (w / 2 + .09), claddingTop / 2, .02, .182, claddingTop, .212);
     const metalWidth = serviceLift ? .026 : .059;
     const metalOffset = serviceLift ? s * (w / 2 - metalWidth / 2) : s * w / 2;
@@ -59,7 +59,7 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${id}  ${name}`, landingLabel,
     { theme: id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
   const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];
-  const pierFace = depths?.[floor], paired = pierFace != null;
+  const pierFace = depths?.[layoutFloor], paired = pierFace != null;
   const depth = paired ? .026 : .065;
   const panel = new THREE.Group();
   panel.name = '厅门呼叫按钮';

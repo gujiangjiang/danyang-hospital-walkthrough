@@ -42,7 +42,7 @@ const checks = `(async onlyFloor => {
       }
       if (marker) {
         if (data.label !== (data.floor === 0 ? 'B1' : data.floor + 'F')) throw new Error('楼层牌层数错误');
-        const world = h.built[data.floor - 1], base = floorElevation(data.floor);
+        const world = h.worlds.get(data.floor), base = floorElevation(data.floor);
         if (data.door) {
           const [x, z] = data.door;
           const trim = new THREE.Raycaster(new THREE.Vector3(x, base + 3.05, z), upward.clone().negate(), 0, 1.05)
@@ -82,7 +82,7 @@ try {
   const result = await browser.evaluate(`${checks}(null)`);
   assert.equal(result.markers, 40);
   assert.equal(result.halfLandings, 35);
-  assert.equal(result.doorMarkers, 11);
+  assert.equal(result.doorMarkers, 40);
   assert.equal(result.lt1Exits, 3);
 
   await browser.navigate(url);

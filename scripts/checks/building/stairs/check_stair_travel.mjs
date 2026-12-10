@@ -92,15 +92,21 @@ export function checkLandingEnclosureJoints(h, THREE, stairs) {
     }
     for (const level of s.firstFloor === 1 ? ['4F'] : ['B1', '4F']) {
       const loop = s.enclosures[level === 'B1' ? 0 : 2];
-      const room = h.staircases.group.getObjectByName(`${s.id} · ${level} 预留楼梯间`);
+      const world = h.worlds.get(level === 'B1' ? 0 : 4);
+      const room = world.group;
       for (let i = 0; i < loop.length; i++) {
         const p = loop[i], q = loop[(i + 1) % loop.length], dx = q[0] - p[0], dz = q[1] - p[1], length = Math.hypot(dx, dz);
         if (length < .01) continue;
         for (const t of [.15, .45, .75]) for (const y of [.3, 1.4, 2.7]) {
           const nx = dz / length, nz = -dx / length;
           const from = new THREE.Vector3(p[0] + dx * t - nx * .2, (level === 'B1' ? -4.5 : 13.5) + y, p[1] + dz * t - nz * .2);
-          const hit = new THREE.Raycaster(from, new THREE.Vector3(nx, 0, nz), 0, .4).intersectObject(room, true)[0];
+          // LT1 and LT3 now retain the real western exit approach/ante-room.
+          // The old conservative flight boundary is not another inner wall.
+          const approach = i === loop.length - 1 && ['LT1', 'LT3'].includes(s.id);
+          const hit = new THREE.Raycaster(from, new THREE.Vector3(nx, 0, nz), 0, approach ? 3.6 : .4).intersectObject(room, true)[0];
           if (!hit) throw new Error(`${s.id} ${level} 预留围护存在空洞：${from.toArray()}`);
+          if (approach && s.id === 'LT1' && Math.abs(hit.point.x - 45.72) > .15)
+            throw new Error(`${s.id} ${level} 西侧出口通道未延续至FMZ1423墙面：${hit.point.x}`);
           result.reservedWallRays++;
         }
       }

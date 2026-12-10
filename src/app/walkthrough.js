@@ -243,7 +243,7 @@ export async function runWalkthrough(surface, fade) {
     let world = worldAt(floor);
     updateEquipmentRooms(world, clock.elapsedTime);
     if (traveling) p.y = traveling.y;
-    for (const entry of built) {
+    for (const entry of worlds.values()) {
       const observer = player.playing && !traveling && entry === world && Math.abs(p.y - entry.floor.y) < .35 ? p : null;
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }

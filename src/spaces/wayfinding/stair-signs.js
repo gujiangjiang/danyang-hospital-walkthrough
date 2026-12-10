@@ -20,13 +20,14 @@ export function stairDoors(stair, floor) {
   });
 }
 
-export function buildStairSigns(parent) {
+export function buildStairSigns(parent, frames = []) {
   const group = new THREE.Group(); group.name = '楼梯间 · 楼层与半层导视'; parent.add(group);
   for (const stair of stairs) {
     const top = ward.towerStairs.includes(stair.id) ? 16 : 4;
     for (let floor = stair.firstFloor ?? 0; floor <= top; floor++) {
       const ring = stairEnclosure(stair, floor), y = floorElevation(floor);
-      const doors = floor >= 1 && floor <= 3 ? stairDoors(stair, plans.floors[floor - 1]) : [];
+      const plan = floor >= 1 && floor <= 3 ? plans.floors[floor - 1] : frames.find(world => world.floor.id === floor)?.floor;
+      const doors = plan ? stairDoors(stair, plan) : [];
       const markers = doors.length ? doors.map(door => {
         const edge = span(door.a, door.b), nx = -edge.dz, nz = edge.dx;
         const inside = (stair.start - .4 - edge.x) * nx + ((ring[0][1] + ring.at(-1)[1]) / 2 - edge.z) * nz;

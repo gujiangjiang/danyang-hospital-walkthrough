@@ -42,7 +42,7 @@ python3 -m scripts.cad.checks.structure.plans
 - `fire_safety` 在平面数据更新后读取三张原图中的消防图层与右下角疏散小图，生成 `src/data/generated/fire-safety-data.json`。出口、路线箭头及消火栓坐标保留原始图号、图层和源 PDF 坐标；小图以重复消防设施符号校准到主平面。复核记录见[消防疏散图与设施位置复核](../wayfinding/fire-safety-cad-review.md)。
 - `python3 -m scripts.cad.extract.ward_structure --pdf-dir '<2019 初版图目录>'` 生成 B1 与 4–16F 框架；`--podium-only` 仅用当前低层数据更新裙房衔接。依据见[住院楼框架复核](../building/structure/ward-structure-review.md)。
 - 手工维护的楼梯井、标高衔接及锁定门配置见 [`src/data/config/stairs.json`](../../src/data/config/stairs.json)。专项校核按主题在 [`scripts/cad/checks/`](../../scripts/cad/checks) 查找。
-- B1、4–16F 的电梯厅预览隔断与锁定出口在 [`src/data/transport-access.js`](../../src/data/transport-access.js)，按各梯停靠表生成并与地图共用；三维装配在 `building/vertical/transport-lobbies.js`。交通区专项使用 `node scripts/checks/building/stairs/check_transport_access_browser.mjs`，离线实际乘梯和爬楼使用 `node scripts/checks/building/stairs/check_transport_offline.mjs`。
+- 楼梯间、电梯厅的共用样式以建筑16三楼为模板，入口为 [`src/data/transport-access.js`](../../src/data/transport-access.js) 与 `building/vertical/transport-lobbies.js`。运行 `python3 -m scripts.cad.extract.transport` 从现有CAD、吊顶和消防数据更新 `transport-templates.json`，同时裁齐框架接头；运行 `python3 -m scripts.cad.checks.structure.transport` 核对模板。1–3F保留各自CAD围护，高层共用墙柱饰面、门扇、吊顶、索引与消火栓模型；摆位差异写入配置，避免复制整套装配代码。依据及差异见[交通区共用组件](../building/structure/transport-components-review.md)。交通区专项使用 `node scripts/checks/building/stairs/check_transport_access_browser.mjs`，离线实走使用 `node scripts/checks/building/stairs/check_transport_offline.mjs`。
 - LT1出口门垛、LT2平台西墙与外门接头的原图依据及局部提取修正见[楼梯平台墙面复核](../building/stairs/stair-landing-walls-review.md)。中央栏杆的去墙范围须止于实际墙面之后，不能直接使用保守导航井口边界；导视门位还须包含实际出口通道。
 
 ## 生成和核对吊顶

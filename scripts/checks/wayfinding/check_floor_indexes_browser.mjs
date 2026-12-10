@@ -118,7 +118,8 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
                 const row = data.rows.find(row => row.floors[0] === i + 4);
                 if (!row) continue;
                 const title = data.id === 'stair-west' ? '四层天台' : name + '病区';
-                if (row.title !== title || row.detail !== '暂未开放') throw new Error('病区或天台名称、开放状态错误');
+                const detail = data.id === 'stair-west' ? '楼梯可达 · 天台出口锁定' : '交通区可达 · 病区门锁定';
+                if (row.title !== title || row.detail !== detail) throw new Error('病区或天台名称、开放状态错误');
               }
               const labels = printed.filter(p => /^(B1|[1-9]F|1[0-6]F)$/.test(p.text)).slice(1);
               if (labels.length !== data.rows.length || labels.some((p, i) => p.text !== data.rows[i].label

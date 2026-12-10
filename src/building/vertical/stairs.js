@@ -4,7 +4,6 @@ import { batch } from '../../render/geometry/batch.js';
 import { block, prism } from '../../render/geometry/mesh-primitives.js';
 import { distanceToSegmentSq, inPolygon } from '../../scene/spatial/polygons.js';
 import { finish } from '../../render/materials/finishes.js';
-import { sign } from '../../models/signage/framed-sign.js';
 import { MAT } from '../../render/materials/palette.js';
 import { outdoorClear, outdoorHeight } from '../../scene/spatial/outdoor-surfaces.js';
 import { STOREY, floorElevation } from '../../data/floor-levels.js';
@@ -12,12 +11,10 @@ import ward from '../../data/generated/ward-structure.json';
 import { flightEdges, halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
 import { buildStairCeilings } from './stair-ceilings.js';
 import { buildStairSigns } from '../../spaces/wayfinding/stair-signs.js';
-import { lockedAccessDoor } from '../openings/locked-access-door.js';
 
 const HALF = STOREY / 2, STEPS = 14;
 const LEVELS = Array.from({ length: 17 }, (_, i) => floorElevation(i));
 const topFloor = s => ward.towerStairs.includes(s.id) ? 16 : 4;
-const rect = ([x, z, X, Z]) => [[x, z], [X, z], [X, Z], [x, Z]];
 const inside = (s, x, z) => {
   const [a, b, c, d] = s.bounds;
   return x >= a && x <= c && z >= b && z <= d;
@@ -29,19 +26,17 @@ export function stairAt(x, z) { return stairwells.find(s => inside(s, x, z)); }
 export function stairSurface(x, z, currentY, radius = .235) {
   const s = stairAt(x, z);
   if (!s) return null;
-  const [a, b, c, d] = s.bounds;
+  const [, b, c, d] = s.bounds;
   const firstFloor = s.firstFloor ?? 0;
   const levels = LEVELS.slice(firstFloor, topFloor(s) + 1);
   // Main-floor landings connect through CAD doors at the shaft boundary.
   // Their actual walls/jambs/leaves are checked by world.collision below.
-  // Only flights, half landings and reserved levels need a perimeter inset.
-  const mainLanding = x <= s.start && currentY >= -.2 && currentY <= 9.2;
+  // The copied CAD landings on every floor use their actual walls and doors.
+  // A perimeter inset would block LT2's southern passage before its threshold.
+  const mainLanding = x <= s.start;
   if (!mainLanding && (z < b + radius || z > d - radius || x > c - radius)) return null;
   const heights = [];
   if (x <= s.start) {
-    if (currentY < -.2 || currentY > 9.2) {
-      if (x < a + radius) return null; // Reserved outer door stays locked.
-    }
     heights.push(...levels);
   } else if (inPolygon([s.turn], x, z)) {
     for (let i = 1; i < s.turn.length - 1; i++)
@@ -157,53 +152,6 @@ function flight(group, s, lane, base, enclosure) {
   solid.dispose();
 }
 
-function reservedRoom(group, s, world) {
-  // B1 meets 建筑14; 4F meets 建筑16. The navigation bounds/old turn are
-  // deliberately conservative and must never become another inner wall.
-  const floor = world.floor.id, top = floor > 0, y = floorElevation(floor);
-  const ring = s.enclosures[top ? 2 : 0], [x, z] = ring[0], Z = ring.at(-1)[1];
-  // Offset adjoining faces together so the actual CAD chamfer and LT2's
-  // column notch have shared, mitred corners rather than overlapping boxes.
-  const normals = ring.map((a, i) => {
-    const b = ring[(i + 1) % ring.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    return [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
-  });
-  const outer = ring.map((p, i) => {
-    const a = normals[(i + ring.length - 1) % ring.length], b = normals[i];
-    const amount = .14 / (1 + a[0] * b[0] + a[1] * b[1]);
-    return [p[0] + (a[0] + b[0]) * amount, p[1] + (a[1] + b[1]) * amount];
-  });
-  const standalone = !ward.towerStairs.includes(s.id);
-  const height = floor === topFloor(s) ? STOREY - .29 : STOREY;
-  const middle = (s.bounds[1] + s.bounds[3]) / 2, doorW = 1.05, doorH = 2.15;
-  const room = new THREE.Group();
-  room.name = `${s.id} · ${floor === 0 ? 'B1' : floor+'F'} 预留楼梯间`;
-  room.position.y = y;
-  group.add(room);
-  const wall = (polygon, low, high) => {
-    const mesh = prism(room, polygon, low, high, MAT.wall);
-    // B1 walls meet the first-floor doorway/slab. Omit their shared upward
-    // cap to retain one finished floor surface, as for the CAD stair heads.
-    if (!top && high === STOREY) {
-      const geometry = mesh.geometry, normal = geometry.getAttribute('normal');
-      geometry.setIndex(Array.from({ length: normal.count }, (_, i) => i).filter(i => normal.getY(i) < .5));
-      geometry.clearGroups();
-    }
-  };
-  if (standalone && top) {
-    prism(room, [rect([x, z, s.start, Z])], -.29, 0, MAT.stone);
-    prism(room, [outer], height, STOREY, MAT.concrete);
-  }
-  const southDoor = middle + doorW / 2, northDoor = middle - doorW / 2;
-  const doorway = [...outer, [outer.at(-1)[0], southDoor], [x, southDoor],
-    ...[...ring].reverse(), [x, northDoor], [outer[0][0], northDoor]];
-  wall([doorway], 0, doorH);
-  wall([outer, [...ring].reverse()], doorH, height);
-  lockedAccessDoor(room, world, { a: [x, northDoor], b: [x, southDoor], normal: [1, 0], name: `${s.id}楼梯间出口` });
-  sign(room, s.start - .72, 2.52, z + .025, 0, 1.20, .30,
-    `${floor === 0 ? 'B1' : floor+'F'} 楼梯间`, `${s.id} · 楼梯可通行`, { kind: 'room' });
-}
-
 function stairFlight(s, base, enclosure) {
   const assembly = new THREE.Group();
   assembly.name = `${s.id} · ${base.toFixed(2)}–${(base + STOREY).toFixed(2)}m`;
@@ -260,8 +208,6 @@ export function createStaircases(scene, frames) {
     const lane = s[s.ascending], roofY = floorElevation(topFloor(s));
     railPath(mainRails, [[s.start, roofY + RAIL_HEIGHT, lane[0] + .035],
       [s.start, roofY + RAIL_HEIGHT, lane[1] - .035]], () => roofY);
-    for (const world of frames) if (world.floor.stairs.some(stair => stair.id === s.id))
-      reservedRoom(group, s, world);
     if (tower) {
       const template = stairFlight(s, 0, s.enclosures[2]);
       for (let floor = 4; floor < 16; floor++) {
@@ -274,7 +220,7 @@ export function createStaircases(scene, frames) {
     batch(mainRails);
   }
   batch(overhead);
-  buildStairSigns(group);
+  buildStairSigns(group, frames);
   return {
     group, lights,
     at: stairAt,

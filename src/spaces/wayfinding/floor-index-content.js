@@ -30,5 +30,5 @@ export function floorIndexRows(serves) {
     }
   }
   return FLOOR_INDEX_ROWS.filter(row => destinations.has(row.floors[0])).map(row =>
-    destinations.get(row.floors[0]) === 'roof' ? { ...row, title: '四层天台' } : row);
+    destinations.get(row.floors[0]) === 'roof' ? { ...row, title: '四层天台', detail: '楼梯可达 · 天台出口锁定' } : row);
 }

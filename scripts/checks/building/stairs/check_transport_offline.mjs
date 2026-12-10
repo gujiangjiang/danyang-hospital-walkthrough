@@ -90,7 +90,8 @@ try {
     if(floor<3)await walk([11.12,2.0]);
   }
   assert.equal(await browser.evaluate('document.getElementById("levelBadge").textContent'),'4F');
-  await walk([11.12,1.35]);await turn(Math.PI/2);await interact('出口门已锁定');
+  await walk([10.94,2.04]);await walk([10.94,3.34]);
+  await walk([11.68,4.90]);await turn(Math.PI);await interact('出口门已锁定');
   screenshots.push(await browser.capture('transport-offline-LT2-4F'));
   assert.deepEqual(browser.errors,[]);
   console.log(JSON.stringify({offline:true,elevator:'DT3',rides:['1F→16F','16F→B1','B1→1F'],stair:'LT2 1F→4F',screenshots}));

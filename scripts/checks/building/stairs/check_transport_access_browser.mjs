@@ -57,7 +57,7 @@ for (const mobile of [false, true]) {
           stats.callPanels++; stats.landings++;
         }
         for (const world of h.frames) {
-          for (const door of world.floor.doors) {
+          for (const door of world.floor.doors.filter(door => door.locked)) {
             const x=(door.a[0]+door.b[0])/2,z=(door.a[1]+door.b[1])/2;
             assert(!world.collision.clear(x,z), world.floor.id+'F 出口门没有碰撞');
             const control=world.exhibits.find(c=>c.type==='lockedDoor'&&Math.hypot(c.x-x,c.z-z)<.01);
@@ -125,8 +125,10 @@ for (const mobile of [false, true]) {
           stats.navigation=checkStairTravel(h,T,stairs);
           stats.landingsGeometry=checkLandingEnclosureJoints(h,T,stairs);
         }
+        const {checkTransportComponents}=await import('/scripts/checks/building/stairs/check_transport_components.mjs');
+        stats.components=await checkTransportComponents(h,T);
         h.player.resetInput();
-        assert(stats.frames===14&&stats.landings===93&&stats.doors===70&&stats.rides===18,'交通专项覆盖不足 '+JSON.stringify(stats));
+        assert(stats.frames===14&&stats.landings===93&&stats.doors===97&&stats.rides===18,'交通专项覆盖不足 '+JSON.stringify(stats));
         return stats;
       })()`);
       results.push({ mobile, streaming, ...result });

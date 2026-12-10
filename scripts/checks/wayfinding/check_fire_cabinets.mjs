@@ -70,7 +70,10 @@ export function checkFireCabinets(world, THREE, source) {
   return source.map(({ id, at, normal, evidence, mount }) => {
     const cabinet = cabinets.get(id);
     check(cabinet, '缺少消火栓：' + id);
-    const { x, z } = cabinet.position, yaw = cabinet.rotation.y;
+    const { x, z } = cabinet.position;
+    // Cloning a mounted component may represent the same quaternion with
+    // different Euler angles. Compare the actual facing direction.
+    const facing = cabinet.getWorldDirection(new THREE.Vector3()), yaw = Math.atan2(facing.x, facing.z);
     const dx = x - at[0], dz = z - at[1];
     check(Math.hypot(x - mount.at[0], z - mount.at[1]) < .001 && Math.hypot(dx, dz) < .32
       && Math.abs(dx * normal[1] - dz * normal[0]) < .003

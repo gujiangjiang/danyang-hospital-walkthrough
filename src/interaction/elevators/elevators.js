@@ -68,7 +68,7 @@ class Car {
     const floor = entry.floor.id;
     const group = this.oriented(entry.group, 0);
     const { panels, callPosition } = buildElevatorLanding(group, {
-      floor, ceiling: entry.floor.ceiling, title: entry.floor.title, id: this.id, name: this.name,
+      floor, layoutFloor: entry.floor.access ? 3 : floor, ceiling: entry.floor.ceiling, title: entry.floor.title, id: this.id, name: this.name,
       width: this.width, stops: this.stops, displayMaterial: this.display.material,
     });
     const [sideX, sideZ] = approach(this, -this.depth / 2);
