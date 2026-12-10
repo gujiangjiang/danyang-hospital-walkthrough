@@ -12,7 +12,7 @@ for (const mobile of [false, true]) {
         const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
         const stairs = (await import('/src/data/config/stairs.json')).default;
         const { checkFlightWallJoints } = await import('/scripts/checks/building/stairs/check_stair_details.mjs');
-        const result = { flatWallRays: 0, exitWallRays: 0, cornerRays: 0, flightJoints: 0 };
+        const result = { flatWallRays: 0, exitWallRays: 0, cornerRays: 0, halfLandingRays: 0, flightJoints: 0 };
         for (const world of h.built) {
           await h.go(world.floor.id, 11.1, 1.1, 10.29, 1.35, 0, .3);
            h.scene.updateMatrixWorld(true);
@@ -49,6 +49,25 @@ for (const mobile of [false, true]) {
           }
           // Existing joint check addresses all three stairwells on this loaded floor.
           result.flightJoints += checkFlightWallJoints(h, T, stairs, world.floor.id).treads;
+          for (const stair of stairs) {
+            const ring = stair.enclosures[world.floor.id - 1];
+            for (let i = 0; i < ring.length; i++) {
+              const a = ring[i], b = ring[(i + 1) % ring.length];
+              if (Math.min(a[0], b[0]) < stair.end || Math.abs(b[1] - a[1]) < .01) continue;
+              const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+              const normal = new T.Vector3((b[1] - a[1]) / length, 0, -(b[0] - a[0]) / length);
+              for (let j = 0; j < Math.ceil(length / .10); j++) for (const y of [3.30, 3.80, 4.25]) {
+                const t = (j + .5) / Math.ceil(length / .10);
+                const at = new T.Vector3(a[0] + (b[0] - a[0]) * t, world.floor.y + y, a[1] + (b[1] - a[1]) * t);
+                // Begin behind the signs, directly inside the measured wall face.
+                const hit = new T.Raycaster(at.clone().addScaledVector(normal, -.010), normal, 0, .025)
+                  .intersectObject(world.group, true)[0];
+                if (!hit || hit.point.distanceTo(at) > .003)
+                  throw new Error(world.floor.id+'F '+stair.id+'半平台柱墙错位：'+JSON.stringify({at:at.toArray(),hit:hit?.point.toArray()}));
+                result.halfLandingRays++;
+              }
+            }
+          }
         }
         return result;
       })()`);

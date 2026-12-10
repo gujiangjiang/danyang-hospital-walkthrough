@@ -23,6 +23,12 @@ for index, pdf in enumerate(sorted((ROOT / 'docs/cad/source').glob('*.pdf'))):
                 lines.append(LineString([((p.x - 681.72) * scale, (p.y - 544.88) * scale) for p in op[1:]]))
     source = unary_union(lines)
     floor = floors[index]
+    # LT2 east half landing: the original COLUMN projects 59.3 mm beyond
+    # WALL1556 / WALL2534 / WALL4959+5034+5037, ending at z=.7789.
+    # Retain this real return instead of flattening the structural column.
+    for x, z in [(16.5099, .30), (16.5099, .65), (16.5395, .7789),
+                 (16.5692, 1.05), (16.5692, 1.80), (16.5692, 2.40)]:
+        assert source.distance(Point(x, z)) < .002, (floor['id'], 'LT2 column return differs from PDF', x, z)
     shape = lambda key: unary_union([Polygon(p[0], p[1:]) for p in floor[key]])
     # LT2 western landing face is continuous in the PDF, including where the
     # horizontal guard strokes meet it. The navigation enclosure starts 41 mm

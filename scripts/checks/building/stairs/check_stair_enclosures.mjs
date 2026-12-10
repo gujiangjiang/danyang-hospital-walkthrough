@@ -61,7 +61,8 @@ export function checkStairEnclosures(h, THREE, stairs, geometry) {
             const hits = new THREE.Raycaster(new THREE.Vector3(from[0], floor.y + y, from[1]),
               // Only the installed enclosure belongs to this sweep. An open
               // moving door leaf can cross the ray before the expected wall.
-              new THREE.Vector3(out[0], 0, out[1]), 0, distance + (aperture ? .30 : .075)).intersectObject(world.group.children[0], true);
+               new THREE.Vector3(out[0], 0, out[1]), aperture ? 0 : Math.max(0, distance - .012),
+               distance + (aperture ? .30 : .075)).intersectObject(world.group.children[0], true);
             const hit = hits.find(hit => aperture ? hit.object.material.transparent
               : !hit.object.material.transparent);
             const near = hit && Math.abs(hit.distance - distance) < (aperture ? .27 : .06);
