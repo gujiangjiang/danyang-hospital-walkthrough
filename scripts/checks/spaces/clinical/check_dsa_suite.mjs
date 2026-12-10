@@ -201,7 +201,8 @@ export function checkDsaFittings(h, THREE) {
       assert(!b.collision.clear(p.x, p.z, .012, false), 'DSA实际设备外伸缺少碰撞：' + name);
       result.equipmentVertices++;
     }
-    if (mesh.geometry.type === 'PlaneGeometry' && mesh.material.map && !mesh.material.transparent) {
+    // The chair's cutout mesh fabric also has a mapped plane; it is not a display.
+    if (mesh.geometry.type === 'PlaneGeometry' && mesh.material.map && !mesh.material.transparent && !mesh.material.alphaTest) {
       for (const x of [-.25, 0, .25]) for (const y of [-.30, 0, .30]) {
         const p = mesh.localToWorld(new THREE.Vector3(mesh.geometry.parameters.width * x, mesh.geometry.parameters.height * y, 0));
         const n = mesh.getWorldDirection(new THREE.Vector3());
@@ -236,8 +237,11 @@ export function checkDsaFittings(h, THREE) {
     assert(hits[0]?.object.userData.warmingGlass && back && warmer.worldToLocal(back.point.clone()).z < -.23,
       'DSA保温柜须有透明门、真实空腔与背板'); result.cavityRays++;
   }
-  const control = wall.userData.control, lighting = b.group.children[0].userData.dsaRoomLighting;
-  const targets = b.exhibits.filter(item => item.type === 'roomControl' && item.x > 10), saved = { ...control.state };
+  const control = wall.userData.control;
+  let lighting;
+  b.group.traverse(o => { if (o.userData.dsaRoomLighting) lighting = o.userData.dsaRoomLighting; });
+  assert(lighting, 'DSA须装配实际术野照明');
+  const targets = b.exhibits.filter(item => item.type === 'roomControl' && !item.curtain && item.x > 10), saved = { ...control.state };
   assert(targets.length === 2, 'DSA中控缺少灯光或计时交互');
   assert(targets.every(t => t.canReach({ x: 17.7, z: 42.3 }) && !t.canReach({ x: 17.7, z: 43.9 })), 'DSA中控不能从南墙背面触发');
   try {

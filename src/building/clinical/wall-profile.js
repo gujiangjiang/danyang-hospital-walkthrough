@@ -39,18 +39,6 @@ function glassStorage(group, width, low, high, back, catheter = false) {
   return cavity;
 }
 
-function nursing(group, width, low, high, back, roomLabel) {
-  const node = new THREE.Group(); group.add(node);
-  screen(node, 0, high - .37, -.12, width - .17, .41,
-    panelMaterial('手术护理工作站', [roomLabel + '  ·  护理记录', '器械清点      已完成', '用物核对      待确认', '术中记录      工作列表'], { dark: false, color: '#276b60' }), '内嵌护理电脑 · 屏幕');
-  block(node, MAT.corian, 0, 1.05, back / 2, width, .035, -back);
-  rounded(node, MAT.plasticGrey, -.08, 1.078, -.13, width * .58, .016, .13, .006);
-  for (let i = 0; i < 10; i++) block(node, MAT.plasticWhite, -.30 + i * .05, 1.088, -.13, .034, .003, .082);
-  rounded(node, MAT.plasticGrey, width * .32, 1.084, -.13, .053, .027, .085, .014);
-  block(node, MAT.plasticDark, 0, .95, back + .05, .18, .10, .07);
-  return node;
-}
-
 function controlPanel(group, width, low, high, title, lightLabel) {
   const localTime = () => {
     const now = new Date();
@@ -119,8 +107,10 @@ export function clinicalInset(spec, { title = '急诊手术室 · 综合控制',
   for (const y of [low, high]) block(g, MAT.plasticWhite, 0, y, back / 2, width, .016, -back);
   if (kind === 'storage' || kind === 'catheter') glassStorage(g, width, low, high, back, kind === 'catheter');
   if (kind === 'nursing') {
-    if (spec.room === 'or') nursingWorkstation(g, spec);
-    else nursing(g, width, low, high, back, roomLabel);
+    // Both OR and DSA nursing bays use the shared divider design: an ivory
+    // divider separates the monitor shelf above from the keyboard and mouse
+    // on the worktop below.
+    nursingWorkstation(g, spec);
   }
   if (kind === 'control') g.userData.control = controlPanel(g, width, low, high, title, lightLabel);
   if (kind === 'supplies' || kind === 'anesthesia') for (let i = 0; i < 3; i++) {
