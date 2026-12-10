@@ -12,7 +12,11 @@ export function cadWashbasins(rig, floor) {
     const columnMount = floor.id === 1
       && Math.abs(basin.at[0] - 21.558) < .01
       && Math.abs(basin.at[1] - 13.766) < .01;
-    const [x, sourceZ] = columnMount ? [21.13, 13.95] : basin.at;
+    const [sourceX, sourceZ] = columnMount ? [21.13, 13.95] : basin.at;
+    const womenWashWall = floor.id === 2 && Math.abs(sourceX - 50.724) < .002
+      && sourceZ > 20.99 && sourceZ < 21.71;
+    // The 227 mm-deep backsplash rear face sits on the WALL4024 tile plane.
+    const x = womenWashWall ? 50.676 : sourceX;
     const samplingWall = floor.id === 2 && Math.abs(x - 23.34) < .01 && Math.abs(sourceZ - 3.704) < .01;
     const labSouthWall = floor.id === 2 && x > 26 && x < 52.10 && Math.abs(sourceZ - 5.333) < .01;
     const z = samplingWall ? 3.774 : labSouthWall ? 5.382 : sourceZ;

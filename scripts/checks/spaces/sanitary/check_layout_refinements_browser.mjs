@@ -60,13 +60,16 @@ for (const mobile of [false, true]) {
       window.__layoutThree = T;
       const { inPolygon } = await import('/scripts/checks/shared/scene-geometry.mjs');
       const { RESTROOMS, restroomAtDoor } = await import('/src/spaces/restrooms/public-layouts.js');
-      const { checkChangingRooms } = await import('/scripts/checks/spaces/staff/check_changing_rooms.mjs');
+      const { checkChangingRooms, checkChangingBathrooms } = await import('/scripts/checks/spaces/staff/check_changing_rooms.mjs');
+      const { CHANGING_BATHROOMS } = await import('/src/spaces/staff/changing/bathrooms.js');
+      const { MAT } = await import('/src/render/materials/palette.js');
       const { checkCareSpaces } = await import('/scripts/checks/spaces/critical-care/check_care_spaces.mjs');
       const { checkRestroomSigns } = await import('/scripts/checks/wayfinding/check_restroom_signs.mjs');
       const { checkRestroomJoints } = await import('/scripts/checks/spaces/sanitary/check_restroom_joints.mjs');
       const { checkSuiteSupport } = await import('/scripts/checks/spaces/clinical/check_suite_support.mjs');
       const { checkEicuRestroom } = await import('/scripts/checks/spaces/sanitary/check_eicu_restroom.mjs');
-      return { changing: checkChangingRooms(h, T, inPolygon), care: checkCareSpaces(h, T),
+      return { changing: checkChangingRooms(h, T, inPolygon),
+        changingBathrooms: checkChangingBathrooms(h, T, CHANGING_BATHROOMS, MAT.wallTile), care: checkCareSpaces(h, T),
         signs: checkRestroomSigns(h, T, RESTROOMS, restroomAtDoor), joints: checkRestroomJoints(h, T),
         dsa: checkSuiteSupport(h, T, inPolygon), eicu: checkEicuRestroom(h, T, RESTROOMS) };
     })()`);

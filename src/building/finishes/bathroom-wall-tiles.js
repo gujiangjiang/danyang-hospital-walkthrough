@@ -1,13 +1,21 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { inPolygon, polygonEdges, span } from '../../scene/spatial/polygons.js';
-import { block } from '../../render/geometry/mesh-primitives.js';
+import { block, pane } from '../../render/geometry/mesh-primitives.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { windowProfile } from '../openings/window-assemblies.js';
 
 export function addWallTileRun(group, edge, bottom, top) {
   return block(group, MAT.wallTile, edge.x, (bottom + top) / 2, edge.z, edge.length, top - bottom, .012, edge.yaw);
 }
+
+// 建筑15 WALL4024/4026 form the basin/shower corner. The room ring was
+// shrunk for room lookup and has an extra 102 mm jog here. Follow the masonry
+// and mitre the faces at their shared edges, 2 mm ahead of the bare wall.
+const WOMEN_WASH_RETURN = [[48.982, 24.672], [48.982, 22.394], [50.450, 22.394],
+  [50.450, 19.604], [50.594, 19.604]];
+const nearWashReturn = ([x, z]) => x >= 49 && x < 50.50 && z >= 19.63 && z <= 24.634
+  && (z <= 22.434 || x < 49.03);
 
 // Tile the existing room faces only, splitting at the actual door/window jambs.
 export function furnishBathroomFinishes(rig, floor) {
@@ -20,8 +28,22 @@ export function furnishBathroomFinishes(rig, floor) {
     const points = room.poly[0], xs = points.map(p => p[0]), zs = points.map(p => p[1]);
     rig.defer(room.name + ' · 墙砖', [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], rig => {
       const root = new THREE.Group(); root.name = room.name + ' · 防水墙砖';
-      root.userData.bathroomFinish = { name: room.name, poly: room.poly, floor: floor.id, panels: 0, windowPanels: 0, runs: [] };
+      const details = root.userData.bathroomFinish = {
+        name: room.name, poly: room.poly, floor: floor.id, panels: 0, windowPanels: 0, runs: [],
+      };
+      const record = ({ x, z, length, yaw }, top, window = false) => {
+        details.runs.push({ x, z, width: length, yaw, top });
+        details.panels++;
+        if (window) details.windowPanels++;
+      };
+      const measuredReturn = floor.id === 2 && room.name === '女更衣室卫生间/淋浴间';
+      if (measuredReturn) for (let i = 1; i < WOMEN_WASH_RETURN.length; i++) {
+        const edge = span(WOMEN_WASH_RETURN[i - 1], WOMEN_WASH_RETURN[i]);
+        pane(root, MAT.wallTile, edge.x, 1.201, edge.z, edge.length, 2.398, edge.yaw);
+        record(edge, 2.40);
+      }
       for (const [a, b] of polygonEdges(room.poly)) {
+        if (measuredReturn && nearWashReturn(a) && nearWashReturn(b)) continue;
         const edge = span(a, b); if (edge.length < .06) continue;
         let nx = -edge.dz, nz = edge.dx;
         if (!inPolygon(room.poly, edge.x + nx * .025, edge.z + nz * .025)) { nx = -nx; nz = -nz; }
@@ -44,6 +66,9 @@ export function furnishBathroomFinishes(rig, floor) {
           const low = cuts[i], high = cuts[i + 1], t = (low + high) / 2;
           if (high - low < .012) continue;
           const x = a[0] + edge.dx * t, z = a[1] + edge.dz * t;
+          // The short piece on the basin side of M1023 is part of the
+          // measured return above. Keep the opposite jamb and diagonal wall.
+          if (measuredReturn && x < 50.61 && z < 19.65) continue;
           const covering = openings.filter(o => t >= Math.min(project(o.a), project(o.b)) - .05
             && t <= Math.max(project(o.a), project(o.b)) + .05);
           if (covering.some(o => o.door)) continue;
@@ -55,9 +80,7 @@ export function furnishBathroomFinishes(rig, floor) {
           if (top < .10) continue;
           const strip = { x: x + nx * .008, z: z + nz * .008, length: high - low - .002, yaw: edge.yaw, dx: edge.dx, dz: edge.dz };
           addWallTileRun(root, strip, .025, top);
-          root.userData.bathroomFinish.runs.push({ x: strip.x, z: strip.z, width: strip.length, yaw: strip.yaw, top });
-          root.userData.bathroomFinish.panels++;
-          if (window) root.userData.bathroomFinish.windowPanels++;
+          record(strip, top, Boolean(window));
         }
       }
       rig.group.add(finishEquipment(root));

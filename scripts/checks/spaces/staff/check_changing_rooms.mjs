@@ -66,3 +66,49 @@ export function checkChangingRooms(h, THREE, inPolygon) {
   }
   return result;
 }
+
+export function checkChangingBathrooms(h, THREE, layouts, tiles) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const world = h.built[1], doors = [], basins = [];
+  let corner;
+  world.group.updateMatrixWorld(true);
+  world.group.traverse(object => {
+    if (object.userData.changingBathroom?.role === '隔间门（敞开）') doors.push(object);
+    if (object.userData.bathroomFinish?.name === '女更衣室卫生间/淋浴间') corner = object;
+    if (object.userData.fixtureMount === 'wall' && Math.abs(object.position.x - 50.676) < .01) basins.push(object);
+  });
+  const result = { doorPosts: 0, openEntries: 0, cornerRays: 0 };
+  assert(doors.length === 9 && corner && basins.length === 2, '更衣室隔间或女更衣室洗手区缺少设备');
+  for (const door of doors) {
+    for (const y of [.009, .082, .45, 1.55]) {
+      const face = door.localToWorld(new THREE.Vector3(0, y, 0));
+      const front = door.localToWorld(new THREE.Vector3(0, y, .06));
+      const hit = new THREE.Raycaster(front, face.sub(front).normalize(), 0, .06).intersectObject(door, true)[0];
+      assert(hit, '隔间门立柱未从地面接到铰链：' + door.name);
+    }
+    result.doorPosts++;
+  }
+  for (const room of layouts) for (const [x, z, yaw] of room.entries) {
+    for (const distance of [0, .10, .25]) {
+      assert(world.collision.clear(x + Math.sin(yaw) * distance, z + Math.cos(yaw) * distance, .235, false),
+        '落地立柱或敞开的隔间门侵占通行口：' + [x, z]);
+    }
+    result.openEntries++;
+  }
+  for (const [x, z, nx, nz] of [[50.450, 22.391, 1, 0], [50.450, 22.367, 1, 0],
+    [50.447, 22.394, 0, 1], [50.423, 22.394, 0, 1], [48.982, 22.398, 1, 0]]) {
+    for (const y of [.012, .60, 1.4, 2.35]) {
+      const start = new THREE.Vector3(x + nx * .08, world.floor.y + y, z + nz * .08);
+      const hit = new THREE.Raycaster(start, new THREE.Vector3(-nx, 0, -nz), 0, .10).intersectObject(corner, true)[0];
+      assert(hit?.object.material === tiles && Math.abs(hit.distance - .08) < .001,
+        '女更衣室墙砖没有贴合原墙转角：' + [x, z, y]);
+      result.cornerRays++;
+    }
+  }
+  for (const basin of basins) {
+    const start = new THREE.Vector3(50.42, world.floor.y + 1.245, basin.position.z);
+    const back = new THREE.Raycaster(start, new THREE.Vector3(1, 0, 0), 0, .05).intersectObject(world.group, true)[0];
+    assert(back && Math.abs(back.point.x - 50.450) < .002, '女更衣室圆形洗手池背板未接完成面');
+  }
+  return result;
+}

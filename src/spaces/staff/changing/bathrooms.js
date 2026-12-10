@@ -6,6 +6,7 @@ import { cylinder, tube } from '../../../render/geometry/component-primitives.js
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { squatToilet } from '../../../models/sanitary/squat-toilet.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
+import { CUBICLE_DOOR_END_GAPS, CUBICLE_DOOR_THICKNESS, CUBICLE_POST_FOOT, cubicleDoor } from '../../../models/sanitary/cubicle-door.js';
 
 const diagonal = -3 * Math.PI / 4;
 // 建筑15: PM-成品隔断9380–9584, sanitary outlines9389–9434 /
@@ -19,7 +20,7 @@ export const CHANGING_BATHROOMS = [
     drains: [[53.947, 21.296], [49.223, 22.536], [50.624, 21.338]],
     entries: [[50.178, 23.02, Math.PI / 2, .60], [50.178, 24.13, Math.PI / 2, .60],
       [52.01, 24.13, -Math.PI / 2, .60], [52.90, 20.88, diagonal, .70]],
-    panels: [[[49.018, 23.575], [50.178, 23.575]]] },
+    panels: [[[48.982, 23.575], [50.178, 23.575]]] },
   { id: 'men', name: '男更衣室卫生间/淋浴间', bounds: [52.64, 16.14, 57.64, 21.14],
     toilets: [[57.00, 17.74, diagonal], [56.36, 18.38, diagonal], [55.73, 19.01, diagonal]],
     showers: [[55.12, 19.75, diagonal], [54.345, 20.525, diagonal]],
@@ -60,17 +61,19 @@ export function furnishChangingBathrooms(rig, floor) {
     for (const [a, b] of room.panels) {
       const dx = b[0] - a[0], dz = b[1] - a[1], width = Math.hypot(dx, dz), yaw = -Math.atan2(dz, dx);
       const panel = new THREE.Group(); block(panel, MAT.laminate, 0, 1.06, 0, width, 1.86, .025);
+      for (const x of [-(width / 2 - .09), width / 2 - .045]) cylinder(panel, MAT.steel, x, .07, 0, .016, .14);
       put(panel, '厕位隔板', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, yaw);
       rig.collision.add([rectangle((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, width, .025, yaw)]);
     }
     for (const [x, z, yaw, width] of room.entries) {
-      const door = new THREE.Group();
-      block(door, MAT.laminate, 0, 1.04, 0, width - .035, 1.78, .025);
-      block(door, MAT.chrome, width * .32, 1.10, .027, .025, .10, .025);
-      const a = x - Math.cos(yaw) * width / 2 - Math.sin(yaw) * width / 2;
-      const b = z + Math.sin(yaw) * width / 2 - Math.cos(yaw) * width / 2;
-      put(door, '隔间门（敞开）', a, b, yaw + Math.PI / 2);
-      rig.collision.add([rectangle(a, b, width - .035, .025, yaw + Math.PI / 2)]);
+      const hingeX = x - Math.cos(yaw) * width / 2;
+      const hingeZ = z + Math.sin(yaw) * width / 2;
+      const openYaw = yaw + Math.PI / 2;
+      put(cubicleDoor(width), '隔间门（敞开）', hingeX, hingeZ, openYaw);
+      rig.collision.add([rectangle(hingeX, hingeZ, CUBICLE_POST_FOOT, CUBICLE_POST_FOOT, openYaw)]);
+      const leafX = hingeX + Math.cos(openYaw) * width / 2;
+      const leafZ = hingeZ - Math.sin(openYaw) * width / 2;
+      rig.collision.add([rectangle(leafX, leafZ, width - CUBICLE_DOOR_END_GAPS, CUBICLE_DOOR_THICKNESS, openYaw)]);
     }
   });
 }
