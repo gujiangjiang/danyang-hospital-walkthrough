@@ -149,6 +149,7 @@ const names = new Map(Object.entries({
   '眼科值班室': 'Ophthalmology Staff Room', '耳鼻喉科值班室': 'ENT Staff Room',
   'CT 检查室': 'CT Room', 'DR 检查室': 'DR Room', '心电': 'ECG Room', '心电图室': 'ECG Room',
   '探视门厅': 'Visitor Lobby', '急诊电梯厅': 'Emergency Elevators', '病员电梯厅': 'Passenger Elevators',
+  '扩大前室': 'Expanded Lobby', '扩大前室 · 开门': 'Expanded Lobby · Open door',
   '污物电梯厅': 'Service Elevator Lobby', '急诊眼科': 'Emergency Ophthalmology',
   '急诊耳鼻喉科': 'Emergency ENT', '急诊妇科': 'Emergency Gynecology',
   '急诊妇科检查床': 'Gynecology Examination Couch', '胸痛卒中': 'Chest Pain and Stroke Clinic',

@@ -273,7 +273,7 @@
     },
     {
       "floor": 1,
-      "title": "急诊电梯厅",
+      "title": "扩大前室",
       "at": [
         7.3515,
         31.801
@@ -308,7 +308,7 @@
     },
     {
       "floor": 1,
-      "title": "急诊电梯厅",
+      "title": "扩大前室",
       "at": [
         12.2995,
         35.399
@@ -4001,7 +4001,7 @@
     },
     {
       "floor": 1,
-      "title": "急诊电梯厅",
+      "title": "扩大前室",
       "at": [
         7.3515,
         31.801
@@ -5122,7 +5122,7 @@
       ],
       "classification": "门口双层牌",
       "titles": [
-        "急诊电梯厅"
+        "扩大前室"
       ]
     },
     {
@@ -5154,7 +5154,7 @@
       ],
       "classification": "门口双层牌",
       "titles": [
-        "急诊电梯厅"
+        "扩大前室"
       ]
     },
     {
@@ -9859,7 +9859,7 @@
   ],
   "release": {
     "version": "1.46.0",
-    "sha256": "485f349ea9bb552b1e81b6575fdb116bd7a94d16865b787fa52e27008c3f1be1",
+    "sha256": "be14336fe9963928e340ba4fb648624af9d948a5f2116798cd91ef551e7aa9d3",
     "entranceOffline": [
       {
         "mobile": false,
@@ -10043,5 +10043,36 @@
     },
     "ceilingChecks": "顶挂采集已同步，妇科局部吊顶重排；净空、模块及覆盖检查通过",
     "scope": "按本次受影响入口、围帘、键鼠触屏及离线操作验收，未执行完整回归"
+  },
+  "anteroomNameCorrection": {
+    "source": "建筑14一层主平面：谈话间南侧标注扩大前室，两处FM1823-K门",
+    "previousTitle": "急诊电梯厅",
+    "title": "扩大前室",
+    "checks": [
+      {
+        "at": [12.2995, 35.399],
+        "mount": "wall",
+        "readableSightlines": 8,
+        "prompt": "扩大前室 · 开门",
+        "buttonOpens": true
+      },
+      {
+        "at": [7.3515, 31.801],
+        "mount": "door-lintel",
+        "readableSightlines": 8,
+        "prompt": "扩大前室 · 开门",
+        "buttonOpens": true
+      }
+    ],
+    "offline": {
+      "version": "1.46.0",
+      "offline": true,
+      "floor": "1F",
+      "wallTitle": "扩大前室",
+      "headerTitle": "扩大前室",
+      "oldPlaqueTitleAbsent": true,
+      "runtimeErrors": 0
+    },
+    "scope": "仅复核两处门牌名称、16条可读视线、实际开门提示及按钮、断网单文件牌面；沿用1.46.0其他专项记录，未执行完整回归"
   }
 }

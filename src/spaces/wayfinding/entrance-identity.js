@@ -26,7 +26,9 @@ export function entranceIdentity(floor, item, edge, nearest, outward) {
   // Reviewed main-plan thresholds whose cells carry no directory anchor.
   const entries = {
     1: [
-      [7.3515, 31.801, '急诊电梯厅', -1], [12.2995, 35.399, '急诊电梯厅', -1],
+      // 建筑14 FM1823-K: both doors border “扩大前室”, connecting the waiting
+      // hall with 谈话间、天井、LT3及挂号收费处; JZ1/JZ2 are farther north.
+      [7.3515, 31.801, '扩大前室', -1], [12.2995, 35.399, '扩大前室', -1],
       [28.6005, 8.699, '住院部通道', -1],
     ],
     2: [
