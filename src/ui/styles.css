@@ -155,6 +155,7 @@ kbd {
 .aboutButton {
   min-height: 39px;
   padding: 0 13px;
+  white-space: nowrap;
 }
 .iconButton,
 .toolButton {
@@ -973,6 +974,15 @@ kbd {
 .help {
   width: 480px;
 }
+.about-controls {
+  border-top: 1px solid #dce4db;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.about-controls h3 {
+  font-size: 16px;
+  margin: 0;
+}
 .help dl {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -1063,6 +1073,9 @@ kbd {
   }
 }
 @media (max-width: 480px) {
+  .topbar {
+    grid-template-columns: minmax(0, auto) max-content;
+  }
   .mini {
     width: 131px;
   }
@@ -1084,7 +1097,7 @@ kbd {
   .tools .toolButton span {
     display: none;
   }
-  .tools .toolButton {
+  .tools .toolButton:not(.aboutButton) {
     width: 36px;
     padding: 0;
   }
@@ -1094,11 +1107,16 @@ kbd {
   .brand {
     padding-right: 8px;
   }
+  .brand > span {
+    min-width: 0;
+  }
   .brand strong {
     font-size: 12px;
   }
   .brand small {
     font-size: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .brandMark {
     width: 30px;
@@ -1116,7 +1134,7 @@ kbd {
     gap: 4px;
   }
   .tools .iconButton,
-  .tools .toolButton {
+  .tools .toolButton:not(.aboutButton) {
     width: 31px;
   }
 }

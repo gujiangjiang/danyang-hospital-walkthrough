@@ -30,12 +30,6 @@ const ICONS = Object.freeze({
       { d: 'M12 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5m5 5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5m-9 5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5', fillRule: 'evenodd', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 },
     ],
   },
-  help: {
-    paths: [
-      { d: 'M8.8 8.4c.2-2.3 1.7-3.7 3.9-3.7 2.4 0 3.9 1.5 3.9 3.6 0 1.5-.8 2.5-2.3 3.5-1.6 1.1-2.2 1.8-2.2 3.6', fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
-      { d: 'M12.1 18.4a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 0 0 0-2.5' },
-    ],
-  },
   close: { paths: [{ d: 'm5 3.6 7 7 7-7 1.4 1.4-7 7 7 7-1.4 1.4-7-7-7 7L3.6 19l7-7-7-7z' }] },
   hospital: {
     viewBox: '0 0 40 40',

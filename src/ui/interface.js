@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { FLOORS, FRAME_FLOORS, GRID_SPAN } from '../data/plan.js';
 import { floorLabel } from '../data/floor-levels.js';
 import { displayName, floorTitle, initialLanguage, LANGUAGE_KEY, text } from './i18n.js';
@@ -249,7 +250,7 @@ export function addUI(actions) {
   const buttons = [$('openGuide'), $('miniMap'), $('coverGuide')];
   buttons.forEach(btn => btn.addEventListener('click', () => guide()));
   $('overviewToggle').addEventListener('click', actions.toggleOverview);
-  $('showHelp').addEventListener('click', () => modal('help'));
+  $('aboutVersion').textContent = version;
   $('openAbout').addEventListener('click', () => modal('about'));
   const languageSelect = $('languageSelect');
   languageSelect.value = language;
