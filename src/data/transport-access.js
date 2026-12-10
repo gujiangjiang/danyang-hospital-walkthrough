@@ -1,6 +1,8 @@
 import templates from './generated/transport-templates.json';
 import { inPolygon, rectangle, span } from '../scene/spatial/polygons.js';
 
+export const RENOVATION_NOTICE = '装修中，区域暂未开放';
+
 // Geometry, fixtures and door dimensions come from one reviewed 3F template.
 // 1–3F retain their CAD shells; frame floors repeat the same interior with
 // only the actual stair range and lift stops selecting component instances.

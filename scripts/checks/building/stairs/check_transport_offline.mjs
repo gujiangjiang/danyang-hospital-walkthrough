@@ -3,6 +3,7 @@ import { browserSession } from '../../shared/browser-session.mjs';
 import { installReviewMapProbe } from '../../shared/review-viewpoints.mjs';
 
 const mobile = process.argv.includes('--touch');
+const renovationNotice = '装修中，区域暂未开放';
 const browser = await browserSession({ mobile });
 try {
   await browser.command('Network.enable');
@@ -98,8 +99,8 @@ try {
   await walk([44.20,11.045]);
   await ride(16, true);
   await walk([42.45,11.045]);await walk([40.705,13.60]);await turn(Math.PI);
-  await interact('出口门已锁定');
-  assert((await browser.evaluate('document.getElementById("toast").textContent')).includes('已锁定'));
+  await interact(renovationNotice);
+  assert.equal(await browser.evaluate('document.getElementById("toast").textContent'), renovationNotice);
   await key('keyDown');try{await wait(700)}finally{await key('keyUp')}
   assert((await pose()).z<14.10,'离线锁定门可穿越');
   const screenshots=[await browser.capture('transport-offline-16F-locked-exit')];
@@ -119,7 +120,7 @@ try {
     }
     assert.equal(await browser.evaluate('document.getElementById("levelBadge").textContent'),'4F');
     await walk([10.94,2.04]);await walk([10.94,3.34]);
-    await walk([11.68,4.90]);await turn(Math.PI);await interact('出口门已锁定');
+    await walk([11.68,4.90]);await turn(Math.PI);await interact(renovationNotice);
     screenshots.push(await browser.capture('transport-offline-LT2-4F'));
   }
   assert.deepEqual(browser.errors,[]);

@@ -37,9 +37,6 @@ const ICONS = Object.freeze({
     ],
   },
   close: { paths: [{ d: 'm5 3.6 7 7 7-7 1.4 1.4-7 7 7 7-1.4 1.4-7-7-7 7L3.6 19l7-7-7-7z' }] },
-  lock: {
-    paths: [{ d: 'M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v11H6zM12 14v3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8 }],
-  },
   hospital: {
     viewBox: '0 0 40 40',
     paths: [

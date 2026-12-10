@@ -874,18 +874,6 @@ kbd {
   border-color: #d9dad1;
   color: #63756b;
 }
-.lift-grid button[aria-disabled="true"] small {
-  font-size: 9px;
-  margin-left: 3px;
-}
-.lift-lock {
-  display: inline-flex;
-  vertical-align: middle;
-}
-.lift-lock .vectorIcon {
-  width: 11px;
-  height: 11px;
-}
 .lift-grid button[aria-current="true"] {
   background: #2e624e;
   border-color: #2e624e;

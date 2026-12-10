@@ -277,8 +277,7 @@ export async function runWalkthrough(surface, fade) {
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
         const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–${stair.id === 'LT3' ? '4F' : '16F'}`;
         ui.location(world.floor, stair ? `${stair.id} · 楼梯间` : wing,
-          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair
-            ? `${stairRange}${world.floor.structure ? ' · 出口锁定' : ''}` : info.name,
+          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stairRange || info.name,
           p, player.yaw, info.area);
         ui.prompt(target);
       }

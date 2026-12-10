@@ -71,7 +71,7 @@ export function addUI(actions) {
   function toast(message) {
     const box = $('toast');
     window.clearTimeout(toastTimer);
-    box.textContent = message;
+    box.textContent = displayName(message, language);
     box.hidden = false;
     toastTimer = window.setTimeout(() => { box.hidden = true; }, 3200);
   }
@@ -129,7 +129,7 @@ export function addUI(actions) {
     $('cadMode').setAttribute('aria-pressed', String(cad && !f.structure));
     $('pointLegend').hidden = !!f.structure;
     $('viewListTitle').textContent = text(f.structure ? 'structureFloors' : 'viewpoints', language);
-    $('viewListHint').textContent = text(f.structure ? 'structureMapNote' : 'viewpointsHint', language);
+    $('viewListHint').textContent = text(f.structure ? 'renovationNotice' : 'viewpointsHint', language);
     $('structureLevel').replaceChildren(new Option(text('structureSelect', language), ''),
       ...FRAME_FLOORS.map(floor => new Option(floorLabel(floor.id), String(floor.id))));
     $('structureLevel').value = f.structure ? String(f.id) : '';
@@ -214,7 +214,7 @@ export function addUI(actions) {
       : `${car.id} · ${car.name} ｜ ${car.passenger ? '正在前往 ' + floorLabel(car.stop) : '当前停靠 ' + floorLabel(car.floor)}`;
     const service = `${car.canRide(0) ? 'B1 · ' : ''}1–${car.stops.at(-1)}F`;
     $('liftService').textContent = language === 'en' ? `${service} available` : `${service} 可乘梯`;
-    $('liftReserved').textContent = language === 'en' ? 'B1 / 4–16F · access limited to transport areas' : 'B1、4–16F · 交通区开放，区域出口锁定';
+    $('liftReserved').textContent = `${language === 'en' ? 'B1 / 4–16F' : 'B1、4–16F'} · ${text('renovationNotice', language)}`;
     $('liftMessage').textContent = language === 'en' ? 'Exit after the elevator stops and the doors open.' : '轿厢停稳并开门后可走出。';
     $('liftButtons').replaceChildren(...car.stops.map(floor => {
       const btn = document.createElement('button');
@@ -225,17 +225,11 @@ export function addUI(actions) {
       btn.setAttribute('aria-current', String(floor === car.floor));
       if (!enabled) {
         btn.setAttribute('aria-disabled', 'true');
-        btn.setAttribute('aria-label', language === 'en' ? `${label} reserved and locked` : `${label} 预留锁定`);
-        const lock = document.createElement('small');
-        lock.className = 'lift-lock';
-        lock.append(createIcon('lock'));
-        lock.setAttribute('aria-hidden', 'true');
-        btn.append(lock);
+        btn.setAttribute('aria-label', `${label} · ${text('liftNotServed', language)}`);
       }
       btn.addEventListener('click', () => {
         if (!enabled) {
-          $('liftMessage').textContent = language === 'en'
-            ? `${label} is a structural preview.` : `${label} 目前为框架预览。`;
+          $('liftMessage').textContent = text('liftNotServed', language);
         } else if (actions.ride(car, floor)) {
           $('lift').close();
         }

@@ -118,9 +118,12 @@ for (const mobile of process.argv.includes('--touch') ? [true] : process.argv.in
                 const row = data.rows.find(row => row.floors[0] === i + 4);
                 if (!row) continue;
                 const title = data.id === 'stair-west' ? '四层天台' : name + '病区';
-                const detail = data.id === 'stair-west' ? '楼梯可达 · 天台出口锁定' : '交通区可达 · 病区门锁定';
-                if (row.title !== title || row.detail !== detail) throw new Error('病区或天台名称、开放状态错误');
+                if (row.title !== title) throw new Error('病区或天台名称错误');
               }
+              const unavailable = data.rows.filter(row => row.floors[0] === 0 || row.floors[0] >= 4);
+              if (unavailable.some(row => row.detail !== '装修中，区域暂未开放')
+                || printed.filter(p => p.text === '装修中，区域暂未开放').length !== unavailable.length)
+                throw new Error(board.name + ' 未开放区域的索引文案错误');
               const labels = printed.filter(p => /^(B1|[1-9]F|1[0-6]F)$/.test(p.text)).slice(1);
               if (labels.length !== data.rows.length || labels.some((p, i) => p.text !== data.rows[i].label
                 || p.y - p.size * .6 < 0 || p.y + p.size * .6 > face.material.map.image.height))

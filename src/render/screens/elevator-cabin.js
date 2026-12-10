@@ -11,7 +11,6 @@ export function elevatorButtonFace(label, enabled, kind = 'floor') {
     if (kind === 'floor') {
       ctx.font = `600 ${label.length > 1 ? 43 : 51}px ${C.font}`;
       ctx.fillText(label, 64, 56);
-      if (!enabled) drawIcon(ctx, 'lock', 64, 100, 17, '#788180');
     } else if (kind === 'alarm') {
       ctx.fillStyle = '#e4c254'; ctx.fillRect(0, 0, 128, 128);
       ctx.strokeStyle = '#4d5144'; ctx.lineWidth = 7;

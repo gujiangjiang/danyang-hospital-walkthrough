@@ -69,7 +69,7 @@ for (const mobile of [false, true]) {
             for(const mode of ['auto','manual']) {
               let message;
               activateAction(control,{floor:world.floor.id,doorMode:mode,ui:{toast:m=>message=m},sound:()=>{}});
-              assert(message?.includes('已锁定')&&!world.collision.clear(x,z),'锁定门被开门模式绕过');
+              assert(message==='装修中，区域暂未开放'&&!world.collision.clear(x,z),'未开放区域的提示或出口碰撞错误');
             }
             stats.doors++;
           }

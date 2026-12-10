@@ -1,3 +1,5 @@
+import { RENOVATION_NOTICE } from '../data/transport-access.js';
+
 export const LANGUAGE_KEY = 'danyang-walkthrough:language';
 
 const english = {
@@ -11,7 +13,7 @@ const english = {
   streamingScene: 'Loading scene details…', streamFailed: 'Some details could not load', retryLoading: 'Retry',
   openFloors: 'Open for walkthrough', reservedFloors: 'Stairs and lift lobbies open',
   structureFloors: 'Inpatient building shell', structureSelect: 'Choose a shell level',
-  structureMapNote: 'Stairs and lift lobbies are accessible. Doors to unfinished areas are locked.',
+  renovationNotice: 'Under renovation, area not yet open', liftNotServed: 'This elevator does not stop here',
   scaleLabel: 'Plan grid scale', viewpoints: 'Rooms & Areas',
   viewpointsHint: 'Expand an area to choose a room, or select its number on the map.',
   mapFoot: 'Grid axes ①–⑮ total 65.100 m · 4–16F shell preview',
@@ -45,7 +47,8 @@ const chinese = {
   buildingScene: '正在构建 3D 场景', viewMapFirst: '先看楼层地图', openFloors: '开放漫游',
   streamingScene: '正在加载场景…', streamFailed: '部分场景未加载', retryLoading: '重试',
   reservedFloors: '楼梯与电梯厅开放', scaleLabel: '平面轴网尺度', viewpoints: '房间与功能区',
-  structureFloors: '住院楼框架', structureSelect: '选择框架楼层', structureMapNote: '楼梯间、电梯厅可到达。未开放区域出口门锁定，可沿楼梯或乘电梯返回。',
+  structureFloors: '住院楼框架', structureSelect: '选择框架楼层',
+  renovationNotice: RENOVATION_NOTICE, liftNotServed: '本梯不停靠此层',
   viewpointsHint: '展开功能区后选择诊室或房间，也可点击地图编号直达。',
   mapFoot: '①—⑮ 轴总长 65.100 m · 4–16F 框架预览', resetView: '回到一层急救大厅',
   elevatorFloors: '电梯选层', language: '语言 / Language',
@@ -64,6 +67,7 @@ const chinese = {
 };
 
 const names = new Map(Object.entries({
+  [RENOVATION_NOTICE]: english.renovationNotice,
   '拉合围帘': 'Close privacy curtain', '拉开围帘': 'Open privacy curtain',
   '急诊诊室': 'Emergency Clinics', '抢救与治疗': 'Resuscitation & Treatment',
   '医技检查': 'Diagnostic Services', '影像阅片与值班': 'Imaging Reading & Rest Rooms',

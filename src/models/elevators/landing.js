@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { floorLabel, STOREY } from '../../data/floor-levels.js';
+import { RENOVATION_NOTICE } from '../../data/transport-access.js';
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
@@ -60,7 +61,7 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
   // Keep the plaque inside the clear elevator opening; overhanging the
   // side piers lets the surrounding wall cover its lettering.
   const landingLabel = floor === 1 ? `${stops.includes(0) ? 'B1、' : ''}1–${stops.at(-1)}F · 可达`
-    : floor === 0 || floor >= 4 ? `${floorLabel(floor)} · 梯厅开放 / 区域门锁定` : `${floorLabel(floor)}  /  ${title}`;
+    : floor === 0 || floor >= 4 ? `${floorLabel(floor)} · ${RENOVATION_NOTICE}` : `${floorLabel(floor)}  /  ${title}`;
   sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${id}  ${name}`, landingLabel,
     { theme: id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
   const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];

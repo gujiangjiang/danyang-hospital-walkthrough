@@ -12,6 +12,7 @@ import { createDoorMotion } from '../../interaction/doors/door-motion.js';
 import { registerDoorCollision } from '../../interaction/doors/door-collision.js';
 import { rectangle, span } from '../../scene/spatial/polygons.js';
 import { floorLabel, STOREY } from '../../data/floor-levels.js';
+import { RENOVATION_NOTICE } from '../../data/transport-access.js';
 
 function passageModel(item, width, high, top) {
   const depth = item.depth || .18, jamb = DOOR_FRAME_FACE;
@@ -39,7 +40,7 @@ export function transportDoor(parent, world, item) {
   const high = doorLeafHeight(item, width), depth = item.depth || .18;
   const top = world.floor.id === 16 || world.floor.id === 4 && item.area === 'LT3' ? STOREY - .29 : STOREY;
   const door = passageModel(item, width, high, top);
-  door.name = `${floorLabel(world.floor.id)} · ${name}${locked ? '（锁定）' : ''}`;
+  door.name = `${floorLabel(world.floor.id)} · ${name}`;
   door.position.set(edge.x, 0, edge.z); door.rotation.y = edge.yaw;
   door.userData.transportDoor = { id: item.id, area: item.area, locked };
   parent.add(door);
@@ -56,10 +57,9 @@ export function transportDoor(parent, world, item) {
   }
   const side = Math.sign(-edge.dz * normal[0] + edge.dx * normal[1]);
   sign(door, 0, .60, side * .039, side < 0 ? Math.PI : 0, Math.min(.92, width - .12), .30,
-    '区域暂未开放', '出口门已锁定 · 请返回', { kind: 'room', theme: 'staff' });
-  const message = `${floorLabel(world.floor.id)} 区域暂未开放，出口门已锁定。可乘电梯或沿楼梯返回开放楼层。`;
+    '装修中', '区域暂未开放', { kind: 'room', theme: 'staff' });
   world.exhibits.push({ type: 'lockedDoor', x: edge.x, z: edge.z, range: 1.65,
-    label: '出口门已锁定 · 区域暂未开放', message,
+    label: RENOVATION_NOTICE, message: RENOVATION_NOTICE,
     canReach: p => (p.x - edge.x) * normal[0] + (p.z - edge.z) * normal[1] > 0 });
   world.collision.add([rectangle(edge.x, edge.z, width, .10, edge.yaw)]);
   door.userData.lockedAccess = { floor: world.floor.id, name, a, b, normal };
