@@ -23,20 +23,23 @@ function mountRoofName(group, beam, frame) {
   name.position.set(beam.x, floorElevation(16), beam.z);
   group.add(name);
 
-  const letters = exteriorLetters(name, '丹阳市人民医院', 1.8);
-  const emblem = hospitalLogo();
+  const { letters, width, depth } = exteriorLetters(name, '丹阳市人民医院', 1.8);
+  const emblem = hospitalLogo({ depth: .10 });
   emblem.scale.setScalar(3.2);
-  const emblemWidth = new THREE.Box3().setFromObject(emblem).getSize(new THREE.Vector3()).x;
-  const gap = .60, centreHeight = 1.07;
-  letters.position.set((emblemWidth + gap) / 2, centreHeight, -.025);
-  emblem.position.set(-(letters.scale.x + gap) / 2, centreHeight, -.092);
+  const emblemBounds = new THREE.Box3().setFromObject(emblem);
+  const emblemWidth = emblemBounds.max.x - emblemBounds.min.x;
+  const gap = .60, centreHeight = 1.07, front = -.025;
+  letters.position.set((emblemWidth + gap) / 2, centreHeight, front);
+  emblem.position.set(-(width + gap) / 2, centreHeight, front - emblemBounds.max.z);
   name.add(emblem);
 
+  const letterBack = front - depth;
   for (const offset of [-.38, 0, .38]) {
-    block(name, frame, letters.position.x + letters.scale.x * offset, .20, -.14, .065, .40, .09);
+    block(name, frame, letters.position.x + width * offset, .20, letterBack - .10, .065, .40, .09);
   }
-  block(name, frame, letters.position.x, .36, -.085, letters.scale.x * .91, .042, .12);
-  block(name, frame, emblem.position.x, .36, -.167, .065, .72, .065);
+  block(name, frame, letters.position.x, .36, letterBack - .055, width * .94, .042, .115);
+  const emblemBack = emblem.position.z + emblemBounds.min.z;
+  block(name, frame, emblem.position.x, .36, emblemBack - .025, .065, .72, .065);
 }
 
 export function buildWardStructure(scene) {

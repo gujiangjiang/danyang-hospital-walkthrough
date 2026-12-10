@@ -37,14 +37,14 @@ function mountCanopyName(group, title, x, front, roof, height) {
   sign.name = `门外雨棚 · ${title}`;
   sign.position.set(x, roof, front - CANOPY_NAME_INSET);
   group.add(sign);
-  const letters = exteriorLetters(sign, title, height);
+  const { letters, width, depth } = exteriorLetters(sign, title, height);
   const standOff = .055;
   letters.position.y = standOff + height / 2;
   // Keep the feet behind the letter faces, seated in the roof.
   const railY = standOff + height * .19;
-  block(sign, MAT.steel, 0, railY, -.048, letters.scale.x * .94, .026, .09);
+  block(sign, MAT.steel, 0, railY, -depth - .043, width * .94, .026, .09);
   for (const side of [-1, 1]) {
-    block(sign, MAT.steel, side * letters.scale.x * .34, (railY - .008) / 2, -.065, .035, railY + .008, .045);
+    block(sign, MAT.steel, side * width * .34, (railY - .008) / 2, -depth - .065, .035, railY + .008, .045);
   }
 }
 

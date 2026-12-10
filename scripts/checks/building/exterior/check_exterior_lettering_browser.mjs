@@ -5,34 +5,38 @@ const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const cases = {
   tower: {
     model: '住院楼 · 楼顶院名', title: '丹阳市人民医院',
-    pose: [1, 34.8, 51.7, 34.8, 24.72, -.35, 1.185],
+    pose: [1, 34.8, 51.7, 34.8, 24.72, -.35, 1.185], minThickness: .23,
   },
   inpatient: {
     model: '门外雨棚 · 内科大楼', title: '内科大楼',
-    pose: [1, 41.562, 44.5, 41.562, 35.861, -.182, .615],
+    pose: [1, 41.562, 44.5, 41.562, 35.861, -.182, .615], minThickness: .13,
     canopy: { axis: 41.562, front: 36.021, roof: 7.03, ceiling: 6.70 },
   },
   emergency: {
     model: '门外雨棚 · 急诊部', title: '急诊部',
-    pose: [1, 30.38, 50.85, 17.35, 46.31, -.35, .194],
+    pose: [1, 30.38, 50.85, 17.35, 46.31, -.35, .194], minThickness: .075,
     canopy: { axis: 17.35, front: 46.47, roof: 3.69, ceiling: 3.4715 },
   },
 };
 const selection = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases);
 for (const key of selection) assert(Object.hasOwn(cases, key), '未知的外部标识：' + key);
 
-const check = `(async ({ model, title, pose, canopy }) => {
+const check = `(async ({ model, title, pose, canopy, minThickness }) => {
   const h = window.__hospital, T = await import('/node_modules/three/build/three.module.js');
   const assert = (ok, message) => { if (!ok) throw Error(title + '：' + message); };
   assert(await h.go(...pose) !== false, '外部观察点无法到达');
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   h.scene.updateMatrixWorld(true);
   const sign = h.scene.getObjectByName(model), letters = sign?.getObjectByName(title);
-  assert(letters?.material.alphaTest && letters.material.map, '缺少实体场景文字');
+  assert(letters?.geometry.type === 'ExtrudeGeometry' && !letters.material.transparent && !letters.material.alphaTest,
+    '建筑字样须有按字形挤出的实体');
+  const textBounds = new T.Box3().setFromObject(letters);
+  const thickness = textBounds.max.z - textBounds.min.z;
+  assert(thickness >= minThickness, '建筑字样实体厚度不足');
   if (canopy) {
-    const centre = letters.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(letters);
+    const centre = textBounds.getCenter(new T.Vector3());
     assert(Math.abs(centre.x - canopy.axis) < .005, '未按雨棚自身中轴居中');
-    assert(bounds.min.y > canopy.roof && Math.abs(canopy.front - bounds.max.z - .16) < .005,
+    assert(textBounds.min.y > canopy.roof && Math.abs(canopy.front - textBounds.max.z - .16) < .005,
       '字样须位于雨棚顶面之上，并较前沿内退16厘米');
     const x = centre.x, z = canopy.front - .10;
     const surface = (y, direction) => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(0, direction, 0), 0, .22)
@@ -40,41 +44,59 @@ const check = `(async ({ model, title, pose, canopy }) => {
     assert(Math.abs(surface(canopy.roof + .12, -1) - canopy.roof) < .002, '标识下面缺少现有雨棚顶面');
     assert(Math.abs(surface(canopy.ceiling - .12, 1) - canopy.ceiling) < .002, '雨棚下方须保留原天花净空');
   }
-  const canvas = letters.material.map.image;
-  const { width, height } = canvas;
-  const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
-  const ink = (x, y) => data[(y * width + x) * 4 + 3] > 210;
   const aimAt = point => {
     const from = h.camera.position;
     return new T.Raycaster(from, point.clone().sub(from).normalize(), 0, from.distanceTo(point) + .01)
       .intersectObject(h.scene, true)[0];
   };
-  let end = -width;
-  for (let i = 0; i < title.length; i++) {
-    let first = -1, last = -1, sample;
-    for (let x = Math.ceil(i * width / title.length); x < Math.ceil((i + 1) * width / title.length); x++) {
-      for (let y = 0; y < height; y++) if (ink(x, y)) {
-        if (first < 0) first = x;
-        last = x;
-        sample ??= [x, y];
-        break;
-      }
+  const vertices = letters.geometry.getAttribute('position');
+  const { min, max } = letters.geometry.boundingBox;
+  const width = max.x - min.x;
+  const glyphs = [...title].map(() => ({ front: [], left: Infinity, right: -Infinity, sides: 0 }));
+  for (let i = 0; i < vertices.count; i += 3) {
+    const a = new T.Vector3().fromBufferAttribute(vertices, i);
+    const b = new T.Vector3().fromBufferAttribute(vertices, i + 1);
+    const c = new T.Vector3().fromBufferAttribute(vertices, i + 2);
+    const mid = a.clone().add(b).add(c).multiplyScalar(1 / 3);
+    const index = Math.floor((mid.x - min.x) * glyphs.length / width);
+    const glyph = glyphs[T.MathUtils.clamp(index, 0, glyphs.length - 1)];
+    if ([a, b, c].every(point => Math.abs(point.z - max.z) < .001)) {
+      glyph.left = Math.min(glyph.left, a.x, b.x, c.x);
+      glyph.right = Math.max(glyph.right, a.x, b.x, c.x);
+      glyph.front.push(letters.localToWorld(mid));
+    } else if (Math.max(a.z, b.z, c.z) - Math.min(a.z, b.z, c.z) > thickness * .9) glyph.sides++;
+  }
+  let end = -Infinity;
+  for (const [i, glyph] of glyphs.entries()) {
+    const character = title[i];
+    assert(glyph.front.length && glyph.sides > 0 && glyph.left - end > .035 * width / title.length,
+      '缺少字面、贯通侧面或字间距：' + character);
+    end = glyph.right;
+    const sample = glyph.front.find(point => {
+      const screen = point.clone().project(h.camera);
+      return Math.abs(screen.x) < .98 && Math.abs(screen.y) < .98 && aimAt(point)?.object === letters;
+    });
+    assert(sample, '室外观察点看不到字面：' + character);
+    for (const [z, side] of [[textBounds.max.z, 1], [textBounds.min.z, -1]]) {
+      const from = new T.Vector3(sample.x, sample.y, z + side * .04);
+      const hit = new T.Raycaster(from, new T.Vector3(0, 0, -side), 0, .05).intersectObject(letters)[0];
+      assert(hit && Math.abs(hit.point.z - z) < .002, '实体正面或背面缺失：' + character);
     }
-    assert(sample && first - end > .04 * width / title.length, '缺字或字间距不足：' + title[i]);
-    end = last;
-    const [x, y] = sample;
-    const point = letters.localToWorld(new T.Vector3((x + .5) / width - .5, .5 - (y + .5) / height, 0));
-    assert(aimAt(point)?.object === letters, '从室外看字面被遮挡：' + title[i]);
-    const screen = point.clone().project(h.camera);
-    assert(Math.abs(screen.x) < .98 && Math.abs(screen.y) < .98, '入口观察点看不全：' + title[i]);
   }
 
-  if (canopy) return { characters: title.length, centre: canopy.axis, roof: canopy.roof };
+  if (canopy) return { characters: title.length, centre: canopy.axis, roof: canopy.roof, thickness };
 
   const emblem = sign.getObjectByName('丹阳市人民医院院徽');
   const badge = emblem?.children.find(child => child.material?.map?.image);
+  const casing = emblem?.getObjectByName('院徽实体壳体');
+  assert(casing, '院徽缺少实体壳体');
+  const casingBounds = new T.Box3().setFromObject(casing);
+  const badgeThickness = casingBounds.max.z - casingBounds.min.z;
+  const side = casingBounds.getCenter(new T.Vector3());
+  side.x = casingBounds.max.x + .06;
+  assert(badgeThickness >= .30 && new T.Raycaster(side, new T.Vector3(-1, 0, 0), 0, .08).intersectObject(casing).length,
+    '院徽缺少加厚的实体侧边');
   const bounds = new T.Box3().setFromObject(sign), logoBounds = new T.Box3().setFromObject(emblem);
-  const textBounds = new T.Box3().setFromObject(letters);
   const { a, b } = h.facade.userData.ward.southRecess;
   assert(Math.abs(bounds.getCenter(new T.Vector3()).x - (a[0] + b[0]) / 2) < .01, '院名与院徽的整体未居中');
   assert(badge?.material.map.image.width > 0 && logoBounds.max.x + .5 < textBounds.min.x
@@ -88,7 +110,7 @@ const check = `(async ({ model, title, pose, canopy }) => {
     anchors++;
   }
   assert(anchors === 4, '缺少楼顶支座');
-  return { characters: title.length, anchors, centre: bounds.getCenter(new T.Vector3()).x };
+  return { characters: title.length, anchors, centre: bounds.getCenter(new T.Vector3()).x, thickness, badgeThickness };
 })`;
 
 const results = [];
