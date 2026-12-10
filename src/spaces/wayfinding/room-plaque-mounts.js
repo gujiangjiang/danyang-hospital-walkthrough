@@ -33,21 +33,27 @@ export function roomPlaqueMounts(group, floor) {
     const { wall: [x, z, width] } = NURSE_STATIONS[id];
     occupied.push({ x, z, width: width + .18 });
   }
+  const overlaps = (x, z, width, yaw) => occupied.some(p =>
+    // Plaques on the two opposite faces of one wall or fixed pane do not
+    // compete for the same mounting surface.
+    !(p.yaw !== undefined && Math.cos(p.yaw - yaw) < -.995)
+    && Math.hypot(x - p.x, z - p.z) < (width + p.width) / 2 + .04);
 
-  function mount(edge, outward, title, { icons = [], sliding, headerOnly, headerReason, glassDoor, roomPolygon } = {}) {
+  function mount(edge, outward, title, { icons = [], sliding, headerOnly, glassDoor, roomPolygon } = {}) {
     const reviewed = roomPlaqueException(floor, edge);
+    const wallMount = reviewed?.wallMounts?.find(mount => mount.outward === outward);
     const record = { title, at: [edge.x, edge.z], outward, status: 'exception' };
     audit.push(record);
     if (reviewed?.guide) { Object.assign(record, { reason: reviewed.reason, existingGuide: reviewed.guide }); return null; }
-    if (headerOnly) { record.reason = headerReason || '病房门侧已有护理信息屏，房间名称统一使用门上窄横牌'; return null; }
+    if (headerOnly && !wallMount) { record.reason = '病房门侧已有护理信息屏，房间名称统一使用门上窄横牌'; return null; }
     if (reviewed?.header) { record.reason = reviewed.reason; return null; }
     const nx = -edge.dz * outward, nz = edge.dx * outward;
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
     const y = ROOM_WALL_PLAQUE.center;
-    const candidates = [];
+    const candidates = wallMount ? [{ ...wallMount, y, width: ROOM_WALL_PLAQUE.width, scale: 1, score: 0 }] : [];
     // Fixed glazing belongs to the entrance itself. Use its pane, never the
     // moving leaf or the neighbouring room's perpendicular return wall.
-    if (glassDoor) {
+    if (glassDoor && !wallMount) {
       for (const window of floor.windows.filter(window => window.type === 'glass' && !window.outside)) {
         const profile = windowProfile(floor, window), pane = profile.edge;
         if (Math.abs(pane.dx * edge.dx + pane.dz * edge.dz) < .995
@@ -61,27 +67,25 @@ export function roomPlaqueMounts(group, floor) {
             const x = pane.x + pane.dx * offset, z = pane.z + pane.dz * offset;
             const along = Math.abs((x - edge.x) * edge.dx + (z - edge.z) * edge.dz);
             if (along < edge.length / 2 + width / 2 + .04 || along > edge.length / 2 + .78) continue;
-            if (occupied.some(p => Math.hypot(x - p.x, z - p.z) < (width + p.width) / 2 + .04)) continue;
+            if (overlaps(x, z, width, yaw)) continue;
             if (![.55, .80].some(distance => clear.clear(x + nx * distance, z + nz * distance, .18))) continue;
             candidates.push({ x, z, y, yaw, width, scale, mount: 'fixed-glass', glass: { a: window.a, b: window.b }, score: along + (1 - scale) * 3 });
           }
         }
       }
-      if (!candidates.length) {
-        record.reason = '本入口固定玻璃净宽不足或被既有设施占用，改用门上固定横梁窄牌';
-        return null;
-      }
     }
     const parking = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
-    if (!glassDoor) for (const scale of [1, .8]) {
+    if (!wallMount && !candidates.length) for (const scale of [1, .8]) {
       const width = ROOM_WALL_PLAQUE.width * scale;
       for (const face of faces) {
         if (face.length < width + .06 || Math.abs(face.dx * edge.dx + face.dz * edge.dz) < .995) continue;
         const projected = (edge.x - face.a[0]) * face.dx + (edge.z - face.a[1]) * face.dz;
-        const endGap = edge.length / 2 + width / 2 + .08;
+        // Prefer an 80 mm gap to the opening; a short but complete pier may
+        // use 30 mm, still clear of the frame's outer half-width.
+        const endGap = edge.length / 2 + width / 2 + .03;
         for (const side of [-1, 1]) for (const extra of [0, .12, .26, .42, .62, .84]) {
-          const desiredX = edge.x + edge.dx * side * (endGap + extra);
-          const desiredZ = edge.z + edge.dz * side * (endGap + extra);
+          const desiredX = edge.x + edge.dx * side * (endGap + .05 + extra);
+          const desiredZ = edge.z + edge.dz * side * (endGap + .05 + extra);
           const alongFace = Math.max(width / 2 + .03, Math.min(face.length - width / 2 - .03,
             projected + (desiredX - edge.x) * face.dx + (desiredZ - edge.z) * face.dz));
           const x = face.a[0] + face.dx * alongFace, z = face.a[1] + face.dz * alongFace;
@@ -102,7 +106,7 @@ export function roomPlaqueMounts(group, floor) {
             })) continue;
           if (parking && along * sliding.direction > 0
             && along * sliding.direction - width / 2 < edge.length / 2 + parking.travel + parking.overlap + .06) continue;
-          if (occupied.some(item => Math.hypot(x - item.x, z - item.z) < (width + item.width) / 2 + .04)) continue;
+          if (overlaps(x, z, width, yaw)) continue;
           // Both the complete back and a clear, usable approach must belong to
           // this wall face. This rejects glazing, door reveals and inside faces.
           if (![-.5, 0, .5].every(t => {
@@ -122,6 +126,7 @@ export function roomPlaqueMounts(group, floor) {
       return null;
     }
     record.status = 'wall';
+    if (wallMount) record.reason = reviewed.reason;
     const plate = roomWallPlaque(title, { icons, scale: p.scale });
     plate.position.set(p.x, p.y, p.z); plate.rotation.y = p.yaw;
     Object.assign(plate.userData.roomWallPlaque, { at: record.at, outward, mount: p.mount || 'wall', glass: p.glass });

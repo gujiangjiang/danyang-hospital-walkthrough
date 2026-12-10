@@ -15666,5 +15666,824 @@
       "sha256": "bc790ef7bd4b7ef2c9b78b81ed4a84f96a57f13a243c8419d9f84679c032d2d9",
       "runtimeErrors": 0
     }
+  },
+  "ordinaryWallCorrection": {
+    "version": "1.46.3",
+    "targetVersion": "1.46.4",
+    "scope": "1–3F房间内部连通门默认使用普通双层门牌；复核相邻房间牌、实际门前视线及门扇净空。恢复区公共入口按用户指定装在门前左墙，谈话间原位普通牌保留。",
+    "converted": [
+      {
+        "floor": 1,
+        "title": "扩大前室",
+        "at": [
+          7.3515,
+          31.801
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          6.302,
+          1.65,
+          31.89
+        ],
+        "scale": 0.8,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          4.2585,
+          32.7
+        ],
+        "outward": 1,
+        "status": "wall",
+        "reason": "清创室与急诊创伤科连通门两面均有完整实墙，使用30×48厘米普通门牌，分别标识跨门后的目的房间。",
+        "position": [
+          5.238,
+          1.65,
+          32.61
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "清创室",
+        "at": [
+          4.2585,
+          32.7
+        ],
+        "outward": -1,
+        "status": "wall",
+        "reason": "清创室与急诊创伤科连通门两面均有完整实墙，使用30×48厘米普通门牌，分别标识跨门后的目的房间。",
+        "position": [
+          3.28,
+          1.65,
+          32.79
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "CT",
+        "at": [
+          28.099,
+          1.6805
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          28.2,
+          1.65,
+          2.3600000000000003
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "急诊综合科",
+        "at": [
+          4.3565000000000005,
+          35.509
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          3.676000063984223,
+          1.65,
+          35.41815177060372
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          4.3565000000000005,
+          35.509
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          3.676,
+          1.65,
+          35.598
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "急诊眼科",
+        "at": [
+          1.405,
+          23.5285
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          24.5615
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "急诊耳鼻喉科",
+        "at": [
+          1.405,
+          28.871499999999997
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          27.864
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "急诊创伤科",
+        "at": [
+          1.405,
+          33.688500000000005
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          1.405,
+          1.65,
+          32.989999999999995
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "胸痛卒中",
+        "at": [
+          1.405,
+          21.7845
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          20.661749999999998
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "急诊口腔科",
+        "at": [
+          1.405,
+          17.860500000000002
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          16.850749999999998
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "心电图室",
+        "at": [
+          1.405,
+          13.7925
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          12.966999999999999
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "急诊妇科",
+        "at": [
+          1.405,
+          11.2095
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          1.4055,
+          1.65,
+          10.205250000000001
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 1,
+        "title": "弱电井",
+        "at": [
+          35.655,
+          8.13
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          36.299,
+          1.65,
+          8.009
+        ],
+        "scale": 0.8,
+        "mount": "wall"
+      },
+      {
+        "floor": 1,
+        "title": "DR",
+        "at": [
+          31.301,
+          4.9990000000000006
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          31.2,
+          1.65,
+          4.328
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "隔离",
+        "at": [
+          2.6245000000000003,
+          18.701
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          3.57,
+          1.65,
+          18.792
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "污物暂存",
+        "at": [
+          5.971,
+          4.1615
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          6.092,
+          1.65,
+          4.891
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "EICU 准备",
+        "at": [
+          8.699,
+          36.2095
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          8.79,
+          1.65,
+          36.892
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "开水",
+        "at": [
+          57.1155,
+          0.959
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          57.796,
+          1.65,
+          0.84
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "处置",
+        "at": [
+          4.2315,
+          16.3
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          4.962999999999999,
+          1.65,
+          16.212
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 3,
+        "title": "弱电井",
+        "at": [
+          35.655,
+          8.13
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          36.299,
+          1.65,
+          8.009
+        ],
+        "scale": 0.8,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "刷手准备",
+        "at": [
+          2.4425,
+          24.691
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          1.4629999999999996,
+          1.65,
+          24.981
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "恢复区",
+        "at": [
+          4.9405,
+          35.399
+        ],
+        "outward": -1,
+        "status": "wall",
+        "reason": "恢复区公共入口左侧墙柱与实墙连续，可承托30×48厘米普通门牌；避开右侧谈话间转角，保留门前清晰视线。",
+        "position": [
+          6.02,
+          1.65,
+          35.31
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "处置间",
+        "at": [
+          3.7885,
+          3.3
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          4.518,
+          1.65,
+          3.18
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "洗消",
+        "at": [
+          -0.03,
+          26.3315
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          0.279,
+          1.65,
+          27.011
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "洗消",
+        "at": [
+          -0.8594999999999999,
+          31.001
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          -1.53,
+          1.65,
+          31.092
+        ],
+        "scale": 0.8,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "控制室",
+        "at": [
+          9.709,
+          40.299
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          10.538,
+          1.65,
+          40.392
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "护士站",
+        "at": [
+          6.784,
+          40.801
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          7.516,
+          1.65,
+          40.89
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "库房",
+        "at": [
+          22.1525,
+          40.5
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          22.882,
+          1.65,
+          40.59
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "弱电井",
+        "at": [
+          35.655,
+          8.13
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          36.299,
+          1.65,
+          8.009
+        ],
+        "scale": 0.8,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "急诊儿科",
+        "at": [
+          0.08,
+          19.9495
+        ],
+        "outward": 1,
+        "status": "wall",
+        "position": [
+          0.0804,
+          1.65,
+          19.175
+        ],
+        "scale": 1,
+        "mount": "fixed-glass"
+      },
+      {
+        "floor": 2,
+        "title": "检验科办公",
+        "at": [
+          62.3905,
+          11.1
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          63.32,
+          1.65,
+          11.19
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "护士站",
+        "at": [
+          5.891,
+          38.574
+        ],
+        "outward": -1,
+        "status": "wall",
+        "reason": "从恢复区进入护士站时，门左侧360毫米实墙可容纳30×48厘米普通牌，距洞口30毫米，避开门右侧床头设备。",
+        "position": [
+          5.802,
+          1.65,
+          37.894
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "DSA手术室",
+        "at": [
+          14.402,
+          38.820499999999996
+        ],
+        "outward": -1,
+        "status": "wall",
+        "position": [
+          14.198,
+          1.65,
+          39.5
+        ],
+        "scale": 1,
+        "mount": "wall"
+      },
+      {
+        "floor": 2,
+        "title": "刷手",
+        "at": [
+          15.949,
+          35.399
+        ],
+        "outward": 1,
+        "status": "wall",
+        "reason": "DSA室内门右侧330毫米墙段可容纳30×48厘米普通刷手目的地牌，放在门框与内嵌护理柜之间，避开室外横拉门的停靠面。",
+        "position": [
+          16.875,
+          1.65,
+          35.81
+        ],
+        "scale": 1,
+        "mount": "wall"
+      }
+    ],
+    "internal": {
+      "reviewedNewFaces": 30,
+      "ordinary": 28,
+      "remainingHeaders": [
+        {
+          "floor": 2,
+          "title": "病员准备",
+          "at": [
+            1.1475,
+            31.001
+          ],
+          "outward": -1,
+          "status": "header",
+          "reason": "手术室内侧左端为圆弧短墙，右端连续护理台和嵌柜占用安装面，保留本门上病员准备窄牌。",
+          "position": [
+            1.1475,
+            2.4200000000000004,
+            30.697005276809552
+          ],
+          "width": 1.07,
+          "mount": "door-lintel"
+        },
+        {
+          "floor": 2,
+          "title": "病员准备",
+          "at": [
+            -0.8594999999999999,
+            31.001
+          ],
+          "outward": 1,
+          "status": "header",
+          "reason": "洗消内侧一端为不足标准牌净宽的短墙垛，另一端与手术室弧形完成面相接，无完整正面安装和来向净空。",
+          "position": [
+            -0.8594999999999999,
+            2.4200000000000004,
+            30.9005
+          ],
+          "width": 0.924,
+          "mount": "door-lintel"
+        }
+      ]
+    },
+    "preservedNeighbour": {
+      "floor": 2,
+      "title": "谈话间",
+      "at": [
+        3.901,
+        33.811499999999995
+      ],
+      "outward": -1,
+      "status": "wall",
+      "reason": "谈话间普通牌保持原安装面和位置，恢复区牌不得占用这处墙面。",
+      "position": [
+        3.99,
+        1.65,
+        34.541
+      ],
+      "scale": 1,
+      "mount": "wall"
+    },
+    "scenarios": [
+      {
+        "mobile": false,
+        "streaming": false,
+        "plaques": 213,
+        "headers": 39,
+        "wardHeaders": 18,
+        "serviceWindows": 2,
+        "fixedGlass": 18,
+        "compact": 6,
+        "supported": 252,
+        "readable": 252,
+        "solidLayers": 504,
+        "doorStates": 756,
+        "curtainApproaches": [
+          {
+            "title": "妇产科值班室",
+            "closedReadable": false,
+            "openReadable": true
+          }
+        ],
+        "doorwayViews": [
+          {
+            "floor": 1,
+            "title": "急诊创伤科",
+            "at": [
+              1.405,
+              33.688500000000005
+            ],
+            "eye": [
+              0.9550000000000001,
+              1.67,
+              33.688500000000005
+            ]
+          }
+        ],
+        "internalPairs": 29,
+        "doorwayApproaches": 1,
+        "issues": [],
+        "restrooms": {
+          "entries": 17,
+          "headers": 11,
+          "badges": 0,
+          "readableFaces": 11,
+          "womenPublicEntries": 2,
+          "outerVisionWindows": 11,
+          "solidInnerDoors": 6,
+          "unsignedInnerDoors": 6
+        },
+        "floor2Recheck": {
+          "plaques": 86,
+          "headers": 6,
+          "readable": 92,
+          "supported": 92,
+          "doorStates": 276,
+          "issues": []
+        },
+        "requests": 253,
+        "exceptions": 22,
+        "triangles": 14,
+        "omissions": 38,
+        "doors": 310
+      },
+      {
+        "mobile": true,
+        "streaming": true,
+        "plaques": 213,
+        "headers": 39,
+        "wardHeaders": 18,
+        "serviceWindows": 2,
+        "fixedGlass": 18,
+        "compact": 6,
+        "supported": 252,
+        "readable": 252,
+        "solidLayers": 504,
+        "doorStates": 756,
+        "curtainApproaches": [
+          {
+            "title": "妇产科值班室",
+            "closedReadable": false,
+            "openReadable": true
+          }
+        ],
+        "doorwayViews": [
+          {
+            "floor": 1,
+            "title": "急诊创伤科",
+            "at": [
+              1.405,
+              33.688500000000005
+            ],
+            "eye": [
+              0.9550000000000001,
+              1.67,
+              33.688500000000005
+            ]
+          }
+        ],
+        "internalPairs": 29,
+        "doorwayApproaches": 1,
+        "issues": [],
+        "floor2Recheck": {
+          "plaques": 86,
+          "headers": 6,
+          "readable": 92,
+          "supported": 92,
+          "doorStates": 276,
+          "issues": []
+        },
+        "requests": 253,
+        "exceptions": 22,
+        "triangles": 14,
+        "omissions": 38,
+        "doors": 310
+      }
+    ],
+    "offline": {
+      "version": "1.46.3",
+      "offline": true,
+      "ready": true,
+      "views": [
+        {
+          "name": "恢复区",
+          "floor": "2F"
+        }
+      ],
+      "runtimeErrors": 0,
+      "sha256": "743a0e536a0c61478e51408dd05ede7671746031c85da27c88c5cee29e9edba5",
+      "scope": "先完成一、二、三层5处相关离线观察点；最后仅固定谈话间位置，重建后追加二层恢复区观察点。",
+      "initialViews": [
+        {
+          "name": "急诊创伤科",
+          "floor": "1F"
+        },
+        {
+          "name": "急诊综合科",
+          "floor": "1F"
+        },
+        {
+          "name": "清创室",
+          "floor": "1F"
+        },
+        {
+          "name": "恢复区",
+          "floor": "2F"
+        },
+        {
+          "name": "EICU值班室",
+          "floor": "3F"
+        }
+      ]
+    }
   }
 }

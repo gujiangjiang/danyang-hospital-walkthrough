@@ -263,8 +263,8 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       const face = clinical ? connection.outward > 0 ? clinical.far : -clinical.near : liningDepth / 2;
       const plate = signs.roomName(edge, high + .20, connection.outward,
         Math.min(width - .075, 1.07), .205, connection.title, '', {
-          kind: 'room', theme: 'clinical', headerOnly: true,
-          headerReason: '不同功能房间的内部连通门，在本门来向设置窄横牌以识别对侧目的房间',
+          kind: 'room', theme: 'clinical', sliding: item.medicalSlide,
+          roomPolygon: connection.room.poly, glassDoor: glazedOpening,
           frameDepth: face * 2 + .011,
           ...(glazedOpening && { frameHeight: high }),
         });

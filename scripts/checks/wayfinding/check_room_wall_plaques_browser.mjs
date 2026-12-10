@@ -14,7 +14,7 @@ const check = `(async () => {
   const { AREA_GATES } = await import('/src/spaces/wayfinding/area-gates.js');
   const { distanceToSegmentSq, inPolygon, span } = await import('/src/scene/spatial/polygons.js');
   const result = { plaques: 0, headers: 0, wardHeaders: 0, serviceWindows: 0, fixedGlass: 0, compact: 0, supported: 0,
-    readable: 0, solidLayers: 0, doorStates: 0, requests: [], triangles: [], exceptions: [], omissions: [], coverage: [], curtainApproaches: [], internalPairs: 0, doorwayApproaches: 0, issues: [] };
+    readable: 0, solidLayers: 0, doorStates: 0, requests: [], triangles: [], exceptions: [], omissions: [], coverage: [], curtainApproaches: [], doorwayViews: [], internalPairs: 0, doorwayApproaches: 0, issues: [] };
   for (const world of h.built.slice(0, 3)) {
     if (${floorFilter} && world.floor.id !== ${floorFilter}) continue;
     const { floor } = world, view = floor.views[0];
@@ -89,14 +89,31 @@ const check = `(async () => {
             const target = point(x, y, .0218); return ray(eye, target)?.object.name === '门牌印刷';
           })) return true;
         }
+        // A plaque beside an internal door can be read diagonally from the
+        // usable doorway even when a bed prevents standing squarely before it.
+        if (shape.at) {
+          const door = floor.doors.find(d => Math.hypot((d.a[0]+d.b[0])/2-shape.at[0],(d.a[1]+d.b[1])/2-shape.at[1])<.015);
+          const edge = span(door.a, door.b), nx = -edge.dz * shape.outward, nz = edge.dx * shape.outward;
+          for (const distance of [.45, .65, .9, 1.2]) for (const side of [0, -.35, .35]) {
+            const eye = new T.Vector3(edge.x + nx * distance + edge.dx * side, floor.y + 1.67,
+              edge.z + nz * distance + edge.dz * side);
+            if (!collision.clear(eye.x, eye.z, .16)) continue;
+            if (samples.filter(([x, y]) => !(x > 0 && y < -.01)).every(([x, y]) =>
+              ray(eye, point(x, y, .0218), meshes)?.object.name === '门牌印刷')) {
+              result.doorwayViews.push({floor:floor.id,title:info.title,at:shape.at,eye:eye.toArray()});
+              return true;
+            }
+          }
+        }
         return false;
       };
       let approach = hasApproach();
-      // Recovery's old plaque passed a view from beside the plaque, but the
-      // consultation room's return hid it from the actual public doorway.
+      // Use the real doorway approach, including the ordinary plaque on the
+      // left pier, rather than a viewpoint beside the plaque.
       if (floor.id === 2 && shape.at && Math.hypot(shape.at[0] - 4.9405, shape.at[1] - 35.399) < .02) {
         const eye = new T.Vector3(4.9405, floor.y + 1.67, 33.9);
-        const visible = samples.every(([x, y]) => ray(eye, point(x, y, .0218))?.object.name === '门牌印刷');
+        const visible = samples.filter(([x, y]) => !(x > 0 && y < -.01))
+          .every(([x, y]) => ray(eye, point(x, y, .0218))?.object.name === '门牌印刷');
         if (!visible) issue('public-doorway-approach', eye.toArray());
         else result.doorwayApproaches++;
       }
@@ -207,6 +224,25 @@ const check = `(async () => {
       const info=o.userData.roomWallPlaque||o.userData.roomHeaderPlaque;
       return info.at&&Math.hypot(info.at[0]-x,info.at[1]-z)<.02&&o.userData.sign.title===title;
      }))result.issues.push({kind:'required-entrance-missing',floor:floor.id,at:[x,z],title});
+    const ordinaryPlaques = {
+      1: [[4.2585,32.7,-1,'清创室'],[4.2585,32.7,1,'急诊创伤科'],
+        [4.3565,35.509,-1,'急诊创伤科'],[4.3565,35.509,1,'急诊综合科']],
+      2: [[4.9405,35.399,-1,'恢复区'],[3.901,33.8115,-1,'谈话间'],
+        [5.891,38.574,-1,'护士站'],[5.891,38.574,1,'恢复区']],
+    };
+    for (const [x,z,outward,title] of ordinaryPlaques[floor.id] || []) {
+      const plate = plaques.find(o => {
+        const p=o.userData.roomWallPlaque;
+        return p?.at && Math.hypot(p.at[0]-x,p.at[1]-z)<.02 && p.outward===outward && o.userData.sign.title===title;
+      });
+      if (!plate || plate.userData.roomWallPlaque.scale !== 1) result.issues.push({kind:'required-ordinary-plaque',floor:floor.id,at:[x,z],outward,title});
+      if (plate && floor.id === 2 && title === '恢复区' && Math.hypot(x - 4.9405, z - 35.399) < .02
+        && !(plate.position.x > 5.69 && plate.position.x < 6.6 && Math.abs(plate.position.z - 35.31) < .01))
+        result.issues.push({kind:'recovery-not-on-left-wall',position:plate.position.toArray()});
+      if (plate && floor.id === 2 && title === '谈话间'
+        && Math.hypot(plate.position.x - 3.99, plate.position.z - 34.541) > .001)
+        result.issues.push({kind:'consultation-plaque-displaced',position:plate.position.toArray()});
+    }
     // Independently reviewed CAD thresholds: [-normal approach title,
     // +normal approach title]. Each face names the destination across it.
     const internalPairs = {
@@ -285,13 +321,13 @@ if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   if (floorFilter) continue;
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
   assert.equal(result.requests.length, 253, '房间门牌清单覆盖变化');
-  assert.equal(result.plaques, 178, '双层墙牌数量变化');
-  assert.equal(result.headers, 74, '双层窄横牌数量变化');
-  assert.equal(result.fixedGlass, 10, '固定玻璃牌数量变化');
+  assert.equal(result.plaques, 213, '双层墙牌数量变化');
+  assert.equal(result.headers, 39, '双层窄横牌数量变化');
+  assert.equal(result.fixedGlass, 18, '固定玻璃牌数量变化');
   assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-  assert.equal(result.exceptions.length, 57, '窄墙改横牌及公共导视清单变化');
+  assert.equal(result.exceptions.length, 22, '窄墙改横牌及公共导视清单变化');
   assert.equal(result.internalPairs, 29, '不同功能连通门须按双面目的地覆盖');
   assert.equal(result.doorwayApproaches, 1, '恢复区公共入口须从门前可读');
 }
