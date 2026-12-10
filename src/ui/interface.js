@@ -23,17 +23,13 @@ export function addUI(actions) {
 
   function renderLocation(floor, wing, room, pos, yaw, area) {
     const reserved = !floor.structure && (floor.id === 0 || floor.id === 4);
-    const levelName = floor.structure ? text('structureFloors', language) : reserved ? `${floorLabel(floor.id)} 预留楼梯间`
-      : language === 'en' ? `Floor ${floor.id}` : levels[floor.id - 1];
     const floorValue = floor.y === 0 ? '±0.000' : `${floor.y > 0 ? '+' : ''}${floor.y.toFixed(3)}`;
     $('levelBadge').textContent = floorLabel(floor.id);
     $('wingText').textContent = displayName(wing, language);
     $('roomText').textContent = displayName(room, language);
     $('miniLevel').textContent = floor.structure ? floorLabel(floor.id) : reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
-    const areaText = Number.isFinite(area) && area > 0
-      ? language === 'en' ? `Area ${area.toFixed(2)}m² · ` : `面积 ${area.toFixed(2)}m² · ` : '';
-    const elevationText = language === 'en' ? `Elev. ${floorValue}m · ${levelName}` : `标高 ${floorValue}m · ${levelName}`;
-    $('floorText').textContent = areaText + elevationText;
+    const areaValue = Number.isFinite(area) && area > 0 ? `${area.toFixed(2)} m²` : '';
+    $('floorText').textContent = [areaValue, `${floorValue} m`].filter(Boolean).join(' · ');
     mini(floor, pos, yaw);
   }
 

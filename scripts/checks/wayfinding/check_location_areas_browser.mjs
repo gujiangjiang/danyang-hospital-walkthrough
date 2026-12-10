@@ -35,7 +35,8 @@ for (const mobile of [false, true]) {
           if(performance.now()>end)return resolve();requestAnimationFrame(tick)}tick()});
         const room=document.getElementById('roomText').textContent, stats=document.getElementById('floorText').textContent;
         assert(room===name,'当前位置错误：'+[floor,x,z,room,name]);
-        assert(stats.includes('m²')&&stats.includes('标高'),'空间面积与楼层标高未分别显示：'+stats);
+        assert(stats.includes('m²')&&stats.includes('m'),'空间面积与标高数值未显示：'+stats);
+        assert(!/(面积|标高|一层|二层|三层|Floor|Area|Elev\.)/.test(stats),'状态卡不应重复显示标签或中文楼层：'+stats);
         locations.push({floor,name,stats});
       }
       const outdoorRoom=currentRoom(h.built[0].floor,17.157,45);
@@ -43,6 +44,7 @@ for (const mobile of [false, true]) {
       assert(document.getElementById('roomText').textContent==='急诊大门外平台','室外位置名称错误');
       const outdoor=document.getElementById('floorText').textContent;
       assert(!outdoor.includes('m²'),'未围合室外不应显示室内面积：'+outdoor);
+      assert(outdoor.includes('m')&&!/(面积|标高|一层|二层|三层)/.test(outdoor),'室外状态应保留标高数值且不显示标签：'+outdoor);
       const headers=[];h.scene.traverse(o=>{if(o.userData.nurseHeaderTitle)headers.push({id:o.parent?.userData.nurseStation?.id,title:o.userData.nurseHeaderTitle})});
       assert(headers.filter(s=>s.id==='resuscitation'&&s.title==='医护工作站').length===1,'抢救大厅吊牌未改为医护工作站');
       assert(headers.filter(s=>s.id!=='resuscitation'&&s.title==='护士站').length===3,'其他护士站吊牌被改动');
