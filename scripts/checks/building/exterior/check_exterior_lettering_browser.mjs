@@ -9,13 +9,13 @@ const cases = {
   },
   inpatient: {
     model: '门外雨棚 · 内科大楼', title: '内科大楼',
-    pose: [1, 42.001, 41.25, 42.001, 35.561, -.048, .67],
-    canopy: { axis: 42.001, ceiling: 6.70, minHeight: 5.55 },
+    pose: [1, 42.001, 44.5, 42.001, 36.021, -.182, .615],
+    canopy: { axis: 42.001, front: 36.021, roof: 7.03, ceiling: 6.70 },
   },
   emergency: {
     model: '门外雨棚 · 急诊部', title: '急诊部',
-    pose: [1, 17.157, 46.55, 17.157, 44.72, -.021, .68],
-    canopy: { axis: 17.157, ceiling: 3.4715, minHeight: 2.80 },
+    pose: [1, 17.157, 46.63, 17.157, 46.47, -.021, 1.36],
+    canopy: { axis: 17.157, front: 46.47, roof: 3.69, ceiling: 3.4715 },
   },
 };
 const selection = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases);
@@ -29,6 +29,16 @@ const check = `(async ({ model, title, pose, canopy }) => {
   h.scene.updateMatrixWorld(true);
   const sign = h.scene.getObjectByName(model), letters = sign?.getObjectByName(title);
   assert(letters?.material.alphaTest && letters.material.map, '缺少实体场景文字');
+  if (canopy) {
+    const centre = letters.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(letters);
+    assert(Math.abs(centre.x - canopy.axis) < .005, '未按入口中轴居中');
+    assert(bounds.min.y > canopy.roof && Math.abs(centre.z - canopy.front) < .015, '字样须完整位于雨棚顶面前沿上方');
+    const x = centre.x, z = canopy.front - .14;
+    const surface = (y, direction) => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(0, direction, 0), 0, .22)
+      .intersectObject(h.scene, true)[0]?.point.y;
+    assert(Math.abs(surface(canopy.roof + .12, -1) - canopy.roof) < .002, '标识下面缺少现有雨棚顶面');
+    assert(Math.abs(surface(canopy.ceiling - .12, 1) - canopy.ceiling) < .002, '雨棚下方须保留原天花净空');
+  }
   const canvas = letters.material.map.image;
   const { width, height } = canvas;
   const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
@@ -58,16 +68,7 @@ const check = `(async ({ model, title, pose, canopy }) => {
     assert(Math.abs(screen.x) < .98 && Math.abs(screen.y) < .98, '入口观察点看不全：' + title[i]);
   }
 
-  if (canopy) {
-    const centre = letters.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(letters);
-    assert(Math.abs(centre.x - canopy.axis) < .005 && bounds.min.y >= canopy.minHeight - .002,
-      '未按门轴居中或下缘净高不足');
-    assert(Math.abs(bounds.max.y + .05 - canopy.ceiling) < .002, '未贴近雨棚底面');
-    const underCeiling = new T.Vector3(centre.x, bounds.max.y, centre.z + .06);
-    const surface = new T.Raycaster(underCeiling, new T.Vector3(0, 1, 0), 0, .12).intersectObject(h.scene, true)[0];
-    assert(surface && Math.abs(surface.point.y - canopy.ceiling) < .002, '标识上方缺少真实天花板');
-    return { characters: title.length, centre: centre.x, clearHeight: bounds.min.y };
-  }
+  if (canopy) return { characters: title.length, centre: canopy.axis, roof: canopy.roof };
 
   const emblem = sign.getObjectByName('丹阳市人民医院院徽');
   const badge = emblem?.children.find(child => child.material?.map?.image);
