@@ -23,11 +23,14 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   // the hall face while leaving the landing opening and sill on the lift axis.
   const fascia = floor === 0 ? .10 : 0;
   const headTop = (ceiling ?? STOREY - .29) + .025;
+  const serviceLift = id === 'DT5';
   for (const s of [-1, 1]) {
-    block(g, finish.cladding, s * (w / 2 + .09), 1.26, .02, .182, 2.52, .212);
-    const narrowWasteFrame = id === 'DT5';
-    const metalWidth = narrowWasteFrame ? .026 : .059;
-    const metalOffset = narrowWasteFrame ? s * (w / 2 - metalWidth / 2) : s * w / 2;
+    // 建筑14–16 DT5's left wall pier stops short of the jamb. Continue the
+    // existing cladding above 2.52 m to close the strip up to the ceiling.
+    const claddingTop = serviceLift && floor > 0 && s < 0 ? headTop : 2.52;
+    block(g, finish.cladding, s * (w / 2 + .09), claddingTop / 2, .02, .182, claddingTop, .212);
+    const metalWidth = serviceLift ? .026 : .059;
+    const metalOffset = serviceLift ? s * (w / 2 - metalWidth / 2) : s * w / 2;
     const sideMetal = block(g, MAT.steel, metalOffset, headTop / 2, .077, metalWidth, headTop, .16);
     sideMetal.name = `电梯门侧金属条 · ${s < 0 ? '左' : '右'}`;
     sideMetal.userData.liftSideMetal = { id, floor, bottom: 0, top: headTop, width: metalWidth };
@@ -40,7 +43,7 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   // The DT5 shaft is bounded by inward wall returns on both jambs. Its wide
   // header overhang intersects those CAD walls, so it must end at the clear
   // opening while all other lift headers retain their original overhang.
-  const headerWidth = id === 'DT5' ? w : w + .37;
+  const headerWidth = serviceLift ? w : w + .37;
   const head = block(g, MAT.steel, 0, (headBottom + headTop) / 2, fascia,
     headerWidth, headTop - headBottom, .23);
   head.name = '电梯门头 · 顶面封板';

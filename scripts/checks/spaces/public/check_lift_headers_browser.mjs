@@ -55,10 +55,21 @@ const checks = `(async () => {
         assert(world.floor.walls.some(wall => inPolygon(wall, 13.4, 2.88)),
           floor + 'F DT5门洞左上侧CAD短墙垛缺失');
         const wallRay = new THREE.Raycaster(
-          new THREE.Vector3(12.5, world.floor.y + 2.5, 2.88), new THREE.Vector3(1, 0, 0));
+          new THREE.Vector3(12.5, world.floor.y + 3.1, 2.88), new THREE.Vector3(1, 0, 0));
         const wallHit = wallRay.intersectObject(world.group, true)[0];
         assert(wallHit && Math.abs(wallHit.point.x - 13.288) < .01,
-          floor + 'F DT5门洞左上侧短墙垛未生成实体墙');
+          floor + 'F DT5门洞左上侧短墙垛未延伸至顶部实体墙');
+        // From the hall, look up at the strip between the CAD pier and the jamb.
+        const eye = new THREE.Vector3(12.22, world.floor.y + 1.67, 3.3);
+        for (const z of [2.989, 3.04, 3.091]) {
+          for (const y of [2.51, 2.53, (2.52 + ceiling) / 2, ceiling - .001]) {
+            const point = new THREE.Vector3(13.343, world.floor.y + y, z);
+            const ray = new THREE.Raycaster(eye, point.clone().sub(eye).normalize(), 0, eye.distanceTo(point) + .01);
+            const hit = ray.intersectObject(world.group, true)[0];
+            assert(hit && Math.abs(hit.point.x - point.x) < .005,
+              floor + 'F DT5左门框旁墙面未连续收口：' + [y, z]);
+          }
+        }
       }
       // Intersect the actual mesh from the hall at both level and upward
       // angles, including the last millimetre below the ceiling joint.
@@ -179,7 +190,7 @@ for (const mobile of [false, true]) {
     for (const [name, pose] of [
       ['inpatient', [1, 40.2, 11.65, 38.11, 11.65, 0, .32]],
       ['emergency', [1, 7.8, 10.8, 10.11, 10.8, 0, .28]],
-      ['service', [1, 11.8, 3.799, 13.469, 3.799, 0, .39]],
+      ['service', [1, 12.22, 3.3, 13.469, 3.1, 0, .67]],
       ['second-floor', [2, 40.2, 11.65, 38.11, 11.65, 4.5, .32]],
     ]) {
       await browser.evaluate('window.__hospital.go(...' + JSON.stringify(pose) + ')');
