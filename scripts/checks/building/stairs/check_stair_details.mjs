@@ -1,13 +1,18 @@
+import { MAT } from '../../../../src/render/materials/palette.js';
+import { finish } from '../../../../src/render/materials/finishes.js';
+
 export function checkHandrailJoints(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { junctions: 0, railSamples: 0, posts: 0 };
+  const result = { junctions: 0, railSamples: 0, flights: 0, posts: 0, caps: 0 };
   h.scene.updateMatrixWorld(true);
   const paths = [], posts = [];
   h.staircases.group.traverse(o => {
     if (!o.userData.handrails) return;
     const toWorld = p => o.localToWorld(new THREE.Vector3(...p)).toArray();
-    paths.push(...o.userData.handrails.paths.map(path => path.map(toWorld)));
-    posts.push(...o.userData.handrails.posts.map(({ foot, top }) => ({ foot: toWorld(foot), top: toWorld(top) })));
+    const { paths: localPaths, posts: localPosts } = o.userData.handrails;
+    const tread = localPaths.some(([a, b]) => Math.abs(a[1] - b[1]) > .5);
+    paths.push(...localPaths.map(path => path.map(toWorld)));
+    posts.push(...localPosts.map(({ foot, top }) => ({ foot: toWorld(foot), top: toWorld(top), group: o, tread })));
   });
   const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < .0001);
   for (const path of paths) for (let i = 1; i < path.length; i++) {
@@ -20,6 +25,15 @@ export function checkHandrailJoints(h, THREE) {
     }
   }
   for (const path of paths.filter(p => p.length === 2 && Math.abs(p[0][1] - p[1][1]) > .5)) {
+    const [a, b] = path, run = b[0] - a[0];
+    const stations = posts.filter(({ top, tread }) => {
+      const t = (top[0] - a[0]) / run;
+      return tread && t > 0 && t < 1 && Math.abs(top[2] - a[2]) < .0001
+        && Math.abs(top[1] - a[1] - (b[1] - a[1]) * t) < .0001;
+    }).map(({ foot }) => (foot[0] - a[0]) * 14 / run).sort((left, right) => left - right);
+    assert(stations.length === 5 && stations.every((step, i) => Math.abs(step - (1.5 + i * 3)) < .001),
+      '每跑立杆须在第2、5、8、11、14级踏面中心：' + JSON.stringify({ path, stations }));
+    result.flights++;
     for (const endpoint of path) {
       const stair = h.staircases.at(endpoint[0], endpoint[2]);
       const top = stair.id === 'LT3' ? 13.5 : 67.5;
@@ -30,17 +44,32 @@ export function checkHandrailJoints(h, THREE) {
       result.junctions++;
     }
   }
-  for (const { foot, top } of posts) {
-    const hit = new THREE.Raycaster(new THREE.Vector3(foot[0], foot[1] + .012, foot[2]),
-      new THREE.Vector3(0, -1, 0), 0, .04).intersectObject(h.scene, true)
-      .find(hit => hit.face.normal.y > .5 && hit.object.material.metalness < .5);
-    assert(hit && Math.abs(hit.point.y - foot[1]) < .006, '扶手立杆必须落在真实踏步或平台上：' + foot);
+  const down = new THREE.Vector3(0, -1, 0);
+  for (const { foot, top, group, tread } of posts) {
+    const [x, y, z] = foot;
+    const cast = (dx, dz, target) => new THREE.Raycaster(new THREE.Vector3(x + dx, y + .03, z + dz), down, 0, .04)
+      .intersectObject(target, true);
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      const rim = i % 2 === 0, radius = rim ? .031 : .026;
+      const hits = cast(radius * Math.cos(angle), radius * Math.sin(angle), tread ? group : h.scene);
+      const [cap] = hits;
+      assert(cap?.object.material === MAT.steel && (rim || Math.abs(cap.point.y - y - .014) < .001),
+        '圆盖座缺失、偏心或不贴合杆脚：' + foot);
+      const support = hits.find(hit => hit.face.normal.y > .5 && (tread
+        ? hit.object.material === finish.stairTread : hit.object.material.metalness < .5));
+      assert(support && Math.abs(support.point.y - y) < .006, '圆盖座须完全落在真实踏步或平台上：' + foot);
+      assert(!hits.some(hit => hit.object.material === finish.frame), '圆盖座压到踏步前沿金属条：' + foot);
+    }
+    assert(!cast(.024, .024, group).some(hit => hit.object.material === MAT.steel), '竖杆底座须为圆形：' + foot);
+    result.caps++;
     assert(top[1] - foot[1] > .76, '扶手立杆过短'); result.posts++;
   }
   const unique = new Set(posts.map(({ foot, top }) => [...foot, ...top].map(v => v.toFixed(5)).join(',')));
   assert(unique.size === posts.length, '扶手交接处存在重叠立杆');
-  // 70 flights × 6 posts, plus 32 interior landing returns × 2 corner posts.
-  assert(result.junctions === 130 && result.posts === 484 && result.railSamples === 1005,
+  // 70 flights × 5 posts, 32 intermediate landings × 2, and 3 end guards × 3.
+  assert(result.junctions === 130 && result.flights === 70 && result.posts === 423
+    && result.caps === result.posts && result.railSamples === 1020,
     '楼梯扶手连接、临空防护或立杆检查覆盖不足：' + JSON.stringify(result));
   return result;
 }

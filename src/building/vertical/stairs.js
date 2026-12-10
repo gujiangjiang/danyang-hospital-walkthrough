@@ -58,8 +58,11 @@ export function stairSurface(x, z, currentY, radius = .235) {
 }
 
 const RAIL_HEIGHT = .98, RAIL_RADIUS = .023;
+const RAIL_INSET = .035, LANDING_RAIL_SETBACK = .09;
+const POST_STEP_INTERVAL = 3, POST_CAP_HEIGHT = .014;
 const railJoint = new THREE.SphereGeometry(RAIL_RADIUS, 10, 6);
 const railTube = new THREE.CylinderGeometry(1, 1, 1, 10);
+const postCap = new THREE.CylinderGeometry(.029, .032, POST_CAP_HEIGHT, 24);
 
 function rod(group, from, to, radius = RAIL_RADIUS) {
   const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), direction = b.clone().sub(a);
@@ -74,7 +77,11 @@ function railPost(group, foot, top) {
   const audit = group.userData.handrails;
   if (audit.posts.some(post => post.foot.every((v, i) => Math.abs(v - foot[i]) < 1e-6)
     && post.top.every((v, i) => Math.abs(v - top[i]) < 1e-6))) return;
-  rod(group, foot, top, .014); audit.posts.push({ foot, top });
+  rod(group, foot, top, .014);
+  const cap = new THREE.Mesh(postCap, MAT.steel);
+  cap.position.set(foot[0], foot[1] + POST_CAP_HEIGHT / 2, foot[2]);
+  group.add(cap);
+  audit.posts.push({ foot, top });
 }
 
 function railPath(group, points, feet = null) {
@@ -95,18 +102,6 @@ function railPath(group, points, feet = null) {
       const foot = [top[0], y, top[2]];
       railPost(group, foot, top);
     }
-  }
-}
-
-function rail(group, s, nearY, farY, z, ascending) {
-  railPath(group, [[s.start, nearY + RAIL_HEIGHT, z], [s.end, farY + RAIL_HEIGHT, z]]);
-  for (let i = 0; i <= 5; i++) {
-    const x = s.start + .04 + (s.end - s.start - .08) * i / 5;
-    const t = (x - s.start) / (s.end - s.start);
-    const y = ascending ? nearY + Math.ceil(t * STEPS - 1e-7) * HALF / STEPS
-      : farY + Math.ceil((1 - t) * STEPS - 1e-7) * HALF / STEPS;
-    const foot = [x, y, z], top = [x, nearY + (farY - nearY) * t + RAIL_HEIGHT, z];
-    railPost(group, foot, top);
   }
 }
 
@@ -149,39 +144,41 @@ function flight(group, s, lane, base, enclosure) {
     group.add(new THREE.Mesh(geometry, materials[bin]));
   }
   solid.dispose();
+
+  const inner = lane === 'north' ? high - RAIL_INSET : low + RAIL_INSET;
+  railPath(group, [[s.start, nearY + RAIL_HEIGHT, inner], [s.end, farY + RAIL_HEIGHT, inner]]);
+  for (let i = 0; i < STEPS; i++) {
+    const x = s.start + (i + .5) * tread, y = stepY(i);
+    block(group, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
+      .024, .005, high - low - .04);
+    // Count back from the half landing so both sides support the turn
+    // from the nearest tread and every foot clears the nosing strip.
+    if ((STEPS - 1 - i) % POST_STEP_INTERVAL === 0) {
+      const top = THREE.MathUtils.lerp(nearY, farY, (i + .5) / STEPS) + RAIL_HEIGHT;
+      railPost(group, [x, y, inner], [x, top, inner]);
+    }
+  }
 }
 
 function stairFlight(s, base, enclosure) {
   const assembly = new THREE.Group();
   assembly.name = `${s.id} · ${base.toFixed(2)}–${(base + STOREY).toFixed(2)}m`;
-  for (const lane of ['north', 'south']) {
-    const [low, high] = flightEdges(s, lane, enclosure);
-    const ascending = lane === s.ascending;
-    const tread = (s.end - s.start) / STEPS;
-    flight(assembly, s, lane, base, enclosure);
-    for (let i = 0; i < STEPS; i++) {
-      const y = base + (ascending ? (i + 1) : 2 * STEPS - i) * STAIR_RISE;
-      const x = s.start + (i + .5) * tread;
-      block(assembly, finish.frame, x + (ascending ? -1 : 1) * tread * .43, y + .002, (low + high) / 2,
-        .024, .005, high - low - .04);
-    }
-    const inner = lane === 'north' ? high - .035 : low + .035;
-    rail(assembly, s, base + (ascending ? 0 : STOREY), base + HALF, inner, ascending);
-  }
+  for (const lane of ['north', 'south']) flight(assembly, s, lane, base, enclosure);
   const landing = halfLandingRing(s, enclosure);
   prism(assembly, [landing], base + HALF - HALF_LANDING_THICKNESS, base + HALF, MAT.stone);
   // Half landings terminate against the shaft walls. Guard the open edge
   // between the two flights, which meet at the same elevation here.
-  railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - .035],
-    [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + .035]]);
+  railPath(assembly, [[s.end, base + HALF + RAIL_HEIGHT, s.north[1] - RAIL_INSET],
+    [s.end, base + HALF + RAIL_HEIGHT, s.south[0] + RAIL_INSET]]);
   batch(assembly);
   return assembly;
 }
 
 function landingRail(group, s, y) {
-  const north = s.north[1] - .035, south = s.south[0] + .035;
-  railPath(group, [[s.start, y + RAIL_HEIGHT, north], [s.start - .09, y + RAIL_HEIGHT, north],
-    [s.start - .09, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
+  const north = s.north[1] - RAIL_INSET, south = s.south[0] + RAIL_INSET;
+  const inset = s.start - LANDING_RAIL_SETBACK;
+  railPath(group, [[s.start, y + RAIL_HEIGHT, north], [inset, y + RAIL_HEIGHT, north],
+    [inset, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
 }
 
 export function createStaircases(scene, frames) {
@@ -203,10 +200,12 @@ export function createStaircases(scene, frames) {
     group.add(mainRails);
     for (const y of levels.slice(1, -1)) landingRail(mainRails, s, y);
     // At the last landing there is no next upward flight. Guard its open
-    // edge while leaving the returning flight available for the descent.
+    // edge from the same platform setback, keeping each cap on the slab
+    // and the returning flight available for the descent.
     const lane = s[s.ascending], roofY = floorElevation(top);
-    railPath(mainRails, [[s.start, roofY + RAIL_HEIGHT, lane[0] + .035],
-      [s.start, roofY + RAIL_HEIGHT, lane[1] - .035]], () => roofY);
+    const edge = s.start - LANDING_RAIL_SETBACK;
+    railPath(mainRails, [[edge, roofY + RAIL_HEIGHT, lane[0] + RAIL_INSET],
+      [edge, roofY + RAIL_HEIGHT, lane[1] - RAIL_INSET]], () => roofY);
     if (top > 4) {
       const template = stairFlight(s, 0, s.enclosures[2]);
       for (let floor = 4; floor < top; floor++) {
