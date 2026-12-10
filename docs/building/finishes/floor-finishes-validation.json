@@ -1,0 +1,2333 @@
+{
+  "version": "1.46.1",
+  "scope": "1–3F地面饰面沿墙、柱、玻璃及收费台柜退让收口；只运行地面专项及相关离线观察点，未执行完整回归",
+  "sources": [
+    "建筑14一层主平面及C2815收费窗",
+    "建筑14–16生成的finishRooms",
+    "各层glazingJoints及建筑14 A-CURTWALL21547–21555",
+    "收费低位台柜既有预览参数"
+  ],
+  "baseline": {
+    "version": "1.46.1",
+    "mobile": false,
+    "streaming": false,
+    "floors": [
+      {
+        "floor": 1,
+        "regions": 26,
+        "edgeSamples": 3039,
+        "interiorSamples": 1192,
+        "controls": 3,
+        "missingSamples": 1353,
+        "conflictingSamples": 0,
+        "affectedRegions": 20,
+        "affectedRooms": [
+          {
+            "name": "控制室",
+            "material": "blueVinyl",
+            "missing": 44
+          },
+          {
+            "name": "DR",
+            "material": "blueVinyl",
+            "missing": 75
+          },
+          {
+            "name": "抢救室",
+            "material": "greenVinyl",
+            "missing": 321
+          },
+          {
+            "name": "CT",
+            "material": "blueVinyl",
+            "missing": 72
+          },
+          {
+            "name": "医务人员休息室",
+            "material": "warmVinyl",
+            "missing": 37
+          },
+          {
+            "name": "首席值班室（西）",
+            "material": "warmVinyl",
+            "missing": 41
+          },
+          {
+            "name": "谈话间",
+            "material": "warmVinyl",
+            "missing": 22
+          },
+          {
+            "name": "首席值班室（东）",
+            "material": "warmVinyl",
+            "missing": 38
+          },
+          {
+            "name": "影像阅片/值班室（西）",
+            "material": "blueVinyl",
+            "missing": 85
+          },
+          {
+            "name": "影像阅片/值班室（东）",
+            "material": "blueVinyl",
+            "missing": 48
+          },
+          {
+            "name": "心电图室",
+            "material": "blueVinyl",
+            "missing": 54
+          },
+          {
+            "name": "妇产科值班室",
+            "material": "warmVinyl",
+            "missing": 17
+          },
+          {
+            "name": "心电科值班室",
+            "material": "warmVinyl",
+            "missing": 48
+          },
+          {
+            "name": "口腔科值班室",
+            "material": "warmVinyl",
+            "missing": 22
+          },
+          {
+            "name": "胸痛卒中科值班室",
+            "material": "warmVinyl",
+            "missing": 18
+          },
+          {
+            "name": "眼科值班室",
+            "material": "warmVinyl",
+            "missing": 22
+          },
+          {
+            "name": "耳鼻喉科值班室",
+            "material": "warmVinyl",
+            "missing": 18
+          },
+          {
+            "name": "创伤科值班室",
+            "material": "warmVinyl",
+            "missing": 18
+          },
+          {
+            "name": "急诊候诊大厅",
+            "material": "stone",
+            "missing": 158
+          },
+          {
+            "name": "住院部门厅",
+            "material": "stone",
+            "missing": 195
+          }
+        ]
+      },
+      {
+        "floor": 2,
+        "regions": 28,
+        "edgeSamples": 2945,
+        "interiorSamples": 752,
+        "controls": 1,
+        "missingSamples": 849,
+        "conflictingSamples": 0,
+        "affectedRegions": 16,
+        "affectedRooms": [
+          {
+            "name": "急诊值班",
+            "material": "warmVinyl",
+            "missing": 54
+          },
+          {
+            "name": "检验科办公",
+            "material": "warmVinyl",
+            "missing": 52
+          },
+          {
+            "name": "检验科值班室",
+            "material": "warmVinyl",
+            "missing": 34
+          },
+          {
+            "name": "检验科办公",
+            "material": "warmVinyl",
+            "missing": 40
+          },
+          {
+            "name": "急诊值班",
+            "material": "warmVinyl",
+            "missing": 52
+          },
+          {
+            "name": "抢救室",
+            "material": "greenVinyl",
+            "missing": 32
+          },
+          {
+            "name": "急诊手术室",
+            "material": "greenVinyl",
+            "missing": 13
+          },
+          {
+            "name": "控制室",
+            "material": "blueVinyl",
+            "missing": 67
+          },
+          {
+            "name": "谈话间",
+            "material": "warmVinyl",
+            "missing": 38
+          },
+          {
+            "name": "成人隔离",
+            "material": "greenVinyl",
+            "missing": 42
+          },
+          {
+            "name": "检验大厅",
+            "material": "greenVinyl",
+            "missing": 243
+          },
+          {
+            "name": "休息室",
+            "material": "warmVinyl",
+            "missing": 38
+          },
+          {
+            "name": "成人隔离",
+            "material": "greenVinyl",
+            "missing": 33
+          },
+          {
+            "name": "DSA",
+            "material": "blueVinyl",
+            "missing": 14
+          },
+          {
+            "name": "采样",
+            "material": "greenVinyl",
+            "missing": 65
+          },
+          {
+            "name": "儿科值班室",
+            "material": "warmVinyl",
+            "missing": 32
+          }
+        ]
+      },
+      {
+        "floor": 3,
+        "regions": 75,
+        "edgeSamples": 5020,
+        "interiorSamples": 1151,
+        "controls": 1,
+        "missingSamples": 1670,
+        "conflictingSamples": 0,
+        "affectedRegions": 34,
+        "affectedRooms": [
+          {
+            "name": "EICU治疗区",
+            "material": "greenVinyl",
+            "missing": 161
+          },
+          {
+            "name": "值班室",
+            "material": "warmVinyl",
+            "missing": 44
+          },
+          {
+            "name": "值班室",
+            "material": "warmVinyl",
+            "missing": 49
+          },
+          {
+            "name": "308房",
+            "material": "warmVinyl",
+            "missing": 72
+          },
+          {
+            "name": "309房",
+            "material": "warmVinyl",
+            "missing": 62
+          },
+          {
+            "name": "310房",
+            "material": "warmVinyl",
+            "missing": 43
+          },
+          {
+            "name": "311房",
+            "material": "warmVinyl",
+            "missing": 55
+          },
+          {
+            "name": "312房",
+            "material": "warmVinyl",
+            "missing": 44
+          },
+          {
+            "name": "313房",
+            "material": "warmVinyl",
+            "missing": 47
+          },
+          {
+            "name": "314房",
+            "material": "warmVinyl",
+            "missing": 44
+          },
+          {
+            "name": "315房",
+            "material": "warmVinyl",
+            "missing": 45
+          },
+          {
+            "name": "316房",
+            "material": "warmVinyl",
+            "missing": 45
+          },
+          {
+            "name": "317房",
+            "material": "warmVinyl",
+            "missing": 44
+          },
+          {
+            "name": "318房",
+            "material": "warmVinyl",
+            "missing": 64
+          },
+          {
+            "name": "急诊医生办公室",
+            "material": "warmVinyl",
+            "missing": 76
+          },
+          {
+            "name": "抢救",
+            "material": "greenVinyl",
+            "missing": 73
+          },
+          {
+            "name": "301房",
+            "material": "warmVinyl",
+            "missing": 39
+          },
+          {
+            "name": "主任办公室",
+            "material": "warmVinyl",
+            "missing": 52
+          },
+          {
+            "name": "抢救室",
+            "material": "greenVinyl",
+            "missing": 48
+          },
+          {
+            "name": "305房",
+            "material": "warmVinyl",
+            "missing": 47
+          },
+          {
+            "name": "306房",
+            "material": "warmVinyl",
+            "missing": 47
+          },
+          {
+            "name": "307房",
+            "material": "warmVinyl",
+            "missing": 46
+          },
+          {
+            "name": "值班室",
+            "material": "warmVinyl",
+            "missing": 48
+          },
+          {
+            "name": "EICU值班室",
+            "material": "warmVinyl",
+            "missing": 41
+          },
+          {
+            "name": "EICU医生办公室",
+            "material": "warmVinyl",
+            "missing": 37
+          },
+          {
+            "name": "隔离",
+            "material": "greenVinyl",
+            "missing": 50
+          },
+          {
+            "name": "302房",
+            "material": "warmVinyl",
+            "missing": 41
+          },
+          {
+            "name": "303房",
+            "material": "warmVinyl",
+            "missing": 47
+          },
+          {
+            "name": "304房",
+            "material": "warmVinyl",
+            "missing": 39
+          },
+          {
+            "name": "301房卫生间 · 盥洗前区",
+            "material": "warmVinyl",
+            "missing": 26
+          },
+          {
+            "name": "302房卫生间 · 盥洗前区",
+            "material": "warmVinyl",
+            "missing": 26
+          },
+          {
+            "name": "303房卫生间 · 盥洗前区",
+            "material": "warmVinyl",
+            "missing": 22
+          },
+          {
+            "name": "304房卫生间 · 盥洗前区",
+            "material": "warmVinyl",
+            "missing": 22
+          },
+          {
+            "name": "318房 · 储物区",
+            "material": "warmVinyl",
+            "missing": 24
+          }
+        ]
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "mobile": false,
+      "streaming": false,
+      "floors": [
+        {
+          "floor": 1,
+          "regions": 26,
+          "edgeSamples": 3020,
+          "interiorSamples": 1192,
+          "counterApronSamples": 30,
+          "controls": 3,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "控制室",
+              "material": "blueVinyl",
+              "samples": 106,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "DR",
+              "material": "blueVinyl",
+              "samples": 189,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 921,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救区内部卫生间",
+              "material": "tile",
+              "samples": 76,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 76,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "CT",
+              "material": "blueVinyl",
+              "samples": 192,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "医务人员休息室",
+              "material": "warmVinyl",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "首席值班室（西）",
+              "material": "warmVinyl",
+              "samples": 105,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "谈话间",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "首席值班室（东）",
+              "material": "warmVinyl",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "影像阅片/值班室（西）",
+              "material": "blueVinyl",
+              "samples": 193,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "影像阅片/值班室（东）",
+              "material": "blueVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "心电图室",
+              "material": "blueVinyl",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "妇产科值班室",
+              "material": "warmVinyl",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "心电科值班室",
+              "material": "warmVinyl",
+              "samples": 68,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "口腔科值班室",
+              "material": "warmVinyl",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "胸痛卒中科值班室",
+              "material": "warmVinyl",
+              "samples": 62,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "眼科值班室",
+              "material": "warmVinyl",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "耳鼻喉科值班室",
+              "material": "warmVinyl",
+              "samples": 56,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "创伤科值班室",
+              "material": "warmVinyl",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊候诊大厅",
+              "material": "stone",
+              "samples": 505,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "住院部门厅",
+              "material": "stone",
+              "samples": 745,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "regions": 28,
+          "edgeSamples": 2945,
+          "interiorSamples": 752,
+          "counterApronSamples": 0,
+          "controls": 1,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "急诊值班",
+              "material": "warmVinyl",
+              "samples": 128,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "清洗",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科办公",
+              "material": "warmVinyl",
+              "samples": 127,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科值班室",
+              "material": "warmVinyl",
+              "samples": 82,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科办公",
+              "material": "warmVinyl",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊值班",
+              "material": "warmVinyl",
+              "samples": 127,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 71,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间/淋浴间",
+              "material": "tile",
+              "samples": 85,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊手术室",
+              "material": "greenVinyl",
+              "samples": 249,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "控制室",
+              "material": "blueVinyl",
+              "samples": 156,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "谈话间",
+              "material": "warmVinyl",
+              "samples": 86,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "刷手准备",
+              "material": "tile",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "洗消",
+              "material": "tile",
+              "samples": 88,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "刷手",
+              "material": "tile",
+              "samples": 122,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "成人隔离",
+              "material": "greenVinyl",
+              "samples": 108,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 77,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验大厅",
+              "material": "greenVinyl",
+              "samples": 710,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "休息室",
+              "material": "warmVinyl",
+              "samples": 62,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "成人隔离",
+              "material": "greenVinyl",
+              "samples": 77,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "DSA",
+              "material": "blueVinyl",
+              "samples": 305,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "采样",
+              "material": "greenVinyl",
+              "samples": 140,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女更衣室卫生间/淋浴间",
+              "material": "tile",
+              "samples": 144,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男更衣室卫生间/淋浴间",
+              "material": "tile",
+              "samples": 94,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "儿科值班室",
+              "material": "warmVinyl",
+              "samples": 70,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 53,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 3,
+          "regions": 75,
+          "edgeSamples": 5020,
+          "interiorSamples": 1151,
+          "counterApronSamples": 0,
+          "controls": 1,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "EICU治疗区",
+              "material": "greenVinyl",
+              "samples": 469,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "308房",
+              "material": "warmVinyl",
+              "samples": 181,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "309房",
+              "material": "warmVinyl",
+              "samples": 155,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "310房",
+              "material": "warmVinyl",
+              "samples": 110,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "311房",
+              "material": "warmVinyl",
+              "samples": 130,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房",
+              "material": "warmVinyl",
+              "samples": 118,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房",
+              "material": "warmVinyl",
+              "samples": 181,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊医生办公室",
+              "material": "warmVinyl",
+              "samples": 173,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救",
+              "material": "greenVinyl",
+              "samples": 153,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房",
+              "material": "warmVinyl",
+              "samples": 95,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "主任办公室",
+              "material": "warmVinyl",
+              "samples": 108,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房",
+              "material": "warmVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房",
+              "material": "warmVinyl",
+              "samples": 113,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房",
+              "material": "warmVinyl",
+              "samples": 112,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "EICU值班室",
+              "material": "warmVinyl",
+              "samples": 98,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "EICU医生办公室",
+              "material": "warmVinyl",
+              "samples": 87,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "倒便",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "隔离",
+              "material": "greenVinyl",
+              "samples": 122,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "污洗",
+              "material": "tile",
+              "samples": 115,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间",
+              "material": "tile",
+              "samples": 103,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房",
+              "material": "warmVinyl",
+              "samples": 98,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房",
+              "material": "warmVinyl",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房",
+              "material": "warmVinyl",
+              "samples": 95,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 53,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室内卫生间",
+              "material": "tile",
+              "samples": 34,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 44,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 40,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 54,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房卫生间",
+              "material": "tile",
+              "samples": 45,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 54,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房卫生间",
+              "material": "tile",
+              "samples": 34,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端上侧卫生间",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端中部卫生间",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端下侧卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 51,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房卫生间",
+              "material": "tile",
+              "samples": 37,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房卫生间",
+              "material": "tile",
+              "samples": 33,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房卫生间",
+              "material": "tile",
+              "samples": 41,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房卫生间",
+              "material": "tile",
+              "samples": 33,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室内卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房 · 储物区",
+              "material": "warmVinyl",
+              "samples": 56,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "streaming": true,
+      "floors": [
+        {
+          "floor": 1,
+          "regions": 26,
+          "edgeSamples": 3020,
+          "interiorSamples": 1192,
+          "counterApronSamples": 30,
+          "controls": 3,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "控制室",
+              "material": "blueVinyl",
+              "samples": 106,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "DR",
+              "material": "blueVinyl",
+              "samples": 189,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 921,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救区内部卫生间",
+              "material": "tile",
+              "samples": 76,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 76,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "CT",
+              "material": "blueVinyl",
+              "samples": 192,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "医务人员休息室",
+              "material": "warmVinyl",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "首席值班室（西）",
+              "material": "warmVinyl",
+              "samples": 105,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "谈话间",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "首席值班室（东）",
+              "material": "warmVinyl",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "影像阅片/值班室（西）",
+              "material": "blueVinyl",
+              "samples": 193,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "影像阅片/值班室（东）",
+              "material": "blueVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "心电图室",
+              "material": "blueVinyl",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "妇产科值班室",
+              "material": "warmVinyl",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "心电科值班室",
+              "material": "warmVinyl",
+              "samples": 68,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "口腔科值班室",
+              "material": "warmVinyl",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "胸痛卒中科值班室",
+              "material": "warmVinyl",
+              "samples": 62,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "眼科值班室",
+              "material": "warmVinyl",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "耳鼻喉科值班室",
+              "material": "warmVinyl",
+              "samples": 56,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "创伤科值班室",
+              "material": "warmVinyl",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 58,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊候诊大厅",
+              "material": "stone",
+              "samples": 505,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "住院部门厅",
+              "material": "stone",
+              "samples": 745,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 2,
+          "regions": 28,
+          "edgeSamples": 2945,
+          "interiorSamples": 752,
+          "counterApronSamples": 0,
+          "controls": 1,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "急诊值班",
+              "material": "warmVinyl",
+              "samples": 128,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "清洗",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科办公",
+              "material": "warmVinyl",
+              "samples": 127,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科值班室",
+              "material": "warmVinyl",
+              "samples": 82,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验科办公",
+              "material": "warmVinyl",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊值班",
+              "material": "warmVinyl",
+              "samples": 127,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 71,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间/淋浴间",
+              "material": "tile",
+              "samples": 85,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊手术室",
+              "material": "greenVinyl",
+              "samples": 249,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "控制室",
+              "material": "blueVinyl",
+              "samples": 156,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "谈话间",
+              "material": "warmVinyl",
+              "samples": 86,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "刷手准备",
+              "material": "tile",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "洗消",
+              "material": "tile",
+              "samples": 88,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "刷手",
+              "material": "tile",
+              "samples": 122,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "成人隔离",
+              "material": "greenVinyl",
+              "samples": 108,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 77,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "检验大厅",
+              "material": "greenVinyl",
+              "samples": 710,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "休息室",
+              "material": "warmVinyl",
+              "samples": 62,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "成人隔离",
+              "material": "greenVinyl",
+              "samples": 77,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "DSA",
+              "material": "blueVinyl",
+              "samples": 305,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "采样",
+              "material": "greenVinyl",
+              "samples": 140,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女更衣室卫生间/淋浴间",
+              "material": "tile",
+              "samples": 144,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男更衣室卫生间/淋浴间",
+              "material": "tile",
+              "samples": 94,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "儿科值班室",
+              "material": "warmVinyl",
+              "samples": 70,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 53,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        },
+        {
+          "floor": 3,
+          "regions": 75,
+          "edgeSamples": 5020,
+          "interiorSamples": 1151,
+          "counterApronSamples": 0,
+          "controls": 1,
+          "missingSamples": 0,
+          "conflictingSamples": 0,
+          "inventory": [
+            {
+              "name": "EICU治疗区",
+              "material": "greenVinyl",
+              "samples": 469,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 100,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "308房",
+              "material": "warmVinyl",
+              "samples": 181,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "309房",
+              "material": "warmVinyl",
+              "samples": 155,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "310房",
+              "material": "warmVinyl",
+              "samples": 110,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "311房",
+              "material": "warmVinyl",
+              "samples": 130,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房",
+              "material": "warmVinyl",
+              "samples": 118,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房",
+              "material": "warmVinyl",
+              "samples": 116,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房",
+              "material": "warmVinyl",
+              "samples": 181,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "急诊医生办公室",
+              "material": "warmVinyl",
+              "samples": 173,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救",
+              "material": "greenVinyl",
+              "samples": 153,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "男卫生间",
+              "material": "tile",
+              "samples": 92,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "盥洗间",
+              "material": "tile",
+              "samples": 74,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "女卫生间",
+              "material": "tile",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房",
+              "material": "warmVinyl",
+              "samples": 95,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "主任办公室",
+              "material": "warmVinyl",
+              "samples": 108,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室",
+              "material": "greenVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房",
+              "material": "warmVinyl",
+              "samples": 114,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房",
+              "material": "warmVinyl",
+              "samples": 113,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房",
+              "material": "warmVinyl",
+              "samples": 112,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室",
+              "material": "warmVinyl",
+              "samples": 96,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "EICU值班室",
+              "material": "warmVinyl",
+              "samples": 98,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "EICU医生办公室",
+              "material": "warmVinyl",
+              "samples": 87,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间",
+              "material": "tile",
+              "samples": 78,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "倒便",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "隔离",
+              "material": "greenVinyl",
+              "samples": 122,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "污洗",
+              "material": "tile",
+              "samples": 115,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "卫生间",
+              "material": "tile",
+              "samples": 103,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房",
+              "material": "warmVinyl",
+              "samples": 98,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房",
+              "material": "warmVinyl",
+              "samples": 104,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房",
+              "material": "warmVinyl",
+              "samples": 95,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "无障碍卫生间",
+              "material": "tile",
+              "samples": 53,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室内卫生间",
+              "material": "tile",
+              "samples": 34,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 44,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 40,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "值班室内卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "301房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 54,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房卫生间",
+              "material": "tile",
+              "samples": 45,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "302房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 54,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "303房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房卫生间",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "304房卫生间 · 盥洗前区",
+              "material": "warmVinyl",
+              "samples": 50,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "305房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房卫生间",
+              "material": "tile",
+              "samples": 34,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "306房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房卫生间",
+              "material": "tile",
+              "samples": 36,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "307房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端上侧卫生间",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端中部卫生间",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "东端下侧卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "312房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 51,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房卫生间",
+              "material": "tile",
+              "samples": 37,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "313房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "314房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房卫生间",
+              "material": "tile",
+              "samples": 33,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "315房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 46,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房卫生间",
+              "material": "tile",
+              "samples": 41,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "316房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 48,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房卫生间",
+              "material": "tile",
+              "samples": 39,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "317房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 42,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房卫生间",
+              "material": "tile",
+              "samples": 33,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 49,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "抢救室内卫生间 · 盥洗前区",
+              "material": "tile",
+              "samples": 52,
+              "missing": 0,
+              "conflicts": 0
+            },
+            {
+              "name": "318房 · 储物区",
+              "material": "warmVinyl",
+              "samples": 56,
+              "missing": 0,
+              "conflicts": 0
+            }
+          ],
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "offline": {
+    "version": "1.46.1",
+    "offline": true,
+    "debug": "undefined",
+    "reached": [
+      {
+        "name": "挂号收费窗口",
+        "floor": "1F"
+      },
+      {
+        "name": "探视门厅",
+        "floor": "1F"
+      },
+      {
+        "name": "DSA",
+        "floor": "2F"
+      },
+      {
+        "name": "急诊病房 · 五人间",
+        "floor": "3F"
+      }
+    ],
+    "runtimeErrors": 0
+  },
+  "previews": [
+    "docs/media/images/floor-cashier-before.jpg",
+    "docs/media/images/floor-cashier-after.jpg"
+  ],
+  "release": {
+    "version": "1.46.1",
+    "sha256": "c324524182764913c02e8d7aed20c206095bea7bfd426580e16d861da0c25f64"
+  }
+}

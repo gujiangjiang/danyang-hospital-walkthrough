@@ -17,6 +17,7 @@
 
 ### 常见修改
 
+- **地面铺装**：[`room-floor-finishes.js`](../../src/building/finishes/room-floor-finishes.js) 使用按实际墙柱、门窗及玻璃框接头提取的 `finishRooms`；大厅按所在饰面连通块选区，收费低位台柜退让与窗口模型共用参数。调整后运行 `node scripts/checks/building/surfaces/check_floor_finishes_browser.mjs`，覆盖桌面完整场景及触屏按需场景；依据与漏边排查见[铺装复核](../building/finishes/room-floor-finishes-review.md)。
 - **病房卫浴**：[`seated-toilet.js`](../../src/models/sanitary/seated-toilet.js)、[`toilet-grab-rails.js`](../../src/models/sanitary/toilet-grab-rails.js) 和 [`floor-drain.js`](../../src/models/sanitary/floor-drain.js) 是独立物件，病房选择与摆位在 [`patient-bathroom/`](../../src/spaces/ward/patient-bathroom)。墙砖构造在 [`bathroom-wall-tiles.js`](../../src/building/finishes/bathroom-wall-tiles.js)，使用已核实的门窗裁切边界。
 - **护士站**：大屏模型在 [`nursing-display.js`](../../src/models/displays/nursing-display.js)，画面与时钟在 [`nursing-summary.js`](../../src/render/screens/nursing-summary.js)，四处文案与安装位置在 [`nursing-stations/layouts.js`](../../src/spaces/nursing-stations/layouts.js)。
 - **吊顶**：[`src/building/ceilings/`](../../src/building/ceilings) 读取房间分区并统一处理面层和开孔；灯具与风口分别在 [`models/lighting/`](../../src/models/lighting) 和 [`models/hvac/`](../../src/models/hvac)。

@@ -10,6 +10,7 @@ import { placePhone, placePrinter } from '../../../scene/placement/office-device
 import { TURN } from '../../../scene/spatial/headings.js';
 import { onObject } from '../../../scene/placement/mount-object.js';
 import { roomHeaderPlaque } from '../../../models/signage/room-wall-plaque.js';
+import { cashierBays } from './cashier-layout.js';
 
 export function buildCashierWindow(group, floor, window, collision) {
   const edge = span(window.a, window.b);
@@ -33,10 +34,7 @@ export function buildCashierWindow(group, floor, window, collision) {
   plaque.userData.serviceWindowPlaque = 'cashier';
   g.add(plaque);
 
-  for (const [side, sill, title] of [[-1, .77, '无障碍低位窗口'], [1, .96, '挂号 · 收费']]) {
-    const x = side * bay / 2;
-    const recess = side < 0 ? -.27 : -.052;
-    const baseDepth = side < 0 ? .25 : .30;
+  for (const { side, sill, title, x, recess, baseDepth } of cashierBays(window)) {
     const slot = .37;
     const glassBottom = sill + .18;
     const glassTop = head - .037;
