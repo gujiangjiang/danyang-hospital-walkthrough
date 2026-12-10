@@ -1,5 +1,5 @@
 {
-  "version": "1.46.0",
+  "version": "1.46.1",
   "scope": "310处CAD门洞逐门覆盖、科室入口归属、双层实墙及固定玻璃竖牌、门楣窄牌、内部卫浴省略",
   "dimensions": {
     "portrait": [
@@ -9858,8 +9858,8 @@
     }
   ],
   "release": {
-    "version": "1.46.0",
-    "sha256": "be14336fe9963928e340ba4fb648624af9d948a5f2116798cd91ef551e7aa9d3",
+    "version": "1.46.1",
+    "sha256": "d4d7401e8567c768eac940b41d269bea57767ca67fcb614151076f857f148bec",
     "entranceOffline": [
       {
         "mobile": false,
@@ -10042,7 +10042,8 @@
       "sightlines": 8
     },
     "ceilingChecks": "顶挂采集已同步，妇科局部吊顶重排；净空、模块及覆盖检查通过",
-    "scope": "按本次受影响入口、围帘、键鼠触屏及离线操作验收，未执行完整回归"
+    "baselineValidationVersion": "1.46.0",
+    "scope": "1.46.1仅复核扩大前室两处名称、牌面视线、开门提示及离线产物；入口、围帘和输入其他专项沿用1.46.0记录，未执行完整回归"
   },
   "anteroomNameCorrection": {
     "source": "建筑14一层主平面：谈话间南侧标注扩大前室，两处FM1823-K门",
@@ -10065,7 +10066,7 @@
       }
     ],
     "offline": {
-      "version": "1.46.0",
+      "version": "1.46.1",
       "offline": true,
       "floor": "1F",
       "wallTitle": "扩大前室",
