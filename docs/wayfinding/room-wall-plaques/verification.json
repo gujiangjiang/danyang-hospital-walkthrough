@@ -4044,5 +4044,171 @@
         }
       ]
     }
-  ]
+  ],
+  "release": {
+    "version": "1.45.0",
+    "sha256": "75062596cf9c1810f07600a1a6caa07271fe3909d741580009f78810bac01f4e",
+    "offlineCheck": [
+      {
+        "mobile": false,
+        "views": [
+          {
+            "floor": 1,
+            "name": "挂号收费窗口",
+            "location": "急救大厅"
+          }
+        ],
+        "version": "1.45.0",
+        "offline": true,
+        "drawn": [
+          {
+            "kind": "horizontal",
+            "title": "挂号收费"
+          },
+          {
+            "kind": "horizontal",
+            "title": "急诊药房 · 取药窗口"
+          },
+          {
+            "kind": "triangle",
+            "title": "取药"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊眼科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊综合科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊耳鼻喉科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊创伤科"
+          },
+          {
+            "kind": "triangle",
+            "title": "胸痛卒中"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊妇科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊口腔科"
+          },
+          {
+            "kind": "triangle",
+            "title": "超声科"
+          },
+          {
+            "kind": "horizontal",
+            "title": "库房"
+          },
+          {
+            "kind": "triangle",
+            "title": "心电图室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "胸痛卒中科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "心电科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "妇产科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "急诊摆药"
+          },
+          {
+            "kind": "triangle",
+            "title": "CT"
+          },
+          {
+            "kind": "triangle",
+            "title": "DR"
+          }
+        ],
+        "uploaded": [
+          {
+            "kind": "horizontal",
+            "title": "挂号收费"
+          },
+          {
+            "kind": "horizontal",
+            "title": "急诊药房 · 取药窗口"
+          },
+          {
+            "kind": "triangle",
+            "title": "取药"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊眼科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊耳鼻喉科"
+          },
+          {
+            "kind": "triangle",
+            "title": "胸痛卒中"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊妇科"
+          },
+          {
+            "kind": "triangle",
+            "title": "急诊口腔科"
+          },
+          {
+            "kind": "triangle",
+            "title": "超声科"
+          },
+          {
+            "kind": "horizontal",
+            "title": "库房"
+          },
+          {
+            "kind": "triangle",
+            "title": "心电图室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "胸痛卒中科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "心电科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "妇产科值班室"
+          },
+          {
+            "kind": "horizontal",
+            "title": "急诊摆药"
+          },
+          {
+            "kind": "triangle",
+            "title": "CT"
+          },
+          {
+            "kind": "triangle",
+            "title": "DR"
+          }
+        ]
+      }
+    ]
+  }
 }
