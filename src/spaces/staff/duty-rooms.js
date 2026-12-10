@@ -109,9 +109,9 @@ export function furnishEastEmergencyDutyRoom(rig) {
   }
 
   // 工艺清河…$0$fur7224–7351 / 16932–17059：两台电脑各用一张桌，
-  // 一张沿入口后的斜边，一张平行于 UPS 南墙，桌面从墙线退让椅背。
-  furnishDutyDesk(rig, name, 56.319, 12.099, -3 * Math.PI / 4, 1.14, '斜墙电脑桌');
-  furnishDutyDesk(rig, name, 57.935, 12.483, Math.PI, 1.14, '北墙电脑桌');
+  // 桌背沿入口斜墙和 UPS 南墙摆放，椅子在室内侧面向桌面。
+  furnishDutyDesk(rig, name, 56.117, 11.897, Math.PI / 4, 1.14, '斜墙电脑桌');
+  furnishDutyDesk(rig, name, 57.935, 12.183, 0, 1.14, '北墙电脑桌');
 }
 
 export function furnishClinicDutyRooms(rig, floor) {

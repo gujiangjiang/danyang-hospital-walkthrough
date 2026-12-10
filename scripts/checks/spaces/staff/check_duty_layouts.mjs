@@ -1,5 +1,7 @@
 import { boundaryDistanceSq, inPolygon as inside, rectangle } from '../../../../src/scene/spatial/polygons.js';
 import { blocksOpening, footprintsOverlap, openingClearances } from '../../../../src/scene/spatial/opening-clearance.js';
+import { MAT } from '../../../../src/render/materials/palette.js';
+import { finish } from '../../../../src/render/materials/finishes.js';
 
 export function checkDutyLayouts(h, THREE, layouts, inPolygon) {
   const assert = (ok, text) => { if (!ok) throw new Error(text); };
@@ -83,9 +85,12 @@ export function checkEastDutyRoom(h, THREE) {
   const view = floor.views.find(v => v.name === name);
   if (!room || !view) throw new Error('建筑15东侧急诊值班室或其地图观察点缺失');
 
-  const beds = [], desks = [], chairs = [];
+  const beds = [], desks = [], chairs = [], wallMeshes = [];
+  const root = detailRoot ?? group;
   const position = new THREE.Vector3();
-  (detailRoot ?? group).traverse(o => {
+  root.updateWorldMatrix(true, true);
+  root.traverseVisible(o => {
+    if (o.isMesh && (o.material === MAT.wall || o.material === finish.panel)) wallMeshes.push(o);
     if (!o.userData.staffBed && !o.userData.officeDesk && o.name !== `${name} · 电脑椅`) return;
     o.getWorldPosition(position);
     if (!inside(room, position.x, position.z)) return;
@@ -97,18 +102,35 @@ export function checkEastDutyRoom(h, THREE) {
     throw new Error(`东侧急诊值班室须有四床、两套电脑工位；实际：${[beds.length, desks.length, chairs.length]}`);
 
   // Independent measurements of the four CAD bed outlines and two desk
-  // centres. Allow placement inset for the angled window and chair backs.
+  // centres. The desks' positive Z axes point away from their walls.
   const matches = (items, positions, tolerance) => positions.every(([x, z, yaw]) => items.some(o =>
     Math.hypot(o.position.x - x, o.position.z - z) < tolerance && Math.cos(o.rotation.y - yaw) > .999));
   if (!matches(beds, [[59.267, 12.846, 0], [59.267, 14.846, Math.PI],
     [56.057, 15.129, Math.PI / 4], [57.514, 16.472, -3 * Math.PI / 4]], .16)
     || beds.some(o => !o.userData.staffBed.domestic || new THREE.Box3().setFromObject(o).max.y - floor.y > .85))
     throw new Error('四张普通床须按建筑15成对沿东墙、斜墙布置');
-  if (!matches(desks, [[56.174, 11.885, -3 * Math.PI / 4], [57.935, 12.215, Math.PI]], .30)
-    || desks.some(o => !o.children.some(child => child.userData.desktopComputer)
-      || !chairs.some(chair => chair.position.distanceTo(o.position) < .40
-        && Math.cos(chair.rotation.y - o.rotation.y) < -.999)))
-    throw new Error('两个电脑工位须按建筑15布置在北墙和入口斜墙旁');
+  if (!matches(desks, [[56.174, 11.885, Math.PI / 4], [57.935, 12.215, 0]], .15))
+    throw new Error('两张电脑桌须背靠北墙和入口斜墙，桌面朝室内');
+  for (const desk of desks) {
+    const intoRoom = desk.getWorldDirection(new THREE.Vector3());
+    const computer = desk.children.find(o => o.userData.desktopComputer);
+    const seated = chairs.some(chair => {
+      const at = desk.worldToLocal(chair.getWorldPosition(new THREE.Vector3()));
+      return Math.abs(at.x) < .025 && at.z > .28 && at.z < .40
+        && chair.getWorldDirection(new THREE.Vector3()).dot(intoRoom) < -.999;
+    });
+    if (!seated || !computer || computer.getWorldDirection(new THREE.Vector3()).dot(intoRoom) < .999)
+      throw new Error(`${desk.name}的椅子须在室内侧，面向电脑`);
+
+    // Check both ends of the rear edge against the real finished wall.
+    const { width, depth } = desk.userData.officeDesk;
+    for (const side of [-1, 1]) {
+      const at = desk.localToWorld(new THREE.Vector3(side * (width / 2 - .015), 1.12, -depth / 2));
+      const hit = new THREE.Raycaster(at, intoRoom.clone().negate(), .001, .025).intersectObjects(wallMeshes, false)[0];
+      if (!hit || hit.face.normal.transformDirection(hit.object.matrixWorld).dot(intoRoom) < .995)
+        throw new Error(`${desk.name}桌背未沿实际墙面靠墙`);
+    }
+  }
 
   const footprint = o => {
     const size = o.userData.staffBed ?? o.userData.officeDesk;
@@ -120,13 +142,16 @@ export function checkEastDutyRoom(h, THREE) {
     throw new Error('东侧急诊值班室床桌互相重叠');
   for (const item of [...furniture, ...chairs]) {
     const ring = footprint(item);
+    // Room cells are inset from the finished walls; the desk backs above
+    // are checked directly against the surface in that margin.
+    const tolerance = item.userData.officeDesk ? .04 : .025;
     if (blocksOpening(ring, clearances)
-      || ring.some(([x, z]) => !inside(room, x, z) && boundaryDistanceSq(room, x, z) > .025 ** 2))
+      || ring.some(([x, z]) => !inside(room, x, z) && boundaryDistanceSq(room, x, z) > tolerance ** 2))
       throw new Error(`${item.name}侵入原门洞或房间边界`);
   }
 
   // Flood the central aisle with the real player radius, starting at the
-  // directory's entry view. Each bed and desk must be approachable.
+  // directory's entry view. Each bed and workstation seat must be approachable.
   const step = .06, queue = [[0, 0]], seen = new Set(['0,0']);
   const standing = [];
   for (const [ix, iz] of queue) {
@@ -138,7 +163,7 @@ export function checkEastDutyRoom(h, THREE) {
       if (!seen.has(key)) { seen.add(key); queue.push([a, b]); }
     }
   }
-  for (const item of furniture) {
+  for (const item of [...beds, ...chairs]) {
     const outline = [footprint(item)];
     if (!standing.some(([x, z]) => !inside(outline, x, z) && boundaryDistanceSq(outline, x, z) < .43 ** 2))
       throw new Error(`从入口无法到达床侧或工位：${item.name} (${item.position.x}, ${item.position.z})`);
