@@ -25,17 +25,25 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
   const fascia = layoutFloor === 0 || layoutFloor >= 4 ? .10 : 0;
   const headTop = (ceiling ?? STOREY - .29) + .025;
   const serviceLift = id === 'DT5';
-  for (const s of [-1, 1]) {
+  const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];
+  const pierFace = depths?.[layoutFloor];
+  // Return the steel to the measured hall-side pier, including DT2's deep
+  // inner jamb. The back stays ahead of the moving leaf's -96.5 mm surface.
+  const returnFront = serviceLift ? .157 : pierFace + .002;
+  const returnBack = serviceLift ? -.003 : -.086;
+  const jambs = [-1, 1].map(s => {
     // 建筑14–16 DT5's left wall pier stops short of the jamb. Continue the
     // existing cladding above 2.52 m to close the strip up to the ceiling.
     const claddingTop = serviceLift && layoutFloor > 0 && s < 0 ? headTop : 2.52;
     block(g, finish.cladding, s * (w / 2 + .09), claddingTop / 2, .02, .182, claddingTop, .212);
     const metalWidth = serviceLift ? .026 : .059;
     const metalOffset = serviceLift ? s * (w / 2 - metalWidth / 2) : s * w / 2;
-    const sideMetal = block(g, MAT.steel, metalOffset, headTop / 2, .077, metalWidth, headTop, .16);
+    const sideMetal = block(g, MAT.steel, metalOffset, headTop / 2, (returnFront + returnBack) / 2,
+      metalWidth, headTop, returnFront - returnBack);
     sideMetal.name = `电梯门侧金属条 · ${s < 0 ? '左' : '右'}`;
     sideMetal.userData.liftSideMetal = { id, floor, bottom: 0, top: headTop, width: metalWidth };
-  }
+    return sideMetal;
+  });
   // Continue the stainless landing surround to the ceiling instead of
   // stopping the metal finish at the 2.42 m door opening. This gives the
   // lobby a single, modern full-height elevator portal; B1 still follows
@@ -64,8 +72,7 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
     : floor === 0 || floor >= 4 ? `${floorLabel(floor)} · ${RENOVATION_NOTICE}` : `${floorLabel(floor)}  /  ${title}`;
   sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${id}  ${name}`, landingLabel,
     { theme: id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
-  const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];
-  const pierFace = depths?.[layoutFloor], paired = pierFace != null;
+  const paired = pierFace != null;
   const depth = paired ? .026 : .065;
   const panel = new THREE.Group();
   panel.name = '厅门呼叫按钮';
@@ -74,5 +81,5 @@ export function buildElevatorLanding(g, { floor, layoutFloor = floor, ceiling, t
   block(panel, MAT.steel, 0, 0, -depth / 2, .114, .37, depth);
   block(panel, MAT.ledGreen, 0, .04, .0085, .043, .04, .022);
   block(panel, MAT.plasticDark, 0, -.06, .0075, .043, .04, .020);
-  return { panels: slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel), callPosition: panel.position };
+  return { panels: slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel), callPosition: panel.position, jambs };
 }

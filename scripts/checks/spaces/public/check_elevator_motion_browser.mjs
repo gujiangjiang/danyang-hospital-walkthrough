@@ -19,8 +19,12 @@ for (const mobile of [false, true]) {
           assert(car.floor === floor && car.state === 'open' && car.door > .99, car.id + ' 未在 ' + floor + 'F 开门');
         };
 
-        const { checkElevatorMotionGeometry, checkElevatorDoorTracking } = await import('/scripts/checks/spaces/public/check_elevator_motion_geometry.mjs');
+        const { checkElevatorMotionGeometry, checkElevatorOpenReveals, checkElevatorDoorTracking } = await import('/scripts/checks/spaces/public/check_elevator_motion_geometry.mjs');
+        const { MAT } = await import('/src/render/materials/palette.js');
+        const { finish } = await import('/src/render/materials/finishes.js');
         const { landings, doorRays, landingRays } = checkElevatorMotionGeometry(h, THREE);
+        const openReveals = h.stream ? null : checkElevatorOpenReveals(h, THREE,
+          [MAT.wall, MAT.concrete, finish.cladding, finish.panel, finish.skirting, finish.columnGuard, finish.facadeStone]);
         const doorTracking = checkElevatorDoorTracking(h, THREE);
 
         // Start a real passenger ride. Pointer, movement and panel input must
@@ -65,7 +69,7 @@ for (const mobile of [false, true]) {
         });
         assert(cameraDrift < 1e-6, '实际乘梯时内门板在画面中上下移动');
         assert(Math.abs(car.y-startY) > .1, '实际乘梯时没有发生升降');
-        return { landings, doorRays, landingRays, doorTracking, cameraDrift, motionSamples, car: car.id, target: car.stop, y: car.y,
+        return { landings, doorRays, landingRays, openReveals, doorTracking, cameraDrift, motionSamples, car: car.id, target: car.stop, y: car.y,
           yaw: h.player.yaw, x: h.player.position.x, z: h.player.position.z };
       })()`);
 

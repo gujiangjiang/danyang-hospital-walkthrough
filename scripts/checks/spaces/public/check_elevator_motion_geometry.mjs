@@ -75,6 +75,72 @@ export function checkElevatorMotionGeometry(h, THREE) {
   return { landings, doorRays, landingRays };
 }
 
+export function checkElevatorOpenReveals(h, THREE, masonry) {
+  const result = { stops: 0, revealRays: 0, crossingSteps: 0 };
+  const exposed = [];
+  let count = 0;
+  const ray = new THREE.Raycaster(), direction = new THREE.Vector3(), normal = new THREE.Vector3();
+  const bounds = new THREE.Box3();
+  for (const car of h.lifts.cars) {
+    const saved = { floor: car.floor, y: car.y, door: car.door, state: car.state, hold: car.hold };
+    const at = (x, y, z) => car.cabin.localToWorld(new THREE.Vector3(x, y, z));
+    for (const landing of car.landings) {
+      const floor = landing.floor, world = h.worlds.get(floor);
+      Object.assign(car, { floor, y: world.floor.y, door: 1, state: 'open', hold: 7.5 });
+      car.cabin.position.y = car.y;
+      car.update(0, floor, car, () => {});
+      world.group.updateWorldMatrix(true, true);
+      car.cabin.updateWorldMatrix(true, true);
+
+      // Original piers on 建筑14–16: patient west 358 mm, east 180 mm;
+      // emergency 240 mm except the thicker 2F pier. The hall beyond the
+      // forward edge of the reveal may show the ordinary wall finish.
+      const end = car.id.startsWith('JZ') ? (floor === 2 ? .288 : .240)
+        : car.id === 'DT1' || car.id === 'DT2' ? .358 : .180;
+      const width = car.cabinWidth / 2 + .1;
+      const volume = new THREE.Box3().setFromPoints([at(-width, .10, -1.08), at(width, 2.40, end + .02)]);
+      const meshes = [];
+      for (const group of [world.group, car.cabin]) group.traverse(mesh => {
+        if (!mesh.isMesh || !mesh.visible || mesh.material.transparent) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        if (bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).intersectsBox(volume)) meshes.push(mesh);
+      });
+      for (const [x, z] of [[0, -1.05], [-.28, -.62], [.28, -.62], [0, -.42]]) {
+        const eye = at(x, 1.67, z);
+        for (const side of [-1, 1]) for (const y of [.40, 1.38, 2.15]) for (let i = 0; i <= 15; i++) {
+          const point = at(side * (car.width / 2 - .19 + i * .025), y, 0);
+          direction.subVectors(point, eye).normalize();
+          ray.set(eye, direction);
+          ray.far = eye.distanceTo(point) * (end - z) / -z;
+          const hit = ray.intersectObjects(meshes, false)[0];
+          if (hit && masonry.includes(hit.object.material)
+            && Math.abs(normal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld).y) < .1) {
+            const local = car.cabin.worldToLocal(hit.point);
+            if (Math.abs(local.x) < car.cabinWidth / 2 && local.z > -.22 && local.z < end - .001) {
+              count++;
+              if (exposed.length < 12) exposed.push([car.id, floor, ...local.toArray().map(n => +n.toFixed(3))]);
+            }
+          }
+          result.revealRays++;
+        }
+      }
+      for (const side of [-.24, 0, .24]) for (let i = 0; i <= 16; i++) {
+        const point = at(side, 0, -.42 + i * .07);
+        if (!world.collision.clear(point.x, point.z, .235))
+          throw Error(`${car.id} ${floor}F 金属门侧收口侵入通行净空：${side}/${i}`);
+        result.crossingSteps++;
+      }
+      result.stops++;
+    }
+    Object.assign(car, saved);
+    car.cabin.position.y = saved.y;
+    car.update(0, saved.floor, car, () => {});
+  }
+  if (result.stops !== 114) throw Error('厅门侧收口检查缺少停靠位置：' + result.stops);
+  if (count) throw Error(`开门时有 ${count} 条视线看见轿门或厅门侧的墙面：${JSON.stringify(exposed)}`);
+  return result;
+}
+
 export function checkElevatorDoorTracking(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const empty = { x: 0, z: 0 }, view = h.camera.clone();

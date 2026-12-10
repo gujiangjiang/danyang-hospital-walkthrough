@@ -58,7 +58,10 @@ export function buildElevatorCabin(g, { cabinWidth: w, depth: d, width, id, name
     for (const z of [railStart - .06, railEnd + .06])
       cylinder(g, MAT.aluminium, s * (w / 2 - .069), .85, z, .012, .055, 'x');
     const jamb = s * (w + width) / 4;
-    block(g, metal.steel, jamb, 1.21, -.07, (w - width) / 2 + .026, LIFT_HEIGHT, .135);
+    // Close the view between the sidewall and the jamb. The existing DT2
+    // shaft return reaches z=-.162; keep the front at the same door plane.
+    const jambDepth = .170;
+    block(g, metal.steel, jamb, 1.21, -.0025 - jambDepth / 2, (w - width) / 2 + .026, LIFT_HEIGHT, jambDepth);
   }
   block(g, MAT.black, 0, 2.405, -d + .038, w - .08, .07, .028);
   block(g, MAT.lightWarm, 0, 2.399, -d + .057, w - .14, .011, .008);

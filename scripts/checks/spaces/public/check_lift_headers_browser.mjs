@@ -15,21 +15,22 @@ const checks = `(async () => {
   const result = { landings: 0, headRays: 0, signRays: 0, displayRays: 0, pairedCalls: 0, innerHeadRays: 0, walkSteps: 0, floors: [] };
   const headers = [];
   h.scene.traverse(object => { if (object.userData.liftHeader) headers.push(object); });
-  assert(headers.length === 25, 'Missing a landing header');
+  assert(headers.filter(head => head.userData.liftHeader.floor <= 3).length === 25, 'Missing a B1–3F landing header');
   const activeFloors = h.stream ? [1, 2, 3, 0, 1] : [1, 2, 3, 0];
   for (const floor of activeFloors) {
     const world = floor ? h.built[floor - 1] : h.basement;
+    const ceiling = world.floor.ceiling;
     const onFloor = headers.filter(o => o.userData.liftHeader.floor === floor);
     for (const head of onFloor) {
       const car = h.lifts.cars.find(c => c.id === head.userData.liftHeader.id);
       assert(head.material === MAT.steel, head.userData.liftHeader.id + ' ' + floor + 'F 金属门头材质未延伸至顶部');
-      assert(head.userData.liftHeader.top >= (floor ? world.floor.ceiling : 4.21),
+      assert(head.userData.liftHeader.top >= ceiling,
         head.userData.liftHeader.id + ' ' + floor + 'F 门头未到天花板');
       const sideMetals = head.parent.children.filter(o => o.userData.liftSideMetal);
       assert(sideMetals.length === 2, head.userData.liftHeader.id + ' ' + floor + 'F 缺少两侧金属条');
       for (const sideMetal of sideMetals) {
         assert(sideMetal.material === MAT.steel, sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条材质错误');
-        assert(sideMetal.userData.liftSideMetal.top >= (floor ? world.floor.ceiling : 4.21),
+        assert(sideMetal.userData.liftSideMetal.top >= ceiling,
           sideMetal.userData.liftSideMetal.id + ' ' + floor + 'F 侧金属条未到天花板');
         if (sideMetal.userData.liftSideMetal.id === 'DT5') {
           const { width } = sideMetal.userData.liftSideMetal;
@@ -43,7 +44,6 @@ const checks = `(async () => {
       }
       await h.go(floor, car.x + car.nx * .75, car.z + car.nz * .75, car.x, car.z);
       h.scene.updateMatrixWorld(true);
-      const ceiling = floor ? world.floor.ceiling : 4.21;
       const group = head.parent, normal = new THREE.Vector3(car.nx, 0, car.nz);
       if (head.userData.liftHeader.id === 'DT5' && floor > 0) {
         const { inPolygon } = await import('/src/scene/spatial/polygons.js');
@@ -77,7 +77,7 @@ const checks = `(async () => {
         const headerSpan = head.userData.liftHeader.id === 'DT5' ? car.width - .01 : car.width + .35;
         const x = (column / 12 - .5) * headerSpan;
         const y = 2.43 + (ceiling - .001 - 2.43) * row / 10;
-        const point = group.localToWorld(new THREE.Vector3(x, y, floor === 0 ? .215 : .115));
+        const point = group.localToWorld(new THREE.Vector3(x, y, .115));
         for (const tilt of [0, .18]) {
           const eye = point.clone().addScaledVector(normal, .7); eye.y -= tilt;
           const ray = new THREE.Raycaster(eye, point.clone().sub(eye).normalize(), 0, .9);
@@ -164,7 +164,8 @@ const checks = `(async () => {
         h.player.resetInput();
         assert(Math.hypot(p.x - x, p.z - z) < .003, car.id + ' ' + floor + 'F landing threshold blocked');
       }
-      assert(Array.from({ length: 13 }, (_, i) => i + 4).every(id => car.canRide(id)), 'Upper transport floor locked');
+      assert(Array.from({ length: 12 }, (_, i) => i + 4).every(id => car.canRide(id))
+        && car.canRide(16) === !car.id.startsWith('JZ'), 'Upper transport stops are incorrect');
       result.landings++;
     }
     result.floors.push({ floor, landings: onFloor.length });
