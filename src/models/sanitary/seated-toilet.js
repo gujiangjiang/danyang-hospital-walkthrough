@@ -4,38 +4,13 @@ import { block } from '../../render/geometry/mesh-primitives.js';
 import { cylinder, rounded } from '../../render/geometry/component-primitives.js';
 import { finishEquipment } from '../../render/geometry/finish-model.js';
 import { reusableModel } from '../../render/resources.js';
+import { ovalProfile } from './bowl-profile.js';
 
 const ceramic = new THREE.MeshStandardMaterial({ color: 0xf7f8f5, roughness: .24 });
 const seatPlastic = new THREE.MeshStandardMaterial({ color: 0xf9faf7, roughness: .40 });
 const trapway = new THREE.MeshStandardMaterial({ color: 0x6f8689, roughness: .37 });
 const water = new THREE.MeshStandardMaterial({ color: 0xa4c0c1, roughness: .17, transparent: true,
   opacity: .45, depthWrite: false });
-
-// Each ring is [height, half width, half length, fore-aft centre]. The bowl
-// profile folds over the rim and descends into the trapway as one surface.
-function ovalProfile(rings, material, closed = false) {
-  const positions = [], uv = [], indices = [], sides = 40;
-  for (const [row, [y, rx, rz, centre]] of rings.entries()) {
-    for (let i = 0; i < sides; i++) {
-      const angle = i * 2 * Math.PI / sides;
-      positions.push(rx * Math.cos(angle), y, centre - rz * Math.sin(angle));
-      uv.push(i / sides, row / (rings.length - 1));
-    }
-  }
-  for (let row = 0; row < rings.length - (closed ? 0 : 1); row++) {
-    for (let i = 0; i < sides; i++) {
-      const next = (i + 1) % sides, nextRow = (row + 1) % rings.length;
-      const a = row * sides + i, b = row * sides + next, c = nextRow * sides + i, d = nextRow * sides + next;
-      indices.push(a, b, c, b, d, c);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return new THREE.Mesh(geometry, material);
-}
 
 export const SEATED_TOILET_SIZE = [.43, .70];
 
