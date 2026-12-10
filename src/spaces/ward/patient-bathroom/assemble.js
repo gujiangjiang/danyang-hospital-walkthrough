@@ -10,8 +10,8 @@ import { handWashBasin } from '../../../models/sanitary/hand-wash-basin.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { SEATED_TOILET_SIZE, seatedToilet } from '../../../models/sanitary/seated-toilet.js';
 import { toiletGrabRails } from '../../../models/sanitary/toilet-grab-rails.js';
-import { wallShower } from '../../../models/sanitary/wall-shower.js';
 import { WALL_TILE_DEPTH } from '../../../building/finishes/bathroom-wall-tiles.js';
+import { installWallShower } from '../../restrooms/shower-installation.js';
 
 function tag(item, layout, role) {
   item.name = `${layout.name} · ${role}`;
@@ -21,10 +21,7 @@ function tag(item, layout, role) {
 
 function shower(rig, floor, layout) {
   const { drain: [x, z], degrees } = layout.shower, yaw = degrees * Math.PI / 180;
-  const wall = patientHeadWall(floor, x, z, yaw);
-  const item = tag(wallShower(), layout, '淋浴');
-  item.position.set(wall.x + Math.sin(yaw) * .057, 0, wall.z + Math.cos(yaw) * .057);
-  item.rotation.y = yaw; rig.group.add(finishEquipment(item)); clinicalCollision(rig.collision, item);
+  tag(installWallShower(rig, floor, `${layout.name} · 淋浴`, [x, z], yaw), layout, '淋浴');
   const trap = tag(new THREE.Group(), layout, '地漏');
   addSlottedFloorDrain(trap, x, z);
   rig.group.add(finishEquipment(trap));

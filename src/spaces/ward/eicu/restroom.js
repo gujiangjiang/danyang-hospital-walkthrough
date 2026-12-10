@@ -3,9 +3,10 @@ import { MAT } from '../../../render/materials/palette.js';
 import { block } from '../../../render/geometry/mesh-primitives.js';
 import { rectangle } from '../../../scene/spatial/polygons.js';
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
-import { cylinder, tube } from '../../../render/geometry/component-primitives.js';
+import { cylinder } from '../../../render/geometry/component-primitives.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { installCubicleDoor } from '../../restrooms/cubicle-doors.js';
+import { installWallShower } from '../../restrooms/shower-installation.js';
 
 // 建筑16 PM-成品隔断9736–9751：原结构房间内的成品隔间。
 // 隔间门按完全敞开姿态展示，碰撞跟随实物；外侧原M1023门保留交互。
@@ -36,11 +37,7 @@ export function furnishEicuRestroom(rig, floor) {
     const item = installCubicleDoor(rig, root, name, hinge, latch, angle);
     item.userData.eicuPartition = { door: true, width: .601, depth: .025 };
   }
-  const shower = new THREE.Group(); shower.name = 'EICU卫生间 · 壁挂淋浴及地漏';
-  cylinder(shower, MAT.chrome, 14.225, 1.26, 37.67, .045, .025, 'x');
-  tube(shower, [[14.22, 1.26, 37.67], [14.22, 1.88, 37.67], [14.03, 2.02, 37.67]], .012, MAT.chrome);
-  const head = cylinder(shower, MAT.chrome, 14.03, 1.995, 37.67, .075, .025);
-  head.rotation.z = -.3;
-  addSlottedFloorDrain(shower, 13.70, 37.70);
-  root.add(finishEquipment(shower)); rig.group.add(root);
+  installWallShower(rig, floor, 'EICU卫生间 · 壁挂淋浴', [13.915, 37.681], -Math.PI / 2, { parent: root });
+  addSlottedFloorDrain(root, 13.70, 37.70);
+  rig.group.add(root);
 }

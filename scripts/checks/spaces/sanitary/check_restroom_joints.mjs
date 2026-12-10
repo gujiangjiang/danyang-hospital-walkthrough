@@ -28,6 +28,7 @@ export function inspectRestroomJoints(h, THREE) {
   const regions = [
     [1, '一层女厕', [39.7, .6, 41.9, 2.95]], [1, '一层男厕', [42.05, .6, 44, 2.95]],
     [2, '二层西厕', [-1.65, 8.1, 1.5, 12.8]], [3, '三层西厕', [-1.65, 8.1, 1.5, 12.8]],
+    [2, '更衣室卫浴', [48.97, 16.08, 57.70, 24.80]],
     [2, 'DSA卫浴', [24.7, 35.65, 27.43, 37.36]], [3, '三层东厕', [54.5, -1, 56.4, 3.2]],
     [3, 'EICU卫浴', [12.1, 36.6, 14.30, 38.30]],
   ];
@@ -67,4 +68,29 @@ export function checkRestroomJoints(h, THREE) {
   for (const room of results) if (room.overlaps)
     throw new Error(`${room.name}有${room.overlaps}处共面重叠：${JSON.stringify(room.examples)}`);
   return results;
+}
+
+export function checkWallShowers(h, THREE, tiles, panel) {
+  h.scene.updateMatrixWorld(true);
+  const result = { walls: 0, partitions: 0, mountRays: 0 };
+  for (const { group } of h.built) group.traverse(shower => {
+    const support = shower.userData.showerMount;
+    if (!support) return;
+    const own = new Set();
+    shower.traverse(o => own.add(o));
+    const normal = shower.getWorldDirection(new THREE.Vector3());
+    for (const [x, y] of [[-.068, 1.145], [.068, 1.145], [0, 1.79], [-.176, 1.01]]) {
+      const origin = shower.localToWorld(new THREE.Vector3(x, y, .16));
+      const ray = new THREE.Raycaster(origin, normal.clone().negate(), 0, .17);
+      const hits = ray.intersectObject(group, true);
+      const backing = hits.find(hit => !own.has(hit.object));
+      if (backing?.object.material !== (support === 'wall' ? tiles : panel)
+        || Math.abs(backing.distance - .16) > .003 || !hits.some(hit => own.has(hit.object)))
+        throw new Error(`淋浴安装件或置物台没有接到实体 ${support === 'wall' ? '墙面' : '隔板'}：${shower.name} / ${x}, ${y}`);
+      result.mountRays++;
+    }
+    result[support === 'wall' ? 'walls' : 'partitions']++;
+  });
+  if (result.walls !== 21 || result.partitions !== 3) throw new Error('淋浴装配数量不符：' + JSON.stringify(result));
+  return result;
 }

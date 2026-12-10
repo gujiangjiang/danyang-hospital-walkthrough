@@ -65,12 +65,14 @@ for (const mobile of [false, true]) {
       const { MAT } = await import('/src/render/materials/palette.js');
       const { checkCareSpaces } = await import('/scripts/checks/spaces/critical-care/check_care_spaces.mjs');
       const { checkRestroomSigns } = await import('/scripts/checks/wayfinding/check_restroom_signs.mjs');
-      const { checkRestroomJoints } = await import('/scripts/checks/spaces/sanitary/check_restroom_joints.mjs');
+       const { checkRestroomJoints, checkWallShowers } = await import('/scripts/checks/spaces/sanitary/check_restroom_joints.mjs');
+       const { finish } = await import('/src/render/materials/finishes.js');
       const { checkSuiteSupport } = await import('/scripts/checks/spaces/clinical/check_suite_support.mjs');
       const { checkEicuRestroom } = await import('/scripts/checks/spaces/sanitary/check_eicu_restroom.mjs');
       return { changing: checkChangingRooms(h, T, inPolygon),
         changingBathrooms: checkChangingBathrooms(h, T, CHANGING_BATHROOMS, MAT.wallTile), care: checkCareSpaces(h, T),
-        signs: checkRestroomSigns(h, T, RESTROOMS, restroomAtDoor), joints: checkRestroomJoints(h, T),
+         signs: checkRestroomSigns(h, T, RESTROOMS, restroomAtDoor), joints: checkRestroomJoints(h, T),
+         showerMounts: checkWallShowers(h, T, MAT.wallTile, finish.panel),
         dsa: checkSuiteSupport(h, T, inPolygon), eicu: checkEicuRestroom(h, T, RESTROOMS) };
     })()`);
     const reference = await browser.evaluate(snapshot);

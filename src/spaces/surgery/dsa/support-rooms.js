@@ -9,6 +9,7 @@ import { dutyBed } from '../../../models/furniture/beds/staff-duty-bed.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { seatedToilet } from '../../../models/sanitary/seated-toilet.js';
 import { installCubicleDoor } from '../../restrooms/cubicle-doors.js';
+import { installWallShower } from '../../restrooms/shower-installation.js';
 
 const HALF = Math.PI / 2;
 
@@ -30,7 +31,7 @@ function dutyRoom(rig, id, south) {
     throw new Error('DSA金属更衣柜无法按原图安装：' + id);
 }
 
-function bathroom(rig) {
+function bathroom(rig, floor) {
   const root = new THREE.Group();
   root.name = 'DSA卫生间/淋浴间 · 原图卫浴装修';
   root.userData.dsaBathroom = true;
@@ -76,18 +77,10 @@ function bathroom(rig) {
   tube(root, [[23.494, 1.32, 36.29], [23.61, 1.32, 36.29], [23.61, 1.32, 36.55], [23.494, 1.32, 36.55]], .012, MAT.chrome);
   block(root, MAT.bedSheet, 23.62, 1.14, 36.42, .016, .35, .20);
 
-  const shower = new THREE.Group(); shower.name = 'DSA卫浴 · 壁挂淋浴与地漏';
+  const shower = installWallShower(rig, floor, 'DSA卫浴 · 壁挂淋浴', [25.531, 36.99], Math.PI, { parent: root });
   shower.userData.dsaSupport = { id: 'bathroom', role: 'shower' };
-  cylinder(shower, MAT.chrome, 25.531, 1.16, 37.325, .045, .035, 'z');
-  tube(shower, [[25.531, 1.16, 37.30], [25.531, 1.96, 37.30], [25.531, 2.10, 37.04]], .014, MAT.chrome);
-  const head = cylinder(shower, MAT.chrome, 25.531, 2.075, 37.04, .085, .025);
-  head.rotation.x = -.25;
-  tube(shower, [[25.57, 1.15, 37.30], [25.69, .74, 37.24], [25.79, 1.27, 37.30]], .009, MAT.chrome);
-  block(shower, MAT.corian, 26.03, 1.14, 37.20, .20, .025, .25);
-  block(shower, MAT.plasticWhite, 26.03, 1.23, 37.23, .055, .15, .065);
   // 建筑15图层0路径48026：淋浴隔间圆栅。
-  addSlottedFloorDrain(shower, 25.995, 37.302);
-  root.add(finishEquipment(shower));
+  addSlottedFloorDrain(root, 25.995, 37.302);
   block(root, MAT.plasticWhite, 27.448, 1.0, 36.62, .055, .13, .13);
   cylinder(root, MAT.bedSheet, 27.403, 1.0, 36.62, .05, .09, 'x');
 
@@ -98,5 +91,5 @@ export function furnishDsaSupportRooms(rig, floor) {
   if (floor.id !== 2) return;
   rig.defer('DSA北侧值班室/更衣室', [23.4, 29.9, 27.6, 32.2], r => dutyRoom(r, 'north', 32.072));
   rig.defer('DSA南侧值班室/更衣室', [23.4, 32.2, 27.6, 34.6], r => dutyRoom(r, 'south', 34.472));
-  rig.defer('DSA卫生间/淋浴间', [23.4, 34.6, 27.6, 37.5], bathroom);
+  rig.defer('DSA卫生间/淋浴间', [23.4, 34.6, 27.6, 37.5], r => bathroom(r, floor));
 }

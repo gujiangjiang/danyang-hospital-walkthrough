@@ -13,7 +13,7 @@ export function checkEicuRestroom(h, THREE, RESTROOMS) {
   }
   const root = world.group.getObjectByName('EICU卫生间 · 原图成品隔间');
   assert(root && root.children.filter(o => o.userData.eicuPartition).length === 7
-    && root.getObjectByName('EICU卫生间 · 壁挂淋浴及地漏'), 'EICU卫生间成品隔间及淋浴缺失');
+    && root.getObjectByName('EICU卫生间 · 壁挂淋浴') && root.getObjectByName('不锈钢格栅地漏'), 'EICU卫生间成品隔间、淋浴及地漏缺失');
   const paths = [[[12.42, 36.25], [12.48, 37.12], [12.48, 38.53], [13.20, 38.70]],
     [[12.48, 37.55], [13.50, 37.55]], [[12.48, 36.40], [13.45, 36.40]]];
   let samples = 0;
