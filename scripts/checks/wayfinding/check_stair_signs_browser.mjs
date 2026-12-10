@@ -5,7 +5,6 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:5196/';
 const checks = `(async onlyFloor => {
     const h = window.__hospital, THREE = await import('/node_modules/three/build/three.module.js');
     const { floorElevation } = await import('/src/data/floor-levels.js');
-    const { finish } = await import('/src/render/materials/finishes.js');
     const result = { markers: 0, halfLandings: 0, printedFaces: 0, backingRays: 0, doorMarkers: 0, lt1Exits: 0, minCeilingGapMm: Infinity };
     h.scene.updateMatrixWorld(true);
     const meshes = [];
@@ -47,7 +46,8 @@ const checks = `(async onlyFloor => {
         if (data.door) {
           const [x, z] = data.door;
           const trim = new THREE.Raycaster(new THREE.Vector3(x, base + 3.05, z), upward.clone().negate(), 0, 1.05)
-            .intersectObject(world.detailRoot ?? world.group, true).find(hit => hit.object.material === finish.doorFrame);
+            .intersectObject(world.detailRoot ?? world.group, true).find(hit =>
+              hit.object.material.color?.getHex() === 0xa0aba1 && hit.object.material.metalness === .34);
           const gap = trim && board.position.y - radius - trim.point.y;
           if (!(gap >= .065 && gap <= .085)) throw new Error(name + ' 圆牌未接近门框顶：' + gap);
           result.doorMarkers++;

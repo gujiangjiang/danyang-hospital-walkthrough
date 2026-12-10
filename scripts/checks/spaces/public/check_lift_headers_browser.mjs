@@ -164,7 +164,7 @@ const checks = `(async () => {
         h.player.resetInput();
         assert(Math.hypot(p.x - x, p.z - z) < .003, car.id + ' ' + floor + 'F landing threshold blocked');
       }
-      assert(Array.from({ length: 13 }, (_, i) => i + 4).every(id => !car.request(id)), 'Reserved floor unlocked');
+      assert(Array.from({ length: 13 }, (_, i) => i + 4).every(id => car.canRide(id)), 'Upper transport floor locked');
       result.landings++;
     }
     result.floors.push({ floor, landings: onFloor.length });

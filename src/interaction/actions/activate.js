@@ -8,6 +8,7 @@ export function activateAction(item, { floor, doorMode, ui, sound }) {
       sound('bell');
     } else ui.toast(`${car.id} 正在运行`);
   } else if (item.type === 'panel') ui.elevator(item.car);
+  else if (item.type === 'lockedDoor') ui.toast(item.message);
   else if (item.type === 'exhibit') ui.examine(item);
   else if (item.type === 'roomControl') {
     const message = item.activate(); if (message) ui.toast(message);

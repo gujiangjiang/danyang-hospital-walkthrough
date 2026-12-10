@@ -13,7 +13,8 @@ try {
     const centre = lane => (s[lane][0] + s[lane][1]) / 2;
     const west = s.start - .5;
     const east = s.end + .32;
-    for (const base of [-4.5, 0, 4.5, 9].slice(s.firstFloor ?? 0)) {
+    const top = s.id === 'LT3' ? 4 : 16;
+    for (const base of Array.from({ length: top - (s.firstFloor ?? 0) }, (_, i) => ((s.firstFloor ?? 0) + i - 1) * 4.5)) {
       const route = [[west, centre(lowLane)], [east, centre(lowLane)], [east, centre(highLane)], [west, centre(highLane)]];
       for (const descending of [false, true]) {
         const points = descending ? [...route].reverse() : route;
@@ -43,7 +44,7 @@ try {
     }
     assert.equal(stairAt(s.bounds[0] - .5, s.bounds[1] - .5), undefined);
   }
-  console.log(`LT1–LT3: ${samples} 个移动采样通过。LT1、LT2 至 B1；LT3 自 1F 上行。`);
+  console.log(`LT1–LT3: ${samples} 个移动采样通过。LT1、LT2 连通 B1–16F；LT3 连通 1–4F。`);
 } finally {
   await server.close();
 }

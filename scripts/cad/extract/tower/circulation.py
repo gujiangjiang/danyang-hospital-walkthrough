@@ -52,7 +52,7 @@ def podium_connections(podium, fourth_floor, shafts, stairs):
             'podiumRoof': encode(set_precision(roof, .001), .005)}
 
 def align_stair_end_walls(data, stairs):
-    """Give B1/4F shared wall thickness to one measured stair enclosure.
+    """Give all frame floors shared wall thickness to one stair enclosure.
 
     The old frame's 300 mm north wall reaches z=.176 inside LT2's .120
     clear face; DT5's north shaft wall also overlaps its south enclosure.
@@ -60,10 +60,8 @@ def align_stair_end_walls(data, stairs):
     their external faces. Save the registered source for repeatable updates.
     """
     for profile in data['profiles']:
-        if profile['floors'] not in ([0], [4]):
-            continue
         index = 0 if profile['floors'] == [0] else 2
-        ends = [s for s in stairs if s['id'] in data['towerStairs']]
+        ends = [s for s in stairs if s['id'] in data['towerStairs'] or profile['floors'] == [4]]
         inner = union_all([Polygon(s['enclosures'][index]) for s in ends])
         outer = inner.buffer(.14, join_style=2)
         source = profile.setdefault('endStairReference',

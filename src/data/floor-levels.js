@@ -4,7 +4,7 @@ export const floorElevation = id => (id - 1) * STOREY;
 
 export const floorLabel = id => id === 0 ? 'B1' : `${id}F`;
 
-export const LEVELS = [0, 1, 2, 3].map(floorElevation);
+export const LEVELS = Array.from({ length: 17 }, (_, i) => floorElevation(i));
 
 export const EYE = 1.67;
 

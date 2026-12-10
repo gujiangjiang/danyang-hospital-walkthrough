@@ -69,9 +69,10 @@ class Car {
     const group = this.oriented(entry.group, 0);
     const { panels, callPosition } = buildElevatorLanding(group, {
       floor, ceiling: entry.floor.ceiling, title: entry.floor.title, id: this.id, name: this.name,
-      width: this.width, hasBasement: this.canRide(0), displayMaterial: this.display.material,
+      width: this.width, stops: this.stops, displayMaterial: this.display.material,
     });
     const [sideX, sideZ] = approach(this, -this.depth / 2);
+    if (entry.floor.structure) entry.collision.slab.push([rectangle(sideX, sideZ, this.cabinWidth, this.depth, this.angle)]);
     for (const side of [-1, 1]) {
       const x = sideX + this.nz * side * this.cabinWidth * .5;
       const z = sideZ - this.nx * side * this.cabinWidth * .5;
@@ -106,7 +107,7 @@ class Car {
   }
 
   canRide(floor) {
-    return floor <= 3 && this.stops.includes(floor);
+    return this.stops.includes(floor);
   }
 
   update(dt, playerFloor, position, onArrival, canArrive = () => true) {

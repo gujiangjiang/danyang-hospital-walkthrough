@@ -17,11 +17,11 @@ const PAIRED_CALL_MOUNTS = {
   DT3: [.760, PATIENT_EAST_PIER], DT4: [-.759, PATIENT_EAST_PIER],
 };
 
-export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width: w, hasBasement, displayMaterial }) {
+export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width: w, stops, displayMaterial }) {
   g.name = `${floorLabel(floor)} · ${id} 厅门`;
   // B1 uses full-depth concrete shaft walls. Bring its controls forward to
   // the hall face while leaving the landing opening and sill on the lift axis.
-  const fascia = floor === 0 ? .10 : 0;
+  const fascia = floor === 0 || floor >= 4 ? .10 : 0;
   const headTop = (ceiling ?? STOREY - .29) + .025;
   const serviceLift = id === 'DT5';
   for (const s of [-1, 1]) {
@@ -54,7 +54,8 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   g.add(screen);
   // Keep the plaque inside the clear elevator opening; overhanging the
   // side piers lets the surrounding wall cover its lettering.
-  const landingLabel = floor === 1 && hasBasement ? 'B1、1–3F · 开放' : floor === 1 ? '1–3F · 开放' : `${floorLabel(floor)}  /  ${title}`;
+  const landingLabel = floor === 1 ? `${stops.includes(0) ? 'B1、' : ''}1–${stops.at(-1)}F · 可达`
+    : floor === 0 || floor >= 4 ? `${floorLabel(floor)} · 梯厅开放 / 区域门锁定` : `${floorLabel(floor)}  /  ${title}`;
   sign(g, 0, 2.81, .168 + fascia, 0, w - .06, .224, `${id}  ${name}`, landingLabel,
     { theme: id.startsWith('JZ') ? 'emergency' : 'inpatient', kind: 'room' });
   const [offset, depths] = PAIRED_CALL_MOUNTS[id] ?? [];
@@ -67,5 +68,5 @@ export function buildElevatorLanding(g, { floor, ceiling, title, id, name, width
   block(panel, MAT.steel, 0, 0, -depth / 2, .114, .37, depth);
   block(panel, MAT.ledGreen, 0, .04, .0085, .043, .04, .022);
   block(panel, MAT.plasticDark, 0, -.06, .0075, .043, .04, .020);
-  return { panels: slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel), callPosition: paired ? panel.position : null };
+  return { panels: slidingPanels(g, w, .005, LIFT_HEIGHT, MAT.steel), callPosition: panel.position };
 }

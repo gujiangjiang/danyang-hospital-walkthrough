@@ -14,6 +14,7 @@ import { WARD_ROOMS } from '../spaces/ward/layout.js';
 import wardBathrooms from '../spaces/ward/patient-bathroom/layout.json';
 import { DIRECTORY } from './room-directory.js';
 import { LEVELS, floorElevation } from './floor-levels.js';
+import { transportAccess } from './transport-access.js';
 
 export const GRID_SPAN = source.gridSpan;
 
@@ -161,19 +162,25 @@ function enrich(floor) {
 export const FLOORS = source.floors.map((floor, index) => enrich({ ...floor, ...ward.podiumCuts[index],
   ...(floor.id === 3 ? { terraceRoofs: ward.podiumRoof } : {}) }));
 
-export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(id => ({
-  id, y: floorElevation(id), title: id === 0 ? '地下层框架' : '住院楼框架',
-  source: `2019 参考 · ${profile.reference}`, structure: true,
-  slab: profile.slab, columns: profile.columns, windows: profile.windows,
-  walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons, ...(profile.endStairWalls ?? [])],
-  lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
-  stairs: stairwells.filter(stair => id >= (stair.firstFloor ?? 0) && (id <= 4 || ward.towerStairs.includes(stair.id))),
-  doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [],
-  districts: profile.spareRooms.map(({ name, polygon }) => {
-    const [ring] = polygon;
-    const [x, z] = ring.reduce(([x, z], [a, b]) => [x + a / ring.length, z + b / ring.length], [0, 0]);
-    return { name, x, z, kind: 'spare', poly: polygon };
-  }),
-})));
+export const FRAME_FLOORS = ward.profiles.flatMap(profile => profile.floors.map(id => {
+  const floor = {
+    id, y: floorElevation(id), title: id === 0 ? '地下层交通区' : '住院楼交通区',
+    source: `2019 参考 · ${profile.reference}`, structure: true,
+    slab: profile.slab, columns: profile.columns, windows: profile.windows,
+    walls: [...profile.bands[0].polygons, ...profile.cores[0].polygons, ...(profile.endStairWalls ?? [])],
+    lifts: source.floors[0].lifts.filter(lift => profile.lifts.includes(lift.id)),
+    stairs: stairwells.filter(stair => id >= (stair.firstFloor ?? 0) && (id <= 4 || ward.towerStairs.includes(stair.id))),
+    doors: [], partitions: [], glassPartitions: [], viewGroups: [], views: [], ceiling: 3.18,
+    districts: profile.spareRooms.map(({ name, polygon }) => {
+      const [ring] = polygon;
+      const [x, z] = ring.reduce(([x, z], [a, b]) => [x + a / ring.length, z + b / ring.length], [0, 0]);
+      return { name, x, z, kind: 'spare', poly: polygon };
+    }),
+  };
+  const access = transportAccess(floor);
+  return { ...floor, access, walls: [...floor.walls, ...access.walls], doors: access.doors,
+    districts: [...floor.districts, ...access.lobbies.map(lobby => ({ name: lobby.name, kind: 'liftLobby',
+      x: (lobby.bounds[0] + lobby.bounds[2]) / 2, z: (lobby.bounds[1] + lobby.bounds[3]) / 2, poly: lobby.polygon }))] };
+}));
 
 export const BASEMENT = FRAME_FLOORS[0];

@@ -40,7 +40,7 @@ const checks = `(async () => {
       visible(display);
       for (const button of floors) {
         const { floor, enabled } = button.userData.elevatorFloorButton;
-        assert(enabled === car.canRide(floor), car.id + ' 预留按钮亮灯错误');
+        assert(enabled === car.canRide(floor), car.id + ' 停靠按钮亮灯错误');
         const point = button.localToWorld(new THREE.Vector3(0, 0, .014));
         visible(button, point); result.floorButtons++;
       }
@@ -73,7 +73,7 @@ const checks = `(async () => {
       h.player.resetInput();
       assert(Math.hypot(p.x - x, p.z - z) < .003, car.id + ' 轿厢出入口受阻');
     }
-    assert(Array.from({ length: 13 }, (_, i) => i + 4).every(floor => !car.request(floor)), car.id + ' 预留层解锁');
+    assert(car.stops.every(floor => car.canRide(floor)), car.id + ' 停靠楼层仍被锁定');
     result.cabins++;
   }
   return result;

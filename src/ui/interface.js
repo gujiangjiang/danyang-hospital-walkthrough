@@ -22,12 +22,11 @@ export function addUI(actions) {
   catch { language = initialLanguage(); }
 
   function renderLocation(floor, wing, room, pos, yaw, area) {
-    const reserved = !floor.structure && (floor.id === 0 || floor.id === 4);
     const floorValue = floor.y === 0 ? '±0.000' : `${floor.y > 0 ? '+' : ''}${floor.y.toFixed(3)}`;
     $('levelBadge').textContent = floorLabel(floor.id);
     $('wingText').textContent = displayName(wing, language);
     $('roomText').textContent = displayName(room, language);
-    $('miniLevel').textContent = floor.structure ? floorLabel(floor.id) : reserved ? '楼梯间 · 预留' : `0${floor.id} / 03`;
+    $('miniLevel').textContent = floor.structure ? `${floorLabel(floor.id)} · 交通区` : `0${floor.id} / 03`;
     const areaValue = Number.isFinite(area) && area > 0 ? `${area.toFixed(2)} m²` : '';
     $('floorText').textContent = [areaValue, `${floorValue} m`].filter(Boolean).join(' · ');
     mini(floor, pos, yaw);
@@ -46,8 +45,8 @@ export function addUI(actions) {
     });
     if (isReady) {
       $('coverHint').textContent = language === 'en'
-        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1 and 1–3F in use`
-        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1、1–3F 可漫游`;
+        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1–16F stairs and lift lobbies accessible`
+        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1–16F 楼梯与电梯厅可达`;
     }
     if (lastLocation) renderLocation(...lastLocation);
     renderOverview();
@@ -213,10 +212,9 @@ export function addUI(actions) {
     $('liftSubtitle').textContent = language === 'en'
       ? `${car.id} · ${displayName(car.name, language)} | Currently at ${floorLabel(car.floor)}`
       : `${car.id} · ${car.name} ｜ 当前停靠 ${floorLabel(car.floor)}`;
-    const service = car.canRide(0) ? 'B1 · 1–3F' : '1–3F';
+    const service = `${car.canRide(0) ? 'B1 · ' : ''}1–${car.stops.at(-1)}F`;
     $('liftService').textContent = language === 'en' ? `${service} available` : `${service} 可乘梯`;
-    const reserved = `4–${car.stops.at(-1)}F`;
-    $('liftReserved').textContent = language === 'en' ? `${reserved} · structural preview` : `${reserved} · 框架预留`;
+    $('liftReserved').textContent = language === 'en' ? 'B1 / 4–16F · access limited to transport areas' : 'B1、4–16F · 交通区开放，区域出口锁定';
     $('liftMessage').textContent = language === 'en' ? 'Exit after the elevator stops and the doors open.' : '轿厢停稳并开门后可走出。';
     $('liftButtons').replaceChildren(...car.stops.map(floor => {
       const btn = document.createElement('button');
@@ -297,8 +295,8 @@ export function addUI(actions) {
       enter.replaceChildren(label, createIcon('arrow-up-right'));
       enter.disabled = $('coverGuide').disabled = false;
       $('coverHint').textContent = language === 'en'
-        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1 and 1–3F in use`
-        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1、1–3F 可漫游`;
+        ? `${GRID_SPAN.toFixed(3)} m grid calibration · B1–16F stairs and lift lobbies accessible`
+        : `${GRID_SPAN.toFixed(3)} m 轴网校准 · B1–16F 楼梯与电梯厅可达`;
     },
     start() { $('cover').hidden = true; $('hud').hidden = false; $('overviewControl').hidden = false; },
     guide,

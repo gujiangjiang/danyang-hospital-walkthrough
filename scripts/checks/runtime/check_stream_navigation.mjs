@@ -11,22 +11,23 @@ export async function checkStreamNavigation(h, stairs) {
       const centre = lane => (stair[lane][0] + stair[lane][1]) / 2;
       const west = stair.start - .5, east = stair.end + .32, up = [[west, centre(low)]];
       const bottom = ((stair.firstFloor ?? 0) - 1) * 4.5;
-      for (let base = bottom; base < 13.5; base += 4.5) {
+      const top = stair.id === 'LT3' ? 13.5 : 67.5;
+      for (let base = bottom; base < top; base += 4.5) {
         up.push([east, centre(low)], [east, centre(high)], [west, centre(high)]);
-        if (base < 9) up.push([west, centre(low)]);
+        if (base < top - 4.5) up.push([west, centre(low)]);
       }
       for (const descending of [false, true]) {
         const route = descending ? [...up].reverse() : up;
-        await h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : bottom);
+        await h.go(descending ? top / 4.5 + 1 : stair.firstFloor ?? 0, ...route[0], ...route[1], descending ? top : bottom);
         const player = h.player, p = player.position;
         for (const point of route.slice(1)) {
           const distance = Math.hypot(point[0] - p.x, point[1] - p.z), count = Math.ceil(distance / .035);
           player.yaw = Math.atan2(p.x - point[0], p.z - point[1]);
           player.keys.add('KeyW'); player.keyDeadline = Infinity;
           for (let i = 0; i < count; i++) {
-            const floor = Math.max(1, Math.min(3, Math.round(p.y / 4.5) + 1));
-            const world = h.built[floor - 1], previous = p.y;
-            if (i % 24 === 0 || !world.detailRoot) settle(floor, p, floor < 3 ? floor + 1 : floor - 1);
+            const floor = Math.round(p.y / 4.5) + 1;
+            const world = h.worlds.get(floor), previous = p.y;
+            if (i % 24 === 0 || world.envelope && !world.detailRoot) settle(floor, p, floor < 3 ? floor + 1 : floor - 1);
             player.speed = 1.72;
             player.update(distance / count / 1.72, h.staircases.navigation(world, p), false);
             assert(Math.abs(p.y - previous) <= 2.25 / 14 + .001, `${stair.id} skipped a tread while streaming`);
@@ -34,7 +35,7 @@ export async function checkStreamNavigation(h, stairs) {
           }
           assert(Math.hypot(p.x - point[0], p.z - point[1]) < .001, `${stair.id} streamed staircase blocked`);
         }
-        assert(Math.abs(p.y - (descending ? bottom : 13.5)) < .001, `${stair.id} wrong final elevation`);
+        assert(Math.abs(p.y - (descending ? bottom : top)) < .001, `${stair.id} wrong final elevation`);
         player.resetInput(); result.stairRoutes++;
       }
     }
@@ -72,7 +73,7 @@ export async function checkStreamNavigation(h, stairs) {
         if (car.y > .05 && car.y < 8.95) intermediate = true;
       }
       assert(arrived && intermediate && h.built[destination - 1].detailRoot, 'Elevator did not prepare real cross-floor destination');
-      assert(Array.from({ length: 12 }, (_, i) => i + 4).every(f => car.request(f) === false), 'Reserved elevator floor unlocked');
+      assert(Array.from({ length: 13 }, (_, i) => i + 4).every(f => car.canRide(f)), 'Upper transport floor remains locked');
       result.elevatorTrips++;
     }
     return result;

@@ -65,11 +65,11 @@ for (const mobile of [false, true]) {
       const stairs=await fetch('/src/data/config/stairs.json').then(r=>r.json());
       const navigation=await checkStreamNavigation(h,stairs);
       const car=h.lifts.cars.find(c=>c.id==='DT1');h.ui.elevator(car);
-      assert([...document.querySelectorAll('#liftButtons [aria-disabled="true"]')].filter(b=>+b.dataset.floor>=4).length===13,'Reserved floor UI unlocked');
+       assert([...document.querySelectorAll('#liftButtons [data-floor]')].filter(b=>+b.dataset.floor>=4&&b.getAttribute('aria-disabled')!=='true').length===13,'Upper transport floor UI locked');
       document.getElementById('lift').close();
       const catalog=h.built.map(b=>b.floor.views.map(v=>v.name));
       await h.go(1,42,51.7,39,13,-.35,.66);
-      return {remote,active,released,navigation,cadMap:true,reservedFloors:13,catalog};
+       return {remote,active,released,navigation,cadMap:true,upperTransportFloors:13,catalog};
     })()`);
     if (emergencyOnly) {
       assert.deepEqual(browser.errors, []);

@@ -169,7 +169,7 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
   }
   if (!structure) return counts;
   h.scene.traverse(door => {
-    if (!door.name.endsWith('外门（预留锁定）')) return;
+    if (!door.userData.lockedAccess?.name.includes('楼梯间出口')) return;
     const frames = meshes(door, finish.doorFrame);
     for (const side of [-1, 1]) for (const inset of [-1, 1]) for (const y of [2.11, 2.14]) for (const face of [-1, 1]) {
       const at = door.localToWorld(new THREE.Vector3(side * (.525 + inset * .0101), y, .02 + face * .0475));
@@ -177,7 +177,7 @@ export async function checkFrameCorners(h, THREE, { structure = true } = {}) {
     }
     counts.stairDoors++;
   });
-  if (counts.stairDoors !== 5) throw new Error('预留楼梯门框检查覆盖不完整');
+  if (counts.stairDoors !== 29) throw new Error('楼梯出口门框检查覆盖不完整');
   const frameMeshes = [];
   // The facade is batched across storeys; original floor groups are empty.
   h.facade.traverse(o => { if (o.isMesh && o.material.name === '塔楼窗框') frameMeshes.push(o); });

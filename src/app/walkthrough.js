@@ -36,7 +36,7 @@ export async function runWalkthrough(surface, fade) {
   const { renderer, scene, camera, overviewCamera, sky, lightingRenderer, coarsePointer } = viewport;
 
   buildExterior(scene, FLOORS);
-  const { group: facade, basement } = buildWardStructure(scene);
+  const { group: facade, basement, frames } = buildWardStructure(scene);
   // Full construction is a development-only reference used by CAD/geometry
   // regression. Published and offline builds always stream room details.
   const streaming = !(import.meta.env.DEV && new URLSearchParams(location.search).get('scene') === 'full');
@@ -46,8 +46,9 @@ export async function runWalkthrough(surface, fade) {
     built.push(world); scene.add(world.group);
     await nextFrame();
   }
-  const staircases = createStaircases(scene, basement);
-  const worldAt = id => id === 0 ? basement : built[id - 1];
+  const staircases = createStaircases(scene, frames);
+  const worlds = new Map([...built, ...frames].map(world => [world.floor.id, world]));
+  const worldAt = id => worlds.get(id);
   let floor = 1, traveling = null, target = null, foot = 0;
   let overview = false, destination = null, failedDestination = null;
   let statusTime = 0, streamTime = 0, lastStreamStep = 0;
@@ -55,7 +56,7 @@ export async function runWalkthrough(surface, fade) {
   function setOverview(active) {
     if (active === overview) return;
     const p = player.position;
-    if (active && (traveling || (floor !== 0 && staircases.at(p.x, p.z) && (p.y < -.2 || p.y > 9.2)))) {
+    if (active && (traveling || staircases.at(p.x, p.z) && Math.abs(p.y - LEVELS[floor]) > .2)) {
       ui.toast('请在楼层停稳后切换俯视');
       return;
     }
@@ -75,9 +76,9 @@ export async function runWalkthrough(surface, fade) {
   } catch { /* The setting still works for this visit in a restricted file preview. */ }
   const sound = audioSetup();
   const player = new Player(camera, surface, () => !traveling && !overview && !ui.modalOpen());
-  const lifts = createElevators(scene, [...built, basement], text => ui.toast(text));
+  const lifts = createElevators(scene, [...built, ...frames], text => ui.toast(text));
   const stream = streaming ? new DetailStream(built, { mobile: coarsePointer, scene }) : null;
-  const shellReady = id => id === 0 || !stream || !!worldAt(id).detailRoot;
+  const shellReady = id => worldAt(id).floor.structure || !stream || !!worldAt(id).detailRoot;
   const canArrive = car => shellReady(car.stop);
   const ui = addUI({
     doorMode,
@@ -206,10 +207,10 @@ export async function runWalkthrough(surface, fade) {
 
   function selectStream(preload = !overview && !traveling) {
     const p = player.position;
-    const stair = !overview && !traveling && floor !== 0 ? staircases.at(p.x, p.z) : null;
-    const lower = THREE.MathUtils.clamp(Math.floor(p.y / STOREY) + 1, 1, 3);
-    const upper = THREE.MathUtils.clamp(Math.ceil(p.y / STOREY) + 1, 1, 3);
-    const nextStairFloor = floor < built.length ? floor + 1 : floor - 1;
+    const stair = !overview && !traveling ? staircases.at(p.x, p.z) : null;
+    const lower = THREE.MathUtils.clamp(Math.floor(p.y / STOREY) + 1, 0, 16);
+    const upper = THREE.MathUtils.clamp(Math.ceil(p.y / STOREY) + 1, 0, 16);
+    const nextStairFloor = floor < 3 ? floor + 1 : floor - 1;
     const adjacent = stair ? lower === upper ? nextStairFloor : floor === lower ? upper : lower : null;
     const nearStair = !stair && preload && floor !== 0 && staircases.near(p.x, p.z, 5) ? nextStairFloor : null;
     const landing = traveling ? { floor: traveling.stop, position: p }
@@ -247,9 +248,9 @@ export async function runWalkthrough(surface, fade) {
       for (const door of entry.doors) door.update(dt, observer, doorMode);
     }
     foot += player.update(dt, staircases.navigation(world, p), traveling);
-    const stair = floor !== 0 ? staircases.at(p.x, p.z) : null;
+    const stair = staircases.at(p.x, p.z);
     if (!traveling && stair) {
-      const level = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, 1, 3);
+      const level = THREE.MathUtils.clamp(Math.round(p.y / STOREY) + 1, stair.firstFloor ?? 0, 16);
       if (level !== floor) { floor = level; world = worldAt(floor); streamTime = statusTime = 0; }
     }
     if (foot > .74) { sound('step'); foot %= .74; }
@@ -268,11 +269,10 @@ export async function runWalkthrough(surface, fade) {
           updateDsa(world, clock.elapsedTime);
         }
         const wing = car ? `${car.id} · ${car.name}` : department(world.floor, info, p.x, p.z);
-        const reserved = stair && (p.y < -.2 || p.y > 9.2);
-        const level = reserved ? { ...world.floor, id: p.y < 0 ? 0 : 4, y: p.y < 0 ? -4.5 : 13.5 } : world.floor;
-        const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–4F`;
-        ui.location(level, stair ? `${stair.id} · 楼梯间` : wing,
-          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair ? reserved ? '预留楼梯间 · 外门锁定' : stairRange : info.name,
+        const stairRange = stair && `楼梯 · ${floorLabel(stair.firstFloor ?? 0)}–${stair.id === 'LT3' ? '4F' : '16F'}`;
+        ui.location(world.floor, stair ? `${stair.id} · 楼梯间` : wing,
+          traveling ? `前往 ${floorLabel(traveling.stop)}` : car ? '电梯轿厢' : stair
+            ? `${stairRange}${world.floor.structure ? ' · 出口锁定' : ''}` : info.name,
           p, player.yaw, info.area);
         ui.prompt(target);
       }
@@ -312,7 +312,7 @@ export async function runWalkthrough(surface, fade) {
   render();
   ui.ready();
   if (import.meta.env.DEV) window.__hospital = {
-    built, basement, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream, lightingRenderer,
+    built, basement, frames, worlds, player, scene, camera, renderer, lifts, staircases, ui, sky, facade, stream, lightingRenderer,
     async go(id, x, z, lookX, lookZ, y = LEVELS[id], pitch = .018) {
       if (stream) {
         if (!await visit(id, { x, z, lookX, lookZ, pitch, y })) return false;

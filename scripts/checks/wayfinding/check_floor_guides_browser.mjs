@@ -66,8 +66,8 @@ for (const mobile of [false, true]) {
       if(document.getElementById('cadMode').getAttribute('aria-pressed')!=='true')throw new Error('CAD map failed');
       document.getElementById('guide').close();
       const car=h.lifts.cars.find(c=>c.id==='DT1');
-      if(Array.from({length:13},(_,i)=>i+4).some(f=>car.request(f)!==false))throw new Error('Reserved floor unlocked');
-      return {inventory,cadMap:true,reservedFloors:13};
+      if(Array.from({length:13},(_,i)=>i+4).some(f=>!car.canRide(f)))throw new Error('Upper transport floor locked');
+      return {inventory,cadMap:true,upperTransportFloors:13};
     })()`);
     await browser.evaluate(`window.__hospital.go(...${JSON.stringify(views.emergency)})`);
     screenshots.push(await browser.capture(prefix + '-streaming-emergency'));

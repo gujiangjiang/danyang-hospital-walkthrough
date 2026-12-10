@@ -8,21 +8,22 @@ export function checkStairTravel(h, THREE, stairs) {
       const centre = lane => (s[lane][0] + s[lane][1]) / 2;
       const west = s.start - .5, east = s.end + .32;
       const bottom = ((s.firstFloor ?? 0) - 1) * 4.5;
+      const top = s.id === 'LT3' ? 13.5 : 67.5;
       const up = [[west, centre(low)]];
-      for (let base = bottom; base < 13.5; base += 4.5) {
+      for (let base = bottom; base < top; base += 4.5) {
         up.push([east, centre(low)], [east, centre(high)], [west, centre(high)]);
-        if (base < 9) up.push([west, centre(low)]);
+        if (base < top - 4.5) up.push([west, centre(low)]);
       }
       for (const descending of [false, true]) {
         const route = descending ? [...up].reverse() : up;
-        h.go(descending ? 3 : 1, ...route[0], ...route[1], descending ? 13.5 : bottom);
+        h.go(descending ? top / 4.5 + 1 : s.firstFloor ?? 0, ...route[0], ...route[1], descending ? top : bottom);
         const player = h.player, p = player.position;
         for (const point of route.slice(1)) {
           const distance = Math.hypot(point[0] - p.x, point[1] - p.z), count = Math.ceil(distance / .035);
           player.yaw = Math.atan2(p.x - point[0], p.z - point[1]);
           player.keys.add('KeyW'); player.keyDeadline = Infinity;
           for (let i = 0; i < count; i++) {
-            const world = h.built[THREE.MathUtils.clamp(Math.round(p.y / 4.5), 0, 2)];
+            const world = h.worlds.get(Math.round(p.y / 4.5) + 1);
             const previous = p.y, dt = distance / count / 1.72;
             player.speed = 1.72; player.update(dt, h.staircases.navigation(world, p), false);
             assert(Math.abs(p.y - previous) <= 2.25 / 14 + .001, `${s.id} 实际上下楼发生跳层`);
@@ -46,7 +47,7 @@ export function checkStairTravel(h, THREE, stairs) {
           assert(Math.hypot(p.x - point[0], p.z - point[1]) < .001,
             `${s.id} 实际上下楼受阻：目标${point}，实际${p.toArray()}`);
         }
-        assert(Math.abs(p.y - (descending ? bottom : 13.5)) < .001, `${s.id} 实际全程标高不正确`);
+        assert(Math.abs(p.y - (descending ? bottom : top)) < .001, `${s.id} 实际全程标高不正确`);
         player.resetInput(); result.routes++;
       }
       if (s.firstFloor === 1) {

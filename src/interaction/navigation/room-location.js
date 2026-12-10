@@ -71,6 +71,7 @@ export function currentRoom(floor, x, z, { car } = {}) {
 
 export function department(floor, room, x, z) {
   if (floor.id === 0) return '住院楼 B1';
+  if (floor.structure) return '住院楼交通区';
   const inLobby = floor === 1 && (room.kind === 'inpatient' || room.name === '病员电梯厅'
     || (x > 34 && x < 49 && z > 14.1 && z < 35) || (x > 38.1 && x < 43.3 && z > 8.2 && z < 14.6));
   return inLobby ? '内科住院部入口' : '急诊部';

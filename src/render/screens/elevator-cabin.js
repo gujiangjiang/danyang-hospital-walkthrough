@@ -65,15 +65,15 @@ export function elevatorIndexPrint(id, rows) {
     ctx.fillStyle = C.teal; ctx.fillRect(64, 281, 768, 4);
     const top = 326, step = 74;
     for (const [i, row] of rows.entries()) {
-      const y = top + i * step, locked = row.floors[0] >= 4;
-      ctx.fillStyle = locked ? '#5a766d' : C.teal;
+      const y = top + i * step;
+      ctx.fillStyle = C.teal;
       ctx.beginPath(); ctx.arc(103, y + 16, 29, 0, Math.PI * 2); ctx.fill();
       ctx.textAlign = 'center'; ctx.fillStyle = '#f8f8ed';
       ctx.font = `600 27px ${C.font}`; ctx.fillText(row.label.replace('F', ''), 103, y + 17);
-      ctx.textAlign = 'left'; ctx.fillStyle = locked ? '#4f635c' : '#223f36';
+      ctx.textAlign = 'left'; ctx.fillStyle = '#223f36';
       ctx.font = `600 33px ${C.font}`; ctx.fillText(row.title, 159, y + 10, 546);
       ctx.fillStyle = C.muted; ctx.font = `500 22px ${C.font}`;
-      ctx.fillText(locked ? '预留' : row.detail, locked ? 757 : 159, y + (locked ? 10 : 43), locked ? 72 : 640);
+      ctx.fillText(row.detail, 159, y + 43, 640);
       ctx.fillStyle = '#c1ccc2'; ctx.fillRect(159, y + 61, 670, 1);
     }
     ctx.fillStyle = C.teal; ctx.fillRect(64, 1643, 768, 3);

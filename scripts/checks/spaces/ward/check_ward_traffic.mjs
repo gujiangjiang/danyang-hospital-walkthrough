@@ -25,17 +25,17 @@ export async function checkWardTraffic(h, THREE) {
     assert(!!hits.length !== servesBasement, `${car.id} 1F 楼板井口错误`);
     result.shaftRays++;
     h.ui.elevator(car);
-    assert(!!button(0) === servesBasement && !disabled(0) && disabled(15), `${car.id} 面板停靠错误`);
+    assert(!!button(0) === servesBasement && !disabled(0) && !disabled(15), `${car.id} 面板停靠错误`);
     assert(JSON.stringify([...panel.querySelectorAll('[data-floor]')].map(b => +b.dataset.floor)) === JSON.stringify(car.stops),
       `${car.id} 面板必须只显示本梯停靠楼层`);
-    assert(car.id.startsWith('JZ') ? !button(16) : disabled(16), `${car.id} 16F停靠显示错误`);
+    assert(car.id.startsWith('JZ') ? !button(16) : !disabled(16), `${car.id} 16F停靠显示错误`);
     panel.close();
     if (servesBasement) result.basementLandings++;
     else assert(!car.request(0), `${car.id} 不应接受 B1 呼梯`);
   }
 
-  for (const room of h.basement.floor.districts) {
-    assert(h.basement.collision.clear(room.x, room.z), `${room.name} 未保留连续地面`);
+  for (const room of h.basement.floor.districts.filter(room => room.kind === 'spare')) {
+    assert(!h.basement.collision.clear(room.x, room.z), `${room.name} 不应开放漫游`);
     const hit = new THREE.Raycaster(new THREE.Vector3(room.x, -4, room.z), new THREE.Vector3(0, -1, 0), 0, 1)
       .intersectObject(h.basement.group, true)[0];
     assert(hit && Math.abs(hit.point.y + 4.5) < .003, `${room.name} 还留有井道`);

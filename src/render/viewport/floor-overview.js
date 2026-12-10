@@ -10,9 +10,10 @@ export function createFloorOverview(scene, facade, camera) {
   return function showOverview(active, floor, world, resources) {
     if (active) {
       const hide = object => { hiddenForOverview.set(object, object.visible); object.visible = false; };
-      const visible = floor === 0 ? facade : world.group;
-      for (const child of scene.children) if (child !== visible && !child.isLight) hide(child);
-      if (floor === 0) for (const child of facade.children) if (child !== world.group) hide(child);
+      const path = [];
+      for (let object = world.group; object !== scene; object = object.parent) path.push(object);
+      for (const child of scene.children) if (!path.includes(child) && !child.isLight) hide(child);
+      for (const ancestor of path.slice(1)) for (const child of ancestor.children) if (!path.includes(child)) hide(child);
       hide(world.overhead);
       if (!overviewWalls.has(floor)) {
         const walls = buildOverviewWalls(world.floor);

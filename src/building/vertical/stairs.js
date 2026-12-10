@@ -12,9 +12,11 @@ import ward from '../../data/generated/ward-structure.json';
 import { flightEdges, halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
 import { buildStairCeilings } from './stair-ceilings.js';
 import { buildStairSigns } from '../../spaces/wayfinding/stair-signs.js';
+import { lockedAccessDoor } from '../openings/locked-access-door.js';
 
 const HALF = STOREY / 2, STEPS = 14;
-const LEVELS = [0, 1, 2, 3, 4].map(floorElevation);
+const LEVELS = Array.from({ length: 17 }, (_, i) => floorElevation(i));
+const topFloor = s => ward.towerStairs.includes(s.id) ? 16 : 4;
 const rect = ([x, z, X, Z]) => [[x, z], [X, z], [X, Z], [x, Z]];
 const inside = (s, x, z) => {
   const [a, b, c, d] = s.bounds;
@@ -29,7 +31,7 @@ export function stairSurface(x, z, currentY, radius = .235) {
   if (!s) return null;
   const [a, b, c, d] = s.bounds;
   const firstFloor = s.firstFloor ?? 0;
-  const levels = LEVELS.slice(firstFloor);
+  const levels = LEVELS.slice(firstFloor, topFloor(s) + 1);
   // Main-floor landings connect through CAD doors at the shaft boundary.
   // Their actual walls/jambs/leaves are checked by world.collision below.
   // Only flights, half landings and reserved levels need a perimeter inset.
@@ -155,9 +157,10 @@ function flight(group, s, lane, base, enclosure) {
   solid.dispose();
 }
 
-function reservedRoom(group, s, y, top) {
+function reservedRoom(group, s, world) {
   // B1 meets 建筑14; 4F meets 建筑16. The navigation bounds/old turn are
   // deliberately conservative and must never become another inner wall.
+  const floor = world.floor.id, top = floor > 0, y = floorElevation(floor);
   const ring = s.enclosures[top ? 2 : 0], [x, z] = ring[0], Z = ring.at(-1)[1];
   // Offset adjoining faces together so the actual CAD chamfer and LT2's
   // column notch have shared, mitred corners rather than overlapping boxes.
@@ -171,10 +174,10 @@ function reservedRoom(group, s, y, top) {
     return [p[0] + (a[0] + b[0]) * amount, p[1] + (a[1] + b[1]) * amount];
   });
   const standalone = !ward.towerStairs.includes(s.id);
-  const height = top ? STOREY - .29 : STOREY;
+  const height = floor === topFloor(s) ? STOREY - .29 : STOREY;
   const middle = (s.bounds[1] + s.bounds[3]) / 2, doorW = 1.05, doorH = 2.15;
   const room = new THREE.Group();
-  room.name = `${s.id} · ${top ? '4F' : 'B1'} 预留楼梯间`;
+  room.name = `${s.id} · ${floor === 0 ? 'B1' : floor+'F'} 预留楼梯间`;
   room.position.y = y;
   group.add(room);
   const wall = (polygon, low, high) => {
@@ -196,16 +199,9 @@ function reservedRoom(group, s, y, top) {
     ...[...ring].reverse(), [x, northDoor], [outer[0][0], northDoor]];
   wall([doorway], 0, doorH);
   wall([outer, [...ring].reverse()], doorH, height);
-  const door = new THREE.Group();
-  door.name = `${s.id} · ${top ? '4F' : 'B1'} 外门（预留锁定）`;
-  door.position.set(x, 0, middle); door.rotation.y = Math.PI / 2;
-  room.add(door);
-  block(door, finish.fireDoorLeaf, 0, doorH / 2, 0, doorW, doorH, .065);
-  for (const side of [-1, 1]) block(door, finish.doorFrame, side * doorW / 2, (doorH - .0225) / 2, .02, .045, doorH - .0225, .095);
-  block(door, finish.doorFrame, 0, doorH, .02, doorW + .045, .045, .095);
-  block(door, MAT.steel, -.34, 1.02, .055, .10, .028, .03);
-  sign(door, 0, 1.53, .052, 0, .84, .38, '预留 · 暂不开放', '待补充图纸后开放', { kind: 'tall', theme: 'staff' });
-  sign(room, s.start - .72, 2.52, z + .025, 0, 1.20, .30, `${top ? '4F' : 'B1'} 楼梯间`, `${s.id} · 预留`, { kind: 'room' });
+  lockedAccessDoor(room, world, { a: [x, northDoor], b: [x, southDoor], normal: [1, 0], name: `${s.id}楼梯间出口` });
+  sign(room, s.start - .72, 2.52, z + .025, 0, 1.20, .30,
+    `${floor === 0 ? 'B1' : floor+'F'} 楼梯间`, `${s.id} · 楼梯可通行`, { kind: 'room' });
 }
 
 function stairFlight(s, base, enclosure) {
@@ -241,7 +237,7 @@ function landingRail(group, s, y) {
     [s.start - .09, y + RAIL_HEIGHT, south], [s.start, y + RAIL_HEIGHT, south]], x => x >= s.start - .02 ? null : y);
 }
 
-export function createStaircases(scene, basement) {
+export function createStaircases(scene, frames) {
   const group = new THREE.Group(); group.name = 'LT1、LT2 · B1起；LT3 · 1F起';
   const upper = new THREE.Group(); upper.name = 'LT1、LT2 · 4–16F 连续楼梯';
   const overhead = new THREE.Group(); overhead.name = '楼梯间 · 平台吊顶与井顶灯具';
@@ -252,23 +248,27 @@ export function createStaircases(scene, basement) {
     const firstFloor = s.firstFloor ?? 0;
     const tower = ward.towerStairs.includes(s.id);
     lights.set(s.id, buildStairCeilings(overhead, s, tower ? 16 : 4));
-    for (const base of LEVELS.slice(firstFloor, -1)) {
+    const levels = LEVELS.slice(firstFloor, topFloor(s) + 1);
+    for (const base of LEVELS.slice(firstFloor, 4)) {
       group.add(stairFlight(s, base, stairEnclosure(s, Math.round(base / STOREY) + 1)));
     }
     const mainRails = new THREE.Group(); mainRails.name = `${s.id} · 楼层平台扶手转接`;
     group.add(mainRails);
-    for (const y of LEVELS.slice(firstFloor + 1, -1)) landingRail(mainRails, s, y);
-    if (firstFloor === 0) reservedRoom(group, s, -STOREY, false);
-    reservedRoom(group, s, STOREY * 3, true);
+    for (const y of levels.slice(1, -1)) landingRail(mainRails, s, y);
+    // At the last landing there is no next upward flight. Guard its open
+    // edge while leaving the returning flight available for the descent.
+    const lane = s[s.ascending], roofY = floorElevation(topFloor(s));
+    railPath(mainRails, [[s.start, roofY + RAIL_HEIGHT, lane[0] + .035],
+      [s.start, roofY + RAIL_HEIGHT, lane[1] - .035]], () => roofY);
+    for (const world of frames) if (world.floor.stairs.some(stair => stair.id === s.id))
+      reservedRoom(group, s, world);
     if (tower) {
-      basement.collision.add([rect(s.bounds)]);
       const template = stairFlight(s, 0, s.enclosures[2]);
       for (let floor = 4; floor < 16; floor++) {
         const flight = template.clone();
         flight.position.y = floorElevation(floor);
         flight.name = `${s.id} · ${floor}–${floor + 1}F`;
         upper.add(flight);
-        landingRail(mainRails, s, floorElevation(floor));
       }
     }
     batch(mainRails);
@@ -282,7 +282,6 @@ export function createStaircases(scene, basement) {
       return stairwells.find(({ bounds: [a, b, c, d] }) => x >= a - range && x <= c + range && z >= b - range && z <= d + range);
     },
     navigation(world, pos) {
-      if (world.floor.id === 0) return { clear: (x, z) => world.collision.clear(x, z), height: () => world.floor.y };
       const floorClear = (x, z) => (!world.envelope || world.detailRoot) && world.collision.clear(x, z, .235, true, 0, pos);
       return {
         clear(x, z) {
@@ -291,11 +290,11 @@ export function createStaircases(scene, basement) {
           const fromOutdoor = outdoorHeight(world.floor, pos.x, pos.z);
           if (!s && (outdoor !== null || fromOutdoor !== null))
             return outdoorClear(world.floor, x, z, pos.y) && floorClear(x, z);
-          if (!s) return (!current || Math.abs(pos.y / STOREY - Math.round(pos.y / STOREY)) < .025 && pos.y >= 0 && pos.y <= 9)
+          if (!s) return (!current || Math.abs(pos.y / STOREY - Math.round(pos.y / STOREY)) < .025)
             && floorClear(x, z);
           const hit = stairSurface(x, z, pos.y);
           if (!hit) return false;
-          const onFloor = (x <= s.start || s.firstFloor > 0 && hit.y === floorElevation(s.firstFloor)) && hit.y >= 0 && hit.y <= 9;
+          const onFloor = x <= s.start || s.firstFloor > 0 && hit.y === floorElevation(s.firstFloor);
           return !onFloor || floorClear(x, z);
         },
         height(x, z) { return stairSurface(x, z, pos.y)?.y ?? outdoorHeight(world.floor, x, z) ?? world.floor.y; },
