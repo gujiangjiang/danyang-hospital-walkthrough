@@ -12,6 +12,7 @@ import { walls } from '../structure/walls.js';
 import { glazing } from '../openings/glazing.js';
 import { rectangle, span } from '../../scene/spatial/polygons.js';
 import { floorIndexes } from '../../spaces/wayfinding/floor-indexes.js';
+import { buildStairCeilingJunctions } from './stair-ceiling-junctions.js';
 
 function componentShell(area, ceiling) {
   return reusableModel(`transport-shell:${area.id}:${ceiling}`, () => {
@@ -37,6 +38,8 @@ function componentCeiling(area, ceiling) {
     const group = new THREE.Group();
     buildCeilingInfill(group, area.infill, ceiling);
     for (const zone of area.ceilings) buildCeilingZone(group, zone, ceiling, MAT.ceiling);
+    buildStairCeilingJunctions(group, { id: 3, ceiling, walls: area.walls, columns: area.columns },
+      [...area.infill, ...area.ceilings.flatMap(zone => zone.polygons)]);
     batch(group);
     group.traverse(mesh => { if (mesh.isMesh) mesh.userData.keepSeparate = true; });
     return group;

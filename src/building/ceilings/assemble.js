@@ -11,6 +11,7 @@ import { chandelier } from '../../models/lighting/crystal-chandelier.js';
 import { recessedLight } from '../../models/lighting/recessed-light.js';
 import { recessedGrille } from '../../models/hvac/ceiling-grille.js';
 import { ceilingFittings, ATRIUM_CEILING } from './layout.js';
+import { buildStairCeilingJunctions } from '../vertical/stair-ceiling-junctions.js';
 
 const plaster = new THREE.MeshStandardMaterial({ color: 0xf6f7f5, roughness: .91 });
 
@@ -50,6 +51,8 @@ export function* buildFloorCeilings(group, floor, incremental) {
   const lights = [];
   let taskPanels;
   buildCeilingInfill(group, plan.infill, floor.ceiling);
+  buildStairCeilingJunctions(group, floor, [...plan.infill,
+    ...plan.zones.filter(zone => zone.kind !== 'atrium').flatMap(zone => zone.polygons)]);
   for (const [index, zone] of plan.zones.entries()) {
     if (incremental && index % 8 === 0) yield;
     const y = zone.kind === 'atrium' ? ATRIUM_CEILING : floor.ceiling;

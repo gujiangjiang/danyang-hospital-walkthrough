@@ -3,12 +3,12 @@ import { ceilingSurface } from '../../render/geometry/ceiling-surface.js';
 import { MAT } from '../../render/materials/palette.js';
 import { buildCeilingTray } from '../ceilings/assemble.js';
 import { halfLandingRing, stairEnclosure, HALF_LANDING_THICKNESS } from './stair-enclosure.js';
+import { LANDING_CEILING_DROP, SLAB_THICKNESS } from './stair-ceiling-junctions.js';
 
 const HALF = STOREY / 2;
-const SLAB_THICKNESS = .29;
 
 function finishLanding(group, ring, underside, x, z, targetY, lights) {
-  const y = underside - .14;
+  const y = underside - LANDING_CEILING_DROP;
   const fixtures = [];
   if (targetY !== null) {
     lights.push({ x, y: y - .16, z, targetY });
