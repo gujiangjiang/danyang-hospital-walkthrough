@@ -367,8 +367,7 @@
     "runtimeErrors": 0
   },
   "cornerCorrection": {
-    "version": "1.46.3",
-    "targetVersion": "1.46.4",
+    "version": "1.46.4",
     "scope": "C2815无障碍低位台左下直角的共面材质闪烁；服务窗台柜贯通及膝部退让保持检查。",
     "cause": "原侧封板和侧踢脚共用前后端面；名义端面与实际墙面相距约0.1毫米，形成深度争用。",
     "cadJoin": {
@@ -573,6 +572,23 @@
     "images": [
       "docs/media/images/cashier-corner-flicker-before.jpg",
       "docs/media/images/cashier-corner-flicker-after.jpg"
-    ]
+    ],
+    "release": {
+      "version": "1.46.4",
+      "offline": true,
+      "ready": true,
+      "views": [
+        {
+          "name": "挂号收费窗口",
+          "floor": "1F"
+        },
+        {
+          "name": "恢复区",
+          "floor": "2F"
+        }
+      ],
+      "runtimeErrors": 0,
+      "sha256": "34648ea80704184a5a09bd1540026a6222104640b56e9e6b4bc2901e593fb359"
+    }
   }
 }
