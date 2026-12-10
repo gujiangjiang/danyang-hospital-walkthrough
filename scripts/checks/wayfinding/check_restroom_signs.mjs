@@ -1,7 +1,7 @@
 export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const result = { entries: 0, headers: 0, badges: 0, readableFaces: 0, womenPublicEntries: 0,
-    outerVisionWindows: 0, solidInnerDoors: 0 };
+    outerVisionWindows: 0, solidInnerDoors: 0, unsignedInnerDoors: 0 };
   for (const world of h.built) {
     world.group.updateMatrixWorld(true);
     const signs = [];
@@ -29,11 +29,18 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
         result.outerVisionWindows++;
       }
       assert(!signs.some(o => o.name === `${room.id} · 入口标识`), '卫生间门扇不应重复贴牌：' + room.id);
+      if (internal) {
+        assert(!signs.some(o => {
+          const at = o.userData.roomWallPlaque?.at || o.userData.roomHeaderPlaque?.at;
+          return at?.every((v, i) => Math.abs(v - [x, z][i]) < .035);
+        }), '卫生间内部厕门不应再装房间门牌：' + room.id);
+        result.unsignedInnerDoors++; result.entries++; continue;
+      }
       for (const [kind, name] of [['headers', room.name]]) {
         const mounted = signs.filter(o => o.name === `${room.id} · ${name}`
           && Math.hypot(o.getWorldPosition(new THREE.Vector3()).x - x,
             o.getWorldPosition(new THREE.Vector3()).z - z) < 1.85
-          && (o.userData.roomWallPlaque?.at || o.userData.roomPlaqueException?.at || [x, z])
+          && (o.userData.roomWallPlaque?.at || o.userData.roomHeaderPlaque?.at || [x, z])
             .every((value, i) => Math.abs(value - [x, z][i]) < .035));
         assert(mounted.length === 1, '卫生间入口缺少或重复标牌：' + room.id + ' / ' + kind);
         const plate = mounted[0], normal = plate.getWorldDirection(new THREE.Vector3());
@@ -53,7 +60,7 @@ export function checkRestroomSigns(h, THREE, RESTROOMS, restroomAtDoor) {
       result.entries++;
     }
   }
-  assert(result.entries === 17 && result.headers === 17 && result.badges === 0
+  assert(result.entries === 17 && result.headers === 11 && result.unsignedInnerDoors === 6 && result.badges === 0
     && result.womenPublicEntries === 2 && result.outerVisionWindows === 11 && result.solidInnerDoors === 6,
   '卫生间入口标识或门型覆盖变化');
   return result;

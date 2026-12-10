@@ -5,6 +5,7 @@ import { drawIcon } from '../../ui/icons.js';
 import { block } from '../../render/geometry/mesh-primitives.js';
 
 export const ROOM_WALL_PLAQUE = Object.freeze({ width: .30, height: .48, depth: .022, center: 1.65 });
+export const ROOM_HEADER_PLAQUE = Object.freeze({ width: .90, height: .18, depth: .022 });
 const blue = '#214f69', ivory = '#f1f0e7';
 const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 const backing = new THREE.MeshStandardMaterial({ color: blue, roughness: .43, metalness: .16 });
@@ -31,9 +32,9 @@ const bodyGeometry = (shape, depth) => new THREE.ExtrudeGeometry(shape,
   { depth, bevelEnabled: true, bevelSegments: 1, bevelSize: .0006, bevelThickness: .0006, curveSegments: 8 });
 const rearGeometry = bodyGeometry(rearShape, .011);
 const frontGeometry = bodyGeometry(faceShape, .006);
-const printGeometry = shape => {
+const printGeometry = (shape, width = .30, height = .48) => {
   const geometry = new THREE.ShapeGeometry(shape, 8), pos = geometry.attributes.position, uv = geometry.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + .15) / .30, (pos.getY(i) + .24) / .48);
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / width + .5, pos.getY(i) / height + .5);
   return geometry;
 };
 const rearPrint = printGeometry(rearShape), frontPrint = printGeometry(faceShape);
@@ -94,6 +95,57 @@ export function roomWallPlaque(title, { icons = [], scale = 1 } = {}) {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.z = z;
     mesh.scale.set(scale, scale, 1); group.add(mesh);
     if (name === '门牌印刷' || name === '底板印刷') mesh.userData.keepSeparate = true;
+  }
+  return group;
+}
+
+// The narrow version uses the same physical layers, colours and exposed cut
+// corner. Its letters read across the doorway instead of shrinking a portrait.
+export function roomHeaderPlaque(title, { width = ROOM_HEADER_PLAQUE.width, height = ROOM_HEADER_PLAQUE.height, icons = [] } = {}) {
+  const group = new THREE.Group(), cut = Math.min(.105, width * .14);
+  const rear = roundRect(width - .014, height, .012);
+  const front = new THREE.Shape([
+    new THREE.Vector2(-width / 2, -height * .36), new THREE.Vector2(width / 2 - cut, -height * .36),
+    new THREE.Vector2(width / 2, height * .08), new THREE.Vector2(width / 2, height * .36),
+    new THREE.Vector2(-width / 2, height * .36),
+  ]);
+  group.name = `${title} · 双层窄横门牌`;
+  group.userData.sign = { kind: 'header-room', title, icons, width, height };
+  group.userData.roomHeaderPlaque = { width, height, depth: .022, layers: [.011, .006] };
+  const material = rearFace => {
+    const key = JSON.stringify(['horizontal', rearFace, title, width, height, icons]);
+    if (prints.has(key)) return prints.get(key);
+    const map = canvasTex(Math.round(width * 1600), Math.round(height * 1600), (ctx, w, h) => {
+      ctx.fillStyle = rearFace ? blue : ivory; ctx.fillRect(0, 0, w, h);
+      if (rearFace) {
+        const x = w - h * .19, y = h * .76, size = h * .18;
+        if (icons.length) drawIcon(ctx, icons[0], x, y, size, '#dce5e6');
+        else {
+          ctx.fillStyle = '#dce5e6'; ctx.fillRect(x - size * .10, y - size / 2, size * .20, size);
+          ctx.fillRect(x - size / 2, y - size * .10, size, size * .20);
+        }
+        return;
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#202f35';
+      let size = h * .34;
+      ctx.font = `500 ${size}px ${font}`;
+      size *= Math.min(1, (w - h * .88) / ctx.measureText(title).width);
+      ctx.font = `500 ${size}px ${font}`;
+      ctx.fillText(title, h * .24, h * .47);
+      ctx.fillStyle = blue; ctx.fillRect(h * .24, h * .72, h * .24, Math.max(1, h * .01));
+    });
+    const ink = new THREE.MeshPhysicalMaterial({ map, roughness: .37, clearcoat: .35, clearcoatRoughness: .32 });
+    ink.userData.roomPlaquePart = true; prints.set(key, ink); return ink;
+  };
+  for (const x of [-width * .34, width * .34]) block(group, backing, x, 0, .0135, .018, .025, .004);
+  for (const [name, geometry, ink, z] of [
+    ['圆角蓝色底板', bodyGeometry(rear, .011), backing, .001],
+    ['底板印刷', printGeometry(rear, width, height), material(true), .0128],
+    ['切角亚克力面板', bodyGeometry(front, .006), acrylic, .015],
+    ['门牌印刷', printGeometry(front, width, height), material(false), .0218],
+  ]) {
+    const mesh = new THREE.Mesh(geometry, ink); mesh.name = name; mesh.position.z = z; group.add(mesh);
+    if (name.endsWith('印刷')) mesh.userData.keepSeparate = true;
   }
   return group;
 }

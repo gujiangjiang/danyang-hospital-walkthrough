@@ -10,10 +10,10 @@ const check = `(async () => {
   const { blocksOpening, openingClearances } = await import('/src/scene/spatial/opening-clearance.js');
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const titles = [
-    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科'],
-    ['急诊儿科'],
+    ['急诊眼科', '急诊综合科', '急诊耳鼻喉科', '急诊创伤科', '胸痛卒中', '急诊妇科', '急诊口腔科', '超声科', '心电图室', 'CT', 'DR', '取药'],
+    ['急诊儿科', '急诊检验'],
   ];
-  const result = { signs: 0, doorStates: 0, readableFaces: 0 };
+  const result = { signs: 0, screens: 0, screenRays: 0, doorStates: 0, readableFaces: 0 };
   for (const world of h.built.slice(0, 2)) {
     const { floor, group, doors, collision } = world;
     const view = floor.views[0];
@@ -21,14 +21,34 @@ const check = `(async () => {
     h.scene.updateMatrixWorld(true);
     const clearances = openingClearances(floor);
     const plates = [];
-    group.traverse(object => { if (object.userData.departmentBlade) plates.push(object); });
+    group.traverse(object => { if (object.userData.departmentBlade || object.userData.pharmacyBlade) plates.push(object); });
     assert(plates.length === titles[floor.id - 1].length, floor.id + 'F 科室竖牌数量错误');
     for (const title of titles[floor.id - 1]) {
-      const plate = plates.find(o => o.userData.departmentBlade === title);
+      const plate = plates.find(o => o.userData.sign.title === title);
       const screen = group.getObjectByName(title + ' · 竖屏叫号');
-      assert(plate?.userData.sign.title === title && screen, '缺少原有科室名或叫号屏：' + title);
-      assert(plate.position.y - .26 - screen.position.y - screen.userData.queueDisplay.height / 2 >= .10,
-        '竖牌与叫号屏上下净空不足：' + title);
+      assert(plate?.userData.sign.title === title, '缺少科室或取药三角牌：' + title);
+      if (title !== '取药') {
+        assert(screen, '缺少科室叫号屏：' + title);
+        assert(plate.position.y - .26 - screen.position.y - screen.userData.queueDisplay.height / 2 >= .10,
+          '三角牌与叫号屏上下净空不足：' + title);
+        const position = plate.getWorldPosition(new T.Vector3()), below = screen.getWorldPosition(new T.Vector3());
+        const normal = plate.getWorldDirection(new T.Vector3());
+        const offset = position.clone().sub(below);
+        assert(Math.abs(offset.x * normal.z - offset.z * normal.x) < .002
+          && screen.getWorldDirection(new T.Vector3()).dot(normal) > .999, '三角牌未在屏幕正上方：' + title);
+        const duplicates = [];
+        group.traverse(o => { if (['room', 'wall-room', 'header-room'].includes(o.userData.sign?.kind)
+          && [title, title + ' 检查室'].includes(o.userData.sign.title)) duplicates.push(o.name); });
+        assert(!duplicates.length, '科室门口仍有重复名称牌：' + title + ' / ' + duplicates);
+        for (const x of [-.25, 0, .25]) for (const y of [-.44, 0, .44]) {
+          const target = screen.localToWorld(new T.Vector3(x, y, .030));
+          const hit = new T.Raycaster(target.clone().addScaledVector(normal, .30), normal.clone().negate(), 0, .301)
+            .intersectObject(group, true)[0];
+          assert(hit?.object.parent === screen && Math.abs(hit.distance - .30) < .003, '叫号屏被既有设施遮挡：' + title);
+          result.screenRays++;
+        }
+        result.screens++;
+      }
       const point = (x, y, z) => plate.localToWorld(new T.Vector3(x, y, z));
       const ray = (from, direction, far) => new T.Raycaster(from, direction, 0, far).intersectObject(group, true)[0];
       const footprint = [[-.10, 0], [.10, 0], [0, .17]].map(([x, z]) => {
@@ -87,10 +107,10 @@ const check = `(async () => {
 })()`;
 
 const results = [];
-for (const mobile of [false, true]) {
+for (const mobile of process.env.SIDE_SIGN_QUICK ? [false] : [false, true]) {
   const browser = await browserSession({ mobile });
   try {
-    for (const streaming of [false, true]) {
+    for (const streaming of process.env.SIDE_SIGN_QUICK ? [false] : [false, true]) {
       await browser.navigate(streaming ? origin : new URL('?scene=full', origin).href);
       results.push({ mobile, streaming, ...await browser.evaluate(check) });
     }

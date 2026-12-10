@@ -8,8 +8,8 @@ import { wardEntranceDisplayMounts } from '../ward/displays/entrances.js';
 import { NURSE_STATIONS } from '../nursing-stations/layouts.js';
 import { roomPlaqueException } from './room-plaque-layouts.js';
 
-// Consulting rooms retain their existing two-sided triangular blades.
-export const isConsultingRoom = room => ['clinic', 'dental'].includes(room?.kind);
+// Public-facing consultation and diagnostic departments share triangular blades.
+export const isOutpatientDepartment = room => ['clinic', 'dental', 'ecg', 'ultrasound', 'ct', 'dr', 'lab'].includes(room?.kind);
 
 export function roomPlaqueMounts(group, floor) {
   const audit = group.userData.roomPlaqueAudit = [];
@@ -32,12 +32,13 @@ export function roomPlaqueMounts(group, floor) {
     occupied.push({ x, z, width: width + .18 });
   }
 
-  function mount(edge, outward, title, { icons = [], sliding } = {}) {
+  function mount(edge, outward, title, { icons = [], sliding, headerOnly } = {}) {
     const reviewed = roomPlaqueException(floor, edge);
     const record = { title, at: [edge.x, edge.z], outward, status: 'exception' };
     audit.push(record);
     if (reviewed?.guide) { Object.assign(record, { reason: reviewed.reason, existingGuide: reviewed.guide }); return null; }
-    if (reviewed?.keepHeader) { record.reason = reviewed.reason; return null; }
+    if (headerOnly) { record.reason = '病房门侧已有护理信息屏，房间名称统一使用门上窄横牌'; return null; }
+    if (reviewed?.header) { record.reason = reviewed.reason; return null; }
     const nx = -edge.dz * outward, nz = edge.dx * outward;
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
     const y = ROOM_WALL_PLAQUE.center;

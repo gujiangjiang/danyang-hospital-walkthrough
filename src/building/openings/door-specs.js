@@ -16,7 +16,8 @@ export function doorLeafHeight(item, width) {
 
 export function doorRoom(floor, item, edge) {
   // Internal M1023 glass partitions, including 318's storage alcove, have
-  // no plaque. The separate WC door retains its own room sign.
+  // no plaque. Private WC doors retain their room association for solid leaves;
+  // their interior room-name plaques are omitted by the entrance signage rules.
   if (item.wardAntePartition || item.wardBathroomAnte) return { room: null, outward: 1 };
   // 建筑14 W2两侧原门及建筑16抢救室M5属于内部卫浴，不参与公共门牌分配。
   const internal = privateRestrooms.find(room => room.floor === floor.id && room.noDoorSign

@@ -11,6 +11,8 @@ import { emergencyExitSign } from '../../models/signage/emergency-exit-sign.js';
 import { EMERGENCY_SIGN_SIZE } from '../../models/signage/emergency-sign-dimensions.js';
 import { emergencyRouteMounts } from './emergency-route-mounts.js';
 import { roomPlaqueMounts } from './room-plaque-mounts.js';
+import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
+import { departmentMountLayout } from './room-plaque-layouts.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -259,18 +261,41 @@ export function wayfinding(group, floor, decks) {
       }
       const exception = group.userData.roomPlaqueAudit.at(-1);
       if (exception.existingGuide) return null;
-      const fallback = this.header(edge, y, outward, width, height, title, sub, options);
-      if (fallback) fallback.userData.roomPlaqueException = exception;
-      return fallback;
+      const headerHeight = .18;
+      const size = Math.max(.60, Math.min(width, edge.length - .06, 1.16));
+      const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
+      const nx = -edge.dz * outward, nz = edge.dx * outward;
+      // A fixed transom uses two short tabs anchored to its crossbar. Never
+      // attach to the moving leaf or pretend glazing is a solid wall backing.
+      const frame = options.frameHeight;
+      const center = Math.min(Math.max(y, frame ? frame + headerHeight / 2 + .055 : 0), floor.ceiling - .15);
+      const face = (options.frameDepth || edge.depth || .18) / 2;
+      const gap = .006;
+      const header = roomHeaderPlaque(title, { width: size, height: headerHeight, icons: options.icons });
+      header.position.set(edge.x + nx * (face + gap), center, edge.z + nz * (face + gap));
+      header.rotation.y = yaw;
+      const bottom = frame ? frame + .010 - center : -.035;
+      for (const side of [-1, 1]) block(header, MAT.steel, side * size * .34, (bottom + .035) / 2,
+        -gap / 2, .025, .035 - bottom, gap + .004);
+      Object.assign(header.userData.roomHeaderPlaque, { at: [edge.x, edge.z], outward,
+        mount: frame ? 'fixed-transom' : 'door-lintel', frameHeight: frame, reason: exception.reason });
+      Object.assign(exception, { status: 'header', position: header.position.toArray(), width: size,
+        mount: header.userData.roomHeaderPlaque.mount });
+      group.add(header);
+      return header;
     },
-    department(edge, outward, name, sliding, consulting = true) {
+    omitRoomName(edge, title, reason) {
+      (group.userData.roomPlaqueOmissions ??= []).push({ at: [edge.x, edge.z], title, reason });
+    },
+    department(edge, outward, name, sliding) {
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
       const nx = -edge.dz * outward, nz = edge.dx * outward;
       const size = sliding ? medicalDoorDimensions(edge.length, 0, sliding) : null;
       const parkingEnd = size ? size.travel + size.overlap : 0;
+      const layout = departmentMountLayout(floor, edge);
       for (const side of sliding ? [-sliding.direction, sliding.direction] : [1, -1]) {
         const parking = sliding && side === sliding.direction ? parkingEnd : 0;
-        for (const extra of [.40, .72, 1.04].map(gap => gap + parking)) {
+        for (const extra of (layout?.jambGaps || [.40, .72, 1.04]).map(gap => gap + parking)) {
           const along = side * (edge.length / 2 + extra);
           const x = edge.x + edge.dx * along + nx * .15;
           const z = edge.z + edge.dz * along + nz * .15;
@@ -280,18 +305,17 @@ export function wayfinding(group, floor, decks) {
           if (Math.abs(tangent) < edge.length / 2 + .34) continue;
           if (sliding && tangent * sliding.direction > 0
             && tangent * sliding.direction < edge.length / 2 + parkingEnd + .34) continue;
-          // Keep the lower edge at the original height above the queue screen.
-          const bottom = Math.min(2.21, floor.ceiling - .90);
-          const blade = consulting ? mountRoomSideSign(p, bottom + ROOM_SIDE_SIGN.height / 2, name) : null;
-          if (consulting && !blade) continue;
-          if (blade) {
-            blade.name = `${name} · 双面侧向科室牌`;
-            blade.userData.departmentBlade = name;
-          }
+          const screenY = Math.min(1.50, floor.ceiling - .15 - ROOM_SIDE_SIGN.height - .12 - 1.09 / 2);
+          const bottom = screenY + 1.09 / 2 + .12;
+          const blade = mountRoomSideSign(p, bottom + ROOM_SIDE_SIGN.height / 2, name);
+          if (!blade) continue;
+          blade.name = `${name} · 双面侧向科室牌`;
+          blade.userData.departmentBlade = name;
+          blade.userData.departmentEntrance = { at: [edge.x, edge.z], outward };
           reserve(p.x, p.z, p.yaw, .64);
           const screen = queueDisplay(name);
           screen.userData.queueDisplay = { department: name, width: .62, height: 1.09 };
-          screen.position.set(p.x, 1.44, p.z);
+          screen.position.set(p.x, screenY, p.z);
           screen.rotation.y = p.yaw;
           group.add(screen);
           roomPlaques ??= roomPlaqueMounts(group, floor);

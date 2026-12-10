@@ -9,6 +9,7 @@ import { officeChair } from '../../../models/furniture/seating/office-chair.js';
 import { placePhone, placePrinter } from '../../../scene/placement/office-devices.js';
 import { TURN } from '../../../scene/spatial/headings.js';
 import { onObject } from '../../../scene/placement/mount-object.js';
+import { roomHeaderPlaque } from '../../../models/signage/room-wall-plaque.js';
 
 export function buildCashierWindow(group, floor, window, collision) {
   const edge = span(window.a, window.b);
@@ -27,8 +28,10 @@ export function buildCashierWindow(group, floor, window, collision) {
   block(g, MAT.wall, 0, (head + floor.ceiling + .09) / 2, 0, width, floor.ceiling + .09 - head, depth);
   block(g, finish.frame, 0, head - .018, 0, width, .036, .095);
   block(g, finish.frame, 0, 1.51, 0, .072, head - .72, .105);
-  sign(g, 0, head + .29, wallFace + .029, 0, width - .14, .34, '挂号收费', 'REGISTRATION / CASHIER',
-    { theme: 'clinical' });
+  const plaque = roomHeaderPlaque('挂号收费', { width: 1.40, height: .22 });
+  plaque.position.set(0, head + .22, wallFace + .002);
+  plaque.userData.serviceWindowPlaque = 'cashier';
+  g.add(plaque);
 
   for (const [side, sill, title] of [[-1, .77, '无障碍低位窗口'], [1, .96, '挂号 · 收费']]) {
     const x = side * bay / 2;

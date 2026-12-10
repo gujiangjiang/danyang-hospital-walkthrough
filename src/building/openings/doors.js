@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
 import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitives.js';
-import { boundaryDistanceSq, rectangle, span } from '../../scene/spatial/polygons.js';
+import { boundaryDistanceSq, inPolygon, rectangle, span } from '../../scene/spatial/polygons.js';
 import { STOREY } from '../../data/floor-levels.js';
 import { surgicalDoorSign } from '../../spaces/wayfinding/surgical-door-signs.js';
 import { DOOR_FRAME_FACE, doorDesign, doorLeafHeight, doorRoom, suiteRoomEntrance } from './door-specs.js';
@@ -21,13 +21,15 @@ import { buildDoorLeaves } from '../../models/doors/door-leaves.js';
 import { cladOpening, openingFootprint } from './opening-returns.js';
 import { skinTop } from '../structure/level-height.js';
 import { enclosureFaces, drawSides } from '../structure/wall-faces.js';
-import { isConsultingRoom } from '../../spaces/wayfinding/room-plaque-mounts.js';
+import { isOutpatientDepartment } from '../../spaces/wayfinding/room-plaque-mounts.js';
 
 export function* doors(group, moving, floor, collision, signs, recesses, incremental) {
   const live = [], controls = [];
   const facade = floor.facade ?? [floor.slab[0][0], floor.court];
   const assigned = new Set();
   const departments = new Set();
+  const sanitary = floor.districts.filter(room => room.poly && (room.kind === 'wc' || room.wardBathroom
+    || room.wardBathroomAnte || room.restroomAnte || room.kind === 'wash' && /卫生|淋浴|盥洗/.test(room.name)));
   const jambs = new Set();
   if (floor.id === 1) {
     const lobby = { ...span([39.751, 29.936], [44.251, 29.936]), depth: .241 };
@@ -174,23 +176,28 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
 
     const leaves = buildDoorLeaves(node, item, design, { depth, frame, high, jambFace, medicalSize, outward, side, sliding, width });
 
-    let departmentEntrance = false;
-    if (nearest && ['clinic', 'ecg', 'dental', 'ultrasound', 'ct', 'dr', 'lab'].includes(nearest.kind)
+    if (isOutpatientDepartment(nearest)
       && !departments.has(nearest) && !item.glazed && item.type !== 'entrance') {
-      if (signs.department(edge, outward, nearest.name, item.medicalSlide, isConsultingRoom(nearest))) {
-        departments.add(nearest); departmentEntrance = true;
+      if (signs.department(edge, outward, nearest.name, item.medicalSlide)) {
+        departments.add(nearest);
       }
     }
 
-    if (restroom) {
+    const innerRestroom = restroom?.innerEntries?.some(([x, z]) => Math.hypot(edge.x - x, edge.z - z) < .035);
+    const audience = (depth / 2 + .30) * outward;
+    const insideBathroom = sanitary.some(room => inPolygon(room.poly, edge.x - edge.dz * audience, edge.z + edge.dx * audience));
+    if (innerRestroom || nearest && (nearest.kind === 'wc' && !restroom || nearest.wardBathroom || nearest.privateRestroom
+      || nearest.kind === 'ward' && !wardEntrance || insideBathroom)) {
+      signs.omitRoomName(edge, roomTitle, '内部厕门、卫浴来向或病房内部次门不设置房间名称牌');
+    }
+    if (restroom && !innerRestroom) {
       const title = restroom.name;
       const plate = signs.roomName(edge, high + .20, outward, Math.min(width - .02, 1.16), .25,
         title, '', { kind: 'room', theme: 'clinical', icons: restroom.icons });
       if (plate) plate.name = `${restroom.id} · ${title}`;
     }
     if (doorSign) {
-      // Keep the original header height as the fallback if neither door-side
-      // masonry nor an adjacent wall return can carry a room plaque.
+      // A matching narrow plaque above the door handles short piers and glass.
       const plate = signs.roomName(edge, high + (item.medicalSlide ? .47 : .20), outward,
         Math.min(width - .075, 1.07), .205, doorSign.title, '', { kind: 'room', theme: 'clinical', sliding: item.medicalSlide });
       if (!plate) throw new Error(`手术区门牌无可用净空：${doorSign.title}`);
@@ -205,17 +212,20 @@ export function* doors(group, moving, floor, collision, signs, recesses, increme
       plate.userData.wardSupportSign = { at: [edge.x, edge.z], outward, title: room.name };
       assigned.add(room);
     }
-    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && !nearest.noDoorSign && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
-      && (!['or', 'dsa', 'shielded'].includes(design.kind) || departmentEntrance && ['ct', 'dr'].includes(nearest.kind))
+    if (!doorSign && !restroom && !lavageDoor?.internal && nearest && !nearest.noDoorSign
+      && !isOutpatientDepartment(nearest) && nearest.kind !== 'wc' && !nearest.wardBathroom && !nearest.privateRestroom
+      && !insideBathroom && (nearest.kind !== 'ward' || wardEntrance)
+      && item.type !== 'auto' && item.type !== 'entrance' && !design.lettering
+      && !['or', 'dsa', 'shielded'].includes(design.kind)
       && (primaryEntrance || wardEntrance || lavageEntrance || suiteEntrance || !assigned.has(nearest))) {
-      const name = primaryEntrance ? '抢救室' : nearest.name === 'CT' || nearest.name === 'DR' ? `${nearest.name} 检查室` : roomTitle;
+      const name = primaryEntrance ? '抢救室' : roomTitle;
       const size = lavageEntrance ? .92 : suiteEntrance ? Math.min(width + .30, 1.40) : Math.min(width - .075, 1.07);
       // The three infusion rooms have glass transoms. Fasten their room
       // plates to the fixed crossbar rather than floating in front of glass.
       const infusionEntry = floor.id === 2 && ['治疗室', '大型输液库', '注射室'].includes(item.room);
-      const plate = (isConsultingRoom(nearest) ? signs.header.bind(signs) : signs.roomName.bind(signs))(
-        edge, high + (infusionEntry ? jambFace / 2 : .20), outward, size, .205, name, '',
-        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical', sliding: item.medicalSlide });
+      const plate = signs.roomName(edge, high + .20, outward, size, .205, name, '',
+        { kind: 'room', theme: nearest.kind === 'resus' ? 'emergency' : 'clinical', sliding: item.medicalSlide,
+          headerOnly: wardEntrance, ...((infusionEntry || glazedOpening) && { frameHeight: high, frameDepth: liningDepth + .011 }) });
       if (plate) {
         if (wardEntrance) {
           plate.name = `${name} · 病房入口门牌`;

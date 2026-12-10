@@ -7,6 +7,8 @@ import { rectangle, span } from '../../scene/spatial/polygons.js';
 import { computer } from '../../models/equipment/office/computer.js';
 import { desk } from '../../models/furniture/desks/office-desk.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
+import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
+import { roomSideSign } from '../../models/signage/room-side-sign.js';
 
 const TURN = Math.PI / 2;
 const COUNTER = .86;
@@ -44,16 +46,19 @@ export function buildPharmacyWindow(group, floor, window, collision) {
   }
   for (const y of [GLASS_BOTTOM, HEAD]) block(g, finish.frame, 0, y, 0, width, .03, .065);
   block(g, finish.frame, 0, (GLASS_BOTTOM + HEAD) / 2, 0, .028, HEAD - GLASS_BOTTOM, .062);
-  sign(g, 0, 2.56, depth / 2 + .035, 0, width - .06, .35,
-    '急诊药房 · 取药窗口', 'EMERGENCY PHARMACY', { theme: 'clinical' });
+  const plaque = roomHeaderPlaque('急诊药房 · 取药窗口', { width: 1.56, height: .18 });
+  plaque.position.set(0, 2.43, depth / 2 + .002);
+  plaque.userData.serviceWindowPlaque = 'pharmacy';
+  g.add(plaque);
   sign(g, 0, 1.96, .044, 0, width - .18, .21,
     '请核对姓名 · 凭取药凭证领药', '', { kind: 'room', theme: 'clinical' });
   sign(g, 0, .50, depth / 2 + .03, 0, width - .16, .25,
     '取 药', 'PRESCRIPTION COLLECTION', { theme: 'clinical' });
-  const blade = sign(g, width / 2 - .18, 2.63, .34, -TURN, .30, .72,
-    '取药', '', { kind: 'vertical', theme: 'clinical', back: { title: '取药', sub: '' } });
-  blade.name = '急诊药房 · 双面取药竖牌';
-  for (const y of [-.24, .24]) block(blade, MAT.steel, -.18, y, 0, .36, .022, .022);
+  const blade = roomSideSign('取药');
+  blade.position.set(0, 2.85, depth / 2);
+  blade.name = '急诊药房 · 三角取药指示牌';
+  blade.userData.pharmacyBlade = true;
+  g.add(blade);
   collision.add([rectangle(edge.x + .05, edge.z, width, .28, TURN)]);
 
   for (const [i, [left, north, right, south]] of window.worktops.entries()) {

@@ -183,6 +183,8 @@ export async function checkWardScreens(h) {
         const door = world.doors.find(o => Math.hypot(o.x - d.door[0], o.z - d.door[1]) < .02);
         assert(signs.length === 1 && signs[0].userData.sign.title === d.title
           && door?.label.startsWith(d.title + ' · '), '门牌、开门提示与门屏房号不一致：' + d.room);
+        assert(signs[0].userData.roomHeaderPlaque && signs[0].position.y > 2.3,
+          '病房应在门上方使用窄横牌，门侧保留护理屏：' + d.room);
         result.roomSigns++;
         result.wardRooms++; result.displayedWardBeds += d.numbers.length;
       }

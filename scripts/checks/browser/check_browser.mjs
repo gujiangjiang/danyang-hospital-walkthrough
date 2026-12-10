@@ -666,14 +666,11 @@ try {
       });
       for(const screen of screens){
         const blade=blades.get(screen.userData.queueDisplay.department);
+        assert(blade,'Missing triangular department sign above '+screen.userData.queueDisplay.department+' queue display');
         if(blade){
           const verticalGap=blade.position.y-blade.userData.sign.height/2
             -(screen.position.y+screen.userData.queueDisplay.height/2);
           assert(verticalGap>=.10,'Department plaque must clear the queue display by at least 100 mm: '+screen.userData.queueDisplay.department);
-        }else{
-          const name=screen.userData.queueDisplay.department;
-          const plaques=[];b.group.traverse(o=>{if(o.userData.roomWallPlaque&&o.userData.sign.title.startsWith(name))plaques.push(o)});
-          assert(plaques.length===1,'Missing wall plaque beside '+name+' queue display');
         }
         departmentDisplays++;
       }
@@ -897,7 +894,7 @@ try {
         arrowPolygons.push({name:o.name,polygon:rectangle((box.min.x+box.max.x)/2,(box.min.z+box.max.z)/2,box.max.x-box.min.x,box.max.z-box.min.z)});
       }
     });
-    assert(signNames.includes('急诊药房 · 双面取药竖牌')&&signNames.includes('急诊药房 · 取药'),'Missing pharmacy corridor signs');
+    assert(signNames.includes('急诊药房 · 三角取药指示牌')&&signNames.includes('急诊药房 · 取药'),'Missing pharmacy corridor signs');
     const waiting=ground.group.children.find(c=>c.userData.pharmacyWaiting)?.userData.pharmacyWaiting;
     assert(waiting,'Missing pharmacy waiting line');
     for(const key of ['line','label','collection','turn']){

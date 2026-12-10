@@ -1,83 +1,125 @@
 {
-  "variants": [
+  "version": "1.45.0",
+  "scope": "诊室与医技三角牌、双层竖牌及窄横牌、窗口导视、内部卫浴不设门牌",
+  "dimensions": {
+    "portrait": [
+      0.3,
+      0.48,
+      0.022
+    ],
+    "compact": [
+      0.24,
+      0.384,
+      0.022
+    ],
+    "doorHeaderHeight": 0.18,
+    "departmentBlade": [
+      0.2,
+      0.52,
+      0.17
+    ],
+    "queueDisplay": [
+      0.62,
+      1.09
+    ],
+    "queueCenter": 1.5,
+    "bladeScreenGap": 0.12
+  },
+  "scenarios": [
     {
       "mobile": false,
       "streaming": false,
-      "plaques": 177,
-      "compact": 7,
-      "supported": 177,
-      "readable": 177,
-      "doorStates": 531,
+      "plaques": 127,
+      "headers": 29,
+      "wardHeaders": 18,
+      "serviceWindows": 2,
+      "compact": 4,
+      "supported": 156,
+      "readable": 156,
+      "solidLayers": 312,
+      "doorStates": 468,
       "issues": [],
       "restrooms": {
         "entries": 17,
-        "headers": 17,
+        "headers": 11,
         "badges": 0,
-        "readableFaces": 17,
+        "readableFaces": 11,
         "womenPublicEntries": 2,
         "outerVisionWindows": 11,
-        "solidInnerDoors": 6
+        "solidInnerDoors": 6,
+        "unsignedInnerDoors": 6
       },
-      "requests": 189,
-      "exceptions": 12,
-      "triangles": 8
+      "requests": 155,
+      "triangles": 13,
+      "omissions": 38,
+      "restrictedEntries": 9
     },
     {
       "mobile": false,
       "streaming": true,
-      "plaques": 177,
-      "compact": 7,
-      "supported": 177,
-      "readable": 177,
-      "doorStates": 531,
+      "plaques": 127,
+      "headers": 29,
+      "wardHeaders": 18,
+      "serviceWindows": 2,
+      "compact": 4,
+      "supported": 156,
+      "readable": 156,
+      "solidLayers": 312,
+      "doorStates": 468,
       "issues": [],
-      "requests": 189,
-      "exceptions": 12,
-      "triangles": 8
+      "requests": 155,
+      "triangles": 13,
+      "omissions": 38,
+      "restrictedEntries": 9
     },
     {
       "mobile": true,
       "streaming": false,
-      "plaques": 177,
-      "compact": 7,
-      "supported": 177,
-      "readable": 177,
-      "doorStates": 531,
+      "plaques": 127,
+      "headers": 29,
+      "wardHeaders": 18,
+      "serviceWindows": 2,
+      "compact": 4,
+      "supported": 156,
+      "readable": 156,
+      "solidLayers": 312,
+      "doorStates": 468,
       "issues": [],
       "restrooms": {
         "entries": 17,
-        "headers": 17,
+        "headers": 11,
         "badges": 0,
-        "readableFaces": 17,
+        "readableFaces": 11,
         "womenPublicEntries": 2,
         "outerVisionWindows": 11,
-        "solidInnerDoors": 6
+        "solidInnerDoors": 6,
+        "unsignedInnerDoors": 6
       },
-      "requests": 189,
-      "exceptions": 12,
-      "triangles": 8
+      "requests": 155,
+      "triangles": 13,
+      "omissions": 38,
+      "restrictedEntries": 9
     },
     {
       "mobile": true,
       "streaming": true,
-      "plaques": 177,
-      "compact": 7,
-      "supported": 177,
-      "readable": 177,
-      "doorStates": 531,
+      "plaques": 127,
+      "headers": 29,
+      "wardHeaders": 18,
+      "serviceWindows": 2,
+      "compact": 4,
+      "supported": 156,
+      "readable": 156,
+      "solidLayers": 312,
+      "doorStates": 468,
       "issues": [],
-      "requests": 189,
-      "exceptions": 12,
-      "triangles": 8
+      "requests": 155,
+      "triangles": 13,
+      "omissions": 38,
+      "restrictedEntries": 9
     }
   ],
-  "triangleChecks": {
-    "variants": 4,
-    "signsPerVariant": 8,
-    "doorStatesPerVariant": 24,
-    "readableFacesPerVariant": 48
-  },
-  "positions": [
+  "installations": [
     {
       "floor": 1,
       "title": "电井",
@@ -204,46 +246,21 @@
     },
     {
       "floor": 1,
-      "title": "超声科",
-      "at": [
-        14.059000000000001,
-        8.1
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        15.158000000000001,
-        1.65,
-        8.01
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 1,
       "title": "库房",
       "at": [
         28.503,
         17.299
       ],
       "outward": 1,
-      "status": "exception",
-      "reason": "库房门侧转角位于抢救区护士站工作台内侧，门牌来向被工作台占用。"
-    },
-    {
-      "floor": 1,
-      "title": "心电图室",
-      "at": [
-        6.001,
-        12.8855
-      ],
-      "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "库房门侧转角位于抢救区护士站工作台内侧，门牌来向被工作台占用。",
       "position": [
-        6.09,
-        1.65,
-        11.962
+        28.503,
+        2.4200000000000004,
+        17.201999999999998
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 1,
@@ -439,22 +456,6 @@
     },
     {
       "floor": 1,
-      "title": "女卫生间",
-      "at": [
-        39.3485,
-        3.101
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        40.078,
-        1.65,
-        3.192
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 1,
       "title": "男卫生间",
       "at": [
         43.8065,
@@ -482,22 +483,6 @@
         41.286,
         1.65,
         5.79
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 1,
-      "title": "男卫生间",
-      "at": [
-        44.2335,
-        3.101
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        45.083,
-        1.65,
-        3.192
       ],
       "scale": 1
     },
@@ -557,8 +542,15 @@
         21.7845
       ],
       "outward": 1,
-      "status": "exception",
-      "reason": "胸痛卒中科值班室入口紧邻外窗和转角，诊室内侧没有足够的连续安装墙面。"
+      "status": "header",
+      "reason": "胸痛卒中科值班室入口紧邻外窗和转角，诊室内侧没有足够的连续安装墙面。",
+      "position": [
+        1.4675,
+        2.5,
+        21.7845
+      ],
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
     },
     {
       "floor": 1,
@@ -584,8 +576,15 @@
         13.7925
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "心电科值班室入口邻接外窗和短墙垛，最小牌体与门框无法同时留足边距。"
+      "status": "header",
+      "reason": "心电科值班室入口邻接外窗和短墙垛，最小牌体与门框无法同时留足边距。",
+      "position": [
+        1.4675,
+        2.5,
+        13.7925
+      ],
+      "width": 0.9240000000000006,
+      "mount": "fixed-transom"
     },
     {
       "floor": 1,
@@ -595,13 +594,15 @@
         11.2095
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "妇产科值班室的玻璃门开启时贴近转角墙，竖牌会被门扇遮挡，改为固定横梁上的窄横牌。",
       "position": [
-        1.6360000000000001,
-        1.65,
-        11.808
+        1.4675,
+        2.5,
+        11.2095
       ],
-      "scale": 1
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
     },
     {
       "floor": 1,
@@ -691,40 +692,15 @@
         3.302
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "急诊摆药后勤门邻接玻璃窗及外墙转角，可用门垛不足。"
-    },
-    {
-      "floor": 1,
-      "title": "CT 检查室",
-      "at": [
-        22.0495,
-        5.689
-      ],
-      "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "急诊摆药后勤门邻接玻璃窗及外墙转角，可用门垛不足。",
       "position": [
-        21.067999999999998,
-        1.65,
-        5.79
+        1.0855,
+        2.5,
+        3.1755
       ],
-      "scale": 1
-    },
-    {
-      "floor": 1,
-      "title": "DR 检查室",
-      "at": [
-        33.2695,
-        5.689
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        31.378,
-        1.65,
-        5.79
-      ],
-      "scale": 0.8
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 1,
@@ -1176,54 +1152,6 @@
     },
     {
       "floor": 2,
-      "title": "男卫生间",
-      "at": [
-        2.1,
-        7.391500000000001
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        2.19,
-        1.65,
-        8.121
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 2,
-      "title": "女卫生间",
-      "at": [
-        2.1,
-        13.6165
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        2.19,
-        1.65,
-        12.885
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 2,
-      "title": "洁具",
-      "at": [
-        2.83,
-        9.201
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        3.5620000000000003,
-        1.65,
-        9.108
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 2,
       "title": "控制室",
       "at": [
         9.709,
@@ -1294,8 +1222,15 @@
         19.4735
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "输液治疗室入口两侧为护士站护理大屏及玻璃隔断，墙牌会与现有设施重叠。"
+      "status": "header",
+      "reason": "输液治疗室入口两侧为护士站护理大屏及玻璃隔断，墙牌会与现有设施重叠。",
+      "position": [
+        18.5915,
+        2.4200000000000004,
+        19.4735
+      ],
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
     },
     {
       "floor": 2,
@@ -1385,8 +1320,15 @@
         22.2145
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "大型输液库入口邻接护士站大屏、固定玻璃及门框，缺少可独立安装的实墙段。"
+      "status": "header",
+      "reason": "大型输液库入口邻接护士站大屏、固定玻璃及门框，缺少可独立安装的实墙段。",
+      "position": [
+        18.6004,
+        2.5,
+        22.2145
+      ],
+      "width": 0.9280000000000002,
+      "mount": "fixed-transom"
     },
     {
       "floor": 2,
@@ -1428,8 +1370,15 @@
         19.9495
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "儿科值班室门位于外墙窗带与房间转角处，门侧没有合适的完整实墙。"
+      "status": "header",
+      "reason": "儿科值班室门位于外墙窗带与房间转角处，门侧没有合适的完整实墙。",
+      "position": [
+        0.1425,
+        2.5,
+        19.9495
+      ],
+      "width": 0.9280000000000002,
+      "mount": "fixed-transom"
     },
     {
       "floor": 2,
@@ -1460,22 +1409,6 @@
         6.09,
         1.65,
         9.239
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 2,
-      "title": "急诊检验",
-      "at": [
-        46.9985,
-        5.499
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        45.87,
-        1.65,
-        5.792
       ],
       "scale": 1
     },
@@ -1727,8 +1660,15 @@
         10.501
       ],
       "outward": -1,
-      "status": "exception",
-      "reason": "309房入口来向紧邻308房床位和围帘，墙牌会进入床旁区域并被围帘遮挡。"
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
+      "position": [
+        63.087,
+        2.4200000000000004,
+        10.404
+      ],
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1834,13 +1774,15 @@
         16.8
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        47.368,
-        1.65,
-        16.709
+        46.518,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 0.8
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1850,13 +1792,15 @@
         16.8
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        43.181,
-        1.65,
-        16.71
+        44.680499999999995,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1866,13 +1810,15 @@
         16.8
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        40.821,
-        1.65,
-        16.71
+        39.319,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1882,13 +1828,15 @@
         16.8
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        34.977,
-        1.65,
-        16.71
+        33.879,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1898,13 +1846,15 @@
         16.8
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        28.581,
-        1.65,
-        16.71
+        27.5995,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1914,13 +1864,15 @@
         16.8
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        35.988,
-        1.65,
-        16.71
+        37.488,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1930,13 +1882,15 @@
         16.8
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        50.376999999999995,
-        1.65,
-        16.71
+        51.876999999999995,
+        2.4200000000000004,
+        16.703
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1946,13 +1900,15 @@
         15.801
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        52.709,
-        1.65,
-        14.921
+        52.703,
+        2.4200000000000004,
+        15.801
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1962,13 +1918,15 @@
         5.7
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        52.89,
-        1.65,
-        5.792
+        51.876999999999995,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1978,13 +1936,15 @@
         5.7
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        45.704,
-        1.65,
-        5.792
+        46.704,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -1994,13 +1954,15 @@
         5.7
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        45.344,
-        1.65,
-        5.792
+        44.494,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 0.8
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2010,13 +1972,15 @@
         5.7
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        27.374,
-        1.65,
-        5.792
+        26.494,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2026,13 +1990,15 @@
         5.7
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        30.972,
-        1.65,
-        5.791
+        30.0925,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2122,13 +2088,15 @@
         5.7
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        20.457,
-        1.65,
-        5.792
+        21.4525,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2138,13 +2106,15 @@
         5.7
       ],
       "outward": -1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        17.849,
-        1.65,
-        5.79
+        19.344,
+        2.4200000000000004,
+        5.797000000000001
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2388,22 +2358,6 @@
     },
     {
       "floor": 3,
-      "title": "男卫生间",
-      "at": [
-        2.1,
-        7.391500000000001
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        2.19,
-        1.65,
-        8.121
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
       "title": "库房",
       "at": [
         10.9195,
@@ -2415,22 +2369,6 @@
         10.187999999999999,
         1.65,
         32.791
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "女卫生间",
-      "at": [
-        2.1,
-        13.6165
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        2.19,
-        1.65,
-        12.885
       ],
       "scale": 1
     },
@@ -2495,22 +2433,6 @@
         11.91,
         1.65,
         36.882000000000005
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "洁具",
-      "at": [
-        2.83,
-        9.201
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        3.5620000000000003,
-        1.65,
-        9.108
       ],
       "scale": 1
     },
@@ -2596,113 +2518,6 @@
     },
     {
       "floor": 3,
-      "title": "308房",
-      "at": [
-        59.400000000000006,
-        8.1
-      ],
-      "outward": -1,
-      "status": "exception",
-      "reason": "308房卫浴内侧次门旁是淋浴区，墙牌与花洒冲突；病房公共入口另设新墙牌。"
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        61.798,
-        9.36
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        61.849,
-        1.65,
-        8.658999999999999
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        57.539500000000004,
-        9.8
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        56.958000000000006,
-        1.65,
-        9.852
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        18.379,
-        0.11000000000000001
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        18.428,
-        1.65,
-        -0.471
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        22.42,
-        0.11000000000000001
-      ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        22.368,
-        1.65,
-        0.6910000000000001
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        25.578,
-        0.11000000000000001
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        25.629,
-        1.65,
-        -0.471
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
-      "title": "卫生间",
-      "at": [
-        29.178,
-        0.11000000000000001
-      ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        29.227,
-        1.65,
-        -0.471
-      ],
-      "scale": 1
-    },
-    {
-      "floor": 3,
       "title": "管道井",
       "at": [
         46.683,
@@ -2725,8 +2540,15 @@
         39.601
       ],
       "outward": 1,
-      "status": "exception",
-      "reason": "EICU办公室门旁为连续玻璃及短门垛，无法承托最小尺寸墙牌。"
+      "status": "header",
+      "reason": "EICU办公室门旁为连续玻璃及短门垛，无法承托最小尺寸墙牌。",
+      "position": [
+        15.1005,
+        2.5,
+        39.72765
+      ],
+      "width": 0.9239999999999988,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2752,13 +2574,15 @@
         6.6850000000000005
       ],
       "outward": 1,
-      "status": "wall",
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
       "position": [
-        56.307,
-        1.65,
-        5.799
+        56.301,
+        2.4200000000000004,
+        6.6850000000000005
       ],
-      "scale": 1
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2768,8 +2592,15 @@
         10.59
       ],
       "outward": 1,
-      "status": "exception",
-      "reason": "310房入口门侧已有护理信息屏，余下墙段的来向被转角及门扇遮住。"
+      "status": "header",
+      "reason": "病房门侧已有护理信息屏，房间名称统一使用门上窄横牌",
+      "position": [
+        56.301,
+        2.4200000000000004,
+        10.59
+      ],
+      "width": 1.07,
+      "mount": "door-lintel"
     },
     {
       "floor": 3,
@@ -2818,239 +2649,665 @@
         5.286
       ],
       "scale": 1
+    }
+  ],
+  "restrictedEntries": [
+    {
+      "floor": 1,
+      "title": "库房",
+      "at": [
+        28.503,
+        17.299
+      ],
+      "outward": 1,
+      "status": "header",
+      "reason": "库房门侧转角位于抢救区护士站工作台内侧，门牌来向被工作台占用。",
+      "position": [
+        28.503,
+        2.4200000000000004,
+        17.201999999999998
+      ],
+      "width": 1.07,
+      "mount": "door-lintel"
+    },
+    {
+      "floor": 1,
+      "title": "胸痛卒中科值班室",
+      "at": [
+        1.405,
+        21.7845
+      ],
+      "outward": 1,
+      "status": "header",
+      "reason": "胸痛卒中科值班室入口紧邻外窗和转角，诊室内侧没有足够的连续安装墙面。",
+      "position": [
+        1.4675,
+        2.5,
+        21.7845
+      ],
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
+    },
+    {
+      "floor": 1,
+      "title": "心电科值班室",
+      "at": [
+        1.405,
+        13.7925
+      ],
+      "outward": -1,
+      "status": "header",
+      "reason": "心电科值班室入口邻接外窗和短墙垛，最小牌体与门框无法同时留足边距。",
+      "position": [
+        1.4675,
+        2.5,
+        13.7925
+      ],
+      "width": 0.9240000000000006,
+      "mount": "fixed-transom"
+    },
+    {
+      "floor": 1,
+      "title": "妇产科值班室",
+      "at": [
+        1.405,
+        11.2095
+      ],
+      "outward": 1,
+      "status": "header",
+      "reason": "妇产科值班室的玻璃门开启时贴近转角墙，竖牌会被门扇遮挡，改为固定横梁上的窄横牌。",
+      "position": [
+        1.4675,
+        2.5,
+        11.2095
+      ],
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
+    },
+    {
+      "floor": 1,
+      "title": "急诊摆药",
+      "at": [
+        1.0855,
+        3.302
+      ],
+      "outward": -1,
+      "status": "header",
+      "reason": "急诊摆药后勤门邻接玻璃窗及外墙转角，可用门垛不足。",
+      "position": [
+        1.0855,
+        2.5,
+        3.1755
+      ],
+      "width": 1.07,
+      "mount": "door-lintel"
+    },
+    {
+      "floor": 2,
+      "title": "治疗室",
+      "at": [
+        18.489,
+        19.4735
+      ],
+      "outward": -1,
+      "status": "header",
+      "reason": "输液治疗室入口两侧为护士站护理大屏及玻璃隔断，墙牌会与现有设施重叠。",
+      "position": [
+        18.5915,
+        2.4200000000000004,
+        19.4735
+      ],
+      "width": 0.9239999999999988,
+      "mount": "fixed-transom"
+    },
+    {
+      "floor": 2,
+      "title": "大型输液库",
+      "at": [
+        18.5,
+        22.2145
+      ],
+      "outward": -1,
+      "status": "header",
+      "reason": "大型输液库入口邻接护士站大屏、固定玻璃及门框，缺少可独立安装的实墙段。",
+      "position": [
+        18.6004,
+        2.5,
+        22.2145
+      ],
+      "width": 0.9280000000000002,
+      "mount": "fixed-transom"
+    },
+    {
+      "floor": 2,
+      "title": "儿科值班室",
+      "at": [
+        0.08,
+        19.9495
+      ],
+      "outward": -1,
+      "status": "header",
+      "reason": "儿科值班室门位于外墙窗带与房间转角处，门侧没有合适的完整实墙。",
+      "position": [
+        0.1425,
+        2.5,
+        19.9495
+      ],
+      "width": 0.9280000000000002,
+      "mount": "fixed-transom"
     },
     {
       "floor": 3,
+      "title": "EICU办公室",
+      "at": [
+        15.1005,
+        39.601
+      ],
+      "outward": 1,
+      "status": "header",
+      "reason": "EICU办公室门旁为连续玻璃及短门垛，无法承托最小尺寸墙牌。",
+      "position": [
+        15.1005,
+        2.5,
+        39.72765
+      ],
+      "width": 0.9239999999999988,
+      "mount": "door-lintel"
+    }
+  ],
+  "omissions": [
+    {
+      "floor": 1,
+      "at": [
+        39.3485,
+        3.101
+      ],
+      "title": "女卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 1,
+      "at": [
+        44.2335,
+        3.101
+      ],
+      "title": "男卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 1,
+      "at": [
+        15.801,
+        13.0705
+      ],
+      "title": "抢救区内部卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 1,
+      "at": [
+        19.649,
+        13.163499999999999
+      ],
+      "title": "抢救区内部卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 2,
+      "at": [
+        2.1,
+        7.391500000000001
+      ],
+      "title": "男卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 2,
+      "at": [
+        2.1,
+        13.6165
+      ],
+      "title": "女卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 2,
+      "at": [
+        2.83,
+        9.201
+      ],
+      "title": "洁具",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        2.1,
+        7.391500000000001
+      ],
+      "title": "男卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        2.1,
+        13.6165
+      ],
+      "title": "女卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        2.83,
+        9.201
+      ],
+      "title": "洁具",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        32.3515,
+        0.529
+      ],
+      "title": "抢救室",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        44.3995,
+        0.529
+      ],
+      "title": "305房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        46.799499999999995,
+        0.529
+      ],
+      "title": "306房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        51.5995,
+        0.529
+      ],
+      "title": "307房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        59.400000000000006,
+        8.1
+      ],
+      "title": "308房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        61.798,
+        9.36
+      ],
       "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        57.539500000000004,
+        9.8
+      ],
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        18.379,
+        0.11000000000000001
+      ],
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        22.42,
+        0.11000000000000001
+      ],
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        25.578,
+        0.11000000000000001
+      ],
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        29.178,
+        0.11000000000000001
+      ],
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
       "at": [
         55.2595,
         14.37
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        54.68,
-        1.65,
-        14.419
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "值班室内卫生间",
+      "at": [
+        57.15,
+        15.598
+      ],
+      "title": "310房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
+      "at": [
+        53.551500000000004,
+        19.198
+      ],
+      "title": "311房",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
       "at": [
         24.9715,
         26.596
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        25.552,
-        1.65,
-        26.546
-      ],
-      "scale": 1
+      "title": "值班室内卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "值班室内卫生间",
       "at": [
         24.9715,
         29.796
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        24.391,
-        1.65,
-        29.85
-      ],
-      "scale": 1
+      "title": "值班室内卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "值班室内卫生间",
       "at": [
         24.9715,
         33.598
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        24.391,
-        1.65,
-        33.651
-      ],
-      "scale": 1
+      "title": "值班室内卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         29.8,
         23.552
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        29.748,
-        1.65,
-        22.973
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         32.603,
         23.552
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        32.652,
-        1.65,
-        24.131
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         36.214,
         23.552
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        36.264,
-        1.65,
-        24.131
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         40.6,
         23.552
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        40.548,
-        1.65,
-        22.973
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         43.402,
         23.552
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        43.452,
-        1.65,
-        22.973
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         47.801,
         23.552
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        47.748,
-        1.65,
-        22.973
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         50.603,
         23.552
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        50.654,
-        1.65,
-        24.131
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
+      "at": [
+        33.403,
+        -0.3005
+      ],
+      "title": "抢救室内卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
+    },
+    {
+      "floor": 3,
       "at": [
         43.402,
         -0.3005
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        43.452,
-        1.65,
-        -0.882
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         47.801,
         -0.3005
       ],
-      "outward": -1,
-      "status": "wall",
-      "position": [
-        47.748,
-        1.65,
-        -0.882
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     },
     {
       "floor": 3,
-      "title": "卫生间",
       "at": [
         50.603,
         -0.3005
       ],
-      "outward": 1,
-      "status": "wall",
-      "position": [
-        50.654,
-        1.65,
-        -0.882
-      ],
-      "scale": 1
+      "title": "卫生间",
+      "reason": "内部厕门、卫浴来向或病房内部次门不设置房间名称牌"
     }
   ],
-  "solidLayerCheck": {
-    "plaques": 177,
-    "solidLayers": 354,
-    "issues": []
-  },
+  "departmentTriangles": [
+    {
+      "floor": 1,
+      "title": "急诊眼科"
+    },
+    {
+      "floor": 1,
+      "title": "急诊综合科"
+    },
+    {
+      "floor": 1,
+      "title": "急诊耳鼻喉科"
+    },
+    {
+      "floor": 1,
+      "title": "急诊创伤科"
+    },
+    {
+      "floor": 1,
+      "title": "胸痛卒中"
+    },
+    {
+      "floor": 1,
+      "title": "急诊妇科"
+    },
+    {
+      "floor": 1,
+      "title": "急诊口腔科"
+    },
+    {
+      "floor": 1,
+      "title": "超声科"
+    },
+    {
+      "floor": 1,
+      "title": "心电图室"
+    },
+    {
+      "floor": 1,
+      "title": "CT"
+    },
+    {
+      "floor": 1,
+      "title": "DR"
+    },
+    {
+      "floor": 2,
+      "title": "急诊儿科"
+    },
+    {
+      "floor": 2,
+      "title": "急诊检验"
+    }
+  ],
+  "triangleChecks": [
+    {
+      "mobile": false,
+      "streaming": false,
+      "signs": 14,
+      "screens": 13,
+      "screenRays": 117,
+      "doorStates": 42,
+      "readableFaces": 84
+    },
+    {
+      "mobile": false,
+      "streaming": true,
+      "signs": 14,
+      "screens": 13,
+      "screenRays": 117,
+      "doorStates": 42,
+      "readableFaces": 84
+    },
+    {
+      "mobile": true,
+      "streaming": false,
+      "signs": 14,
+      "screens": 13,
+      "screenRays": 117,
+      "doorStates": 42,
+      "readableFaces": 84
+    },
+    {
+      "mobile": true,
+      "streaming": true,
+      "signs": 14,
+      "screens": 13,
+      "screenRays": 117,
+      "doorStates": 42,
+      "readableFaces": 84
+    }
+  ],
   "relatedChecks": {
     "ward": {
+      "entrances": 18,
+      "wardRooms": 18,
+      "roomSigns": 18,
+      "displayedWardBeds": 46,
+      "screenRays": 110,
+      "wallSamples": 54,
+      "corridor": 5,
+      "north": 2,
+      "south": 2,
+      "connector": 1,
+      "suspensionSamples": 25,
+      "approachRays": 20,
+      "nearApproaches": 0,
+      "clockChecks": 30,
+      "marqueeChecks": 10,
+      "corridorAxes": [
+        {
+          "id": "ward-west",
+          "zone": "急诊病房主走廊",
+          "x": 26.2,
+          "z": 15.6,
+          "yaw": 1.5707963267948966
+        },
+        {
+          "id": "ward-east",
+          "zone": "急诊病房主走廊",
+          "x": 45.1,
+          "z": 15.6,
+          "yaw": 1.5707963267948966
+        },
+        {
+          "id": "observation",
+          "zone": "急诊留观北走廊",
+          "x": 25.4,
+          "z": 6.9,
+          "yaw": 1.5707963267948966
+        },
+        {
+          "id": "observation-east",
+          "zone": "急诊留观北走廊",
+          "x": 45.1,
+          "z": 6.9,
+          "yaw": 1.5707963267948966
+        },
+        {
+          "id": "staff-connector",
+          "zone": "医生办公室与病房之间走廊",
+          "x": 22.65,
+          "z": 11.2,
+          "yaw": 0
+        }
+      ],
+      "fittingChecks": 248
+    },
+    "support": {
       "plates": 4,
       "sightlines": 12,
       "walkingSamples": 58
@@ -3061,329 +3318,7 @@
       "clearance": 0.8,
       "samples": 300,
       "playerSteps": 1222
-    }
-  },
-  "offline": [
-    {
-      "mobile": false,
-      "drawn": [
-        "电井",
-        "污物电梯厅",
-        "急诊交通核",
-        "清创室",
-        "管道井",
-        "存放",
-        "超声科",
-        "心电图室",
-        "控制室",
-        "更衣室",
-        "首席值班室（东）",
-        "谈话间",
-        "处置",
-        "洗胃室",
-        "治疗室",
-        "抢救观察",
-        "影像阅片",
-        "值班室（西）",
-        "值班室（东）",
-        "女卫生间",
-        "男卫生间",
-        "无障碍卫生间",
-        "眼科值班室",
-        "耳鼻喉科值班室",
-        "创伤科值班室",
-        "口腔科值班室",
-        "妇产科值班室",
-        "首席值班室（西）",
-        "弱电井",
-        "CT 检查室",
-        "DR 检查室",
-        "医务人员休息室",
-        "UPS",
-        "护士站",
-        "病员电梯厅",
-        "急诊值班",
-        "急诊示教会议",
-        "成人隔离",
-        "DSA通道",
-        "急诊手术室",
-        "恢复区",
-        "儿童隔离",
-        "污物库",
-        "污物暂存",
-        "工具间",
-        "女更衣室",
-        "库房",
-        "男更衣室",
-        "卫生间",
-        "淋浴间",
-        "值班室",
-        "DSA手术室",
-        "洁具",
-        "暂存",
-        "休息室",
-        "抢救室",
-        "材料库",
-        "注射室",
-        "处置间",
-        "急诊检验",
-        "试剂库",
-        "新风机房",
-        "检验科办公",
-        "检验科值班",
-        "病员准备",
-        "EICU",
-        "抢救",
-        "急诊医生办公室",
-        "313房",
-        "314房",
-        "315房",
-        "317房",
-        "318房",
-        "316房",
-        "312房",
-        "311房",
-        "307房",
-        "306房",
-        "305房",
-        "303房",
-        "304房",
-        "器械室",
-        "配餐间",
-        "隔离",
-        "302房",
-        "301房",
-        "污物间",
-        "EICU值班室",
-        "主任办公室",
-        "EICU医生办公室",
-        "急诊治疗室",
-        "被服",
-        "308房",
-        "开水",
-        "值班室内卫生间"
-      ],
-      "uploaded": [
-        "污物电梯厅",
-        "急诊交通核",
-        "清创室",
-        "管道井",
-        "存放",
-        "超声科",
-        "心电图室",
-        "控制室",
-        "首席值班室（东）",
-        "谈话间",
-        "处置",
-        "洗胃室",
-        "治疗室",
-        "抢救观察",
-        "女卫生间",
-        "男卫生间",
-        "无障碍卫生间",
-        "眼科值班室",
-        "口腔科值班室",
-        "妇产科值班室",
-        "首席值班室（西）",
-        "弱电井",
-        "CT 检查室",
-        "DR 检查室",
-        "医务人员休息室",
-        "UPS",
-        "护士站",
-        "急诊手术室",
-        "污物暂存",
-        "库房",
-        "洁具",
-        "抢救室",
-        "EICU",
-        "抢救",
-        "303房",
-        "304房",
-        "隔离",
-        "302房",
-        "301房",
-        "污物间",
-        "卫生间",
-        "被服"
-      ],
-      "version": "1.43.5",
-      "offline": true,
-      "views": [
-        {
-          "floor": 1,
-          "name": "心电图室",
-          "location": "心电图室"
-        },
-        {
-          "floor": 2,
-          "name": "急诊手术室",
-          "location": "急诊手术室"
-        },
-        {
-          "floor": 3,
-          "name": "急诊留观",
-          "location": "急诊留观走廊"
-        },
-        {
-          "floor": 3,
-          "name": "EICU办公室",
-          "location": "EICU医生办公室"
-        }
-      ]
     },
-    {
-      "mobile": true,
-      "drawn": [
-        "电井",
-        "污物电梯厅",
-        "急诊交通核",
-        "清创室",
-        "管道井",
-        "存放",
-        "超声科",
-        "心电图室",
-        "控制室",
-        "更衣室",
-        "首席值班室（东）",
-        "谈话间",
-        "处置",
-        "洗胃室",
-        "治疗室",
-        "抢救观察",
-        "影像阅片",
-        "值班室（西）",
-        "值班室（东）",
-        "女卫生间",
-        "男卫生间",
-        "无障碍卫生间",
-        "眼科值班室",
-        "耳鼻喉科值班室",
-        "创伤科值班室",
-        "口腔科值班室",
-        "妇产科值班室",
-        "首席值班室（西）",
-        "弱电井",
-        "CT 检查室",
-        "DR 检查室",
-        "医务人员休息室",
-        "UPS",
-        "护士站",
-        "病员电梯厅",
-        "急诊值班",
-        "急诊示教会议",
-        "成人隔离",
-        "DSA通道",
-        "急诊手术室",
-        "恢复区",
-        "儿童隔离",
-        "污物库",
-        "污物暂存",
-        "工具间",
-        "女更衣室",
-        "库房",
-        "男更衣室",
-        "卫生间",
-        "淋浴间",
-        "值班室",
-        "DSA手术室",
-        "洁具",
-        "暂存",
-        "休息室",
-        "抢救室",
-        "材料库",
-        "注射室",
-        "处置间",
-        "急诊检验",
-        "试剂库",
-        "新风机房",
-        "检验科办公",
-        "检验科值班",
-        "病员准备",
-        "EICU",
-        "抢救",
-        "急诊医生办公室",
-        "313房",
-        "314房",
-        "315房",
-        "317房",
-        "318房",
-        "316房",
-        "312房",
-        "311房",
-        "307房",
-        "306房",
-        "305房",
-        "303房",
-        "304房",
-        "器械室",
-        "配餐间",
-        "隔离",
-        "302房",
-        "301房",
-        "污物间",
-        "EICU值班室",
-        "主任办公室",
-        "EICU医生办公室",
-        "急诊治疗室",
-        "被服",
-        "308房",
-        "开水",
-        "值班室内卫生间"
-      ],
-      "uploaded": [
-        "污物电梯厅",
-        "急诊交通核",
-        "存放",
-        "超声科",
-        "心电图室",
-        "控制室",
-        "处置",
-        "抢救观察",
-        "CT 检查室",
-        "医务人员休息室",
-        "护士站",
-        "妇产科值班室",
-        "急诊手术室",
-        "女卫生间",
-        "男卫生间",
-        "无障碍卫生间",
-        "污物暂存",
-        "库房",
-        "洁具",
-        "303房",
-        "304房",
-        "302房",
-        "301房",
-        "污物间"
-      ],
-      "version": "1.43.5",
-      "offline": true,
-      "views": [
-        {
-          "floor": 1,
-          "name": "心电图室",
-          "location": "心电图室"
-        },
-        {
-          "floor": 2,
-          "name": "急诊手术室",
-          "location": "急诊手术室"
-        },
-        {
-          "floor": 3,
-          "name": "急诊留观",
-          "location": "急诊留观走廊"
-        },
-        {
-          "floor": 3,
-          "name": "EICU办公室",
-          "location": "EICU医生办公室"
-        }
-      ]
-    }
-  ],
-  "directionChecks": {
     "area": {
       "thresholds": 16,
       "signs": 21,
@@ -3396,87 +3331,718 @@
       "sightRays": 210
     }
   },
-  "release": {
-    "version": "1.44.0",
-    "sha256": "09a78fca8b58d10fdb0af287d7ae22a3bf2dbd2fcd40ff3517069eea62887240",
-    "offlineCheck": [
-      {
-        "mobile": false,
-        "drawn": [
-          "电井",
-          "污物电梯厅",
-          "急诊交通核",
-          "清创室",
-          "管道井",
-          "存放",
-          "超声科",
-          "心电图室",
-          "控制室",
-          "更衣室",
-          "首席值班室（东）",
-          "谈话间",
-          "处置",
-          "洗胃室",
-          "治疗室",
-          "抢救观察",
-          "影像阅片",
-          "值班室（西）",
-          "值班室（东）",
-          "女卫生间",
-          "男卫生间",
-          "无障碍卫生间",
-          "眼科值班室",
-          "耳鼻喉科值班室",
-          "创伤科值班室",
-          "口腔科值班室",
-          "妇产科值班室",
-          "首席值班室（西）",
-          "弱电井",
-          "CT 检查室",
-          "DR 检查室",
-          "医务人员休息室",
-          "UPS",
-          "护士站"
-        ],
-        "uploaded": [
-          "污物电梯厅",
-          "急诊交通核",
-          "清创室",
-          "管道井",
-          "存放",
-          "超声科",
-          "心电图室",
-          "控制室",
-          "首席值班室（东）",
-          "谈话间",
-          "处置",
-          "洗胃室",
-          "治疗室",
-          "抢救观察",
-          "女卫生间",
-          "男卫生间",
-          "无障碍卫生间",
-          "眼科值班室",
-          "口腔科值班室",
-          "妇产科值班室",
-          "首席值班室（西）",
-          "弱电井",
-          "CT 检查室",
-          "DR 检查室",
-          "医务人员休息室",
-          "UPS",
-          "护士站"
-        ],
-        "version": "1.44.0",
-        "offline": true,
-        "views": [
-          {
-            "floor": 1,
-            "name": "心电图室",
-            "location": "心电图室"
-          }
-        ]
-      }
+  "previewViews": [
+    [
+      "imaging",
+      [
+        1,
+        22.4,
+        8.4,
+        20.45,
+        5.83,
+        0,
+        -0.12
+      ]
+    ],
+    [
+      "ward",
+      [
+        3,
+        18.2,
+        7.6,
+        19.344,
+        5.7,
+        9,
+        0.03
+      ]
+    ],
+    [
+      "cashier",
+      [
+        1,
+        16.72,
+        38.18,
+        16.7,
+        35.4,
+        0,
+        -0.12
+      ]
+    ],
+    [
+      "pharmacy",
+      [
+        1,
+        9.6,
+        7.4,
+        6.09,
+        6.9,
+        0,
+        0.1
+      ]
+    ],
+    [
+      "transom",
+      [
+        2,
+        21.4,
+        19.47,
+        18.489,
+        19.4735,
+        4.5,
+        0.08
+      ]
+    ],
+    [
+      "bathroom",
+      [
+        3,
+        61.2,
+        9.7,
+        59.4,
+        8.1,
+        9,
+        -0.1
+      ]
     ]
-  }
+  ],
+  "offline": [
+    {
+      "mobile": false,
+      "views": [
+        {
+          "floor": 1,
+          "name": "挂号收费窗口",
+          "location": "急救大厅"
+        },
+        {
+          "floor": 1,
+          "name": "急诊药房取药窗口",
+          "location": "通行走廊"
+        },
+        {
+          "floor": 1,
+          "name": "超声科",
+          "location": "超声科"
+        },
+        {
+          "floor": 1,
+          "name": "CT 检查室",
+          "location": "CT"
+        },
+        {
+          "floor": 2,
+          "name": "急诊检验",
+          "location": "检验大厅"
+        },
+        {
+          "floor": 2,
+          "name": "大型输液库",
+          "location": "护士站"
+        },
+        {
+          "floor": 3,
+          "name": "急诊留观",
+          "location": "急诊留观走廊"
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端上侧",
+          "location": "east-upper病房卫生间"
+        }
+      ],
+      "version": "1.44.0",
+      "offline": true,
+      "drawn": [
+        {
+          "kind": "horizontal",
+          "title": "挂号收费"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊药房 · 取药窗口"
+        },
+        {
+          "kind": "triangle",
+          "title": "取药"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊眼科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊综合科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊耳鼻喉科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊创伤科"
+        },
+        {
+          "kind": "triangle",
+          "title": "胸痛卒中"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊妇科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊口腔科"
+        },
+        {
+          "kind": "triangle",
+          "title": "超声科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "库房"
+        },
+        {
+          "kind": "triangle",
+          "title": "心电图室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "胸痛卒中科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "心电科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "妇产科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊摆药"
+        },
+        {
+          "kind": "triangle",
+          "title": "CT"
+        },
+        {
+          "kind": "triangle",
+          "title": "DR"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊儿科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "治疗室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "大型输液库"
+        },
+        {
+          "kind": "horizontal",
+          "title": "儿科值班室"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊检验"
+        },
+        {
+          "kind": "horizontal",
+          "title": "309房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "313房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "314房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "315房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "317房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "318房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "316房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "312房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "311房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "307房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "306房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "305房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "303房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "304房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "302房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "301房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "EICU办公室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "308房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "310房"
+        }
+      ],
+      "uploaded": [
+        {
+          "kind": "horizontal",
+          "title": "挂号收费"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊药房 · 取药窗口"
+        },
+        {
+          "kind": "triangle",
+          "title": "取药"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊眼科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊耳鼻喉科"
+        },
+        {
+          "kind": "triangle",
+          "title": "胸痛卒中"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊妇科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊口腔科"
+        },
+        {
+          "kind": "triangle",
+          "title": "超声科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "库房"
+        },
+        {
+          "kind": "triangle",
+          "title": "心电图室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "胸痛卒中科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "心电科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "妇产科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊摆药"
+        },
+        {
+          "kind": "triangle",
+          "title": "CT"
+        },
+        {
+          "kind": "triangle",
+          "title": "DR"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊检验"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊儿科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "大型输液库"
+        },
+        {
+          "kind": "horizontal",
+          "title": "儿科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "303房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "304房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "302房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "301房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "307房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "306房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "305房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "308房"
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "views": [
+        {
+          "floor": 1,
+          "name": "挂号收费窗口",
+          "location": "急救大厅"
+        },
+        {
+          "floor": 1,
+          "name": "急诊药房取药窗口",
+          "location": "通行走廊"
+        },
+        {
+          "floor": 1,
+          "name": "超声科",
+          "location": "超声科"
+        },
+        {
+          "floor": 1,
+          "name": "CT 检查室",
+          "location": "CT"
+        },
+        {
+          "floor": 2,
+          "name": "急诊检验",
+          "location": "检验大厅"
+        },
+        {
+          "floor": 2,
+          "name": "大型输液库",
+          "location": "护士站"
+        },
+        {
+          "floor": 3,
+          "name": "急诊留观",
+          "location": "急诊留观走廊"
+        },
+        {
+          "floor": 3,
+          "name": "病房卫生间 · 东端上侧",
+          "location": "east-upper病房卫生间"
+        }
+      ],
+      "version": "1.44.0",
+      "offline": true,
+      "drawn": [
+        {
+          "kind": "horizontal",
+          "title": "挂号收费"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊药房 · 取药窗口"
+        },
+        {
+          "kind": "triangle",
+          "title": "取药"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊眼科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊综合科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊耳鼻喉科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊创伤科"
+        },
+        {
+          "kind": "triangle",
+          "title": "胸痛卒中"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊妇科"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊口腔科"
+        },
+        {
+          "kind": "triangle",
+          "title": "超声科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "库房"
+        },
+        {
+          "kind": "triangle",
+          "title": "心电图室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "胸痛卒中科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "心电科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "妇产科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊摆药"
+        },
+        {
+          "kind": "triangle",
+          "title": "CT"
+        },
+        {
+          "kind": "triangle",
+          "title": "DR"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊儿科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "治疗室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "大型输液库"
+        },
+        {
+          "kind": "horizontal",
+          "title": "儿科值班室"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊检验"
+        },
+        {
+          "kind": "horizontal",
+          "title": "309房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "313房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "314房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "315房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "317房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "318房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "316房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "312房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "311房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "307房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "306房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "305房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "303房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "304房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "302房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "301房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "EICU办公室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "308房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "310房"
+        }
+      ],
+      "uploaded": [
+        {
+          "kind": "horizontal",
+          "title": "挂号收费"
+        },
+        {
+          "kind": "horizontal",
+          "title": "急诊药房 · 取药窗口"
+        },
+        {
+          "kind": "triangle",
+          "title": "取药"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊妇科"
+        },
+        {
+          "kind": "triangle",
+          "title": "超声科"
+        },
+        {
+          "kind": "triangle",
+          "title": "心电图室"
+        },
+        {
+          "kind": "triangle",
+          "title": "CT"
+        },
+        {
+          "kind": "horizontal",
+          "title": "心电科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "妇产科值班室"
+        },
+        {
+          "kind": "triangle",
+          "title": "急诊儿科"
+        },
+        {
+          "kind": "horizontal",
+          "title": "大型输液库"
+        },
+        {
+          "kind": "horizontal",
+          "title": "儿科值班室"
+        },
+        {
+          "kind": "horizontal",
+          "title": "303房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "304房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "302房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "301房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "307房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "306房"
+        },
+        {
+          "kind": "horizontal",
+          "title": "308房"
+        }
+      ]
+    }
+  ]
 }
