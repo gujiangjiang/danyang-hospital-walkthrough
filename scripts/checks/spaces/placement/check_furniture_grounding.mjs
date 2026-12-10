@@ -27,6 +27,7 @@ import { seatedToilet } from '../../../../src/models/sanitary/seated-toilet.js';
 import { scrubStation as scrubSink } from '../../../../src/models/sanitary/scrub-station.js';
 import { dutyBed } from '../../../../src/models/furniture/beds/staff-duty-bed.js';
 import { toiletGrabRails } from '../../../../src/models/sanitary/toilet-grab-rails.js';
+import { MAT } from '../../../../src/render/materials/palette.js';
 
 // Inspect floor placements before spatial batching removes the individual
 // furniture meshes. Ceiling/wall fittings use their own mounting paths.
@@ -70,6 +71,7 @@ export async function checkFurnitureGrounding(THREE) {
     if (bounds.min.y > .008) throw new Error(`家具缺少接地支撑：${name} / ${bounds.min.y}`);
     result.families.push({ name, bottom: bounds.min.y });
   }
+  result.examBeds = checkExamBedSupport(THREE);
   const patientBed = hospitalBed(); patientBed.updateMatrixWorld(true);
   const head = patientBed.getObjectByName('床头板'), foot = patientBed.getObjectByName('床尾板');
   const tops = [head, foot].map(board => new THREE.Box3().setFromObject(board, true).max.y);
@@ -90,4 +92,37 @@ export async function checkFurnitureGrounding(THREE) {
     result.supportRays++;
   }
   return result;
+}
+
+// Sample the actual tubes after batching: a grounded bounding box alone did
+// not catch the old crossbar floating between the four legs.
+export function checkExamBedSupport(THREE) {
+  const variants = [{}, { upholstery: MAT.fabricTeal }, { width: .597, length: 1.80 }, { width: .72, length: 1.96 }];
+  return variants.map(options => {
+    const bed = examBed(options), { width, length } = bed.userData.examBed;
+    bed.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(bed, true);
+    if (Math.abs(bounds.min.y) > .002 || Math.abs(bounds.max.x - bounds.min.x - width) > .003
+      || bounds.max.z - bounds.min.z > length + .003 || bounds.max.z - bounds.min.z < length - .03)
+      throw new Error('诊疗床须接地且保持原摆位尺寸：' + JSON.stringify(options));
+    const lowFrame = bed.children.filter(object => object.userData.examBedCrossbar || object.userData.examBedSpine);
+    let rays = 0;
+    const probe = (point, axis, objects = [bed]) => {
+      const a = new THREE.Vector3(...point), b = a.clone();
+      a[axis] += .035; b[axis] -= .035;
+      bed.localToWorld(a); bed.localToWorld(b);
+      const direction = b.clone().sub(a), distance = direction.length();
+      if (!new THREE.Raycaster(a, direction.normalize(), 0, distance).intersectObjects(objects, true).length)
+        throw new Error(`诊疗床支撑存在断点：${width}×${length} / ${point}`);
+      rays++;
+    };
+    for (const x of [-.283, .283]) for (const z of [-.71, .71]) {
+      for (let y = .01; y < .69; y += .006) probe([x, y, z], 'x');
+    }
+    for (const z of [-.71, .71]) {
+      for (let x = -.282; x <= .282; x += .006) probe([x, .202, z], 'y', lowFrame);
+    }
+    for (let z = -.709; z <= .709; z += .006) probe([0, .202, z], 'y', lowFrame);
+    return { width, length, upholstered: Boolean(options.upholstery), rays };
+  });
 }
