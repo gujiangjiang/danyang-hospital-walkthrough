@@ -28,30 +28,92 @@ def hot_water_joint(paths, metres):
 
 
 def restore_interior_wall_joints(floor, page, metres):
-    # Traced short faces/door stops found by surveying both ends of the
-    # 1–3F doors. A few millimetres overlap the existing rounded wall edges.
-    # Do not extend any repair into the clear width of its door.
+    # Short profiles traced from the original faces; some overlap the adjoining
+    # extracted runs by a few millimetres to give the rendered wall one outline.
+    # The DT2 cut is deeper than the installed doors. Its outside edge nicks
+    # the pier cap (建筑14 WALL1628 / 建筑15–16 WALL2506) beyond the lift trim.
+    patches = [box(38.382, 12.150, 38.468, 12.184)]
     if floor['id'] == 1:
-        patches = [
+        patches += [
             box(1.354, 11.709, 1.456, 11.812),  # 建筑14 DOOR19841至WALL-增加19790，妇产科值班室
             box(59.875, 3.204, 60.118, 3.387),  # WALL1778/1779、2855、2870，M1523北门垛
+            box(-.360, 3.179, -.118, 3.425),  # WALL1944/1959，摆药室西北窗墙接柱
+            # WALL-增加15701/52328/52329: north jamb of the staff rest room.
+            box(29.508, 9.004, 29.688, 9.246),
         ]
     elif floor['id'] == 2:
-        patches = [
-            box(23.948, 4.048, 24.049, 4.111),  # 建筑15 WALL-增加6945/7183，M9123门垛
+        patches += [
+            box(23.946, 3.996, 24.048, 4.111),  # 建筑15 WALL-增加6945/7183，M9123门垛
             box(61.705, 11.007, 61.887, 11.189),  # WALL3942/3943、4267–4269，检验科值班M1023
+            # WALL4270/4289 and WALL3806/3912/4256: unequal jamb faces end
+            # in a cross wall. Closing the U strokes diagonally left wedges.
+            box(62.890, 11.010, 63.140, 11.190),
+            box(61.709, 5.609, 61.887, 5.791),
+            # WALL-增加4778/4858: 330 mm solid jamb between two clinical doors.
+            box(3.810, 32.982, 3.992, 33.312),
+            # The open-leaf strip was removed by the courtyard glazing pass.
+            # WALL-增加17903 and WALL23293 still form a solid FC甲1 end return.
+            box(16.398, 26.589, 16.844, 26.691),
+            # UPS: WALL17081 cap at FM甲1023 joins WALL3930 and WALL-增加16930/31.
+            Polygon([(56.240, 10.969), (56.417, 10.969), (56.417, 11.062), (56.527, 11.172),
+                     (56.460, 11.358), (56.350, 11.248), (56.240, 11.358), (56.130, 11.129), (56.240, 11.019)]),
+            # 注射间：WALL3710至WALL-增加4516/31453/31454的折回，止于外窗前。
+            Polygon([(10.820, 16.706), (11.134, 16.706), (11.134, 16.891), (11.015, 16.891),
+                     (11.087, 16.963), (10.890, 16.963)]),
         ]
     else:
-        patches = [
+        patches += [
             hot_water_joint(page.get_drawings(), metres),
             # 建筑16 WALL4690/4717/4744–4747，M6南门垛与原斜墙相接。
             Polygon([(56.087, 11.235), (56.489, 11.235), (56.489, 11.418), (56.162, 11.418)]),
+            # WALL4750/4751/4753 meet the continuous diagonal enclosure
+            # between WINDOW2282 and WINDOW4805, as on 建筑14 WALL2839.
+            Polygon([(56.307, 18.929), (56.497, 18.929), (56.502, 18.923), (56.671, 19.093),
+                     (56.257, 19.507), (56.087, 19.338), (56.176, 19.249), (56.176, 19.150),
+                     (56.307, 19.152)]),
+            # WALL2747/4333 share a face just 8 mm past COLUMN2192.
+            box(27.712, 35.493, 27.720, 35.718),
+            # WALL35927/35928 span the gap between WALL33451 and WALL3979.
+            Polygon([(10.522, 16.678), (10.808, 16.679), (10.894, 16.765),
+                     (10.792, 17.007), (10.706, 16.921), (10.522, 16.921)]),
+            box(54.252, 14.320, 54.262, 14.418),  # WALL4702/4703，卫生间墙角
         ]
     for patch in patches:
         join_wall_patch(floor, patch)
+    if floor['id'] == 2:
+        # WALL4254/4255 reach the COLUMN2072/73 north face at different
+        # stations. Continue both measured lines, removing the false step
+        # inside the changing room as well as closing the corridor-side notch.
+        join_wall_patch(floor, Polygon([(53.208, 14.050), (53.548, 14.050), (53.696, 13.902), (53.516, 13.742)]),
+                        trim=Polygon([(53.548, 14.050), (53.722, 13.876), (53.789, 13.943), (53.682, 14.050)]))
 
 
-def join_wall_patch(floor, patch):
+def restore_courtyard_column_jamb(floor, page, metres):
+    # FC甲5: the oblique masonry end is on WALL, its glass/secondary steel
+    # frame is on WINDOW/WALL-增加. Wall pairing left an unsupported thin
+    # blade following the secondary frame, while rounding opened the contact
+    # to the existing column. Rebuild just the jamb on the measured column face.
+    path_id = {1: 2967, 2: 17943, 3: 4192}[floor['id']]
+    path = page.get_drawings()[path_id]
+    assert path['layer'] == 'WALL' and all(op == 'l' for op, *_ in path['items'])
+    inner, jamb_in, jamb_out, outer, *cap = [metres(path['items'][0][1]),
+                                            *[metres(item[2]) for item in path['items']]]
+    column, = [Polygon(rings[0], rings[1:]) for rings in floor['columns']
+               if Polygon(rings[0], rings[1:]).distance(Point(inner)) < .002]
+    face = column.bounds[0]
+    # 建筑16's short outer cap is interrupted at the same 45° turn as 建筑14.
+    cap_start = cap[0] if cap else outer
+    outline = [(face, inner[1] + (face - inner[0])), jamb_in, jamb_out, outer,
+               (face, cap_start[1] - abs(face - cap_start[0]))]
+    profile = Polygon(outline)
+    probe = Point(16.26, 22.34)
+    jamb, = [index for index, rings in enumerate(floor['walls'])
+             if Polygon(rings[0], rings[1:]).covers(probe)]
+    assert profile.covers(probe)
+    floor['walls'][jamb], = encode(profile)
+
+
+def join_wall_patch(floor, patch, trim=None):
     affected, unchanged = [], []
     for rings in floor['walls']:
         wall = Polygon(rings[0], rings[1:])
@@ -59,7 +121,8 @@ def join_wall_patch(floor, patch):
             affected.append(wall)
         else:
             unchanged.append(rings)
-    joined = encode(union_all([patch, *affected], grid_size=.001))
+    solid = union_all([patch, *affected], grid_size=.001)
+    joined = encode(solid.difference(trim, grid_size=.001) if trim is not None else solid)
     assert affected and len(joined) == 1, (floor['id'], patch.bounds)
     floor['walls'] = unchanged + joined
 

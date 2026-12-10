@@ -50,6 +50,16 @@ def check(floor, page):
     if floor['id'] == 1:
         for a, b in [(21.001, 23.398), (24.6, 27), (31.801, 34.201), (35.399, 37.799)]:
             allowed.append(('原注记要求的射线防护封堵', box(a - .004, .716, b + .004, .844)))
+    if floor['id'] == 2:
+        # 建筑15 WALL-增加4028–4082、4170–4191、4428–4449 form the dashed
+        # face of the separate 3h fire wall north of the three lobby windows.
+        # Span the dash gaps, but keep this evidence specific to those bays.
+        for start, end in [(4028, 4082), (4170, 4191), (4428, 4449)]:
+            assert all(paths[i]['layer'] == 'WALL-增加' for i in range(start, end + 1))
+            x, z, X, Z = union_all([edge for i in range(start, end + 1) for edge in edges(paths[i])]).bounds
+            allowed.append(('现状内窗北侧180mm厚3小时防火墙', box(x - .004, z - .184, X + .004, Z + .004)))
+        assert paths[7219]['layer'] == 'PM-完成面'
+        allowed.extend(('DSA南窗内侧原防护衬墙', edge.buffer(.004, cap_style=3)) for edge in edges(paths[7219]))
     samples = protected_faces = 0
     for index, window in enumerate(floor['windows']):
         a, b = window['a'], window['b']
@@ -97,7 +107,7 @@ def check(floor, page):
     for z in [23.06, 23.20, 23.40, 23.60]:
         through = LineString([(8.30, z), (8.95, z)])
         assert through.intersection(walls.union(columns)).length < .002, '西侧长窗端部仍被整高墙遮挡'
-    assert protected_faces == {1: 5, 2: 3, 3: 1}[floor['id']]
+    assert protected_faces == {1: 5, 2: 12, 3: 1}[floor['id']]
     return dict(floor=floor['id'], windows=samples, protectedBackingFaces=protected_faces,
                 flushColumnFace=round(face, 4), clearWindowEndSections=4)
 

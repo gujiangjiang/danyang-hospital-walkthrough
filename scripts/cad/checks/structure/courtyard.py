@@ -7,7 +7,7 @@ import math
 
 import fitz
 from shapely import union_all
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 
 from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
 from scripts.shared.paths import ROOT
@@ -23,7 +23,8 @@ OUTLINES = {
 
 
 def check(floor, page):
-    solids = union_all([Polygon(p[0], p[1:]) for key in ('walls', 'columns') for p in floor[key]])
+    walls, columns = (union_all([Polygon(p[0], p[1:]) for p in floor[key]]) for key in ('walls', 'columns'))
+    solids = walls.union(columns)
     # Window ends and real passages are allowed to interrupt a drawn outline.
     openings = []
     from shapely.geometry import LineString
@@ -66,6 +67,13 @@ def check(floor, page):
     cap = Polygon([(16.391416, 22.263035), (16.260184, 22.131798), (16.090849, 22.301133),
                    (16.306749, 22.517032), (16.391416, 22.432365)]).buffer(-.006)
     assert cap.difference(solids).area < .000002, (floor['id'], 'FC甲5 column return is still open')
+    # The old wall was 1 mm shy of the column and contained a thin full-height
+    # remnant along the secondary fire-frame outline. A broad coverage buffer
+    # cannot catch either; check exact contact and empty space independently.
+    section = box(16.388, 22.268, 16.394, 22.591)
+    assert solids.covers(section), (floor['id'], 'FC甲5 墙垛与结构柱之间仍有透缝')
+    frame_only = Polygon([(16.266, 22.125), (16.342, 22.049), (16.350, 22.060), (16.274, 22.136)])
+    assert walls.intersection(frame_only).area < 1e-8, (floor['id'], 'FC甲5 附框区域有虚假整高墙边')
     print(f'{floor["id"]}F: {len(OUTLINES[floor["id"]])} 个原图短墙轮廓、{samples} 个10 mm面线采样及FC甲5整块端墙通过')
 
 

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Read original WALL outlines independently and detect missing short masonry."""
 
+import argparse
 import json
 from math import dist
 
 import fitz
-from shapely import union_all
+from shapely import STRtree, union_all
 from shapely.geometry import LineString, Polygon, box
 from shapely.validation import explain_validity
 
+from scripts.cad.checks.structure.wall_projections import edges
 from scripts.cad.rules.annotations import annotation_paths
 from scripts.cad.rules.wall_junctions import missing_wall_junctions, wall_junctions
-from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN
+from scripts.cad.extract.podium.calibration import METRES_PER_POINT, ORIGIN, inside_sheet
 from scripts.shared.paths import ROOT
 from scripts.cad.extract.podium.reference import STAIRWELLS, WALL_LAYERS
 from scripts.cad.geometry import polies, span_box
@@ -83,6 +85,46 @@ def check_facade_column_lines(floor, paths, solid):
             floor['id'], outer, '外墙超出原图外侧线')
 
 
+def check_recesses(floor, original, excluded, physical, lift_thresholds):
+    # Find short notches/slots in the exported assembly, then require an
+    # independent raw CAD face running into the void. Geometry alone would
+    # also close real reveals, wall cavities and open doorways. This scan
+    # does not reuse the extractor's assumptions about paired or U-shaped
+    # strokes, or its list of previously corrected locations.
+    openings = [*floor['doors'], *floor['passages'], *floor['windows'], *floor.get('glazingJoints', []),
+                *[w['innerFireWindow'] for w in floor['windows'] if 'innerFireWindow' in w]]
+    assembly = union_all([physical, *lift_thresholds,
+                          *[span_box(w['a'], w['b'], w['depth']) for w in openings]])
+    # These low-length strokes are the added FC window's end fittings (all
+    # floors), and 建筑16's annotation leader into the west cubicle bay.
+    # Neither is evidence for a solid wall between two drawn assemblies.
+    excluded = excluded | {1: {34823, 34824, 34828, 34877}, 2: {32576, 32577, 32581},
+                           3: {43749, 43750, 43753, 33145}}[floor['id']]
+    source = [(i, edge) for i, path in enumerate(original) if i not in excluded
+              and inside_sheet(path['rect']) and path.get('layer') in WALL_LAYERS | {'COLUMN', 'A-COLUMN'}
+              and path.get('dashes') == '[] 0' for edge in edges(path) if edge.length >= .035]
+    index = STRtree([edge for _, edge in source])
+    supported = assembly.buffer(.005)
+    gaps = []
+    checked = 0
+    # The narrow and broad passes keep holes that would otherwise merge into
+    # a larger cavity at one tolerance, or miss the shoulder of a thick pier.
+    for reach in (.03, .075, .17, .23):
+        closed = assembly.buffer(reach, join_style=2).buffer(-reach, join_style=2)
+        for recess in polies(closed.difference(assembly)):
+            x, z, X, Z = recess.bounds
+            if recess.area < .00012 or max(X - x, Z - z) > 1.4:
+                continue
+            checked += 1
+            near = recess.buffer(.004)
+            missing = [source[i][0] for i in index.query(near)
+                       if near.intersection(source[i][1]).difference(supported).length >= .015]
+            if missing:
+                gaps.append((tuple(round(v, 3) for v in recess.bounds), sorted(set(missing))))
+    assert not gaps, (floor['id'], '原图实体线迹在接头处断开', gaps)
+    return checked
+
+
 def check(floor, page):
     wall_polygons = [Polygon(p[0], p[1:]) for p in floor['walls']]
     for index, wall in enumerate(wall_polygons):
@@ -93,13 +135,14 @@ def check(floor, page):
         max(w.get('thresholdDepth', 0), w['depth'] + .30 if w.get('type') == 'slide'
             else w['depth'] + .18), cap_style=2)
         for w in floor['windows'] + floor['doors'] + floor['passages']])
-    lift_thresholds = []
+    lift_thresholds, lift_trim = [], []
     for lift in floor['lifts']:
         x, z = lift['front']
         nx, nz = lift['normal']
         width = lift['width'] / 2
-        lift_thresholds.append(LineString([(x - nz * width, z + nx * width),
-                                           (x + nz * width, z - nx * width)]).buffer(.335, cap_style=2))
+        axis = LineString([(x - nz * width, z + nx * width), (x + nz * width, z - nx * width)])
+        lift_thresholds.append(axis.buffer(.335, cap_style=2))
+        lift_trim.append(axis.buffer(.275, cap_style=2))
     apertures = apertures.union(union_all(lift_thresholds))
     physical = union_all([walls, columns, *[Polygon(p[0], p[1:])
                                           for key in ('partitions', 'glassPartitions') for p in floor[key]]])
@@ -168,11 +211,16 @@ def check(floor, page):
     missing = list(missing_wall_junctions(wall_strokes, physical, shell.buffer(.12), cutouts))
     assert not missing, (floor['id'], '仍存在未封闭的CAD转角', [p.bounds for p in missing])
     junctions = sum(1 for _ in wall_junctions(wall_strokes))
-    print(f'{floor["id"]}F: {strokes} 条 WALL 线迹、{outlines} 个短墙轮廓、{junctions} 处配对转角和外墙齐平面通过核查')
+    recesses = check_recesses(floor, original, excluded, physical, lift_trim)
+    print(f'{floor["id"]}F: {strokes} 条 WALL 线迹、{outlines} 个短墙轮廓、{junctions} 处配对转角、'
+          f'{recesses} 处短接头候选及外墙齐平面通过核查')
 
 
 if __name__ == '__main__':
-    plan = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', default=ROOT / 'src/data/generated/plan-data.json')
+    with open(parser.parse_args().plan, encoding='utf-8') as file:
+        plan = json.load(file)
     for floor in plan['floors']:
         file, = (ROOT / 'docs/cad/source').glob(f'建筑_{floor["id"] + 13}_*.pdf')
         with fitz.open(file) as doc:

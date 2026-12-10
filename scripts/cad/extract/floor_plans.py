@@ -16,7 +16,9 @@ from shapely.geometry import LineString, Polygon, box
 from scripts.cad.rules.clinical import restore_clinical_rooms
 from scripts.cad.rules.wall_junctions import restore_wall_junctions
 from scripts.cad.rules.stair_walls import restore_stair_landing_walls
-from scripts.cad.rules.wall_finishes import finish_exterior_returns, restore_courtyard_wall_faces, restore_interior_wall_joints
+from scripts.cad.rules.wall_finishes import (
+    finish_exterior_returns, restore_courtyard_column_jamb, restore_courtyard_wall_faces, restore_interior_wall_joints,
+)
 from scripts.cad.rules.exterior_windows import restore_exterior_windows
 from scripts.cad.rules.ward_glazing import restore_ward_ante_glazing
 from scripts.cad.rules.review import (
@@ -381,6 +383,7 @@ def main():
             restore_courtyard_wall_faces(floor, doc[0], metres)
             floor = restore_exterior_windows(floor, doc[0], metres)
             restore_interior_wall_joints(floor, doc[0], metres)
+            restore_courtyard_column_jamb(floor, doc[0], metres)
         floor['facade'] = facade_envelope(floor)
         # The source keeps the short end caps at 建筑14 WALL2967 and
         # 建筑16 WALL4192 beside FC甲5. Continue the preview's stone finish
