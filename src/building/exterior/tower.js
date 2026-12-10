@@ -14,6 +14,7 @@ import { hospitalLogo } from '../../models/signage/hospital-emblem.js';
 const SLAB = .29;
 // Proportions of the solid span in the south facade photo.
 const SLOT_BEAM = { height: 1.00, depth: .55 };
+const ROOF_NAME_INSET = .16;
 
 function mountRoofName(group, beam, frame) {
   const name = new THREE.Group();
@@ -28,7 +29,7 @@ function mountRoofName(group, beam, frame) {
   emblem.scale.setScalar(3.2);
   const emblemBounds = new THREE.Box3().setFromObject(emblem);
   const emblemWidth = emblemBounds.max.x - emblemBounds.min.x;
-  const gap = .60, centreHeight = 1.07, front = -.025;
+  const gap = .60, centreHeight = 1.07, front = -ROOF_NAME_INSET;
   letters.position.set((emblemWidth + gap) / 2, centreHeight, front);
   emblem.position.set(-(width + gap) / 2, centreHeight, front - emblemBounds.max.z);
   name.add(emblem);
