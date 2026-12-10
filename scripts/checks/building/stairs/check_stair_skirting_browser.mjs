@@ -8,7 +8,7 @@ async function checkSkirting() {
   const { MAT } = await import('/src/render/materials/palette.js');
   const { inPolygon } = await import('/src/scene/spatial/polygons.js');
   const result = { landings: 0, mainSkirting: 0, halfLandingRays: 0, treads: 0, upperJoints: 0,
-    shaftPaint: 0, openTreads: 0, openUpperJoints: 0 };
+    groundSkirting: 0, recessSkirting: 0, shaftPaint: 0, openTreads: 0, openUpperJoints: 0 };
   const ray = new T.Raycaster();
   const worlds = new Map([...h.built, ...h.frames].map(world => [world.floor.id, world]));
   for (const world of worlds.values()) for (const stair of world.floor.stairs) {
@@ -16,13 +16,15 @@ async function checkSkirting() {
     const ring = stair.enclosures[Math.max(0, Math.min(floor - 1, 2))];
     const north = ring[0][1], south = ring.at(-1)[1];
     const first = stair.firstFloor ?? 0, top = stair.id === 'LT3' ? 4 : 16;
+    const lowest = floor === first;
     const tread = (stair.end - stair.start) / 14;
     if (await h.go(floor, stair.start - .5, (north + south) / 2, stair.end, north) === false)
       throw Error(`${floor}F ${stair.id} 场景未就绪`);
     h.scene.updateMatrixWorld(true);
     const meshes = [], upperSlab = [];
     world.group.traverseVisible(o => {
-      if (o.isMesh && (o.material === finish.skirting || o.material === MAT.wall)) meshes.push(o);
+      if (o.isMesh && (o.material === finish.skirting || o.material === MAT.wall
+        || floor === 0 && o.material === MAT.concrete)) meshes.push(o);
     });
     worlds.get(floor + 1)?.group.traverseVisible(o => {
       if (o.isMesh && !o.material.transparent) upperSlab.push(o);
@@ -65,6 +67,15 @@ async function checkSkirting() {
       for (const z of [8.4, 8.8, 9.3, 9.7]) mainSkirting(47.472, z, 1, 0);
     result.landings++;
 
+    const groundWall = (x, z, nx, nz, backed) => {
+      const expected = backed ? (lowest ? finish.skirting : MAT.wall) : null;
+      probe(x, z, nx, nz, .055, expected, '梯下墙脚饰面错误');
+      if (!backed) return;
+      if (lowest) {
+        probe(x, z, nx, nz, .13, MAT.wall, '梯下踢脚线超高');
+        result.groundSkirting++;
+      } else result.shaftPaint++;
+    };
     for (const [lane, z, nz] of [['north', north, 1], ['south', south, -1]]) {
       const ascending = lane === stair.ascending;
       // The LT2 template leaves the original tower facade and windows in
@@ -82,13 +93,10 @@ async function checkSkirting() {
           result.openUpperJoints++;
         }
       }
-      // A per-storey horizontal strip at this height would float over the
-      // stairwell. LT3 starts above a filled 1F floor on its return side.
-      const filled = stair.id === 'LT3' && floor === first && !ascending;
-      for (const t of [.26, .57, .81]) {
+      // Sample both sides of the filled lowest floor and the open shaft above.
+      for (const t of (lowest ? [.13, .26, .57, .81, .96] : [.26, .57, .81])) {
         const x = stair.start + t * (stair.end - stair.start);
-        probe(x, z, 0, nz, .056, filled ? finish.skirting : backed(x) ? MAT.wall : null, '梯段下方墙面饰面错误');
-        if (!filled && backed(x)) result.shaftPaint++;
+        groundWall(x, z, 0, nz, backed(x));
       }
       if (floor === top) continue;
       for (let step = 0; step < 14; step++) {
@@ -122,12 +130,27 @@ async function checkSkirting() {
         if (x < stair.end + .015) continue;
         probe(x, z, -dz / length, dx / length, 2.303, floor < top ? finish.skirting : MAT.wall, '半平台墙脚饰面错误');
         probe(x, z, -dz / length, dx / length, 2.535, MAT.wall, '半平台上方出现多余饰面');
+        groundWall(x, z, -dz / length, dx / length, true);
         result.halfLandingRays += 2;
+      }
+    }
+    if (floor === 0 && stair.id === 'LT2') {
+      // In B1 the concrete behind the template's window positions is a solid
+      // recessed wall. Its skirting follows that plane and the jamb returns.
+      for (const x of [10.6, 11.4, 12.06, 13.41, 14.3, 15.13]) {
+        probe(x, -.02, 0, 1, .055, finish.skirting, '北侧凹入墙脚缺少踢脚线');
+        probe(x, -.02, 0, 1, .13, MAT.concrete, '北侧凹入墙面饰面错误');
+        result.recessSkirting++;
+      }
+      for (const [x, nx] of [[12.09, -1], [13.368, 1], [15.172, -1]]) {
+        probe(x, .045, nx, 0, .055, finish.skirting, '北侧凹入墙转角缺少踢脚线');
+        result.recessSkirting++;
       }
     }
   }
   if (result.landings !== 38 || result.treads + result.openTreads !== 945
-    || result.upperJoints + result.openUpperJoints !== 35 || result.halfLandingRays < 350)
+    || result.upperJoints + result.openUpperJoints !== 35 || result.halfLandingRays < 350
+    || result.groundSkirting < 45 || result.recessSkirting !== 9)
     throw Error(`楼梯踢脚线覆盖不足：${JSON.stringify(result)}`);
   return result;
 }
@@ -142,6 +165,9 @@ for (const mobile of [false, true]) {
       const checks = await browser.evaluate(`(${checkSkirting})()`);
       const screenshots = [];
       for (const [name, pose] of Object.entries({
+        lt3Ground: [1, 19.92, 31.29, 19.70, 29.79, 0, -.60],
+        lt1Ground: [0, 51.55, 9.95, 52.84, 10.60, -4.5, -.60],
+        lt2Ground: [0, 14.20, .86, 14.20, .12, -4.5, -.85],
         lt1Flight: [1, 48.30, 10.83, 51, 11.52, 0, -.20],
         lt1HalfLanding: [1, 51.55, 10.80, 52.71, 10.32, 2.25, -.50],
         lt2HalfLanding: [4, 15.70, 1.83, 16.57, 1.26, 15.75, -.50],

@@ -4,7 +4,7 @@ import { STOREY } from '../../data/floor-levels.js';
 import { STAIR_RISE, STAIR_STEPS, stairTopFloor } from './stair-enclosure.js';
 
 const HALF = STOREY / 2;
-const HEIGHT = .105;
+export const STAIR_SKIRTING_HEIGHT = .105;
 const DEPTH = .003;
 const stairsById = new Map(stairs.map(stair => [stair.id, stair]));
 const profiles = new Map();
@@ -25,7 +25,7 @@ function flightProfile(stair, towardEast, landingY) {
     const a = origin + step * run, b = origin + (step + 1) * run;
     const bottom = landingY + (step + 1) * STAIR_RISE;
     parts.push({ left: Math.min(a, b), right: Math.max(a, b), bottom, origin: a,
-      height: bottom + HEIGHT, grade: step === STAIR_STEPS - 1 ? 0 : grade });
+      height: bottom + STAIR_SKIRTING_HEIGHT, grade: step === STAIR_STEPS - 1 ? 0 : grade });
   }
   return parts;
 }
@@ -35,18 +35,20 @@ function levelProfile(stair, level) {
   const first = stair.firstFloor ?? 0;
   const top = stairTopFloor(stair);
   if (level < first || level > top) return [ascending, returning];
-  const flat = (left, bottom) => ({ left, right: Infinity, bottom, origin: left, height: bottom + HEIGHT, grade: 0 });
+  const flat = (left, bottom) => ({ left, right: Infinity, bottom, origin: left,
+    height: bottom + STAIR_SKIRTING_HEIGHT, grade: 0 });
   if (level < top) {
     ascending.push(...flightProfile(stair, true, 0), flat(stair.end, HALF));
     const tread = (stair.end - stair.start) / STAIR_STEPS;
     returning.push(...flightProfile(stair, false, HALF), flat(stair.end + tread, HALF));
   }
-  // The strip at the head of the flight continues onto the upper floor's
-  // wall. LT3 has a filled floor on the return side of its lowest storey.
+  // The strip at the head of the flight continues onto the upper floor's wall.
   if (level > first) returning.unshift(...flightProfile(stair, false, -HALF).slice(-2));
-  if (level === first && first > 0) {
-    ascending.unshift(flat(stair.end, 0));
-    returning.unshift(flat(stair.start, 0));
+  // Only the lowest slab fills the shaft under both flights and the turn.
+  if (level === first) {
+    const ground = flat(stair.start, 0);
+    ascending.unshift(ground);
+    returning.unshift(ground);
   }
   return stair.ascending === 'north' ? [ascending, returning] : [returning, ascending];
 }

@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
+import { finish } from '../../render/materials/finishes.js';
 import { towerFacadeMaterials } from '../../render/materials/exterior/tower-facade.js';
 import { batch } from '../../render/geometry/batch.js';
 import { block, onSpan, prism } from '../../render/geometry/mesh-primitives.js';
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
-import { span } from '../../scene/spatial/polygons.js';
+import { polygonEdges, span } from '../../scene/spatial/polygons.js';
 import { FRAME_FLOORS } from '../../data/plan.js';
 import { STOREY, floorElevation, floorLabel } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
 import { exteriorLetters } from '../../models/signage/exterior-lettering.js';
 import { hospitalLogo } from '../../models/signage/hospital-emblem.js';
+import { drawSides } from '../structure/wall-faces.js';
+import { stairFaces } from '../vertical/stair-enclosure.js';
+import { STAIR_SKIRTING_HEIGHT } from '../vertical/stair-skirting.js';
 import { buildTransportLobbies } from '../vertical/transport-lobbies.js';
 
 const SLAB = .29;
@@ -69,8 +73,14 @@ export function buildWardStructure(scene) {
     const wall = floor === 0 ? MAT.concrete : white;
     for (const p of profile.slab) prism(shell, p, -SLAB, 0, wall);
     for (const p of ward.roofs[floor]) prism(overhead, p, STOREY - SLAB, STOREY, MAT.concrete);
-    for (const { low, high, polygons } of profile.bands)
-      for (const p of polygons) prism(shell, p, low, high ?? STOREY - SLAB, wall);
+    for (const { low, high, polygons } of profile.bands) for (const p of polygons) {
+      prism(shell, p, low, high ?? STOREY - SLAB, wall);
+      if (floor === 0 && low === 0) {
+        // At LT2 the solid B1 perimeter backs the window recesses in the 3F template.
+        const faces = polygonEdges(p).flatMap(([a, b]) => stairFaces(a, b)).filter(face => face.stair);
+        drawSides(shell, faces, 0, STAIR_SKIRTING_HEIGHT, finish.skirting, Infinity, floor);
+      }
+    }
     for (const { low, high, polygons } of profile.cores)
       for (const p of polygons) prism(shell, p, low, high ?? STOREY - SLAB, MAT.concrete);
     for (const p of profile.columns) prism(shell, p, 0, STOREY - SLAB, MAT.concrete);
