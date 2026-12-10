@@ -1,18 +1,43 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { towerFacadeMaterials } from '../../render/materials/exterior/tower-facade.js';
-import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { batch } from '../../render/geometry/batch.js';
-import { block, onSpan, pane, prism } from '../../render/geometry/mesh-primitives.js';
+import { block, onSpan, prism } from '../../render/geometry/mesh-primitives.js';
 import { CollisionMap } from '../../scene/spatial/collision-map.js';
 import { span } from '../../scene/spatial/polygons.js';
 import { BASEMENT, FLOORS } from '../../data/plan.js';
 import { STOREY, floorElevation, floorLabel } from '../../data/floor-levels.js';
 import ward from '../../data/generated/ward-structure.json';
+import { exteriorLetters } from '../../models/signage/exterior-lettering.js';
+import { hospitalLogo } from '../../models/signage/hospital-emblem.js';
 
 const SLAB = .29;
 // Proportions of the solid span in the south facade photo.
 const SLOT_BEAM = { height: 1.00, depth: .55 };
+
+function mountRoofName(group, beam, frame) {
+  const name = new THREE.Group();
+  name.name = '住院楼 · 楼顶院名';
+  // The centre of the southern recess aligns with the main facade; its
+  // exterior beam bridges the gap between the two supporting roof slabs.
+  name.position.set(beam.x, floorElevation(16), beam.z);
+  group.add(name);
+
+  const letters = exteriorLetters(name, '丹阳市人民医院', 1.8);
+  const emblem = hospitalLogo();
+  emblem.scale.setScalar(3.2);
+  const emblemWidth = new THREE.Box3().setFromObject(emblem).getSize(new THREE.Vector3()).x;
+  const gap = .60, centreHeight = 1.07;
+  letters.position.set((emblemWidth + gap) / 2, centreHeight, -.025);
+  emblem.position.set(-(letters.scale.x + gap) / 2, centreHeight, -.092);
+  name.add(emblem);
+
+  for (const offset of [-.38, 0, .38]) {
+    block(name, frame, letters.position.x + letters.scale.x * offset, .20, -.14, .065, .40, .09);
+  }
+  block(name, frame, letters.position.x, .36, -.085, letters.scale.x * .91, .042, .12);
+  block(name, frame, emblem.position.x, .36, -.167, .065, .72, .065);
+}
 
 export function buildWardStructure(scene) {
   const group = new THREE.Group();
@@ -79,17 +104,7 @@ export function buildWardStructure(scene) {
     block(group, frame, x, roof + .95, z, .055, 1.9, .055);
     block(group, trim, x, roof + 1.65, z, .22, .72, .14);
   }
-  const letters = canvasTex(2048, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    g.fillStyle = '#b9332c';
-    g.font = '800 212px "PingFang SC", "Microsoft YaHei", sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('丹阳市人民医院', w / 2, h / 2, w - 32);
-  }, { repeat: [1, 1] });
-  const lettering = new THREE.MeshStandardMaterial({ map: letters, alphaTest: .2, side: THREE.DoubleSide, roughness: .64 });
-  const southRoof = floorElevation(16);
-  pane(group, lettering, 45.8, southRoof + 1.15, 24.68, 12.6, 1.8);
-  for (const x of [40, 45.8, 51.6]) block(group, frame, x, southRoof + .72, 24.57, .065, 1.44, .065);
+  mountRoofName(group, beam, frame);
   batch(upper);
   scene.add(group);
   return { group, basement };
