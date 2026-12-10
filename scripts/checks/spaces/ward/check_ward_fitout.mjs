@@ -120,12 +120,14 @@ export async function checkWardBathrooms(h) {
       const d = item.userData.wardBathroom, box = new T.Box3().setFromObject(item);
       const room = d.role === '洗手盆' || d.role === '镜子'
         ? world.floor.rooms.find(p => inPolygon(p, ...layout.basin.at)) : poly;
+      const limits = world.floor.finishRooms[world.floor.rooms.indexOf(room)];
       item.traverse(mesh => {
         if (!mesh.isMesh) return;
         const positions = mesh.geometry.attributes.position;
         for (let i = 0; i < positions.count; i++) {
           const p = mesh.localToWorld(new T.Vector3().fromBufferAttribute(positions, i));
-          assert(inPolygon(room, p.x, p.z), '卫浴设备越过房间或墙面：' + layout.id + '/' + d.role); result.fixtureBoundarySamples++;
+          assert(limits.some(polygon => inPolygon(polygon, p.x, p.z)), '卫浴设备越过房间或墙面：' + layout.id + '/' + d.role);
+          result.fixtureBoundarySamples++;
         }
       });
       if (['坐便器', '洗手盆'].includes(d.role)) {
@@ -190,6 +192,7 @@ export async function checkWardBathrooms(h) {
     }
     result.inventory.push({ floor: world.floor.id, toilets: sanitary.length, coveredDistricts: covered, tiledRooms: tiled.length });
   }
+  const { windowProfile } = await import('/src/building/openings/window-assemblies.js');
   for (const finish of finishes) {
     const d = finish.userData.bathroomFinish, floor = h.built[d.floor - 1].floor;
     assert(d.panels > 0, '卫生间墙砖没有生成：' + d.name);
@@ -197,7 +200,7 @@ export async function checkWardBathrooms(h) {
       // Every panel is inside its own room, and door cut-outs remain empty.
       for (const t of [-.45, 0, .45]) {
         const x = run.x + Math.cos(run.yaw) * run.width * t, z = run.z - Math.sin(run.yaw) * run.width * t;
-        assert(inPolygon(d.poly, x, z), '墙砖越过卫生间边界：' + d.name);
+        assert(d.polygons.some(poly => inPolygon(poly, x, z)), '墙砖越过卫生间完成面界线：' + d.name);
         for (const door of floor.doors) {
           const e = span(door.a, door.b), along = (x - e.x) * e.dx + (z - e.z) * e.dz;
           const across = Math.abs((x - e.x) * -e.dz + (z - e.z) * e.dx);
@@ -206,8 +209,11 @@ export async function checkWardBathrooms(h) {
         for (const window of floor.windows) {
           const e = span(window.a, window.b), along = (x - e.x) * e.dx + (z - e.z) * e.dz;
           const across = Math.abs((x - e.x) * -e.dz + (z - e.z) * e.dx);
-          if (Math.abs(Math.cos(run.yaw - e.yaw)) > .98 && Math.abs(along) < e.length / 2 && across < window.depth / 2 + .08)
-            assert(run.top <= .84, '墙砖封住原窗：' + d.name);
+          if (Math.abs(Math.cos(run.yaw - e.yaw)) > .998 && Math.abs(along) < e.length / 2 - .012
+            && Math.abs(across - window.depth / 2) < .021) {
+            const { low, high } = windowProfile(floor, window);
+            assert(run.top <= low + .005 || run.bottom >= high, '墙砖封住原窗：' + d.name);
+          }
         }
         result.tileSamples++;
       }

@@ -65,6 +65,7 @@ from scripts.cad.extract.podium.reference import (
 from scripts.cad.extract.podium.room_labels import room_text
 from scripts.cad.extract.podium.vectors import read_paths
 from scripts.cad.extract.podium.walls import jamb_returns, make_walls, retain_wall_returns, washroom_partitions
+from scripts.cad.extract.podium.finish_rooms import finish_rooms
 from scripts.cad.extract.podium.washbasins import washbasins
 from scripts.cad.extract.podium.windows import make_windows, reviewed_windows
 from scripts.cad.geometry import encode, normal, points, polies, span_box
@@ -399,6 +400,8 @@ def main():
     inpatient_plaza(floors)
     facade_approach(floors)
     southwest_colonnade(floors)
+    for floor in floors:
+        floor['finishRooms'] = finish_rooms(floor)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'gridSpan': 65.1, 'scale': METRES_PER_POINT, 'floors': floors},
                                       ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

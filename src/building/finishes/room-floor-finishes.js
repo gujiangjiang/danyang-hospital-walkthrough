@@ -11,6 +11,11 @@ const publicHalls = {
   3: [],
 };
 
+export function roomFinishPolygons(floor, room) {
+  const polygons = floor.finishRooms?.[floor.rooms.indexOf(room.poly)];
+  return polygons?.length ? polygons : [room.poly];
+}
+
 export function buildRoomFloorFinishes(group, floor) {
   for (const ring of publicHalls[floor.id]) surface(group, [ring], .004, MAT.stone, 2.38);
   const finishes = new Set();
@@ -21,7 +26,8 @@ export function buildRoomFloorFinishes(group, floor) {
       : ['or', 'resus', 'lab', 'sampling'].includes(room.kind) ? finish.greenVinyl
       : ['wc', 'wash', 'scrub'].includes(room.kind) ? MAT.tileFloor : null;
     if (!material) continue;
-    surface(group, room.poly, .003, material, 2.3);
+    const polygons = material === MAT.tileFloor ? roomFinishPolygons(floor, room) : [room.poly];
+    for (const polygon of polygons) surface(group, polygon, .003, material, 2.3);
     finishes.add(room.poly);
   }
 }

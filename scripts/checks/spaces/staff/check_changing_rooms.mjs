@@ -76,9 +76,9 @@ export function checkChangingBathrooms(h, THREE, layouts, tiles) {
     if (object.userData.changingBathroom?.role === '隔间门（敞开）') doors.push(object);
     if (object.userData.changingBathroom?.role === '厕位隔板') panels.push(object);
     if (object.userData.bathroomFinish?.name === '女更衣室卫生间/淋浴间') corner = object;
-    if (object.userData.fixtureMount === 'wall' && Math.abs(object.position.x - 50.676) < .01) basins.push(object);
+    if (object.userData.fixtureMount === 'wall' && Math.abs(object.position.x - 50.680) < .01) basins.push(object);
   });
-  const result = { doorPosts: 0, fixedHingeRays: 0, openEntries: 0, cornerRays: 0 };
+  const result = { doorPosts: 0, fixedHingeRays: 0, openEntries: 0, cornerRays: 0, floorRays: 0, sillRays: 0 };
   assert(doors.length === 9 && corner && basins.length === 2, '更衣室隔间或女更衣室洗手区缺少设备');
   for (const door of doors) {
     for (const y of [.009, .082, .45, 1.55]) {
@@ -106,12 +106,13 @@ export function checkChangingBathrooms(h, THREE, layouts, tiles) {
     }
     result.openEntries++;
   }
-  for (const [x, z, nx, nz] of [[50.450, 22.391, 1, 0], [50.450, 22.367, 1, 0],
-    [50.447, 22.394, 0, 1], [50.423, 22.394, 0, 1], [48.982, 22.398, 1, 0]]) {
+  for (const [x, z, nx, nz] of [[50.448, 22.389, 1, 0], [50.448, 22.367, 1, 0],
+    [50.445, 22.392, 0, 1], [50.423, 22.392, 0, 1], [48.980, 22.401, 1, 0],
+    [52.650, 22.435, -1, 0], [52.680, 23.190, 0, 1]]) {
     for (const y of [.012, .60, 1.4, 2.35]) {
       const start = new THREE.Vector3(x + nx * .08, world.floor.y + y, z + nz * .08);
       const hit = new THREE.Raycaster(start, new THREE.Vector3(-nx, 0, -nz), 0, .10).intersectObject(corner, true)[0];
-      assert(hit?.object.material === tiles && Math.abs(hit.distance - .08) < .001,
+      assert(hit?.object.material === tiles && Math.abs(hit.distance - .075) < .002,
         '女更衣室墙砖没有贴合原墙转角：' + [x, z, y]);
       result.cornerRays++;
     }
@@ -119,7 +120,22 @@ export function checkChangingBathrooms(h, THREE, layouts, tiles) {
   for (const basin of basins) {
     const start = new THREE.Vector3(50.42, world.floor.y + 1.245, basin.position.z);
     const back = new THREE.Raycaster(start, new THREE.Vector3(1, 0, 0), 0, .05).intersectObject(world.group, true)[0];
-    assert(back && Math.abs(back.point.x - 50.450) < .002, '女更衣室圆形洗手池背板未接完成面');
+    assert(back && Math.abs(back.point.x - 50.453) < .002, '女更衣室圆形洗手池背板未接完成面');
+  }
+  for (const [x, z] of [[49.003, 22.41], [49.75, 23.575], [50.179, 23.42], [52.63, 22.40],
+    [52.015, 24.765], [53.25, 21.793], [54.43, 19.855], [55.46, 19.393], [55.66, 19.264]]) {
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, world.floor.y + .012, z), new THREE.Vector3(0, -1, 0), 0, .02)
+      .intersectObject(world.group, true)[0];
+    assert(hit?.object.material.map === tiles.map && Math.abs(hit.point.y - world.floor.y - .003) < .001,
+      '墙脚或隔板底下露出基层：' + [x, z]);
+    result.floorRays++;
+  }
+  for (const x of [49.85, 50.44, 51.63, 52.15]) for (const z of [24.798, 24.83, 24.856]) {
+    const hit = new THREE.Raycaster(new THREE.Vector3(x, world.floor.y + .93, z), new THREE.Vector3(0, -1, 0), 0, .10)
+      .intersectObject(world.group, true)[0];
+    assert(hit?.object.material === tiles && Math.abs(hit.point.y - world.floor.y - .864) < .001,
+      '女更衣室窗台未贴到窗框：' + [x, z]);
+    result.sillRays++;
   }
   return result;
 }

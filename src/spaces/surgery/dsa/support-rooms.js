@@ -6,10 +6,9 @@ import { cylinder, tube } from '../../../render/geometry/component-primitives.js
 import { finishEquipment } from '../../../render/geometry/finish-model.js';
 import { lockers } from '../../../models/furniture/storage/lockers.js';
 import { dutyBed } from '../../../models/furniture/beds/staff-duty-bed.js';
-import { addWallTileRun } from '../../../building/finishes/bathroom-wall-tiles.js';
 import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
-import { installCubicleDoor } from '../../restrooms/cubicle-doors.js';
 import { seatedToilet } from '../../../models/sanitary/seated-toilet.js';
+import { installCubicleDoor } from '../../restrooms/cubicle-doors.js';
 
 const HALF = Math.PI / 2;
 
@@ -72,10 +71,10 @@ function bathroom(rig) {
 
   // Retain the surveyed west-wall hand basin from cadWashbasins. Add its
   // mirror and hygiene fittings, keeping the original M1023 doorway clear.
-  pane(root, MAT.mirror, 23.555, 1.68, 36.857, .58, .70, HALF);
-  block(root, MAT.aluminium, 23.549, 1.68, 36.857, .018, .74, .62);
-  tube(root, [[23.56, 1.32, 36.29], [23.65, 1.32, 36.29], [23.65, 1.32, 36.55], [23.56, 1.32, 36.55]], .012, MAT.chrome);
-  block(root, MAT.bedSheet, 23.66, 1.14, 36.42, .016, .35, .20);
+  pane(root, MAT.mirror, 23.514, 1.68, 36.857, .58, .70, HALF);
+  block(root, MAT.aluminium, 23.504, 1.68, 36.857, .018, .74, .62);
+  tube(root, [[23.494, 1.32, 36.29], [23.61, 1.32, 36.29], [23.61, 1.32, 36.55], [23.494, 1.32, 36.55]], .012, MAT.chrome);
+  block(root, MAT.bedSheet, 23.62, 1.14, 36.42, .016, .35, .20);
 
   const shower = new THREE.Group(); shower.name = 'DSA卫浴 · 壁挂淋浴与地漏';
   shower.userData.dsaSupport = { id: 'bathroom', role: 'shower' };
@@ -89,15 +88,9 @@ function bathroom(rig) {
   // 建筑15图层0路径48026：淋浴隔间圆栅。
   addSlottedFloorDrain(shower, 25.995, 37.302);
   root.add(finishEquipment(shower));
-  block(root, MAT.plasticWhite, 27.395, 1.0, 36.62, .055, .13, .13);
-  cylinder(root, MAT.bedSheet, 27.35, 1.0, 36.62, .05, .09, 'x');
+  block(root, MAT.plasticWhite, 27.448, 1.0, 36.62, .055, .13, .13);
+  cylinder(root, MAT.bedSheet, 27.403, 1.0, 36.62, .05, .09, 'x');
 
-  // Tile only the original solid runs, stopping at the door, column and
-  // exterior window. No new masonry or changed room boundaries.
-  for (const [x, z, width, yaw] of [[25.485, 37.36, 3.79, 0], [23.54, 36.70, 1.30, HALF],
-    [27.43, 36.57, 1.59, HALF], [25.925, 34.737, 3.0, 0]]) {
-    addWallTileRun(root, { x, z, length: width, yaw }, 0, 2.40);
-  }
   rig.group.add(finishEquipment(root));
 }
 

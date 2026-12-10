@@ -11,6 +11,7 @@ import { addSlottedFloorDrain } from '../../../models/sanitary/floor-drain.js';
 import { SEATED_TOILET_SIZE, seatedToilet } from '../../../models/sanitary/seated-toilet.js';
 import { toiletGrabRails } from '../../../models/sanitary/toilet-grab-rails.js';
 import { wallShower } from '../../../models/sanitary/wall-shower.js';
+import { WALL_TILE_DEPTH } from '../../../building/finishes/bathroom-wall-tiles.js';
 
 function tag(item, layout, role) {
   item.name = `${layout.name} · ${role}`;
@@ -37,14 +38,15 @@ function basinAndMirror(rig, floor, layout) {
     // This CAD symbol uses sixteen separate oval strokes, so the general
     // four-curve/drain detector did not find these ten compact hand basins.
     const item = tag(handWashBasin(), layout, '洗手盆'); item.scale.set(.85, 1, .85);
-    const offset = .053 + .218 * .85;
+    const offset = WALL_TILE_DEPTH + .227 * .85;
     const x = wall.x + Math.sin(yaw) * offset, z = wall.z + Math.cos(yaw) * offset;
     if (!rig.place(finishEquipment(item), x, z, yaw, [.476, .383])) throw new Error('病房原图洗手盆无法安装：' + layout.id);
   }
   const mirror = tag(new THREE.Group(), layout, '镜子');
   block(mirror, MAT.aluminium, 0, 1.68, 0, .46, .69, .012);
   pane(mirror, MAT.mirror, 0, 1.68, .007, .436, .666);
-  mirror.position.set(wall.x + Math.sin(yaw) * .052, 0, wall.z + Math.cos(yaw) * .052);
+  const offset = WALL_TILE_DEPTH + .006;
+  mirror.position.set(wall.x + Math.sin(yaw) * offset, 0, wall.z + Math.cos(yaw) * offset);
   mirror.rotation.y = yaw; rig.group.add(finishEquipment(mirror));
 }
 
@@ -56,7 +58,7 @@ function toilet(rig, floor, layout) {
   const x = sourceX + (layout.toiletOffset?.[0] ?? 0), z = sourceZ + (layout.toiletOffset?.[1] ?? 0);
   const item = tag(seatedToilet(), layout, '坐便器');
   if (!rig.place(item, x, z, yaw, SEATED_TOILET_SIZE)) throw new Error('病房坐便器无法安装：' + layout.id);
-  const wall = patientHeadWall(floor, x, z, yaw), back = -wall.distance + .055;
+  const wall = patientHeadWall(floor, x, z, yaw), back = -wall.distance + WALL_TILE_DEPTH + .008;
   const railOffset = ['304', 'east-lower'].includes(layout.id) ? .28 : .31;
   const rails = tag(toiletGrabRails({ offset: railOffset, back }), layout, '扶手与纸巾架');
   const paper = ['304', '306'].includes(layout.id) ? railOffset : -railOffset;
