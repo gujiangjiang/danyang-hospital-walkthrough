@@ -89,8 +89,14 @@ export function buildWardStructure(scene) {
       onSpan(shell, reveal, edge, low - .09, low - .03, .17, -.11);
       onSpan(shell, trim, edge, low - .04, low + .015, .30, -.09);
     }
-    if (floor >= slot.floors[0] && floor <= slot.floors[1])
-      onSpan(shell, white, beam, STOREY - SLOT_BEAM.height, STOREY, SLOT_BEAM.depth, -SLOT_BEAM.depth / 2);
+    if (floor >= slot.floors[0] && floor <= slot.floors[1]) {
+      const roofBeam = floor === slot.floors[1];
+      onSpan(shell, white, beam, STOREY - SLOT_BEAM.height, roofBeam ? STOREY - SLAB : STOREY,
+        SLOT_BEAM.depth, -SLOT_BEAM.depth / 2);
+      // Continue the adjacent grey roof slab edge across the topmost beam.
+      if (roofBeam) onSpan(shell, MAT.concrete, beam, STOREY - SLAB, STOREY,
+        SLOT_BEAM.depth, -SLOT_BEAM.depth / 2);
+    }
     if (floor === slot.floors[0] - 1)
       for (const p of ward.slotHead) prism(shell, p, STOREY - SLAB, STOREY, white);
     if (floor === 0) {
