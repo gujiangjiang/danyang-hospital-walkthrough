@@ -131,9 +131,17 @@ function flight(group, s, lane, base, enclosure) {
   const solid = new THREE.ExtrudeGeometry(profile, { depth: high - low, bevelEnabled: false, steps: 1 });
   solid.translate(0, 0, low);
   const positions = solid.getAttribute('position'), normals = solid.getAttribute('normal'), uv = solid.getAttribute('uv');
-  const bins = [[], [], []], materials = [MAT.stone, finish.cladding, MAT.wall];
+  const bins = [[], [], []], materials = [finish.stairTread, finish.cladding, MAT.wall];
   for (let i = 0; i < positions.count; i += 3) {
     const y = normals.getY(i);
+    if (y > .9) {
+      // Reset the full slab texture at each step instead of cutting a hall grid.
+      const x = Math.min(positions.getX(i), positions.getX(i + 1), positions.getX(i + 2));
+      for (let j = i; j < i + 3; j++) {
+        const v = (positions.getX(j) - x) / tread;
+        uv.setXY(j, (positions.getZ(j) - low) / (high - low), ascending ? v : 1 - v);
+      }
+    }
     bins[y > .9 ? 0 : y < -.5 ? 2 : 1].push(i, i + 1, i + 2);
   }
   for (const [bin, indices] of bins.entries()) {

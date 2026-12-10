@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT } from './palette.js';
 import { podiumStoneMaterial } from './exterior/podium-stone.js';
 import { canvasTex } from './canvas-texture.js';
+import { createStairTreadTexture } from './textures/stair-tread.js';
 
 const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 
@@ -15,6 +16,8 @@ export function finishMaterials() {
   finish.ocean = paint(0x466b83, .44);
   finish.skirting = paint(0x7a827d, .55);
   finish.cladding = paint(0xe4dfd2);
+  finish.stairTread = new THREE.MeshStandardMaterial({ map: createStairTreadTexture(), roughness: .55 });
+  finish.stairTread.name = '楼梯整板瓷砖踏面';
   finish.colonnadeCap = paint(0x9c9f98, .74);
   finish.facadeStone = podiumStoneMaterial();
   finish.panel = paint(0xe0e8de, .54);
