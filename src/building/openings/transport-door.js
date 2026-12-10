@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { block, onSpan } from '../../render/geometry/mesh-primitives.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
 import { batch } from '../../render/geometry/batch.js';
 import { reusableModel } from '../../render/resources.js';
 import { finish } from '../../render/materials/finishes.js';
@@ -7,6 +7,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { sign } from '../../models/signage/framed-sign.js';
 import { buildDoorLeaves } from '../../models/doors/door-leaves.js';
 import { DOOR_FRAME_FACE, doorLeafHeight } from './door-specs.js';
+import { cladOpening } from './opening-returns.js';
 import { createDoorMotion } from '../../interaction/doors/door-motion.js';
 import { registerDoorCollision } from '../../interaction/doors/door-collision.js';
 import { rectangle, span } from '../../scene/spatial/polygons.js';
@@ -17,7 +18,9 @@ function passageModel(item, width, high, top) {
   const key = JSON.stringify(['transport-door', width, high, top, depth, item.pair, item.split]);
   return reusableModel(key, () => {
     const node = new THREE.Group(), fixed = new THREE.Group(); node.add(fixed);
-    onSpan(fixed, MAT.wall, { x: 0, z: 0, length: width, dx: 1, dz: 0, yaw: 0 }, high + jamb, top, depth);
+    // Meet the next floor without a coplanar cap showing through its finish.
+    // The same opening return keeps the soffit and caps below roof slabs.
+    cladOpening(fixed, MAT.wall, [rectangle(0, 0, width, depth)], high + jamb, top);
     block(fixed, finish.doorFrame, 0, high + jamb / 2, 0, width + jamb, jamb, depth + .011);
     for (const side of [-1, 1]) block(fixed, finish.doorFrame, side * width / 2, high / 2, 0,
       jamb, high, depth + .011);

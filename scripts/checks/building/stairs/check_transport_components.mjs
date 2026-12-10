@@ -96,5 +96,50 @@ export async function checkTransportComponents(h, T) {
   assert(result.components === 70 && result.indexes === 70 && result.maps === 29 && result.hydrants === 28
     && result.interiorDoors === 29 && result.patientExits === 56 && result.sharedMeshes > 100, '共用交通区覆盖不足');
   assert(result.uniqueGeometryBytes < result.independentCopyBytes * .3, '共用组件未降低重复几何占用');
+  result.doorSurfaces = await checkTransportDoorSurfaces(h, T);
+  return result;
+}
+
+export async function checkTransportDoorSurfaces(h, T) {
+  const { MAT } = await import('/src/render/materials/palette.js');
+  const { span } = await import('/src/scene/spatial/polygons.js');
+  const { doorLeafHeight } = await import('/src/building/openings/door-specs.js');
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const result = { doors: 0, floorJoints: 0, roofCaps: 0, rays: 0 };
+  h.scene.updateMatrixWorld(true);
+  for (const world of h.frames) {
+    const doors = new Map();
+    world.group.traverse(object => {
+      if (object.userData.transportDoor) doors.set(object.userData.transportDoor.id, object);
+    });
+    for (const item of world.floor.doors) {
+      const door = doors.get(item.id), wall = [];
+      assert(door, `${world.floor.id}F 缺少交通门 ${item.id}`);
+      door.traverse(object => { if (object.isMesh && object.material === MAT.wall) wall.push(object); });
+      const edge = span(item.a, item.b), y = world.floor.y;
+      const roof = world.floor.id === 16 || world.floor.id === 4 && item.area === 'LT3';
+      const top = y + (roof ? 4.21 : 4.5), low = y + doorLeafHeight(item, edge.length);
+      const cast = (origin, direction, far) => {
+        result.rays++;
+        return new T.Raycaster(origin, direction, 0, far).intersectObjects(wall, false)[0];
+      };
+      for (const along of [-.4, 0, .4]) {
+        const x = edge.x + edge.dx * edge.length * along, z = edge.z + edge.dz * edge.length * along;
+        const cap = cast(new T.Vector3(x, top + .04, z), new T.Vector3(0, -1, 0), .08);
+        assert(roof ? cap && Math.abs(cap.point.y - top) < .001 : !cap,
+          `${world.floor.id}F ${item.id} ${roof ? '屋面门头缺少封顶' : '门头顶面与上一层地面重合'}`);
+        const soffit = cast(new T.Vector3(x, low + .001, z), new T.Vector3(0, 1, 0), .08);
+        assert(soffit && soffit.face.normal.y < -.99, `${world.floor.id}F ${item.id} 门头底面缺失`);
+        for (const side of [-1, 1]) {
+          const normal = new T.Vector3(-edge.dz * side, 0, edge.dx * side);
+          const face = cast(new T.Vector3(x, y + 3, z).addScaledVector(normal, .5), normal.clone().negate(), .6);
+          assert(face && Math.abs(face.point.y - y - 3) < .001, `${world.floor.id}F ${item.id} 门头侧面缺失`);
+        }
+      }
+      result.doors++;
+      if (roof) result.roofCaps++; else result.floorJoints++;
+    }
+  }
+  assert(result.doors === 126 && result.roofCaps > 0 && result.floorJoints > 0, '交通门头收口覆盖不足');
   return result;
 }
