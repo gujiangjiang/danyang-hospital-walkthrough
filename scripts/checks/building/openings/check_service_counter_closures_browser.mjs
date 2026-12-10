@@ -27,12 +27,13 @@ for (const mobile of process.env.COUNTER_QUICK ? [false] : [false, true]) {
           const positions = Array.from({ length: count }, (_, i) =>
             -.5 * edge.length + .003 + i * (edge.length - .006) / (count - 1));
           let samples = 0;
-          const sample = (along, y, slope = 0) => {
+          const sample = (along, y, slope = 0, all = false) => {
             const z = .65, x = along - slope * z;
             const origin = new T.Vector3(edge.x + edge.dx * x - edge.dz * z, floor.y + y, edge.z + edge.dz * x + edge.dx * z);
             const direction = new T.Vector3(edge.dx * slope + edge.dz, 0, edge.dz * slope - edge.dx).normalize();
-            return new T.Raycaster(origin, direction, 0, 1.25).intersectObject(world.group, true)
-              .find(hit => opaque.has(hit.object.material));
+            const hits = new T.Raycaster(origin, direction, 0, 1.25).intersectObject(world.group, true)
+              .filter(hit => opaque.has(hit.object.material));
+            return all ? hits : hits[0];
           };
           const opaque = new Set([MAT.wall, finish.panel, finish.skirting, finish.frame, finish.doorFrame]);
           for (const along of positions) for (const y of heights) {
@@ -46,14 +47,28 @@ for (const mobile of process.env.COUNTER_QUICK ? [false] : [false, true]) {
               const hit = sample(end + inset, y, slope); samples++;
               if (!hit || !opaque.has(hit.object.material)) issues.push({ kind: 'oblique-through-gap', along: end + inset, y, slope });
             }
+          let cornerSamples = 0, competingFinishes = 0;
           if (window.type === 'cashier') {
             for (const [along, expected] of [[-edge.length / 4, -.145], [edge.length / 4, .098]]) {
               const hit = sample(along, .4), normal = hit && -(hit.point.x - edge.x) * edge.dz + (hit.point.z - edge.z) * edge.dx;
               recess.push({ along, normal, expected });
               if (normal === undefined || Math.abs(normal - expected) > .002) issues.push({ kind: 'counter-recess-changed', along, normal, expected });
             }
+            // At the accessible bay's left corner, visible grey and ivory
+            // faces must not compete at the same depth as the view moves.
+            for (const inset of [-.003, -.001, .001, .003, .008, .016, .024, .032])
+              for (const y of [.02, .06, .103, .115, .13, .20, .40, .70])
+                for (const slope of [-.35, 0, .35]) {
+                  const hits = sample(-edge.length / 2 + inset, y, slope, true), first = hits[0];
+                  cornerSamples++;
+                  if (first && hits.some(hit => hit.object.material !== first.object.material
+                    && hit.distance - first.distance < .0005)) {
+                    competingFinishes++;
+                    issues.push({kind:'competing-corner-finishes',inset,y,slope});
+                  }
+                }
           }
-          result.push({ floor: floor.id, type: window.type, number: window.number, at: [edge.x, edge.z], samples, recess, issues });
+          result.push({ floor: floor.id, type: window.type, number: window.number, at: [edge.x, edge.z], samples, cornerSamples, competingFinishes, recess, issues });
         }
       }
       return result;

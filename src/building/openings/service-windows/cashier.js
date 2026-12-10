@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
 import { finish } from '../../../render/materials/finishes.js';
 import { sign } from '../../../models/signage/framed-sign.js';
-import { block, pane } from '../../../render/geometry/mesh-primitives.js';
-import { rectangle, span } from '../../../scene/spatial/polygons.js';
+import { block, pane, prism } from '../../../render/geometry/mesh-primitives.js';
+import { polygonEdges, rectangle, span } from '../../../scene/spatial/polygons.js';
 import { computer as computerModel } from '../../../models/equipment/office/computer.js';
 import { officeChair } from '../../../models/furniture/seating/office-chair.js';
 import { placePhone, placePrinter } from '../../../scene/placement/office-devices.js';
@@ -43,15 +43,29 @@ export function buildCashierWindow(group, floor, window, collision) {
     // and skirting to their actual jambs, with a 1 mm join at each end.
     const face = recess + baseDepth / 2;
     block(g, finish.panel, x, sill / 2, recess, bay + .002, sill, baseDepth);
-    block(g, finish.skirting, x, .062, face, bay + .002, .124, .025);
     block(g, MAT.corian, x, sill - .024, -.065, bay + .002, .050, .70);
     if (face < wallFace) {
       // Close the low bay's outer cheek back to the wall reveal while keeping
       // its recessed centre free for wheelchair knees.
-      const end = x + side * (bay / 2 - .012), front = wallFace + .001;
-      block(g, finish.panel, end, sill / 2, (face + front) / 2, .026, sill, front - face + .002);
-      block(g, finish.skirting, end, .062, (face + front) / 2, .028, .124, front - face + .002);
-    }
+      // The extracted C2815 jamb is 1 mm inside the nominal opening and its
+      // public finish is 2.1 mm beyond depth/2. Butt to that actual corner;
+      // overlapping nominal end caps previously fought the wall's finish.
+      const local = ([px, pz]) => [(px - edge.x) * edge.dx + (pz - edge.z) * edge.dz,
+        -(px - edge.x) * edge.dz + (pz - edge.z) * edge.dx];
+      const jamb = [...floor.walls, ...floor.columns].flatMap(polygonEdges)
+        .map(ends => ends.map(local)).find(([a, b]) => Math.abs(a[0] - b[0]) < .002
+          && Math.abs(a[0] - side * width / 2) < .004 && Math.abs(a[1] - b[1]) > .10);
+      const outer = jamb ? (jamb[0][0] + jamb[1][0]) / 2 : x + side * bay / 2;
+      const front = jamb ? Math.max(jamb[0][1], jamb[1][1]) : wallFace;
+      const skirtingTop = .124, end = outer - side * .013;
+      block(g, finish.panel, end, (sill + skirtingTop) / 2, (face + front) / 2,
+        .026, sill - skirtingTop, front - face);
+      // One L-shaped plinth has no overlapping corner caps or top faces.
+      // The side panel begins above it, keeping ivory and grey disjoint.
+      const inner = x - side * (bay / 2 + .001), cheekInner = outer - side * .028;
+      prism(g, [[[outer, face - .0125], [inner, face - .0125], [inner, face + .0125],
+        [cheekInner, face + .0125], [cheekInner, front], [outer, front]]], 0, skirtingTop, finish.skirting);
+    } else block(g, finish.skirting, x, .062, face, bay + .002, .124, .025);
     block(g, finish.teal, x, sill - .071, .257, bay - .08, .026, .021);
     block(g, MAT.steel, x, sill + .006, .136, slot + .05, .018, .24);
 

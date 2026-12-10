@@ -365,5 +365,214 @@
     "ready": true,
     "sha256": "bc790ef7bd4b7ef2c9b78b81ed4a84f96a57f13a243c8419d9f84679c032d2d9",
     "runtimeErrors": 0
+  },
+  "cornerCorrection": {
+    "version": "1.46.3",
+    "targetVersion": "1.46.4",
+    "scope": "C2815无障碍低位台左下直角的共面材质闪烁；服务窗台柜贯通及膝部退让保持检查。",
+    "cause": "原侧封板和侧踢脚共用前后端面；名义端面与实际墙面相距约0.1毫米，形成深度争用。",
+    "cadJoin": {
+      "nominalOpening": [
+        15.299,
+        35.399
+      ],
+      "actualWallCorner": [
+        15.3,
+        35.49
+      ],
+      "nominalOldEnd": 35.48989972688256
+    },
+    "geometry": "侧封板从0.124米踢脚顶面起；踢脚使用连续L形挤出，端部按实际墙垛边界对接。",
+    "scenarios": [
+      {
+        "mobile": false,
+        "streaming": false,
+        "counters": [
+          {
+            "floor": 1,
+            "type": "cashier",
+            "at": [
+              16.700499999999998,
+              35.399
+            ],
+            "samples": 1055,
+            "cornerSamples": 192,
+            "competingFinishes": 0,
+            "recess": [
+              {
+                "along": -0.7007500000000002,
+                "normal": -0.14499838256836028,
+                "expected": -0.145
+              },
+              {
+                "along": 0.7007500000000002,
+                "normal": 0.09800164794921784,
+                "expected": 0.098
+              }
+            ],
+            "issues": []
+          },
+          {
+            "floor": 1,
+            "type": "pharmacy",
+            "at": [
+              6.001,
+              6.8895
+            ],
+            "samples": 855,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 1,
+            "at": [
+              20.051,
+              -0.29400000000000004
+            ],
+            "samples": 610,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 2,
+            "at": [
+              20.051,
+              1.8425
+            ],
+            "samples": 600,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 3,
+            "at": [
+              20.051,
+              3.2675
+            ],
+            "samples": 595,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          }
+        ],
+        "runtimeErrors": 0
+      },
+      {
+        "mobile": true,
+        "streaming": true,
+        "counters": [
+          {
+            "floor": 1,
+            "type": "cashier",
+            "at": [
+              16.700499999999998,
+              35.399
+            ],
+            "samples": 1055,
+            "cornerSamples": 192,
+            "competingFinishes": 0,
+            "recess": [
+              {
+                "along": -0.7007500000000002,
+                "normal": -0.14499838256836028,
+                "expected": -0.145
+              },
+              {
+                "along": 0.7007500000000002,
+                "normal": 0.09800164794921784,
+                "expected": 0.098
+              }
+            ],
+            "issues": []
+          },
+          {
+            "floor": 1,
+            "type": "pharmacy",
+            "at": [
+              6.001,
+              6.8895
+            ],
+            "samples": 855,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 1,
+            "at": [
+              20.051,
+              -0.29400000000000004
+            ],
+            "samples": 610,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 2,
+            "at": [
+              20.051,
+              1.8425
+            ],
+            "samples": 600,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          },
+          {
+            "floor": 2,
+            "type": "sampling",
+            "number": 3,
+            "at": [
+              20.051,
+              3.2675
+            ],
+            "samples": 595,
+            "cornerSamples": 0,
+            "competingFinishes": 0,
+            "recess": [],
+            "issues": []
+          }
+        ],
+        "runtimeErrors": 0
+      }
+    ],
+    "offline": {
+      "version": "1.46.3",
+      "offline": true,
+      "ready": true,
+      "views": [
+        {
+          "name": "挂号收费窗口",
+          "floor": "1F"
+        }
+      ],
+      "runtimeErrors": 0,
+      "sha256": "93983964b32e2f796083b77e39d000b9f19dd72427ad24ba9bdbfd7ebc1d5e1e"
+    },
+    "images": [
+      "docs/media/images/cashier-corner-flicker-before.jpg",
+      "docs/media/images/cashier-corner-flicker-after.jpg"
+    ]
   }
 }
