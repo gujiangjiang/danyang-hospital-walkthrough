@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 export function instrumentWorkCabinet() {
   const g = new THREE.Group();
@@ -10,13 +11,12 @@ export function instrumentWorkCabinet() {
   const shell = MAT.plasticWhite;
   // Open carcasses rather than an opaque wardrobe block: supplies remain
   // visible through framed glass doors both above and below the counter.
-  put(g, box(w, .08, d, MAT.aluminium), 0, .06, 0);
-  put(g, box(w - .06, .025, d - .06, MAT.plasticDark), 0, .0125, 0);
+  put(g, box(w, SKIRTING_HEIGHT, d, MAT.aluminium), 0, SKIRTING_HEIGHT / 2, 0);
   for (const side of [-1, 1]) {
-    put(g, box(.025, .80, d, shell), side * (w / 2 - .0125), .50, 0);
+    put(g, box(.025, .90 - SKIRTING_HEIGHT, d, shell), side * (w / 2 - .0125), (.90 + SKIRTING_HEIGHT) / 2, 0);
     put(g, box(.025, h - 1.30, upperDepth, shell), side * (w / 2 - .0125), (h + 1.30) / 2, -.14);
   }
-  put(g, box(w, .80, .025, shell), 0, .50, -.2875);
+  put(g, box(w, .90 - SKIRTING_HEIGHT, .025, shell), 0, (.90 + SKIRTING_HEIGHT) / 2, -.2875);
   put(g, box(w, h - .95, .025, shell), 0, (h + .95) / 2, -.2875);
   put(g, box(w + .025, .045, d + .025, MAT.corian), 0, .92, 0);
   for (const y of [.12, .39, .62]) put(g, box(w - .04, .024, d - .04, shell), 0, y, 0);

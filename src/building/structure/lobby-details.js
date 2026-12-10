@@ -7,6 +7,7 @@ import { STOREY } from '../../data/floor-levels.js';
 import { LOBBY_COLUMN_SLEEVES } from './lobby-enclosure.js';
 import { buildLobbySupplyGrilles, lobbySupplyGrilles } from '../../spaces/public/lobby/assemble.js';
 import { drawSides } from './wall-faces.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 export function lobbySpandrel(group, floor) {
   if (floor.id !== 1) return;
@@ -38,8 +39,8 @@ export function buildLobbyColumnSleeve(parent, floor, polygon) {
   group.name = spec.name;
   parent.add(group);
   const faces = polygonEdges(polygon).map(([a, b]) => ({ a, b }));
-  drawSides(group, faces, 0, .105, finish.skirting);
-  drawSides(group, faces, .105, .955, finish.quartz);
+  drawSides(group, faces, 0, SKIRTING_HEIGHT, finish.skirting);
+  drawSides(group, faces, SKIRTING_HEIGHT, .955, finish.quartz);
   drawSides(group, faces, .955, .979, finish.greige);
   drawSides(group, faces, .979, STOREY, finish.cladding);
   surface(group, polygon, STOREY - .002, finish.cladding);

@@ -36,7 +36,8 @@ export function checkReceptionFurniture(h, THREE) {
     const foot = heightAt(counter, bendStart + .45, -.13);
     assert(crest > .986 && crest < .9898 && foot > .7602 && foot < .764, `${unit}过渡弧线两端须平顺接入平台`);
     for (const x of [.21, length / 2, length - .21])
-      assert(frontHit(counter, x, .025, .075, -1), `${unit}的前板下方须有连续落地踢脚`);
+      for (const [y, material] of [[.025, MAT.wardrobePlinth], [.104, MAT.wardrobePlinth], [.106, finish.panel]])
+        assert(frontHit(counter, x, y, .075, -1)?.object.material === material, `${unit}的落地踢脚须与墙面105毫米高度一致`);
     for (const [x, side, height] of [[0, -1, .99], [length, 1, .76]]) {
       const sideHit = (depth, y) => counterRay(counter, counter, [x + side * .06, y, -depth], [-side, 0, 0]).find(opaque);
       for (const depth of [.145, .28, .57])
@@ -226,7 +227,8 @@ function checkCompleteCounterFront(THREE, counter, { start, end, front }) {
   const steps = Math.ceil((end - start) / .10);
   for (let i = 0; i <= steps; i++) {
     const x = start + (end - start) * i / steps;
-    for (const [y, material] of [[.025, finish.skirting], [.15, finish.cladding], [.46, finish.cladding], [.68, finish.cladding]]) {
+    for (const [y, material] of [[.025, finish.skirting], [.104, finish.skirting], [.106, finish.cladding],
+      [.15, finish.cladding], [.46, finish.cladding], [.68, finish.cladding]]) {
       const origin = counter.localToWorld(vec(x, y, front + .12));
       const hit = new THREE.Raycaster(origin, direction, 0, .24).intersectObject(counter, true)
         .find(hit => counterBody(hit, counter));

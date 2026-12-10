@@ -2,15 +2,16 @@ import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
 import { put, box, cushion } from '../../../../render/geometry/model-parts.js';
 import { sampleTubeRack } from './sample-tube-rack.js';
+import { SKIRTING_HEIGHT } from '../../../../data/finish-dimensions.js';
 
 export function labBench({ w = 2.4, h = 0.9, d = 0.75, equipped = true } = {}) {
   const g = new THREE.Group();
   g.name = '检验科 · 落地实验工作台';
   g.userData.labBench = { width: w, height: h, depth: d };
   put(g, box(w, 0.05, d, MAT.corian), 0, h, 0);
-  const plinth = .12, underside = h - .025;
+  const plinth = SKIRTING_HEIGHT, underside = h - .025;
   put(g, box(w - .06, underside - plinth, d - .1, MAT.laminate), 0, (underside + plinth) / 2, 0);
-  put(g, box(w - .12, plinth + .004, d - .16, MAT.plasticDark), 0, (plinth + .004) / 2, 0);
+  put(g, box(w - .12, plinth, d - .16, MAT.plasticDark), 0, plinth / 2, 0);
   for (let i = 0; i < Math.floor(w / 1.2); i++) {
     put(g, box(0.9, 0.03, 0.02, MAT.darkMetal), -w / 2 + 0.6 + i * 1.2, h - 0.3, d / 2 - 0.05);
   }

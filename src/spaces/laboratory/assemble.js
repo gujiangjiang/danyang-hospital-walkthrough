@@ -20,6 +20,7 @@ import { benchRow, benchRowSize } from '../../models/furniture/seating/waiting-b
 import { computer } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { reusableModel } from '../../render/resources.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 const EAST = Math.PI / 2, WEST = -EAST;
 const COUNTER = .80, GLASS_BOTTOM = 1.36, HEAD = 2.36;
@@ -51,8 +52,8 @@ export function buildSamplingWindow(parent, floor, window, collision) {
 
   const ceiling = floor.ceiling + .09;
   block(bay, MAT.wall, 0, (HEAD + ceiling) / 2, 0, width, ceiling - HEAD, depth);
-  block(bay, finish.panel, 0, .419, -.045, width, .682, .218);
-  block(bay, finish.skirting, 0, .04, -.058, width, .08, .194);
+  block(bay, finish.panel, 0, (.76 + SKIRTING_HEIGHT) / 2, -.045, width, .76 - SKIRTING_HEIGHT, .218);
+  block(bay, finish.skirting, 0, SKIRTING_HEIGHT / 2, -.058, width, SKIRTING_HEIGHT, .194);
   rounded(bay, MAT.corian, 0, COUNTER - .021, (PUBLIC_LEDGE + STAFF_EDGE) / 2,
     width - .006, .043, PUBLIC_LEDGE - STAFF_EDGE, .013);
   // The returns protect the two ends of the transaction opening. The whole

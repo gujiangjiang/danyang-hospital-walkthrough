@@ -16,6 +16,7 @@ import { skinTop } from '../structure/level-height.js';
 import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
@@ -75,13 +76,13 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
         // intermediate band, which would expose a grey edge on the clean face.
         const faces = enclosureFaces(lining, facade, floor).map(face => ({ ...face,
           clinical: clinicalWallFace(floor, face.a, face.b) }));
-        drawSides(group, faces, 0, .105, finish.skirting, skinTop, stairLevel);
-        drawSides(group, faces, .105, sillTop, finish.panel, skinTop, stairLevel);
+        drawSides(group, faces, 0, SKIRTING_HEIGHT, finish.skirting, skinTop, stairLevel);
+        drawSides(group, faces, SKIRTING_HEIGHT, sillTop, finish.panel, skinTop, stairLevel);
         surface(group, lining, 0, finish.skirting, 1, true);
         surface(group, lining, sillTop, finish.panel);
       } else {
-        cladOpening(group, finish.skirting, lining, 0, .105, facade, stairLevel);
-        cladOpening(group, finish.panel, lining, .105, sillTop, facade, stairLevel);
+        cladOpening(group, finish.skirting, lining, 0, SKIRTING_HEIGHT, facade, stairLevel);
+        cladOpening(group, finish.panel, lining, SKIRTING_HEIGHT, sillTop, facade, stairLevel);
       }
       cladOpening(group, MAT.corian, lining, sillTop, low, facade, stairLevel);
     } else {

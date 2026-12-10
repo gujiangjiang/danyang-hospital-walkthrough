@@ -7,6 +7,7 @@ import { appendStairSkirting, stairSkirtingBands } from '../vertical/stair-skirt
 import { clinicalFinish } from '../clinical/shell.js';
 import { lobbyFaces } from './lobby-enclosure.js';
 import { skinTop } from './level-height.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 export function drawSides(group, faces, low, high, material, exteriorTop = Infinity, stairLevel) {
   const bins = new Map();
@@ -71,7 +72,7 @@ export function sides(group, polygon, low, high, material, facade = null, exteri
 }
 
 export function wallFinish(group, faces, top, recesses = [], stairLevel) {
-  for (const [low, high, material] of [[0, .105, finish.skirting], [.105, .96, finish.panel], [.96, top, MAT.wall]]) {
+  for (const [low, high, material] of [[0, SKIRTING_HEIGHT, finish.skirting], [SKIRTING_HEIGHT, .96, finish.panel], [.96, top, MAT.wall]]) {
     const bands = new Map();
     for (const face of faces) {
       const continuous = face.clinical || face.overAtrium;

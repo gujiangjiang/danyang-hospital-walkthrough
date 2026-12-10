@@ -9,6 +9,7 @@ import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { rounded } from '../../render/geometry/component-primitives.js';
 import { placePhone, placePrinter } from '../../scene/placement/office-devices.js';
 import { onObject } from '../../scene/placement/mount-object.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 export function workPod(name, width = 1.4) {
   const g = deskModel({ w: width, d: .70, mat: MAT.laminate });
@@ -31,13 +32,13 @@ export function tracedWorktop(rig, runs, seats, plaque, nursing = false) {
     if (!rig.reserve(rectangle(x, z, w, d), '原图固定工作台')) continue;
     if (nursing) {
       rounded(rig.group, MAT.corian, x, top - .028, z, w, .056, d, .023);
-      rounded(rig.group, finish.quartz, x, .48, z, w - .018, .88, d - .018, .024);
+      rounded(rig.group, finish.quartz, x, (.92 + SKIRTING_HEIGHT) / 2, z, w - .018, .92 - SKIRTING_HEIGHT, d - .018, .024);
       block(rig.group, finish.teal, x, .963, z, w - .020, .075, d - .020);
-      block(rig.group, finish.skirting, x, .052, z, w - .066, .103, d - .066);
+      block(rig.group, finish.skirting, x, SKIRTING_HEIGHT / 2, z, w - .066, SKIRTING_HEIGHT, d - .066);
     } else if (plaque) {
       block(rig.group, MAT.corian, x, top - .025, z, w, .05, d);
-      block(rig.group, finish.greige, x, .53, z, w - .016, .95, d - .016);
-      block(rig.group, finish.skirting, x, .063, z, w - .060, .125, d - .060);
+      block(rig.group, finish.greige, x, (1.005 + SKIRTING_HEIGHT) / 2, z, w - .016, 1.005 - SKIRTING_HEIGHT, d - .016);
+      block(rig.group, finish.skirting, x, SKIRTING_HEIGHT / 2, z, w - .060, SKIRTING_HEIGHT, d - .060);
     } else {
       block(rig.group, MAT.laminate, x, top - .025, z, w, .05, d);
       for (const [a, b] of rectangle(x, z, w - .15, d - .15)) {

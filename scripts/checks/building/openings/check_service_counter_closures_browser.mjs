@@ -27,10 +27,10 @@ for (const mobile of process.env.COUNTER_QUICK ? [false] : [false, true]) {
           const positions = Array.from({ length: count }, (_, i) =>
             -.5 * edge.length + .003 + i * (edge.length - .006) / (count - 1));
           let samples = 0;
-          const sample = (along, y, slope = 0, all = false) => {
-            const z = .65, x = along - slope * z;
+          const sample = (along, y, slope = 0, all = false, side = 1) => {
+            const z = .65 * side, x = along - slope * z;
             const origin = new T.Vector3(edge.x + edge.dx * x - edge.dz * z, floor.y + y, edge.z + edge.dz * x + edge.dx * z);
-            const direction = new T.Vector3(edge.dx * slope + edge.dz, 0, edge.dz * slope - edge.dx).normalize();
+            const direction = new T.Vector3(edge.dx * slope + edge.dz, 0, edge.dz * slope - edge.dx).normalize().multiplyScalar(side);
             const hits = new T.Raycaster(origin, direction, 0, 1.25).intersectObject(world.group, true)
               .filter(hit => opaque.has(hit.object.material));
             return all ? hits : hits[0];
@@ -47,6 +47,14 @@ for (const mobile of process.env.COUNTER_QUICK ? [false] : [false, true]) {
               const hit = sample(end + inset, y, slope); samples++;
               if (!hit || !opaque.has(hit.object.material)) issues.push({ kind: 'oblique-through-gap', along: end + inset, y, slope });
             }
+          let skirtingSamples = 0;
+          for (const along of positions.filter(x => Math.abs(x) < edge.length / 2 - .06
+            && (window.type !== 'cashier' || Math.abs(x) > .05))) {
+            for (const side of [-1, 1]) for (const [y, expected] of [[.104, finish.skirting], [.106, finish.panel]]) {
+              const hit = sample(along, y, 0, false, side); skirtingSamples++;
+              if (hit?.object.material !== expected) issues.push({ kind: 'uneven-skirting-height', along, y, side });
+            }
+          }
           let cornerSamples = 0, competingFinishes = 0;
           if (window.type === 'cashier') {
             for (const [along, expected] of [[-edge.length / 4, -.145], [edge.length / 4, .098]]) {
@@ -68,7 +76,7 @@ for (const mobile of process.env.COUNTER_QUICK ? [false] : [false, true]) {
                   }
                 }
           }
-          result.push({ floor: floor.id, type: window.type, number: window.number, at: [edge.x, edge.z], samples, cornerSamples, competingFinishes, recess, issues });
+          result.push({ floor: floor.id, type: window.type, number: window.number, at: [edge.x, edge.z], samples, skirtingSamples, cornerSamples, competingFinishes, recess, issues });
         }
       }
       return result;

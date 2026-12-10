@@ -12,6 +12,7 @@ import { computer } from '../../equipment/office/computer.js';
 import { officeChair } from '../seating/office-chair.js';
 import { placePhone } from '../../../scene/placement/office-devices.js';
 import { clipCounterOutline, counterHeightProfile, hangReceptionSign, profiledCounterPrism } from './reception-counter.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 function cardAndCodeReader() {
   const g = new THREE.Group();
@@ -97,8 +98,8 @@ export function triageCounter(floor) {
 
   // The high left and low right tops keep one complete public fascia and
   // plinth; both rounded ends and the coloured edge follow the same profile.
-  wrap(finish.skirting, .038, .056, () => 0, () => .066);
-  wrap(finish.cladding, faceInset, faceThickness, () => .066, x => profile.at(x) - .045);
+  wrap(finish.skirting, .038, .056, () => 0, () => SKIRTING_HEIGHT);
+  wrap(finish.cladding, faceInset, faceThickness, () => SKIRTING_HEIGHT, x => profile.at(x) - .045);
   wrap(finish.clay, -.001, .008, x => profile.at(x) - .036, x => profile.at(x) - .020);
   const innerFace = faceInset + faceThickness;
   const innerShelf = counterOutline(half - returnWidth, .078, back, .10);

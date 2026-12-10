@@ -11,6 +11,7 @@ import { computer } from '../../../models/equipment/office/computer.js';
 import { officeChair } from '../../../models/furniture/seating/office-chair.js';
 import { placePhone, placePrinter } from '../../../scene/placement/office-devices.js';
 import { clipCounterOutline, counterHeightProfile, hangReceptionSign, profiledCounterPrism } from '../../../models/furniture/counters/reception-counter.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 // 建筑14 PM-固定家具12323–12326 / 12461 / 12695–12697.
 // Local +X follows the long front southward; -Z returns to the east wall.
@@ -82,8 +83,8 @@ export function furnishGuideCounter(rig, floor) {
 
   // The north low top and high south return share a complete public fascia
   // and continuous floor-reaching plinth, including the CAD rounded ends.
-  wrap(finish.skirting, .038, .056, () => 0, () => .066);
-  wrap(finish.cladding, .018, .052, () => .066, x => PROFILE.at(x) - .045);
+  wrap(finish.skirting, .038, .056, () => 0, () => SKIRTING_HEIGHT);
+  wrap(finish.cladding, .018, .052, () => SKIRTING_HEIGHT, x => PROFILE.at(x) - .045);
   wrap(MAT.corian, 0, CAD.ledge, x => PROFILE.at(x) - .045, PROFILE.at);
   wrap(finish.teal, -.001, .008, x => PROFILE.at(x) - .036, x => PROFILE.at(x) - .020);
   prism(group, [footprint(CAD.ledge)], LOW - .045, LOW, MAT.corian);
@@ -97,16 +98,18 @@ export function furnishGuideCounter(rig, floor) {
     block(group, MAT.wardrobeUpper, x, LOW + .008, -.18, .28, .016, .17);
     block(group, MAT.bedSheet, x, LOW + .024, -.18, .25, .016, .15);
   }
-  rounded(group, finish.cladding, 2.40, .3825, -.57, .42, .645, .40, .012);
-  block(group, finish.skirting, 2.40, .030, -.56, .36, .060, .35);
+  const underside = LOW - .045;
+  rounded(group, finish.cladding, 2.40, (underside + SKIRTING_HEIGHT) / 2, -.57, .42, underside - SKIRTING_HEIGHT, .40, .012);
+  block(group, finish.skirting, 2.40, SKIRTING_HEIGHT / 2, -.56, .36, SKIRTING_HEIGHT, .35);
   for (const y of [.18, .385, .59]) {
-    rounded(group, finish.quartz, 2.40, y, -.779, .400, .189, .018, .007);
+    const low = Math.max(y - .0945, SKIRTING_HEIGHT + .008), high = y + .0945;
+    rounded(group, finish.quartz, 2.40, (low + high) / 2, -.779, .400, high - low, .018, .007);
     block(group, MAT.aluminium, 2.40, y + .047, -.792, .112, .012, .012);
   }
   const endX = CAD.length - CAD.returnWidth / 2;
-  block(group, finish.cladding, endX, (LOW - .045 + .06) / 2, -CAD.returnDepth + .022,
-    CAD.returnWidth - .14, LOW - .105, .044);
-  block(group, finish.skirting, endX, .03, -CAD.returnDepth + .022, CAD.returnWidth - .17, .06, .044);
+  block(group, finish.cladding, endX, (underside + SKIRTING_HEIGHT) / 2, -CAD.returnDepth + .022,
+    CAD.returnWidth - .14, underside - SKIRTING_HEIGHT, .044);
+  block(group, finish.skirting, endX, SKIRTING_HEIGHT / 2, -CAD.returnDepth + .022, CAD.returnWidth - .17, SKIRTING_HEIGHT, .044);
   sign(group, 3.35, .54, .002, 0, 1.08, .234, '导医', '', { kind: 'room', theme: 'inpatient' });
 
   for (const [item, x, z] of dailyItems()) {

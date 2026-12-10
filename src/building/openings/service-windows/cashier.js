@@ -11,6 +11,7 @@ import { TURN } from '../../../scene/spatial/headings.js';
 import { onObject } from '../../../scene/placement/mount-object.js';
 import { roomHeaderPlaque } from '../../../models/signage/room-wall-plaque.js';
 import { cashierBays } from './cashier-layout.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 export function buildCashierWindow(group, floor, window, collision) {
   const edge = span(window.a, window.b);
@@ -42,7 +43,8 @@ export function buildCashierWindow(group, floor, window, collision) {
     // C2815 is one closed sill below the fitted worktops. Extend the cabinet
     // and skirting to their actual jambs, with a 1 mm join at each end.
     const face = recess + baseDepth / 2;
-    block(g, finish.panel, x, sill / 2, recess, bay + .002, sill, baseDepth);
+    block(g, finish.panel, x, (sill + SKIRTING_HEIGHT) / 2, recess, bay + .002, sill - SKIRTING_HEIGHT, baseDepth);
+    block(g, finish.skirting, x, SKIRTING_HEIGHT / 2, recess, bay + .002, SKIRTING_HEIGHT, baseDepth);
     block(g, MAT.corian, x, sill - .024, -.065, bay + .002, .050, .70);
     if (face < wallFace) {
       // Close the low bay's outer cheek back to the wall reveal while keeping
@@ -57,7 +59,7 @@ export function buildCashierWindow(group, floor, window, collision) {
           && Math.abs(a[0] - side * width / 2) < .004 && Math.abs(a[1] - b[1]) > .10);
       const outer = jamb ? (jamb[0][0] + jamb[1][0]) / 2 : x + side * bay / 2;
       const front = jamb ? Math.max(jamb[0][1], jamb[1][1]) : wallFace;
-      const skirtingTop = .124, end = outer - side * .013;
+      const skirtingTop = SKIRTING_HEIGHT, end = outer - side * .013;
       block(g, finish.panel, end, (sill + skirtingTop) / 2, (face + front) / 2,
         .026, sill - skirtingTop, front - face);
       // One L-shaped plinth has no overlapping corner caps or top faces.
@@ -65,7 +67,7 @@ export function buildCashierWindow(group, floor, window, collision) {
       const inner = x - side * (bay / 2 + .001), cheekInner = outer - side * .028;
       prism(g, [[[outer, face - .0125], [inner, face - .0125], [inner, face + .0125],
         [cheekInner, face + .0125], [cheekInner, front], [outer, front]]], 0, skirtingTop, finish.skirting);
-    } else block(g, finish.skirting, x, .062, face, bay + .002, .124, .025);
+    } else block(g, finish.skirting, x, SKIRTING_HEIGHT / 2, face, bay + .002, SKIRTING_HEIGHT, .025);
     block(g, finish.teal, x, sill - .071, .257, bay - .08, .026, .021);
     block(g, MAT.steel, x, sill + .006, .136, slot + .05, .018, .24);
 

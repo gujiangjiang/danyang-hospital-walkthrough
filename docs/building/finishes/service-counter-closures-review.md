@@ -31,3 +31,7 @@ node scripts/checks/building/openings/check_service_counter_closures_browser.mjs
 | ![端面重合造成闪点](../../media/images/cashier-corner-flicker-before.jpg) | ![分段封板和连续L形踢脚](../../media/images/cashier-corner-flicker-after.jpg) |
 
 在既有服务窗专项增加左下角正面及左右斜向的192处材质深度检查，检查灰色踢脚和浅色封板是否在0.5毫米内争用同一可见面；继续检查收费、取药及三处采血窗的3715处贯通采样和收费台退让。浏览器从同一近景及移动视角核对边缘，离线文件直接断网打开收费窗口观察点。结果记入同页[专项记录](service-counter-closures-validation.json)的 `cornerCorrection`，本次不重复门牌专项或完整回归。
+
+## 与墙面统一踢脚高度
+
+收费高低台及低位侧封的124毫米踢脚统一为普通墙面的105毫米，L形踢脚顶面与侧封板下缘同步；收费与取药窗口员工侧也按这一标高分段。采血窗原80毫米踢脚改为105毫米，前板原78毫米下缘同步抬高，避免继续挡住踢脚。完整及按需两组专项各通过3715处贯通、2304处双面高度和192处收费直角材质深度检查；收费台前缘仍为局部 `z=-0.145`／`z=0.098`。其他固定柜体与接待台的同步范围见[踢脚高度复核](skirting-height-review.md)。

@@ -4,6 +4,7 @@ import { finish } from '../../../render/materials/finishes.js';
 import { block, pane, prism } from '../../../render/geometry/mesh-primitives.js';
 import { cylinder, tube } from '../../../render/geometry/component-primitives.js';
 import { rectangle } from '../../../scene/spatial/polygons.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 const TOP = .92;
 
@@ -56,8 +57,8 @@ function glassCupboard(group, x, width, back) {
 export function medicationCounter({ w, d, bays, sinkAt, coldBay, blindBay }) {
   const group = new THREE.Group();
   const back = -d / 2, front = d / 2 - .030, bay = w / bays;
-  block(group, MAT.aluminium, 0, .0525, -.018, w - .036, .105, d - .060);
-  block(group, MAT.laminate, 0, .409, -.015, w, .608, d - .030);
+  block(group, MAT.aluminium, 0, SKIRTING_HEIGHT / 2, -.018, w - .036, SKIRTING_HEIGHT, d - .060);
+  block(group, MAT.laminate, 0, (.713 + SKIRTING_HEIGHT) / 2, -.015, w, .713 - SKIRTING_HEIGHT, d - .030);
   block(group, MAT.laminate, 0, .798, front - .024, w, .176, .023);
   for (const x of [-w / 2 + .012, w / 2 - .012]) block(group, MAT.laminate, x, .798, -.010, .024, .176, d - .031);
 

@@ -9,6 +9,7 @@ import { desk } from '../../models/furniture/desks/office-desk.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
 import { roomSideSign } from '../../models/signage/room-side-sign.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 
 const TURN = Math.PI / 2;
 const COUNTER = .86;
@@ -29,8 +30,10 @@ export function buildPharmacyWindow(group, floor, window, collision) {
   };
   group.add(g);
   const width = edge.length, depth = window.depth;
-  block(g, finish.panel, 0, (COUNTER - .045) / 2, 0, width, COUNTER - .045, depth);
-  block(g, finish.skirting, 0, .052, depth / 2 + .006, width, .104, .018);
+  const panelTop = COUNTER - .045;
+  block(g, finish.panel, 0, (panelTop + SKIRTING_HEIGHT) / 2, 0, width, panelTop - SKIRTING_HEIGHT, depth);
+  block(g, finish.skirting, 0, SKIRTING_HEIGHT / 2, 0, width, SKIRTING_HEIGHT, depth);
+  block(g, finish.skirting, 0, SKIRTING_HEIGHT / 2, depth / 2 + .006, width, SKIRTING_HEIGHT, .018);
   block(g, MAT.wall, 0, (HEAD + floor.ceiling + .09) / 2, 0,
     width, floor.ceiling + .09 - HEAD, depth);
   // A shallow public ledge joins the two traced desk tops without turning

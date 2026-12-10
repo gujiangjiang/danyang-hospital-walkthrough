@@ -4,6 +4,7 @@ import { block, prism } from '../../../render/geometry/mesh-primitives.js';
 import { finish } from '../../../render/materials/finishes.js';
 import { counterCorner } from './rounded-outline.js';
 import { rounded } from '../../../render/geometry/component-primitives.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 export const NURSE_STATION_WORKTOP = .76;
 const HIGH_TOP = .99;
@@ -17,7 +18,7 @@ const FACE_DEPTH = .038;
 const TRIM_HEIGHT = .016;
 const TRIM_DEPTH = .007;
 const PLINTH_INSET = .009;
-const PLINTH = .060;
+const PLINTH = SKIRTING_HEIGHT;
 const SHELF_DEPTH = .30;
 const RETURN_WIDTH = SHELF_DEPTH + FRONT;
 
@@ -162,11 +163,12 @@ function staffStorage(group, highEnd, returnEnd, againstWall) {
 }
 
 function drawerPedestal(group, x) {
-  const z = -.47, plinth = .06;
+  const z = -.47, plinth = SKIRTING_HEIGHT;
   block(group, finish.greige, x, (UNDERSIDE + plinth) / 2, z, .43, UNDERSIDE - plinth, .45);
   block(group, finish.skirting, x, plinth / 2, z + .025, .37, plinth, .36);
   for (const y of [.17, .365, .56]) {
-    rounded(group, finish.quartz, x, y, z - .229, .408, .184, .024, .009);
+    const low = Math.max(y - .092, plinth + .008), high = y + .092;
+    rounded(group, finish.quartz, x, (low + high) / 2, z - .229, .408, high - low, .024, .009);
     block(group, MAT.aluminium, x, y + .050, z - .245, .115, .015, .016);
   }
 }

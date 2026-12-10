@@ -1,10 +1,11 @@
 import { MathUtils, Vector3 } from 'three';
 import stairs from '../../data/config/stairs.json';
 import { STOREY } from '../../data/floor-levels.js';
+import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 import { STAIR_RISE, STAIR_STEPS, stairTopFloor } from './stair-enclosure.js';
 
 const HALF = STOREY / 2;
-export const STAIR_SKIRTING_HEIGHT = .105;
+export const STAIR_SKIRTING_HEIGHT = SKIRTING_HEIGHT;
 const DEPTH = .003;
 const stairsById = new Map(stairs.map(stair => [stair.id, stair]));
 const profiles = new Map();

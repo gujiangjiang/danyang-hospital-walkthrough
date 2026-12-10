@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { MAT } from '../../../render/materials/palette.js';
 import { put, box } from '../../../render/geometry/model-parts.js';
+import { SKIRTING_HEIGHT } from '../../../data/finish-dimensions.js';
 
 export function staffWardrobe(width, height, depth) {
   const g = new THREE.Group();
-  const plinth = height > 2 ? .07 : 0;
+  const plinth = SKIRTING_HEIGHT;
   const upper = height > 2 ? .45 : 0;
   const split = height - upper;
   const face = depth / 2 - .015;
