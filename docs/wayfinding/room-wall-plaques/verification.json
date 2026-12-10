@@ -9810,7 +9810,7 @@
           "floor": "3F"
         }
       ],
-      "version": "1.45.0",
+      "version": "1.46.0",
       "offline": true,
       "debug": "undefined",
       "printedTitles": 971
@@ -9851,14 +9851,197 @@
           "floor": "3F"
         }
       ],
-      "version": "1.45.0",
+      "version": "1.46.0",
       "offline": true,
       "debug": "undefined",
-      "printedTitles": 931
+      "printedTitles": 936
     }
   ],
   "release": {
-    "version": "1.45.0",
-    "sha256": "9c24a04bdaa8f7ad9438f34db7ed9d95722a9f3935f539df417189fff2bdd72f"
+    "version": "1.46.0",
+    "sha256": "485f349ea9bb552b1e81b6575fdb116bd7a94d16865b787fa52e27008c3f1be1",
+    "entranceOffline": [
+      {
+        "mobile": false,
+        "reached": [
+          {
+            "name": "急诊口腔科",
+            "floor": "1F"
+          },
+          {
+            "name": "清创室",
+            "floor": "1F"
+          },
+          {
+            "name": "创伤科值班室",
+            "floor": "1F"
+          },
+          {
+            "name": "挂号收费窗口",
+            "floor": "1F"
+          },
+          {
+            "name": "抢救室",
+            "floor": "1F"
+          },
+          {
+            "name": "采样工作区",
+            "floor": "2F"
+          },
+          {
+            "name": "大型输液库",
+            "floor": "2F"
+          },
+          {
+            "name": "急诊留观",
+            "floor": "3F"
+          }
+        ],
+        "version": "1.46.0",
+        "offline": true,
+        "debug": "undefined",
+        "printedTitles": 971
+      },
+      {
+        "mobile": true,
+        "reached": [
+          {
+            "name": "急诊口腔科",
+            "floor": "1F"
+          },
+          {
+            "name": "清创室",
+            "floor": "1F"
+          },
+          {
+            "name": "创伤科值班室",
+            "floor": "1F"
+          },
+          {
+            "name": "挂号收费窗口",
+            "floor": "1F"
+          },
+          {
+            "name": "抢救室",
+            "floor": "1F"
+          },
+          {
+            "name": "采样工作区",
+            "floor": "2F"
+          },
+          {
+            "name": "大型输液库",
+            "floor": "2F"
+          },
+          {
+            "name": "急诊留观",
+            "floor": "3F"
+          }
+        ],
+        "version": "1.46.0",
+        "offline": true,
+        "debug": "undefined",
+        "printedTitles": 936
+      }
+    ],
+    "curtainChecks": [
+      {
+        "mobile": false,
+        "streaming": false,
+        "privacy": {
+          "sightlines": 1032,
+          "aisleSamples": 11456,
+          "roundedRailSamples": 21,
+          "curtains": 1,
+          "panels": 1,
+          "opaque": true,
+          "doorFullyOpen": true
+        },
+        "motion": {
+          "curtains": 85,
+          "initiallyClosed": 4,
+          "reachable": 85,
+          "movingClips": 59
+        },
+        "restored": false
+      },
+      {
+        "mobile": false,
+        "streaming": true,
+        "privacy": {
+          "sightlines": 1032,
+          "aisleSamples": 11456,
+          "roundedRailSamples": 21,
+          "curtains": 1,
+          "panels": 1,
+          "opaque": true,
+          "doorFullyOpen": true
+        },
+        "motion": null,
+        "restored": true
+      },
+      {
+        "mobile": true,
+        "streaming": false,
+        "privacy": {
+          "sightlines": 1032,
+          "aisleSamples": 11456,
+          "roundedRailSamples": 21,
+          "curtains": 1,
+          "panels": 1,
+          "opaque": true,
+          "doorFullyOpen": true
+        },
+        "motion": {
+          "curtains": 85,
+          "initiallyClosed": 4,
+          "reachable": 85,
+          "movingClips": 59
+        },
+        "restored": false
+      },
+      {
+        "mobile": true,
+        "streaming": true,
+        "privacy": {
+          "sightlines": 1032,
+          "aisleSamples": 11456,
+          "roundedRailSamples": 21,
+          "curtains": 1,
+          "panels": 1,
+          "opaque": true,
+          "doorFullyOpen": true
+        },
+        "motion": null,
+        "restored": true
+      }
+    ],
+    "interactionChecks": [
+      {
+        "mobile": false,
+        "offline": true,
+        "outsideClick": true,
+        "promptClick": true,
+        "keyboard": true,
+        "repeatIgnored": true,
+        "drag": true
+      },
+      {
+        "mobile": true,
+        "offline": true,
+        "outsideClick": true,
+        "promptClick": true,
+        "keyboard": true,
+        "repeatIgnored": true,
+        "drag": true
+      }
+    ],
+    "gynecologyGlassAfterCurtainChange": {
+      "mount": "fixed-glass",
+      "openReadable": true,
+      "sightlines": 8
+    },
+    "ceilingChecks": "顶挂采集已同步，妇科局部吊顶重排；净空、模块及覆盖检查通过",
+    "scope": "按本次受影响入口、围帘、键鼠触屏及离线操作验收，未执行完整回归"
   }
 }
