@@ -1,0 +1,128 @@
+{
+  "images": [
+    "workstation.jpg",
+    "treatment.jpg"
+  ],
+  "full": [
+    {
+      "id": "north-workstation",
+      "type": "workstation",
+      "casters": 4,
+      "brakes": 2,
+      "aisleClear": true,
+      "doorsClear": true,
+      "bounds": [
+        [
+          11.371999990940093,
+          8.999999999254943,
+          7.009000001311302
+        ],
+        [
+          12.028000009059905,
+          10.530600004196168,
+          7.71950000077486
+        ]
+      ]
+    },
+    {
+      "id": "north-treatment",
+      "type": "treatment",
+      "casters": 4,
+      "brakes": 2,
+      "aisleClear": true,
+      "doorsClear": true,
+      "bounds": [
+        [
+          29.867500001430514,
+          8.999999999254943,
+          7.141355845543275
+        ],
+        [
+          30.77433360219002,
+          10.045499999694526,
+          7.700459085702896
+        ]
+      ]
+    },
+    {
+      "id": "main-treatment",
+      "type": "treatment",
+      "casters": 4,
+      "brakes": 2,
+      "aisleClear": true,
+      "doorsClear": true,
+      "bounds": [
+        [
+          29.47566639780998,
+          8.999999999254943,
+          14.769540914297103
+        ],
+        [
+          30.382499998569486,
+          10.045499999694526,
+          15.328644154456724
+        ]
+      ]
+    },
+    {
+      "id": "main-workstation",
+      "type": "workstation",
+      "casters": 4,
+      "brakes": 2,
+      "aisleClear": true,
+      "doorsClear": true,
+      "bounds": [
+        [
+          48.57199999094009,
+          8.999999999254943,
+          15.709000001311301
+        ],
+        [
+          49.228000009059905,
+          10.530600004196168,
+          16.41950000077486
+        ]
+      ]
+    }
+  ],
+  "streaming": [
+    {
+      "id": "north-workstation",
+      "unloaded": true,
+      "rebuilt": true
+    },
+    {
+      "id": "north-treatment",
+      "unloaded": true,
+      "rebuilt": true
+    },
+    {
+      "id": "main-treatment",
+      "unloaded": true,
+      "rebuilt": true
+    },
+    {
+      "id": "main-workstation",
+      "unloaded": true,
+      "rebuilt": true
+    }
+  ],
+  "offline": [
+    {
+      "name": "病区移动查房车",
+      "pose": {
+        "x": 13.3,
+        "z": 6.650000000000002,
+        "yaw": 2.024394022902668
+      }
+    },
+    {
+      "name": "病区护士治疗车",
+      "pose": {
+        "x": 31.5,
+        "z": 16,
+        "yaw": 1.0303768265243125
+      }
+    }
+  ]
+}
