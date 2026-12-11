@@ -11,18 +11,20 @@ import { triageBackdrop } from '../../models/fixtures/triage-backdrop.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 import { rectangle } from '../../scene/spatial/polygons.js';
+import { TRIAGE_BACKDROP } from '../../data/triage-curtain-wall.js';
 
 export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   const { signs } = rig;
   const triageYaw = -3 * Math.PI / 4;
   fixed(() => triageCounter(floor), 24.41, 41.18, triageYaw, [4.14, .85]);
   rig.defer('分诊背景墙', [23.4, 40.1, 27.4, 44.1], r => {
+    const { x: frameX, z: frameZ, yaw } = TRIAGE_BACKDROP;
     const backdrop = triageBackdrop(floor.ceiling);
-    r.place(backdrop, 25.40, 42.10, triageYaw, null, false);
+    r.place(backdrop, frameX, frameZ, yaw, null, false);
     for (const [a, b] of backdrop.userData.backdropPiers) {
-      const x = 25.40 + (a + b) / 2 * Math.cos(triageYaw);
-      const z = 42.10 - (a + b) / 2 * Math.sin(triageYaw);
-      const footprint = [rectangle(x, z, b - a, .18, triageYaw)];
+      const x = frameX + (a + b) / 2 * Math.cos(yaw);
+      const z = frameZ - (a + b) / 2 * Math.sin(yaw);
+      const footprint = [rectangle(x, z, b - a, .18, yaw)];
       r.reserve(footprint[0], backdrop.name);
       r.collision.add(footprint);
     }

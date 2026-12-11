@@ -1,5 +1,5 @@
 {
-  "scope": "斜面外玻璃上下各1.50米留边与一楼石材基座；保留内侧全高框及三层地图端点",
+  "scope": "斜面外玻璃上下各1.50米留边，三层栏杆设在内框朝室内一侧、两端各加长100毫米，独立落地及碰撞",
   "glass": {
     "bottom": 1.5,
     "top": 12.0,
@@ -21,11 +21,13 @@
         "guardRays": 30,
         "guardFloorRays": 6,
         "wallBackings": 16,
-        "fixedCollisions": 15,
+        "fixedCollisions": 18,
         "surroundRays": 22,
         "mapOpenings": 3,
         "raisedBaseRays": 16,
-        "balancedMargins": 1
+        "balancedMargins": 1,
+        "guardExtensions": 6,
+        "guardClearances": 6
       },
       "active": [],
       "reception": {
@@ -93,11 +95,13 @@
         "guardRays": 30,
         "guardFloorRays": 6,
         "wallBackings": 16,
-        "fixedCollisions": 5,
+        "fixedCollisions": 6,
         "surroundRays": 22,
         "mapOpenings": 3,
         "raisedBaseRays": 16,
-        "balancedMargins": 1
+        "balancedMargins": 1,
+        "guardExtensions": 6,
+        "guardClearances": 6
       },
       "active": [
         {
@@ -110,11 +114,13 @@
           "guardRays": 30,
           "guardFloorRays": 6,
           "wallBackings": 16,
-          "fixedCollisions": 5,
+          "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1
+          "balancedMargins": 1,
+          "guardExtensions": 6,
+          "guardClearances": 6
         },
         {
           "openingRays": 75,
@@ -126,11 +132,13 @@
           "guardRays": 30,
           "guardFloorRays": 6,
           "wallBackings": 16,
-          "fixedCollisions": 5,
+          "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1
+          "balancedMargins": 1,
+          "guardExtensions": 6,
+          "guardClearances": 6
         },
         {
           "openingRays": 75,
@@ -142,11 +150,13 @@
           "guardRays": 30,
           "guardFloorRays": 6,
           "wallBackings": 16,
-          "fixedCollisions": 5,
+          "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1
+          "balancedMargins": 1,
+          "guardExtensions": 6,
+          "guardClearances": 6
         }
       ],
       "reception": null,
@@ -179,5 +189,48 @@
       ]
     ],
     "errors": []
+  },
+  "guardrails": {
+    "height": 1.1,
+    "setbackFromInnerFrame": 0.16,
+    "overhangPerEnd": 0.1,
+    "width1F": 2.215,
+    "width2F3F": 2.027,
+    "floorMount": "0/4.5/9.0米"
+  },
+  "offlineGuard": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": [],
+    "guardRoute": [
+      [
+        26.037,
+        38.08
+      ],
+      [
+        26.397,
+        38.2
+      ],
+      [
+        26.756999999999998,
+        38.92
+      ],
+      [
+        26.637,
+        40.12
+      ],
+      [
+        25.317,
+        41.44
+      ]
+    ],
+    "guardedPose": {
+      "x": 25.4098758744747,
+      "z": 41.492486231276246,
+      "yaw": -2.3992185728027344
+    },
+    "outsideProjection": -1.2690006247978518,
+    "errors": [],
+    "observation": "通过公开地图和键鼠绕过分诊台靠近独立栏杆；相对原洞口轴线内1.269米处停止，对应栏杆前约263毫米的人物碰撞半径。底座固定在室内地面，开发接口不存在且无运行异常。"
   }
 }

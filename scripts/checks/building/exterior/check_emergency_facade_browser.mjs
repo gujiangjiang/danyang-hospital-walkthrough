@@ -103,7 +103,7 @@ export function checkTriageWindowBand(h, T) {
   const result = { openingRays: 0, singleGlassRays: 0, fullHeightRays: 0, innerFrameRays: 0,
     infillRays: 0, horizontalJointRays: 0, guardRays: 0, guardFloorRays: 0,
     wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0,
-    raisedBaseRays: 0, balancedMargins: 0 };
+    raisedBaseRays: 0, balancedMargins: 0, guardExtensions: 0, guardClearances: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
   for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -123,6 +123,15 @@ export function checkTriageWindowBand(h, T) {
       && Math.hypot(opening.b[0] - bx, opening.b[1] - bz) < .002,
     'Map must retain the measured jambs and mark the full-height guarded opening');
     result.mapOpenings++;
+    // The 1F decorative frame is 846 mm indoors of the CAD axis; the guards
+    // stand in front of the innermost frame, on each floor's room-side slab.
+    const guardX = index === 0 ? 25.65632620818 - .16 * n : (ax + bx) / 2 - .28 * n;
+    const guardZ = index === 0 ? 41.84367379182 - .16 * n : (az + bz) / 2 - .28 * n;
+    const frameWidth = index === 0 ? 2.015 : Math.hypot(bx - ax, bz - az) + .028;
+    const guardWidth = frameWidth + .20;
+    const guardCast = (along, localY) => new T.Raycaster(new T.Vector3(
+      guardX + along * n - .10 * n, index * 4.5 + localY, guardZ - along * n - .10 * n),
+    new T.Vector3(n, 0, n), 0, .15).intersectObjects(meshes, false);
     for (const fraction of [.15, .35, .5, .65, .85]) {
       const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
       for (const localY of [1.65, 1.93, 2.35, 2.82, ceil - .06]) {
@@ -144,9 +153,9 @@ export function checkTriageWindowBand(h, T) {
       // The full-width rails are 1.10 m and 75 mm above the floor. A 600 mm
       // sill-mounted rail would miss both independent height observations.
       for (const localY of [1.082, .075]) {
-        const hit = cast(x, index * 4.5 + localY, z, true)[0];
-        const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
-        assert(hit && !hit.object.material.transparent && offset > -.12 && offset < -.07,
+        const hit = guardCast((fraction - .5) * frameWidth, localY)[0];
+        const offset = hit && ((hit.point.x - guardX) + (hit.point.z - guardZ)) * n;
+        assert(hit?.object.material.color?.getHex() === 0xdfe4e6 && offset > -.022 && offset < -.008,
           'Missing indoor aperture guardrail: ' + [index + 1, fraction, localY, offset]);
         result.guardRays++;
       }
@@ -178,19 +187,40 @@ export function checkTriageWindowBand(h, T) {
       }
     }
     const guardRoot = world.group.getObjectByName('幕墙洞口 · 室内防护栏杆');
-    assert(guardRoot && Math.abs(guardRoot.getWorldPosition(new T.Vector3()).y - index * 4.5) < .001,
-      'Guardrail must be mounted at floor level');
-    // Inspect both actual circular base plates with vertical rays after batching.
-    const length = Math.hypot(bx - ax, bz - az);
+    const guardPosition = guardRoot?.getWorldPosition(new T.Vector3());
+    assert(guardPosition && Math.abs(guardPosition.y - index * 4.5) < .001
+      && Math.hypot(guardPosition.x - guardX, guardPosition.z - guardZ) < .002,
+    'Guardrail must stand on the room-side floor outside the inner frame');
     for (const side of [-1, 1]) {
-      const fraction = .5 + side * (length / 2 - .025) / length;
-      const x = ax + (bx - ax) * fraction - .085 * n;
-      const z = az + (bz - az) * fraction - .085 * n;
+      const hit = guardCast(side * (frameWidth / 2 + .04), 1.082)[0];
+      assert(hit?.object.material.color?.getHex() === 0xdfe4e6,
+        'Independent guard must extend beyond both sides of its inner frame');
+      result.guardExtensions++;
+    }
+    // Inspect both actual circular base plates with vertical rays after batching.
+    for (const side of [-1, 1]) {
+      const along = side * (guardWidth / 2 - .026);
+      const x = guardX + along * n, z = guardZ - along * n;
       const hit = new T.Raycaster(new T.Vector3(x, index * 4.5 + .06, z),
         new T.Vector3(0, -1, 0), 0, .08).intersectObjects(meshes, false)[0];
       assert(hit?.object.material.color?.getHex() === 0xdfe4e6 && Math.abs(hit.point.y - index * 4.5 - .016) < .002,
         'Indoor guard base plate must sit on the floor');
       result.guardFloorRays++;
+      const floorHit = new T.Raycaster(new T.Vector3(x - .04 * n, index * 4.5 + .06, z - .04 * n),
+        new T.Vector3(0, -1, 0), 0, .08).intersectObjects(meshes, false)[0];
+      assert(floorHit && Math.abs(floorHit.point.y - index * 4.5) < .012,
+        'Both guard feet must be supported by the room floor, outside the frame');
+      // A narrow cast behind each projecting foot detects wall/frame/trim
+      // intersection independently of its group origin or declared width.
+      const clearance = new T.Raycaster(new T.Vector3(x + .03 * n, index * 4.5 + .50, z + .03 * n),
+        new T.Vector3(n, 0, n), 0, index === 0 ? .045 : .09).intersectObjects(meshes, false);
+      assert(!clearance.length, 'Projecting guard posts intersect the inner frame or wall finish');
+      result.guardClearances++;
+    }
+    if (!world.envelope || world.detailRoot?.visible) {
+      assert(!world.collision.clear(guardX, guardZ, .02, false),
+        'Moving the guard outside the frame must also move its collision');
+      result.fixedCollisions++;
     }
   }
   for (const fraction of [.2, .4, .6, .8]) {

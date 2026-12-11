@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { cylinder } from '../../render/geometry/component-primitives.js';
 
-// Floor-mounted metal guard: all dimensions are local to the clear opening.
+// Independent floor-mounted guard; width includes both circular base plates.
 export function windowGuardrail(width, height = 1.10) {
   const group = new THREE.Group();
   group.name = '幕墙洞口 · 室内防护栏杆';
   group.userData.windowGuardrail = true;
-  const half = width / 2 - .025, top = height - .018, bottom = .075;
+  const half = width / 2 - .026, top = height - .018, bottom = .075;
   cylinder(group, MAT.steel, 0, top, 0, .018, half * 2, 'x', 12);
   cylinder(group, MAT.steel, 0, bottom, 0, .010, half * 2, 'x', 10);
   const bays = Math.ceil(half * 2 / .11);

@@ -17,7 +17,7 @@ import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
-import { TRIAGE_CURTAIN, isTriageCurtainWindow } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_CURTAIN, isTriageCurtainWindow, triageGuardrailLayout } from '../../data/triage-curtain-wall.js';
 import { windowGuardrail } from '../../models/fixtures/window-guardrail.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
@@ -117,10 +117,12 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
           z: edge.z + edge.dz * side * edge.length / 2, length: .028 }, low, high, .036, inset);
       onSpan(group, finish.frame, edge, low, low + .012, .036, inset);
       onSpan(group, finish.frame, edge, high - .028, high, .036, inset);
-      const guard = windowGuardrail(edge.length, TRIAGE_CURTAIN.guardHeight);
-      guard.position.set(edge.x - edge.dz * inset, low, edge.z + edge.dx * inset);
-      guard.rotation.y = edge.yaw;
+      const mount = triageGuardrailLayout(floor, w);
+      const guard = windowGuardrail(mount.width, TRIAGE_CURTAIN.guardHeight);
+      guard.position.set(mount.x, 0, mount.z);
+      guard.rotation.y = mount.yaw;
       group.add(guard);
+      collision.add([rectangle(mount.x, mount.z, mount.width, .052, mount.yaw)], null, TRIAGE_CURTAIN.guardHeight);
       collision.add(lining);
       continue;
     }

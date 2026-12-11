@@ -116,8 +116,11 @@ export function checkReceptionFurniture(h, THREE) {
       '预检分诊采光口在室内栏杆上方须直达唯一外层幕墙玻璃，不能有内窗或背板遮挡');
     result.triageWindowPaths++;
   }
-  for (const y of [.04, .52, .82, 2.82, 3.10])
-    assert(!throughWindow(0, y, .6).some(opaque), '分诊背景墙的开口须从地面连续开至吊顶，不能残留窗台或上封板');
+  for (const y of [.04, .52, .82, 2.82, 3.10]) {
+    const behindGuard = vec(26.263, y, 42.434).addScaledVector(normal, -.92);
+    assert(!cast(first, behindGuard, normal, .32).some(opaque),
+      '独立栏杆后的装饰框内须保持地面至吊顶开口，不能残留上下封板');
+  }
   const backdropPlane = vec(26.263, 0, 42.434).addScaledVector(normal, -.85);
   assert(h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
     '背景墙全高开口内不能残留原整幅装饰墙的隐形碰撞');
