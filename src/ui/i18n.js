@@ -79,6 +79,8 @@ const names = new Map(Object.entries({
   '病区移动设备': 'Mobile Ward Equipment', '病区移动查房车': 'Mobile Ward Workstation', '病区护士治疗车': 'Nursing Treatment Cart',
   '独立屏幕与主机 · 抽拉键鼠托盘、升降底盘': 'Separate monitor and PC · sliding keyboard and mouse tray, height-adjustable base',
   '双抽屉、器械盘、无菌敷料与分类收集桶': 'Twin drawers, instrument tray, sterile dressings and separate waste bins',
+  '急诊入口手消毒站': 'Entrance Hand Sanitizer Station',
+  '免接触感应出液 · 液位窗、接液盘与使用提示': 'Touchless dispenser · level window, drip tray and instructions',
   'CT / DR 控制室': 'CT / DR Control Room',
   '诊室后侧 · 医护休息与值班': 'Behind the clinic · staff rest and on-call facilities',
   '急救大厅 · 挂号、缴费与无障碍服务': 'Emergency hall · registration, payment and accessible service',

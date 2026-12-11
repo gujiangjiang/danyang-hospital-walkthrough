@@ -1,0 +1,84 @@
+[
+  {
+    "mobile": false,
+    "images": [
+      "desktop.jpg"
+    ],
+    "station": {
+      "bounds": [
+        [
+          16.149000004529952,
+          -5.2154064053566707e-11,
+          40.43900000452995
+        ],
+        [
+          16.570999995470046,
+          1.5739999994039535,
+          40.86400000154972
+        ]
+      ],
+      "parts": [
+        "配重圆盘、伸缩立柱与机身背板",
+        "感应出液机、液位窗与红外传感器",
+        "可拆接液盘与防溅格栅",
+        "请先消毒双手 · 感应出液说明牌"
+      ],
+      "entryClear": true,
+      "doorsClear": true,
+      "collisionCoversBase": true
+    },
+    "streaming": {
+      "unloaded": true,
+      "rebuilt": true
+    },
+    "offline": {
+      "pose": {
+        "x": 17.2,
+        "z": 42.1,
+        "yaw": 0.5250675846360734
+      },
+      "offline": true
+    }
+  },
+  {
+    "mobile": true,
+    "images": [
+      "touch.jpg"
+    ],
+    "station": {
+      "bounds": [
+        [
+          16.149000004529952,
+          -5.2154064053566707e-11,
+          40.43900000452995
+        ],
+        [
+          16.570999995470046,
+          1.5739999994039535,
+          40.86400000154972
+        ]
+      ],
+      "parts": [
+        "配重圆盘、伸缩立柱与机身背板",
+        "感应出液机、液位窗与红外传感器",
+        "可拆接液盘与防溅格栅",
+        "请先消毒双手 · 感应出液说明牌"
+      ],
+      "entryClear": true,
+      "doorsClear": true,
+      "collisionCoversBase": true
+    },
+    "streaming": {
+      "unloaded": true,
+      "rebuilt": true
+    },
+    "offline": {
+      "pose": {
+        "x": 17.200000000000003,
+        "z": 42.1,
+        "yaw": 0.5250675846360734
+      },
+      "offline": true
+    }
+  }
+]
