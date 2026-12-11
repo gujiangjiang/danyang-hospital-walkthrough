@@ -29,7 +29,7 @@ export function checkInfusionSuite(h, THREE, inPolygon, footprintsOverlap) {
       `门牌和开门提示须使用同一房名：${name}`);
   }
   assert(shelves.length === 2 && b.collision.clear(17.75, 23.52, .235, false), '大型输液库须有两个货架和可通行的取物走道');
-  for (const name of ['软包诊疗床', '输液架', '注射扶手及托盘', '注射座凳', '不锈钢治疗车', '床旁隐私帘'])
+  for (const name of ['软包诊疗床', '输液架', '注射扶手及托盘', '注射座凳', '蓝色双抽屉治疗车', '床旁隐私帘'])
     assert(b.group.getObjectByName(`注射室 · ${name}`), `注射室缺少${name}`);
   const injectionStand = b.group.getObjectByName('注射室 · 输液架');
   const injectionCasters = [];

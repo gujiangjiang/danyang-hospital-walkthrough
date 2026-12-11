@@ -106,7 +106,7 @@ function checkHangingSigns(h, THREE, includeTextures = false) {
 function checkClinicWorkstations(h, THREE, inPolygon, currentRoom, footprintsOverlap) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const expected = [
-    ['急诊妇科', 1, ['截石位检查床', '妇科检查设备车'], '急诊妇科'],
+    ['急诊妇科', 1, ['截石位检查床', '蓝色双抽屉治疗车'], '急诊妇科'],
     ['心电图室', 1, ['心电图机', '心电图检查床'], '心电图室'],
     ['急诊口腔科', 1, ['口腔综合治疗椅', '清洗台', '诊疗圆凳'], '急诊口腔科'],
     ['胸痛卒中', 1, ['检查床'], '胸痛卒中'],

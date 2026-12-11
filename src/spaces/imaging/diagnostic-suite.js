@@ -2,7 +2,7 @@ import { MAT } from '../../render/materials/palette.js';
 import { desk as deskModel } from '../../models/furniture/desks/office-desk.js';
 import { computer as computerModel } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
-import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
+import { treatmentCart, TREATMENT_CART_SIZE } from '../../models/equipment/medical/carts/treatment-cart.js';
 import { furnishCt } from './ct/assemble.js';
 import { contrastConsole } from '../../models/equipment/medical/imaging/contrast-injector.js';
 import { furnishRadiography } from './dr/assemble.js';
@@ -38,7 +38,7 @@ export function furnishImagingSuite(rig, floor, { fixed, place }) {
     fixed(() => { const chair = officeChair(); chair.name = `${modality || '影像报告'} 工位座椅`; return chair; }, x + Math.sin(yaw) * .83, z + Math.cos(yaw) * .83,
       yaw + Math.PI, [.62, .62]);
   }
-  place(medCart, 21.25, 1.58, .18, [.60, .48]);
+  place(treatmentCart, 21.25, 1.58, .18, TREATMENT_CART_SIZE);
   exhibit('CT 扫描机', '一层 / 急诊医技', 'SOMATOM Force 机架、78 厘米扫描孔和升降检查床沿原图轴线布置。床侧为吊装双筒造影剂注射器，控制终端设在防护观察窗后的 CT 工位。', 25.70, 3.97);
   exhibit('DR 数字化摄影', '一层 / 急诊医技', '吊轨上的伸缩球管与摄影床对准，床头配置立式平板探测器。房间西北侧停靠一台备用移动 DR。', 35.90, 3.60);
 }

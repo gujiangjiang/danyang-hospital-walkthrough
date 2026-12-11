@@ -20,7 +20,7 @@ import { biosafetyCabinet } from '../../../../src/models/equipment/medical/lab/b
 import { sinkUnit } from '../../../../src/models/sanitary/sink-unit.js';
 import { waterDispenser } from '../../../../src/models/fixtures/water-dispenser.js';
 import { linenTrolley } from '../../../../src/models/furniture/trolleys/linen-trolley.js';
-import { medCart } from '../../../../src/models/equipment/medical/carts/medical-cart.js';
+import { treatmentCart } from '../../../../src/models/equipment/medical/carts/treatment-cart.js';
 import { privacyScreen } from '../../../../src/models/fixtures/privacy-screen.js';
 import { supplyTrolley } from '../../../../src/models/equipment/medical/carts/supply-trolley.js';
 import { seatedToilet } from '../../../../src/models/sanitary/seated-toilet.js';
@@ -62,7 +62,7 @@ export async function checkFurnitureGrounding(THREE) {
     instrumentWorkCabinet, shelving, lockers, hospitalBed, stretcher,
     examBed, dentalChair, gynecologyBed, clinicalExamChair, slitLamp,
     autorefractor, labBench, analyzer, biosafetyCabinet, sinkUnit,
-    waterDispenser, linenTrolley, medCart, privacyScreen, supplyTrolley,
+    waterDispenser, linenTrolley, treatmentCart, privacyScreen, supplyTrolley,
     dutyBed, seatedToilet, accessibleToilet, scrubSink,
   };
   for (const [name, create] of Object.entries(factories)) {

@@ -3,7 +3,7 @@ import { sideChair } from '../../models/furniture/seating/side-chair.js';
 import { cabinet as cabinetModel } from '../../models/furniture/storage/cabinet.js';
 import { shelving } from '../../models/furniture/storage/shelving.js';
 import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
-import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
+import { treatmentCart, TREATMENT_CART_SIZE } from '../../models/equipment/medical/carts/treatment-cart.js';
 import { scrubStation as scrubSink } from '../../models/sanitary/scrub-station.js';
 import { waterDispenser } from '../../models/fixtures/water-dispenser.js';
 import { sinkUnit } from '../../models/sanitary/sink-unit.js';
@@ -67,7 +67,11 @@ function furnishRoomLabels(rig, floor, labels) {
           if (floor.id === 1 && name === '清创室') {
             furnishDebridement(rig, floor, put);
           } else {
-            put(medCart(), tall, [.62, .62]);
+            const cart = treatmentCart();
+            cart.name = `${name} · 蓝色双抽屉治疗车`;
+            // 穿刺区紧邻成人输液席，较宽的蓝色车向西退让椅背。
+            const cartOffsets = floor.id === 2 && name === '穿刺' ? [[.85, -.92], ...tall] : tall;
+            put(cart, cartOffsets, TREATMENT_CART_SIZE);
             put(examBed(), [[-.74, -.55], [.72, .75], [-.32, .51]], [.72, 1.92]);
           }
         }

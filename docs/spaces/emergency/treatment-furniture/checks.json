@@ -3,20 +3,38 @@
     "front.jpg",
     "offline.jpg"
   ],
+  "relatedRooms": {
+    "rooms": 4,
+    "counterRuns": 7,
+    "doorModes": 8,
+    "walkingSamples": 564,
+    "insetSinks": 2
+  },
+  "treatmentCarts": {
+    "total": 15,
+    "perFloor": { "1": 7, "2": 4, "3": 4 },
+    "streamed": 15,
+    "casters": 60,
+    "brakes": 30,
+    "doorsClear": true,
+    "collisionsComplete": true,
+    "furnitureSeparated": true,
+    "fullScenePassed": true
+  },
   "streamed": {
     "furniture": [
       {
-        "type": "drawer-cart",
+        "type": "treatment-cart",
         "bounds": [
           [
-            29.123776026964187,
+            29.11566639780998,
             -7.450580707946131e-10,
-            20.544866062402726
+            20.589540914297103
           ],
           [
-            29.87000001311302,
-            1.027999997138977,
-            21.09921331687855
+            30.022499998569486,
+            1.0454999996945262,
+            21.148644154456726
           ]
         ]
       },
@@ -59,9 +77,9 @@
     "walking": {
       "waypoints": 7,
       "final": {
-        "x": 28.624263525567578,
-        "z": 21.714185007022436,
-        "yaw": -3.2307295804465537
+        "x": 28.627251558856603,
+        "z": 21.678523297541997,
+        "yaw": 3.0455312297463157
       },
       "enteredAndExited": true,
       "aisleRoundTrip": true

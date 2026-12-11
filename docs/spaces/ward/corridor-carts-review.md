@@ -10,6 +10,8 @@
 
 模型分别位于 `src/models/equipment/medical/carts/mobile-workstation.js` 和 `treatment-cart.js`，脚轮由同目录 `cart-caster.js` 共用。
 
+1–3F共15辆治疗车现共用这里的蓝色款，原白色简化车、白色四抽屉车及治疗用途的不锈钢车已统一，房间摆位与碰撞复核见[治疗室家具与通道](../emergency/treatment-furniture-review.md)。治疗车模型使用通用 `treatmentCart` 标记，走廊装配再登记 `wardCart` 的位置编号，避免把其他房间的车计入走廊四车。
+
 查房车独立主机使用开放L形侧托架承托，内侧竖板和上下夹口均避开主机正面；壳体、散热槽、接口和电源指示可见。几何专项可加 `CART_CHECK=geometry`，仅核对四车外廓、通道与主机视线，避免重复加载和离线专项。
 
 ## 四处分散停放

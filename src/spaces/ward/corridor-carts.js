@@ -18,7 +18,7 @@ export function furnishWardCorridorCarts(rig) {
       const cart = workstation ? mobileWorkstation() : treatmentCart();
       const size = workstation ? MOBILE_WORKSTATION_SIZE : TREATMENT_CART_SIZE;
       cart.name = `${z < 10 ? '北侧走廊' : '病房主走廊'} · ${cart.name}`;
-      cart.userData.wardCart.id = id;
+      cart.userData.wardCart = { ...(cart.userData.wardCart || cart.userData.treatmentCart), id, type };
       if (!r.place(cart, x, z, yaw, size)) throw new Error(`${cart.name}停放净空不足`);
     });
   }

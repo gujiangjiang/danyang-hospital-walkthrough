@@ -3,7 +3,7 @@ import { desk as deskModel } from '../../models/furniture/desks/office-desk.js';
 import { computer as computerModel } from '../../models/equipment/office/computer.js';
 import { officeChair } from '../../models/furniture/seating/office-chair.js';
 import { gynecologyBed } from '../../models/equipment/medical/beds/gynecology-bed.js';
-import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
+import { treatmentCart, TREATMENT_CART_SIZE } from '../../models/equipment/medical/carts/treatment-cart.js';
 import { ecgMachine } from '../../models/equipment/medical/monitoring/ecg-machine.js';
 import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
 import { dentalChair } from '../../models/equipment/medical/exam/dental-chair.js';
@@ -55,7 +55,7 @@ const clinics = {
       // Turn the examination end away from the doctor's desk: head north,
       // foot south. Leave the south aisle clear of the CAD washbasin.
       ['截石位检查床', gynecologyBed, 2.03, 9.64, SOUTH, 1.14, 1.91],
-      ['妇科检查设备车', medCart, 5.25, 8.99, SOUTH, .60, .46],
+      ['蓝色双抽屉治疗车', treatmentCart, 5.36, 9.10, SOUTH, ...TREATMENT_CART_SIZE],
       ['就诊圆凳', roundStool, 5.10, 9.98, SOUTH, .35, .35],
     ],
     // One sheet follows the south return and rounds onto the entrance-facing
@@ -225,7 +225,8 @@ export function furnishClinics(rig, floor) {
     for (const [label, create, x, z, yaw, width, depth] of fixtures) {
       const item = create();
       item.name = `${name} · ${label}`;
-      place(item, x, z, yaw, [width, depth]);
+      const placed = place(item, x, z, yaw, [width, depth]);
+      if (item.userData.treatmentCart && !placed) throw new Error(`${item.name}占地受阻`);
     }
     for (const [label, create, x, y, z, yaw, width] of wallItems) {
       const item = create();

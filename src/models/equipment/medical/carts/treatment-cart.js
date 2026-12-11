@@ -26,7 +26,7 @@ function instrumentTray(group, x, y, z, width, depth) {
 export function treatmentCart() {
   const g = new THREE.Group();
   g.name = '护士治疗车';
-  g.userData.wardCart = { type: 'treatment', casters: 4, brakes: 2, drawers: 2 };
+  g.userData.treatmentCart = { casters: 4, brakes: 2, drawers: 2 };
   const frame = new THREE.Group();
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const x = sx * .262, z = sz * .192;

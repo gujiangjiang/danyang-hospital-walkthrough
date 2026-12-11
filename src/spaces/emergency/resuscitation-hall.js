@@ -1,4 +1,4 @@
-import { medCart } from '../../models/equipment/medical/carts/medical-cart.js';
+import { treatmentCart, TREATMENT_CART_SIZE } from '../../models/equipment/medical/carts/treatment-cart.js';
 import { stretcher } from '../../models/equipment/medical/beds/stretcher.js';
 import { linenTrolley } from '../../models/furniture/trolleys/linen-trolley.js';
 import { TURN, E } from '../../scene/spatial/headings.js';
@@ -18,8 +18,8 @@ export function furnishResuscitationHall(rig, { fixed, place, bed }) {
     [18.25, 28.07, Math.PI], [21.00, 28.13, Math.PI], [29.08, 24.32, 0],
     [26.26, 28.34, Math.PI], [29.08, 28.48, Math.PI], [26.26, 31.33, 0]];
   resuscitationBeds.forEach(([x, z, yaw, pendantYaw = 0], i) => bed(x, z, yaw, { icu: true, resusNumber: i + 1, pendantYaw }));
-  fixed(medCart, 22.1, 24.67, Math.PI, [.63, .55]);
-  fixed(medCart, 22.2, 18.53, .08, [.64, .58]);
+  fixed(treatmentCart, 22.1, 24.67, Math.PI, TREATMENT_CART_SIZE);
+  fixed(treatmentCart, 22.2, 18.53, .08, TREATMENT_CART_SIZE);
   // Park in the hall: the former position occupied the treatment counter's footprint.
   place(() => {
     const trolley = linenTrolley();
