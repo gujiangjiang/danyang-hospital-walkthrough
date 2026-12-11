@@ -104,7 +104,8 @@ export function checkTriageWindowBand(h, T) {
     infillRays: 0, horizontalJointRays: 0, guardRays: 0, guardFloorRays: 0,
     wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0,
     raisedBaseRays: 0, glassBounds: 0, guardExtensions: 0, guardClearances: 0,
-    flushSillRays: 0, marbleSillRays: 0, flushHeadRays: 0, absentFirstFloorGuard: 0 };
+    flushSillRays: 0, marbleSillRays: 0, flushHeadRays: 0, absentFirstFloorGuard: 0,
+    guardBendRays: 0, guardReturnRays: 0, guardWallJoints: 0, guardReturnCollisions: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
   for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -230,6 +231,46 @@ export function checkTriageWindowBand(h, T) {
       assert(hit?.object.material.color?.getHex() === 0xdfe4e6,
         'Independent guard must extend beyond both sides of its inner frame');
       result.guardExtensions++;
+    }
+    for (const side of [-1, 1]) {
+      const half = guardWidth / 2 - .026;
+      const point = (along, depth, y) => new T.Vector3(guardX + (along + depth) * n,
+        index * 4.5 + y, guardZ + (-along + depth) * n);
+      // Sample the real curved surface from above; observing only its bounds
+      // would also accept a squared elbow or a floating straight end cap.
+      for (const angle of [Math.PI / 12, Math.PI / 6, Math.PI / 4, Math.PI / 3, 5 * Math.PI / 12]) {
+        const along = side * (half + .08 * Math.cos(angle)), depth = .08 * (1 - Math.sin(angle));
+        const hit = new T.Raycaster(point(along, depth, 1.18), new T.Vector3(0, -1, 0), 0, .13)
+          .intersectObjects(meshes, false)[0];
+        assert(hit?.object.material.color?.getHex() === 0xdfe4e6
+          && Math.abs(hit.point.y - index * 4.5 - 1.10) < .002,
+        'Top handrail must turn through a continuous round elbow: ' + [index, side, angle]);
+        result.guardBendRays++;
+      }
+      const along = side * (half + .08);
+      for (const depth of [.105, .135]) {
+        const hit = new T.Raycaster(point(along, depth, 1.18), new T.Vector3(0, -1, 0), 0, .13)
+          .intersectObjects(meshes, false)[0];
+        assert(hit?.object.material.color?.getHex() === 0xdfe4e6
+          && Math.abs(hit.point.y - index * 4.5 - 1.10) < .002,
+        'Bent handrail must continue back to the side wall');
+        result.guardReturnRays++;
+      }
+      const wall = new T.Raycaster(point(along, .10, 1.15), new T.Vector3(n, 0, n), 0, .15)
+        .intersectObjects(meshes, false)[0];
+      const collar = new T.Raycaster(point(along + .026, .10, 1.082), new T.Vector3(n, 0, n), 0, .15)
+        .intersectObjects(meshes, false)[0];
+      const detailed = !world.envelope || world.detailRoot?.visible;
+      assert((!detailed || wall && !wall.object.material.transparent && Math.abs(wall.distance - .06) < .003)
+        && collar?.object.material.color?.getHex() === 0xdfe4e6 && Math.abs(collar.distance - .052) < .003,
+      'Each return must meet a solid side wall with a fitted circular collar: ' + [index, side,
+        wall?.distance, wall?.object.material.name, collar?.distance, collar?.object.material.color?.getHexString()]);
+      if (detailed) {
+        result.guardWallJoints++;
+        const p = point(along, .10, 0);
+        assert(!world.collision.clear(p.x, p.z, .02, false), 'Wall returns must also block a side approach');
+        result.guardReturnCollisions++;
+      }
     }
     // Inspect both actual circular base plates with vertical rays after batching.
     for (const side of [-1, 1]) {

@@ -133,11 +133,22 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       onSpan(group, finish.frame, edge, head - .028, head, .036, inset);
       if (floor.id !== 1) {
         const mount = triageGuardrailLayout(floor, w);
-        const guard = windowGuardrail(mount.width, TRIAGE_CURTAIN.guardHeight);
+        const guard = windowGuardrail(mount.width, TRIAGE_CURTAIN.guardHeight,
+          { wallDistance: mount.wallDistance, bendRadius: TRIAGE_CURTAIN.guardBendRadius, embed: TRIAGE_CURTAIN.guardEmbed });
         guard.position.set(mount.x, 0, mount.z);
         guard.rotation.y = mount.yaw;
         group.add(guard);
         collision.add([rectangle(mount.x, mount.z, mount.width, .052, mount.yaw)], null, TRIAGE_CURTAIN.guardHeight);
+        // The new returns occupy the side approaches as well as the front
+        // rail. Extend their small footprints into the existing jamb walls.
+        for (const side of [-1, 1]) {
+          const along = side * (mount.width / 2 - .026 + TRIAGE_CURTAIN.guardBendRadius / 2);
+          const depth = mount.wallDistance + TRIAGE_CURTAIN.guardEmbed;
+          const x = mount.x + Math.cos(mount.yaw) * along + Math.sin(mount.yaw) * depth / 2;
+          const z = mount.z - Math.sin(mount.yaw) * along + Math.cos(mount.yaw) * depth / 2;
+          collision.add([rectangle(x, z, TRIAGE_CURTAIN.guardBendRadius + .036, depth + .036, mount.yaw)],
+            null, TRIAGE_CURTAIN.guardHeight);
+        }
       }
       collision.add(lining);
       continue;

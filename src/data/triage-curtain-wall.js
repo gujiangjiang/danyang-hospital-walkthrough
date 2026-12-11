@@ -3,7 +3,8 @@
 // 外玻璃沿用原分格基准、间距和材质；顶部+12.00，一层底部降至+1.10。
 export const TRIAGE_CURTAIN = { a: [25.638, 43.058], b: [26.91, 41.786],
   bottom: 1.10, top: 12, sillThickness: .03, gridOrigin: .86, panelHeight: (11.52 - .86) / 12,
-  glassOffset: .144, guardHeight: 1.10, guardSetback: .16, guardOverhang: .10 };
+  glassOffset: .144, guardHeight: 1.10, guardSetback: .16, guardOverhang: .10,
+  guardBendRadius: .08, guardEmbed: .04 };
 
 // The first-floor sill meets the room face of the decorative piers.
 export const TRIAGE_BACKDROP = { x: 25.40, z: 42.10, yaw: -3 * Math.PI / 4,
@@ -20,19 +21,14 @@ export function triageSillFootprint(window) {
 }
 
 export function triageGuardrailLayout(floor, window) {
+  if (floor.id === 1) return null;
   const [ax, az] = window.a, [bx, bz] = window.b;
   const length = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / length, nz = (bx - ax) / length;
-  let x = (ax + bx) / 2, z = (az + bz) / 2;
-  let width = length + .028, setback = window.depth / 2 + TRIAGE_CURTAIN.guardSetback;
-  if (floor.id === 1) {
-    const frame = TRIAGE_BACKDROP, centre = (frame.left + frame.right) / 2;
-    x = frame.x + centre * Math.cos(frame.yaw);
-    z = frame.z - centre * Math.sin(frame.yaw);
-    width = frame.right - frame.left;
-    setback = TRIAGE_CURTAIN.guardSetback;
-  }
+  const x = (ax + bx) / 2, z = (az + bz) / 2;
+  const width = length + .028, setback = window.depth / 2 + TRIAGE_CURTAIN.guardSetback;
   return { x: x - nx * setback, z: z - nz * setback,
-    width: width + TRIAGE_CURTAIN.guardOverhang * 2, yaw: -Math.atan2(bz - az, bx - ax) };
+    width: width + TRIAGE_CURTAIN.guardOverhang * 2, yaw: -Math.atan2(bz - az, bx - ax),
+    wallDistance: TRIAGE_CURTAIN.guardSetback };
 }
 
 export function isTriageCurtainWindow(floor, window) {
