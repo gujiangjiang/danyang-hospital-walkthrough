@@ -64,6 +64,8 @@ python3 -m scripts.ceilings.check
 
 采集结果写入 `scripts/ceilings/mounts.json`，布局结果写入 `src/data/generated/ceiling-plans.json`。`python3 -m scripts.ceilings.draw` 可生成平面示意，实景与布置依据见[吊顶复核](../building/ceilings/ceiling-layout-review.md)。
 
+预检分诊的同高局部顶面、桌角折回收口、双面洗墙与方形回风口由 `src/data/config/triage-ceiling.json` 和 `scripts/ceilings/triage_layout.py` 维护；只重排这块局部时运行 `python3 -m scripts.ceilings.layout --triage-only`，加 `--check` 可核对重复生成，并保留其他已交付空间。相应启停、俯视与跨层重建检查为 `node scripts/checks/building/ceilings/check_triage_ceiling_browser.mjs`，离线文件加 `TEST_OFFLINE=1`。
+
 ## 验收与交付
 
 | 改动范围 | 核对方式 |

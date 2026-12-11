@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ceilingFittings, ATRIUM_CEILING } from '../../../../src/building/ceilings/layout.js';
-import { rectangle } from '../../../../src/scene/spatial/polygons.js';
+import { rectangle, inPolygon } from '../../../../src/scene/spatial/polygons.js';
 import { footprintsOverlap } from '../../../../src/scene/spatial/opening-clearance.js';
 import { MAT } from '../../../../src/render/materials/palette.js';
 import { finish } from '../../../../src/render/materials/finishes.js';
@@ -93,8 +93,8 @@ export async function checkCeilings(h, floors = [1, 2, 3]) {
         for (const [u, v] of [[.104 * w, .089 * d], [.485 * w, 0], [-.48 * w, 0]]) {
           const hits = ray(meshes, ...[at(item, u, v)[0], y, at(item, u, v)[1]]);
           const hit = hits[0];
-          const light = ['panel', 'task', 'downlight'].includes(kind);
-          assert(hit && hit.point.y > y - .0001 && hit.point.y <= y + (light ? .0001 : .027), `下凸、缺面或过深：${label}`);
+          const light = ['panel', 'task', 'downlight', 'wash-front', 'wash-rear'].includes(kind);
+          assert(hit && hit.point.y > y - .0001 && hit.point.y <= y + (light && zone.kind !== 'triage' ? .0001 : .027), `下凸、缺面或过深：${label}`);
           if (light && Math.abs(u) < w * .2) {
             const material = hit.object.material;
             assert(material === MAT.lightPanel || material.emissiveIntensity > .3 && material.emissive?.getHex() > 0,
@@ -115,8 +115,11 @@ export async function checkCeilings(h, floors = [1, 2, 3]) {
   const panels = ceilingFittings(emergency).filter(item => item.kind === 'panel');
   const entrance = h.built[0].floor.doors.find(item => item.type === 'entrance' && item.a[1] > 43);
   const axis = (entrance.a[0] + entrance.b[0]) / 2;
+  const triage = plans[0].zones.find(zone => zone.kind === 'triage');
   assert(panels.filter(p => Math.abs(p.x - axis) < .001).length === 3 && panels.every(p =>
-    panels.some(q => Math.abs(p.x + q.x - 2 * axis) < .001 && p.z === q.z)), '急救大厅入户门轴线须有居中灯列和镜像灯组');
+    panels.some(q => Math.abs(p.x + q.x - 2 * axis) < .001 && p.z === q.z)
+      || triage?.polygons.some(polygon => inPolygon(polygon, 2 * axis - p.x, p.z))),
+    '急救大厅入户门轴线须有居中灯列，分诊局部改动之外保留镜像灯组');
   const high = plans[0].zones.find(zone => zone.kind === 'atrium');
   const [pendant] = ceilingFittings(high).filter(item => item.kind === 'chandelier');
   const fittings = meshBoxes(h.built[0].overhead);

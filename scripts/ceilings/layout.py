@@ -16,6 +16,7 @@ from scripts.ceilings.placements import Space
 from scripts.ceilings.reference import RUNS
 from scripts.ceilings.reservations import blocked_at_ceiling
 from scripts.ceilings.room_layout import clinical_plan, fill_room, room_kind
+from scripts.ceilings.triage_layout import split_triage
 
 def make_floor(floor, cut, restrooms, mounts):
     number = floor['id']
@@ -55,7 +56,7 @@ def make_floor(floor, cut, restrooms, mounts):
         for dx in [1.2, 7.2]:
             hall.pair('downlight', axis, 41.70, dx, 0, .16, .16)
         hall.pair('fresh', axis, 42.90, 3.6, 0, .60, .60)
-        register(hall)
+        zones.extend(split_triage(hall.encode()))
 
         doors = [d for d in entrance if 29 < d['a'][1] < 31]
         axis = (min(d['a'][0] for d in doors) + max(d['b'][0] for d in doors)) / 2
@@ -139,15 +140,22 @@ def make_floor(floor, cut, restrooms, mounts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify the committed layout matches the source')
+    parser.add_argument('--triage-only', action='store_true', help='Update/check only the emergency hall and triage fit-out')
     args = parser.parse_args()
     floors = json.loads((SRC / 'data/generated/plan-data.json').read_text())['floors']
     cuts = json.loads((SRC / 'data/generated/ward-structure.json').read_text())['podiumCuts']
     restrooms = json.loads((SRC / 'spaces/restrooms/private-layouts.json').read_text())
     mounts = json.loads((SRC.parent / 'scripts/ceilings/mounts.json').read_text())
-    layouts = [make_floor(floor, cut, [r['anchor'] for r in restrooms if r['floor'] == floor['id']],
-                          mounts[floor['id'] - 1])
-               for floor, cut in zip(floors, cuts)]
     output = SRC / 'data/generated/ceiling-plans.json'
+    if args.triage_only:
+        layouts = json.loads(output.read_text())
+        updated = make_floor(floors[0], cuts[0], [r['anchor'] for r in restrooms if r['floor'] == 1], mounts[0])['zones'][:2]
+        layouts[0]['zones'] = updated + [zone for zone in layouts[0]['zones']
+                                        if zone['name'] != '急救大厅' and zone['kind'] != 'triage']
+    else:
+        layouts = [make_floor(floor, cut, [r['anchor'] for r in restrooms if r['floor'] == floor['id']],
+                              mounts[floor['id'] - 1])
+                   for floor, cut in zip(floors, cuts)]
     def compact(value):
         return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 

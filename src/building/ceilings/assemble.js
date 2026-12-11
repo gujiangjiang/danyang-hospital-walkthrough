@@ -9,15 +9,19 @@ import { ceilingSurface } from '../../render/geometry/ceiling-surface.js';
 import { fittingOutline } from '../../models/ceiling/fitting-outline.js';
 import { chandelier } from '../../models/lighting/crystal-chandelier.js';
 import { recessedLight } from '../../models/lighting/recessed-light.js';
+import { triageDownlight } from '../../models/lighting/triage-downlight.js';
 import { recessedGrille } from '../../models/hvac/ceiling-grille.js';
 import { ceilingFittings, ATRIUM_CEILING } from './layout.js';
 import { buildStairCeilingJunctions } from '../vertical/stair-ceiling-junctions.js';
+import { buildTriageCeilingDetails } from './triage.js';
 
 const plaster = new THREE.MeshStandardMaterial({ color: 0xf6f7f5, roughness: .91 });
 
-function installFitting(group, item, y, taskMaterial) {
+function installFitting(group, item, y, taskMaterial, triage) {
   const { kind, x, z } = item;
-  if (kind === 'chandelier') {
+  if (triage && (kind === 'downlight' || kind.startsWith('wash-'))) {
+    triageDownlight(group, item, y);
+  } else if (kind === 'chandelier') {
     ceilingSurface(group, [fittingOutline(item)], y, finish.brass);
     chandelier(group, x, y, z);
   } else if (['panel', 'task', 'downlight'].includes(kind)) {
@@ -33,7 +37,7 @@ export function buildCeilingZone(group, zone, y, material, taskMaterial) {
     const holes = fittings.filter(({ x, z }) => inPolygon(polygon, x, z)).map(item => fittingOutline(item));
     ceilingSurface(group, [...polygon, ...holes], y, material, zone.grid, zone.angle);
   }
-  for (const item of fittings) installFitting(group, item, y, taskMaterial);
+  for (const item of fittings) installFitting(group, item, y, taskMaterial, zone.kind === 'triage');
   return fittings;
 }
 
@@ -60,6 +64,10 @@ export function* buildFloorCeilings(group, floor, incremental) {
     const material = clinical ? clinicalFinish : zone.grid ? MAT.ceiling : plaster;
     const taskMaterial = zone.kind === 'dsa' ? MAT.lightPanel.clone() : undefined;
     const fittings = buildCeilingZone(group, zone, y, material, taskMaterial);
+    if (zone.kind === 'triage') {
+      buildTriageCeilingDetails(group, zone, y, fittings);
+      continue;
+    }
     if (taskMaterial) taskPanels = { material: taskMaterial, baseIntensity: taskMaterial.emissiveIntensity,
       locations: fittings.filter(item => item.kind === 'task') };
     for (const { kind, x, z } of fittings) {

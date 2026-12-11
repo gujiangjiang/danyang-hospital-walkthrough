@@ -8,6 +8,6 @@ function circle(x, z, diameter) {
 }
 
 export function fittingOutline({ kind, x, z, w, d, yaw }, inset = 0) {
-  return kind === 'downlight' || kind === 'chandelier'
+  return kind === 'downlight' || kind === 'chandelier' || kind.startsWith('wash-')
     ? circle(x, z, w - 2 * inset) : rectangle(x, z, w - 2 * inset, d - 2 * inset, yaw);
 }

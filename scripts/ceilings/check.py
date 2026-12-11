@@ -30,6 +30,9 @@ for floor, cut, plan, attachments in zip(source, cuts, plans, mounts):
     counts, sizes = Counter(), Counter()
     for zone in plan['zones']:
         ceiling = shape(zone['polygons'])
+        # A same-height decorative reveal is not a wall or a ceiling edge.
+        perimeter = union_all([ceiling, *[shape(z['polygons']) for z in plan['zones']
+                                        if z['kind'] == 'triage']]) if zone['name'] == '急救大厅' else ceiling
         clinical = zone['kind'] in ('or', 'dsa')
         high = zone['kind'] == 'atrium'
         if not clinical and not high:
@@ -42,7 +45,7 @@ for floor, cut, plan, attachments in zip(source, cuts, plans, mounts):
         for kind, u, v, w, d in zone['fixtures']:
             footprint = rotate(box(u - w / 2, v - d / 2, u + w / 2, v + d / 2), angle, origin=(0, 0), use_radians=True)
             assert ceiling.buffer(.000003).covers(footprint), f'{label}: {kind} is outside its whole ceiling space'
-            assert footprint.distance(ceiling.boundary) >= .079, f'{label}: {kind} lacks perimeter clearance'
+            assert footprint.distance(perimeter.boundary) >= .079, f'{label}: {kind} lacks perimeter clearance'
             assert footprint.distance(solids) >= .129, f'{label}: {kind} is embedded in a wall/column'
             assert footprint.distance(fixed) >= .128, f'{label}: {kind} crosses a suspension/mount'
             for previous, level in fitted:

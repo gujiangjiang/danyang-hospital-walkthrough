@@ -96,3 +96,25 @@ node scripts/checks/building/ceilings/check_ceiling_streaming_browser.mjs
 ## 1.27.1 吊点与排布同步
 
 三层吊点清单重新采自实际场景，纳入病区吊屏、导医与分诊吊牌和调整后的床旁帘轨。住院门厅接待区东侧两块灯板沿原 600 毫米网格各向北移一格，避开导医吊牌顶座，接待区仍有 15 块灯板。三层共 269 个吊顶空间、1,246 处灯具及风口；重新采集和生成均可通过 `--check`。
+
+## 1.46.18 预检分诊局部同高顶面
+
+实施已确认的[方案一修改版 A2](../../design/triage-lighting-options/README.md)，顶高保持3.18米。正面收口长约4.37米，略宽于4.03米分诊台，在桌角附近向后折回原墙边，仅改约12.92平方米局部顶面。剩余急救大厅继续使用原600毫米网格，外侧29处灯具、方形风口的类型、位置、尺寸和朝向均保留；细收口属于同高顶面的装饰接缝，外侧原灯板距离接缝约32毫米，仍完整位于原网格顶面内。物理墙柱和顶面外边缘净空继续按原检查规则核对。
+
+区内安装四只深藏工作筒灯、玻璃正面四只与背面三只洗墙灯，并沿用一只600×600毫米方形回风口。风口位于侧后方，避开灯位与吊牌；灯具外径118毫米，灯风口之间最小完整占地间距约161毫米。玻璃背面灯组按实际外窗居中。灯罩退入吊顶约12毫米、暗腔24毫米；真实开孔后装配，没有顶板叠盖或向下凸出的灯盒。正反面分别采用5.6和3.8的渲染光强，工作灯5.8，均沿用已确认预览的配光方向和颜色。
+
+参数统一保存在 [`triage-ceiling.json`](../../../src/data/config/triage-ceiling.json)。[`triage_layout.py`](../../../scripts/ceilings/triage_layout.py) 从原大厅墙柱边界裁切分区、保留外侧设备并生成折回收口；[`triage.js`](../../../src/building/ceilings/triage.js) 装配收口和局部光源，灯具模型为 [`triage-downlight.js`](../../../src/models/lighting/triage-downlight.js)。11只重点灯随距离分诊背景约10米的范围启停，俯视随顶面隐藏，跨层卸载后与楼层一起释放，返回后恢复。区内工作灯不再重复进入通用近身补光池。
+
+只重新生成或核对本次分诊及大厅分区、保留其他已交付空间时使用：
+
+```sh
+python3 -m scripts.ceilings.layout --triage-only
+python3 -m scripts.ceilings.layout --triage-only --check
+python3 -m scripts.ceilings.check
+node scripts/checks/building/ceilings/check_triage_ceiling_browser.mjs
+TEST_OFFLINE=1 node scripts/checks/building/ceilings/check_triage_ceiling_browser.mjs
+```
+
+相关验收覆盖：原大厅与新分诊顶面完整拼合、外侧29处原设备不变、区内12处完整开口及吊牌净空；一层401处灯风口的1,200条面部射线与371条网格UV射线；桌面及触屏按需加载的靠近启灯、离开停灯、俯视返回与跨层重建；直接打开离线HTML后通过目录和行走查看分诊区。真实照度、眩光、风量和夜间外溢光仍属于设备选型工程复核。
+
+正式场景截图：[正面](triage-lighting/front.webp) · [大厅关系](triage-lighting/hall.webp) · [顶面](triage-lighting/ceiling.webp) · [玻璃背面](triage-lighting/rear.webp)。局部分区俯视示意见[A2对比页](../../design/triage-lighting-options/index.html)。上文的1.17.0平面图保留为当时的验收归档，新的吊顶数据可用更新后的 `scripts.ceilings.draw` 导出。

@@ -11,8 +11,10 @@ target.mkdir(parents=True, exist_ok=True)
 plans = json.loads((ROOT / 'src/data/generated/ceiling-plans.json').read_text())
 floors = json.loads((ROOT / 'src/data/generated/plan-data.json').read_text())['floors']
 colors = {'panel': '#ffeaa2', 'task': '#ffeaa2', 'downlight': '#e2ab47', 'chandelier': '#d3a24f',
+          'wash-front': '#d6ab60', 'wash-rear': '#d6ab60',
           'supply': '#83c1be', 'return': '#aebcc6', 'fresh': '#abd29e', 'exhaust': '#c6b1c5', 'hepa': '#96c6d2'}
 names = {'panel': '灯板', 'downlight': '筒灯', 'chandelier': '水晶吊灯', 'supply': '送风',
+         'wash-front': '玻璃正面洗墙灯', 'wash-rear': '玻璃背面洗墙灯',
          'return': '回风', 'fresh': '新风', 'exhaust': '排风', 'hepa': '洁净送风', 'task': '可调术野照明'}
 
 
@@ -50,13 +52,20 @@ for floor, plan in zip(floors, plans):
             if kind == 'chandelier':
                 for r in [1.03, .79, .54, .29]:
                     parts.append(f'<circle cx="{x}" cy="{z}" r="{r}" fill="#ffe8b9" fill-opacity=".24" stroke="#b78a34" stroke-width=".035"/>')
-            elif kind == 'downlight':
+            elif kind == 'downlight' or kind.startswith('wash-'):
                 parts.append(f'<circle cx="{x}" cy="{z}" r="{w / 2}" fill="{colors[kind]}"/>')
             else:
                 parts.append(f'<rect x="{x - w / 2}" y="{z - d / 2}" width="{w}" height="{d}" '
                              f'fill="{colors[kind]}" stroke="#60796f" stroke-width=".012"/>')
             parts.append('</g>')
-        parts.append('</g></g>')
+        if zone.get('reveal'):
+            parts.append('</g>')
+            for edge in zone['reveal']:
+                points = ' '.join(f'{x},{z}' for x, z in edge)
+                parts.append(f'<polyline points="{points}" fill="none" stroke="#607b68" stroke-width=".025"/>')
+            parts.append('</g>')
+        else:
+            parts.append('</g></g>')
     for key in ['walls', 'columns', 'glassPartitions']:
         fill = '#697d72' if key != 'glassPartitions' else '#94b8c1'
         parts.append(f'<path d="{path(floor[key])}" fill="{fill}" fill-rule="evenodd"/>')

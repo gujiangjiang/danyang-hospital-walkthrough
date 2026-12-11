@@ -1,0 +1,28 @@
+{
+  "origin": [25.40, 42.10],
+  "yaw": -2.356194490192345,
+  "bounds": [-2.25, -1.20, 2.12, 2.33],
+  "fixtures": [
+    ["wash-front", -1.20, 0.68, 0.118, 0.118],
+    ["wash-front", -0.40, 0.68, 0.118, 0.118],
+    ["wash-front", 0.40, 0.68, 0.118, 0.118],
+    ["wash-front", 1.20, 0.68, 0.118, 0.118],
+    ["wash-rear", -1.00, -0.38, 0.118, 0.118],
+    ["wash-rear", -0.374, -0.38, 0.118, 0.118],
+    ["wash-rear", 0.25, -0.38, 0.118, 0.118],
+    ["downlight", -1.35, 1.20, 0.118, 0.118],
+    ["downlight", -1.35, 2.02, 0.118, 0.118],
+    ["downlight", 1.35, 1.20, 0.118, 0.118],
+    ["downlight", 1.35, 2.02, 0.118, 0.118],
+    ["return", 1.72, 0.35, 0.60, 0.60]
+  ],
+  "light": {
+    "color": "#fff2de",
+    "range": 4.6,
+    "penumbra": 0.72,
+    "activationRadius": 10,
+    "front": { "intensity": 5.6, "angle": 0.67, "targetY": 1.88, "targetV": 0.029 },
+    "rear": { "intensity": 3.8, "angle": 0.67, "targetY": 1.88, "targetV": -0.004 },
+    "task": { "intensity": 5.8, "angle": 0.69, "targetY": 0.82, "offsetV": -0.12 }
+  }
+}

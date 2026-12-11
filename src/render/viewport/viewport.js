@@ -49,6 +49,7 @@ export function createViewport(surface) {
     scene.add(light, light.target);
     return light;
   });
+  let previousTriageLighting;
 
   function resize() {
     const width = Math.round(window.visualViewport?.width || window.innerWidth);
@@ -71,6 +72,14 @@ export function createViewport(surface) {
 
   function trackLights(world, p, traveling, stairLights) {
     const { id, y: floorY } = world.floor;
+    const triage = world.overhead.userData.triageLighting;
+    if (previousTriageLighting && previousTriageLighting !== triage) previousTriageLighting.visible = false;
+    if (triage) {
+      const { x, z, radius } = triage.userData.activation;
+      triage.visible = !traveling && !stairLights && Math.abs(p.y - floorY) < .5
+        && (p.x - x) ** 2 + (p.z - z) ** 2 <= radius ** 2;
+    }
+    previousTriageLighting = triage;
     const zone = stairLights ? null : ceilingZoneAt(id, p.x, p.z);
     const fittings = stairLights
       ? stairLights.filter(({ targetY }) => Math.abs(p.y - targetY) <= 1.6)
