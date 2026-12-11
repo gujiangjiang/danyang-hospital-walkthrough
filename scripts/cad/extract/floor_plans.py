@@ -67,7 +67,7 @@ from scripts.cad.extract.podium.vectors import read_paths
 from scripts.cad.extract.podium.walls import jamb_returns, make_walls, retain_wall_returns, washroom_partitions
 from scripts.cad.extract.podium.finish_rooms import finish_rooms
 from scripts.cad.extract.podium.washbasins import washbasins
-from scripts.cad.extract.podium.windows import make_windows, reviewed_windows
+from scripts.cad.extract.podium.windows import make_windows, reviewed_windows, review_triage_curtain_opening
 from scripts.cad.geometry import encode, normal, points, polies, span_box
 
 def build_floor(page, number):
@@ -385,6 +385,7 @@ def main():
             floor = restore_exterior_windows(floor, doc[0], metres)
             restore_interior_wall_joints(floor, doc[0], metres)
             restore_courtyard_column_jamb(floor, doc[0], metres)
+            review_triage_curtain_opening(floor)
         floor['facade'] = facade_envelope(floor)
         # The source keeps the short end caps at 建筑14 WALL2967 and
         # 建筑16 WALL4192 beside FC甲5. Continue the preview's stone finish

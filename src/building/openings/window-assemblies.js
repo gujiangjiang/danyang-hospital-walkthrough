@@ -17,7 +17,7 @@ export function windowProfile(floor, window) {
     high = 2.31;
   }
   if (window.type === 'sampling') { low = .80; high = 2.36; }
-  low = window.low ?? low; high = window.high ?? high;
+  low = window.low ?? low; high = window.curtainOpening ? floor.ceiling : window.high ?? high;
   const clinical = clinicalOpening(floor, window);
   const reveal = lobbyWindowReveal(window);
   const near = Math.min(-window.depth / 2, clinical?.near ?? Infinity, reveal?.near ?? Infinity);

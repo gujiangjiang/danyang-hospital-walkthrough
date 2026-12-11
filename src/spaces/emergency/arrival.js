@@ -10,12 +10,23 @@ import { triageCounter } from '../../models/furniture/counters/triage-counter.js
 import { triageBackdrop } from '../../models/fixtures/triage-backdrop.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
+import { rectangle } from '../../scene/spatial/polygons.js';
 
 export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   const { signs } = rig;
   const triageYaw = -3 * Math.PI / 4;
   fixed(() => triageCounter(floor), 24.41, 41.18, triageYaw, [4.14, .85]);
-  fixed(triageBackdrop, 25.40, 42.10, triageYaw, [3.23, .18]);
+  rig.defer('分诊背景墙', [23.4, 40.1, 27.4, 44.1], r => {
+    const backdrop = triageBackdrop(floor.ceiling);
+    r.place(backdrop, 25.40, 42.10, triageYaw, null, false);
+    for (const [a, b] of backdrop.userData.backdropPiers) {
+      const x = 25.40 + (a + b) / 2 * Math.cos(triageYaw);
+      const z = 42.10 - (a + b) / 2 * Math.sin(triageYaw);
+      const footprint = [rectangle(x, z, b - a, .18, triageYaw)];
+      r.reserve(footprint[0], backdrop.name);
+      r.collision.add(footprint);
+    }
+  });
   // Centre the board on the M2421 entrance axis (x = 17.157), so its
   // complete single-line message is visible immediately after entering.
   signs.hanging(17.157, 37.70, 0, 6.20, '急诊方向指引', '', {

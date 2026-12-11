@@ -109,14 +109,18 @@ export function checkReceptionFurniture(h, THREE) {
   const diagonal = Math.SQRT1_2, normal = vec(diagonal, 0, diagonal);
   const throughWindow = (offset, y, length) => cast(first,
     vec(26.263 + offset * diagonal, y, 42.434 - offset * diagonal).addScaledVector(normal, -1.20), normal, length);
-  for (const offset of [-.42, .42]) for (const y of [1.65, 1.93, 2.28]) {
+  for (const offset of [-.42, .42]) for (const y of [1.32, 1.65, 1.93, 2.28, 2.82, 3.10]) {
     const hits = throughWindow(offset, y, 1.40);
     assert(hits.filter(hit => hit.object.userData.architecturalGlass).length === 1
       && hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall') && !hits.some(opaque),
       '预检分诊采光口在室内栏杆上方须直达唯一外层幕墙玻璃，不能有内窗或背板遮挡');
     result.triageWindowPaths++;
   }
-  for (const y of [.52, 2.82]) assert(throughWindow(0, y, .6).some(opaque), '采光口上下须保留背景墙');
+  for (const y of [.04, .52, .82, 2.82, 3.10])
+    assert(!throughWindow(0, y, .6).some(opaque), '分诊背景墙的开口须从地面连续开至吊顶，不能残留窗台或上封板');
+  const backdropPlane = vec(26.263, 0, 42.434).addScaledVector(normal, -.85);
+  assert(h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
+    '背景墙全高开口内不能残留原整幅装饰墙的隐形碰撞');
 
   first.traverse(o => {
     if (o.name.startsWith('探视门厅 · ') && o.userData.waitingBenchRow) {

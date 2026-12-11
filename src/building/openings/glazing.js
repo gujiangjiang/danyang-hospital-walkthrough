@@ -17,7 +17,7 @@ import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
-import { isTriageCurtainWindow } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_CURTAIN, isTriageCurtainWindow } from '../../data/triage-curtain-wall.js';
 import { windowGuardrail } from '../../models/fixtures/window-guardrail.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
@@ -70,6 +70,7 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
     const sillTop = low > .3 ? low - .028 : low;
     const miter = miters.get(w);
     const lining = openingFootprint(body, bodyDepth, facade, w.outside ? jambs : [], miter?.lining);
+    const curtain = isTriageCurtainWindow(floor, w);
     if (low > .3) {
       if (clinical) {
         // The observation window's sill is part of the measured clean wall.
@@ -106,11 +107,17 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       // occupy the same plane as the window frame.
       for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
     }
-    if (isTriageCurtainWindow(floor, w)) {
-      // The only glass is on the outer curtain plane. Retain the CAD opening
-      // and its sill/reveals, with an inner guard instead of a sash assembly.
-      const guard = windowGuardrail(edge.length);
-      const inset = -(w.depth / 2 - .035) * exteriorWindowNormal(floor, w, edge);
+    if (curtain) {
+      // The CAD fixes the jambs in plan; the reviewed opening runs from floor
+      // to ceiling. A perimeter trim and floor guard have no inner glazing.
+      const normal = exteriorWindowNormal(floor, w, edge);
+      const inset = -(w.depth / 2 - .035) * normal;
+      for (const side of [-1, 1]) onSpan(group, finish.frame,
+        { ...edge, x: edge.x + edge.dx * side * edge.length / 2,
+          z: edge.z + edge.dz * side * edge.length / 2, length: .028 }, low, high, .036, inset);
+      onSpan(group, finish.frame, edge, low, low + .012, .036, inset);
+      onSpan(group, finish.frame, edge, high - .028, high, .036, inset);
+      const guard = windowGuardrail(edge.length, TRIAGE_CURTAIN.guardHeight);
       guard.position.set(edge.x - edge.dz * inset, low, edge.z + edge.dx * inset);
       guard.rotation.y = edge.yaw;
       group.add(guard);

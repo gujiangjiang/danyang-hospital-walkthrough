@@ -95,10 +95,13 @@ function buildTriageWindowBand(parent, floor, window) {
 
   // One glass plane and one horizontal panel pitch across openings and walls.
   // Floor shells clip that plane at their boundary without adding a frame.
-  const pitch = (TRIAGE_CURTAIN.top - TRIAGE_CURTAIN.bottom) / TRIAGE_CURTAIN.panels;
-  for (let i = 0; i < TRIAGE_CURTAIN.panels; i++) {
-    const a = Math.max(bottom, TRIAGE_CURTAIN.bottom + i * pitch - base);
-    const b = Math.min(top, TRIAGE_CURTAIN.bottom + (i + 1) * pitch - base);
+  const { panelHeight: pitch, gridOrigin } = TRIAGE_CURTAIN;
+  const joints = [TRIAGE_CURTAIN.bottom];
+  for (let y = gridOrigin; y < TRIAGE_CURTAIN.top; y += pitch) joints.push(y);
+  joints.push(TRIAGE_CURTAIN.top);
+  for (let i = 1; i < joints.length; i++) {
+    const a = Math.max(bottom, joints[i - 1] - base);
+    const b = Math.min(top, joints[i] - base);
     if (b <= a) continue;
     const glass = pane(group, finish.curtainGlass, edge.x - edge.dz * glassOffset, (a + b) / 2,
       edge.z + edge.dx * glassOffset, edge.length, b - a, edge.yaw);
@@ -110,8 +113,8 @@ function buildTriageWindowBand(parent, floor, window) {
     if (b <= a) continue;
     onSpan(group, finish.curtainBacking, edge, a, b, .008, glassOffset - .015 * normal);
   }
-  for (let i = 0; i <= TRIAGE_CURTAIN.panels; i++) {
-    const y = TRIAGE_CURTAIN.bottom + i * pitch - base;
+  for (const level of joints) {
+    const y = level - base;
     if (y < bottom || y > top) continue;
     onSpan(group, finish.frame, edge, y - .009, y + .009, .024, glassOffset);
   }

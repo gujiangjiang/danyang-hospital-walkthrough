@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
 import { cylinder } from '../../render/geometry/component-primitives.js';
 
-// Sill-mounted metal guard: all dimensions are local to the clear opening.
-export function windowGuardrail(width, height = .60) {
+// Floor-mounted metal guard: all dimensions are local to the clear opening.
+export function windowGuardrail(width, height = 1.10) {
   const group = new THREE.Group();
   group.name = '幕墙洞口 · 室内防护栏杆';
   group.userData.windowGuardrail = true;

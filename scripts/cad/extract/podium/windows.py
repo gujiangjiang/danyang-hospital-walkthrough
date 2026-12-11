@@ -12,6 +12,18 @@ from scripts.cad.extract.podium.reference import (
 from scripts.cad.extract.podium.walls import axis_runs, paired_faces
 from scripts.cad.geometry import dot, points, unproject
 
+
+def review_triage_curtain_opening(floor):
+    # 建筑14 WINDOW1903–1908、建筑15 WINDOW2308–2313、建筑16
+    # WINDOW2287–2292定位斜面开口；2000mm平面尺寸不规定窗台高度。
+    # 2026-12-11用户明确：室内由地面开至吊顶，外幕墙内仅设落地栏杆。
+    window, = [w for w in floor['windows'] if w['outside']
+               and abs((w['a'][0] + w['b'][0]) / 2 - 26.27) < .04
+               and abs((w['a'][1] + w['b'][1]) / 2 - 42.43) < .04]
+    window.update(low=0, curtainOpening=True)
+    window['evidence'] += ['用户实拍及构造说明：地面至吊顶全高开口，内侧落地栏杆；高度为预览方案']
+
+
 def reviewed_windows(number):
     if number == 1:
         x, z, X, Z = CASHIER_WINDOW
