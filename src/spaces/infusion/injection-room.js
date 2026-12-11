@@ -21,8 +21,9 @@ export function furnishInjectionRoom(rig, floor) {
     place(ivPole({ bag: false }), '输液架', 12.98, 17.93, 0, [.59, .56]);
     place(injectionArmrest(), '注射扶手及托盘', 13.88, 18.24, 0, [.64, .42]);
     place(roundStool(), '注射座凳', 13.93, 18.72, 0, [.35, .35]);
-    // 长边沿北墙停放，避开东门完整开扇；医疗桶同步向东退让。
-    place(treatmentCart(), '蓝色双抽屉治疗车', 14.69, 17.22, 0, TREATMENT_CART_SIZE);
+    // 医疗桶移至南侧后，车位向东退让24厘米；推手与整幅床帘也保持分离。
+    // 长边沿北墙停放，仍避开东门完整开扇。
+    place(treatmentCart(), '蓝色双抽屉治疗车', 14.93, 17.22, 0, TREATMENT_CART_SIZE);
     const curtain = curtainTrack(1.60, { y: floor.ceiling - .12, retracted: .68, opaque: true });
     place(curtain, '床旁隐私帘', 14.28, 17.76, -TURN);
     registerCurtainControl(rig, floor, curtain);

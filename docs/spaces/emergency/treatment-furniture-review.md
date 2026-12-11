@@ -14,7 +14,7 @@
 | 蓝色双抽屉治疗车（东侧） | 33.70、20.86 | 面向室内，朝南 | 0.98 × 0.66 |
 | 贴墙感应洗手柜 | 30.79、20.805 | 面向室内，朝南 | 0.82 × 0.61 |
 
-模型入口为 `src/models/equipment/medical/carts/treatment-cart.js` 与 `src/models/sanitary/clinical-wash-cabinet.js`，摆位在 `src/spaces/treatment/layouts.js`，由同目录 `assemble.js` 统一装入专用房间。二层输液治疗室、注射室及穿刺区、三层EICU治疗室按蓝色款外廓退让；妇科车位稍向东南移动。注射室和处置间的分类桶向东各退让17厘米，输液治疗室分类桶向南退让9厘米。
+模型入口为 `src/models/equipment/medical/carts/treatment-cart.js` 与 `src/models/sanitary/clinical-wash-cabinet.js`，摆位在 `src/spaces/treatment/layouts.js`，由同目录 `assemble.js` 统一装入专用房间。二层输液治疗室、注射室及穿刺区、三层EICU治疗室按蓝色款外廓退让；妇科车位稍向东南移动。处置间分类桶向东退让17厘米，输液治疗室分类桶向南退让9厘米。注射室黄色医疗桶现移至南侧 `(15.20, 19.15)`，朝北；治疗车移至 `(14.93, 17.22)`，侧推手与床帘约有20厘米净距，保留东侧门扇及通往治疗室的通路。
 
 专项命令为 `node scripts/checks/spaces/critical-care/check_treatment_furniture_browser.mjs`。检查15辆治疗车的完整模型、脚轮刹车、房内净空、陈设分离、门扇净空和碰撞覆盖，以及四处治疗室的原配药台、内嵌盆与双模式开门；治疗室家具另检查背板支撑、台面承托、盆内开孔及实际往返。按需加载覆盖全部15处车位并验证跨层释放与重建；可加 `--streamed-only` 只复查治疗室按需加载及离线部分。
 
