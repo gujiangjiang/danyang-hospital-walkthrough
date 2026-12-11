@@ -19,7 +19,7 @@ assert.ok(!blocksOpening(rectangle(2.5, 31.035, .78, 2.16, Math.PI / 2), ground)
   '清创室横向手术床须避开两个入口');
 
 const debridementItems = [
-  ['清创小推车', rectangle(4.37, 30.285, .72, .54)],
+  ['清创器械车', rectangle(4.37, 30.285, .96, .62)],
   ['南侧实墙玻璃器械操作柜', rectangle(1.35, 32.29, 1.64, .66, Math.PI)],
   ['床侧帘轨', rectangle(2.50, 30.55, 1.95, .045)],
 ];

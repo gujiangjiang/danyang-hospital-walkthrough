@@ -1,7 +1,7 @@
 import { instrumentWorkCabinet } from '../../models/furniture/storage/instrument-work-cabinet.js';
 import { segmentedOperatingTable } from '../../models/equipment/medical/surgery/operating-table.js';
 import { surgicalLightRig } from '../../models/equipment/medical/surgery/surgical-light.js';
-import { supplyTrolley } from '../../models/equipment/medical/carts/supply-trolley.js';
+import { debridementCart, DEBRIDEMENT_CART_SIZE } from '../../models/equipment/medical/carts/debridement-cart.js';
 import { curtainTrack } from '../../models/fixtures/privacy-curtain-track.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { onObject } from '../../scene/placement/mount-object.js';
@@ -19,10 +19,11 @@ export function furnishDebridement(rig, floor, put) {
   light.name = '清创室 · 单头无影灯';
   rig.place(light, 2.445, 31.80);
 
-  // 把清创物品车放到床尾外侧，和床、门洞及柜门开启面错开。
-  const trolley = supplyTrolley();
-  trolley.name = '清创室 · 清创小推车';
-  put(trolley, [[.75, -.45], [.92, -.32], [.55, -.65]], [.72, .54], 0);
+  // 清创器械车停在床尾外侧；外廓包含侧推手、锐器盒和带刹脚轮。
+  const trolley = debridementCart();
+  trolley.name = '清创室 · 清创器械车';
+  if (!put(trolley, [[.75, -.45], [.92, -.32], [.55, -.65]], DEBRIDEMENT_CART_SIZE, 0))
+    throw new Error('清创室器械车占地受阻');
 
   // 建筑14：南侧 x=.5–2.2 的连续实墙无窗；背板距墙约
   // 20 mm，朝向手术床。西侧为外窗，禁止用高柜遮挡。
