@@ -9,11 +9,11 @@ export function checkUltrasoundRest(h, THREE) {
     && root.getObjectByName('超声科 · 超声诊断仪'), '仅调整角落床位，主检查床及超声仪须保留');
   const curtains = [];
   root.traverse(o => { if (o.userData.restCurtain) curtains.push(o); });
-  assert(curtains.length === 2 && curtains.every(o => o.userData.restCurtain.opaque
-    && o.userData.restCurtain.retracted === 0), '值班区仅北侧和床尾保留闭合的不透明围帘');
+  assert(curtains.length === 1 && curtains.every(o => o.userData.restCurtain.opaque
+    && o.userData.restCurtain.retracted === 0), '值班区仅保留北侧闭合的不透明围帘，床尾敞开');
   const opaqueCloth = new Set();
-  // Whole-floor batching may merge both cloths under one surviving
-  // parent. Check installed geometry and every side, not module identity
+  // Whole-floor batching may merge cloths under one surviving
+  // parent. Check installed geometry, not module identity
   // or the pre-batching parent that owned each cloth.
   root.traverse(mesh => {
     if (mesh.isMesh && mesh.material.name === '不透明隐私帘布') {
@@ -35,13 +35,12 @@ export function checkUltrasoundRest(h, THREE) {
   }
   let privacyRays = 0;
   const rays = [15.35, 15.9, 16.5].map(x => [[x, 1.55, 10.48], [x, .58, 11.87]]);
-  rays.push([[14.70, 1.55, 12.05], [15.4, .58, 12.05]]);
   rays.push([[16.6, 1.55, 8.4], [16.3, .58, 11.87]]);
   for (const [from, to] of rays) {
     const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
     const hit = new THREE.Raycaster(a, b.clone().sub(a).normalize(), 0, a.distanceTo(b)).intersectObject(root, true)[0];
     assert(opaqueCloth.has(hit?.object),
-      '室内公共视线须由不透明围帘遮住值班床'); privacyRays++;
+      '北侧来向视线须由不透明围帘遮住值班床'); privacyRays++;
   }
   let wallPrivacyRays = 0;
   for (const x of [15.35, 15.9, 16.5]) {
@@ -51,5 +50,5 @@ export function checkUltrasoundRest(h, THREE) {
       '值班床南侧须由连续实墙遮挡，无需重复围帘');
     wallPrivacyRays++;
   }
-  return { beds: 1, opaqueCurtains: curtains.length, entranceWidth: .82, routeSamples: samples, privacyRays, wallPrivacyRays };
+  return { beds: 1, opaqueCurtains: curtains.length, routeSamples: samples, privacyRays, wallPrivacyRays };
 }

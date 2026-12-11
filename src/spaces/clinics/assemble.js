@@ -162,9 +162,6 @@ const clinics = {
       [14.287, 9.331, SOUTH, 2.24],
       [16.0, 10.89, SOUTH, 2.14, 0, true, '值班区北侧围帘'],
       // The south side is enclosed by the room's solid wall at z=12.39.
-      // The west return stops below z=11.71, leaving an 0.82 m opening
-      // from the workstation aisle to the long side of the rest bed.
-      [14.97, 12.005, WEST, .59, 0, true, '值班区床尾围帘'],
     ],
   },
 };
