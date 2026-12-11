@@ -178,9 +178,48 @@ export function checkTriageBackdrop(h, THREE) {
   assert(backdrop && display, '分诊磨砂背景墙和左侧壁挂叫号屏须同时加载');
   const glass = backdrop.getObjectByName('预检分诊 · 整面磨砂玻璃');
   const subtitle = backdrop.getObjectByName('急诊部 · 立体副标题');
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   assert(glass?.material.transmission > .4 && glass.material.roughness > .5
-    && Math.abs(glass.scale.x - 3.23) < .001 && Math.abs(glass.scale.y + .105 - world.floor.ceiling) < .001,
-  '背景须为接齐吊顶的整面磨砂透光材质');
+    && Math.abs(glass.scale.x - 3.192) < .001 && Math.abs(glass.scale.y - 3.021) < .001,
+  '背景磨砂玻璃须位于金属收边围成的净开口内，保留连续透光面');
+  const boundsInBackdrop = object => {
+    object.geometry.computeBoundingBox();
+    return object.geometry.boundingBox.clone().applyMatrix4(object.matrix);
+  };
+  const glassBounds = boundsInBackdrop(glass);
+  const trimNames = ['左侧竖向', '右侧竖向', '底部横向', '顶部横向'];
+  const trimClearances = trimNames.map(name => {
+    const trim = backdrop.getObjectByName(`分诊磨砂玻璃 · ${name}金属收边`);
+    assert(trim?.userData.triageBackdropTrim && trim.userData.keepSeparate,
+      `${name}金属收边须独立收口，避免合批掩盖构造接缝`);
+    const trimBounds = boundsInBackdrop(trim);
+    assert(!glassBounds.intersectsBox(trimBounds), `${name}金属收边不得与磨砂玻璃实体相交或共面`);
+    return name.includes('竖向')
+      ? Math.max(trimBounds.min.x - glassBounds.max.x, glassBounds.min.x - trimBounds.max.x)
+      : Math.max(trimBounds.min.y - glassBounds.max.y, glassBounds.min.y - trimBounds.max.y);
+  });
+  assert(trimClearances.every(gap => gap > .0008 && gap < .0012),
+    '玻璃与四周金属收边须保留约1毫米互不相交的净隙');
+  for (let i = 0; i < trimNames.length; i++) for (let j = i + 1; j < trimNames.length; j++) {
+    const first = backdrop.getObjectByName(`分诊磨砂玻璃 · ${trimNames[i]}金属收边`);
+    const second = backdrop.getObjectByName(`分诊磨砂玻璃 · ${trimNames[j]}金属收边`);
+    assert(!boundsInBackdrop(first).intersectsBox(boundsInBackdrop(second)),
+      '四件金属收边在角部不得互相交叠或共面');
+  }
+  let edgeRays = 0;
+  for (const [side, trimName] of [['左', '左侧竖向'], ['右', '右侧竖向']]) {
+    const trim = backdrop.getObjectByName(`分诊磨砂玻璃 · ${trimName}金属收边`);
+    const x = side === '左' ? -2 : 2;
+    const y = (glassBounds.min.y + glassBounds.max.y) / 2;
+    const from = backdrop.localToWorld(vec(x, y, .012));
+    const direction = vec(side === '左' ? 1 : -1, 0, 0).transformDirection(backdrop.matrixWorld);
+    const hits = new THREE.Raycaster(from, direction, 0, .5).intersectObjects([trim, glass], false);
+    const trimHit = hits.find(hit => hit.object === trim), glassHit = hits.find(hit => hit.object === glass);
+    assert(trimHit && glassHit && glassHit.distance > trimHit.distance + .018
+      && glassHit.distance - trimHit.distance < .021,
+    `${side}侧掠射须依次遇到独立金属收边和玻璃侧面，不能出现重叠面`);
+    edgeRays++;
+  }
   assert(subtitle?.geometry.type === 'ExtrudeGeometry' && !subtitle.material.transparent,
     '急诊部须使用不透明实体字模，不能再使用平面画布');
   subtitle.geometry.computeBoundingBox();
@@ -198,7 +237,6 @@ export function checkTriageBackdrop(h, THREE) {
   assert(subtitle.userData.textLayout.text === '急诊部' && Math.abs(subtitle.position.x) < .001
     && Math.abs(subtitle.position.y - 1.80) < .001,
     '背景副标题仅显示居中的实体字急诊部，避免与预检分诊吊牌重复');
-  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   const meshes = [];
   scene.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
   const cast = (root, x, y, z = .5) => new THREE.Raycaster(root.localToWorld(vec(x, y, z)),
@@ -307,6 +345,7 @@ export function checkTriageBackdrop(h, THREE) {
     wallRays++;
   }
   return { glassRays, collisionSamples, signRays, glyphHeight, subtitleDepth, screenRays, wallRays,
+    glassSize: glass.scale.toArray(), trimClearances, edgeRays,
     rear: { nameWidth, windowWidth, sideGap, shiftY: rear.position.y, signRays: rearSignRays },
     leftGap, rightGap, cabinetGap, ceilingGap, rearClearance, frontProjection,
     tiltDegrees: THREE.MathUtils.radToDeg(Math.asin(-normal.y)) };

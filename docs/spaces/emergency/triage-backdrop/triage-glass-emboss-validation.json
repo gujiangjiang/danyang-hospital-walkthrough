@@ -1,0 +1,53 @@
+{
+  "scope": "分诊磨砂玻璃双面实体副标题、侧边收口及按需返回复核",
+  "date": "2026-12-12",
+  "source": "当前源码，http://127.0.0.1:5196/",
+  "viewports": {
+    "desktopFull": [1800, 1350],
+    "touchDemandLoaded": [390, 844]
+  },
+  "checks": {
+    "desktopFull": {
+      "glassRays": 16,
+      "collisionSamples": 3,
+      "signRays": 2,
+      "subtitleHeightMeters": 0.126691,
+      "subtitleDepthMeters": 0.0208,
+      "screenRays": 15,
+      "wallRays": 9,
+      "glassSizeMeters": [3.192, 3.021, 0.028],
+      "trimClearancesMeters": [0.001, 0.001, 0.001, 0.001],
+      "cornerTrimIntersections": 0,
+      "grazingEdgeRays": 2,
+      "rear": {
+        "windowWidthMeters": 1.801708,
+        "nameWidthMeters": 1.675633,
+        "nameSideGapMeters": 0.063038,
+        "subtitleMatchesFront": true
+      },
+      "browserErrors": []
+    },
+    "touchDemandLoaded": {
+      "glassRays": 16,
+      "collisionSamples": 3,
+      "signRays": 2,
+      "subtitleHeightMeters": 0.126691,
+      "subtitleDepthMeters": 0.0208,
+      "screenRays": 15,
+      "wallRays": 9,
+      "glassSizeMeters": [3.192, 3.021, 0.028],
+      "trimClearancesMeters": [0.001, 0.001, 0.001, 0.001],
+      "cornerTrimIntersections": 0,
+      "grazingEdgeRays": 2,
+      "leaveFloorReleasedDetails": true,
+      "returnFloorRestoredDetails": true,
+      "afterReturnCheckPassed": true,
+      "browserErrors": []
+    }
+  },
+  "screenshots": {
+    "front": "triage-subtitle-emboss-front.webp",
+    "leftGrazingView": "triage-glass-edge-left.webp",
+    "rightGrazingView": "triage-glass-edge-right.webp"
+  }
+}
