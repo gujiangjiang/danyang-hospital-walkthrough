@@ -12,7 +12,11 @@ export function checkWindowAssemblies(h, THREE) {
     b.group.traverse(o => {
       if (['window', 'partition'].includes(o.userData.architecturalGlass?.kind)) panes.push(o);
     });
-    const windows = b.floor.windows.filter(w => !['cashier', 'pharmacy', 'sampling'].includes(w.type));
+    // The photographed diagonal apertures are guarded openings behind the
+    // outer curtain wall, audited by checkTriageWindowBand rather than sashes.
+    const windows = b.floor.windows.filter(w => !['cashier', 'pharmacy', 'sampling'].includes(w.type)
+      && !(w.outside && Math.abs((w.a[0] + w.b[0]) / 2 - 26.27) < .04
+        && Math.abs((w.a[1] + w.b[1]) / 2 - 42.43) < .04));
     assert(panes.length === windows.length + b.floor.glassPartitions.length, 'Incomplete glazing inventory: ' + b.floor.id);
     for (const glass of panes) {
       const spec = glass.userData.architecturalGlass, frame = glass.parent.userData.glazingAssembly;
@@ -139,7 +143,7 @@ export function checkWindowAssemblies(h, THREE) {
       counts.clearWindowEndRays++;
     }
   }
-  // 207 current spans include the ward-side glazing and five service windows.
-  assert(counts.windows === 202 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
+  // Three diagonal apertures use the separately audited exterior curtain wall.
+  assert(counts.windows === 199 && counts.partitions === 4 && counts.fireRatings === 20, 'Glazing coverage changed');
   return counts;
 }

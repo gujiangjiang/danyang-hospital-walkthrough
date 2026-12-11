@@ -1,5 +1,5 @@
 {
-  "scope": "三层分诊窗带与共用外窗石材收边，桌面及Chrome触屏仿真，完整和按需场景",
+  "scope": "三层单层外幕墙、统一横向分格与室内栏杆，桌面及Chrome触屏仿真，完整和按需场景",
   "results": [
     {
       "mobile": false,
@@ -19,10 +19,13 @@
         "firstFloorWallRays": 2
       },
       "triage": {
-        "originalWindowRays": 18,
+        "openingRays": 45,
+        "singleGlassRays": 45,
         "infillRays": 56,
+        "horizontalJointRays": 33,
+        "guardRays": 30,
         "wallBackings": 16,
-        "fixedCollisions": 6,
+        "fixedCollisions": 15,
         "surroundRays": 22
       },
       "activeSouth": null,
@@ -47,10 +50,13 @@
         "firstFloorWallRays": 2
       },
       "triage": {
-        "originalWindowRays": 18,
+        "openingRays": 45,
+        "singleGlassRays": 45,
         "infillRays": 56,
+        "horizontalJointRays": 33,
+        "guardRays": 30,
         "wallBackings": 16,
-        "fixedCollisions": 2,
+        "fixedCollisions": 5,
         "surroundRays": 22
       },
       "activeSouth": {
@@ -62,24 +68,33 @@
       },
       "activeTriage": [
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         },
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         },
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         }
       ],
@@ -103,10 +118,13 @@
         "firstFloorWallRays": 2
       },
       "triage": {
-        "originalWindowRays": 18,
+        "openingRays": 45,
+        "singleGlassRays": 45,
         "infillRays": 56,
+        "horizontalJointRays": 33,
+        "guardRays": 30,
         "wallBackings": 16,
-        "fixedCollisions": 6,
+        "fixedCollisions": 15,
         "surroundRays": 22
       },
       "activeSouth": null,
@@ -131,10 +149,13 @@
         "firstFloorWallRays": 2
       },
       "triage": {
-        "originalWindowRays": 18,
+        "openingRays": 45,
+        "singleGlassRays": 45,
         "infillRays": 56,
+        "horizontalJointRays": 33,
+        "guardRays": 30,
         "wallBackings": 16,
-        "fixedCollisions": 2,
+        "fixedCollisions": 5,
         "surroundRays": 22
       },
       "activeSouth": {
@@ -146,34 +167,58 @@
       },
       "activeTriage": [
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         },
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         },
         {
-          "originalWindowRays": 18,
+          "openingRays": 45,
+          "singleGlassRays": 45,
           "infillRays": 56,
+          "horizontalJointRays": 33,
+          "guardRays": 30,
           "wallBackings": 16,
-          "fixedCollisions": 2,
+          "fixedCollisions": 5,
           "surroundRays": 22
         }
       ],
       "errors": []
     }
   ],
+  "windowAssemblies": {
+    "windows": 199,
+    "partitions": 4,
+    "fireRatings": 20,
+    "opticalRays": 1218,
+    "frameEdgeRays": 7308,
+    "collisionSamples": 199
+  },
+  "reception": {
+    "triageWindowPaths": 6,
+    "nurseStations": 3,
+    "finishedEnds": 6,
+    "kneePaths": 72,
+    "errors": []
+  },
   "offline": {
-    "offline": true,
+    "network": "disabled",
     "developmentInterfaceAbsent": true,
-    "route": [
+    "exteriorRoute": [
       [
         42,
         28.6
@@ -195,6 +240,8 @@
         50.2
       ]
     ],
+    "exteriorScreenshotReviewed": true,
+    "interior": "通过公开地图进入急救大厅，确认幕墙及栏杆显示",
     "errors": []
   }
 }

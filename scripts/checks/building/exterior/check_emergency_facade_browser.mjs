@@ -100,7 +100,8 @@ export function checkSouthWindowBand(h, T) {
 
 export function checkTriageWindowBand(h, T) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const result = { originalWindowRays: 0, infillRays: 0, wallBackings: 0, fixedCollisions: 0, surroundRays: 0 };
+  const result = { openingRays: 0, singleGlassRays: 0, infillRays: 0, horizontalJointRays: 0,
+    guardRays: 0, wallBackings: 0, fixedCollisions: 0, surroundRays: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
   for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -113,17 +114,32 @@ export function checkTriageWindowBand(h, T) {
     new T.Vector3((inside ? 1 : -1) * n, 0, (inside ? 1 : -1) * n), 0, 1).intersectObjects(meshes, false);
   for (const [index, [ax, az, bx, bz]] of windows.entries()) {
     const world = h.built[index];
-    for (const fraction of [.25, .75]) {
+    for (const fraction of [.15, .35, .5, .65, .85]) {
       const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
-      for (const localY of [1.1, 1.65, 2.35]) {
+      for (const localY of [1.65, 1.93, 2.35]) {
         const hits = cast(x, index * 4.5 + localY, z);
-        assert(hits[0]?.object.userData.architecturalGlass?.kind === 'window',
-          'Original triage-side window was covered or replaced: ' + [index + 1, fraction, localY]);
-        result.originalWindowRays++;
+        const glass = hits.filter(hit => hit.object.userData.architecturalGlass);
+        assert(glass.length === 1 && glass[0].object.userData.architecturalGlass.kind === 'curtain-wall'
+          && Math.abs(((glass[0].point.x - x) + (glass[0].point.z - z)) * n - .144) < .003,
+        'Aperture must have only one outer curtain glass surface: ' + [index + 1, fraction, localY]);
+        const inside = cast(x, index * 4.5 + localY, z, true);
+        assert(inside[0]?.object === glass[0].object,
+          'An inner sash, glass layer or centre mullion still blocks the opening: ' + [index + 1, fraction, localY]);
+        result.openingRays++;
+        result.singleGlassRays++;
       }
       if (!world.envelope || world.detailRoot?.visible) {
-        assert(!world.collision.clear(x, z, .02, false), 'Original fixed window lost its collision');
+        assert(!world.collision.clear(x, z, .02, false), 'Guarded curtain opening lost its collision');
         result.fixedCollisions++;
+      }
+      // The stainless upper rail is inside the reveal, mounted 600 mm above
+      // the original sill. It must not be mistaken for an exterior mullion.
+      for (const localY of [1.442, .935]) {
+        const hit = cast(x, index * 4.5 + localY, z, true)[0];
+        const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
+        assert(hit && !hit.object.material.transparent && offset > -.12 && offset < -.07,
+          'Missing indoor aperture guardrail: ' + [index + 1, fraction, localY, offset]);
+        result.guardRays++;
       }
     }
   }
@@ -131,16 +147,16 @@ export function checkTriageWindowBand(h, T) {
     const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
     // Cross both slab seams from either side, and the solid infill above/below
     // each opening. The first outside surface must be glass, not stone/slab.
-    for (const y of [2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3, 8.995, 9.005, 9.4, 9.75]) {
+    for (const y of [2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3, 8.995, 9.005, 9.4, 9.70]) {
       const hit = cast(x, y, z)[0];
       const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
-      assert(hit?.object.userData.triageSpandrel && Math.abs(offset - .144) < .003,
+      assert(hit?.object.userData.architecturalGlass?.kind === 'curtain-wall' && Math.abs(offset - .144) < .003,
         'Three-floor triage glass band is interrupted: ' + [fraction, y, offset]);
       result.infillRays++;
     }
     for (const y of [3.2, 4.9, 7.7, 9.4]) {
       const hit = cast(x, y, z, true)[0];
-      assert(hit && !hit.object.material.transparent && !hit.object.userData.triageSpandrel
+      assert(hit && !hit.object.material.transparent && hit.object.material.name !== '幕墙层间不透光背板'
         && ((hit.point.x - x) + (hit.point.z - z)) * n < -.1,
       'Exterior infill must retain the original solid interior wall: ' + [fraction, y]);
       result.wallBackings++;
@@ -149,6 +165,17 @@ export function checkTriageWindowBand(h, T) {
       assert(cast(x, y, z)[0]?.object.material.name === '外立面大理石', 'Continuous strip lost its end moulding');
       result.surroundRays++;
     }
+  }
+  // Twelve equal horizontal panels run across the entire strip. The centre
+  // must carry each transom too, with no extra joint at the aperture edges.
+  for (let row = 1; row < 12; row++) for (const fraction of [.25, .5, .75]) {
+    const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
+    const y = .86 + row * (11.52 - .86) / 12;
+    const hit = cast(x, y, z)[0];
+    const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
+    assert(hit && !hit.object.material.transparent && Math.abs(offset - .156) < .003,
+      'Curtain wall horizontal joint is missing or interrupted: ' + [row, fraction]);
+    result.horizontalJointRays++;
   }
   for (const side of [-1, 1]) for (const y of [1.7, 4.495, 4.505, 6.2, 8.995, 9.005, 10.7]) {
     const shift = side * (1.79888 / 2 + .05);
@@ -199,8 +226,12 @@ async function main() {
           }
           return result;
         })()`);
+        await browser.evaluate('window.__hospital.go(1,24.65,40.8,26.27,42.43,0,.04)');
+        await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+        const triageInteriorScreenshot = await browser.capture(`triage-curtain-interior-${mobile ? 'touch' : 'desktop'}-${full ? 'full' : 'streamed'}`);
         assert.deepEqual(browser.errors, []);
-        results.push({ mobile, full, ...result, activeSouth, activeTriage, screenshot, southScreenshot, triageScreenshot, errors: browser.errors });
+        results.push({ mobile, full, ...result, activeSouth, activeTriage, screenshot, southScreenshot, triageScreenshot,
+          triageInteriorScreenshot, errors: browser.errors });
       }
     } finally { await browser.close(); }
   }

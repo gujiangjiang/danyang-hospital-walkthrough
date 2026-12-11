@@ -17,6 +17,8 @@ import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
+import { isTriageCurtainWindow } from '../../data/triage-curtain-wall.js';
+import { windowGuardrail } from '../../models/fixtures/window-guardrail.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
   const pale = finish.manifest;
@@ -103,6 +105,17 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       // The head and sill close the ends. An extra cap under the rail would
       // occupy the same plane as the window frame.
       for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
+    }
+    if (isTriageCurtainWindow(floor, w)) {
+      // The only glass is on the outer curtain plane. Retain the CAD opening
+      // and its sill/reveals, with an inner guard instead of a sash assembly.
+      const guard = windowGuardrail(edge.length);
+      const inset = -(w.depth / 2 - .035) * exteriorWindowNormal(floor, w, edge);
+      guard.position.set(edge.x - edge.dz * inset, low, edge.z + edge.dx * inset);
+      guard.rotation.y = edge.yaw;
+      group.add(guard);
+      collision.add(lining);
+      continue;
     }
     const glass = windowFrame(group, edge, low, high, frameDepth,
       w.radiationProtection ? finish.sealedFacadeGlass

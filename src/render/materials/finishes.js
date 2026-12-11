@@ -45,14 +45,14 @@ export function finishMaterials() {
   finish.glass = new THREE.MeshPhysicalMaterial({ color: 0xb5dcd2, transparent: true, opacity: .12,
     roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15, depthWrite: false,
     side: THREE.DoubleSide, forceSinglePass: true });
-  // Back-painted spandrels cover the solid wall/slab between the original
-  // windows. Keep the window tint, without showing stone joints through it.
-  finish.spandrelGlass = finish.glass.clone();
-  finish.spandrelGlass.name = '层间外饰玻璃 · 不透光背衬';
-  finish.spandrelGlass.transparent = false;
-  finish.spandrelGlass.opacity = 1;
-  finish.spandrelGlass.depthWrite = true;
-  finish.spandrelGlass.metalness = .18;
+  finish.curtainGlass = finish.glass.clone();
+  finish.curtainGlass.name = '分诊幕墙 · 统一外层玻璃';
+  finish.curtainGlass.opacity = .32;
+  finish.curtainGlass.metalness = .18;
+  // A separate opaque backing hides the stone joints at solid spandrels;
+  // every bay still has the same single glass surface on the outside.
+  finish.curtainBacking = paint(finish.glass.color, .38);
+  finish.curtainBacking.name = '幕墙层间不透光背板';
   finish.sealedFacadeGlass = finish.glass.clone();
   finish.sealedFacadeGlass.name = '防护墙外侧 · 封闭窗玻璃';
   finish.sealedFacadeGlass.color.set(0x4c6870);
