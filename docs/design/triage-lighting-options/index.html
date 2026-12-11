@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>预检分诊 · 灯光与吊顶方案比较</title>
+  <style>
+    :root{color-scheme:light;--ink:#233e34;--muted:#637269;--green:#295b47;--line:#d8dfd8;--paper:#f3f4ee;--accent:#b48d51}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    button,input,a{touch-action:manipulation}button,a,input{outline-offset:4px}button{font:inherit;cursor:pointer}a{color:var(--green);text-underline-offset:4px}
+    main{max-width:1320px;padding:38px 32px 48px;margin:auto}.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted);margin:0 0 10px}
+    h1{font-size:clamp(26px,3.4vw,42px);font-weight:600;letter-spacing:-.04em;line-height:1.25;margin:0 0 17px}h2{font-size:23px;line-height:1.45;font-weight:600;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+    p{margin:0 0 12px}.intro{max-width:960px;color:#536458;font-size:16px}.intro strong{color:var(--ink)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 24px}.tag{padding:4px 11px;border:1px solid var(--line);border-radius:30px;font-size:12px;color:var(--muted);background:#ffffff80}
+    .options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.option{text-align:left;border:1px solid var(--line);background:#fff;padding:15px 17px;border-radius:12px;color:var(--ink);transition:background .15s,border-color .15s}.option b{display:block;font-size:17px;margin-bottom:4px}.option span{color:var(--muted);font-size:12px}.option[aria-pressed=true]{border-color:var(--green);background:#e7eee6;box-shadow:inset 0 0 0 1px var(--green)}.option small{font-weight:500;font-size:10px;padding:2px 5px;background:var(--green);color:white;border-radius:4px;margin-left:5px;vertical-align:middle}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.view-group{display:flex;gap:4px;background:#e7ebe3;border-radius:9px;padding:4px}.view-group button{font-size:13px;border:0;border-radius:6px;background:transparent;color:var(--muted);padding:6px 13px}.view-group button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #20382d13}.actions{display:flex;gap:14px;align-items:center;font-size:12px}.actions button{border:1px solid var(--line);background:white;padding:6px 11px;border-radius:7px;color:var(--ink)}.actions button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.actions button:disabled{opacity:.45;cursor:default}
+    .viewer{position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:12px;background:#d8ded7;box-shadow:0 8px 30px #20382d0b}.viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.viewer .original{display:none}.viewer.compare .original{display:block}.viewer.compare .selected{clip-path:inset(0 0 0 var(--split,50%))}.split-line{display:none;position:absolute;left:var(--split,50%);top:0;height:100%;width:2px;background:white;box-shadow:0 0 3px #0008;pointer-events:none}.viewer.compare .split-line{display:block}.split-line::after{content:'↔';position:absolute;left:-18px;top:54%;background:#fff;color:var(--green);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 12px #0002;font-size:23px}.compare-label{display:none;position:absolute;bottom:14px;background:#fffE;padding:4px 10px;border-radius:5px;font-size:12px}.viewer.compare .compare-label{display:block}.before-label{left:14px}.after-label{right:14px}.slider{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted);margin:12px 4px}.slider[hidden]{display:none}.slider input{accent-color:var(--green);flex:1;min-width:60px}
+    .caption{display:flex;gap:22px;justify-content:space-between;color:var(--muted);font-size:12px;margin:11px 2px 27px}.caption a{white-space:nowrap}.details{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;margin-bottom:30px}.panel{padding:24px;border:1px solid var(--line);border-radius:12px;background:#fff9}.details p{color:#5c6d61;font-size:14px}.facts{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 17px}.facts span{font-size:12px;background:#e9eee6;padding:4px 9px;border-radius:5px}.recommendation{border-left:3px solid var(--accent);padding-left:14px;margin-top:18px}.recommendation p{font-size:13px;margin:0}.plan{width:100%;display:block;min-height:190px}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin-top:6px}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:5px}.legend span{white-space:nowrap}.plan-note{font-size:11px!important;margin:8px 0 0!important}
+    .section{margin:34px 0 0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:660px;background:#ffffff80;font-size:13px;text-align:left}th,td{padding:13px 17px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;background:#e7ece4}tr:last-child td{border-bottom:0}td:first-child{color:var(--muted);width:18%}.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.principle{border-top:2px solid #a7b9aa;padding-top:15px}.principle p{font-size:13px;color:#5c6d61}.principle h3 span{color:#809582;font-size:13px;margin-right:8px}
+    .references{display:grid;grid-template-columns:1fr 1fr;gap:18px}.reference{background:#fff9;border:1px solid var(--line);border-radius:11px;overflow:hidden}.reference img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#dce4d9}.reference .text{padding:18px}.reference h3{font-size:16px}.reference p{font-size:13px;color:#5c6d61}.credit{font-size:11px!important;color:#7c887e!important;margin:10px 0 0!important}.reference-links{font-size:13px;margin-top:15px}.footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:30px;padding-top:19px}.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.thumb{padding:0;border:1px solid var(--line);background:white;border-radius:9px;overflow:hidden;color:var(--ink);text-align:left}.thumb img{width:100%;display:block;aspect-ratio:8/5}.thumb span{display:block;padding:8px 12px;font-size:13px}.thumb[aria-pressed=true]{box-shadow:0 0 0 2px var(--green)}
+    @media(max-width:760px){main{padding:24px 16px}.options{grid-template-columns:1fr 1fr;gap:8px}.option{padding:11px 12px}.option b{font-size:15px}.option span{font-size:11px}.details,.references{grid-template-columns:1fr;gap:15px}.principles{grid-template-columns:1fr}.panel{padding:19px}.caption{gap:12px}.view-group button{padding:6px 10px;font-size:12px}.toolbar{gap:9px}.actions{margin-left:auto}.thumbs{gap:8px}.thumb span{font-size:11px;padding:7px}.section{margin-top:26px}.viewer{border-radius:8px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    @media print{.toolbar,.options,.slider,.actions,.thumbs{display:none}main{padding:12px}.viewer{break-inside:avoid}.details{grid-template-columns:1fr 1fr}.panel{padding:15px}.reference img{max-height:170px}.section{break-inside:avoid}a{color:inherit}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">丹阳市人民医院 / 急诊大厅 / 设计比较 · 2026.12</p>
+  <h1>让预检分诊有自己的光，<br>也属于同一个大厅。</h1>
+  <p class="intro">将三角形转角做成顺着分诊台展开的局部顶面，统一灯具、送回风和新风的方向。<strong>优先推荐 A「同高柔光」</strong>：保留开敞净高，用玻璃双面洗墙和轻微的顶面收口形成识别。</p>
+  <div class="meta"><span class="tag">现有模型实景渲染 · 16 张同视角截图</span><span class="tag">三套方案共用双面玻璃照明</span><span class="tag">设计预览 · 待选定后实施</span></div>
+
+  <div class="options" role="group" aria-label="选择对比方案">
+    <button class="option" data-option="original" aria-pressed="false"><b>现状</b><span>大厅灯板与风口统一网格</span></button>
+    <button class="option" data-option="a" aria-pressed="true"><b>A · 同高柔光 <small>推荐</small></b><span>边界轻，保留整体开敞感</span></button>
+    <button class="option" data-option="b" aria-pressed="false"><b>B · 浅层悬浮顶</b><span>下沉 80 毫米，柔光勾边</span></button>
+    <button class="option" data-option="c" aria-pressed="false"><b>C · 斜向线性设备带</b><span>线灯、风口与接缝统一方向</span></button>
+  </div>
+  <div class="toolbar">
+    <div class="view-group" role="group" aria-label="截图观察角度">
+      <button data-view="front" aria-pressed="true">正面</button><button data-view="hall" aria-pressed="false">大厅关系</button><button data-view="ceiling" aria-pressed="false">顶面排列</button><button data-view="rear" aria-pressed="false">玻璃背面</button>
+    </div>
+    <div class="actions"><button id="compare" aria-pressed="false">对照现状</button><a id="openImage" href="images/triage-a-front.webp" target="_blank" rel="noopener">查看原图 ↗</a></div>
+  </div>
+  <div class="viewer" id="viewer">
+    <img class="original" id="originalImage" src="images/triage-original-front.webp" alt="同一观察角度的现状">
+    <img class="selected" id="selectedImage" src="images/triage-a-front.webp" alt="方案 A 同高柔光，正面效果">
+    <div class="split-line"></div><span class="compare-label before-label">现状</span><span class="compare-label after-label" id="afterLabel">方案 A</span>
+  </div>
+  <label class="slider" id="sliderWrap" hidden>现状<input id="split" type="range" min="0" max="100" value="50" aria-label="拖动查看现状与方案的差异">所选方案</label>
+  <div class="caption"><span id="viewNote">同一视角、日间环境和曝光。重点比较玻璃、吊顶边界及灯风口的排列。</span><a href="README.md">设计说明与依据</a></div>
+
+  <div class="details">
+    <article class="panel" aria-live="polite">
+      <h2 id="optionTitle">A · 同高柔光</h2>
+      <p id="optionDescription">分诊区顶面与大厅同高，改为浅色平整面，以一条细收口结束原大厅网格。四只工作筒灯顺着分诊台排列，长条风口退到两侧，背景玻璃成为最清晰的视觉焦点。</p>
+      <div class="facts" id="facts"><span>顶高 3.18 m</span><span>4 只工作筒灯</span><span>正面 4 灯 / 背面 3 灯</span></div>
+      <p id="optionTradeoff">适合希望「自然融入大厅」的选择。后续重点控制玻璃照明均匀度，并把收口线细化，避免顶面边界过重。</p>
+      <div class="recommendation"><p><strong>选择建议：</strong>A 最协调；B 的分区识别更明显；C 的现代感和顶面秩序更强。也可以在 A 的基础上，只借用 B 的一条微亮收口。</p></div>
+    </article>
+    <article class="panel">
+      <h3>顶面与分诊台共用一条轴线</h3>
+      <svg class="plan" id="plan" viewBox="0 0 760 290" role="img" aria-label="分诊区顶面、背景玻璃、灯具和风口的示意排列"></svg>
+      <div class="legend"><span><i class="dot" style="background:#cba25c"></i>玻璃洗墙灯</span><span><i class="dot" style="background:#fff;border:1px solid #799081"></i>工作照明</span><span><i class="dot" style="background:#6c9998"></i>送风 / 回风 / 新风</span></div>
+      <p class="plan-note">俯视示意。三角区域由原墙柱边界裁切；风口长度表示外观排列，具体风量与安装规格另行计算。</p>
+    </article>
+  </div>
+
+  <div class="thumbs" aria-label="三套方案同角度缩略图">
+    <button class="thumb" data-thumb="a" aria-pressed="true"><img src="images/triage-a-front.webp" alt="方案 A 缩略图" id="thumb-a"><span>A · 同高柔光</span></button>
+    <button class="thumb" data-thumb="b" aria-pressed="false"><img src="images/triage-b-front.webp" alt="方案 B 缩略图" id="thumb-b"><span>B · 浅层悬浮顶</span></button>
+    <button class="thumb" data-thumb="c" aria-pressed="false"><img src="images/triage-c-front.webp" alt="方案 C 缩略图" id="thumb-c"><span>C · 斜向线性设备带</span></button>
+  </div>
+  <p style="font-size:12px;margin-top:12px;color:var(--muted)">四图总览：<a href="images/comparison-front.webp" target="_blank" rel="noopener">现状与三套方案正面 ↗</a>　<a href="images/comparison-ceiling.webp" target="_blank" rel="noopener">现状与三套方案顶面 ↗</a></p>
+
+  <section class="section">
+    <h2>三种处理，差别在哪里</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>比较项</th><th>A · 同高柔光</th><th>B · 浅层悬浮顶</th><th>C · 斜向线性设备带</th></tr></thead>
+      <tbody>
+        <tr><td>顶面边界</td><td>同高，细收口</td><td>下沉 80 mm，窄亮边</td><td>同高，线性构图与分块接缝</td></tr>
+        <tr><td>工作照明</td><td>两组、共四只深藏筒灯</td><td>与 A 相同，照明更有区域感</td><td>两条主线灯，侧面短灯补充</td></tr>
+        <tr><td>机电排列</td><td>侧置长条风口，与台面平行</td><td>侧置风口，整合在浅层顶面</td><td>灯、风口、检修分块统一成带</td></tr>
+        <tr><td>大厅衔接</td><td>最轻，顶高和浅色连续</td><td>较明确，亮边延续到两侧</td><td>方向统一，视觉信息更多</td></tr>
+        <tr><td>需要细化</td><td>收口、检修口与洗墙均匀度</td><td>灯槽清洁、亮边均匀度及吊牌比例</td><td>线灯亮度、接缝密度及风口有效面积</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="section">
+    <h2>协调的关键：背景亮、工作舒适、边界轻</h2>
+    <div class="principles">
+      <article class="principle"><h3><span>01</span>玻璃正反面分别照明</h3><p>正面四只灯沿 3.23 米背景排布，背面三只灯按约 1.80 米原窗洞居中。使用有遮光的宽配光洗墙灯，让相邻光斑柔和叠加；两侧分路调光，窗外一面通常更克制。灯照向玻璃，避免直射患者、工作人员及窗外视线。</p></article>
+      <article class="principle"><h3><span>02</span>灯具与风口各有位置</h3><p>工作灯对应两处台面与患者侧。送风退到侧带并选定出风方向，回风与新风分别布置，避免直接吹向患者头面、工作位或玻璃。三个风口仍保留各自功能，外观整齐不能替代风量、气流组织和噪声计算。</p></article>
+      <article class="principle"><h3><span>03</span>用相近光色保持连续</h3><p>建议以 4000 K 中性白为主，玻璃重点光也保持接近的光色。局部识别通过竖向亮度和排列建立；大厅通道保持足够亮度。工作面可先以 300–500 lx 为设计讨论目标，高显色、屏幕反光和眩光控制在实施时一起验证。</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>两个可借鉴的已建医院案例</h2>
+    <p style="color:var(--muted);font-size:13px">借鉴照明的层次与整合方式。下方为原案例照片，与上方本项目的三套模型预览分开展示。</p>
+    <div class="references">
+      <article class="reference">
+        <a href="https://www.brightgreentechnology.com/project/private-hospital-reception-area/" target="_blank" rel="noopener"><img loading="lazy" src="https://www.brightgreentechnology.com/wp-content/uploads/2020/08/Private-hospital-reception-area-banner.jpg" alt="Spire Healthcare 接待区的玻璃艺术背景与接待台照明"></a>
+        <div class="text"><h3>Spire Healthcare · 接待区玻璃艺术照明</h3><p>玻璃艺术背景与接待台分别调光，并通过 DALI 接入医院整体控制。值得借鉴的是「背景、服务台、大厅各有层次」。原案例采用面板背光；本项目保留玻璃两面观看，采用两侧独立洗墙。</p><a href="https://www.brightgreentechnology.com/project/private-hospital-reception-area/" target="_blank" rel="noopener">查看完整案例 ↗</a><p class="credit">建筑：Sonnemann Toon · 来源与图片：Bright Green Technology</p></div>
+      </article>
+      <article class="reference">
+        <a href="https://www.focalpointlights.com/media/2903" target="_blank" rel="noopener"><img loading="lazy" src="https://www.focalpointlights.com/sites/default/files/2022-07/FSM4L_ProMedica_02.jpg" alt="ProMedica Toledo Hospital 的嵌入线性照明与顶面构图"></a>
+        <div class="text"><h3>ProMedica Toledo Hospital · Generations Tower</h3><p>医院不同公共区域采用嵌入线灯、吊灯及墙面照明；主入口用嵌入线灯组织顶面。可以借鉴 C 的「灯光成为建筑构图的一部分」，同时根据本区 3.18 米净高控制线条数量和发光面亮度。</p><a href="https://www.focalpointlights.com/media/2903" target="_blank" rel="noopener">查看完整案例 ↗</a><p class="credit">建筑：HKS · 摄影：Thomas A. Ethington · 来源：Focal Point</p></div>
+      </article>
+    </div>
+    <p class="reference-links">设计方法补充：<a href="https://www.focalpointlights.com/healthcare/Lobbies-Entrances" target="_blank" rel="noopener">Focal Point 医院大厅分层照明建议 ↗</a></p>
+  </section>
+
+  <footer class="footer">本页包含现状与三套临时场景方案的截图；正式应用保持当前版本。各组使用相同相机、环境和曝光，截图用于空间关系与风格选择，照度、眩光、夜间外溢光及暖通性能尚未工程验证。B 的吊牌缩短竖向比例，保持约 2.72 米牌底净高。外部案例图片需联网显示，版权归原作者。</footer>
+</main>
+<script>
+  const data={
+    original:{title:'现状 · 大厅统一网格',description:'分诊三角区域沿用大厅 600 毫米的灯板与方形风口网格，方向与斜向分诊台和背景玻璃分离；玻璃仅有两侧细亮边，缺少独立的竖向重点照明。',facts:['顶高 3.18 m','600 mm 灯板网格','玻璃无独立洗墙灯'],tradeoff:'观察现状时，可先看玻璃背景，再看灯风口的方向；切换到大厅远景，检查分诊区与整体空间的关系。'},
+    a:{title:'A · 同高柔光',description:'分诊区顶面与大厅同高，改为浅色平整面，以一条细收口结束原大厅网格。四只工作筒灯顺着分诊台排列，长条风口退到两侧，背景玻璃成为最清晰的视觉焦点。',facts:['顶高 3.18 m','4 只工作筒灯','正面 4 灯 / 背面 3 灯'],tradeoff:'适合希望「自然融入大厅」的选择。后续重点控制玻璃照明均匀度，并把收口线细化，避免顶面边界过重。'},
+    b:{title:'B · 浅层悬浮顶',description:'三角顶面下降约 80 毫米，向大厅的一侧用一条柔和亮边收口。灯具与风口延续 A 的排列，背景照明独立，吊牌同步缩短竖向比例，保留约 2.72 米牌底净高。',facts:['顶高 3.10 m','80 mm 浅层高差','正面 4 灯 / 背面 3 灯'],tradeoff:'适合希望从大厅远处就读出分诊区域的选择。深化时应把亮边做得连续均匀，控制灯槽积尘与清洁方式，并避免吊顶显得厚重。'},
+    c:{title:'C · 斜向线性设备带',description:'两条主线灯与台面长边平行，两侧用短灯和长条风口延续方向。顶面接缝也按这条斜向轴线分块，使灯具、风口、检修分块形成统一排列。',facts:['顶高 3.18 m','两条主线灯 + 侧面短灯','正面 4 灯 / 背面 3 灯'],tradeoff:'适合希望顶面更有现代感的选择。线灯和接缝带来更多视觉信息，后续应控制数量、发光面亮度与屏幕反光。'}
+  };
+  const viewNames={front:'正面',hall:'大厅关系',ceiling:'顶面排列',rear:'玻璃背面'};
+  const notes={front:'同一视角、日间环境和曝光。重点比较玻璃、吊顶边界及灯风口的排列。',hall:'从大厅通行视角判断分区的强弱。原柱保留在视线中，观察顶面如何自然衔接。',ceiling:'抬头比较局部顶面、灯具、长条风口与分诊台的方向关系。',rear:'从实际外窗观看玻璃背面。三个洗墙灯按原窗洞居中，与正面独立调光。'};
+  let option='a',view='front',compare=false;
+  const $=id=>document.getElementById(id),path=(id,v)=>`images/triage-${id}-${v}.webp`;
+  const ns='http://www.w3.org/2000/svg';
+  function el(type,attrs,parent=$('plan')){const n=document.createElementNS(ns,type);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n;}
+  const toPlan=(u,v)=>[393+u*66,91+v*66];
+  function rect(u,v,w,d,fill,stroke,rx=2){const [x,y]=toPlan(u-w/2,v-d/2);return el('rect',{x,y,width:w*66,height:d*66,fill,stroke:stroke||'none',rx});}
+  function dot(u,v,wall){const [cx,cy]=toPlan(u,v);el('circle',{cx,cy,r:wall?4.3:4.9,fill:wall?'#cfaa68':'#fff',stroke:wall?'#ac8443':'#64816d','stroke-width':1.5});}
+  function text(u,v,label,size=11,color='#68806e'){const [x,y]=toPlan(u,v);const n=el('text',{x,y,fill:color,'font-size':size,'text-anchor':'middle','font-family':'PingFang SC,sans-serif'});n.textContent=label;}
+  function drawPlan(){
+    $('plan').replaceChildren();
+    const points=[[20.948,43.64],[20.948,43.478],[21.43,43.478],[21.43,43.64],[24.51,43.64],[24.51,43.478],[24.991,43.478],[27.438,41.033],[27.44,39.762],[27.278,39.762],[27.278,39.28],[27.44,39.28],[27.44,36.88],[20.68,43.64]].map(([x,z])=>toPlan(-Math.SQRT1_2*(x-25.4)+Math.SQRT1_2*(z-42.1),-Math.SQRT1_2*(x-25.4)-Math.SQRT1_2*(z-42.1)));
+    el('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:option==='b'?'#f1ecdf':'#e9eee5',stroke:option==='b'?'#bb9a62':'#a7b5a5','stroke-width':1.5});
+    rect(0,0,3.23,.06,'#809d8b');text(0,-.19,'磨砂玻璃 / 两侧独立照明');
+    rect(.05,1.35,4.03,.79,'#d9dfd5','#b5c0b0',9);text(.05,1.43,'分诊台',13,'#62705d');text(0,2.76,'急诊大厅 · 患者来向',12);
+    if(option==='original'){
+      for(const [x,z,kind]of [[24.357,40.5,'panel'],[24.357,42.3,'panel'],[21.957,42.3,'panel'],[23.157,41.7,'return']]){
+        const points=[[-.3,-.3],[.3,-.3],[.3,.3],[-.3,.3]].map(([dx,dz])=>toPlan(-Math.SQRT1_2*(x+dx-25.4)+Math.SQRT1_2*(z+dz-42.1),-Math.SQRT1_2*(x+dx-25.4)-Math.SQRT1_2*(z+dz-42.1)));
+        el('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:kind==='panel'?'#fff':'#6c9998',stroke:'#a5b5a1','stroke-width':1});
+      }
+      dot(-Math.SQRT1_2*(24.357-25.4)+Math.SQRT1_2*(41.7-42.1),-Math.SQRT1_2*(24.357-25.4)-Math.SQRT1_2*(41.7-42.1),false);
+      text(-3.65,1.55,'原大厅网格');return;
+    }
+    for(const u of [-1.2,-.4,.4,1.2])dot(u,.68,true);for(const u of [-1,-.374,.25])dot(u,-.38,true);
+    if(option==='c'){
+      for(const v of [1.03,2.01])rect(0,v,3.30,.065,'#fff','#adbba9');
+      for(const u of [-2.14,2.43])rect(u,1,.68,.055,'#fff','#adbba9');
+      for(const [u,v,w]of [[-2.03,1.45,1.42],[2.43,1.73,1.48],[-3.04,2.05,.70]])rect(u,v,w,.13,'#6c9998');
+    }else{
+      for(const u of [-1.35,1.35])for(const v of [1.20,2.02])dot(u,v,false);
+      for(const [u,v,w]of [[-2.10,1.55,1.35],[2.40,1.65,1.20],[-3.04,2.05,.70]])rect(u,v,w,.13,'#6c9998');
+    }
+    text(-2.9,1.2,'送风',10);text(2.92,1.44,'回风',10);text(-3.20,2.42,'新风',10);
+  }
+  function render(){
+    const current=data[option];$('selectedImage').src=path(option,view);$('selectedImage').alt=`${current.title}，${viewNames[view]}效果`;
+    $('originalImage').src=path('original',view);$('openImage').href=path(option,view);$('optionTitle').textContent=current.title;
+    $('optionDescription').textContent=current.description;$('optionTradeoff').textContent=current.tradeoff;$('viewNote').textContent=notes[view];
+    $('facts').replaceChildren(...current.facts.map(t=>{const n=document.createElement('span');n.textContent=t;return n;}));
+    $('compare').disabled=option==='original';if(option==='original')compare=false;
+    $('compare').setAttribute('aria-pressed',String(compare));$('viewer').classList.toggle('compare',compare);$('sliderWrap').hidden=!compare;$('afterLabel').textContent=option==='original'?'现状':`方案 ${option.toUpperCase()}`;
+    document.querySelectorAll('[data-option]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.option===option)));
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    document.querySelectorAll('[data-thumb]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.thumb===option)));
+    for(const id of ['a','b','c'])$('thumb-'+id).src=path(id,view);drawPlan();
+  }
+  document.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',()=>{option=b.dataset.option;render();}));
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;render();}));
+  document.querySelectorAll('[data-thumb]').forEach(b=>b.addEventListener('click',()=>{option=b.dataset.thumb;render();}));
+  $('compare').addEventListener('click',()=>{compare=!compare;render();});$('split').addEventListener('input',e=>$('viewer').style.setProperty('--split',e.target.value+'%'));
+  render();
+</script>
+</body>
+</html>
