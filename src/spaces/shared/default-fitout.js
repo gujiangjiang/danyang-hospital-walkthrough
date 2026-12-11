@@ -125,7 +125,7 @@ export function fitRooms(rig, floor, furnishedClinics) {
   for (const room of floor.districts) {
     const { name, poly } = room;
     if (room.clinicDuty || furnishedClinics.has(name)) continue;
-    if (['大型输液库', '注射室', '治疗室'].includes(name)) continue;
+    if (['大型输液库', '注射室', '治疗室'].includes(name) || room.sourceLabel === '治疗室') continue;
     if (floor.id === 1 && room.sourceLabel === '洗胃') continue;
     if (poly && officeLayouts.some(p => p.floor === floor.id && inPolygon(poly, ...p.anchor))) continue;
     if (serviceRoomLayout(floor, poly)) continue;
