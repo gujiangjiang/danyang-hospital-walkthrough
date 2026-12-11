@@ -23,6 +23,29 @@ function instrumentTray(group, x, y, z, width, depth) {
   }
 }
 
+function guardRail(group) {
+  // 直后横杆与两根立柱共用 z=-.197、y=.982 的连接线。
+  // 用局部圆角接直段，避免整条 Catmull-Rom 曲线后鼓而脱离立柱。
+  const path = new THREE.CurvePath();
+  const point = p => new THREE.Vector3(...p);
+  const line = (a, b) => path.add(new THREE.LineCurve3(point(a), point(b)));
+  const bend = (a, corner, b) => path.add(new THREE.QuadraticBezierCurve3(point(a), point(corner), point(b)));
+  line([-.290, .901, .177], [-.290, .962, .177]);
+  bend([-.290, .962, .177], [-.290, .982, .177], [-.290, .982, .157]);
+  line([-.290, .982, .157], [-.290, .982, -.162]);
+  bend([-.290, .982, -.162], [-.290, .982, -.197], [-.255, .982, -.197]);
+  line([-.255, .982, -.197], [.255, .982, -.197]);
+  bend([.255, .982, -.197], [.290, .982, -.197], [.290, .982, -.162]);
+  line([.290, .982, -.162], [.290, .982, .157]);
+  bend([.290, .982, .157], [.290, .982, .177], [.290, .962, .177]);
+  line([.290, .962, .177], [.290, .901, .177]);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(path, 80, .009, 10), MAT.steel));
+  for (const x of [-.150, .150]) {
+    cylinder(group, MAT.steel, x, .941, -.197, .007, .082);
+    cylinder(group, MAT.chrome, x, .904, -.197, .013, .008);
+  }
+}
+
 export function treatmentCart() {
   const g = new THREE.Group();
   g.name = '护士治疗车';
@@ -50,9 +73,7 @@ export function treatmentCart() {
   rounded(frame, MAT.black, .235, .815, .214, .002, .010, .001, .0005);
   rounded(frame, MAT.blueAccent, 0, .871, 0, .670, .048, .486, .024);
   rounded(frame, MAT.corian, 0, .898, 0, .593, .007, .410, .016);
-  tube(frame, [[-.290, .901, .177], [-.290, .973, .177], [-.290, .982, -.197],
-    [.290, .982, -.197], [.290, .973, .177], [.290, .901, .177]], .009, MAT.steel);
-  for (const x of [-.150, .150]) cylinder(frame, MAT.steel, x, .941, -.197, .007, .082);
+  guardRail(frame);
   tube(frame, [[-.319, .858, -.165], [-.386, .878, -.165], [-.386, .878, .165], [-.319, .858, .165]], .014, MAT.blueAccent);
   g.add(component(frame, '双层托盘、双抽屉、护栏与推手', 'cartPart'));
 
