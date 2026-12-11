@@ -10,7 +10,7 @@ import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { triageBackdropGlass } from '../../render/materials/triage-backdrop.js';
 
 function subtitle(group) {
-  const text = '急诊部 · 预检分诊';
+  const text = '急诊部';
   const font = '600 104px "PingFang SC", "Microsoft YaHei", sans-serif';
   const probe = document.createElement('canvas').getContext('2d');
   probe.font = font;
@@ -20,10 +20,10 @@ function subtitle(group) {
     const metrics = c.measureText(text);
     c.fillText(text, w / 2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
   });
-  const height = .17, width = height * pixelWidth / pixelHeight;
+  const height = .23, width = height * pixelWidth / pixelHeight;
   const mesh = pane(group, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }),
     0, 1.80, .089, width, height);
-  mesh.name = '急诊部 · 预检分诊 · 等比例副标题';
+  mesh.name = '急诊部 · 等比例副标题';
   mesh.userData.keepSeparate = true;
   mesh.userData.textLayout = { text, pixelWidth, pixelHeight, width, height };
 }

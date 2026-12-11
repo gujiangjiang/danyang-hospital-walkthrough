@@ -1,0 +1,50 @@
+{
+  "scope": "分诊磨砂玻璃副标题简化为急诊部、居中放大并保持小于院名",
+  "results": [
+    {
+      "mobile": false,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.12937500000000002,
+        "screenRays": 15,
+        "wallRays": 9,
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "nameHeight": 0.20360730588436127,
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.1306818181818182,
+        "screenRays": 15,
+        "wallRays": 9,
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "nameHeight": 0.20360730588436127,
+      "errors": []
+    }
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "errors": []
+  }
+}

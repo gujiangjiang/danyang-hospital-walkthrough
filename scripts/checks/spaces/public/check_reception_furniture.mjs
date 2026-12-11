@@ -176,7 +176,7 @@ export function checkTriageBackdrop(h, THREE) {
   const display = scene.getObjectByName('分诊叫号屏 · 消防柜上方下倾壁挂');
   assert(backdrop && display, '分诊磨砂背景墙和左侧壁挂叫号屏须同时加载');
   const glass = backdrop.getObjectByName('预检分诊 · 整面磨砂玻璃');
-  const subtitle = backdrop.getObjectByName('急诊部 · 预检分诊 · 等比例副标题');
+  const subtitle = backdrop.getObjectByName('急诊部 · 等比例副标题');
   assert(glass?.material.transmission > .4 && glass.material.roughness > .5
     && Math.abs(glass.scale.x - 3.23) < .001 && Math.abs(glass.scale.y + .105 - world.floor.ceiling) < .001,
   '背景须为接齐吊顶的整面磨砂透光材质');
@@ -190,7 +190,12 @@ export function checkTriageBackdrop(h, THREE) {
     const y = Math.floor(i / 4 / image.width); top = Math.min(top, y); bottom = Math.max(bottom, y);
   }
   const glyphHeight = (bottom - top + 1) / image.height * subtitle.scale.y;
-  assert(glyphHeight > .085 && glyphHeight < .115, '副标题实际字高须清晰可读');
+  const hospitalName = backdrop.getObjectByName('丹阳市人民医院');
+  const nameBounds = new THREE.Box3().setFromObject(hospitalName);
+  assert(glyphHeight > .12 && glyphHeight < .145 && glyphHeight < nameBounds.max.y - nameBounds.min.y,
+    '急诊部三字须适当放大，实际字高仍小于院名');
+  assert(subtitle.userData.textLayout.text === '急诊部' && Math.abs(subtitle.position.x) < .001,
+    '背景副标题仅显示居中的急诊部，避免与预检分诊吊牌重复');
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   const meshes = [];
   scene.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
