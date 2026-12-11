@@ -109,7 +109,7 @@ export function checkReceptionFurniture(h, THREE) {
   const diagonal = Math.SQRT1_2, normal = vec(diagonal, 0, diagonal);
   const throughWindow = (offset, y, length) => cast(first,
     vec(26.263 + offset * diagonal, y, 42.434 - offset * diagonal).addScaledVector(normal, -1.20), normal, length);
-  for (const offset of [-.42, .42]) for (const y of [1.32, 1.65, 1.93, 2.28, 2.82, 3.10]) {
+  for (const offset of [-.42, .42]) for (const y of [1.65, 1.93, 2.28, 2.82, 3.10]) {
     const hits = throughWindow(offset, y, 1.40);
     assert(hits.filter(hit => hit.object.userData.architecturalGlass).length === 1
       && hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall') && !hits.some(opaque),

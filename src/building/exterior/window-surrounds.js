@@ -87,9 +87,10 @@ function buildTriageWindowBand(parent, floor, window) {
   const normal = exteriorWindowNormal(floor, window, edge);
   if (normal == null) return;
   const { low, high } = windowProfile(floor, window);
-  const bottom = floor.id === 1 ? low : 0, top = floor.id === 3 ? high : STOREY;
   const glassOffset = TRIAGE_CURTAIN.glassOffset * normal;
   const base = (floor.id - 1) * STOREY;
+  const bottom = Math.max(0, TRIAGE_CURTAIN.bottom - base);
+  const top = Math.min(STOREY, TRIAGE_CURTAIN.top - base);
   const shifted = (along, length) => ({ ...edge, x: edge.x + edge.dx * along,
     z: edge.z + edge.dz * along, length });
 
@@ -97,7 +98,8 @@ function buildTriageWindowBand(parent, floor, window) {
   // Floor shells clip that plane at their boundary without adding a frame.
   const { panelHeight: pitch, gridOrigin } = TRIAGE_CURTAIN;
   const joints = [TRIAGE_CURTAIN.bottom];
-  for (let y = gridOrigin; y < TRIAGE_CURTAIN.top; y += pitch) joints.push(y);
+  for (let y = gridOrigin; y < TRIAGE_CURTAIN.top; y += pitch)
+    if (y > TRIAGE_CURTAIN.bottom) joints.push(y);
   joints.push(TRIAGE_CURTAIN.top);
   for (let i = 1; i < joints.length; i++) {
     const a = Math.max(bottom, joints[i - 1] - base);
@@ -113,6 +115,15 @@ function buildTriageWindowBand(parent, floor, window) {
     if (b <= a) continue;
     onSpan(group, finish.curtainBacking, edge, a, b, .008, glassOffset - .015 * normal);
   }
+  if (floor.id === 1) {
+    // The exterior apron closes below the raised glass; the inner full-height
+    // perimeter remains open in front of it. Match the existing facade plane.
+    const apron = span(window.a, window.b);
+    apron.length += .024;
+    onSpan(group, finish.panel, apron, 0, bottom, .060, .078 * normal);
+    const stone = onSpan(group, finish.facadeStone, apron, 0, bottom, .012, .115 * normal);
+    stoneProfileUV(stone);
+  }
   for (const level of joints) {
     const y = level - base;
     if (y < bottom || y > top) continue;
@@ -124,13 +135,13 @@ function buildTriageWindowBand(parent, floor, window) {
     for (const [near, far, projection] of [[.028, .068, .19], [.068, .118, .14], [.118, .168, .09]]) {
       const inside = window.depth / 2 - .012, outside = window.depth / 2 + projection;
       const stone = onSpan(group, finish.facadeStone, shifted(side * (edge.length / 2 + (near + far) / 2), far - near),
-        floor.id === 1 ? low - .17 : 0, floor.id === 3 ? high + .135 : STOREY,
+        floor.id === 1 ? bottom - .17 : 0, floor.id === 3 ? top + .135 : STOREY,
         outside - inside, (inside + outside) / 2 * normal);
       stoneProfileUV(stone);
     }
   }
   // The long strip has one sill and one head, without intermediate stone caps.
-  for (const [kind, y] of [['sill', low], ['head', high]]) {
+  for (const [kind, y] of [['sill', bottom], ['head', top]]) {
     if (kind === 'sill' ? floor.id !== 1 : floor.id !== 3) continue;
     const sections = kind === 'sill'
       ? [[-.17, -.11, .09], [-.11, -.065, .14], [-.065, -.025, .19]]

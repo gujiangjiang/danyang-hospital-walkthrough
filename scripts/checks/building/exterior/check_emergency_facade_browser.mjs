@@ -102,7 +102,8 @@ export function checkTriageWindowBand(h, T) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const result = { openingRays: 0, singleGlassRays: 0, fullHeightRays: 0, innerFrameRays: 0,
     infillRays: 0, horizontalJointRays: 0, guardRays: 0, guardFloorRays: 0,
-    wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0 };
+    wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0,
+    raisedBaseRays: 0, balancedMargins: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
   for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -124,7 +125,7 @@ export function checkTriageWindowBand(h, T) {
     result.mapOpenings++;
     for (const fraction of [.15, .35, .5, .65, .85]) {
       const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
-      for (const localY of [1.32, 1.65, 1.93, 2.35, 2.82, ceil - .06]) {
+      for (const localY of [1.65, 1.93, 2.35, 2.82, ceil - .06]) {
         const hits = cast(x, index * 4.5 + localY, z);
         const glass = hits.filter(hit => hit.object.userData.architecturalGlass);
         assert(glass.length === 1 && glass[0].object.userData.architecturalGlass.kind === 'curtain-wall'
@@ -151,8 +152,11 @@ export function checkTriageWindowBand(h, T) {
       }
       for (const localY of [.04, .20, .52, .82]) {
         const hits = cast(x, index * 4.5 + localY, z, true);
-        assert(hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall')
-          && hits.every(hit => hit.object.material.transparent || hit.object.material.color?.getHex() === 0xdfe4e6),
+        const offset = hit => ((hit.point.x - x) + (hit.point.z - z)) * n;
+        assert(hits.every(hit => hit.object.material.transparent || hit.object.material.color?.getHex() === 0xdfe4e6
+          || index === 0 && offset(hit) > .04)
+          && (index === 0 ? !hits.some(hit => hit.object.userData.architecturalGlass)
+            : hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall')),
         'Floor-to-ceiling opening still has a sill, wall, stone cap or backing: ' + [index + 1, fraction, localY,
           hits.map(hit => hit.object.material.name)]);
         result.fullHeightRays++;
@@ -193,7 +197,7 @@ export function checkTriageWindowBand(h, T) {
     const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
     // Cross both slab seams and both new end panels. Existing horizontal
     // joints retain their original heights, pitch, material and outer plane.
-    for (const y of [.04, .52, 2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3,
+    for (const y of [1.54, 2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3,
       8.995, 9.005, 9.4, 9.70, 11.60, 11.94]) {
       const hit = cast(x, y, z)[0];
       const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
@@ -208,14 +212,28 @@ export function checkTriageWindowBand(h, T) {
       'Only the ceiling plenum may retain its original backing: ' + [fraction, y]);
       result.wallBackings++;
     }
-    for (const y of [-.045, 12.065]) {
+    for (const y of [1.455, 12.065]) {
       assert(cast(x, y, z)[0]?.object.material.name === '外立面大理石', 'Continuous strip lost its end moulding');
       result.surroundRays++;
     }
+    for (const y of [.04, .52, .86, 1.20]) {
+      const hit = cast(x, y, z)[0];
+      assert(hit?.object.material.name === '外立面大理石' && Math.abs(((hit.point.x - x) + (hit.point.z - z)) * n - .12) < .003
+        && !cast(x, y, z).some(hit => hit.object.userData.architecturalGlass),
+      'First-floor exterior glass must start above the closed stone apron: ' + [fraction, y]);
+      result.raisedBaseRays++;
+    }
   }
-  // The existing 13 horizontal lines remain at precisely their old heights;
-  // only the floor and ceiling end panels extend the glass coverage.
-  for (let row = 0; row <= 12; row++) for (const fraction of [.25, .5, .75]) {
+  const glassBounds = new T.Box3();
+  for (const mesh of meshes) if (mesh.userData.architecturalGlass?.kind === 'curtain-wall')
+    glassBounds.union(new T.Box3().setFromObject(mesh));
+  const roofTop = h.built[2].floor.y + h.built[2].floor.openColonnade.beamTop;
+  assert(Math.abs(glassBounds.min.y - 1.50) < .001 && Math.abs(glassBounds.max.y - 12.00) < .001
+    && Math.abs(glassBounds.min.y - (roofTop - glassBounds.max.y)) < .001,
+  'Glass must leave equal margins above the first floor and below the third-floor roof');
+  result.balancedMargins++;
+  // Every surviving original horizontal line retains its old height and pitch.
+  for (let row = 1; row <= 12; row++) for (const fraction of [.25, .5, .75]) {
     const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
     const y = .86 + row * (11.52 - .86) / 12;
     const hit = cast(x, y, z)[0];
