@@ -1,31 +1,23 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { block, pane } from '../../render/geometry/mesh-primitives.js';
+import { block } from '../../render/geometry/mesh-primitives.js';
 import { hospitalLogo } from '../signage/hospital-emblem.js';
 import { exteriorLetters } from '../signage/exterior-lettering.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
 import { TRIAGE_BACKDROP } from '../../data/triage-curtain-wall.js';
-import { canvasTex } from '../../render/materials/canvas-texture.js';
 import { triageBackdropGlass } from '../../render/materials/triage-backdrop.js';
 
 function subtitle(group) {
   const text = '急诊部';
-  const font = '600 104px "PingFang SC", "Microsoft YaHei", sans-serif';
-  const probe = document.createElement('canvas').getContext('2d');
-  probe.font = font;
-  const pixelWidth = Math.ceil(probe.measureText(text).width) + 96, pixelHeight = 176;
-  const map = canvasTex(pixelWidth, pixelHeight, (c, w, h) => {
-    c.font = font; c.fillStyle = '#2d6052'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const metrics = c.measureText(text);
-    c.fillText(text, w / 2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
-  });
-  const height = .23, width = height * pixelWidth / pixelHeight;
-  const mesh = pane(group, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }),
-    0, 1.80, .089, width, height);
-  mesh.name = '急诊部 · 等比例副标题';
-  mesh.userData.keepSeparate = true;
-  mesh.userData.textLayout = { text, pixelWidth, pixelHeight, width, height };
+  const { letters, width, depth } = exteriorLetters(group, text, .16);
+  letters.geometry.computeBoundingBox();
+  letters.material = new THREE.MeshStandardMaterial({ color: 0x235b4f, roughness: .48, metalness: .14 });
+  letters.position.set(0, 1.80, .089);
+  letters.name = '急诊部 · 立体副标题';
+  letters.userData.keepSeparate = true;
+  letters.userData.textLayout = { text, width, height: letters.geometry.boundingBox.max.y - letters.geometry.boundingBox.min.y, depth };
+  return letters;
 }
 
 function identity(group) {

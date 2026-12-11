@@ -177,26 +177,27 @@ export function checkTriageBackdrop(h, THREE) {
   const display = scene.getObjectByName('分诊叫号屏 · 消防柜上方下倾壁挂');
   assert(backdrop && display, '分诊磨砂背景墙和左侧壁挂叫号屏须同时加载');
   const glass = backdrop.getObjectByName('预检分诊 · 整面磨砂玻璃');
-  const subtitle = backdrop.getObjectByName('急诊部 · 等比例副标题');
+  const subtitle = backdrop.getObjectByName('急诊部 · 立体副标题');
   assert(glass?.material.transmission > .4 && glass.material.roughness > .5
     && Math.abs(glass.scale.x - 3.23) < .001 && Math.abs(glass.scale.y + .105 - world.floor.ceiling) < .001,
   '背景须为接齐吊顶的整面磨砂透光材质');
-  assert(subtitle?.material.map, '背景墙缺少副标题');
-  const image = subtitle.material.map.image;
-  assert(Math.abs(subtitle.scale.x / subtitle.scale.y - image.width / image.height) < .02,
-    '副标题贴图与实际文字面的宽高比须一致，不能压扁');
-  const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
-  let top = image.height, bottom = 0;
-  for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 128) {
-    const y = Math.floor(i / 4 / image.width); top = Math.min(top, y); bottom = Math.max(bottom, y);
-  }
-  const glyphHeight = (bottom - top + 1) / image.height * subtitle.scale.y;
+  assert(subtitle?.geometry.type === 'ExtrudeGeometry' && !subtitle.material.transparent,
+    '急诊部须使用不透明实体字模，不能再使用平面画布');
+  subtitle.geometry.computeBoundingBox();
+  const glyphHeight = subtitle.geometry.boundingBox.max.y - subtitle.geometry.boundingBox.min.y;
+  const subtitleDepth = subtitle.geometry.boundingBox.max.z - subtitle.geometry.boundingBox.min.z;
   const hospitalName = backdrop.getObjectByName('丹阳市人民医院');
   const nameBounds = new THREE.Box3().setFromObject(hospitalName);
-  assert(glyphHeight > .12 && glyphHeight < .145 && glyphHeight < nameBounds.max.y - nameBounds.min.y,
-    '急诊部三字须适当放大，实际字高仍小于院名');
-  assert(subtitle.userData.textLayout.text === '急诊部' && Math.abs(subtitle.position.x) < .001,
-    '背景副标题仅显示居中的急诊部，避免与预检分诊吊牌重复');
+  assert(glyphHeight > .12 && glyphHeight < .145 && glyphHeight < nameBounds.max.y - nameBounds.min.y
+    && subtitleDepth >= .019 && subtitleDepth <= .023,
+    '急诊部三字须保持约13厘米字高并有至少19毫米的连续实体厚度，且小于院名');
+  assert(subtitle.material.color.equals(hospitalName.material.color)
+    && subtitle.material.roughness === hospitalName.material.roughness
+    && subtitle.material.metalness === hospitalName.material.metalness,
+    '立体副标题须沿用院名的深绿色及表面材质');
+  assert(subtitle.userData.textLayout.text === '急诊部' && Math.abs(subtitle.position.x) < .001
+    && Math.abs(subtitle.position.y - 1.80) < .001,
+    '背景副标题仅显示居中的实体字急诊部，避免与预检分诊吊牌重复');
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   const meshes = [];
   scene.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -227,7 +228,7 @@ export function checkTriageBackdrop(h, THREE) {
     (window.a[1] + window.b[1]) / 2));
   const windowWidth = Math.hypot(window.b[0] - window.a[0], window.b[1] - window.a[1]);
   const rearName = rear.getObjectByName('丹阳市人民医院');
-  const rearSubtitle = rear.getObjectByName('急诊部 · 等比例副标题');
+  const rearSubtitle = rear.getObjectByName('急诊部 · 立体副标题');
   for (const front of [hospitalName, subtitle, backdrop.getObjectByName('丹阳市人民医院院徽')]) {
     const back = rear.getObjectByName(front.name);
     assert(back && back.position.distanceTo(front.position) < .001 && back.scale.distanceTo(front.scale) < .001,
@@ -245,8 +246,11 @@ export function checkTriageBackdrop(h, THREE) {
   assert(sideGap > .05 && Math.abs(rearHeight - (nameBounds.max.y - nameBounds.min.y)) < .001
     && rearName.material.color.equals(hospitalName.material.color)
     && rearSubtitle.userData.textLayout.text === '急诊部'
-    && Math.abs(rearSubtitle.scale.x - subtitle.scale.x) < .001,
-  '窗外院名须沿用正面字高和颜色，完整落在原窗洞内，两侧各留至少5厘米');
+    && rearSubtitle.geometry.type === 'ExtrudeGeometry' && !rearSubtitle.material.transparent
+    && rearSubtitle.material.color.equals(subtitle.material.color)
+    && Math.abs(rearSubtitle.userData.textLayout.height - subtitle.userData.textLayout.height) < .001
+    && Math.abs(rearSubtitle.userData.textLayout.depth - subtitle.userData.textLayout.depth) < .001,
+  '窗外院名须沿用正面字高和颜色，完整落在原窗洞内，两侧各留至少5厘米；立体副标题尺寸须一致');
   let rearSignRays = 0;
   for (const object of [rearName, rearSubtitle]) {
     const local = object.position;
@@ -302,7 +306,7 @@ export function checkTriageBackdrop(h, THREE) {
       '壁挂屏后方须恢复连续墙饰面，不能残留旧嵌屏槽口');
     wallRays++;
   }
-  return { glassRays, collisionSamples, signRays, glyphHeight, screenRays, wallRays,
+  return { glassRays, collisionSamples, signRays, glyphHeight, subtitleDepth, screenRays, wallRays,
     rear: { nameWidth, windowWidth, sideGap, shiftY: rear.position.y, signRays: rearSignRays },
     leftGap, rightGap, cabinetGap, ceilingGap, rearClearance, frontProjection,
     tiltDegrees: THREE.MathUtils.radToDeg(Math.asin(-normal.y)) };
