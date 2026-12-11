@@ -30,7 +30,7 @@ export function buildCashierWindow(group, floor, window, collision) {
   block(g, MAT.wall, 0, (head + floor.ceiling + .09) / 2, 0, width, floor.ceiling + .09 - head, depth);
   block(g, finish.frame, 0, head - .018, 0, width, .036, .095);
   block(g, finish.frame, 0, 1.51, 0, .072, head - .72, .105);
-  const plaque = roomHeaderPlaque('挂号收费', { width: 1.40, height: .22 });
+  const plaque = roomHeaderPlaque('挂号收费处', { width: 1.40, height: .22 });
   plaque.position.set(0, head + .22, wallFace + .002);
   plaque.userData.serviceWindowPlaque = 'cashier';
   g.add(plaque);

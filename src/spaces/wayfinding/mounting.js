@@ -15,6 +15,7 @@ import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
 import { departmentMountLayout, roomHeaderLayout } from './room-plaque-layouts.js';
 import { DOOR_FRAME_FACE } from '../../building/openings/door-specs.js';
 import { STOREY } from '../../data/floor-levels.js';
+import { roomSignTitle } from './room-sign-titles.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -274,6 +275,7 @@ export function wayfinding(group, floor, decks) {
       return null;
     },
     roomName(edge, y, outward, width, height, title, sub, options = {}) {
+      title = roomSignTitle(title);
       roomPlaques ??= roomPlaqueMounts(group, floor);
       const plate = roomPlaques.mount(edge, outward, title, options);
       if (plate) {
