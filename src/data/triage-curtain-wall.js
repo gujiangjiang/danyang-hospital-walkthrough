@@ -10,9 +10,11 @@ export const TRIAGE_CURTAIN = { a: [25.638, 43.058], b: [26.91, 41.786],
 export const TRIAGE_BACKDROP = { x: 25.40, z: 42.10, yaw: -3 * Math.PI / 4,
   width: 3.23, depth: .092 };
 
-// 建筑14 F1-H10 above the original fire cabinet, as approved in the design preview.
-export const TRIAGE_CALL_DISPLAY = { hydrantId: 'F1-H10', y: 2.432,
-  width: .966, height: .564, depth: .085, screenWidth: .93, faceZ: -.001 };
+// 建筑14 F1-H10: column edge z=39.722 to diagonal junction z=41.051.
+// Approved wall-mounted preview: about 75 mm at each side, 10° downward tilt.
+export const TRIAGE_CALL_DISPLAY = { hydrantId: 'F1-H10', y: 2.57,
+  width: 1.18, height: .68, depth: .055, screenWidth: 1.144, faceZ: .0287,
+  wallOffset: .115, horizontalOffset: -.0226, tiltDegrees: 10 };
 
 export function triageSillFootprint(window) {
   const [a, b] = [window.a, window.b], length = Math.hypot(b[0] - a[0], b[1] - a[1]);

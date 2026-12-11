@@ -1,0 +1,233 @@
+{
+  "scope": "F1-H10上方放大壁挂叫号屏、四周净空、下倾角度与连续墙面",
+  "reference": "用户确认的118×68厘米、下倾10度壁挂预览",
+  "results": [
+    {
+      "mobile": false,
+      "full": true,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.095625,
+        "screenRays": 15,
+        "wallRays": 9,
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "header": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "full": false,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.095625,
+        "screenRays": 15,
+        "wallRays": 9,
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "header": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "returned": {
+        "backdrop": {
+          "glassRays": 16,
+          "collisionSamples": 3,
+          "signRays": 2,
+          "glyphHeight": 0.095625,
+          "screenRays": 15,
+          "wallRays": 9,
+          "leftGap": 0.07419829623862029,
+          "rightGap": 0.07454408984612115,
+          "cabinetGap": 0.27039003559393704,
+          "ceilingGap": 0.2703900355939375,
+          "rearClearance": 0.028877405911138965,
+          "frontProjection": 0.2011225940888579,
+          "tiltDegrees": 10.000000000000002
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 66,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        },
+        "fireCabinet": [
+          {
+            "id": "F1-H10",
+            "floor": 1,
+            "eye": [
+              26.62900096093889,
+              40.40782187825731
+            ],
+            "at": [
+              27.479,
+              40.4091
+            ]
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": false,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.0965909090909091,
+        "screenRays": 15,
+        "wallRays": 9,
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "header": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "returned": {
+        "backdrop": {
+          "glassRays": 16,
+          "collisionSamples": 3,
+          "signRays": 2,
+          "glyphHeight": 0.0965909090909091,
+          "screenRays": 15,
+          "wallRays": 9,
+          "leftGap": 0.07419829623862029,
+          "rightGap": 0.07454408984612115,
+          "cabinetGap": 0.27039003559393704,
+          "ceilingGap": 0.2703900355939375,
+          "rearClearance": 0.028877405911138965,
+          "frontProjection": 0.2011225940888579,
+          "tiltDegrees": 10.000000000000002
+        },
+        "header": {
+          "sightRays": 2,
+          "ceilingRays": 2,
+          "fittingChecks": 66,
+          "ceilingTileRays": 10,
+          "clearance": 2.72
+        },
+        "fireCabinet": [
+          {
+            "id": "F1-H10",
+            "floor": 1,
+            "eye": [
+              26.62900096093889,
+              40.40782187825731
+            ],
+            "at": [
+              27.479,
+              40.4091
+            ]
+          }
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": [
+      [
+        26.037,
+        38.08
+      ],
+      [
+        26.397,
+        38.2
+      ],
+      [
+        26.757,
+        38.92
+      ],
+      [
+        26.637,
+        40.12
+      ]
+    ],
+    "pose": {
+      "x": 26.638768139388937,
+      "z": 40.09872602392879,
+      "yaw": -1.900768303967285
+    },
+    "errors": []
+  }
+}

@@ -173,8 +173,8 @@ export function checkTriageBackdrop(h, THREE) {
   const world = h.built[0], scene = world.group;
   scene.updateWorldMatrix(true, true);
   const backdrop = scene.getObjectByName('预检分诊 · 磨砂玻璃背景墙');
-  const display = scene.getObjectByName('分诊叫号屏 · 消防柜上方齐墙嵌入');
-  assert(backdrop && display, '分诊磨砂背景墙和左侧嵌入叫号屏须同时加载');
+  const display = scene.getObjectByName('分诊叫号屏 · 消防柜上方下倾壁挂');
+  assert(backdrop && display, '分诊磨砂背景墙和左侧壁挂叫号屏须同时加载');
   const glass = backdrop.getObjectByName('预检分诊 · 整面磨砂玻璃');
   const subtitle = backdrop.getObjectByName('急诊部 · 预检分诊 · 等比例副标题');
   assert(glass?.material.transmission > .4 && glass.material.roughness > .5
@@ -218,25 +218,49 @@ export function checkTriageBackdrop(h, THREE) {
   scene.traverse(o => { if (o.userData.fireSafety?.id === 'F1-H10') cabinet = o; });
   assert(cabinet, '叫号屏下方原消防柜须保留');
   const cabinetTop = cabinet.getWorldPosition(vec()).y + 1.96;
-  const screenBottom = display.position.y - .282, screenTop = display.position.y + .282;
-  assert(Math.abs(screenBottom - cabinetTop - .19) < .003
-    && Math.abs(world.floor.ceiling - screenTop - .466) < .003, '屏幕与消防柜及吊顶须保留确认的间距');
-  const face = display.getObjectByName('嵌入叫号屏 · 齐墙显示面');
-  assert(face && Math.abs(face.position.z) < .002
-    && Math.abs(face.scale.x / face.scale.y - 16 / 9) < .001, '屏幕须按16:9齐墙嵌入，不能拉伸画面');
-  for (const x of [-.4, -.2, 0, .2, .4]) for (const y of [-.20, 0, .20]) {
-    const first = cast(display, x, y)[0];
-    assert(first?.object === face && Math.abs(first.distance - .501) < .002,
-      '墙饰面须预留实际嵌屏槽口，不能挡住显示面');
+  const casing = display.getObjectByName('壁挂显示器 · 机身外壳');
+  const plate = display.getObjectByName('壁挂显示器 · 墙面安装底板');
+  const face = display.getObjectByName('壁挂叫号屏 · 16比9显示面');
+  assert(casing && plate && face, '壁挂屏须保留实际机身、安装底板和显示面');
+  const bounds = new THREE.Box3().setFromObject(casing);
+  const leftGap = bounds.min.z - 39.722, rightGap = 41.051 - bounds.max.z;
+  const cabinetGap = bounds.min.y - cabinetTop, ceilingGap = world.floor.ceiling - bounds.max.y;
+  assert(leftGap >= .05 && leftGap <= .10 && rightGap >= .05 && rightGap <= .10,
+    '屏幕须落在左柱与斜墙交界之间，两侧各留5至10厘米');
+  assert(Math.abs(cabinetGap - .27039) < .003 && Math.abs(ceilingGap - .27039) < .003,
+    '壁挂屏须在柜顶与吊顶之间居中，倾斜后上下各留约27厘米');
+  assert(Math.abs(face.scale.x - 1.144) < .001 && Math.abs(face.scale.x / face.scale.y - 16 / 9) < .001,
+    '放大后的壁挂屏须保持16:9，不能拉伸画面');
+  const normal = face.getWorldDirection(vec());
+  assert(Math.abs(normal.y + Math.sin(Math.PI / 18)) < .001, '屏幕须朝下倾斜10度');
+  casing.geometry.computeBoundingBox();
+  const localBounds = casing.geometry.boundingBox, corners = [];
+  for (const x of [localBounds.min.x, localBounds.max.x])
+    for (const y of [localBounds.min.y, localBounds.max.y])
+      for (const z of [localBounds.min.z, localBounds.max.z])
+        corners.push(display.worldToLocal(casing.localToWorld(vec(x, y, z))));
+  const rearClearance = Math.min(...corners.map(point => point.z));
+  const frontProjection = Math.max(...corners.map(point => point.z));
+  assert(rearClearance > .025 && frontProjection < .21,
+    '倾斜机身须完整留在墙外，后缘不入墙，前缘出挑不超过21厘米');
+  assert(Math.abs(plate.position.z - .007) < .001, '壁挂底板须贴合实际墙面');
+  for (const x of [-.5, -.25, 0, .25, .5]) for (const y of [-.24, 0, .24]) {
+    const first = cast(face.parent, x, y)[0];
+    assert(first?.object === face && Math.abs(first.distance - (.5 - face.position.z)) < .002,
+      '下倾屏幕整个显示面须可见，不能被边框或墙柱挡住');
     screenRays++;
   }
-  for (const [x, y] of [[-.53, 0], [.53, 0], [0, -.32], [0, .32]]) {
-    const first = cast(display, x, y)[0];
-    assert(first && Math.abs(first.distance - .5) < .004, '嵌屏四周墙面须保持连续齐平');
+  // Start behind the tilted casing and filter its wall plate to inspect the
+  // finished wall itself, including the former inset display opening.
+  for (const x of [-.4, 0, .4]) for (const y of [-.2, 0, .2]) {
+    const first = cast(display, x, y, .025).find(hit => hit.object !== plate);
+    assert(first?.object.material === MAT.wall && Math.abs(first.distance - .025) < .002,
+      '壁挂屏后方须恢复连续墙饰面，不能残留旧嵌屏槽口');
     wallRays++;
   }
   return { glassRays, collisionSamples, signRays, glyphHeight, screenRays, wallRays,
-    cabinetGap: screenBottom - cabinetTop, ceilingGap: world.floor.ceiling - screenTop };
+    leftGap, rightGap, cabinetGap, ceilingGap, rearClearance, frontProjection,
+    tiltDegrees: THREE.MathUtils.radToDeg(Math.asin(-normal.y)) };
 }
 
 export function checkGuideHeader(h, THREE) {

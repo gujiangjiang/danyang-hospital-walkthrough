@@ -1,6 +1,6 @@
-# 分诊台磨砂玻璃背景与嵌入叫号屏
+# 分诊台磨砂玻璃背景与壁挂叫号屏
 
-2026-12-11，用户从四种同视角设计中选定整面磨砂玻璃，并确认副标题恢复正常比例、叫号屏移至左侧消防柜上方的细化版。
+2026-12-11，用户选定整面磨砂玻璃和等比例副标题，随后确认将左侧消防柜上方的叫号屏放大，改为略向下倾斜的壁挂显示器。当前装配采用用户确认的118×68厘米、下倾10°预览。
 
 ## 造型与标识
 
@@ -10,32 +10,36 @@
 
 磨砂玻璃是室内装饰层，使用粗糙透射材质及柔化色场近似漫射。原CAD外墙窗洞、外层幕墙、1.10米高的20毫米薄大理石窗台与地图端点继续保留在其后；它们的结构核对见[分诊幕墙复核](../../building/exterior/emergency-facade-review.md#分诊台背后三层横向分格幕墙)。完整背景面有独立的92毫米厚碰撞范围，不再按旧装饰柱分别阻挡；人员可以走到玻璃前，不能穿入装饰层与外窗之间。
 
-## 左侧嵌屏
+## 左侧壁挂屏
 
-屏幕以建筑14消防CAD点位F1-H10的实际完成面为基准（27.479、40.4091，朝向约−90.086°），与原消防柜水平居中。屏幕外廓966×564毫米，机身深85毫米，显示区宽930毫米、比例16:9；中心高2.432米，下沿2.150米、上沿2.714米。柜顶1.960米，二者间隔190毫米，屏幕上方距吊顶466毫米。
+安装面仍以建筑14消防CAD点位F1-H10的实际完成面为基准（27.479、40.4091，朝向约−90.086°）。左柱边位于z=39.722米，右侧斜墙交界位于z=41.051米，两者相距约1.329米；屏幕沿墙向左微调22.6毫米以在该区域居中。外廓1180×680毫米，机身厚55毫米，显示区宽1144毫米、比例16:9，黑灰色薄边框，补充背部安装底板、支臂和转轴。
 
-屏幕正面内退1毫米，边框最大外露2毫米。墙面装配实际裁出对应饰面槽口并补齐侧面和背衬，避免只把屏幕贴在墙上或使墙面遮住画面。浅槽只改变局部饰面，原墙体CAD轮廓、通行碰撞和消防柜仍保持；消防柜透明门、白字、卷盘和灭火器继续可见。
+屏幕中心高2.570米，机身中心距墙115毫米，向下倾斜10°。倾斜后的外廓下沿约2.230米、上沿约2.910米，与1.960米柜顶及3.180米吊顶各留约270毫米；两侧距柱边和斜墙交界分别约74和75毫米。机身后缘距墙至少约29毫米，前缘最大出挑约201毫米，屏幕整体处于墙外且位于人物通行高度之上。
+
+墙面恢复连续饰面，不再为屏幕裁槽；原墙体CAD轮廓、通行碰撞和消防柜位置保持。消防柜透明门、白字、卷盘和灭火器继续可见。画布使用统一资源接口，1920×1080贴图按16:9显示。
 
 ## 维护入口与验证范围
 
 - 参数：`src/data/triage-curtain-wall.js`中的`TRIAGE_BACKDROP`、`TRIAGE_CALL_DISPLAY`。
 - 背景模型及材质：`src/models/fixtures/triage-backdrop.js`、`src/render/materials/triage-backdrop.js`。
-- 屏幕模型及墙槽装配：`src/models/displays/triage-call-display.js`、`src/building/finishes/triage-call-display.js`。
-- 室内装配与碰撞：`src/spaces/emergency/arrival.js`，屏幕槽口在`src/scene/floors/assemble.js`进入原有墙面裁切流程。
-- 复用接待家具专项中的`checkTriageBackdrop`检查整面材质、副标题实际网格比例和字高、屏幕槽口与周边墙面、柜顶／吊顶间距及玻璃碰撞；原幕墙专项从装饰层后方核对CAD洞口、薄窗台和外玻璃。
+- 屏幕模型及壁挂装配：`src/models/displays/triage-call-display.js`、`src/building/finishes/triage-call-display.js`，由`src/scene/floors/assemble.js`调用`buildTriageCallDisplay`。
+- 室内背景与碰撞：`src/spaces/emergency/arrival.js`；屏幕安装不再进入墙面裁切流程。
+- 复用接待家具专项中的`checkTriageBackdrop`检查背景、副标题、玻璃碰撞、屏幕实际外廓与四周净空、下倾方向、后缘离墙和前缘出挑、显示面可见性以及旧槽口封闭；`checkFireCabinets`继续核对F1-H10原有标识和设备。
 
-本次仅验证受影响的分诊背景、分诊工位与吊牌、F1-H10消防柜、相邻幕墙和离线观察点，不执行全楼回归。
+本次壁挂改动仅验证分诊背景与屏幕、相邻分诊吊牌、F1-H10消防柜和离线观察点，不执行全楼回归。原窗洞、薄窗台、幕墙和磨砂玻璃碰撞的结构记录保留在[1.46.12专项记录](triage-backdrop/validation.json)。
 
-桌面完整、桌面按需与触屏按需三组检查通过：每组16条背景完整性射线、3处薄层碰撞、2处标识视线、15条嵌屏显示面射线与4处周边墙面齐平检查通过。副标题实际字高约95–97毫米；屏幕与柜顶190毫米、吊顶466毫米间隔通过。分诊工位及吊牌检查、F1-H10消防柜原有标识和设备可见性、75条外幕墙单层玻璃及薄窗台检查继续通过，按需离开观察点后返回也正常。
+桌面完整、桌面按需与触屏按需三组检查通过：每组15条屏幕显示面射线、9条后方连续墙面射线，以及四周净空、下倾角度和机身离墙检查通过。两侧实际净距约74.2和74.5毫米，上下净距约270.4毫米，下倾10°；背景完整性、等比例副标题与薄层碰撞、相邻分诊吊牌及F1-H10消防柜检查继续通过。按需场景离开观察点后返回正常，详细结果见[壁挂屏专项记录](triage-backdrop/wall-display-validation.json)。
 
-断网直接打开构建单文件，通过公开地图进入急救大厅并沿键鼠路径绕至工位后方；人物在背景轴线前约284毫米停止，与46毫米碰撞半厚加235毫米人物半径相符，未穿透玻璃。背景、等比例副标题和左侧屏幕正常，开发接口不存在，浏览器无运行异常。构建检查确认交付目录不含源PDF。详细结果见[专项记录](triage-backdrop/validation.json)。
+断网直接打开构建单文件，通过公开地图进入急救大厅，再沿分诊台外侧通道走至屏幕前观察。壁挂机身、下倾画面和周围墙面正常，开发接口不存在，浏览器无运行异常；构建检查确认交付目录不含源PDF。
 
-![正式模型：整面磨砂背景与左侧齐墙嵌屏](triage-backdrop/triage-backdrop-front-full.webp)
+![正式模型：整面磨砂背景与放大壁挂叫号屏](triage-backdrop/triage-wall-display-hall.webp)
 
-![按需场景斜向核对院徽、院名与消防柜上方屏幕](triage-backdrop/triage-backdrop-angle-streamed.webp)
+![正面核对左右各约7.5厘米及上下约27厘米的留白](triage-backdrop/triage-wall-display-front.webp)
 
-![屏幕机身收进墙内，显示面与墙面接齐](triage-backdrop/triage-backdrop-screen-streamed.webp)
+![斜侧核对薄机身、壁挂支架与向下倾斜](triage-backdrop/triage-wall-display-angle.webp)
 
-![触屏按需场景中的正常比例副标题](triage-backdrop/triage-backdrop-front-touch.webp)
+![触屏按需场景中的放大壁挂屏](triage-backdrop/triage-wall-display-touch.webp)
 
-![断网经公开地图与键鼠操作到达分诊台前](triage-backdrop/triage-backdrop-offline-hall.webp)
+![断网经公开地图和键鼠操作到达屏幕前，核对壁挂机身与下倾画面](triage-backdrop/triage-wall-display-offline-screen.webp)
+
+[断网急救大厅整体观察图](triage-backdrop/triage-wall-display-offline-hall.webp)
