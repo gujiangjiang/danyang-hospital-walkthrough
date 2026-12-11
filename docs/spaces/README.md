@@ -9,7 +9,7 @@
 | 手术与DSA | [手术室与DSA设备](surgery/operating-suite-review.md)、[滑门及门复核](surgery/surgery-doors.md)、[护理窗格工位](surgery/nursing-workstation-review.md)、[配套用房与恢复区](surgery/suite-refinements-review.md)；相关原图见[CAD专题](../cad/README.md#房间与通道平面) |
 | 检验与影像 | [检验采样与候诊](laboratory/lab-lobby-review.md)、[影像阅片与值班室](diagnostics/imaging-reading-review.md) |
 | 门厅与候诊 | [门厅家具与包柱](lobby/furniture-lobby-review.md)、[住院部门厅](lobby/inpatient-lobby-review.md)、[候诊椅](lobby/waiting-benches-review.md) |
-| 公共服务台 | [导医台与预检分诊台](public-services/accessible-counters-review.md)、[导医台与重症床旁](public-services/guide-counter-review.md) |
+| 公共服务台 | [导医台与预检分诊台](public-services/accessible-counters-review.md)、[导医台与重症床旁](public-services/guide-counter-review.md)、[分诊磨砂背景与嵌入叫号屏](emergency/triage-backdrop-review.md) |
 | 办公与诊疗设备 | [电脑外设](equipment/computer-peripherals-review.md)、[固定电话](equipment/office-phones-review.md)、[打印机](equipment/office-printers-review.md)、[诊疗显示模式](diagnostics/medical-display-modes/) |
 
 报告配套的桌面、触屏、离线截图和 JSON 验收记录按科室收在各自子目录。

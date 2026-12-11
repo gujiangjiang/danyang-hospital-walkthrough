@@ -103,27 +103,30 @@ export function checkReceptionFurniture(h, THREE) {
 
   const first = h.built[0].group;
   result.triage = checkTriageCounter(h, THREE);
+  result.triageBackdrop = checkTriageBackdrop(h, THREE);
   result.triageCorners = result.triage.corners;
   result.patientDevices = result.triage.patientDevices;
 
   const diagonal = Math.SQRT1_2, normal = vec(diagonal, 0, diagonal);
+  // Start behind the new decorative screen and its mounted identity. Their
+  // appearance and clearance are checked separately by checkTriageBackdrop.
   const throughWindow = (offset, y, length) => cast(first,
-    vec(26.263 + offset * diagonal, y, 42.434 - offset * diagonal).addScaledVector(normal, -1.20), normal, length);
+    vec(26.263 + offset * diagonal, y, 42.434 - offset * diagonal).addScaledVector(normal, -.5), normal, length);
   for (const offset of [-.42, .42]) for (const y of [1.65, 1.93, 2.28, 2.82, 3.10]) {
-    const hits = throughWindow(offset, y, 1.40);
+    const hits = throughWindow(offset, y, .80);
     assert(hits.filter(hit => hit.object.userData.architecturalGlass).length === 1
       && hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall') && !hits.some(opaque),
-      '预检分诊采光口在大理石窗台上方须直达唯一外层幕墙玻璃，不能有内窗或背板遮挡');
+      '磨砂装饰背景后方须保留唯一外层幕墙玻璃，原窗洞不能被新增实墙或背板堵住');
     result.triageWindowPaths++;
   }
   for (const y of [1.20, 1.45, 2.82, 3.10]) {
-    const aboveSill = vec(26.263, y, 42.434).addScaledVector(normal, -.92);
+    const aboveSill = vec(26.263, y, 42.434).addScaledVector(normal, -.60);
     assert(!cast(first, aboveSill, normal, .32).some(opaque),
-      '大理石窗台上方至吊顶须保持采光开口');
+      '磨砂装饰面后方的大理石窗台上方至吊顶须保留原窗洞');
   }
   const backdropPlane = vec(26.263, 0, 42.434).addScaledVector(normal, -.85);
-  assert(h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
-    '窗框内薄窗台不能留下延伸至装饰背景墙的大平台碰撞');
+  assert(!h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
+    '整面磨砂玻璃须有独立薄层碰撞，不能穿过新背景面');
 
   first.traverse(o => {
     if (o.name.startsWith('探视门厅 · ') && o.userData.waitingBenchRow) {
@@ -163,6 +166,77 @@ export function checkReceptionFurniture(h, THREE) {
   result.guideHeader = checkGuideHeader(h, THREE);
   result.triageHeader = checkTriageHeader(h, THREE);
   return result;
+}
+
+export function checkTriageBackdrop(h, THREE) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const world = h.built[0], scene = world.group;
+  scene.updateWorldMatrix(true, true);
+  const backdrop = scene.getObjectByName('预检分诊 · 磨砂玻璃背景墙');
+  const display = scene.getObjectByName('分诊叫号屏 · 消防柜上方齐墙嵌入');
+  assert(backdrop && display, '分诊磨砂背景墙和左侧嵌入叫号屏须同时加载');
+  const glass = backdrop.getObjectByName('预检分诊 · 整面磨砂玻璃');
+  const subtitle = backdrop.getObjectByName('急诊部 · 预检分诊 · 等比例副标题');
+  assert(glass?.material.transmission > .4 && glass.material.roughness > .5
+    && Math.abs(glass.scale.x - 3.23) < .001 && Math.abs(glass.scale.y + .105 - world.floor.ceiling) < .001,
+  '背景须为接齐吊顶的整面磨砂透光材质');
+  assert(subtitle?.material.map, '背景墙缺少副标题');
+  const image = subtitle.material.map.image;
+  assert(Math.abs(subtitle.scale.x / subtitle.scale.y - image.width / image.height) < .02,
+    '副标题贴图与实际文字面的宽高比须一致，不能压扁');
+  const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
+  let top = image.height, bottom = 0;
+  for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 128) {
+    const y = Math.floor(i / 4 / image.width); top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
+  const glyphHeight = (bottom - top + 1) / image.height * subtitle.scale.y;
+  assert(glyphHeight > .085 && glyphHeight < .115, '副标题实际字高须清晰可读');
+  const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+  const meshes = [];
+  scene.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
+  const cast = (root, x, y, z = .5) => new THREE.Raycaster(root.localToWorld(vec(x, y, z)),
+    vec(0, 0, -1).transformDirection(root.matrixWorld), 0, .7).intersectObjects(meshes, false);
+  let glassRays = 0, collisionSamples = 0, screenRays = 0, wallRays = 0, signRays = 0;
+  for (const x of [-1.45, -.85, .85, 1.45]) for (const y of [1.2, 1.6, 2.2, 2.65]) {
+    assert(cast(backdrop, x, y)[0]?.object === glass, '磨砂背景须连续完整，不能留出原有窗形孔洞或小屏幕');
+    glassRays++;
+  }
+  for (const x of [-.7, 0, .7]) {
+    const blocked = backdrop.localToWorld(vec(x, 0, .02)), clear = backdrop.localToWorld(vec(x, 0, .35));
+    assert(!world.collision.clear(blocked.x, blocked.z, .02, false)
+      && world.collision.clear(clear.x, clear.z, .02, false), '碰撞须贴合薄玻璃，并保留工位后方净空');
+    collisionSamples++;
+  }
+  for (const object of [subtitle, backdrop.getObjectByName('丹阳市人民医院')]) {
+    assert(object, '院名与副标题须分别保留');
+    const local = object.position;
+    assert([-.04, 0, .04].some(dx => cast(backdrop, local.x + dx, local.y, .5).some(hit => hit.object === object)),
+      '院名与副标题不能被背景玻璃遮住');
+    signRays++;
+  }
+  let cabinet;
+  scene.traverse(o => { if (o.userData.fireSafety?.id === 'F1-H10') cabinet = o; });
+  assert(cabinet, '叫号屏下方原消防柜须保留');
+  const cabinetTop = cabinet.getWorldPosition(vec()).y + 1.96;
+  const screenBottom = display.position.y - .282, screenTop = display.position.y + .282;
+  assert(Math.abs(screenBottom - cabinetTop - .19) < .003
+    && Math.abs(world.floor.ceiling - screenTop - .466) < .003, '屏幕与消防柜及吊顶须保留确认的间距');
+  const face = display.getObjectByName('嵌入叫号屏 · 齐墙显示面');
+  assert(face && Math.abs(face.position.z) < .002
+    && Math.abs(face.scale.x / face.scale.y - 16 / 9) < .001, '屏幕须按16:9齐墙嵌入，不能拉伸画面');
+  for (const x of [-.4, -.2, 0, .2, .4]) for (const y of [-.20, 0, .20]) {
+    const first = cast(display, x, y)[0];
+    assert(first?.object === face && Math.abs(first.distance - .501) < .002,
+      '墙饰面须预留实际嵌屏槽口，不能挡住显示面');
+    screenRays++;
+  }
+  for (const [x, y] of [[-.53, 0], [.53, 0], [0, -.32], [0, .32]]) {
+    const first = cast(display, x, y)[0];
+    assert(first && Math.abs(first.distance - .5) < .004, '嵌屏四周墙面须保持连续齐平');
+    wallRays++;
+  }
+  return { glassRays, collisionSamples, signRays, glyphHeight, screenRays, wallRays,
+    cabinetGap: screenBottom - cabinetTop, ceilingGap: world.floor.ceiling - screenTop };
 }
 
 export function checkGuideHeader(h, THREE) {

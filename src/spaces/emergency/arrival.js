@@ -18,16 +18,12 @@ export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   const triageYaw = -3 * Math.PI / 4;
   fixed(() => triageCounter(floor), 24.41, 41.18, triageYaw, [4.14, .85]);
   rig.defer('分诊背景墙', [23.4, 40.1, 27.4, 44.1], r => {
-    const { x: frameX, z: frameZ, yaw } = TRIAGE_BACKDROP;
+    const { x, z, yaw, width, depth } = TRIAGE_BACKDROP;
     const backdrop = triageBackdrop(floor.ceiling);
-    r.place(backdrop, frameX, frameZ, yaw, null, false);
-    for (const [a, b] of backdrop.userData.backdropPiers) {
-      const x = frameX + (a + b) / 2 * Math.cos(yaw);
-      const z = frameZ - (a + b) / 2 * Math.sin(yaw);
-      const footprint = [rectangle(x, z, b - a, .18, yaw)];
-      r.reserve(footprint[0], backdrop.name);
-      r.collision.add(footprint);
-    }
+    r.place(backdrop, x, z, yaw, null, false);
+    const footprint = [rectangle(x, z, width, depth, yaw)];
+    r.reserve(footprint[0], backdrop.name);
+    r.collision.add(footprint);
   });
   // Centre the board on the M2421 entrance axis (x = 17.157), so its
   // complete single-line message is visible immediately after entering.

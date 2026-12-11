@@ -6,9 +6,13 @@ export const TRIAGE_CURTAIN = { a: [25.638, 43.058], b: [26.91, 41.786],
   glassOffset: .144, guardHeight: 1.10, guardSetback: .16, guardOverhang: .10,
   guardBendRadius: .08, guardEmbed: .04 };
 
-// Decorative piers are separate from the sill inside the actual CAD window.
+// Interior frosted backdrop; the original window sill is a separate assembly.
 export const TRIAGE_BACKDROP = { x: 25.40, z: 42.10, yaw: -3 * Math.PI / 4,
-  width: 3.23, left: -1.37, right: .645, depth: .10 };
+  width: 3.23, depth: .092 };
+
+// 建筑14 F1-H10 above the original fire cabinet, as approved in the design preview.
+export const TRIAGE_CALL_DISPLAY = { hydrantId: 'F1-H10', y: 2.432,
+  width: .966, height: .564, depth: .085, screenWidth: .93, faceZ: -.001 };
 
 export function triageSillFootprint(window) {
   const [a, b] = [window.a, window.b], length = Math.hypot(b[0] - a[0], b[1] - a[1]);

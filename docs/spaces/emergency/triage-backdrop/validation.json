@@ -1,0 +1,282 @@
+{
+  "scope": "分诊台整面磨砂玻璃、等比例副标题与F1-H10上方齐墙嵌入叫号屏",
+  "reference": "用户确认的方案一细化预览",
+  "results": [
+    {
+      "mobile": false,
+      "full": true,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.095625,
+        "screenRays": 15,
+        "wallRays": 4,
+        "cabinetGap": 0.18999999999999995,
+        "ceilingGap": 0.4660000000000002
+      },
+      "triageCounter": {
+        "transitionRays": 29,
+        "corners": 2,
+        "patientDevices": 3,
+        "supports": 6,
+        "staffKneeRays": 18,
+        "front": {
+          "fasciaRays": 210
+        }
+      },
+      "hangingSign": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "curtainWall": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 18,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 4,
+        "guardReturnCollisions": 4
+      },
+      "returned": null,
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "full": false,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.095625,
+        "screenRays": 15,
+        "wallRays": 4,
+        "cabinetGap": 0.18999999999999995,
+        "ceilingGap": 0.4660000000000002
+      },
+      "triageCounter": {
+        "transitionRays": 29,
+        "corners": 2,
+        "patientDevices": 3,
+        "supports": 6,
+        "staffKneeRays": 18,
+        "front": {
+          "fasciaRays": 210
+        }
+      },
+      "hangingSign": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "curtainWall": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 0,
+        "guardReturnCollisions": 0
+      },
+      "returned": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.095625,
+        "screenRays": 15,
+        "wallRays": 4,
+        "cabinetGap": 0.18999999999999995,
+        "ceilingGap": 0.4660000000000002
+      },
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": false,
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.0965909090909091,
+        "screenRays": 15,
+        "wallRays": 4,
+        "cabinetGap": 0.18999999999999995,
+        "ceilingGap": 0.4660000000000002
+      },
+      "triageCounter": {
+        "transitionRays": 29,
+        "corners": 2,
+        "patientDevices": 3,
+        "supports": 6,
+        "staffKneeRays": 18,
+        "front": {
+          "fasciaRays": 210
+        }
+      },
+      "hangingSign": {
+        "sightRays": 2,
+        "ceilingRays": 2,
+        "fittingChecks": 66,
+        "ceilingTileRays": 10,
+        "clearance": 2.72
+      },
+      "fireCabinet": [
+        {
+          "id": "F1-H10",
+          "floor": 1,
+          "eye": [
+            26.62900096093889,
+            40.40782187825731
+          ],
+          "at": [
+            27.479,
+            40.4091
+          ]
+        }
+      ],
+      "curtainWall": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 0,
+        "guardReturnCollisions": 0
+      },
+      "returned": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.0965909090909091,
+        "screenRays": 15,
+        "wallRays": 4,
+        "cabinetGap": 0.18999999999999995,
+        "ceilingGap": 0.4660000000000002
+      },
+      "errors": []
+    }
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": [
+      [
+        26.037,
+        38.08
+      ],
+      [
+        26.397,
+        38.2
+      ],
+      [
+        26.757,
+        38.92
+      ],
+      [
+        26.637,
+        40.12
+      ],
+      [
+        25.317,
+        41.44
+      ]
+    ],
+    "stopped": {
+      "x": 25.50926777128166,
+      "z": 41.58903898100814,
+      "yaw": -2.3942531640747067
+    },
+    "insideDistance": 0.28404001941273177,
+    "errors": []
+  }
+}

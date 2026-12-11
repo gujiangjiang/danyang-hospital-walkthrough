@@ -15,6 +15,7 @@ import { walkDecks, addCourtyardObstacles } from '../../building/exterior/walk-d
 import { buildFloorSlabs, buildTerraceRoofs } from '../../building/structure/slabs.js';
 import { buildRoomFloorFinishes } from '../../building/finishes/room-floor-finishes.js';
 import { buildFireCabinetRecesses } from '../../building/finishes/fire-cabinets.js';
+import { buildTriageCallDisplayRecess } from '../../building/finishes/triage-call-display.js';
 import { walls } from '../../building/structure/walls.js';
 import { glazing } from '../../building/openings/glazing.js';
 import { doors } from '../../building/openings/doors.js';
@@ -39,7 +40,7 @@ export function* buildFloorPhases(floor, { streaming = false } = {}) {
   const { lights, taskPanels } = yield* buildFloorCeilings(overhead, floor, streaming);
   yield group;
   const recesses = [...footSwitchRecesses(floor), ...clinicalRecesses(floor), ...lobbyWindowRecesses(floor),
-    ...buildFireCabinetRecesses(still, floor)];
+    ...buildFireCabinetRecesses(still, floor), ...buildTriageCallDisplayRecess(still, floor)];
   yield* walls(still, floor, collision, recesses, streaming);
   buildColonnade(still, floor, collision);
   yield group;

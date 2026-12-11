@@ -1,37 +1,56 @@
 import * as THREE from 'three';
 import { MAT } from '../../render/materials/palette.js';
-import { finish } from '../../render/materials/finishes.js';
-import { sign } from '../signage/framed-sign.js';
-import { block } from '../../render/geometry/mesh-primitives.js';
+import { block, pane } from '../../render/geometry/mesh-primitives.js';
 import { hospitalLogo } from '../signage/hospital-emblem.js';
-import { tvDisplay } from '../displays/information-tv.js';
+import { exteriorLetters } from '../signage/exterior-lettering.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
-import { TRIAGE_BACKDROP, TRIAGE_CURTAIN } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_BACKDROP } from '../../data/triage-curtain-wall.js';
+import { canvasTex } from '../../render/materials/canvas-texture.js';
+import { triageBackdropGlass } from '../../render/materials/triage-backdrop.js';
+
+function subtitle(group) {
+  const text = '急诊部 · 预检分诊';
+  const font = '600 104px "PingFang SC", "Microsoft YaHei", sans-serif';
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = font;
+  const pixelWidth = Math.ceil(probe.measureText(text).width) + 96, pixelHeight = 176;
+  const map = canvasTex(pixelWidth, pixelHeight, (c, w, h) => {
+    c.font = font; c.fillStyle = '#2d6052'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const metrics = c.measureText(text);
+    c.fillText(text, w / 2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
+  });
+  const height = .17, width = height * pixelWidth / pixelHeight;
+  const mesh = pane(group, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }),
+    0, 1.80, .089, width, height);
+  mesh.name = '急诊部 · 预检分诊 · 等比例副标题';
+  mesh.userData.keepSeparate = true;
+  mesh.userData.textLayout = { text, pixelWidth, pixelHeight, width, height };
+}
 
 export function triageBackdrop(height) {
   const group = new THREE.Group();
-  group.name = '预检分诊 · 采光背景墙';
-  // 建筑14平面定位不变，薄窗台只安装在后方实际窗框内。
-  const { width, left, right } = TRIAGE_BACKDROP, top = height;
-  const jambHeight = top, jambY = top / 2;
-  const pierX = (right + width / 2) / 2;
-  const piers = [[-width / 2, left], [right, width / 2]];
-  group.userData.backdropPiers = piers;
-  for (const [a, b] of piers) {
-    block(group, finish.skirting, (a + b) / 2, SKIRTING_HEIGHT / 2, 0, b - a, SKIRTING_HEIGHT, .10);
-    block(group, finish.quartz, (a + b) / 2, (top + SKIRTING_HEIGHT) / 2, 0,
-      b - a, top - SKIRTING_HEIGHT, .10);
-  }
-
-  for (const x of [left + .013, right - .013])
-    block(group, finish.frame, x, (top + TRIAGE_CURTAIN.bottom) / 2, 0,
-      .026, top - TRIAGE_CURTAIN.bottom, .108);
-  for (const x of [-1.511, -1.42, .715, .82, 1.443, 1.548])
-    block(group, MAT.wood, x, jambY, .057, .031, jambHeight, .023);
-
-  onObject(group, hospitalLogo(), pierX, 2.78, .081).scale.setScalar(.48);
-  sign(group, pierX, 2.40, .065, 0, .84, .28, '丹阳市人民医院', '急诊部 · 预检分诊', { theme: 'emergency', kind: 'tall' });
-  onObject(group, tvDisplay({ w: .84, title: '急诊叫号', sub: '请在候诊区等候' }), pierX, 1.65, .088);
+  group.name = '预检分诊 · 磨砂玻璃背景墙';
+  // This interior screen sits in front of the original CAD window and thin sill.
+  const { width } = TRIAGE_BACKDROP, h = height - SKIRTING_HEIGHT;
+  const silver = new THREE.MeshStandardMaterial({ color: 0xbac8be, roughness: .4, metalness: .55 });
+  block(group, MAT.wardrobePlinth, 0, SKIRTING_HEIGHT / 2, 0, width, SKIRTING_HEIGHT, .072);
+  const glass = block(group, triageBackdropGlass(), 0, SKIRTING_HEIGHT + h / 2, .012, width, h, .028);
+  glass.name = '预检分诊 · 整面磨砂玻璃';
+  glass.userData.keepSeparate = true;
+  glass.userData.triageBackdropGlass = true;
+  for (const x of [-width / 2 + .009, width / 2 - .009])
+    block(group, silver, x, SKIRTING_HEIGHT + h / 2, .025, .018, h, .042);
+  block(group, silver, 0, SKIRTING_HEIGHT + .010, .025, width, .018, .042);
+  block(group, silver, 0, height - .012, .025, width, .024, .042);
+  const light = new THREE.MeshBasicMaterial({ color: 0xe4f0e8, toneMapped: false });
+  for (const x of [-width / 2 + .025, width / 2 - .025])
+    block(group, light, x, SKIRTING_HEIGHT + h / 2, .038, .006, h - .04, .005);
+  onObject(group, hospitalLogo({ depth: .025 }), 0, 2.46, .062).scale.setScalar(.82);
+  const { letters } = exteriorLetters(group, '丹阳市人民医院', .255);
+  letters.material = new THREE.MeshStandardMaterial({ color: 0x235b4f, roughness: .48, metalness: .14 });
+  letters.position.set(0, 2.05, .087);
+  letters.userData.keepSeparate = true;
+  subtitle(group);
   return group;
 }
