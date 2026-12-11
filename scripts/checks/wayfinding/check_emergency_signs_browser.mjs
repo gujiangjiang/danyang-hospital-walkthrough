@@ -152,7 +152,8 @@ try {
           const center = face.getWorldPosition(new THREE.Vector3());
           const normal = face.getWorldDirection(new THREE.Vector3());
           const tangent = new THREE.Vector3(1, 0, 0).transformDirection(face.matrixWorld);
-          for (const across of isRoute ? [-tag.width * .35, 0, tag.width * .35] : [0]) {
+          // A flush door header conceals its rear face against the wall.
+          for (const across of isRoute ? [-tag.width * .35, 0, tag.width * .35] : face.position.z > 0 ? [0] : []) {
             const sample = center.clone().addScaledVector(tangent, across);
             const hits = new THREE.Raycaster(sample.clone().addScaledVector(normal, .25),
               normal.clone().negate(), 0, .4).intersectObject(world.group, true);

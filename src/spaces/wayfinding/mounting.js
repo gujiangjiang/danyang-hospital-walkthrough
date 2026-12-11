@@ -13,6 +13,8 @@ import { emergencyRouteMounts } from './emergency-route-mounts.js';
 import { roomPlaqueMounts } from './room-plaque-mounts.js';
 import { roomHeaderPlaque } from '../../models/signage/room-wall-plaque.js';
 import { departmentMountLayout, roomHeaderLayout } from './room-plaque-layouts.js';
+import { DOOR_FRAME_FACE } from '../../building/openings/door-specs.js';
+import { STOREY } from '../../data/floor-levels.js';
 
 // Purpose controls colour independently of the face layout (kind).
 const hangingThemes = { direction: 'wayfinding', reminder: 'emergency', identity: 'clinical' };
@@ -398,23 +400,29 @@ export function wayfinding(group, floor, decks) {
       return light;
     },
     emergencyHeader(edge, doorHeight, outward, id) {
-      const { width, height } = EMERGENCY_SIGN_SIZE;
+      const { width, height, thickness } = EMERGENCY_SIGN_SIZE;
       const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
-      const y = Math.min(doorHeight + height / 2 + .035, floor.ceiling - height / 2 - .10);
-      for (const gap of [.11, .16, .22, .30, .38]) {
-        const offset = (edge.depth || .18) / 2 + gap;
-        const x = edge.x - edge.dz * offset * outward;
-        const z = edge.z + edge.dx * offset * outward;
-        if (!fits(x, z, yaw, width, false, false, y - height / 2 > cabinetTop + .04)) continue;
-        reserve(x, z, yaw, width);
-        const board = emergencyExitSign({ doubleSided: true });
-        board.position.set(x, y, z); board.rotation.y = yaw;
-        board.userData.emergencyExitSign.exitId = id;
-        board.userData.emergencyExitSign.mount = 'door-header';
-        group.add(board);
-        return board;
-      }
-      return null;
+      const opening = floor.doors.find(door => distanceToSegmentSq(edge.x, edge.z, door.a, door.b) < .02 ** 2
+        && Math.abs(span(door.a, door.b).dx * edge.dx + span(door.a, door.b).dz * edge.dz) > .999);
+      if (!opening || edge.length < width + .04) return null;
+      // The wall starts above the cap or fixed transom, as in doors.js.
+      // Plan-view walking clearance treats the whole doorway as solid and
+      // incorrectly pushes a thin header away from its actual backing wall.
+      const wallBottom = opening.type === 'auto' ? 2.68 : opening.glazed
+        ? Math.min(floor.ceiling - .19, STOREY - .29) : doorHeight + DOOR_FRAME_FACE;
+      const y = wallBottom + height / 2 + .02;
+      if (y + height / 2 > floor.ceiling - .02) return null;
+      // Leave 1 mm behind the rear printed face (0.5 mm beyond the enclosure).
+      const offset = (edge.depth || .18) / 2 + thickness / 2 + .0005 + .001;
+      const x = edge.x - edge.dz * offset * outward;
+      const z = edge.z + edge.dx * offset * outward;
+      reserve(x, z, yaw, width);
+      const board = emergencyExitSign({ doubleSided: true });
+      board.position.set(x, y, z); board.rotation.y = yaw;
+      board.userData.emergencyExitSign.exitId = id;
+      board.userData.emergencyExitSign.mount = 'door-header';
+      group.add(board);
+      return board;
     },
     emergencyRoute(x, z, direction, id) {
       lowRouteMount ??= emergencyRouteMounts(floor, decks, lowRouteObstacles);
