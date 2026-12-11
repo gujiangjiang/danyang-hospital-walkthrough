@@ -113,17 +113,17 @@ export function checkReceptionFurniture(h, THREE) {
     const hits = throughWindow(offset, y, 1.40);
     assert(hits.filter(hit => hit.object.userData.architecturalGlass).length === 1
       && hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall') && !hits.some(opaque),
-      '预检分诊采光口在室内栏杆上方须直达唯一外层幕墙玻璃，不能有内窗或背板遮挡');
+      '预检分诊采光口在大理石窗台上方须直达唯一外层幕墙玻璃，不能有内窗或背板遮挡');
     result.triageWindowPaths++;
   }
-  for (const y of [.04, .52, .82, 2.82, 3.10]) {
-    const behindGuard = vec(26.263, y, 42.434).addScaledVector(normal, -.92);
-    assert(!cast(first, behindGuard, normal, .32).some(opaque),
-      '独立栏杆后的装饰框内须保持地面至吊顶开口，不能残留上下封板');
+  for (const y of [1.20, 1.45, 2.82, 3.10]) {
+    const aboveSill = vec(26.263, y, 42.434).addScaledVector(normal, -.92);
+    assert(!cast(first, aboveSill, normal, .32).some(opaque),
+      '大理石窗台上方至吊顶须保持采光开口');
   }
   const backdropPlane = vec(26.263, 0, 42.434).addScaledVector(normal, -.85);
-  assert(h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
-    '背景墙全高开口内不能残留原整幅装饰墙的隐形碰撞');
+  assert(!h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
+    '新增窗下墙须在背景墙平面阻挡通行');
 
   first.traverse(o => {
     if (o.name.startsWith('探视门厅 · ') && o.userData.waitingBenchRow) {

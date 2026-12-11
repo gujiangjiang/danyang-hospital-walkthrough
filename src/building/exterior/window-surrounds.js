@@ -116,11 +116,9 @@ function buildTriageWindowBand(parent, floor, window) {
     onSpan(group, finish.curtainBacking, edge, a, b, .008, glassOffset - .015 * normal);
   }
   if (floor.id === 1) {
-    // The exterior apron closes below the raised glass; the inner full-height
-    // perimeter remains open in front of it. Match the existing facade plane.
+    // The lowered glass meets the exterior apron and the flush indoor sill.
     const apron = span(window.a, window.b);
     apron.length += .024;
-    onSpan(group, finish.panel, apron, 0, bottom, .060, .078 * normal);
     const stone = onSpan(group, finish.facadeStone, apron, 0, bottom, .012, .115 * normal);
     stoneProfileUV(stone);
   }

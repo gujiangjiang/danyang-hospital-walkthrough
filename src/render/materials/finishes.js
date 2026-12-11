@@ -3,6 +3,7 @@ import { MAT } from './palette.js';
 import { podiumStoneMaterial } from './exterior/podium-stone.js';
 import { canvasTex } from './canvas-texture.js';
 import { createStairTreadTexture } from './textures/stair-tread.js';
+import { windowSillMarble } from './textures/window-sill-marble.js';
 
 const paint = (color, roughness = .68) => new THREE.MeshStandardMaterial({ color, roughness });
 
@@ -20,6 +21,7 @@ export function finishMaterials() {
   finish.stairTread.name = '楼梯整板瓷砖踏面';
   finish.colonnadeCap = paint(0x9c9f98, .74);
   finish.facadeStone = podiumStoneMaterial();
+  finish.windowSill = windowSillMarble();
   finish.panel = paint(0xe0e8de, .54);
   finish.greenVinyl = MAT.epoxy.clone();
   finish.greenVinyl.color.set(0x9ebdaf);

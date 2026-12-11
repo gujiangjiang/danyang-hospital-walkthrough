@@ -103,7 +103,8 @@ export function checkTriageWindowBand(h, T) {
   const result = { openingRays: 0, singleGlassRays: 0, fullHeightRays: 0, innerFrameRays: 0,
     infillRays: 0, horizontalJointRays: 0, guardRays: 0, guardFloorRays: 0,
     wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0,
-    raisedBaseRays: 0, balancedMargins: 0, guardExtensions: 0, guardClearances: 0 };
+    raisedBaseRays: 0, glassBounds: 0, guardExtensions: 0, guardClearances: 0,
+    flushSillRays: 0, marbleSillRays: 0, flushHeadRays: 0, absentFirstFloorGuard: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
   for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
@@ -123,11 +124,9 @@ export function checkTriageWindowBand(h, T) {
       && Math.hypot(opening.b[0] - bx, opening.b[1] - bz) < .002,
     'Map must retain the measured jambs and mark the full-height guarded opening');
     result.mapOpenings++;
-    // The 1F decorative frame is 846 mm indoors of the CAD axis; the guards
-    // stand in front of the innermost frame, on each floor's room-side slab.
-    const guardX = index === 0 ? 25.65632620818 - .16 * n : (ax + bx) / 2 - .28 * n;
-    const guardZ = index === 0 ? 41.84367379182 - .16 * n : (az + bz) / 2 - .28 * n;
-    const frameWidth = index === 0 ? 2.015 : Math.hypot(bx - ax, bz - az) + .028;
+    const guardX = (ax + bx) / 2 - .28 * n;
+    const guardZ = (az + bz) / 2 - .28 * n;
+    const frameWidth = Math.hypot(bx - ax, bz - az) + .028;
     const guardWidth = frameWidth + .20;
     const guardCast = (along, localY) => new T.Raycaster(new T.Vector3(
       guardX + along * n - .10 * n, index * 4.5 + localY, guardZ - along * n - .10 * n),
@@ -152,20 +151,17 @@ export function checkTriageWindowBand(h, T) {
       }
       // The full-width rails are 1.10 m and 75 mm above the floor. A 600 mm
       // sill-mounted rail would miss both independent height observations.
-      for (const localY of [1.082, .075]) {
+      if (index !== 0) for (const localY of [1.082, .075]) {
         const hit = guardCast((fraction - .5) * frameWidth, localY)[0];
         const offset = hit && ((hit.point.x - guardX) + (hit.point.z - guardZ)) * n;
         assert(hit?.object.material.color?.getHex() === 0xdfe4e6 && offset > -.022 && offset < -.008,
           'Missing indoor aperture guardrail: ' + [index + 1, fraction, localY, offset]);
         result.guardRays++;
       }
-      for (const localY of [.04, .20, .52, .82]) {
+      if (index !== 0) for (const localY of [.04, .20, .52, .82]) {
         const hits = cast(x, index * 4.5 + localY, z, true);
-        const offset = hit => ((hit.point.x - x) + (hit.point.z - z)) * n;
-        assert(hits.every(hit => hit.object.material.transparent || hit.object.material.color?.getHex() === 0xdfe4e6
-          || index === 0 && offset(hit) > .04)
-          && (index === 0 ? !hits.some(hit => hit.object.userData.architecturalGlass)
-            : hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall')),
+        assert(hits.every(hit => hit.object.material.transparent || hit.object.material.color?.getHex() === 0xdfe4e6)
+          && hits.some(hit => hit.object.userData.architecturalGlass?.kind === 'curtain-wall'),
         'Floor-to-ceiling opening still has a sill, wall, stone cap or backing: ' + [index + 1, fraction, localY,
           hits.map(hit => hit.object.material.name)]);
         result.fullHeightRays++;
@@ -178,7 +174,7 @@ export function checkTriageWindowBand(h, T) {
     }
     for (const fraction of [0, 1]) {
       const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
-      for (const localY of [.04, .52, 1.65, 2.82, ceil - .04]) {
+      for (const localY of [index === 0 ? 1.14 : .04, index === 0 ? 1.30 : .52, 1.65, 2.82, ceil - .04]) {
         const hits = cast(x, index * 4.5 + localY, z, true);
         assert(hits.some(hit => !hit.object.material.transparent
           && Math.abs(((hit.point.x - x) + (hit.point.z - z)) * n + .103) < .003),
@@ -187,6 +183,44 @@ export function checkTriageWindowBand(h, T) {
       }
     }
     const guardRoot = world.group.getObjectByName('幕墙洞口 · 室内防护栏杆');
+    if (index === 0) {
+      assert(!guardRoot, 'First-floor solid window sill must not retain a guardrail');
+      result.absentFirstFloorGuard++;
+      // Observe the new wall against the actual decorative pier fronts. The
+      // slab spans the full deep reveal, rather than merely hiding its back.
+      const yaw = -3 * Math.PI / 4, c = Math.cos(yaw), s = Math.sin(yaw);
+      const point = (along, depth, y) => new T.Vector3(25.40 + along * c + depth * s,
+        y, 42.10 - along * s + depth * c);
+      const front = along => new T.Raycaster(point(along, .35, .60),
+        new T.Vector3(-s, 0, -c), 0, .5).intersectObjects(meshes, false)[0];
+      const pierHit = front(.90);
+      const detailed = !world.envelope || world.detailRoot?.visible;
+      if (detailed) assert(pierHit && Math.abs(pierHit.distance - .30) < .002,
+        'Sill reference must be the decorative wall face');
+      for (const along of [-1.15, -.75, -.30, .15, .52]) {
+        for (const y of [.20, .60, 1.05]) {
+          const hit = new T.Raycaster(point(along, .35, y), new T.Vector3(-s, 0, -c), 0, .5)
+            .intersectObjects(meshes, false)[0];
+          assert(hit && Math.abs(hit.distance - (detailed ? pierHit.distance : .30)) < .002
+            && hit.object.material.color?.getHex() === 0xf5efe7,
+          'First-floor window wall must be flush with both decorative piers');
+          result.flushSillRays++;
+        }
+        for (const depth of [0, -.25, -.60]) {
+          const hit = new T.Raycaster(point(along, depth, 1.25), new T.Vector3(0, -1, 0), 0, .3)
+            .intersectObjects(meshes, false)[0];
+          assert(hit?.object.material.name === '分诊窗台 · 浅色整板大理石' && Math.abs(hit.point.y - 1.10) < .001,
+            'Marble sill must close the entire reveal at 1.10 m');
+          result.marbleSillRays++;
+        }
+      }
+      if (!world.envelope || world.detailRoot?.visible) {
+        const centre = point(-.3625, .02, 0);
+        assert(!world.collision.clear(centre.x, centre.z, .02, false), 'Flush sill wall must block walking at its room face');
+        result.fixedCollisions++;
+      }
+      continue;
+    }
     const guardPosition = guardRoot?.getWorldPosition(new T.Vector3());
     assert(guardPosition && Math.abs(guardPosition.y - index * 4.5) < .001
       && Math.hypot(guardPosition.x - guardX, guardPosition.z - guardZ) < .002,
@@ -227,7 +261,7 @@ export function checkTriageWindowBand(h, T) {
     const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
     // Cross both slab seams and both new end panels. Existing horizontal
     // joints retain their original heights, pitch, material and outer plane.
-    for (const y of [1.54, 2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3,
+    for (const y of [1.14, 1.40, 2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3,
       8.995, 9.005, 9.4, 9.70, 11.60, 11.94]) {
       const hit = cast(x, y, z)[0];
       const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
@@ -242,26 +276,43 @@ export function checkTriageWindowBand(h, T) {
       'Only the ceiling plenum may retain its original backing: ' + [fraction, y]);
       result.wallBackings++;
     }
-    for (const y of [1.455, 12.065]) {
+    for (const y of [1.055, 12.065]) {
       assert(cast(x, y, z)[0]?.object.material.name === '外立面大理石', 'Continuous strip lost its end moulding');
       result.surroundRays++;
     }
-    for (const y of [.04, .52, .86, 1.20]) {
+    for (const y of [.04, .30, .52, .86]) {
       const hit = cast(x, y, z)[0];
       assert(hit?.object.material.name === '外立面大理石' && Math.abs(((hit.point.x - x) + (hit.point.z - z)) * n - .12) < .003
         && !cast(x, y, z).some(hit => hit.object.userData.architecturalGlass),
       'First-floor exterior glass must start above the closed stone apron: ' + [fraction, y]);
       result.raisedBaseRays++;
     }
+    // The third-floor glass ends at the actual ceiling. Above it, compare
+    // the opaque head against both side walls, well above the metal trim.
+    for (const y of [12.05, 12.30, 12.90, 13.10]) {
+      const hit = cast(x, y, z, true)[0];
+      const left = cast(26.274 - 1.25 * n, y, 42.422 + 1.25 * n, true)[0];
+      const right = cast(26.274 + 1.25 * n, y, 42.422 - 1.25 * n, true)[0];
+      const offset = (h, a, b) => h && ((h.point.x - a) + (h.point.z - b)) * n;
+      const detailed = !h.built[2].envelope || h.built[2].detailRoot?.visible;
+      assert(hit && !hit.object.material.transparent && Math.abs(offset(hit, x, z) + .12) < .003
+        && (!detailed || left && right
+          && Math.abs(offset(hit, x, z) - offset(left, 26.274 - 1.25 * n, 42.422 + 1.25 * n)) < .003
+          && Math.abs(offset(hit, x, z) - offset(right, 26.274 + 1.25 * n, 42.422 - 1.25 * n)) < .003),
+      'Third-floor opaque head must be flush with both adjacent wall faces: ' + [fraction, y,
+        offset(hit, x, z), offset(left, 26.274 - 1.25 * n, 42.422 + 1.25 * n),
+        offset(right, 26.274 + 1.25 * n, 42.422 - 1.25 * n)]);
+      result.flushHeadRays++;
+    }
   }
   const glassBounds = new T.Box3();
   for (const mesh of meshes) if (mesh.userData.architecturalGlass?.kind === 'curtain-wall')
     glassBounds.union(new T.Box3().setFromObject(mesh));
   const roofTop = h.built[2].floor.y + h.built[2].floor.openColonnade.beamTop;
-  assert(Math.abs(glassBounds.min.y - 1.50) < .001 && Math.abs(glassBounds.max.y - 12.00) < .001
-    && Math.abs(glassBounds.min.y - (roofTop - glassBounds.max.y)) < .001,
-  'Glass must leave equal margins above the first floor and below the third-floor roof');
-  result.balancedMargins++;
+  assert(Math.abs(glassBounds.min.y - 1.10) < .001 && Math.abs(glassBounds.max.y - 12.00) < .001
+    && Math.abs(roofTop - glassBounds.max.y - 1.50) < .001,
+  'First-floor glass must be lowered to 1.10 m, with the existing 12 m head retained');
+  result.glassBounds++;
   // Every surviving original horizontal line retains its old height and pitch.
   for (let row = 1; row <= 12; row++) for (const fraction of [.25, .5, .75]) {
     const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;

@@ -1,6 +1,6 @@
 import { MAT } from '../../render/materials/palette.js';
 import { finish } from '../../render/materials/finishes.js';
-import { onSpan, surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
+import { onSpan, prism, surface, verticalFace } from '../../render/geometry/mesh-primitives.js';
 import { polygonEdges, rectangle, span } from '../../scene/spatial/polygons.js';
 import { buildCashierWindow } from './service-windows/cashier.js';
 import { STOREY } from '../../data/floor-levels.js';
@@ -17,7 +17,8 @@ import { exteriorWindowNormal } from '../exterior/window-surrounds.js';
 import { clinicalWallFace } from '../clinical/shell.js';
 import { drawSides, enclosureFaces } from '../structure/wall-faces.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
-import { TRIAGE_CURTAIN, isTriageCurtainWindow, triageGuardrailLayout } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_CURTAIN, isTriageCurtainWindow, triageGuardrailLayout,
+  triageSillFootprint } from '../../data/triage-curtain-wall.js';
 import { windowGuardrail } from '../../models/fixtures/window-guardrail.js';
 
 export function* glazing(group, floor, collision, incremental = false, miters = windowFrameMiters(floor)) {
@@ -108,21 +109,36 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
     }
     if (curtain) {
-      // The CAD fixes the jambs in plan; the reviewed opening runs from floor
-      // to ceiling. A perimeter trim and floor guard have no inner glazing.
+      // CAD jambs stay fixed. The first-floor infill meets the decorative
+      // piers; upper openings retain their room-side floor guards.
       const normal = exteriorWindowNormal(floor, w, edge);
       const inset = -(w.depth / 2 - .035) * normal;
+      const sill = floor.id === 1 ? TRIAGE_CURTAIN.bottom : low;
+      const head = Math.min(high, TRIAGE_CURTAIN.top - (floor.id - 1) * STOREY);
+      if (floor.id === 1) {
+        const footprint = triageSillFootprint(w);
+        prism(group, footprint, 0, SKIRTING_HEIGHT, finish.skirting);
+        prism(group, footprint, SKIRTING_HEIGHT, sill - TRIAGE_CURTAIN.sillThickness, finish.quartz);
+        const cap = prism(group, footprint, sill - TRIAGE_CURTAIN.sillThickness, sill, finish.windowSill);
+        cap.name = '预检分诊 · 平墙大理石窗台';
+        collision.add(footprint, null, sill);
+      }
+      // Any opaque head below the ceiling occupies the full original wall
+      // depth, flush with both jamb faces rather than recessed at the glass.
+      cladOpening(group, MAT.wall, lining, head, high, facade, stairLevel);
       for (const side of [-1, 1]) onSpan(group, finish.frame,
         { ...edge, x: edge.x + edge.dx * side * edge.length / 2,
-          z: edge.z + edge.dz * side * edge.length / 2, length: .028 }, low, high, .036, inset);
-      onSpan(group, finish.frame, edge, low, low + .012, .036, inset);
-      onSpan(group, finish.frame, edge, high - .028, high, .036, inset);
-      const mount = triageGuardrailLayout(floor, w);
-      const guard = windowGuardrail(mount.width, TRIAGE_CURTAIN.guardHeight);
-      guard.position.set(mount.x, 0, mount.z);
-      guard.rotation.y = mount.yaw;
-      group.add(guard);
-      collision.add([rectangle(mount.x, mount.z, mount.width, .052, mount.yaw)], null, TRIAGE_CURTAIN.guardHeight);
+          z: edge.z + edge.dz * side * edge.length / 2, length: .028 }, sill, head, .036, inset);
+      onSpan(group, finish.frame, edge, sill, sill + .012, .036, inset);
+      onSpan(group, finish.frame, edge, head - .028, head, .036, inset);
+      if (floor.id !== 1) {
+        const mount = triageGuardrailLayout(floor, w);
+        const guard = windowGuardrail(mount.width, TRIAGE_CURTAIN.guardHeight);
+        guard.position.set(mount.x, 0, mount.z);
+        guard.rotation.y = mount.yaw;
+        group.add(guard);
+        collision.add([rectangle(mount.x, mount.z, mount.width, .052, mount.yaw)], null, TRIAGE_CURTAIN.guardHeight);
+      }
       collision.add(lining);
       continue;
     }

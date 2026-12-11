@@ -7,12 +7,12 @@ import { hospitalLogo } from '../signage/hospital-emblem.js';
 import { tvDisplay } from '../displays/information-tv.js';
 import { onObject } from '../../scene/placement/mount-object.js';
 import { SKIRTING_HEIGHT } from '../../data/finish-dimensions.js';
-import { TRIAGE_BACKDROP } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_BACKDROP, TRIAGE_CURTAIN } from '../../data/triage-curtain-wall.js';
 
 export function triageBackdrop(height) {
   const group = new THREE.Group();
   group.name = '预检分诊 · 采光背景墙';
-  // 建筑14斜面按用户说明开至地面和吊顶，装饰面只保留两侧。
+  // 建筑14平面定位不变，窗下墙由建筑层补齐至装饰柱前面。
   const { width, left, right } = TRIAGE_BACKDROP, top = height;
   const jambHeight = top, jambY = top / 2;
   const pierX = (right + width / 2) / 2;
@@ -25,7 +25,8 @@ export function triageBackdrop(height) {
   }
 
   for (const x of [left + .013, right - .013])
-    block(group, finish.frame, x, jambY, 0, .026, jambHeight, .108);
+    block(group, finish.frame, x, (top + TRIAGE_CURTAIN.bottom) / 2, 0,
+      .026, top - TRIAGE_CURTAIN.bottom, .108);
   for (const x of [-1.511, -1.42, .715, .82, 1.443, 1.548])
     block(group, MAT.wood, x, jambY, .057, .031, jambHeight, .023);
 

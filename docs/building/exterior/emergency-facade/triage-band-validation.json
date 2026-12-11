@@ -1,11 +1,16 @@
 {
-  "scope": "斜面外玻璃上下各1.50米留边，三层栏杆设在内框朝室内一侧、两端各加长100毫米，独立落地及碰撞",
+  "scope": "一楼外玻璃下沿降至1.10米，取消一楼栏杆，平墙窗下墙与整板大理石窗台；三楼封墙齐平",
   "glass": {
-    "bottom": 1.5,
+    "bottom": 1.1,
     "top": 12.0,
     "roof": 13.5,
-    "lowerMargin": 1.5,
+    "lowerMargin": 1.1,
     "upperMargin": 1.5
+  },
+  "sill": {
+    "height": 1.1,
+    "marbleThickness": 0.03,
+    "flushWith": "一楼装饰柱朝室内的前面"
   },
   "results": [
     {
@@ -14,20 +19,24 @@
       "triage": {
         "openingRays": 75,
         "singleGlassRays": 75,
-        "fullHeightRays": 60,
+        "fullHeightRays": 40,
         "innerFrameRays": 45,
-        "infillRays": 68,
+        "infillRays": 72,
         "horizontalJointRays": 36,
-        "guardRays": 30,
-        "guardFloorRays": 6,
+        "guardRays": 20,
+        "guardFloorRays": 4,
         "wallBackings": 16,
         "fixedCollisions": 18,
         "surroundRays": 22,
         "mapOpenings": 3,
         "raisedBaseRays": 16,
-        "balancedMargins": 1,
-        "guardExtensions": 6,
-        "guardClearances": 6
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1
       },
       "active": [],
       "reception": {
@@ -88,117 +97,108 @@
       "triage": {
         "openingRays": 75,
         "singleGlassRays": 75,
-        "fullHeightRays": 60,
+        "fullHeightRays": 40,
         "innerFrameRays": 45,
-        "infillRays": 68,
+        "infillRays": 72,
         "horizontalJointRays": 36,
-        "guardRays": 30,
-        "guardFloorRays": 6,
+        "guardRays": 20,
+        "guardFloorRays": 4,
         "wallBackings": 16,
         "fixedCollisions": 6,
         "surroundRays": 22,
         "mapOpenings": 3,
         "raisedBaseRays": 16,
-        "balancedMargins": 1,
-        "guardExtensions": 6,
-        "guardClearances": 6
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1
       },
       "active": [
         {
           "openingRays": 75,
           "singleGlassRays": 75,
-          "fullHeightRays": 60,
+          "fullHeightRays": 40,
           "innerFrameRays": 45,
-          "infillRays": 68,
+          "infillRays": 72,
           "horizontalJointRays": 36,
-          "guardRays": 30,
-          "guardFloorRays": 6,
+          "guardRays": 20,
+          "guardFloorRays": 4,
           "wallBackings": 16,
           "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1,
-          "guardExtensions": 6,
-          "guardClearances": 6
+          "glassBounds": 1,
+          "guardExtensions": 4,
+          "guardClearances": 4,
+          "flushSillRays": 15,
+          "marbleSillRays": 15,
+          "flushHeadRays": 16,
+          "absentFirstFloorGuard": 1
         },
         {
           "openingRays": 75,
           "singleGlassRays": 75,
-          "fullHeightRays": 60,
+          "fullHeightRays": 40,
           "innerFrameRays": 45,
-          "infillRays": 68,
+          "infillRays": 72,
           "horizontalJointRays": 36,
-          "guardRays": 30,
-          "guardFloorRays": 6,
+          "guardRays": 20,
+          "guardFloorRays": 4,
           "wallBackings": 16,
           "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1,
-          "guardExtensions": 6,
-          "guardClearances": 6
+          "glassBounds": 1,
+          "guardExtensions": 4,
+          "guardClearances": 4,
+          "flushSillRays": 15,
+          "marbleSillRays": 15,
+          "flushHeadRays": 16,
+          "absentFirstFloorGuard": 1
         },
         {
           "openingRays": 75,
           "singleGlassRays": 75,
-          "fullHeightRays": 60,
+          "fullHeightRays": 40,
           "innerFrameRays": 45,
-          "infillRays": 68,
+          "infillRays": 72,
           "horizontalJointRays": 36,
-          "guardRays": 30,
-          "guardFloorRays": 6,
+          "guardRays": 20,
+          "guardFloorRays": 4,
           "wallBackings": 16,
           "fixedCollisions": 6,
           "surroundRays": 22,
           "mapOpenings": 3,
           "raisedBaseRays": 16,
-          "balancedMargins": 1,
-          "guardExtensions": 6,
-          "guardClearances": 6
+          "glassBounds": 1,
+          "guardExtensions": 4,
+          "guardClearances": 4,
+          "flushSillRays": 15,
+          "marbleSillRays": 15,
+          "flushHeadRays": 16,
+          "absentFirstFloorGuard": 1
         }
       ],
       "reception": null,
       "errors": []
     }
   ],
-  "offline": {
-    "offline": true,
-    "developmentInterfaceAbsent": true,
-    "route": [
-      [
-        42,
-        28.6
-      ],
-      [
-        42,
-        32
-      ],
-      [
-        42,
-        41
-      ],
-      [
-        42,
-        49.5
-      ],
-      [
-        35.8,
-        50.2
-      ]
-    ],
-    "errors": []
-  },
   "guardrails": {
+    "floors": [
+      2,
+      3
+    ],
     "height": 1.1,
     "setbackFromInnerFrame": 0.16,
     "overhangPerEnd": 0.1,
-    "width1F": 2.215,
-    "width2F3F": 2.027,
-    "floorMount": "0/4.5/9.0米"
+    "width": 2.027
   },
-  "offlineGuard": {
+  "offlineSill": {
     "offline": true,
     "developmentInterfaceAbsent": true,
     "route": [],
@@ -225,12 +225,12 @@
       ]
     ],
     "guardedPose": {
-      "x": 25.4098758744747,
-      "z": 41.492486231276246,
-      "yaw": -2.3992185728027344
+      "x": 25.51273836260591,
+      "z": 41.58240933437724,
+      "yaw": -2.400765111035156
     },
-    "outsideProjection": -1.2690006247978518,
+    "outsideProjection": -1.1326806259225042,
     "errors": [],
-    "observation": "通过公开地图和键鼠绕过分诊台靠近独立栏杆；相对原洞口轴线内1.269米处停止，对应栏杆前约263毫米的人物碰撞半径。底座固定在室内地面，开发接口不存在且无运行异常。"
+    "observation": "离线通过公开地图、键鼠绕分诊台靠近新窗下墙，停在原CAD洞口内约1.133米处；无一楼栏杆，台面覆盖深窗洞，无运行异常。"
   }
 }
