@@ -12,6 +12,7 @@ import { cabinet } from '../../models/furniture/storage/cabinet.js';
 import { examBed } from '../../models/equipment/medical/beds/exam-bed.js';
 import { oxygenPanel } from '../../models/equipment/medical/suspended/oxygen-panel.js';
 import { sinkUnit } from '../../models/sanitary/sink-unit.js';
+import { inPolygon } from '../../scene/spatial/polygons.js';
 
 export function gastricLavageRoom(floor) {
   return floor.id === 1 ? floor.districts.find(room => room.sourceLabel === '洗胃') : null;
@@ -22,8 +23,12 @@ export function gastricLavageRoom(floor) {
 export function gastricLavageDoor(floor, edge) {
   const room = gastricLavageRoom(floor);
   if (!room?.poly) return null;
-  if ([25.51, 26.6915].some(z => Math.hypot(edge.x - 31.20, edge.z - z) < .02))
-    return { room, outward: Math.sign(edge.dz) };
+  if ([25.51, 26.6915].some(z => Math.hypot(edge.x - 31.20, edge.z - z) < .02)) {
+    // 建筑14 M1023: the north entrance reaches the adjacent preparation cell.
+    // Both entrances say 洗胃室, but each plaque must use its own doorway cell.
+    const poly = floor.rooms.find(poly => inPolygon(poly, edge.x + .5, edge.z));
+    return { room: { ...room, poly: poly ?? room.poly }, outward: Math.sign(edge.dz) };
+  }
   if (Math.hypot(edge.x - 33.9195, edge.z - 26.101) < .02)
     return { room, outward: -Math.sign(edge.dx), internal: true };
   return null;

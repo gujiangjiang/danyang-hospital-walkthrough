@@ -50,7 +50,8 @@ export function roomPlaqueMounts(group, floor) {
     const nx = -edge.dz * outward, nz = edge.dx * outward;
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
     const y = ROOM_WALL_PLAQUE.center;
-    const candidates = wallMount ? [{ ...wallMount, y, width: ROOM_WALL_PLAQUE.width, scale: 1, score: 0 }] : [];
+    const scale = wallMount?.scale ?? 1;
+    const candidates = wallMount ? [{ ...wallMount, y, width: ROOM_WALL_PLAQUE.width * scale, scale, score: 0 }] : [];
     // Fixed glazing belongs to the entrance itself. Use its pane, never the
     // moving leaf or the neighbouring room's perpendicular return wall.
     if (glassDoor && !wallMount) {

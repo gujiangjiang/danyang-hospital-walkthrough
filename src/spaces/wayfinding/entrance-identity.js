@@ -1,5 +1,6 @@
 import { inPolygon } from '../../scene/spatial/polygons.js';
 import { stairDoors } from './stair-signs.js';
+import { resuscitationEntrances } from './resuscitation-entrances.js';
 
 const supportKinds = new Set(['plant', 'prep', 'scrub', 'sampling', 'service', 'reception',
   'store', 'office', 'duty', 'treatment', 'locker', 'control', 'wash']);
@@ -8,6 +9,8 @@ const supportKinds = new Set(['plant', 'prep', 'scrub', 'sampling', 'service', '
 // nearest text anchor used by the historic door-leaf design. No CAD is changed.
 export function entranceIdentity(floor, item, edge, nearest, outward) {
   if (item.wardAntePartition || item.wardBathroomAnte) return { room: nearest, outward };
+  const rescue = resuscitationEntrances(floor, edge)[0];
+  if (rescue) return { ...rescue, required: true };
   const stair = floor.stairs.find(stair => stairDoors(stair, floor).includes(item));
   if (stair) {
     const ring = stair.enclosures[Math.max(0, Math.min(floor.id - 1, 2))];

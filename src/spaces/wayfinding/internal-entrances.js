@@ -1,4 +1,5 @@
 import { inPolygon } from '../../scene/spatial/polygons.js';
+import { resuscitationEntrances } from './resuscitation-entrances.js';
 
 const internalKinds = new Set(['clinic', 'dental', 'ecg', 'ct', 'dr', 'ultrasound', 'control',
   'treatment', 'duty', 'office', 'store', 'plant', 'prep', 'scrub', 'wash', 'resus', 'nurse', 'service', 'or', 'dsa']);
@@ -7,6 +8,8 @@ const internalKinds = new Set(['clinic', 'dental', 'ecg', 'ct', 'dr', 'ultrasoun
 // names the destination. Toilets, ward partitions and the two same-use lavage
 // spaces retain their existing, deliberately unsigned internal-door rules.
 export function internalEntrances(floor, item, edge) {
+  const rescue = resuscitationEntrances(floor, edge);
+  if (rescue.length) return rescue;
   if (item.wardAntePartition || item.wardBathroomAnte
     || floor.id === 1 && Math.hypot(edge.x - 33.9195, edge.z - 26.101) < .02) return [];
   const sides = [-1, 1].map(side => {

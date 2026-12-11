@@ -117,6 +117,16 @@ const check = `(async () => {
         if (!visible) issue('public-doorway-approach', eye.toArray());
         else result.doorwayApproaches++;
       }
+      if (floor.id === 1 && shape.at) {
+        const view = [[31.2,25.51,30,25.51], [28.503,17.299,28.5,15.8]]
+          .find(([x,z]) => Math.hypot(shape.at[0]-x,shape.at[1]-z)<.02);
+        if (view) {
+          const eye = new T.Vector3(view[2], floor.y + 1.67, view[3]);
+          if (!collision.clear(eye.x,eye.z,.16) || !samples.filter(([x,y]) => !(x>0&&y<-.01))
+            .every(([x,y]) => ray(eye,point(x,y,.0218),meshes)?.object.name === '门牌印刷'))
+            issue('rescue-doorway-approach', eye.toArray());
+        }
+      }
       // The requested gynecology glass mounting may sit behind the closed
       // privacy curtain. Verify a real sightline after opening, then restore it.
       if (floor.id === 1 && info.title === '妇产科值班室') {
@@ -227,16 +237,20 @@ const check = `(async () => {
      }))result.issues.push({kind:'required-entrance-missing',floor:floor.id,at:[x,z],title});
     const ordinaryPlaques = {
       1: [[4.2585,32.7,-1,'清创室'],[4.2585,32.7,1,'急诊创伤科'],
-        [4.3565,35.509,-1,'急诊创伤科'],[4.3565,35.509,1,'急诊综合科']],
+        [4.3565,35.509,-1,'急诊创伤科'],[4.3565,35.509,1,'急诊综合科'],
+        [31.2,25.51,-1,'洗胃室'],[28.503,17.299,1,'库房'],
+        [27.241,16.06,-1,'抢救大厅'],[27.241,16.06,1,'医护工作区'],
+        [10.791,15.439,-1,'抢救大厅']],
       2: [[4.9405,35.399,-1,'恢复区'],[3.901,33.8115,-1,'谈话间'],
         [5.891,38.574,-1,'护士站'],[5.891,38.574,1,'恢复区']],
+      3: [[27.599,12.7885,1,'治疗室',.8]],
     };
-    for (const [x,z,outward,title] of ordinaryPlaques[floor.id] || []) {
+    for (const [x,z,outward,title,scale = 1] of ordinaryPlaques[floor.id] || []) {
       const plate = plaques.find(o => {
         const p=o.userData.roomWallPlaque;
         return p?.at && Math.hypot(p.at[0]-x,p.at[1]-z)<.02 && p.outward===outward && o.userData.sign.title===title;
       });
-      if (!plate || plate.userData.roomWallPlaque.scale !== 1) result.issues.push({kind:'required-ordinary-plaque',floor:floor.id,at:[x,z],outward,title});
+      if (!plate || plate.userData.roomWallPlaque.scale !== scale) result.issues.push({kind:'required-ordinary-plaque',floor:floor.id,at:[x,z],outward,title});
       if (plate && floor.id === 2 && title === '恢复区' && Math.hypot(x - 4.9405, z - 35.399) < .02
         && !(plate.position.x > 5.69 && plate.position.x < 6.6 && Math.abs(plate.position.z - 35.31) < .01))
         result.issues.push({kind:'recovery-not-on-left-wall',position:plate.position.toArray()});
@@ -252,7 +266,8 @@ const check = `(async () => {
         [1.405,23.5285,'眼科值班室','急诊眼科'],[1.405,28.8715,'急诊耳鼻喉科','耳鼻喉科值班室'],
         [1.405,33.6885,'创伤科值班室','急诊创伤科'],[1.405,21.7845,'胸痛卒中','胸痛卒中科值班室'],
         [1.405,17.8605,'急诊口腔科','口腔科值班室'],[1.405,13.7925,'心电科值班室','心电图室'],
-        [1.405,11.2095,'急诊妇科','妇产科值班室']],
+        [1.405,11.2095,'急诊妇科','妇产科值班室'],
+        [27.241,16.06,'抢救大厅','医护工作区'],[10.791,15.439,'抢救大厅','急诊交通核']],
       2: [[2.4425,24.691,'急诊手术室',null],[1.1475,31.001,null,'急诊手术室'],
         [3.7885,3.3,'处置间','污物暂存'],[-.03,26.3315,null,'急诊手术室'],
         [-.8595,31.001,'洗消','病员准备'],[9.709,40.299,'设备间','控制室'],
@@ -321,14 +336,14 @@ if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   assert.deepEqual(result.issues, [], '双层门牌存在承托、视线或门扇净空问题');
   if (floorFilter) continue;
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
-   assert.equal(result.requests.length, 248, '房间门牌清单覆盖变化');
-   assert.equal(result.plaques, 209, '双层墙牌数量变化');
-   assert.equal(result.headers, 38, '双层窄横牌数量变化');
+  assert.equal(result.requests.length, 250, '房间门牌清单覆盖变化');
+  assert.equal(result.plaques, 214, '双层墙牌数量变化');
+  assert.equal(result.headers, 35, '双层窄横牌数量变化');
   assert.equal(result.fixedGlass, 18, '固定玻璃牌数量变化');
   assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-   assert.equal(result.exceptions.length, 21, '窄墙改横牌及公共导视清单变化');
-   assert.equal(result.internalPairs, 29, '不同功能连通门须覆盖目的地，手术间内侧不挂牌');
+  assert.equal(result.exceptions.length, 18, '窄墙改横牌及公共导视清单变化');
+  assert.equal(result.internalPairs, 31, '不同功能连通门须覆盖目的地，手术间内侧不挂牌');
   assert.equal(result.doorwayApproaches, 1, '恢复区公共入口须从门前可读');
 }
