@@ -127,6 +127,10 @@ function resusEntrance(floor, edge) {
 }
 
 export function doorDesign(floor, item, edge, room) {
+  // 建筑14 WINDOW3700 / M1023: the CAD name is 治疗室, while the
+  // directory calls it 抢救大厅 · 治疗室. Resolve its clinical leaf style.
+  if (floor.id === 1 && item.room === '治疗室')
+    room = floor.districts.find(room => room.sourceLabel === '治疗室') ?? room;
   if (room?.kind === 'shaft') return { kind: 'shaft', body: finish.fireDoorLeaf };
   // Public entrances follow the first-floor narrow-window style. Classify
   // the washroom's inner privacy door explicitly, independently of CAD fire /
