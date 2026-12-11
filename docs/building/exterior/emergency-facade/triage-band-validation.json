@@ -1,0 +1,200 @@
+{
+  "scope": "三层分诊窗带与共用外窗石材收边，桌面及Chrome触屏仿真，完整和按需场景",
+  "results": [
+    {
+      "mobile": false,
+      "full": true,
+      "surrounds": {
+        "floors": 3,
+        "windows": 142,
+        "sillRays": 280,
+        "headRays": 284,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "triage": {
+        "originalWindowRays": 18,
+        "infillRays": 56,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22
+      },
+      "activeSouth": null,
+      "activeTriage": null,
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "full": false,
+      "surrounds": {
+        "floors": 3,
+        "windows": 142,
+        "sillRays": 280,
+        "headRays": 284,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 0,
+        "fixedCollisions": 0,
+        "firstFloorWallRays": 2
+      },
+      "triage": {
+        "originalWindowRays": 18,
+        "infillRays": 56,
+        "wallBackings": 16,
+        "fixedCollisions": 2,
+        "surroundRays": 22
+      },
+      "activeSouth": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "activeTriage": [
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        },
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        },
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": true,
+      "surrounds": {
+        "floors": 3,
+        "windows": 142,
+        "sillRays": 280,
+        "headRays": 284,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "triage": {
+        "originalWindowRays": 18,
+        "infillRays": 56,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22
+      },
+      "activeSouth": null,
+      "activeTriage": null,
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": false,
+      "surrounds": {
+        "floors": 3,
+        "windows": 142,
+        "sillRays": 280,
+        "headRays": 284,
+        "joinedRays": 2
+      },
+      "south": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 0,
+        "fixedCollisions": 0,
+        "firstFloorWallRays": 2
+      },
+      "triage": {
+        "originalWindowRays": 18,
+        "infillRays": 56,
+        "wallBackings": 16,
+        "fixedCollisions": 2,
+        "surroundRays": 22
+      },
+      "activeSouth": {
+        "exteriorGlassRays": 81,
+        "shieldRays": 45,
+        "interiorShieldRays": 15,
+        "fixedCollisions": 27,
+        "firstFloorWallRays": 2
+      },
+      "activeTriage": [
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        },
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        },
+        {
+          "originalWindowRays": 18,
+          "infillRays": 56,
+          "wallBackings": 16,
+          "fixedCollisions": 2,
+          "surroundRays": 22
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": [
+      [
+        42,
+        28.6
+      ],
+      [
+        42,
+        32
+      ],
+      [
+        42,
+        41
+      ],
+      [
+        42,
+        49.5
+      ],
+      [
+        35.8,
+        50.2
+      ]
+    ],
+    "errors": []
+  }
+}

@@ -14,6 +14,9 @@ export function checkWindowSurrounds(h, T, inPolygon, windowProfile) {
       new T.Vector3(-nx, 0, -nz), 0, 1.05).intersectObjects(meshes, false)[0];
     for (const w of floor.windows.filter(w => w.outside)) {
       const { edge, low, high } = windowProfile(floor, w);
+      // The photographed diagonal strip has one full-height surround, with
+      // glass infill instead of a projecting stone ledge on every floor.
+      if (Math.abs(edge.x - 26.27) < .04 && Math.abs(edge.z - 42.43) < .04) continue;
       const n = [-edge.dz, edge.dx];
       const positive = inPolygon(floor.facade, edge.x + n[0] * .65, edge.z + n[1] * .65);
       const negative = inPolygon(floor.facade, edge.x - n[0] * .65, edge.z - n[1] * .65);
@@ -95,6 +98,67 @@ export function checkSouthWindowBand(h, T) {
   return result;
 }
 
+export function checkTriageWindowBand(h, T) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const result = { originalWindowRays: 0, infillRays: 0, wallBackings: 0, fixedCollisions: 0, surroundRays: 0 };
+  h.scene.updateMatrixWorld(true);
+  const meshes = [];
+  for (const world of h.built) world.group.traverseVisible(o => { if (o.isMesh) meshes.push(o); });
+  // Independent CAD aperture observations, including the first-floor offset.
+  const windows = [[25.626, 43.071, 26.9, 41.797], [25.638, 43.058, 26.91, 41.786],
+    [25.638, 43.058, 26.91, 41.786]];
+  const n = Math.SQRT1_2;
+  const cast = (x, y, z, inside = false) => new T.Raycaster(
+    new T.Vector3(x + (inside ? -.5 : .7) * n, y, z + (inside ? -.5 : .7) * n),
+    new T.Vector3((inside ? 1 : -1) * n, 0, (inside ? 1 : -1) * n), 0, 1).intersectObjects(meshes, false);
+  for (const [index, [ax, az, bx, bz]] of windows.entries()) {
+    const world = h.built[index];
+    for (const fraction of [.25, .75]) {
+      const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
+      for (const localY of [1.1, 1.65, 2.35]) {
+        const hits = cast(x, index * 4.5 + localY, z);
+        assert(hits[0]?.object.userData.architecturalGlass?.kind === 'window',
+          'Original triage-side window was covered or replaced: ' + [index + 1, fraction, localY]);
+        result.originalWindowRays++;
+      }
+      if (!world.envelope || world.detailRoot?.visible) {
+        assert(!world.collision.clear(x, z, .02, false), 'Original fixed window lost its collision');
+        result.fixedCollisions++;
+      }
+    }
+  }
+  for (const fraction of [.2, .4, .6, .8]) {
+    const x = 25.638 + 1.272 * fraction, z = 43.058 - 1.272 * fraction;
+    // Cross both slab seams from either side, and the solid infill above/below
+    // each opening. The first outside surface must be glass, not stone/slab.
+    for (const y of [2.65, 3.1, 3.9, 4.495, 4.505, 4.9, 5.25, 7.15, 7.5, 8.3, 8.995, 9.005, 9.4, 9.75]) {
+      const hit = cast(x, y, z)[0];
+      const offset = hit && ((hit.point.x - x) + (hit.point.z - z)) * n;
+      assert(hit?.object.userData.triageSpandrel && Math.abs(offset - .144) < .003,
+        'Three-floor triage glass band is interrupted: ' + [fraction, y, offset]);
+      result.infillRays++;
+    }
+    for (const y of [3.2, 4.9, 7.7, 9.4]) {
+      const hit = cast(x, y, z, true)[0];
+      assert(hit && !hit.object.material.transparent && !hit.object.userData.triageSpandrel
+        && ((hit.point.x - x) + (hit.point.z - z)) * n < -.1,
+      'Exterior infill must retain the original solid interior wall: ' + [fraction, y]);
+      result.wallBackings++;
+    }
+    for (const y of [.815, 11.585]) {
+      assert(cast(x, y, z)[0]?.object.material.name === '外立面大理石', 'Continuous strip lost its end moulding');
+      result.surroundRays++;
+    }
+  }
+  for (const side of [-1, 1]) for (const y of [1.7, 4.495, 4.505, 6.2, 8.995, 9.005, 10.7]) {
+    const shift = side * (1.79888 / 2 + .05);
+    const hit = cast(26.274 + n * shift, y, 42.422 - n * shift)[0];
+    assert(hit?.object.material.name === '外立面大理石', 'Vertical stone surround has a gap: ' + [side, y]);
+    result.surroundRays++;
+  }
+  return result;
+}
+
 async function main() {
   const results = [], origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
   for (const mobile of [false, true]) {
@@ -107,7 +171,7 @@ async function main() {
           const {inPolygon}=await import('/src/scene/spatial/polygons.js');
           const {windowProfile}=await import('/src/building/openings/window-assemblies.js');
           return {surrounds:(${checkWindowSurrounds.toString()})(h,T,inPolygon,windowProfile),
-            south:(${checkSouthWindowBand.toString()})(h,T)};
+            south:(${checkSouthWindowBand.toString()})(h,T), triage:(${checkTriageWindowBand.toString()})(h,T)};
         })()`);
         await browser.evaluate(`window.__hospital.go(1,42,51.7,12,42,-.35,.36)`);
         await browser.evaluate('window.__hospital.player.moveTo(27,53,-.35,12,42,.36)');
@@ -116,14 +180,27 @@ async function main() {
         await browser.evaluate('window.__hospital.player.moveTo(13,58,-.35,13,40,.4)');
         await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
         const southScreenshot = await browser.capture(`emergency-south-${mobile ? 'touch' : 'desktop'}-${full ? 'full' : 'streamed'}`);
+        await browser.evaluate('window.__hospital.player.moveTo(37,53,0,26.27,42.43,.36)');
+        await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+        const triageScreenshot = await browser.capture(`triage-band-${mobile ? 'touch' : 'desktop'}-${full ? 'full' : 'streamed'}`);
         const activeSouth = full ? null : await browser.evaluate(`(async()=>{
           const h=window.__hospital,T=await import('/node_modules/three/build/three.module.js');
           const view=h.built[1].floor.views.find(v=>v.name==='DSA');
           if(!view||!await h.go(2,view.x,view.z,view.lookX,view.lookZ))throw new Error('DSA floor could not load');
           return (${checkSouthWindowBand.toString()})(h,T);
         })()`);
+        const activeTriage = full ? null : await browser.evaluate(`(async()=>{
+          const h=window.__hospital,T=await import('/node_modules/three/build/three.module.js');
+          const result=[];
+          for(const id of [2,3,1]){
+            const view=h.built[id-1].floor.views[0];
+            if(!await h.go(id,view.x,view.z,view.lookX,view.lookZ))throw new Error('Triage band floor could not load');
+            result.push((${checkTriageWindowBand.toString()})(h,T));
+          }
+          return result;
+        })()`);
         assert.deepEqual(browser.errors, []);
-        results.push({ mobile, full, ...result, activeSouth, screenshot, southScreenshot, errors: browser.errors });
+        results.push({ mobile, full, ...result, activeSouth, activeTriage, screenshot, southScreenshot, triageScreenshot, errors: browser.errors });
       }
     } finally { await browser.close(); }
   }
