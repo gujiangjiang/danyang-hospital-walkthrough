@@ -28,7 +28,16 @@ function subtitle(group) {
   mesh.userData.textLayout = { text, pixelWidth, pixelHeight, width, height };
 }
 
-export function triageBackdrop(height) {
+function identity(group) {
+  onObject(group, hospitalLogo({ depth: .025 }), 0, 2.46, .062).scale.setScalar(.82);
+  const { letters } = exteriorLetters(group, '丹阳市人民医院', .255);
+  letters.material = new THREE.MeshStandardMaterial({ color: 0x235b4f, roughness: .48, metalness: .14 });
+  letters.position.set(0, 2.05, .087);
+  letters.userData.keepSeparate = true;
+  subtitle(group);
+}
+
+export function triageBackdrop(height, window) {
   const group = new THREE.Group();
   group.name = '预检分诊 · 磨砂玻璃背景墙';
   // This interior screen sits in front of the original CAD window and thin sill.
@@ -46,11 +55,16 @@ export function triageBackdrop(height) {
   const light = new THREE.MeshBasicMaterial({ color: 0xe4f0e8, toneMapped: false });
   for (const x of [-width / 2 + .025, width / 2 - .025])
     block(group, light, x, SKIRTING_HEIGHT + h / 2, .038, .006, h - .04, .005);
-  onObject(group, hospitalLogo({ depth: .025 }), 0, 2.46, .062).scale.setScalar(.82);
-  const { letters } = exteriorLetters(group, '丹阳市人民医院', .255);
-  letters.material = new THREE.MeshStandardMaterial({ color: 0x235b4f, roughness: .48, metalness: .14 });
-  letters.position.set(0, 2.05, .087);
-  letters.userData.keepSeparate = true;
-  subtitle(group);
+  identity(group);
+  const rear = new THREE.Group();
+  rear.name = '预检分诊 · 磨砂背景窗外标识';
+  const { x, z, yaw } = TRIAGE_BACKDROP;
+  const dx = (window.a[0] + window.b[0]) / 2 - x, dz = (window.a[1] + window.b[1]) / 2 - z;
+  // Centre on the actual CAD opening, lift 40 mm clear of the curtain frame,
+  // and reflect the front mounting depths about the glass centre at z=.012.
+  rear.position.set(dx * Math.cos(yaw) - dz * Math.sin(yaw), .04, .024);
+  rear.rotation.y = Math.PI;
+  identity(rear);
+  group.add(rear);
   return group;
 }

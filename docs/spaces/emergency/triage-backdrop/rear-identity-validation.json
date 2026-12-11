@@ -1,0 +1,283 @@
+{
+  "scope": "分诊磨砂玻璃背面同款标识；近景、斜侧、街边观察及触屏离开返回",
+  "results": [
+    {
+      "mobile": false,
+      "scene": "完整场景",
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.12937500000000002,
+        "screenRays": 15,
+        "wallRays": 9,
+        "rear": {
+          "nameWidth": 1.6756330728530884,
+          "windowWidth": 1.801708078463322,
+          "sideGap": 0.06303750280511677,
+          "shiftY": 0.04,
+          "signRays": 2
+        },
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "visibility": [
+        {
+          "view": "close",
+          "eye": [
+            28.75,
+            1.67,
+            44.92
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 0
+            },
+            "subtitle": {
+              "total": 215,
+              "blocked": 0
+            }
+          }
+        },
+        {
+          "view": "angle",
+          "eye": [
+            30.2,
+            1.67,
+            44.45
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 13
+            },
+            "subtitle": {
+              "total": 215,
+              "blocked": 0
+            }
+          }
+        },
+        {
+          "view": "street",
+          "eye": [
+            31.2,
+            1.67,
+            47.35
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 0
+            },
+            "subtitle": {
+              "total": 215,
+              "blocked": 0
+            }
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "scene": "按需加载",
+      "backdrop": {
+        "glassRays": 16,
+        "collisionSamples": 3,
+        "signRays": 2,
+        "glyphHeight": 0.1306818181818182,
+        "screenRays": 15,
+        "wallRays": 9,
+        "rear": {
+          "nameWidth": 1.6756330728530884,
+          "windowWidth": 1.801708078463322,
+          "sideGap": 0.06303750280511677,
+          "shiftY": 0.04,
+          "signRays": 2
+        },
+        "leftGap": 0.07419829623862029,
+        "rightGap": 0.07454408984612115,
+        "cabinetGap": 0.27039003559393704,
+        "ceilingGap": 0.2703900355939375,
+        "rearClearance": 0.028877405911138965,
+        "frontProjection": 0.2011225940888579,
+        "tiltDegrees": 10.000000000000002
+      },
+      "visibility": [
+        {
+          "view": "close",
+          "eye": [
+            28.75,
+            1.67,
+            44.92
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 0
+            },
+            "subtitle": {
+              "total": 43,
+              "blocked": 0
+            }
+          }
+        },
+        {
+          "view": "angle",
+          "eye": [
+            30.2,
+            1.67,
+            44.45
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 13
+            },
+            "subtitle": {
+              "total": 43,
+              "blocked": 0
+            }
+          }
+        },
+        {
+          "view": "street",
+          "eye": [
+            31.2,
+            1.67,
+            47.35
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 0
+            },
+            "subtitle": {
+              "total": 43,
+              "blocked": 0
+            }
+          }
+        }
+      ],
+      "revisit": {
+        "unloaded": true,
+        "reconstructed": true,
+        "backdrop": {
+          "glassRays": 16,
+          "collisionSamples": 3,
+          "signRays": 2,
+          "glyphHeight": 0.1306818181818182,
+          "screenRays": 15,
+          "wallRays": 9,
+          "rear": {
+            "nameWidth": 1.6756330728530884,
+            "windowWidth": 1.801708078463322,
+            "sideGap": 0.06303750280511677,
+            "shiftY": 0.04,
+            "signRays": 2
+          },
+          "leftGap": 0.07419829623862029,
+          "rightGap": 0.07454408984612115,
+          "cabinetGap": 0.27039003559393704,
+          "ceilingGap": 0.2703900355939375,
+          "rearClearance": 0.028877405911138965,
+          "frontProjection": 0.2011225940888579,
+          "tiltDegrees": 10.000000000000002
+        },
+        "visibility": {
+          "eye": [
+            28.75,
+            1.67,
+            44.92
+          ],
+          "counts": {
+            "logo": {
+              "total": 193,
+              "blocked": 0
+            },
+            "name": {
+              "total": 564,
+              "blocked": 0
+            },
+            "subtitle": {
+              "total": 43,
+              "blocked": 0
+            }
+          }
+        }
+      },
+      "errors": []
+    }
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": {
+      "anchor": "探视门厅",
+      "floor": 1,
+      "start": [
+        43.7,
+        27.6
+      ],
+      "points": [
+        [
+          42,
+          48.5
+        ],
+        [
+          31.2,
+          49
+        ]
+      ],
+      "end": [
+        31.2,
+        49
+      ],
+      "heights": [
+        0,
+        -0.35,
+        -0.35
+      ]
+    },
+    "pose": {
+      "x": 31.21571249045775,
+      "z": 48.99915955386895,
+      "yaw": -5.636878341889342
+    },
+    "errors": []
+  },
+  "limitations": [
+    "斜侧观察时院名最右端有轻微窗边遮挡；表面采样比例不代表画面遮挡面积。",
+    "固定观察点遮挡采样使用1.67米视高；离线步行观察点位于更远且降低350毫米的室外场地。"
+  ]
+}

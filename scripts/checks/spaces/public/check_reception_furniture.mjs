@@ -4,6 +4,7 @@ import { MAT } from '../../../../src/render/materials/palette.js';
 import { ceilingFittings, ceilingZoneAt } from '../../../../src/building/ceilings/layout.js';
 import { rectangle } from '../../../../src/scene/spatial/polygons.js';
 import { footprintsOverlap } from '../../../../src/scene/spatial/opening-clearance.js';
+import { isTriageCurtainWindow } from '../../../../src/data/triage-curtain-wall.js';
 
 export function checkReceptionFurniture(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -219,6 +220,44 @@ export function checkTriageBackdrop(h, THREE) {
       '院名与副标题不能被背景玻璃遮住');
     signRays++;
   }
+  const rear = backdrop.getObjectByName('预检分诊 · 磨砂背景窗外标识');
+  const window = world.floor.windows.find(window => isTriageCurtainWindow(world.floor, window));
+  assert(rear && window, '磨砂背景须保留朝窗外的同款标识及原有窗洞');
+  const openingCentre = backdrop.worldToLocal(vec((window.a[0] + window.b[0]) / 2, 0,
+    (window.a[1] + window.b[1]) / 2));
+  const windowWidth = Math.hypot(window.b[0] - window.a[0], window.b[1] - window.a[1]);
+  const rearName = rear.getObjectByName('丹阳市人民医院');
+  const rearSubtitle = rear.getObjectByName('急诊部 · 等比例副标题');
+  for (const front of [hospitalName, subtitle, backdrop.getObjectByName('丹阳市人民医院院徽')]) {
+    const back = rear.getObjectByName(front.name);
+    assert(back && back.position.distanceTo(front.position) < .001 && back.scale.distanceTo(front.scale) < .001,
+      '两面标识须保留相同的尺寸与相对间距');
+  }
+  assert(Math.abs(rear.position.x - openingCentre.x) < .001 && Math.abs(rear.position.y - .04) < .001,
+    '窗外标识须按原窗洞居中，整体上移4厘米避开横框');
+  assert(rearName.getWorldDirection(vec()).dot(hospitalName.getWorldDirection(vec())) < -.999,
+    '背面文字须朝窗外正向显示');
+  const rearBounds = new THREE.Box3().setFromObject(rearName);
+  const rearHeight = rearBounds.max.y - rearBounds.min.y;
+  rearName.geometry.computeBoundingBox();
+  const nameWidth = rearName.geometry.boundingBox.max.x - rearName.geometry.boundingBox.min.x;
+  const sideGap = (windowWidth - nameWidth) / 2;
+  assert(sideGap > .05 && Math.abs(rearHeight - (nameBounds.max.y - nameBounds.min.y)) < .001
+    && rearName.material.color.equals(hospitalName.material.color)
+    && rearSubtitle.userData.textLayout.text === '急诊部'
+    && Math.abs(rearSubtitle.scale.x - subtitle.scale.x) < .001,
+  '窗外院名须沿用正面字高和颜色，完整落在原窗洞内，两侧各留至少5厘米');
+  let rearSignRays = 0;
+  for (const object of [rearName, rearSubtitle]) {
+    const local = object.position;
+    assert([-.04, 0, .04].some(dx => {
+      const hits = cast(rear, local.x + dx, local.y, .28);
+      const index = hits.findIndex(hit => hit.object === object);
+      return index >= 0 && !hits.slice(0, index).some(hit => !hit.object.material.transparent
+        || hit.object.userData.triageBackdropGlass);
+    }), '窗外标识须位于磨砂玻璃外侧，不能被玻璃或自身构件挡住');
+    rearSignRays++;
+  }
   let cabinet;
   scene.traverse(o => { if (o.userData.fireSafety?.id === 'F1-H10') cabinet = o; });
   assert(cabinet, '叫号屏下方原消防柜须保留');
@@ -264,6 +303,7 @@ export function checkTriageBackdrop(h, THREE) {
     wallRays++;
   }
   return { glassRays, collisionSamples, signRays, glyphHeight, screenRays, wallRays,
+    rear: { nameWidth, windowWidth, sideGap, shiftY: rear.position.y, signRays: rearSignRays },
     leftGap, rightGap, cabinetGap, ceilingGap, rearClearance, frontProjection,
     tiltDegrees: THREE.MathUtils.radToDeg(Math.asin(-normal.y)) };
 }

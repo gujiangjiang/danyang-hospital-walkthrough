@@ -11,7 +11,7 @@ import { triageBackdrop } from '../../models/fixtures/triage-backdrop.js';
 import { TURN } from '../../scene/spatial/headings.js';
 import { posterBank } from '../wayfinding/poster-bank.js';
 import { rectangle } from '../../scene/spatial/polygons.js';
-import { TRIAGE_BACKDROP } from '../../data/triage-curtain-wall.js';
+import { TRIAGE_BACKDROP, isTriageCurtainWindow } from '../../data/triage-curtain-wall.js';
 
 export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   const { signs } = rig;
@@ -19,7 +19,7 @@ export function furnishEmergencyArrival(rig, floor, { fixed, banner }) {
   fixed(() => triageCounter(floor), 24.41, 41.18, triageYaw, [4.14, .85]);
   rig.defer('分诊背景墙', [23.4, 40.1, 27.4, 44.1], r => {
     const { x, z, yaw, width, depth } = TRIAGE_BACKDROP;
-    const backdrop = triageBackdrop(floor.ceiling);
+    const backdrop = triageBackdrop(floor.ceiling, floor.windows.find(window => isTriageCurtainWindow(floor, window)));
     r.place(backdrop, x, z, yaw, null, false);
     const footprint = [rectangle(x, z, width, depth, yaw)];
     r.reserve(footprint[0], backdrop.name);
