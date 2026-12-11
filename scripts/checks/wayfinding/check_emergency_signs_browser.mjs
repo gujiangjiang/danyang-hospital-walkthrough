@@ -64,6 +64,14 @@ try {
       check(exits.length === expectedExits.length && exitIds.size === exits.length,
         '安全出口门头牌缺失或重复：' + floor);
       check(expectedExits.every(item => exitIds.has(item.id)), '未安装每个CAD及补充出口牌：' + floor);
+      if (floor === 1) {
+        const north = exits.find(board => board.userData.emergencyExitSign.exitId === 'F1-RESUS-N');
+        check(north && Math.hypot(north.position.x - 22.0895, north.position.z - 9.9) < .3
+          && north.getWorldDirection(new THREE.Vector3()).z > .99,
+          '抢救大厅北门出口牌须位于建筑14 FMZ1823、朝向抢救大厅的CT／DR通道入口');
+        check(!exits.some(board => Math.hypot(board.position.x - 27.241, board.position.z - 16.06) < .55),
+          '医护工作区入口误挂抢救大厅北门出口牌');
+      }
       check(routes.length === routeIds.size, '路线牌ID重复：' + floor);
       check(skippedIds.size === 0 && source.routeArrows.length === routeIds.size
         && source.routeArrows.every(item => routeIds.has(item.id)),
