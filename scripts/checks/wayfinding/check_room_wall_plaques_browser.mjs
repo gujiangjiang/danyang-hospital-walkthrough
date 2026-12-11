@@ -59,6 +59,15 @@ const check = `(async () => {
             && Math.abs((other.x-edge.x)*-edge.dz+(other.z-edge.z)*edge.dx)<.30
             && Math.sqrt(distanceToSegmentSq(center.x,center.z,d.a,d.b))+.015<own;
         })) issue('closer-to-other-door',own);
+        if (!horizontal) {
+          const nx = -edge.dz * shape.outward, nz = edge.dx * shape.outward;
+          const approachCell = floor.rooms.find(poly => inPolygon(poly,
+            edge.x + nx * ((door.depth || .18) / 2 + .30), edge.z + nz * ((door.depth || .18) / 2 + .30)));
+          for (const across of [-.4, 0, .4]) {
+            const front = point(info.width * across, 0, .20);
+            if (approachCell && !inPolygon(approachCell, front.x, front.z)) issue('different-approach-room',front.toArray());
+          }
+        }
       }
       for (const [layer, x, bottom, z] of [['back', 0, -info.height / 2, .006], ['front', -info.width * .34, -info.height * (horizontal ? .36 : .4125), .018]]) {
         const hit = ray(point(x, bottom - .012, z), point(x, bottom + .003, z));
@@ -242,8 +251,8 @@ const check = `(async () => {
         [27.241,16.06,-1,'抢救大厅'],[27.241,16.06,1,'医护工作区'],
         [10.791,15.439,-1,'抢救大厅'],[22.0895,9.9,1,'抢救大厅']],
       2: [[4.9405,35.399,-1,'恢复区'],[3.901,33.8115,-1,'谈话间'],
-        [5.891,38.574,-1,'护士站'],[5.891,38.574,1,'恢复区']],
-      3: [[27.599,12.7885,1,'治疗室',.8]],
+        [5.891,38.574,-1,'护士站'],[5.891,38.574,1,'恢复区'],[61.798,6.899,1,'检验科办公室']],
+      3: [[27.599,12.7885,1,'治疗室',.8],[57.0695,3.302,1,'开水间',.8]],
     };
     for (const [x,z,outward,title,scale = 1] of ordinaryPlaques[floor.id] || []) {
       const plate = plaques.find(o => {
@@ -257,6 +266,19 @@ const check = `(async () => {
       if (plate && floor.id === 2 && title === '谈话间'
         && Math.hypot(plate.position.x - 3.99, plate.position.z - 34.541) > .001)
         result.issues.push({kind:'consultation-plaque-displaced',position:plate.position.toArray()});
+      if (plate && floor.id === 3 && title === '开水间') {
+        const width = plate.userData.sign.width;
+        const eye = new T.Vector3(56.93,floor.y+1.67,4.52);
+        if (plate.position.x-width/2 <= 55.958+.648/2+.005
+          || plate.position.x+width/2 >= 56.570-.037/2-.005
+          || Math.abs(plate.position.z-3.391)>.001)
+          result.issues.push({kind:'hot-water-plaque-not-between-hydrant-and-door',position:plate.position.toArray()});
+        if (!collision.clear(eye.x,eye.z,.16) || ![-.34,0,.34].every(x=>[-.27,0,.27].filter(y=>!(x>0&&y<-.01)).every(y=>{
+          const target=plate.localToWorld(new T.Vector3(width*x,plate.userData.sign.height*y,.0218));
+          const vector=target.clone().sub(eye);
+          return new T.Raycaster(eye,vector.clone().normalize(),0,vector.length()+.001).intersectObjects(meshes,false)[0]?.object.name==='门牌印刷';
+        }))) result.issues.push({kind:'hot-water-doorway-approach',eye:eye.toArray()});
+      }
     }
     // Independently reviewed CAD thresholds: [-normal approach title,
     // +normal approach title]. Each face names the destination across it.
@@ -341,13 +363,13 @@ if (!process.env.PLAQUE_DIAGNOSTIC) for (const result of results) {
   if (floorFilter) continue;
   assert.equal(result.triangles.length, 14, '诊室及医技三角牌覆盖变化');
   assert.equal(result.requests.length, 251, '房间门牌清单覆盖变化');
-  assert.equal(result.plaques, 215, '双层墙牌数量变化');
-  assert.equal(result.headers, 35, '双层窄横牌数量变化');
+  assert.equal(result.plaques, 213, '双层墙牌数量变化');
+  assert.equal(result.headers, 37, '双层窄横牌数量变化');
   assert.equal(result.fixedGlass, 18, '固定玻璃牌数量变化');
   assert.equal(result.coverage.length, 310, '逐门检查未覆盖全部CAD门洞');
   assert.equal(result.wardHeaders, 18, '病房窄横牌数量变化');
   assert.equal(result.serviceWindows, 2, '收费或取药窗口新横牌缺失');
-  assert.equal(result.exceptions.length, 18, '窄墙改横牌及公共导视清单变化');
+  assert.equal(result.exceptions.length, 20, '窄墙改横牌及公共导视清单变化');
   assert.equal(result.internalPairs, 32, '不同功能连通门须覆盖目的地，手术间内侧不挂牌');
   assert.equal(result.doorwayApproaches, 1, '恢复区公共入口须从门前可读');
 }

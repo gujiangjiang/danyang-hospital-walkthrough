@@ -49,6 +49,9 @@ export function roomPlaqueMounts(group, floor) {
     if (reviewed?.header) { record.reason = reviewed.reason; return null; }
     const nx = -edge.dz * outward, nz = edge.dx * outward;
     const yaw = edge.yaw + (outward < 0 ? Math.PI : 0);
+    const approachCell = floor.rooms.find(poly => inPolygon(poly,
+      edge.x + nx * ((edge.depth || .18) / 2 + .30),
+      edge.z + nz * ((edge.depth || .18) / 2 + .30)));
     const y = ROOM_WALL_PLAQUE.center;
     const scale = wallMount?.scale ?? 1;
     const candidates = wallMount ? [{ ...wallMount, y, width: ROOM_WALL_PLAQUE.width * scale, scale, score: 0 }] : [];
@@ -121,7 +124,12 @@ export function roomPlaqueMounts(group, floor) {
         }
       }
     }
-    const p = candidates.sort((a, b) => a.score - b.score)[0];
+    // A usable face in the next room is still the wrong entrance. Require
+    // the whole plaque's front to share the actual doorway's approach cell.
+    const p = candidates.filter(p => !approachCell || [-.4, 0, .4].every(t =>
+      inPolygon(approachCell, p.x + Math.cos(p.yaw) * p.width * t + Math.sin(p.yaw) * .20,
+        p.z - Math.sin(p.yaw) * p.width * t + Math.cos(p.yaw) * .20)))
+      .sort((a, b) => a.score - b.score)[0];
     if (!p) {
       record.reason = reviewed?.reason || '门旁实墙、相邻设施或横拉门停靠区无法容纳最小 24 × 38.4 厘米牌体';
       return null;
