@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MAT } from '../../../../render/materials/palette.js';
-import { cylinder, link, rounded, tube } from '../../../../render/geometry/component-primitives.js';
+import { link, rounded, tube } from '../../../../render/geometry/component-primitives.js';
 import { component, finishEquipment } from '../../../../render/geometry/finish-model.js';
 import { signMaterial } from '../../../../render/screens/label-texture.js';
 import { computer } from '../../office/computer.js';
@@ -60,9 +60,12 @@ export function mobileWorkstation() {
   host.rotation.z = Math.PI / 2;
   host.position.set((.156 + .015) / .88, (.562 - 1.095) / .88, .005 / .88);
   g.add(pc);
-  rounded(g, MAT.aluminium, .128, .551, -.115, .080, .205, .178, .010);
-  rounded(g, MAT.plasticGrey, .155, .461, -.115, .088, .018, .182, .005);
-  rounded(g, MAT.rubber, .154, .645, -.115, .057, .014, .179, .004);
+  // An open L bracket exposes the separate PC's case, vents, ports and LED.
+  // Keep the upright behind its inner face and support its actual bottom.
+  link(g, [.045, .530, -.115], [.109, .530, -.115], .026, .032, MAT.aluminium);
+  rounded(g, MAT.aluminium, .109, .551, -.115, .014, .205, .178, .004);
+  rounded(g, MAT.plasticGrey, .141, .478, -.115, .072, .018, .182, .005);
+  rounded(g, MAT.rubber, .141, .645, -.115, .072, .014, .179, .004);
   tube(g, [[-.015, 1.24, -.148], [-.015, 1.14, -.196], [0, 1.05, -.194], [0, .86, -.184]], .004, MAT.rubber);
   tube(g, [[.154, .573, -.189], [.085, .564, -.205], [0, .59, -.190], [0, .83, -.183]], .004, MAT.rubber);
   const label = new THREE.Mesh(new THREE.PlaneGeometry(.185, .047), signMaterial('移动查房', '', {

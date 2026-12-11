@@ -10,6 +10,8 @@
 
 模型分别位于 `src/models/equipment/medical/carts/mobile-workstation.js` 和 `treatment-cart.js`，脚轮由同目录 `cart-caster.js` 共用。
 
+查房车独立主机使用开放L形侧托架承托，内侧竖板和上下夹口均避开主机正面；壳体、散热槽、接口和电源指示可见。几何专项可加 `CART_CHECK=geometry`，仅核对四车外廓、通道与主机视线，避免重复加载和离线专项。
+
 ## 四处分散停放
 
 布局入口为 `src/spaces/ward/corridor-carts.js`。建筑16的北侧走廊实墙面为 z=5.792／8.010，病房主走廊为 z=14.49／16.71；停放方向使操作面朝通道，设备与墙面扶手留隙。
@@ -27,4 +29,4 @@
 
 运行 `node scripts/checks/spaces/ward/check_corridor_carts_browser.mjs`，检查四车数量与类型、四处分散距离、门洞与门扇避让、碰撞外廓、相邻通道、脚轮落地、电脑外设、跨层卸载与返回重建，并直接打开断网的 `dist/index.html` 访问两处地图观察点。近景覆盖四辆车和两处离线观察点；只核对本次受影响的设备与病区走廊。
 
-本次四车检查、四处卸载／重建以及两处断网观察点均通过；结果见[验收数据](corridor-carts/checks.json)，离线近景见[移动查房车](corridor-carts/workstation.jpg)和[护士治疗车](corridor-carts/treatment.jpg)。
+本次四车检查、四处卸载／重建以及两处断网观察点均通过。主机托架细化后，两辆查房车的主机正面射线可见性、四车几何与通道复核均通过，并重新直接打开离线文件确认查房车的新近景；结果见[验收数据](corridor-carts/checks.json)，离线近景见[移动查房车](corridor-carts/workstation.jpg)和[护士治疗车](corridor-carts/treatment.jpg)。

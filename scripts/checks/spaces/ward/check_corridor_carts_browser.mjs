@@ -5,12 +5,13 @@ import { browserSession } from '../../shared/browser-session.mjs';
 import { installReviewMapProbe } from '../../shared/review-viewpoints.mjs';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:5196/';
+const geometryOnly = process.env.CART_CHECK === 'geometry';
 const browser = await browserSession();
 const poses = [
-  ['north-workstation', [3, 13.30, 6.65, 11.70, 7.43, 9, -.42]],
+  ['north-workstation', [3, 10.10, 6.65, 11.70, 7.43, 9, -.42]],
   ['north-treatment', [3, 31.85, 6.45, 30.35, 7.43, 9, -.50]],
   ['main-treatment', [3, 31.50, 16.00, 29.90, 15.04, 9, -.50]],
-  ['main-workstation', [3, 50.45, 15.12, 48.90, 16.13, 9, -.42]],
+  ['main-workstation', [3, 47.30, 15.12, 48.90, 16.13, 9, -.42]],
 ];
 const report = { images: [] };
 try {
@@ -47,18 +48,26 @@ try {
         if(o.userData.computerPeripheral)roles.push(o.userData.computerPeripheral)});
       check(casters===4&&brakes===2,id+'脚轮或刹车不完整');
       check(Math.abs(box.min.y-9)<.002,id+'脚轮没有落地');
-      if(type==='workstation')for(const role of ['host','keyboard','mouse','mousepad'])check(roles.includes(role),id+'缺少'+role);
-      return {id,type,casters,brakes,aisleClear:true,doorsClear:true,bounds:[box.min.toArray(),box.max.toArray()]};
+      if(type==='workstation'){
+        for(const role of ['host','keyboard','mouse','mousepad'])check(roles.includes(role),id+'缺少'+role);
+        const from=cart.localToWorld(new THREE.Vector3(.135,.56,.80));
+        const direction=new THREE.Vector3(0,0,-1).applyQuaternion(cart.getWorldQuaternion(new THREE.Quaternion()));
+        const hit=new THREE.Raycaster(from,direction).intersectObject(cart,true)[0];
+        check(hit?.object.parent.userData.computerPeripheral==='host',id+'主机被固定件遮挡');
+      }
+      return {id,type,casters,brakes,aisleClear:true,doorsClear:true,...(type==='workstation'?{hostVisible:true}:{}),bounds:[box.min.toArray(),box.max.toArray()]};
     });
   })()`);
   for (const [name, pose] of poses) {
+    if (geometryOnly && !name.endsWith('workstation')) continue;
     await browser.evaluate(`window.__hospital.go(...${JSON.stringify(pose)})`);
     report.images.push(await browser.capture(`corridor-cart-${name}`));
   }
-  await browser.navigate(origin);
-  report.streaming = [];
-  for (const [id, pose] of poses) {
-    report.streaming.push(await browser.evaluate(`(async()=>{
+  if (!geometryOnly) {
+    await browser.navigate(origin);
+    report.streaming = [];
+    for (const [id, pose] of poses) {
+      report.streaming.push(await browser.evaluate(`(async()=>{
       const h=window.__hospital;await h.go(...${JSON.stringify(pose)});
       const find=()=>{let cart;h.built[2].group.traverseVisible(o=>{if(o.userData.wardCart?.id===${JSON.stringify(id)})cart=o});return cart};
       const before=find();if(!before)throw Error('按需加载缺车：'+${JSON.stringify(id)});
@@ -68,30 +77,31 @@ try {
       if(!after||after.uuid===before.uuid)throw Error('返回后走廊设备未重建');
       if(h.stream.failures.size)throw Error('走廊设备加载失败');
       return {id:${JSON.stringify(id)},unloaded:true,rebuilt:true};
-    })()`));
-  }
-  const views = await browser.evaluate('window.__hospital.built[2].floor.views');
-  await browser.command('Network.enable');
-  await browser.command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-  await browser.navigate(new URL('../../../../dist/index.html', import.meta.url).href);
-  await browser.evaluate(`(${installReviewMapProbe})([-3.1,-2.75,70.4,49.9]);document.getElementById('enter').click()`);
-  report.offline = [];
-  for (const name of ['病区移动查房车', '病区护士治疗车']) {
-    const view = views.find(v => v.name === name);
-    assert(view);
-    report.offline.push(await browser.evaluate(`(async()=>{
+      })()`));
+    }
+    const views = await browser.evaluate('window.__hospital.built[2].floor.views');
+    await browser.command('Network.enable');
+    await browser.command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await browser.navigate(new URL('../../../../dist/index.html', import.meta.url).href);
+    await browser.evaluate(`(${installReviewMapProbe})([-3.1,-2.75,70.4,49.9]);document.getElementById('enter').click()`);
+    report.offline = [];
+    for (const name of ['病区移动查房车', '病区护士治疗车']) {
+      const view = views.find(v => v.name === name);
+      assert(view);
+      report.offline.push(await browser.evaluate(`(async()=>{
       document.getElementById('openGuide').click();document.querySelectorAll('#guideTabs button')[2].click();
       const button=[...document.querySelectorAll('#viewList button')].find(b=>b.querySelector('strong')?.textContent===${JSON.stringify(name)});
       if(!button)throw Error('离线地图缺少走廊设备观察点');button.closest('details').open=true;button.click();
       return new Promise((resolve,reject)=>{const end=performance.now()+30000;function tick(){const p=window.__auditMapPose;
         if(p&&Math.hypot(p.x-${view.x},p.z-${view.z})<.02&&!document.querySelector('[aria-busy="true"]')&&!document.getElementById('guide').open)return resolve({name:${JSON.stringify(name)},pose:p});
         if(performance.now()>end)return reject(Error('离线设备观察点未就绪'));requestAnimationFrame(tick)}tick()});
-    })()`));
-    report.images.push(await browser.capture(`corridor-cart-offline-${name === '病区移动查房车' ? 'workstation' : 'treatment'}`));
+      })()`));
+      report.images.push(await browser.capture(`corridor-cart-offline-${name === '病区移动查房车' ? 'workstation' : 'treatment'}`));
+    }
+    assert.equal(await browser.evaluate('navigator.onLine'), false);
   }
-  assert.equal(await browser.evaluate('navigator.onLine'), false);
   assert.deepEqual(browser.errors, []);
-  const file = path.join(browser.output, 'corridor-carts.json');
+  const file = path.join(browser.output, geometryOnly ? 'corridor-carts-geometry.json' : 'corridor-carts.json');
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify({ file, carts: report.full.length, streaming: report.streaming.length, offline: report.offline.length, images: report.images }, null, 2));
+  console.log(JSON.stringify({ file, carts: report.full.length, streaming: report.streaming?.length || 0, offline: report.offline?.length || 0, images: report.images }, null, 2));
 } finally { await browser.close(); }
