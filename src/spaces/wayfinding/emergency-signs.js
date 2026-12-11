@@ -1,12 +1,13 @@
 import fireSafety from '../../data/generated/fire-safety-data.json';
 import { span } from '../../scene/spatial/polygons.js';
+import { resuscitationExitHeaders } from './emergency-exit-layouts.js';
 
 export function emergencyWayfinding(signs, floor, group) {
   const source = fireSafety.floors.find(item => item.id === floor.id);
   if (!source) throw new RangeError(`缺少${floor.id}F消防疏散数据`);
 
   const result = { exits: [], routeSigns: [], skippedRouteArrows: [] };
-  for (const exit of source.exits) {
+  for (const exit of [...source.exits, ...resuscitationExitHeaders(floor)]) {
     const edge = span(exit.a, exit.b);
     edge.depth = exit.depth;
     const normal = [-edge.dz, edge.dx];

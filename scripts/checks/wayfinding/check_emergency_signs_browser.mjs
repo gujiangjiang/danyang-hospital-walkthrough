@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { browserSession } from '../shared/browser-session.mjs';
 
+const floorFilter = Number(process.env.EMERGENCY_FLOOR || 0);
 const browser = await browserSession({ mobile: process.env.TEST_MOBILE === '1' });
 try {
   await browser.navigate(new URL('?scene=full', process.env.TEST_URL || 'http://127.0.0.1:5196/').href);
@@ -11,6 +12,7 @@ try {
     const { polygonEdges, rectangle, span } = await import('/src/scene/spatial/polygons.js');
     const { blocksOpening, openingClearances, footprintsOverlap } = await import('/src/scene/spatial/opening-clearance.js');
     const { emergencyExitSign } = await import('/src/models/signage/emergency-exit-sign.js');
+    const { resuscitationExitHeaders } = await import('/src/spaces/wayfinding/emergency-exit-layouts.js');
     const { fireCabinet, FIRE_CABINET } = await import('/src/models/fixtures/fire-cabinet.js');
     const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
     const check = (condition, message) => { if (!condition) throw new Error(message); };
@@ -43,7 +45,9 @@ try {
 
     for (const world of h.built) {
       const floor = world.floor.id;
+      if (${floorFilter} && floor !== ${floorFilter}) continue;
       const source = data.floors.find(item => item.id === floor);
+      const expectedExits = [...source.exits, ...resuscitationExitHeaders(world.floor)];
       const signage = world.group.children.find(child => child.userData.emergencyWayfinding)
         ?.userData.emergencyWayfinding;
       check(source && signage, '缺少楼层消防疏散数据或安装记录：' + floor);
@@ -57,9 +61,9 @@ try {
       const exitIds = new Set(exits.map(board => board.userData.emergencyExitSign.exitId));
       const routeIds = new Set(routes.map(board => board.userData.emergencyExitSign.routeId));
       const skippedIds = new Set(signage.skippedRouteArrows.map(item => item.id));
-      check(exits.length === source.exits.length && exitIds.size === exits.length,
+      check(exits.length === expectedExits.length && exitIds.size === exits.length,
         '安全出口门头牌缺失或重复：' + floor);
-      check(source.exits.every(item => exitIds.has(item.id)), '未安装每个CAD出口牌：' + floor);
+      check(expectedExits.every(item => exitIds.has(item.id)), '未安装每个CAD及补充出口牌：' + floor);
       check(routes.length === routeIds.size, '路线牌ID重复：' + floor);
       check(skippedIds.size === 0 && source.routeArrows.length === routeIds.size
         && source.routeArrows.every(item => routeIds.has(item.id)),
@@ -69,7 +73,7 @@ try {
       check(cabinets.length === source.hydrants.length && new Set(cabinets.map(item => item.userData.fireSafety.id)).size === cabinets.length,
         '消防柜数量或CAD点位编号不一致：' + floor);
 
-      for (const exit of source.exits) {
+      for (const exit of expectedExits) {
         const board = exits.find(item => item.userData.emergencyExitSign.exitId === exit.id);
         const tag = board.userData.emergencyExitSign;
         check(tag.doubleSided && board.children.filter(child => child.isMesh
@@ -193,6 +197,7 @@ try {
     const { checkFireCabinets } = await import('/scripts/checks/wayfinding/check_fire_cabinets.mjs');
     if (!h.stream) throw new Error('常规预览未启用按需加载');
     for (const world of h.built) {
+      if (${floorFilter} && world.floor.id !== ${floorFilter}) continue;
       const view = world.floor.views[0];
       if (!await h.go(world.floor.id, view.x, view.z, view.lookX, view.lookZ))
         throw new Error('无法进入楼层检查低位路线牌：' + world.floor.id);
@@ -212,7 +217,7 @@ try {
   })()`);
   const byId = (a, b) => a.id.localeCompare(b.id);
   assert.deepEqual(streamed.placements.sort(byId), result.placements.sort(byId), '按需场景与完整场景的路线牌位置不一致');
-  assert.equal(streamed.cabinets, 31);
+   assert.equal(streamed.cabinets, result.cabinetViews.length);
   assert.deepEqual(browser.errors, []);
   console.log(JSON.stringify({ floors: result.summaries, streamingRouteSigns: streamed.placements.length,
     streamingCabinets: streamed.cabinets }));
