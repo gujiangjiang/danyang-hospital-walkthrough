@@ -88,6 +88,55 @@ export function checkPlanarLighting(h, THREE, contactLighting) {
   }
 }
 
+// Inspect the real acute corner reported beside 310. Its joined wall meshes
+// must remain covered, and the contact pass must not turn the crease white.
+export async function checkTriangleShaftLighting(h, THREE) {
+  const renderer = h.renderer, pipeline = h.lightingRenderer;
+  if (!pipeline.ao) return { mobileDirect: true };
+  const size = renderer.getSize(new THREE.Vector2()), aspect = h.camera.aspect;
+  const result = { frames: 0, pixels: 0, maxCornerAo: 0, wallRays: 0 };
+  try {
+    for (const [width, height] of [[723, 694], [1440, 1000]]) for (const jitter of [0, .007, .019]) {
+      await h.go(3, 55.75 + jitter, 12.13, 55.317, 12.264, 9, -.68);
+      renderer.setSize(width, height, false);
+      h.camera.aspect = width / height; h.camera.updateProjectionMatrix();
+      h.scene.updateMatrixWorld(true); pipeline.resize(); pipeline.draw();
+      const target = pipeline.ao.pdRenderTarget;
+      const pixels = new Uint16Array(target.width * target.height * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, pixels);
+      let sampled = 0;
+      for (const y of [.15, .25, .4, .55, .7, .85, 1, 1.15, 1.3]) {
+        const at = new THREE.Vector3(55.061, 9 + y, 12.516).project(h.camera);
+        const x = Math.round((at.x + 1) * target.width / 2), row = Math.round((at.y + 1) * target.height / 2);
+        if (x < 3 || x >= target.width - 3 || row < 0 || row >= target.height) continue;
+        for (let offset = -2; offset <= 2; offset++) {
+          const ao = THREE.DataUtils.fromHalfFloat(pixels[(row * target.width + x + offset) * 4]);
+          if (!Number.isFinite(ao) || ao > .65)
+            throw new Error('310旁连续墙角出现假亮缝：' + JSON.stringify({ width, height, jitter, y, offset, ao }));
+          result.maxCornerAo = Math.max(result.maxCornerAo, ao); result.pixels++; sampled++;
+        }
+      }
+      if (sampled < 30) throw new Error('实际墙角的亮缝检查未覆盖足够像素');
+      result.frames++;
+    }
+    const root = h.built[2].detailRoot ?? h.built[2].group;
+    const meshes = [];
+    root.traverse(o => { if (o.isMesh && !o.material.transparent) meshes.push(o); });
+    for (const y of [.055, .35, 1.48, 2.63, 2.87]) for (let step = -20; step <= 20; step++) {
+      const from = new THREE.Vector3(55.85, 9 + y, 12.12);
+      const at = new THREE.Vector3(55.061 + step * .00001, 9 + y, 12.516);
+      const delta = at.clone().sub(from);
+      if (!new THREE.Raycaster(from, delta.clone().normalize(), 0, delta.length() + .008).intersectObjects(meshes, false).length)
+        throw new Error('310旁实际斜墙接头存在穿透：' + [y, step]);
+      result.wallRays++;
+    }
+    return result;
+  } finally {
+    renderer.setSize(size.x, size.y, false); h.camera.aspect = aspect;
+    h.camera.updateProjectionMatrix(); pipeline.resize();
+  }
+}
+
 export function checkOutdoorJoints(h, THREE) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   h.scene.updateMatrixWorld(true);

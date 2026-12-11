@@ -49,7 +49,10 @@ export function contactLighting(renderer, scene, camera, { mobile = false } = {}
   const ao = new GTAOPass(scene, camera, 1, 1);
   ao.setGBuffer(frame.depthTexture);
   stableDepthSampling(ao);
-  ao.updateGtaoMaterial({ radius: .48, thickness: .29, distanceFallOff: .75, samples: 12, scale: 1.25 });
+  // This is view-depth acceptance, not masonry thickness. A near, acute
+  // interior corner needs the opposite wall's horizon beyond 290 mm;
+  // truncating it leaves a bright strip along an otherwise sealed joint.
+  ao.updateGtaoMaterial({ radius: .48, thickness: .80, distanceFallOff: .75, samples: 12, scale: 1.25 });
   ao.updatePdMaterial({ samples: 10, radius: 3.5, depthPhi: 2.3 });
   ao.blendIntensity = .93;
   const output = new OutputPass();
