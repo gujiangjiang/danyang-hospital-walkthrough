@@ -122,8 +122,8 @@ export function checkReceptionFurniture(h, THREE) {
       '大理石窗台上方至吊顶须保持采光开口');
   }
   const backdropPlane = vec(26.263, 0, 42.434).addScaledVector(normal, -.85);
-  assert(!h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
-    '新增窗下墙须在背景墙平面阻挡通行');
+  assert(h.built[0].collision.clear(backdropPlane.x, backdropPlane.z, .02, false),
+    '窗框内薄窗台不能留下延伸至装饰背景墙的大平台碰撞');
 
   first.traverse(o => {
     if (o.name.startsWith('探视门厅 · ') && o.userData.waitingBenchRow) {

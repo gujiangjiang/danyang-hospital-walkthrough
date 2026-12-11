@@ -109,8 +109,8 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
     }
     if (curtain) {
-      // CAD jambs stay fixed. The first-floor infill meets the decorative
-      // piers; upper openings retain their room-side floor guards.
+      // The first-floor sill stays inside the original wall/window depth;
+      // upper openings retain their room-side floor guards.
       const normal = exteriorWindowNormal(floor, w, edge);
       const inset = -(w.depth / 2 - .035) * normal;
       const sill = floor.id === 1 ? TRIAGE_CURTAIN.bottom : low;
@@ -118,9 +118,10 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       if (floor.id === 1) {
         const footprint = triageSillFootprint(w);
         prism(group, footprint, 0, SKIRTING_HEIGHT, finish.skirting);
-        prism(group, footprint, SKIRTING_HEIGHT, sill - TRIAGE_CURTAIN.sillThickness, finish.quartz);
+        prism(group, footprint, SKIRTING_HEIGHT, .96, finish.panel);
+        prism(group, footprint, .96, sill - TRIAGE_CURTAIN.sillThickness, MAT.wall);
         const cap = prism(group, footprint, sill - TRIAGE_CURTAIN.sillThickness, sill, finish.windowSill);
-        cap.name = '预检分诊 · 平墙大理石窗台';
+        cap.name = '预检分诊 · 窗框内薄大理石窗台';
         collision.add(footprint, null, sill);
       }
       // Any opaque head below the ceiling occupies the full original wall

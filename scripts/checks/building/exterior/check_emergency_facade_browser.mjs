@@ -104,7 +104,8 @@ export function checkTriageWindowBand(h, T) {
     infillRays: 0, horizontalJointRays: 0, guardRays: 0, guardFloorRays: 0,
     wallBackings: 0, fixedCollisions: 0, surroundRays: 0, mapOpenings: 0,
     raisedBaseRays: 0, glassBounds: 0, guardExtensions: 0, guardClearances: 0,
-    flushSillRays: 0, marbleSillRays: 0, flushHeadRays: 0, absentFirstFloorGuard: 0,
+    flushSillRays: 0, marbleSillRays: 0, sillDepthChecks: 0, formerPlatformClearances: 0,
+    flushHeadRays: 0, absentFirstFloorGuard: 0,
     guardBendRays: 0, guardReturnRays: 0, guardWallJoints: 0, guardReturnCollisions: 0 };
   h.scene.updateMatrixWorld(true);
   const meshes = [];
@@ -187,37 +188,53 @@ export function checkTriageWindowBand(h, T) {
     if (index === 0) {
       assert(!guardRoot, 'First-floor solid window sill must not retain a guardrail');
       result.absentFirstFloorGuard++;
-      // Observe the new wall against the actual decorative pier fronts. The
-      // slab spans the full deep reveal, rather than merely hiding its back.
-      const yaw = -3 * Math.PI / 4, c = Math.cos(yaw), s = Math.sin(yaw);
-      const point = (along, depth, y) => new T.Vector3(25.40 + along * c + depth * s,
-        y, 42.10 - along * s + depth * c);
-      const front = along => new T.Raycaster(point(along, .35, .60),
-        new T.Vector3(-s, 0, -c), 0, .5).intersectObjects(meshes, false)[0];
-      const pierHit = front(.90);
+      // Observe the actual 240 mm window reveal, independently of the much
+      // farther indoor decorative frame that previously created a platform.
+      const x = (ax + bx) / 2, z = (az + bz) / 2;
+      const point = (along, offset, y) => new T.Vector3(x + (along + offset) * n,
+        y, z + (-along + offset) * n);
       const detailed = !world.envelope || world.detailRoot?.visible;
-      if (detailed) assert(pierHit && Math.abs(pierHit.distance - .30) < .002,
-        'Sill reference must be the decorative wall face');
-      for (const along of [-1.15, -.75, -.30, .15, .52]) {
-        for (const y of [.20, .60, 1.05]) {
-          const hit = new T.Raycaster(point(along, .35, y), new T.Vector3(-s, 0, -c), 0, .5)
+      for (const along of [-.70, -.35, 0, .35, .70]) {
+        for (const y of [.20, .60, 1.04]) {
+          const hit = new T.Raycaster(point(along, -.50, y), new T.Vector3(n, 0, n), 0, .6)
             .intersectObjects(meshes, false)[0];
-          assert(hit && Math.abs(hit.distance - (detailed ? pierHit.distance : .30)) < .002
-            && hit.object.material.color?.getHex() === 0xf5efe7,
-          'First-floor window wall must be flush with both decorative piers');
+          assert(hit && Math.abs(hit.distance - .38) < .002
+            && hit.object.material.color?.getHex() === (y < .96 ? 0xe0e8de : 0xf3f1ea),
+          'First-floor sill wall must stay on the original inner wall face');
           result.flushSillRays++;
         }
-        for (const depth of [0, -.25, -.60]) {
-          const hit = new T.Raycaster(point(along, depth, 1.25), new T.Vector3(0, -1, 0), 0, .3)
+        for (const offset of [-.115, -.03, .08]) {
+          const hit = new T.Raycaster(point(along, offset, 1.25), new T.Vector3(0, -1, 0), 0, .3)
             .intersectObjects(meshes, false)[0];
           assert(hit?.object.material.name === '分诊窗台 · 浅色整板大理石' && Math.abs(hit.point.y - 1.10) < .001,
-            'Marble sill must close the entire reveal at 1.10 m');
+            'Thin marble sill must sit immediately under the actual window frame: ' + [along, offset,
+              hit?.point.y, hit?.object.material.name]);
           result.marbleSillRays++;
         }
+        for (const offset of [-.75, -.45, -.18]) {
+          const hit = new T.Raycaster(point(along, offset, 1.25), new T.Vector3(0, -1, 0), 0, .3)
+            .intersectObjects(meshes, false)[0];
+          assert(!hit, 'The old deep indoor sill platform must be removed');
+          result.formerPlatformClearances++;
+        }
       }
-      if (!world.envelope || world.detailRoot?.visible) {
-        const centre = point(-.3625, .02, 0);
-        assert(!world.collision.clear(centre.x, centre.z, .02, false), 'Flush sill wall must block walking at its room face');
+      const marbleVertices = [];
+      for (const mesh of meshes) if (mesh.material.name === '分诊窗台 · 浅色整板大理石') {
+        const position = mesh.geometry.getAttribute('position');
+        for (let i = 0; i < position.count; i++)
+          marbleVertices.push(new T.Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+      }
+      const bounds = new T.Box3().setFromPoints(marbleVertices);
+      const depths = marbleVertices.map(p => ((p.x - x) + (p.z - z)) * n);
+      assert(Math.abs(bounds.max.y - 1.10) < .001 && Math.abs(bounds.max.y - bounds.min.y - .02) < .001
+        && Math.abs(Math.min(...depths) + .12) < .002 && Math.abs(Math.max(...depths) - .108) < .002,
+      'Marble must be only 20 mm thick and confined to the 228 mm reveal');
+      result.sillDepthChecks++;
+      if (detailed) {
+        const centre = point(0, -.10, 0), former = point(0, -.65, 0);
+        assert(!world.collision.clear(centre.x, centre.z, .02, false)
+          && world.collision.clear(former.x, former.z, .02, false),
+        'Sill collision must follow the original wall and clear the former indoor platform');
         result.fixedCollisions++;
       }
       continue;

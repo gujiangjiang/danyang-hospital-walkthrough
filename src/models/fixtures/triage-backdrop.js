@@ -12,7 +12,7 @@ import { TRIAGE_BACKDROP, TRIAGE_CURTAIN } from '../../data/triage-curtain-wall.
 export function triageBackdrop(height) {
   const group = new THREE.Group();
   group.name = '预检分诊 · 采光背景墙';
-  // 建筑14平面定位不变，窗下墙由建筑层补齐至装饰柱前面。
+  // 建筑14平面定位不变，薄窗台只安装在后方实际窗框内。
   const { width, left, right } = TRIAGE_BACKDROP, top = height;
   const jambHeight = top, jambY = top / 2;
   const pierX = (right + width / 2) / 2;

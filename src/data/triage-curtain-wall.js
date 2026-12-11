@@ -2,22 +2,21 @@
 // 用户实拍及构造说明：一层采用平墙窗下墙及大理石窗台，二三层设落地栏杆。
 // 外玻璃沿用原分格基准、间距和材质；顶部+12.00，一层底部降至+1.10。
 export const TRIAGE_CURTAIN = { a: [25.638, 43.058], b: [26.91, 41.786],
-  bottom: 1.10, top: 12, sillThickness: .03, gridOrigin: .86, panelHeight: (11.52 - .86) / 12,
+  bottom: 1.10, top: 12, sillThickness: .02, gridOrigin: .86, panelHeight: (11.52 - .86) / 12,
   glassOffset: .144, guardHeight: 1.10, guardSetback: .16, guardOverhang: .10,
   guardBendRadius: .08, guardEmbed: .04 };
 
-// The first-floor sill meets the room face of the decorative piers.
+// Decorative piers are separate from the sill inside the actual CAD window.
 export const TRIAGE_BACKDROP = { x: 25.40, z: 42.10, yaw: -3 * Math.PI / 4,
   width: 3.23, left: -1.37, right: .645, depth: .10 };
 
 export function triageSillFootprint(window) {
-  const frame = TRIAGE_BACKDROP, c = Math.cos(frame.yaw), s = Math.sin(frame.yaw);
-  const front = [frame.left, frame.right].map(x => [
-    frame.x + x * c + frame.depth / 2 * s, frame.z - x * s + frame.depth / 2 * c]);
   const [a, b] = [window.a, window.b], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  // Meet the back of the exterior stone apron, without covering its face.
+  // Confine the sill to the 240 mm window reveal. The decorative wall sits
+  // farther indoors and must never determine this small slab's depth.
   const nx = -(b[1] - a[1]) / length, nz = (b[0] - a[0]) / length;
-  return [[...front, ...[a, b].map(p => [p[0] + nx * .108, p[1] + nz * .108])]];
+  return [[...[a, b].map(p => [p[0] - nx * window.depth / 2, p[1] - nz * window.depth / 2]),
+    ...[b, a].map(p => [p[0] + nx * .108, p[1] + nz * .108])]];
 }
 
 export function triageGuardrailLayout(floor, window) {
