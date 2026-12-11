@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-12",
+  "scope": "东南斜面三层幕墙三道石材窗套逐层直角收口",
+  "command": "node scripts/checks/building/exterior/check_triage_surround_corners_browser.mjs",
+  "cases": [
+    {
+      "mobile": false,
+      "full": true,
+      "corners": {
+        "corners": 4,
+        "cornerRays": 108,
+        "obliqueRays": 12,
+        "joinRays": 48,
+        "profileRays": 12,
+        "glassClearances": 4,
+        "storeyJoinRays": 24
+      },
+      "band": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 18,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 4,
+        "guardReturnCollisions": 4
+      },
+      "active": null,
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "full": false,
+      "corners": {
+        "corners": 4,
+        "cornerRays": 108,
+        "obliqueRays": 12,
+        "joinRays": 48,
+        "profileRays": 12,
+        "glassClearances": 4,
+        "storeyJoinRays": 24
+      },
+      "band": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 0,
+        "guardReturnCollisions": 0
+      },
+      "active": [
+        {
+          "corners": 4,
+          "cornerRays": 108,
+          "obliqueRays": 12,
+          "joinRays": 48,
+          "profileRays": 12,
+          "glassClearances": 4,
+          "storeyJoinRays": 24
+        },
+        {
+          "corners": 4,
+          "cornerRays": 108,
+          "obliqueRays": 12,
+          "joinRays": 48,
+          "profileRays": 12,
+          "glassClearances": 4,
+          "storeyJoinRays": 24
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": true,
+      "corners": {
+        "corners": 4,
+        "cornerRays": 108,
+        "obliqueRays": 12,
+        "joinRays": 48,
+        "profileRays": 12,
+        "glassClearances": 4,
+        "storeyJoinRays": 24
+      },
+      "band": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 18,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 4,
+        "guardReturnCollisions": 4
+      },
+      "active": null,
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "full": false,
+      "corners": {
+        "corners": 4,
+        "cornerRays": 108,
+        "obliqueRays": 12,
+        "joinRays": 48,
+        "profileRays": 12,
+        "glassClearances": 4,
+        "storeyJoinRays": 24
+      },
+      "band": {
+        "openingRays": 75,
+        "singleGlassRays": 75,
+        "fullHeightRays": 40,
+        "innerFrameRays": 45,
+        "infillRays": 72,
+        "horizontalJointRays": 36,
+        "guardRays": 20,
+        "guardFloorRays": 4,
+        "wallBackings": 16,
+        "fixedCollisions": 6,
+        "surroundRays": 22,
+        "mapOpenings": 3,
+        "raisedBaseRays": 16,
+        "glassBounds": 1,
+        "guardExtensions": 4,
+        "guardClearances": 4,
+        "flushSillRays": 15,
+        "marbleSillRays": 15,
+        "sillDepthChecks": 1,
+        "formerPlatformClearances": 15,
+        "flushHeadRays": 16,
+        "absentFirstFloorGuard": 1,
+        "guardBendRays": 20,
+        "guardReturnRays": 8,
+        "guardWallJoints": 0,
+        "guardReturnCollisions": 0
+      },
+      "active": [
+        {
+          "corners": 4,
+          "cornerRays": 108,
+          "obliqueRays": 12,
+          "joinRays": 48,
+          "profileRays": 12,
+          "glassClearances": 4,
+          "storeyJoinRays": 24
+        },
+        {
+          "corners": 4,
+          "cornerRays": 108,
+          "obliqueRays": 12,
+          "joinRays": 48,
+          "profileRays": 12,
+          "glassClearances": 4,
+          "storeyJoinRays": 24
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "images": [
+    "triage-surround-lower-right.webp",
+    "triage-surround-upper-right.webp"
+  ],
+  "offline": {
+    "offline": true,
+    "developmentInterfaceAbsent": true,
+    "route": [
+      [
+        42,
+        28.6
+      ],
+      [
+        42,
+        32
+      ],
+      [
+        42,
+        40.8
+      ],
+      [
+        34,
+        40.8
+      ],
+      [
+        28.5,
+        40.8
+      ],
+      [
+        28,
+        41.5
+      ]
+    ],
+    "reached": {
+      "x": 27.996888383317284,
+      "z": 41.50481316073672,
+      "yaw": 1.8555267414724752
+    },
+    "errors": []
+  },
+  "build": {
+    "offlineSingleFile": true,
+    "sourcePdfsInOutput": false
+  }
+}

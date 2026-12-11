@@ -93,6 +93,9 @@ function buildTriageWindowBand(parent, floor, window) {
   const top = Math.min(STOREY, TRIAGE_CURTAIN.top - base);
   const shifted = (along, length) => ({ ...edge, x: edge.x + edge.dx * along,
     z: edge.z + edge.dz * along, length });
+  // Each stone ring uses the same width and projection on all four sides.
+  // Horizontal bands cover the corners; jambs stop at their inner edges.
+  const surround = [[.028, .068, .19], [.068, .118, .14], [.118, .168, .09]];
 
   // One glass plane and one horizontal panel pitch across openings and walls.
   // Floor shells clip that plane at their boundary without adding a frame.
@@ -130,10 +133,10 @@ function buildTriageWindowBand(parent, floor, window) {
   for (const side of [-1, 1]) {
     onSpan(group, finish.frame, shifted(side * (edge.length / 2 + .014), .028),
       bottom, top, .024, glassOffset);
-    for (const [near, far, projection] of [[.028, .068, .19], [.068, .118, .14], [.118, .168, .09]]) {
+    for (const [near, far, projection] of surround) {
       const inside = window.depth / 2 - .012, outside = window.depth / 2 + projection;
       const stone = onSpan(group, finish.facadeStone, shifted(side * (edge.length / 2 + (near + far) / 2), far - near),
-        floor.id === 1 ? bottom - .17 : 0, floor.id === 3 ? top + .135 : STOREY,
+        floor.id === 1 ? bottom - near : 0, floor.id === 3 ? top + near : STOREY,
         outside - inside, (inside + outside) / 2 * normal);
       stoneProfileUV(stone);
     }
@@ -141,12 +144,11 @@ function buildTriageWindowBand(parent, floor, window) {
   // The long strip has one sill and one head, without intermediate stone caps.
   for (const [kind, y] of [['sill', bottom], ['head', top]]) {
     if (kind === 'sill' ? floor.id !== 1 : floor.id !== 3) continue;
-    const sections = kind === 'sill'
-      ? [[-.17, -.11, .09], [-.11, -.065, .14], [-.065, -.025, .19]]
-      : [[0, .045, .12], [.045, .09, .19], [.09, .135, .15]];
-    for (const [a, b, projection] of sections) {
+    for (const [near, far, projection] of surround) {
       const inside = window.depth / 2 - .012, outside = window.depth / 2 + projection;
-      const stone = onSpan(group, finish.facadeStone, { ...edge, length: edge.length + .056 }, y + a, y + b,
+      const a = kind === 'sill' ? y - far : y + near;
+      const b = kind === 'sill' ? y - near : y + far;
+      const stone = onSpan(group, finish.facadeStone, { ...edge, length: edge.length + 2 * far }, a, b,
         outside - inside, (inside + outside) / 2 * normal);
       stoneProfileUV(stone);
     }
