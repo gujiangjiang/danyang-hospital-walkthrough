@@ -67,7 +67,9 @@ from scripts.cad.extract.podium.vectors import read_paths
 from scripts.cad.extract.podium.walls import jamb_returns, make_walls, retain_wall_returns, washroom_partitions
 from scripts.cad.extract.podium.finish_rooms import finish_rooms
 from scripts.cad.extract.podium.washbasins import washbasins
-from scripts.cad.extract.podium.windows import make_windows, reviewed_windows, review_triage_curtain_opening
+from scripts.cad.extract.podium.windows import (
+    make_windows, reviewed_windows, review_pharmacy_north_window, review_triage_curtain_opening,
+)
 from scripts.cad.geometry import encode, normal, points, polies, span_box
 
 def build_floor(page, number):
@@ -358,6 +360,7 @@ def build_floor(page, number):
                                     'depth': .0339,
                                     'evidence': ['建筑16', 'COLUMN2119至WALL-增加32023–32027框接头']}]
     restore_stair_landing_walls(result)
+    review_pharmacy_north_window(result, page)
     return result
 
 def main():

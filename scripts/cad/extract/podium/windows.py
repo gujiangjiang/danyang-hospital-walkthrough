@@ -24,6 +24,29 @@ def review_triage_curtain_opening(floor):
     window['evidence'] += ['用户实拍及构造说明：地面至吊顶全高开口，内侧落地栏杆；高度为预览方案']
 
 
+def review_pharmacy_north_window(floor, page):
+    if floor['id'] != 1:
+        return
+    # 建筑14 WINDOW1952–1957: four parallel faces and two end closures.
+    # The west end directly joins M1523 (DOOR1947–1951), without a wall pier.
+    strokes = page.get_drawings()[1952:1958]
+    assert all(path['layer'] == 'WINDOW' for path in strokes)
+    faces = [path['rect'] for path in strokes[:4]]
+    left = metres((faces[0].x0, faces[0].y0))[0]
+    right = metres((faces[0].x1, faces[0].y0))[0]
+    offsets = sorted(metres((rect.x0, rect.y0))[1] for rect in faces)
+    window, = [w for w in floor['windows'] if w['outside']
+               and abs(w['a'][0] - left) < .002 and abs(w['b'][0] - right) < .002
+               and abs(w['a'][1] - sum(offsets) / 4) < .003]
+    door, = [d for d in floor['doors'] if abs(d['b'][0] - left) < .002
+             and abs(d['b'][1] - window['a'][1]) < .003]
+    window.update(a=door['b'], b=[window['b'][0], door['b'][1]],
+                  depth=round(offsets[-1] - offsets[0], 4),
+                  frameDepth=round(offsets[2] - offsets[1], 4), sharedJamb='a')
+    window['evidence'] = ['建筑14', '药房北窗WINDOW1952–1957；西端与M1523共用止口']
+    door['sharedJamb'] = 'b'
+
+
 def reviewed_windows(number):
     if number == 1:
         x, z, X, Z = CASHIER_WINDOW

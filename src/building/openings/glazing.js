@@ -104,9 +104,11 @@ export function* glazing(group, floor, collision, incremental = false, miters = 
       if (w.sharedJamb === (side < 0 ? 'a' : 'b')) continue;
       const shift = side * (body.length / 2 + .003);
       const jamb = [rectangle(body.x + body.dx * shift, body.z + body.dz * shift, .012, bodyDepth, body.yaw)];
-      // The head and sill close the ends. An extra cap under the rail would
-      // occupy the same plane as the window frame.
-      for (const [a, b] of polygonEdges(jamb)) verticalFace(group, MAT.wall, a, b, low, low, high, high);
+      // Only the reveal facing the opening is exposed. A closed return also
+      // lays white strips over the adjoining wall/facade at the same depth.
+      // The sill and head already close its horizontal ends.
+      const [a, b] = polygonEdges(jamb)[side < 0 ? 1 : 3];
+      verticalFace(group, MAT.wall, a, b, low, low, high, high);
     }
     if (curtain) {
       // The first-floor sill stays inside the original wall/window depth;
